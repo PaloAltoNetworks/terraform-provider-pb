@@ -1,0 +1,263 @@
+provider:
+  name: pb
+
+data_sources:
+  device:
+    read:
+      path: /v1/devices/{id}
+      method: GET
+    schema:
+      ignores:
+        - provider
+
+  user:
+    read:
+      path: /v1/users/{id}
+      method: GET
+    schema:
+      ignores:
+        - provider
+
+  user_group:
+    read:
+      path: /v1/user-groups/{id}
+      method: GET
+    schema:
+      ignores:
+        - provider
+        - metadata
+      attributes:
+        aliases:
+          userGroupId: id
+
+  device_group:
+    read:
+      path: /v1/device-groups/{device-group-id}
+      method: GET
+    schema:
+      ignores:
+        - provider
+        - metadata
+      attributes:
+        aliases:
+          device-group-id: id
+          deviceGroupId: id
+
+  # Plural (list) data sources. Query params are ignored because the spec uses
+  # dotted names (user.name, device.os_type) that the generator mangles and can't
+  # round-trip. The data source returns the full list in `data`; filter in HCL.
+  users:
+    read:
+      path: /v1/users
+      method: GET
+    schema:
+      ignores:
+        - limit
+        - includeDeleted
+        - user.name
+        - user.email
+        - user.first_seen_gte
+        - user.last_seen_lte
+        - user.status
+        - groupId
+        - cursor
+        - sort
+        - order
+
+  devices:
+    read:
+      path: /v1/devices
+      method: GET
+    schema:
+      ignores:
+        - limit
+        - device.hostname
+        - user.name
+        - device.os_type
+        - device.first_seen_gte
+        - device.last_seen_lte
+        - device.last_seen_gte
+        - device.type
+        - device.firewall_status
+        - device.screen_lock_status
+        - device.disk_encryption_status
+        - cursor
+        - sort
+        - order
+
+  user_groups:
+    read:
+      path: /v1/user-groups
+      method: GET
+    schema:
+      ignores:
+        - metadata
+        - limit
+        - cursor
+
+  device_groups:
+    read:
+      path: /v1/device-groups
+      method: GET
+    schema:
+      ignores:
+        - limit
+        - deviceGroup.name
+        - deviceGroup.platform
+        - deviceGroup.created_at_gte
+        - deviceGroup.created_at_lte
+        - deviceGroup.updated_at_gte
+        - deviceGroup.updated_at_lte
+        - cursor
+        - sort
+        - order
+
+resources:
+  user_group:
+    create:
+      path: /v1/user-groups
+      method: POST
+    read:
+      path: /v1/user-groups/{id}
+      method: GET
+    update:
+      path: /v1/user-groups/{id}
+      method: PUT
+    delete:
+      path: /v1/user-groups/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+      attributes:
+        aliases:
+          userGroupId: id
+    terraform:
+      id_attr: user_group_id
+      update_body: user_group_update
+
+  cloud_storage:
+    create:
+      path: /v1/integrations/cloud-storage
+      method: POST
+    read:
+      path: /v1/integrations/cloud-storage/{providerId}
+      method: GET
+    update:
+      path: /v1/integrations/cloud-storage/{providerId}
+      method: PUT
+    delete:
+      path: /v1/integrations/cloud-storage/{providerId}
+      method: DELETE
+    schema:
+      ignores:
+        - provider
+      attributes:
+        aliases:
+          providerId: id
+    terraform:
+      id_attr: provider_id
+
+  device_group:
+    create:
+      path: /v1/device-groups
+      method: POST
+    read:
+      path: /v1/device-groups/{device-group-id}
+      method: GET
+    update:
+      path: /v1/device-groups/{device-group-id}
+      method: PUT
+    delete:
+      path: /v1/device-groups/{device-group-id}
+      method: DELETE
+    schema:
+      ignores:
+        - provider
+      attributes:
+        aliases:
+          device-group-id: id
+          deviceGroupId: id
+    terraform:
+      id_attr: device_group_id
+
+  security_rule:
+    create:
+      path: /v1/policy/security/rules
+      method: POST
+    read:
+      path: /v1/policy/security/rules/{id}
+      method: GET
+    update:
+      path: /v1/policy/security/rules/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/security/rules/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+    terraform:
+      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
+
+  sign_in_rule:
+    create:
+      path: /v1/policy/sign-in/rules
+      method: POST
+    read:
+      path: /v1/policy/sign-in/rules/{id}
+      method: GET
+    update:
+      path: /v1/policy/sign-in/rules/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/sign-in/rules/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+    terraform:
+      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
+
+  customization_rule:
+    create:
+      path: /v1/policy/customization/rules
+      method: POST
+    read:
+      path: /v1/policy/customization/rules/{id}
+      method: GET
+    update:
+      path: /v1/policy/customization/rules/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/customization/rules/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+    terraform:
+      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
+
+  access_and_data_rule:
+    create:
+      path: /v1/policy/access-and-data/rules
+      method: POST
+    read:
+      path: /v1/policy/access-and-data/rules/{id}
+      method: GET
+    update:
+      path: /v1/policy/access-and-data/rules/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/access-and-data/rules/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+    terraform:
+      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
