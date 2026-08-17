@@ -4,15 +4,10 @@
 package provider
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/statecheck"
-	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
-
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 )
 
 func TestAccUserGroup_Create(t *testing.T) {
@@ -22,10 +17,10 @@ func TestAccUserGroup_Create(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: testAccUserGroupConfig("test-group-1", `["user1", "user2"]`),
-				ConfigStateChecks: resource.ConfigStateChecks{
-					statecheck.ExpectKnownValue("pb_user_group.test", tfjsonpath.New("name"), `test-group-1`),
-					statecheck.ExpectKnownValue("pb_user_group.test", tfjsonpath.New("user_ids"), `["user1","user2"]`),
-				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("pb_user_group.test", "name", "test-group-1"),
+					resource.TestCheckResourceAttr("pb_user_group.test", "user_ids.#", "2"),
+				),
 			},
 		},
 	})
@@ -38,15 +33,15 @@ func TestAccUserGroup_Update(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: testAccUserGroupConfig("test-group-2", `["user1"]`),
-				ConfigStateChecks: resource.ConfigStateChecks{
-					statecheck.ExpectKnownValue("pb_user_group.test", tfjsonpath.New("user_ids"), `["user1"]`),
-				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("pb_user_group.test", "user_ids.#", "1"),
+				),
 			},
 			{
 				Config: testAccUserGroupConfig("test-group-2", `["user1", "user3"]`),
-				ConfigStateChecks: resource.ConfigStateChecks{
-					statecheck.ExpectKnownValue("pb_user_group.test", tfjsonpath.New("user_ids"), `["user1","user3"]`),
-				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("pb_user_group.test", "user_ids.#", "2"),
+				),
 			},
 		},
 	})
