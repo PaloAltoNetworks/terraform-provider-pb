@@ -188,7 +188,7 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 
 func (p *PBProvider) Resources(ctx context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
-		NewExampleResource,
+		NewUserGroupResource,
 	}
 }
 
