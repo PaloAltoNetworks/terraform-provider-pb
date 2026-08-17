@@ -1,0 +1,117 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+// Package client is a tiny hand-written HTTP client for the Prisma Browser API.
+// It exposes a single request primitive (Do); each resource builds its own typed
+// API client on top of it.
+package client
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"time"
+)
+
+// ErrNotFound is returned by Do when the API responds 404, so a resource's Read
+// can drop the resource from state (errors.Is(err, client.ErrNotFound)).
+var ErrNotFound = errors.New("not found")
+
+type Client struct {
+	BaseURL string // e.g. https://api.sase.paloaltonetworks.com/seb-api
+	Token   string // bearer JWT
+	HTTP    *http.Client
+}
+
+func New(baseURL, token string) *Client {
+	return &Client{BaseURL: baseURL, Token: token, HTTP: &http.Client{Timeout: 30 * time.Second}}
+}
+
+// FetchToken performs an OAuth2 client-credentials exchange and returns the
+// access token. Deliberately simple and stateless: it mints one token (no
+// caching, no refresh) — the provider calls it once at Configure time. The
+// service-account credentials are sent as HTTP Basic auth; the tenant is passed
+// as the scope "tsg_id:<id>".
+func FetchToken(ctx context.Context, authURL, clientID, clientSecret, tsgID string) (string, error) {
+	u, err := url.Parse(authURL)
+	if err != nil {
+		return "", fmt.Errorf("invalid auth_url %q: %w", authURL, err)
+	}
+	q := u.Query()
+	q.Set("grant_type", "client_credentials")
+	if tsgID != "" {
+		q.Set("scope", "tsg_id:"+tsgID)
+	}
+	u.RawQuery = q.Encode()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), nil)
+	if err != nil {
+		return "", err
+	}
+	req.SetBasicAuth(clientID, clientSecret)
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode >= 400 {
+		return "", fmt.Errorf("auth request -> %d: %s", resp.StatusCode, string(raw))
+	}
+	var out struct {
+		AccessToken string `json:"access_token"`
+	}
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return "", fmt.Errorf("decoding auth response: %w", err)
+	}
+	if out.AccessToken == "" {
+		return "", fmt.Errorf("auth response contained no access_token: %s", string(raw))
+	}
+	return out.AccessToken, nil
+}
+
+// Do performs a JSON HTTP request and returns the raw response body. It is the
+// single transport every resource's typed API client is built on: it marshals the
+// (optional) typed request body, sends it, and hands back the response bytes for
+// the caller to decode into a typed response. A 404 is reported as ErrNotFound;
+// any other non-2xx as an error carrying the response body.
+func (c *Client) Do(ctx context.Context, method, path string, body any) ([]byte, error) {
+	var reader io.Reader
+	if body != nil {
+		b, err := json.Marshal(body)
+		if err != nil {
+			return nil, err
+		}
+		reader = bytes.NewReader(b)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, c.BaseURL+path, reader)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer "+c.Token)
+	req.Header.Set("Accept", "application/json")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	resp, err := c.HTTP.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	raw, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode == http.StatusNotFound {
+		return raw, ErrNotFound
+	}
+	if resp.StatusCode >= 400 {
+		return raw, fmt.Errorf("%s %s -> %d: %s", method, path, resp.StatusCode, string(raw))
+	}
+	return raw, nil
+}

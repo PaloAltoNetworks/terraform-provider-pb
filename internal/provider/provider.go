@@ -18,6 +18,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 )
 
 // Ensure PBProvider satisfies various provider interfaces.
@@ -167,14 +169,21 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 
 	tflog.Debug(ctx, "resolved credentials", map[string]any{"source": creds.Source})
 
-	// TODO: optional credentials validation (skip_credentials_validation gate).
-	// For now, just mint the token and wire the client.
+	// Mint an OAuth token for this provider's lifetime.
+	token, err := client.FetchToken(ctx, creds.AuthURL, creds.ClientID, creds.ClientSecret, creds.TSGID)
+	if err != nil {
+		resp.Diagnostics.AddError("Failed to Authenticate", err.Error())
+		return
+	}
+
+	// TODO: optional credentials validation (skip_credentials_validation gate) — call an identity
+	// endpoint here if not set.
 	_ = data.SkipCredentialsValidation
 
-	// Build and share the HTTP client with resources and data sources.
-	// TODO: implement actual client and token minting.
-	resp.DataSourceData = creds
-	resp.ResourceData = creds
+	// Build the HTTP client and wire it to resources and data sources.
+	pbClient := client.New(creds.Endpoint, token)
+	resp.DataSourceData = pbClient
+	resp.ResourceData = pbClient
 }
 
 func (p *PBProvider) Resources(ctx context.Context) []func() resource.Resource {
