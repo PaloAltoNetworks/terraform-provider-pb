@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -44,16 +45,36 @@ func (r *userGroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 }
 
 func (r *userGroupResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	if req.ProviderData != nil {
-		r.client = userGroupClient{http: req.ProviderData.(*client.Client)}
+	if req.ProviderData == nil {
+		return
 	}
+	client, ok := req.ProviderData.(*client.Client)
+	if !ok {
+		resp.Diagnostics.AddError(
+			"Unexpected Configure Resource Type",
+			fmt.Sprintf("Expected *client.Client, got: %T. Please report this issue to the provider developers.", req.ProviderData),
+		)
+		return
+	}
+	r.client = userGroupClient{http: client}
 }
 
 func (r *userGroupResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var body userGroupCreateBody
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &body)...)
+	var plan gen.UserGroupModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	userIds := []string{}
+	resp.Diagnostics.Append(plan.UserIds.ElementsAs(ctx, &userIds, false)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	body := userGroupCreateBody{
+		Name:    plan.Name,
+		UserIds: userIds,
 	}
 
 	api, err := r.client.CreateUserGroup(ctx, body)
@@ -62,9 +83,15 @@ func (r *userGroupResource) Create(ctx context.Context, req resource.CreateReque
 		return
 	}
 
-	var plan gen.UserGroupModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
+	id := api.Id
+	if id == nil || *id == "" {
+		resp.Diagnostics.AddError("Create user_group failed", "API returned no ID")
+		return
+	}
+
+	api, err = r.client.GetUserGroup(ctx, *id)
+	if err != nil {
+		resp.Diagnostics.AddError("Read user_group after create failed", err.Error())
 		return
 	}
 
@@ -105,18 +132,21 @@ func (r *userGroupResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
+	id := state.UserGroupId.ValueString()
 	if len(users) > 0 {
-		id := state.UserGroupId.ValueString()
 		if err := r.client.UpdateUserGroup(ctx, id, userGroupUpdateBody{Users: users}); err != nil {
 			resp.Diagnostics.AddError("Update user_group failed", err.Error())
 			return
 		}
 	}
 
-	plan.Id = state.Id
-	plan.CreatedAt = state.CreatedAt
-	plan.ConfigurationVersion = state.ConfigurationVersion
-	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	api, err := r.client.GetUserGroup(ctx, id)
+	if err != nil {
+		resp.Diagnostics.AddError("Read user_group after update failed", err.Error())
+		return
+	}
+
+	resp.Diagnostics.Append(resp.State.Set(ctx, r.stateFromAPI(plan, api))...)
 }
 
 func (r *userGroupResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

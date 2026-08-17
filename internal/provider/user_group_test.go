@@ -8,18 +8,24 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccUserGroup_Create(t *testing.T) {
+func TestAccUserGroup_CreateAndRead(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccUserGroupConfig("test-group-1", `["user1", "user2"]`),
+				Config: testAccUserGroupConfig("tf-test-group-1", `["test-user-1", "test-user-2"]`),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("pb_user_group.test", "name", "test-group-1"),
+					resource.TestCheckResourceAttr("pb_user_group.test", "name", "tf-test-group-1"),
 					resource.TestCheckResourceAttr("pb_user_group.test", "user_ids.#", "2"),
+					resource.TestCheckTypeSetElemAttr("pb_user_group.test", "user_ids.*", "test-user-1"),
+					resource.TestCheckTypeSetElemAttr("pb_user_group.test", "user_ids.*", "test-user-2"),
+					resource.TestCheckResourceAttrSet("pb_user_group.test", "id"),
+					resource.TestCheckResourceAttrSet("pb_user_group.test", "user_group_id"),
+					resource.TestCheckResourceAttrSet("pb_user_group.test", "created_at"),
 				),
 			},
 		},
@@ -32,20 +38,53 @@ func TestAccUserGroup_Update(t *testing.T) {
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccUserGroupConfig("test-group-2", `["user1"]`),
+				Config: testAccUserGroupConfig("tf-test-group-2", `["test-user-1"]`),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("pb_user_group.test", "user_ids.#", "1"),
+					resource.TestCheckTypeSetElemAttr("pb_user_group.test", "user_ids.*", "test-user-1"),
 				),
 			},
 			{
-				Config: testAccUserGroupConfig("test-group-2", `["user1", "user3"]`),
+				Config: testAccUserGroupConfig("tf-test-group-2", `["test-user-1", "test-user-3"]`),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("pb_user_group.test", "user_ids.#", "2"),
+					resource.TestCheckTypeSetElemAttr("pb_user_group.test", "user_ids.*", "test-user-1"),
+					resource.TestCheckTypeSetElemAttr("pb_user_group.test", "user_ids.*", "test-user-3"),
 				),
 			},
 		},
 	})
 }
+
+func TestAccUserGroup_ImportState(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccUserGroupConfig("tf-test-group-import", `["test-user-1"]`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttrSet("pb_user_group.test", "user_group_id"),
+				),
+			},
+			{
+				ResourceName:      "pb_user_group.test",
+				ImportState:       true,
+				ImportStateId:     testAccUserGroupImportId,
+				ImportStateVerify: true,
+				ImportStateIdFunc: func(s *terraform.State) (string, error) {
+					rs, ok := s.RootModule().Resources["pb_user_group.test"]
+					if !ok {
+						return "", fmt.Errorf("resource not found in state")
+					}
+					return rs.Primary.Attributes["user_group_id"], nil
+				},
+			},
+		},
+	})
+}
+
+var testAccUserGroupImportId string
 
 func testAccUserGroupConfig(name, userIds string) string {
 	return fmt.Sprintf(`
