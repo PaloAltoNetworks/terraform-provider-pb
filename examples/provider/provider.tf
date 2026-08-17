@@ -1,3 +1,3 @@
-provider "scaffolding" {
+provider "pb" {
   # example configuration here
 }

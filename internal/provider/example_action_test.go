@@ -1,4 +1,4 @@
-// Copyright (c) HashiCorp, Inc.
+// Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
 package provider
@@ -50,12 +50,12 @@ resource "terraform_data" "test" {
 	lifecycle {
 		action_trigger {
 		  events  = [before_create] # action triggers before resource creation
-		  actions = [action.scaffolding_example.test]
+		  actions = [action.pb_example.test]
 		}
 	}
 }
 
-action "scaffolding_example" "test" {
+action "pb_example" "test" {
 	config {
 		configurable_attribute = "example"
 	}
