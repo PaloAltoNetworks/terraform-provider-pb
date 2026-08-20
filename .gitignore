@@ -42,3 +42,6 @@ dev/terraform/.terraform.tfvars
 dev/terraform/terraform.tfvars
 dev/terraform/*.tfplan
 dev/terraform/crash.log
+
+# Provider binary (built locally)
+/bin/

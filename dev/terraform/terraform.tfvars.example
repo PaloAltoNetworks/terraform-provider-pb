@@ -1,0 +1,8 @@
+# Copy this to terraform.tfvars and fill in real values
+# This file is in .gitignore — credentials stay local
+
+client_id     = "your-client-id"
+client_secret = "your-client-secret"
+tsg_id        = "your-tsg-id"
+endpoint      = "https://api.sase.paloaltonetworks.com/seb-api"
+auth_url      = "https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token"
