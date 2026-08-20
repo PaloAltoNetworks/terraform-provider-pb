@@ -39,23 +39,25 @@ rule ordering matters.
 
 ---
 
-## 4. Acceptance tests: user_group done, security_rule outstanding
+## 3. Acceptance test coverage
 
-`user_group` now follows `.claude/skills/provider-test-patterns`: `_basic` (with an
-`ImportStateVerify` step), `_disappears`, and a per-attribute membership test, all
-using `ParallelTest`, `CheckDestroy`, and `ConfigStateChecks` with
-`statecheck`/`knownvalue`/`tfjsonpath`. Names are randomised via
-`acctest.RandomWithPrefix`, which also removes the collision described in issue 6.
+Both resources have suites following `.claude/skills/provider-test-patterns`:
+`_basic` (with an `ImportStateVerify` step), `_disappears`, and a per-attribute
+test — using `CheckDestroy` and `ConfigStateChecks` with
+`statecheck`/`knownvalue`/`tfjsonpath`, with names randomised via
+`acctest.RandomWithPrefix`.
 
-Membership ids come from `PB_TEST_USER_IDS` (comma-separated ULIDs) rather than
-being hardcoded, since the API validates that members exist and hardcoding would
-tie the suite to one tenant. All three pass against staging.
+`user_group` uses `ParallelTest`; `security_rule` cannot (see issue 1).
 
-`security_rule` still has no acceptance tests, and cannot until issue 1 is done.
+`user_group` membership ids come from `PB_TEST_USER_IDS` (comma-separated ULIDs),
+since the API validates that members exist and hardcoding would tie the suite to
+one tenant. Its tests skip when it is unset.
+
+Not yet covered: the other three rule resources, which are not implemented.
 
 ---
 
-## 5. `pb_user_group` exposes both `id` and `user_group_id`
+## 4. `pb_user_group` exposes both `id` and `user_group_id`
 
 The two always hold the same value. `generator_config.yml` aliases `userGroupId` to
 `id` and also sets `id_attr: user_group_id`, so both land in the schema.
@@ -68,7 +70,7 @@ schema change, so it should happen before any release.
 
 ---
 
-## 6. Duplicate names surface as a misleading API error
+## 5. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -86,7 +88,7 @@ randomising names in tests (issue 4) avoids the collision entirely.
 
 ---
 
-## 7. Fixed, but worth recording: partial applies orphan resources
+## 6. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -105,7 +107,7 @@ clean" makes it permanent.
 
 ---
 
-## 8. `configuration_version` still present on data sources
+## 7. `configuration_version` still present on data sources
 
 Ignored on all resources (it is a query parameter with a `"draft"` default that the
 API never echoes, so it broke every create). Data sources still carry it, where it is
@@ -113,7 +115,7 @@ arguably a legitimate filter. Unreviewed — revisit when data sources are imple
 
 ---
 
-## 9. Codegen cannot see the spec without VPN
+## 8. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -121,7 +123,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 10. Two `controls` fields are dropped by codegen — no longer true, but check
+## 9. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted
