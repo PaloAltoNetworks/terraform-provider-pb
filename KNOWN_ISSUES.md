@@ -62,23 +62,19 @@ the provider server.
 
 ---
 
-## 4. Acceptance tests do not follow the repo's own test guidance
+## 4. Acceptance tests: user_group done, security_rule outstanding
 
-`internal/provider/user_group_test.go` diverges from `.claude/skills/provider-test-patterns`
-and `provider-resources` in several ways:
+`user_group` now follows `.claude/skills/provider-test-patterns`: `_basic` (with an
+`ImportStateVerify` step), `_disappears`, and a per-attribute membership test, all
+using `ParallelTest`, `CheckDestroy`, and `ConfigStateChecks` with
+`statecheck`/`knownvalue`/`tfjsonpath`. Names are randomised via
+`acctest.RandomWithPrefix`, which also removes the collision described in issue 6.
 
-- No `_disappears` test (delete out of band, expect a recreate plan, not an error).
-- No `CheckDestroy`, so a leaked resource fails nothing.
-- Uses `resource.ComposeAggregateTestCheckFunc` + `TestCheckResourceAttr` instead of
-  `ConfigStateChecks` with `statecheck`/`knownvalue`/`tfjsonpath`.
-- Resource names are hardcoded (`tf-test-group`) rather than randomised. This is not
-  cosmetic — see issue 6.
-- Test names (`TestAccUserGroup_CreateAndRead`) do not follow the
-  `TestAcc{Resource}_{description}` grammar; the skill expects `_basic`.
-- `resource.Test` rather than `resource.ParallelTest`.
+Membership ids come from `PB_TEST_USER_IDS` (comma-separated ULIDs) rather than
+being hardcoded, since the API validates that members exist and hardcoding would
+tie the suite to one tenant. All three pass against staging.
 
-Nothing has been verified by `make testacc`; all end-to-end verification so far was
-manual, through `dev/terraform`.
+`security_rule` still has no acceptance tests, and cannot until issue 1 is done.
 
 ---
 

@@ -7,74 +7,81 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
-
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 )
 
-// preCheck gates acceptance tests on required environment variables.
+// Environment variables the acceptance tests require beyond TF_ACC.
+const (
+	envClientID     = "PB_CLIENT_ID"
+	envClientSecret = "PB_CLIENT_SECRET"
+	envTSGID        = "PB_TSG_ID"
+
+	// envUserIDs holds a comma-separated list of at least two user ULIDs that
+	// exist in the target tenant. The API validates group membership, so tests
+	// cannot invent ids, and hardcoding them would tie the suite to one tenant.
+	envUserIDs = "PB_TEST_USER_IDS"
+)
+
+// preCheck skips unless the environment can support a real API call.
 func preCheck(t *testing.T) {
 	t.Helper()
-	if os.Getenv("TF_ACC") == "" {
-		t.Skip("TF_ACC not set — skipping acceptance tests")
-	}
-	for _, env := range []string{"PB_CLIENT_ID", "PB_CLIENT_SECRET", "PB_TSG_ID"} {
+	for _, env := range []string{envClientID, envClientSecret, envTSGID} {
 		if os.Getenv(env) == "" {
-			t.Skipf("%s not set — skipping acceptance tests", env)
+			t.Skipf("%s not set — skipping acceptance test", env)
 		}
 	}
 }
 
-// apiClient builds a raw HTTP client for TestCheckDestroy and other helpers.
-func apiClient(t *testing.T) *client.Client {
+// testUserIDs returns the user ULIDs to use for membership, skipping when the
+// caller has not supplied at least the requested number.
+func testUserIDs(t *testing.T, n int) []string {
 	t.Helper()
-	ctx := context.TODO()
-	creds, err := ResolveCredentials(
-		ctx,
-		"", "", "", "", "",
-	)
-	if err != nil {
-		t.Fatalf("failed to resolve credentials: %v", err)
+	raw := os.Getenv(envUserIDs)
+	if raw == "" {
+		t.Skipf("%s not set — skipping acceptance test", envUserIDs)
 	}
-	endpoint := creds.Endpoint
-	if endpoint == "" {
-		endpoint = "https://api.sase.paloaltonetworks.com/seb-api"
+	ids := strings.Split(raw, ",")
+	for i := range ids {
+		ids[i] = strings.TrimSpace(ids[i])
 	}
-	authURL := creds.AuthURL
-	if authURL == "" {
-		authURL = "https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token"
+	if len(ids) < n {
+		t.Skipf("%s needs at least %d ids, got %d", envUserIDs, n, len(ids))
 	}
-	token, err := client.FetchToken(
-		ctx, authURL, creds.ClientID, creds.ClientSecret, creds.TSGID,
-	)
-	if err != nil {
-		t.Fatalf("failed to mint token: %v", err)
-	}
-	return client.New(endpoint, token)
+	return ids[:n]
 }
 
-// CheckDestroy returns a resource.TestCheckFunc that verifies deletion.
-func CheckDestroy(resourceType string, idGetter func(rs *terraform.ResourceState) string, pathTemplate string) resource.TestCheckFunc {
-	return func(s *terraform.State) error {
-		c := apiClient((&testing.T{}) /* hack: no t available */)
-		ctx := context.TODO()
-		for _, rs := range s.RootModule().Resources {
-			if rs.Type != resourceType {
-				continue
-			}
-			id := idGetter(rs)
-			_, err := c.Do(ctx, "GET", "/v1/users/"+id, nil)
-			if err == client.ErrNotFound {
-				continue // expected — deleted
-			}
-			if err != nil {
-				return err
-			}
-			return fmt.Errorf("resource %s %s still exists", resourceType, id)
-		}
-		return nil
+// hclStringList renders a Go slice as an HCL list literal.
+func hclStringList(ids []string) string {
+	quoted := make([]string, len(ids))
+	for i, id := range ids {
+		quoted[i] = fmt.Sprintf("%q", id)
 	}
+	return "[" + strings.Join(quoted, ", ") + "]"
+}
+
+// testAccClient builds a raw API client for out-of-band checks (CheckDestroy and
+// the _disappears tests), using the same environment the provider reads.
+func testAccClient(t *testing.T) *client.Client {
+	t.Helper()
+	ctx := context.Background()
+
+	creds, err := ResolveCredentials(ctx, "", "", "", "", "")
+	if err != nil {
+		t.Fatalf("resolving credentials: %v", err)
+	}
+	if creds.Endpoint == "" {
+		creds.Endpoint = "https://api.sase.paloaltonetworks.com/seb-api"
+	}
+	if creds.AuthURL == "" {
+		creds.AuthURL = "https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token"
+	}
+
+	token, err := client.FetchToken(ctx, creds.AuthURL, creds.ClientID, creds.ClientSecret, creds.TSGID)
+	if err != nil {
+		t.Fatalf("minting token: %v", err)
+	}
+	return client.New(creds.Endpoint, token)
 }

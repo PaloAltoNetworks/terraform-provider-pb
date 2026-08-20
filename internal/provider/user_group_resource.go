@@ -119,7 +119,23 @@ func (r *userGroupResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	resp.Diagnostics.Append(resp.State.Set(ctx, r.stateFromAPI(state, api))...)
+	// Membership is not part of the group object; read it separately so drift is
+	// visible and an imported group comes back with its members.
+	members, err := r.client.ListMembers(ctx, id)
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error reading user group membership",
+			fmt.Sprintf("listing members of user group (%s): %s", id, err),
+		)
+		return
+	}
+
+	next := r.stateFromAPI(state, api)
+	next.UserIds = mergeMembers(ctx, state.UserIds, members, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, next)...)
 }
 
 func (r *userGroupResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {

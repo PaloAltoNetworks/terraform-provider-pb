@@ -5,6 +5,8 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
+	"net/url"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
@@ -40,4 +42,47 @@ func (c userGroupClient) UpdateUserGroup(ctx context.Context, id string, body us
 func (c userGroupClient) DeleteUserGroup(ctx context.Context, id string) error {
 	_, err := c.http.Do(ctx, "DELETE", userGroupPath+"/"+id, nil)
 	return err
+}
+
+// ListMembers returns the user IDs belonging to a group.
+//
+// GET /v1/user-groups/{id} does not include membership, so it is read from the
+// users collection filtered by group. Without this, Read cannot detect membership
+// drift and an imported group comes back with user_ids null.
+func (c userGroupClient) ListMembers(ctx context.Context, groupID string) ([]string, error) {
+	var (
+		ids    []string
+		cursor string
+	)
+	for {
+		path := "/v1/users?limit=100&groupId=" + url.QueryEscape(groupID)
+		if cursor != "" {
+			path += "&cursor=" + url.QueryEscape(cursor)
+		}
+		raw, err := c.http.Do(ctx, "GET", path, nil)
+		if err != nil {
+			return nil, err
+		}
+		// Decoded directly rather than via shared.Decode: pagination lives beside
+		// the data envelope, not inside it.
+		var page struct {
+			Data []struct {
+				Id string `json:"id"`
+			} `json:"data"`
+			PageInfo struct {
+				HasNextPage bool   `json:"hasNextPage"`
+				Cursor      string `json:"cursor"`
+			} `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(raw, &page); err != nil {
+			return nil, err
+		}
+		for _, u := range page.Data {
+			ids = append(ids, u.Id)
+		}
+		if !page.PageInfo.HasNextPage || page.PageInfo.Cursor == "" {
+			return ids, nil
+		}
+		cursor = page.PageInfo.Cursor
+	}
 }
