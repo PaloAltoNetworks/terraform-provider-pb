@@ -38,7 +38,10 @@ func (r *userGroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 		a.PlanModifiers = append(a.PlanModifiers, stringplanmodifier.RequiresReplace())
 		s.Attributes["name"] = a
 	}
-	for _, p := range []string{"id", "user_group_id", "created_at", "configuration_version"} {
+	// id and user_group_id are the same server-assigned value (user_group_id is
+	// this resource's id_attr); anchoring both keeps an unchanged resource from
+	// re-planning them as "known after apply".
+	for _, p := range []string{"id", "user_group_id"} {
 		shared.AttachUseStateForUnknown(&s, p)
 	}
 	resp.Schema = s

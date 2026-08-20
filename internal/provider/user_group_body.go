@@ -10,14 +10,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
+// userGroupCreateBody is the POST /v1/user-groups wire body. It is built field by
+// field from the plan rather than via Plan.Get, so it carries no tfsdk tags and
+// mirrors only what the spec declares as required: {name, userIds}.
 type userGroupCreateBody struct {
-	ConfigurationVersion types.String `tfsdk:"configuration_version" json:"-"`
-	CreatedAt            types.String `tfsdk:"created_at" json:"-"`
-	Id                   types.String `tfsdk:"id" json:"-"`
-	LastUpdated          types.String `tfsdk:"last_updated" json:"-"`
-	Name                 string       `tfsdk:"name" json:"name"`
-	UserGroupId          types.String `tfsdk:"user_group_id" json:"-"`
-	UserIds              []string     `tfsdk:"user_ids" json:"userIds"`
+	Name    string   `json:"name"`
+	UserIds []string `json:"userIds"`
 }
 
 type userGroupUpdateBody struct {
