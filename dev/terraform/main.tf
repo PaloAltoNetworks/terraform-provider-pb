@@ -42,7 +42,7 @@ provider "pb" {
 # User Group Example
 resource "pb_user_group" "example" {
   name     = "tf-test-group"
-  user_ids = ["0UR01J53935BMFGG9J1B5GC3JR0EC", "0UR01J5JNFCG8T83N0TQ254RK7CF8"]
+  user_ids = ["0UR01J53935BMFGG9J1B5GC3JR0EC", "0UR01J5NAR79KZHTTRV0M200TENK3"]
 }
 
 # Security Rule Example (once implemented)
