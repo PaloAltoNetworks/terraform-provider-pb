@@ -34,17 +34,11 @@ website/vendor
 # Keep windows files with windows line endings
 *.winfile eol=crlf
 
-# Local Terraform testing (dev/terraform/)
-dev/terraform/.terraform/
-dev/terraform/.terraform.lock.hcl
-dev/terraform/terraform.tfstate*
-dev/terraform/.terraform.tfvars
-dev/terraform/terraform.tfvars
-dev/terraform/*.tfplan
-dev/terraform/crash.log
+# Local Terraform scratch workspace (never committed)
+dev/
 
 # Provider binary (built locally)
 /bin/
 
 # Codegen scratch (spec intermediates + python venv)
-scripts/generate/temp/
+scripts/codegen/.cache/

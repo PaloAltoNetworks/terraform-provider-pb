@@ -13,7 +13,7 @@ generate:
 	cd tools; go generate ./...
 
 generate-schemas:
-	./scripts/generate.sh
+	./scripts/codegen/generate.sh
 
 fmt:
 	gofmt -s -w -e .

@@ -9,9 +9,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-ROOT="$(cd .. && pwd)"
-TMP="generate/temp"
-TRANSFORMS="generate/transforms"
+ROOT="$(cd ../.. && pwd)"
+TMP=".cache"
+TRANSFORMS="transforms"
 mkdir -p "$TMP"
 export PATH="$HOME/go/bin:$PATH"
 
