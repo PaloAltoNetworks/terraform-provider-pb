@@ -66,7 +66,6 @@ func (r *securityRuleResource) Create(ctx context.Context, req resource.CreateRe
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	validateControls(plan, &resp.Diagnostics)
 	body := bodyFromPlan(ctx, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
@@ -134,7 +133,6 @@ func (r *securityRuleResource) Update(ctx context.Context, req resource.UpdateRe
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	validateControls(plan, &resp.Diagnostics)
 	body := bodyFromPlan(ctx, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return

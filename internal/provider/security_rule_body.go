@@ -7,7 +7,6 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
@@ -22,7 +21,7 @@ type securityRuleBody struct {
 	Mode        string            `json:"mode"`
 	Description *string           `json:"description,omitempty"`
 	Scope       *shared.ScopeBody `json:"scope,omitempty"`
-	Controls    map[string]any    `json:"controls"`
+	Controls    *controlsWire     `json:"controls"`
 }
 
 // bodyFromPlan converts the planned model into the wire payload.
@@ -38,10 +37,12 @@ func bodyFromPlan(ctx context.Context, plan gen.SecurityRuleModel, diags *diag.D
 	body := securityRuleBody{
 		Name: plan.Name.ValueString(),
 		Mode: plan.Mode.ValueString(),
-		// The API rejects a missing controls key and an empty one alike
-		// (minProperties: 1), so this is always sent — never omitempty.
-		Controls: map[string]any{},
 	}
+
+	// The API rejects both a missing controls key and an empty one
+	// (minProperties: 1); controls is Required in the schema, so a valid plan
+	// always carries at least one.
+	body.Controls = controlsToWire(ctx, plan.Controls, diags)
 
 	if !plan.Description.IsNull() && !plan.Description.IsUnknown() {
 		v := plan.Description.ValueString()
@@ -55,18 +56,4 @@ func bodyFromPlan(ctx context.Context, plan gen.SecurityRuleModel, diags *diag.D
 	}
 
 	return body
-}
-
-// validateControls fails loudly while the controls tree is untranslated, so a
-// configured block is never silently omitted from the payload.
-func validateControls(plan gen.SecurityRuleModel, diags *diag.Diagnostics) {
-	if plan.Controls.IsNull() || plan.Controls.IsUnknown() {
-		return
-	}
-	diags.AddAttributeError(
-		path.Root("controls"),
-		"Controls Not Yet Supported",
-		"pb_security_rule cannot yet translate the controls block into an API "+
-			"payload. See KNOWN_ISSUES.md.",
-	)
 }

@@ -8,44 +8,40 @@ Ordered roughly by severity.
 
 ---
 
-## 1. `pb_security_rule` is unusable and unregistered
+## 1. `pb_security_rule`: controls read-back is not implemented
 
-**Status:** blocking. Withheld from `provider.Resources()` so it cannot be reached.
+**Status:** blocking. Withheld from `provider.Resources()`.
 
-The API requires `controls` on create and rejects an empty object:
+The config→wire half is done: `security_rule_controls.go` translates all 63
+controls (24 shapes, 3 of them shared by 42 controls) into the payload, with every
+wire name written out as a `json` tag. A create with real controls reaches the API
+successfully.
+
+The wire→state half is missing. `stateFromAPI` does not map `controls`, so the
+plan's values carry through — and every control the practitioner did not configure
+is Optional+Computed, hence *unknown* in the plan. Terraform then rejects the apply:
 
 ```
-POST /v1/policy/security/rules -> 400
-decode field "controls": object properties number 0 less than minimum 1
+Provider returned invalid result object after apply
+...still indicated an unknown value for pb_security_rule.test.controls.web_usb_api
 ```
 
-The spec confirms it: `controls` is in the POST body's `required` list and
-`SecurityControls` carries `minProperties: 1`. There is no valid `security_rule`
-without at least one control, so the resource cannot function until the controls
-tree is translated to the wire format.
+The GET returns the same 63-property `SecurityControls` object, so read shape
+equals write shape and the existing `*Wire` structs already describe it. What is
+needed is the mirror of `controlsToWire`: decode the response into `controlsWire`,
+then build `gen.ControlsValue`, mapping an absent control to a typed null so no
+attribute is left unknown.
 
-The tree is 63 controls in 24 distinct shapes; 42 of them collapse into three
-shared shapes (`{action}` ×34, `{action, excluded_domains}` ×5,
-`{action, included_domains}` ×3), leaving 21 bespoke. `Create`/`Update` currently
-call `validateControls`, which raises an explicit error rather than silently
-dropping a configured block.
-
-**Fix:** hand-write the config→wire conversion for every control, with unit tests
-per shape. Same work then applies to `sign_in_rule`, `customization_rule` and
-`access_and_data_rule`.
+Until then the resource cannot complete an apply.
 
 ---
 
-## 2. `pb_security_rule` never reconciles `controls` on read
+## 2. `pb_security_rule` has no unit tests
 
-**Status:** blocking, same resource.
-
-`stateFromAPI` maps `id`, `name`, `mode`, `description`, `scope`, `section` and
-`policy_profile`, but not `controls`. State therefore keeps whatever the plan had.
-Once controls can be written, drift in them would be invisible and the resource
-would report success while state and server disagree.
-
-**Fix:** the read-side half of issue 1.
+The controls translation is 63 hand-written mappings and nothing yet proves any of
+them. Each shape needs a test asserting the emitted JSON keys, in particular that
+unconfigured (unknown) attributes are omitted rather than sent as null, and that
+`javaScriptV8JitAndWebAssembly` keeps its exact spelling.
 
 ---
 
