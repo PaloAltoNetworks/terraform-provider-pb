@@ -26,6 +26,7 @@ type securityRuleAPIResponse struct {
 	Scope         shared.ScopeAPI     `json:"scope"`
 	Section       *shared.RuleSection `json:"section"`
 	PolicyProfile *shared.RuleSection `json:"policyProfile"`
+	Controls      *controlsWire       `json:"controls"`
 }
 
 // stateFromAPI builds resource state from the API response, starting from base
@@ -45,6 +46,7 @@ func stateFromAPI(ctx context.Context, api securityRuleAPIResponse, base gen.Sec
 		m.Description = types.StringValue(*api.Description)
 	}
 	m.Scope = scopeValueFromAPI(ctx, api.Scope, diags)
+	m.Controls = controlsToValue(ctx, api.Controls, diags)
 	m.Section = sectionValue(ctx, api.Section, diags)
 	m.PolicyProfile = policyProfileValue(ctx, api.PolicyProfile, diags)
 	return m

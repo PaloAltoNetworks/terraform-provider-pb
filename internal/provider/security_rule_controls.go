@@ -6,6 +6,8 @@ package provider
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -84,7 +86,7 @@ type actionPlan struct {
 }
 
 type actionWire struct {
-	Action string `json:"action"`
+	Action string `tfsdk:"action" json:"action"`
 }
 
 func actionToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *actionWire {
@@ -102,8 +104,8 @@ type excludedDomainsPlan struct {
 }
 
 type excludedDomainsWire struct {
-	Action          string   `json:"action"`
-	ExcludedDomains []string `json:"excludedDomains,omitempty"`
+	Action          string   `tfsdk:"action" json:"action"`
+	ExcludedDomains []string `tfsdk:"excluded_domains" json:"excludedDomains,omitempty"`
 }
 
 func excludedDomainsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *excludedDomainsWire {
@@ -124,8 +126,8 @@ type includedDomainsPlan struct {
 }
 
 type includedDomainsWire struct {
-	Action          string   `json:"action"`
-	IncludedDomains []string `json:"includedDomains,omitempty"`
+	Action          string   `tfsdk:"action" json:"action"`
+	IncludedDomains []string `tfsdk:"included_domains" json:"includedDomains,omitempty"`
 }
 
 func includedDomainsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *includedDomainsWire {
@@ -147,7 +149,7 @@ type extensionRefPlan struct {
 }
 
 type extensionRefWire struct {
-	Id string `json:"id"`
+	Id string `tfsdk:"id" json:"id"`
 }
 
 type allowedOrBlockedExtensionsPlan struct {
@@ -158,10 +160,10 @@ type allowedOrBlockedExtensionsPlan struct {
 }
 
 type allowedOrBlockedExtensionsWire struct {
-	BlockUnknownRisk *bool              `json:"blockUnknownRisk,omitempty"`
-	Extensions       []extensionRefWire `json:"extensions,omitempty"`
-	Mode             string             `json:"mode"`
-	RiskLevel        *string            `json:"riskLevel,omitempty"`
+	BlockUnknownRisk *bool              `tfsdk:"block_unknown_risk" json:"blockUnknownRisk,omitempty"`
+	Extensions       []extensionRefWire `tfsdk:"extensions" json:"extensions,omitempty"`
+	Mode             string             `tfsdk:"mode" json:"mode"`
+	RiskLevel        *string            `tfsdk:"risk_level" json:"riskLevel,omitempty"`
 }
 
 func allowedOrBlockedExtensionsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *allowedOrBlockedExtensionsWire {
@@ -188,9 +190,9 @@ type allowedPrintersPlan struct {
 }
 
 type allowedPrintersWire struct {
-	Action          string   `json:"action"`
-	AllowSaveAsPdf  *bool    `json:"allowSaveAsPdf,omitempty"`
-	AllowedPrinters []string `json:"allowedPrinters,omitempty"`
+	Action          string   `tfsdk:"action" json:"action"`
+	AllowSaveAsPdf  *bool    `tfsdk:"allow_save_as_pdf" json:"allowSaveAsPdf,omitempty"`
+	AllowedPrinters []string `tfsdk:"allowed_printers" json:"allowedPrinters,omitempty"`
 }
 
 func allowedPrintersToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *allowedPrintersWire {
@@ -214,10 +216,10 @@ type identityProviderPlan struct {
 }
 
 type identityProviderWire struct {
-	AuthProfileId         *string `json:"authProfileId,omitempty"`
-	ForceReauthentication *bool   `json:"forceReauthentication,omitempty"`
-	Incognito             *bool   `json:"incognito,omitempty"`
-	ProfileSource         *string `json:"profileSource,omitempty"`
+	AuthProfileId         *string `tfsdk:"auth_profile_id" json:"authProfileId,omitempty"`
+	ForceReauthentication *bool   `tfsdk:"force_reauthentication" json:"forceReauthentication,omitempty"`
+	Incognito             *bool   `tfsdk:"incognito" json:"incognito,omitempty"`
+	ProfileSource         *string `tfsdk:"profile_source" json:"profileSource,omitempty"`
 }
 
 type passkeyPlan struct {
@@ -226,8 +228,8 @@ type passkeyPlan struct {
 }
 
 type passkeyWire struct {
-	ExternalAuthenticator bool `json:"externalAuthenticator"`
-	InternalAuthenticator bool `json:"internalAuthenticator"`
+	ExternalAuthenticator bool `tfsdk:"external_authenticator" json:"externalAuthenticator"`
+	InternalAuthenticator bool `tfsdk:"internal_authenticator" json:"internalAuthenticator"`
 }
 
 type pinCodePlan struct {
@@ -236,8 +238,8 @@ type pinCodePlan struct {
 }
 
 type pinCodeWire struct {
-	MaxFailedAttempts *int64 `json:"maxFailedAttempts,omitempty"`
-	MinLength         *int64 `json:"minLength,omitempty"`
+	MaxFailedAttempts *int64 `tfsdk:"max_failed_attempts" json:"maxFailedAttempts,omitempty"`
+	MinLength         *int64 `tfsdk:"min_length" json:"minLength,omitempty"`
 }
 
 type authenticationFactorPlan struct {
@@ -252,10 +254,10 @@ type authenticationFactorPlan struct {
 // type, so the schema carries the discriminator plus all three variants as
 // optional; only the one matching method is populated on the wire.
 type authenticationFactorWire struct {
-	Method           string                `json:"method"`
-	IdentityProvider *identityProviderWire `json:"identityProvider,omitempty"`
-	Passkey          *passkeyWire          `json:"passkey,omitempty"`
-	PinCode          *pinCodeWire          `json:"pinCode,omitempty"`
+	Method           string                `tfsdk:"method" json:"method"`
+	IdentityProvider *identityProviderWire `tfsdk:"identity_provider" json:"identityProvider,omitempty"`
+	Passkey          *passkeyWire          `tfsdk:"passkey" json:"passkey,omitempty"`
+	PinCode          *pinCodeWire          `tfsdk:"pin_code" json:"pinCode,omitempty"`
 }
 
 func authenticationFactorToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *authenticationFactorWire {
@@ -302,8 +304,8 @@ type blockExtensionsByPermissionsPlan struct {
 }
 
 type blockExtensionsByPermissionsWire struct {
-	Action             string   `json:"action"`
-	BlockedPermissions []string `json:"blockedPermissions,omitempty"`
+	Action             string   `tfsdk:"action" json:"action"`
+	BlockedPermissions []string `tfsdk:"blocked_permissions" json:"blockedPermissions,omitempty"`
 }
 
 func blockExtensionsByPermissionsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *blockExtensionsByPermissionsWire {
@@ -324,8 +326,8 @@ type browserLockPlan struct {
 }
 
 type browserLockWire struct {
-	Action             string `json:"action"`
-	IdleTimeoutMinutes *int64 `json:"idleTimeoutMinutes,omitempty"`
+	Action             string `tfsdk:"action" json:"action"`
+	IdleTimeoutMinutes *int64 `tfsdk:"idle_timeout_minutes" json:"idleTimeoutMinutes,omitempty"`
 }
 
 func browserLockToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *browserLockWire {
@@ -346,8 +348,8 @@ type browserSelfProtectionPlan struct {
 }
 
 type browserSelfProtectionWire struct {
-	Action      string  `json:"action"`
-	Enforcement *string `json:"enforcement,omitempty"`
+	Action      string  `tfsdk:"action" json:"action"`
+	Enforcement *string `tfsdk:"enforcement" json:"enforcement,omitempty"`
 }
 
 func browserSelfProtectionToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *browserSelfProtectionWire {
@@ -371,11 +373,11 @@ type concurrentNumberOfDevicesPlan struct {
 }
 
 type concurrentNumberOfDevicesWire struct {
-	Action            string  `json:"action"`
-	LimitMode         *string `json:"limitMode,omitempty"`
-	MaxDesktopDevices *int64  `json:"maxDesktopDevices,omitempty"`
-	MaxMobileDevices  *int64  `json:"maxMobileDevices,omitempty"`
-	MaxTotalDevices   *int64  `json:"maxTotalDevices,omitempty"`
+	Action            string  `tfsdk:"action" json:"action"`
+	LimitMode         *string `tfsdk:"limit_mode" json:"limitMode,omitempty"`
+	MaxDesktopDevices *int64  `tfsdk:"max_desktop_devices" json:"maxDesktopDevices,omitempty"`
+	MaxMobileDevices  *int64  `tfsdk:"max_mobile_devices" json:"maxMobileDevices,omitempty"`
+	MaxTotalDevices   *int64  `tfsdk:"max_total_devices" json:"maxTotalDevices,omitempty"`
 }
 
 func concurrentNumberOfDevicesToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *concurrentNumberOfDevicesWire {
@@ -400,9 +402,9 @@ type cookiesPlan struct {
 }
 
 type cookiesWire struct {
-	Action          string   `json:"action"`
-	ExcludedDomains []string `json:"excludedDomains,omitempty"`
-	IncludedDomains []string `json:"includedDomains,omitempty"`
+	Action          string   `tfsdk:"action" json:"action"`
+	ExcludedDomains []string `tfsdk:"excluded_domains" json:"excludedDomains,omitempty"`
+	IncludedDomains []string `tfsdk:"included_domains" json:"includedDomains,omitempty"`
 }
 
 func cookiesToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *cookiesWire {
@@ -426,10 +428,10 @@ type dnsOverHttpsPlan struct {
 }
 
 type dnsOverHttpsWire struct {
-	Action      string  `json:"action"`
-	AdnsEnabled *bool   `json:"adnsEnabled,omitempty"`
-	FailureMode *string `json:"failureMode,omitempty"`
-	ResolverUrl *string `json:"resolverUrl,omitempty"`
+	Action      string  `tfsdk:"action" json:"action"`
+	AdnsEnabled *bool   `tfsdk:"adns_enabled" json:"adnsEnabled,omitempty"`
+	FailureMode *string `tfsdk:"failure_mode" json:"failureMode,omitempty"`
+	ResolverUrl *string `tfsdk:"resolver_url" json:"resolverUrl,omitempty"`
 }
 
 func dnsOverHttpsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *dnsOverHttpsWire {
@@ -452,8 +454,8 @@ type enhancedTrackingProtectionPlan struct {
 }
 
 type enhancedTrackingProtectionWire struct {
-	Action         string   `json:"action"`
-	ExcludeDomains []string `json:"excludeDomains,omitempty"`
+	Action         string   `tfsdk:"action" json:"action"`
+	ExcludeDomains []string `tfsdk:"exclude_domains" json:"excludeDomains,omitempty"`
 }
 
 func enhancedTrackingProtectionToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *enhancedTrackingProtectionWire {
@@ -476,10 +478,10 @@ type flushBrowserDataPlan struct {
 }
 
 type flushBrowserDataWire struct {
-	Action        string   `json:"action"`
-	DataTypes     []string `json:"dataTypes,omitempty"`
-	IntervalHours *int64   `json:"intervalHours,omitempty"`
-	Trigger       *string  `json:"trigger,omitempty"`
+	Action        string   `tfsdk:"action" json:"action"`
+	DataTypes     []string `tfsdk:"data_types" json:"dataTypes,omitempty"`
+	IntervalHours *int64   `tfsdk:"interval_hours" json:"intervalHours,omitempty"`
+	Trigger       *string  `tfsdk:"trigger" json:"trigger,omitempty"`
 }
 
 func flushBrowserDataToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *flushBrowserDataWire {
@@ -503,9 +505,9 @@ type forceHttpsPlan struct {
 }
 
 type forceHttpsWire struct {
-	Action          string   `json:"action"`
-	BlockBypass     *bool    `json:"blockBypass,omitempty"`
-	ExcludedDomains []string `json:"excludedDomains,omitempty"`
+	Action          string   `tfsdk:"action" json:"action"`
+	BlockBypass     *bool    `tfsdk:"block_bypass" json:"blockBypass,omitempty"`
+	ExcludedDomains []string `tfsdk:"excluded_domains" json:"excludedDomains,omitempty"`
 }
 
 func forceHttpsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *forceHttpsWire {
@@ -527,8 +529,8 @@ type ieSitePlan struct {
 }
 
 type ieSiteWire struct {
-	DocumentMode *string `json:"documentMode,omitempty"`
-	Url          string  `json:"url"`
+	DocumentMode *string `tfsdk:"document_mode" json:"documentMode,omitempty"`
+	Url          string  `tfsdk:"url" json:"url"`
 }
 
 type internetExplorerCompatibilityModePlan struct {
@@ -536,7 +538,7 @@ type internetExplorerCompatibilityModePlan struct {
 }
 
 type internetExplorerCompatibilityModeWire struct {
-	Sites []ieSiteWire `json:"sites"`
+	Sites []ieSiteWire `tfsdk:"sites" json:"sites"`
 }
 
 func internetExplorerCompatibilityModeToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *internetExplorerCompatibilityModeWire {
@@ -561,8 +563,8 @@ type keyloggingProtectionPlan struct {
 }
 
 type keyloggingProtectionWire struct {
-	Action                string `json:"action"`
-	PreventSimulatedInput *bool  `json:"preventSimulatedInput,omitempty"`
+	Action                string `tfsdk:"action" json:"action"`
+	PreventSimulatedInput *bool  `tfsdk:"prevent_simulated_input" json:"preventSimulatedInput,omitempty"`
 }
 
 func keyloggingProtectionToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *keyloggingProtectionWire {
@@ -584,9 +586,9 @@ type launchExceptionPlan struct {
 }
 
 type launchExceptionWire struct {
-	Action          string   `json:"action"`
-	Name            string   `json:"name"`
-	ProtocolSchemes []string `json:"protocolSchemes"`
+	Action          string   `tfsdk:"action" json:"action"`
+	Name            string   `tfsdk:"name" json:"name"`
+	ProtocolSchemes []string `tfsdk:"protocol_schemes" json:"protocolSchemes"`
 }
 
 type launchingExternalApplicationsPlan struct {
@@ -595,8 +597,8 @@ type launchingExternalApplicationsPlan struct {
 }
 
 type launchingExternalApplicationsWire struct {
-	Action     string                `json:"action"`
-	Exceptions []launchExceptionWire `json:"exceptions,omitempty"`
+	Action     string                `tfsdk:"action" json:"action"`
+	Exceptions []launchExceptionWire `tfsdk:"exceptions" json:"exceptions,omitempty"`
 }
 
 func launchingExternalApplicationsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *launchingExternalApplicationsWire {
@@ -627,13 +629,13 @@ type legacyPasswordManagerPlan struct {
 }
 
 type legacyPasswordManagerWire struct {
-	Action                    string  `json:"action"`
-	DisablePasswordExport     *bool   `json:"disablePasswordExport,omitempty"`
-	MfaPromptFrequencyMinutes *int64  `json:"mfaPromptFrequencyMinutes,omitempty"`
-	MfaRequired               *bool   `json:"mfaRequired,omitempty"`
-	UsePersonalStore          *bool   `json:"usePersonalStore,omitempty"`
-	UseVaultStore             *bool   `json:"useVaultStore,omitempty"`
-	VaultPermissions          *string `json:"vaultPermissions,omitempty"`
+	Action                    string  `tfsdk:"action" json:"action"`
+	DisablePasswordExport     *bool   `tfsdk:"disable_password_export" json:"disablePasswordExport,omitempty"`
+	MfaPromptFrequencyMinutes *int64  `tfsdk:"mfa_prompt_frequency_minutes" json:"mfaPromptFrequencyMinutes,omitempty"`
+	MfaRequired               *bool   `tfsdk:"mfa_required" json:"mfaRequired,omitempty"`
+	UsePersonalStore          *bool   `tfsdk:"use_personal_store" json:"usePersonalStore,omitempty"`
+	UseVaultStore             *bool   `tfsdk:"use_vault_store" json:"useVaultStore,omitempty"`
+	VaultPermissions          *string `tfsdk:"vault_permissions" json:"vaultPermissions,omitempty"`
 }
 
 func legacyPasswordManagerToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *legacyPasswordManagerWire {
@@ -660,9 +662,9 @@ type localNetworkAccessRestrictionsPlan struct {
 }
 
 type localNetworkAccessRestrictionsWire struct {
-	Action    string   `json:"action"`
-	AllowList []string `json:"allowList,omitempty"`
-	BlockList []string `json:"blockList,omitempty"`
+	Action    string   `tfsdk:"action" json:"action"`
+	AllowList []string `tfsdk:"allow_list" json:"allowList,omitempty"`
+	BlockList []string `tfsdk:"block_list" json:"blockList,omitempty"`
 }
 
 func localNetworkAccessRestrictionsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *localNetworkAccessRestrictionsWire {
@@ -684,8 +686,8 @@ type openLinksInExternalAppsPlan struct {
 }
 
 type openLinksInExternalAppsWire struct {
-	Action      string   `json:"action"`
-	AllowedApps []string `json:"allowedApps,omitempty"`
+	Action      string   `tfsdk:"action" json:"action"`
+	AllowedApps []string `tfsdk:"allowed_apps" json:"allowedApps,omitempty"`
 }
 
 func openLinksInExternalAppsToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *openLinksInExternalAppsWire {
@@ -708,10 +710,10 @@ type passwordManagerPlan struct {
 }
 
 type passwordManagerWire struct {
-	Action                    string `json:"action"`
-	MfaPromptFrequencyMinutes *int64 `json:"mfaPromptFrequencyMinutes,omitempty"`
-	MfaRequired               *bool  `json:"mfaRequired,omitempty"`
-	SharingEnabled            *bool  `json:"sharingEnabled,omitempty"`
+	Action                    string `tfsdk:"action" json:"action"`
+	MfaPromptFrequencyMinutes *int64 `tfsdk:"mfa_prompt_frequency_minutes" json:"mfaPromptFrequencyMinutes,omitempty"`
+	MfaRequired               *bool  `tfsdk:"mfa_required" json:"mfaRequired,omitempty"`
+	SharingEnabled            *bool  `tfsdk:"sharing_enabled" json:"sharingEnabled,omitempty"`
 }
 
 func passwordManagerToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *passwordManagerWire {
@@ -736,10 +738,10 @@ type sessionRefreshPlan struct {
 }
 
 type sessionRefreshWire struct {
-	Action             string  `json:"action"`
-	InactivityTimeout  *string `json:"inactivityTimeout,omitempty"`
-	MaxSessionDuration *string `json:"maxSessionDuration,omitempty"`
-	OnBrowserClosed    *bool   `json:"onBrowserClosed,omitempty"`
+	Action             string  `tfsdk:"action" json:"action"`
+	InactivityTimeout  *string `tfsdk:"inactivity_timeout" json:"inactivityTimeout,omitempty"`
+	MaxSessionDuration *string `tfsdk:"max_session_duration" json:"maxSessionDuration,omitempty"`
+	OnBrowserClosed    *bool   `tfsdk:"on_browser_closed" json:"onBrowserClosed,omitempty"`
 }
 
 func sessionRefreshToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *sessionRefreshWire {
@@ -762,8 +764,8 @@ type certificatePlan struct {
 }
 
 type certificateWire struct {
-	Content string `json:"content"`
-	Name    string `json:"name"`
+	Content string `tfsdk:"content" json:"content"`
+	Name    string `tfsdk:"name" json:"name"`
 }
 
 type trustedCertificateAuthoritiesPlan struct {
@@ -772,8 +774,8 @@ type trustedCertificateAuthoritiesPlan struct {
 }
 
 type trustedCertificateAuthoritiesWire struct {
-	AdditionalCertificates []certificateWire `json:"additionalCertificates,omitempty"`
-	Mode                   *string           `json:"mode,omitempty"`
+	AdditionalCertificates []certificateWire `tfsdk:"additional_certificates" json:"additionalCertificates,omitempty"`
+	Mode                   *string           `tfsdk:"mode" json:"mode,omitempty"`
 }
 
 func trustedCertificateAuthoritiesToWire(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *trustedCertificateAuthoritiesWire {
@@ -798,69 +800,69 @@ func trustedCertificateAuthoritiesToWire(ctx context.Context, o basetypes.Object
 // only the controls actually configured, and requires at least one
 // (minProperties: 1).
 type controlsWire struct {
-	AdvancedBrowserProtection         *actionWire                            `json:"advancedBrowserProtection,omitempty"`
-	AllowedOrBlockedExtensions        *allowedOrBlockedExtensionsWire        `json:"allowedOrBlockedExtensions,omitempty"`
-	AllowedPrinters                   *allowedPrintersWire                   `json:"allowedPrinters,omitempty"`
-	AuthenticationFactor              *authenticationFactorWire              `json:"authenticationFactor,omitempty"`
-	AuthenticationServerAllowlist     *includedDomainsWire                   `json:"authenticationServerAllowlist,omitempty"`
-	AutofillOfCreditCards             *actionWire                            `json:"autofillOfCreditCards,omitempty"`
-	AutofillOfForms                   *actionWire                            `json:"autofillOfForms,omitempty"`
-	BasicAuthenticationOverHttp       *actionWire                            `json:"basicAuthenticationOverHttp,omitempty"`
-	BlockExtensionsByPermissions      *blockExtensionsByPermissionsWire      `json:"blockExtensionsByPermissions,omitempty"`
-	BrowserHistory                    *actionWire                            `json:"browserHistory,omitempty"`
-	BrowserLock                       *browserLockWire                       `json:"browserLock,omitempty"`
-	BrowserSelfProtection             *browserSelfProtectionWire             `json:"browserSelfProtection,omitempty"`
-	Cast                              *actionWire                            `json:"cast,omitempty"`
-	ConcurrentNumberOfDevices         *concurrentNumberOfDevicesWire         `json:"concurrentNumberOfDevices,omitempty"`
-	Cookies                           *cookiesWire                           `json:"cookies,omitempty"`
-	CookiesProtection                 *actionWire                            `json:"cookiesProtection,omitempty"`
-	DeveloperToolsForExtensions       *actionWire                            `json:"developerToolsForExtensions,omitempty"`
-	DnsOverHttps                      *dnsOverHttpsWire                      `json:"dnsOverHttps,omitempty"`
-	EndProcessViaTaskManager          *actionWire                            `json:"endProcessViaTaskManager,omitempty"`
-	EnhancedTrackingProtection        *enhancedTrackingProtectionWire        `json:"enhancedTrackingProtection,omitempty"`
-	FileSystemApi                     *actionWire                            `json:"fileSystemApi,omitempty"`
-	FlushBrowserData                  *flushBrowserDataWire                  `json:"flushBrowserData,omitempty"`
-	ForceHttps                        *forceHttpsWire                        `json:"forceHttps,omitempty"`
-	GoogleCloudPrint                  *actionWire                            `json:"googleCloudPrint,omitempty"`
-	HardwareBackedKeysProtection      *actionWire                            `json:"hardwareBackedKeysProtection,omitempty"`
-	HideSensitiveDataFromExtensions   *actionWire                            `json:"hideSensitiveDataFromExtensions,omitempty"`
-	InternetExplorerCompatibilityMode *internetExplorerCompatibilityModeWire `json:"internetExplorerCompatibilityMode,omitempty"`
-	JavaScriptRunningFromOmnibox      *actionWire                            `json:"javaScriptRunningFromOmnibox,omitempty"`
-	JavaScriptV8JitAndWebAssembly     *excludedDomainsWire                   `json:"javaScriptV8JitAndWebAssembly,omitempty"`
-	KerberosDelegationAllowlist       *includedDomainsWire                   `json:"kerberosDelegationAllowlist,omitempty"`
-	KeyloggingProtection              *keyloggingProtectionWire              `json:"keyloggingProtection,omitempty"`
-	LaunchingExternalApplications     *launchingExternalApplicationsWire     `json:"launchingExternalApplications,omitempty"`
-	LegacyPasswordManager             *legacyPasswordManagerWire             `json:"legacyPasswordManager,omitempty"`
-	LocalFonts                        *actionWire                            `json:"localFonts,omitempty"`
-	LocalNetworkAccessRestrictions    *localNetworkAccessRestrictionsWire    `json:"localNetworkAccessRestrictions,omitempty"`
-	MobilePasswordSaving              *actionWire                            `json:"mobilePasswordSaving,omitempty"`
-	NativeMessagingHosts              *actionWire                            `json:"nativeMessagingHosts,omitempty"`
-	Notifications                     *excludedDomainsWire                   `json:"notifications,omitempty"`
-	OpenLinksInExternalApps           *openLinksInExternalAppsWire           `json:"openLinksInExternalApps,omitempty"`
-	PagesWithInsecureContent          *excludedDomainsWire                   `json:"pagesWithInsecureContent,omitempty"`
-	PagesWithSslErrors                *actionWire                            `json:"pagesWithSslErrors,omitempty"`
-	PasswordManager                   *passwordManagerWire                   `json:"passwordManager,omitempty"`
-	Pdfium                            *actionWire                            `json:"pdfium,omitempty"`
-	Popups                            *excludedDomainsWire                   `json:"popups,omitempty"`
-	PostQuantumKeySecurity            *actionWire                            `json:"postQuantumKeySecurity,omitempty"`
-	PrintPreview                      *actionWire                            `json:"printPreview,omitempty"`
-	QuicProtocol                      *actionWire                            `json:"quicProtocol,omitempty"`
-	RemoteDebugging                   *actionWire                            `json:"remoteDebugging,omitempty"`
-	RemoteHostFirewallTraversal       *actionWire                            `json:"remoteHostFirewallTraversal,omitempty"`
-	RestrictExtensionHostPermissions  *includedDomainsWire                   `json:"restrictExtensionHostPermissions,omitempty"`
-	SensorsApi                        *actionWire                            `json:"sensorsApi,omitempty"`
-	SessionRefresh                    *sessionRefreshWire                    `json:"sessionRefresh,omitempty"`
-	StrictOriginIsolation             *actionWire                            `json:"strictOriginIsolation,omitempty"`
-	ThirdPartyCookies                 *actionWire                            `json:"thirdPartyCookies,omitempty"`
-	TrustedCertificateAuthorities     *trustedCertificateAuthoritiesWire     `json:"trustedCertificateAuthorities,omitempty"`
-	UserDataDirectoryProtection       *actionWire                            `json:"userDataDirectoryProtection,omitempty"`
-	WebBluetoothApi                   *actionWire                            `json:"webBluetoothApi,omitempty"`
-	WebClipboardApi                   *actionWire                            `json:"webClipboardApi,omitempty"`
-	WebGlApi                          *actionWire                            `json:"webGlApi,omitempty"`
-	WebHidApi                         *actionWire                            `json:"webHidApi,omitempty"`
-	WebRtc                            *excludedDomainsWire                   `json:"webRtc,omitempty"`
-	WebSerialApi                      *actionWire                            `json:"webSerialApi,omitempty"`
-	WebUsbApi                         *actionWire                            `json:"webUsbApi,omitempty"`
+	AdvancedBrowserProtection         *actionWire                            `tfsdk:"advanced_browser_protection" json:"advancedBrowserProtection,omitempty"`
+	AllowedOrBlockedExtensions        *allowedOrBlockedExtensionsWire        `tfsdk:"allowed_or_blocked_extensions" json:"allowedOrBlockedExtensions,omitempty"`
+	AllowedPrinters                   *allowedPrintersWire                   `tfsdk:"allowed_printers" json:"allowedPrinters,omitempty"`
+	AuthenticationFactor              *authenticationFactorWire              `tfsdk:"authentication_factor" json:"authenticationFactor,omitempty"`
+	AuthenticationServerAllowlist     *includedDomainsWire                   `tfsdk:"authentication_server_allowlist" json:"authenticationServerAllowlist,omitempty"`
+	AutofillOfCreditCards             *actionWire                            `tfsdk:"autofill_of_credit_cards" json:"autofillOfCreditCards,omitempty"`
+	AutofillOfForms                   *actionWire                            `tfsdk:"autofill_of_forms" json:"autofillOfForms,omitempty"`
+	BasicAuthenticationOverHttp       *actionWire                            `tfsdk:"basic_authentication_over_http" json:"basicAuthenticationOverHttp,omitempty"`
+	BlockExtensionsByPermissions      *blockExtensionsByPermissionsWire      `tfsdk:"block_extensions_by_permissions" json:"blockExtensionsByPermissions,omitempty"`
+	BrowserHistory                    *actionWire                            `tfsdk:"browser_history" json:"browserHistory,omitempty"`
+	BrowserLock                       *browserLockWire                       `tfsdk:"browser_lock" json:"browserLock,omitempty"`
+	BrowserSelfProtection             *browserSelfProtectionWire             `tfsdk:"browser_self_protection" json:"browserSelfProtection,omitempty"`
+	Cast                              *actionWire                            `tfsdk:"cast" json:"cast,omitempty"`
+	ConcurrentNumberOfDevices         *concurrentNumberOfDevicesWire         `tfsdk:"concurrent_number_of_devices" json:"concurrentNumberOfDevices,omitempty"`
+	Cookies                           *cookiesWire                           `tfsdk:"cookies" json:"cookies,omitempty"`
+	CookiesProtection                 *actionWire                            `tfsdk:"cookies_protection" json:"cookiesProtection,omitempty"`
+	DeveloperToolsForExtensions       *actionWire                            `tfsdk:"developer_tools_for_extensions" json:"developerToolsForExtensions,omitempty"`
+	DnsOverHttps                      *dnsOverHttpsWire                      `tfsdk:"dns_over_https" json:"dnsOverHttps,omitempty"`
+	EndProcessViaTaskManager          *actionWire                            `tfsdk:"end_process_via_task_manager" json:"endProcessViaTaskManager,omitempty"`
+	EnhancedTrackingProtection        *enhancedTrackingProtectionWire        `tfsdk:"enhanced_tracking_protection" json:"enhancedTrackingProtection,omitempty"`
+	FileSystemApi                     *actionWire                            `tfsdk:"file_system_api" json:"fileSystemApi,omitempty"`
+	FlushBrowserData                  *flushBrowserDataWire                  `tfsdk:"flush_browser_data" json:"flushBrowserData,omitempty"`
+	ForceHttps                        *forceHttpsWire                        `tfsdk:"force_https" json:"forceHttps,omitempty"`
+	GoogleCloudPrint                  *actionWire                            `tfsdk:"google_cloud_print" json:"googleCloudPrint,omitempty"`
+	HardwareBackedKeysProtection      *actionWire                            `tfsdk:"hardware_backed_keys_protection" json:"hardwareBackedKeysProtection,omitempty"`
+	HideSensitiveDataFromExtensions   *actionWire                            `tfsdk:"hide_sensitive_data_from_extensions" json:"hideSensitiveDataFromExtensions,omitempty"`
+	InternetExplorerCompatibilityMode *internetExplorerCompatibilityModeWire `tfsdk:"internet_explorer_compatibility_mode" json:"internetExplorerCompatibilityMode,omitempty"`
+	JavaScriptRunningFromOmnibox      *actionWire                            `tfsdk:"java_script_running_from_omnibox" json:"javaScriptRunningFromOmnibox,omitempty"`
+	JavaScriptV8JitAndWebAssembly     *excludedDomainsWire                   `tfsdk:"java_script_v8jit_and_web_assembly" json:"javaScriptV8JitAndWebAssembly,omitempty"`
+	KerberosDelegationAllowlist       *includedDomainsWire                   `tfsdk:"kerberos_delegation_allowlist" json:"kerberosDelegationAllowlist,omitempty"`
+	KeyloggingProtection              *keyloggingProtectionWire              `tfsdk:"keylogging_protection" json:"keyloggingProtection,omitempty"`
+	LaunchingExternalApplications     *launchingExternalApplicationsWire     `tfsdk:"launching_external_applications" json:"launchingExternalApplications,omitempty"`
+	LegacyPasswordManager             *legacyPasswordManagerWire             `tfsdk:"legacy_password_manager" json:"legacyPasswordManager,omitempty"`
+	LocalFonts                        *actionWire                            `tfsdk:"local_fonts" json:"localFonts,omitempty"`
+	LocalNetworkAccessRestrictions    *localNetworkAccessRestrictionsWire    `tfsdk:"local_network_access_restrictions" json:"localNetworkAccessRestrictions,omitempty"`
+	MobilePasswordSaving              *actionWire                            `tfsdk:"mobile_password_saving" json:"mobilePasswordSaving,omitempty"`
+	NativeMessagingHosts              *actionWire                            `tfsdk:"native_messaging_hosts" json:"nativeMessagingHosts,omitempty"`
+	Notifications                     *excludedDomainsWire                   `tfsdk:"notifications" json:"notifications,omitempty"`
+	OpenLinksInExternalApps           *openLinksInExternalAppsWire           `tfsdk:"open_links_in_external_apps" json:"openLinksInExternalApps,omitempty"`
+	PagesWithInsecureContent          *excludedDomainsWire                   `tfsdk:"pages_with_insecure_content" json:"pagesWithInsecureContent,omitempty"`
+	PagesWithSslErrors                *actionWire                            `tfsdk:"pages_with_ssl_errors" json:"pagesWithSslErrors,omitempty"`
+	PasswordManager                   *passwordManagerWire                   `tfsdk:"password_manager" json:"passwordManager,omitempty"`
+	Pdfium                            *actionWire                            `tfsdk:"pdfium" json:"pdfium,omitempty"`
+	Popups                            *excludedDomainsWire                   `tfsdk:"popups" json:"popups,omitempty"`
+	PostQuantumKeySecurity            *actionWire                            `tfsdk:"post_quantum_key_security" json:"postQuantumKeySecurity,omitempty"`
+	PrintPreview                      *actionWire                            `tfsdk:"print_preview" json:"printPreview,omitempty"`
+	QuicProtocol                      *actionWire                            `tfsdk:"quic_protocol" json:"quicProtocol,omitempty"`
+	RemoteDebugging                   *actionWire                            `tfsdk:"remote_debugging" json:"remoteDebugging,omitempty"`
+	RemoteHostFirewallTraversal       *actionWire                            `tfsdk:"remote_host_firewall_traversal" json:"remoteHostFirewallTraversal,omitempty"`
+	RestrictExtensionHostPermissions  *includedDomainsWire                   `tfsdk:"restrict_extension_host_permissions" json:"restrictExtensionHostPermissions,omitempty"`
+	SensorsApi                        *actionWire                            `tfsdk:"sensors_api" json:"sensorsApi,omitempty"`
+	SessionRefresh                    *sessionRefreshWire                    `tfsdk:"session_refresh" json:"sessionRefresh,omitempty"`
+	StrictOriginIsolation             *actionWire                            `tfsdk:"strict_origin_isolation" json:"strictOriginIsolation,omitempty"`
+	ThirdPartyCookies                 *actionWire                            `tfsdk:"third_party_cookies" json:"thirdPartyCookies,omitempty"`
+	TrustedCertificateAuthorities     *trustedCertificateAuthoritiesWire     `tfsdk:"trusted_certificate_authorities" json:"trustedCertificateAuthorities,omitempty"`
+	UserDataDirectoryProtection       *actionWire                            `tfsdk:"user_data_directory_protection" json:"userDataDirectoryProtection,omitempty"`
+	WebBluetoothApi                   *actionWire                            `tfsdk:"web_bluetooth_api" json:"webBluetoothApi,omitempty"`
+	WebClipboardApi                   *actionWire                            `tfsdk:"web_clipboard_api" json:"webClipboardApi,omitempty"`
+	WebGlApi                          *actionWire                            `tfsdk:"web_gl_api" json:"webGlApi,omitempty"`
+	WebHidApi                         *actionWire                            `tfsdk:"web_hid_api" json:"webHidApi,omitempty"`
+	WebRtc                            *excludedDomainsWire                   `tfsdk:"web_rtc" json:"webRtc,omitempty"`
+	WebSerialApi                      *actionWire                            `tfsdk:"web_serial_api" json:"webSerialApi,omitempty"`
+	WebUsbApi                         *actionWire                            `tfsdk:"web_usb_api" json:"webUsbApi,omitempty"`
 }
 
 // controlsToWire translates the planned controls object into the payload.
@@ -935,4 +937,102 @@ func controlsToWire(ctx context.Context, c gen.ControlsValue, diags *diag.Diagno
 		WebSerialApi:                      actionToWire(ctx, c.WebSerialApi, diags),
 		WebUsbApi:                         actionToWire(ctx, c.WebUsbApi, diags),
 	}
+}
+
+// --- read side ------------------------------------------------------------
+
+// controlObject builds one control's state object from its decoded API form, or a
+// typed null when the response omitted that control. Leaving it unset is not an
+// option: every control is Optional+Computed, so an unconfigured one is unknown in
+// the plan and must resolve to a known value by the end of apply.
+func controlObject[T any](ctx context.Context, t attr.Type, v *T, diags *diag.Diagnostics) basetypes.ObjectValue {
+	ot, ok := t.(basetypes.ObjectType)
+	if !ok {
+		diags.AddError("Error reading Security Rule", "control attribute is not an object type")
+		return basetypes.NewObjectNull(nil)
+	}
+	if v == nil {
+		return types.ObjectNull(ot.AttrTypes)
+	}
+	o, d := types.ObjectValueFrom(ctx, ot.AttrTypes, v)
+	diags.Append(d...)
+	return o
+}
+
+// controlsToValue is the mirror of controlsToWire: it turns the decoded GET
+// response into resource state. The GET returns the same SecurityControls object
+// the write side sends, so the *Wire structs describe both directions; their tfsdk
+// tags drive the mapping back into the schema's types.
+func controlsToValue(ctx context.Context, w *controlsWire, diags *diag.Diagnostics) gen.ControlsValue {
+	if w == nil {
+		return gen.NewControlsValueNull()
+	}
+	at := gen.ControlsValue{}.AttributeTypes(ctx)
+	v, d := gen.NewControlsValue(at, map[string]attr.Value{
+		"advanced_browser_protection":          controlObject(ctx, at["advanced_browser_protection"], w.AdvancedBrowserProtection, diags),
+		"allowed_or_blocked_extensions":        controlObject(ctx, at["allowed_or_blocked_extensions"], w.AllowedOrBlockedExtensions, diags),
+		"allowed_printers":                     controlObject(ctx, at["allowed_printers"], w.AllowedPrinters, diags),
+		"authentication_factor":                controlObject(ctx, at["authentication_factor"], w.AuthenticationFactor, diags),
+		"authentication_server_allowlist":      controlObject(ctx, at["authentication_server_allowlist"], w.AuthenticationServerAllowlist, diags),
+		"autofill_of_credit_cards":             controlObject(ctx, at["autofill_of_credit_cards"], w.AutofillOfCreditCards, diags),
+		"autofill_of_forms":                    controlObject(ctx, at["autofill_of_forms"], w.AutofillOfForms, diags),
+		"basic_authentication_over_http":       controlObject(ctx, at["basic_authentication_over_http"], w.BasicAuthenticationOverHttp, diags),
+		"block_extensions_by_permissions":      controlObject(ctx, at["block_extensions_by_permissions"], w.BlockExtensionsByPermissions, diags),
+		"browser_history":                      controlObject(ctx, at["browser_history"], w.BrowserHistory, diags),
+		"browser_lock":                         controlObject(ctx, at["browser_lock"], w.BrowserLock, diags),
+		"browser_self_protection":              controlObject(ctx, at["browser_self_protection"], w.BrowserSelfProtection, diags),
+		"cast":                                 controlObject(ctx, at["cast"], w.Cast, diags),
+		"concurrent_number_of_devices":         controlObject(ctx, at["concurrent_number_of_devices"], w.ConcurrentNumberOfDevices, diags),
+		"cookies":                              controlObject(ctx, at["cookies"], w.Cookies, diags),
+		"cookies_protection":                   controlObject(ctx, at["cookies_protection"], w.CookiesProtection, diags),
+		"developer_tools_for_extensions":       controlObject(ctx, at["developer_tools_for_extensions"], w.DeveloperToolsForExtensions, diags),
+		"dns_over_https":                       controlObject(ctx, at["dns_over_https"], w.DnsOverHttps, diags),
+		"end_process_via_task_manager":         controlObject(ctx, at["end_process_via_task_manager"], w.EndProcessViaTaskManager, diags),
+		"enhanced_tracking_protection":         controlObject(ctx, at["enhanced_tracking_protection"], w.EnhancedTrackingProtection, diags),
+		"file_system_api":                      controlObject(ctx, at["file_system_api"], w.FileSystemApi, diags),
+		"flush_browser_data":                   controlObject(ctx, at["flush_browser_data"], w.FlushBrowserData, diags),
+		"force_https":                          controlObject(ctx, at["force_https"], w.ForceHttps, diags),
+		"google_cloud_print":                   controlObject(ctx, at["google_cloud_print"], w.GoogleCloudPrint, diags),
+		"hardware_backed_keys_protection":      controlObject(ctx, at["hardware_backed_keys_protection"], w.HardwareBackedKeysProtection, diags),
+		"hide_sensitive_data_from_extensions":  controlObject(ctx, at["hide_sensitive_data_from_extensions"], w.HideSensitiveDataFromExtensions, diags),
+		"internet_explorer_compatibility_mode": controlObject(ctx, at["internet_explorer_compatibility_mode"], w.InternetExplorerCompatibilityMode, diags),
+		"java_script_running_from_omnibox":     controlObject(ctx, at["java_script_running_from_omnibox"], w.JavaScriptRunningFromOmnibox, diags),
+		"java_script_v8jit_and_web_assembly":   controlObject(ctx, at["java_script_v8jit_and_web_assembly"], w.JavaScriptV8JitAndWebAssembly, diags),
+		"kerberos_delegation_allowlist":        controlObject(ctx, at["kerberos_delegation_allowlist"], w.KerberosDelegationAllowlist, diags),
+		"keylogging_protection":                controlObject(ctx, at["keylogging_protection"], w.KeyloggingProtection, diags),
+		"launching_external_applications":      controlObject(ctx, at["launching_external_applications"], w.LaunchingExternalApplications, diags),
+		"legacy_password_manager":              controlObject(ctx, at["legacy_password_manager"], w.LegacyPasswordManager, diags),
+		"local_fonts":                          controlObject(ctx, at["local_fonts"], w.LocalFonts, diags),
+		"local_network_access_restrictions":    controlObject(ctx, at["local_network_access_restrictions"], w.LocalNetworkAccessRestrictions, diags),
+		"mobile_password_saving":               controlObject(ctx, at["mobile_password_saving"], w.MobilePasswordSaving, diags),
+		"native_messaging_hosts":               controlObject(ctx, at["native_messaging_hosts"], w.NativeMessagingHosts, diags),
+		"notifications":                        controlObject(ctx, at["notifications"], w.Notifications, diags),
+		"open_links_in_external_apps":          controlObject(ctx, at["open_links_in_external_apps"], w.OpenLinksInExternalApps, diags),
+		"pages_with_insecure_content":          controlObject(ctx, at["pages_with_insecure_content"], w.PagesWithInsecureContent, diags),
+		"pages_with_ssl_errors":                controlObject(ctx, at["pages_with_ssl_errors"], w.PagesWithSslErrors, diags),
+		"password_manager":                     controlObject(ctx, at["password_manager"], w.PasswordManager, diags),
+		"pdfium":                               controlObject(ctx, at["pdfium"], w.Pdfium, diags),
+		"popups":                               controlObject(ctx, at["popups"], w.Popups, diags),
+		"post_quantum_key_security":            controlObject(ctx, at["post_quantum_key_security"], w.PostQuantumKeySecurity, diags),
+		"print_preview":                        controlObject(ctx, at["print_preview"], w.PrintPreview, diags),
+		"quic_protocol":                        controlObject(ctx, at["quic_protocol"], w.QuicProtocol, diags),
+		"remote_debugging":                     controlObject(ctx, at["remote_debugging"], w.RemoteDebugging, diags),
+		"remote_host_firewall_traversal":       controlObject(ctx, at["remote_host_firewall_traversal"], w.RemoteHostFirewallTraversal, diags),
+		"restrict_extension_host_permissions":  controlObject(ctx, at["restrict_extension_host_permissions"], w.RestrictExtensionHostPermissions, diags),
+		"sensors_api":                          controlObject(ctx, at["sensors_api"], w.SensorsApi, diags),
+		"session_refresh":                      controlObject(ctx, at["session_refresh"], w.SessionRefresh, diags),
+		"strict_origin_isolation":              controlObject(ctx, at["strict_origin_isolation"], w.StrictOriginIsolation, diags),
+		"third_party_cookies":                  controlObject(ctx, at["third_party_cookies"], w.ThirdPartyCookies, diags),
+		"trusted_certificate_authorities":      controlObject(ctx, at["trusted_certificate_authorities"], w.TrustedCertificateAuthorities, diags),
+		"user_data_directory_protection":       controlObject(ctx, at["user_data_directory_protection"], w.UserDataDirectoryProtection, diags),
+		"web_bluetooth_api":                    controlObject(ctx, at["web_bluetooth_api"], w.WebBluetoothApi, diags),
+		"web_clipboard_api":                    controlObject(ctx, at["web_clipboard_api"], w.WebClipboardApi, diags),
+		"web_gl_api":                           controlObject(ctx, at["web_gl_api"], w.WebGlApi, diags),
+		"web_hid_api":                          controlObject(ctx, at["web_hid_api"], w.WebHidApi, diags),
+		"web_rtc":                              controlObject(ctx, at["web_rtc"], w.WebRtc, diags),
+		"web_serial_api":                       controlObject(ctx, at["web_serial_api"], w.WebSerialApi, diags),
+		"web_usb_api":                          controlObject(ctx, at["web_usb_api"], w.WebUsbApi, diags),
+	})
+	diags.Append(d...)
+	return v
 }

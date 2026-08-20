@@ -8,40 +8,20 @@ Ordered roughly by severity.
 
 ---
 
-## 1. `pb_security_rule`: controls read-back is not implemented
+## 1. `pb_security_rule` has no acceptance tests
 
-**Status:** blocking. Withheld from `provider.Resources()`.
-
-The config→wire half is done: `security_rule_controls.go` translates all 63
-controls (24 shapes, 3 of them shared by 42 controls) into the payload, with every
-wire name written out as a `json` tag. A create with real controls reaches the API
-successfully.
-
-The wire→state half is missing. `stateFromAPI` does not map `controls`, so the
-plan's values carry through — and every control the practitioner did not configure
-is Optional+Computed, hence *unknown* in the plan. Terraform then rejects the apply:
-
-```
-Provider returned invalid result object after apply
-...still indicated an unknown value for pb_security_rule.test.controls.web_usb_api
-```
-
-The GET returns the same 63-property `SecurityControls` object, so read shape
-equals write shape and the existing `*Wire` structs already describe it. What is
-needed is the mirror of `controlsToWire`: decode the response into `controlsWire`,
-then build `gen.ControlsValue`, mapping an absent control to a typed null so no
-attribute is left unknown.
-
-Until then the resource cannot complete an apply.
+The controls translation is covered by unit tests (all 63 mappings validated
+against the generated schema, and every wire key pinned), and full CRUD has been
+verified by hand against staging. But there is no `_basic`/`_disappears`/
+per-attribute acceptance suite as `user_group` now has.
 
 ---
 
-## 2. `pb_security_rule` has no unit tests
+## 2. `pb_security_rule` positioning and priority are not exposed
 
-The controls translation is 63 hand-written mappings and nothing yet proves any of
-them. Each shape needs a test asserting the emitted JSON keys, in particular that
-unconfigured (unknown) attributes are omitted rather than sent as null, and that
-`javaScriptV8JitAndWebAssembly` keeps its exact spelling.
+`positioning` and `priority` are ignored in `generator_config.yml`, so rule
+ordering cannot be managed through Terraform. Deferred deliberately; revisit when
+rule ordering matters.
 
 ---
 
