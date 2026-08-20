@@ -127,9 +127,15 @@ resources:
       path: /v1/user-groups/{id}
       method: DELETE
     schema:
+      # configurationVersion is a query parameter (default "draft") that the
+      # generator hoists into the resource schema; it is not a body field and the
+      # API never echoes it, so a known planned value would flip to null on read.
       ignores:
         - metadata
         - provider
+        - configurationVersion
+        - createdAt
+        - lastUpdated
       attributes:
         aliases:
           userGroupId: id
@@ -175,6 +181,11 @@ resources:
     schema:
       ignores:
         - provider
+        - configurationVersion
+        - createdAt
+        - createdBy
+        - updatedAt
+        - updatedBy
       attributes:
         aliases:
           device-group-id: id
@@ -201,6 +212,7 @@ resources:
         - provider
         - positioning
         - priority
+        - configurationVersion
     terraform:
       read_only_attrs: [id]
 
@@ -223,6 +235,7 @@ resources:
         - provider
         - positioning
         - priority
+        - configurationVersion
     terraform:
       read_only_attrs: [id]
 
@@ -235,7 +248,7 @@ resources:
       method: GET
     update:
       path: /v1/policy/customization/rules/{id}
-      method: PATCH
+      method: PUT
     delete:
       path: /v1/policy/customization/rules/{id}
       method: DELETE
@@ -243,8 +256,11 @@ resources:
       ignores:
         - metadata
         - provider
+        - positioning
+        - priority
+        - configurationVersion
     terraform:
-      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
+      read_only_attrs: [id]
 
   access_and_data_rule:
     create:
@@ -255,7 +271,7 @@ resources:
       method: GET
     update:
       path: /v1/policy/access-and-data/rules/{id}
-      method: PATCH
+      method: PUT
     delete:
       path: /v1/policy/access-and-data/rules/{id}
       method: DELETE
@@ -263,5 +279,8 @@ resources:
       ignores:
         - metadata
         - provider
+        - positioning
+        - priority
+        - configurationVersion
     terraform:
-      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
+      read_only_attrs: [id]

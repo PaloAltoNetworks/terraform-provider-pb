@@ -4,11 +4,7 @@ package resource_user_group
 
 import (
 	"context"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -16,30 +12,10 @@ import (
 func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"configuration_version": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Configuration version to retrieve (draft, active, or version number)",
-				MarkdownDescription: "Configuration version to retrieve (draft, active, or version number)",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("^([dD]raft|[aA]ctive|[1-9][0-9]{0,9}|0CV[0-9A-Z]{26})$"), ""),
-				},
-				Default: stringdefault.StaticString("draft"),
-			},
-			"created_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Created at",
-				MarkdownDescription: "Created at",
-			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The ID of the newly created user group",
 				MarkdownDescription: "The ID of the newly created user group",
-			},
-			"last_updated": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Last updated",
-				MarkdownDescription: "Last updated",
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -63,11 +39,8 @@ func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 }
 
 type UserGroupModel struct {
-	ConfigurationVersion types.String `tfsdk:"configuration_version"`
-	CreatedAt            types.String `tfsdk:"created_at"`
-	Id                   types.String `tfsdk:"id"`
-	LastUpdated          types.String `tfsdk:"last_updated"`
-	Name                 types.String `tfsdk:"name"`
-	UserGroupId          types.String `tfsdk:"user_group_id"`
-	UserIds              types.List   `tfsdk:"user_ids"`
+	Id          types.String `tfsdk:"id"`
+	Name        types.String `tfsdk:"name"`
+	UserGroupId types.String `tfsdk:"user_group_id"`
+	UserIds     types.List   `tfsdk:"user_ids"`
 }

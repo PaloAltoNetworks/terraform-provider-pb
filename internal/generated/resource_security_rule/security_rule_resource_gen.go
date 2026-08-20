@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -25,16 +26,6 @@ import (
 func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"configuration_version": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Configuration version to retrieve (draft, active, or version number)",
-				MarkdownDescription: "Configuration version to retrieve (draft, active, or version number)",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("^([dD]raft|[aA]ctive|[1-9][0-9]{0,9}|0CV[0-9A-Z]{26})$"), ""),
-				},
-				Default: stringdefault.StaticString("draft"),
-			},
 			"controls": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"advanced_browser_protection": schema.SingleNestedAttribute{
@@ -174,6 +165,145 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Control which printers can be used when printing from Prisma Browser.",
 						MarkdownDescription: "Control which printers can be used when printing from Prisma Browser.",
+					},
+					"authentication_factor": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"identity_provider": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"auth_profile_id": schema.StringAttribute{
+										Optional:            true,
+										Computed:            true,
+										Description:         "Authentication profile ID (a CIE GUID) used when profileSource is 'custom'. Authentication profiles are managed in Cloud Identity Engine (CIE) and are not yet listed on pan.dev. To discover the valid profiles for the tenant, call the CIE API Proxy endpoints:<br>• `GET /cie/cas/v1/auth-profiles` - returns the profile list with `profile_id`, `display_name`, `mode`, `mfa_enforceable`, and `auth_types`.<br>• `GET /cie/cas/v1/detailed-auth-profiles` - returns the full per-profile IdP configuration.<br>Use the `profile_id` value from those responses as the authProfileId here. When profileSource is 'useConfiguredAuthProfile', the tenant's globally-configured profile is used and authProfileId is not required.",
+										MarkdownDescription: "Authentication profile ID (a CIE GUID) used when profileSource is 'custom'. Authentication profiles are managed in Cloud Identity Engine (CIE) and are not yet listed on pan.dev. To discover the valid profiles for the tenant, call the CIE API Proxy endpoints:<br>• `GET /cie/cas/v1/auth-profiles` - returns the profile list with `profile_id`, `display_name`, `mode`, `mfa_enforceable`, and `auth_types`.<br>• `GET /cie/cas/v1/detailed-auth-profiles` - returns the full per-profile IdP configuration.<br>Use the `profile_id` value from those responses as the authProfileId here. When profileSource is 'useConfiguredAuthProfile', the tenant's globally-configured profile is used and authProfileId is not required.",
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(1, 128),
+											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
+										},
+									},
+									"force_reauthentication": schema.BoolAttribute{
+										Optional:            true,
+										Computed:            true,
+										Description:         "Whether to force re-authentication with the IdP rather than using an existing session.",
+										MarkdownDescription: "Whether to force re-authentication with the IdP rather than using an existing session.",
+										Default:             booldefault.StaticBool(true),
+									},
+									"incognito": schema.BoolAttribute{
+										Optional:            true,
+										Computed:            true,
+										Description:         "Whether to perform IdP authentication in an isolated browser session.",
+										MarkdownDescription: "Whether to perform IdP authentication in an isolated browser session.",
+										Default:             booldefault.StaticBool(true),
+									},
+									"profile_source": schema.StringAttribute{
+										Optional:            true,
+										Computed:            true,
+										Description:         "Whether to use the configured authentication profile or specify a custom one.",
+										MarkdownDescription: "Whether to use the configured authentication profile or specify a custom one.",
+										Validators: []validator.String{
+											stringvalidator.OneOf(
+												"useConfiguredAuthProfile",
+												"custom",
+											),
+										},
+										Default: stringdefault.StaticString("useConfiguredAuthProfile"),
+									},
+								},
+								CustomType: IdentityProviderType{
+									ObjectType: types.ObjectType{
+										AttrTypes: IdentityProviderValue{}.AttributeTypes(ctx),
+									},
+								},
+								Optional:            true,
+								Computed:            true,
+								Description:         "Identity provider settings.",
+								MarkdownDescription: "Identity provider settings.",
+							},
+							"method": schema.StringAttribute{
+								Required:            true,
+								Description:         "Selects which of the following is set: pinCode, passkey, identityProvider.",
+								MarkdownDescription: "Selects which of the following is set: pinCode, passkey, identityProvider.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"pinCode",
+										"passkey",
+										"identityProvider",
+									),
+								},
+							},
+							"passkey": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"external_authenticator": schema.BoolAttribute{
+										Required:            true,
+										Description:         "Allow passkeys from external authenticators such as Yubikey, smartcard, or mobile phone.",
+										MarkdownDescription: "Allow passkeys from external authenticators such as Yubikey, smartcard, or mobile phone.",
+									},
+									"internal_authenticator": schema.BoolAttribute{
+										Required:            true,
+										Description:         "Allow passkeys from device-bound authenticators such as Windows Hello or macOS Keychain.",
+										MarkdownDescription: "Allow passkeys from device-bound authenticators such as Windows Hello or macOS Keychain.",
+									},
+								},
+								CustomType: PasskeyType{
+									ObjectType: types.ObjectType{
+										AttrTypes: PasskeyValue{}.AttributeTypes(ctx),
+									},
+								},
+								Optional:            true,
+								Computed:            true,
+								Description:         "Passkey authenticator settings.",
+								MarkdownDescription: "Passkey authenticator settings.",
+							},
+							"pin_code": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"max_failed_attempts": schema.Int64Attribute{
+										Optional:            true,
+										Computed:            true,
+										Description:         "Maximum failed PIN attempts before the user is locked out. Use 0 for unlimited.",
+										MarkdownDescription: "Maximum failed PIN attempts before the user is locked out. Use 0 for unlimited.",
+										Validators: []validator.Int64{
+											int64validator.OneOf(
+												0,
+												1,
+												2,
+												5,
+												15,
+												20,
+												30,
+											),
+										},
+										Default: int64default.StaticInt64(5),
+									},
+									"min_length": schema.Int64Attribute{
+										Optional:            true,
+										Computed:            true,
+										Description:         "Required PIN length.",
+										MarkdownDescription: "Required PIN length.",
+										Validators: []validator.Int64{
+											int64validator.Between(4, 8),
+										},
+										Default: int64default.StaticInt64(6),
+									},
+								},
+								CustomType: PinCodeType{
+									ObjectType: types.ObjectType{
+										AttrTypes: PinCodeValue{}.AttributeTypes(ctx),
+									},
+								},
+								Optional:            true,
+								Computed:            true,
+								Description:         "PIN code settings.",
+								MarkdownDescription: "PIN code settings.",
+							},
+						},
+						CustomType: AuthenticationFactorType{
+							ObjectType: types.ObjectType{
+								AttrTypes: AuthenticationFactorValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Computed:            true,
+						Description:         "The authentication factor is used to unlock the browser, or for step-up MFA.",
+						MarkdownDescription: "The authentication factor is used to unlock the browser, or for step-up MFA.",
 					},
 					"authentication_server_allowlist": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -861,6 +991,30 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Control the use of the Google Cloud Print, which might be exploited.",
 						MarkdownDescription: "Control the use of the Google Cloud Print, which might be exploited.",
+					},
+					"hardware_backed_keys_protection": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"action": schema.StringAttribute{
+								Required:            true,
+								Description:         "The action for this control.",
+								MarkdownDescription: "The action for this control.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"enable",
+										"disable",
+									),
+								},
+							},
+						},
+						CustomType: HardwareBackedKeysProtectionType{
+							ObjectType: types.ObjectType{
+								AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Computed:            true,
+						Description:         "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
+						MarkdownDescription: "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
 					},
 					"hide_sensitive_data_from_extensions": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1771,6 +1925,23 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
+							"inactivity_timeout": schema.StringAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.",
+								MarkdownDescription: "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"1min",
+										"2min",
+										"5min",
+										"15min",
+										"30min",
+										"45min",
+										"1hour",
+									),
+								},
+							},
 							"max_session_duration": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
@@ -2187,86 +2358,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The linked policy profile",
 				MarkdownDescription: "The linked policy profile",
 			},
-			"positioning": schema.SingleNestedAttribute{
-				Attributes: map[string]schema.Attribute{
-					"target": schema.SingleNestedAttribute{
-						Attributes: map[string]schema.Attribute{
-							"anchor": schema.SingleNestedAttribute{
-								Attributes: map[string]schema.Attribute{
-									"id": schema.StringAttribute{
-										Required:            true,
-										Description:         "The entity ID of the anchor item.",
-										MarkdownDescription: "The entity ID of the anchor item.",
-										Validators: []validator.String{
-											stringvalidator.LengthBetween(29, 29),
-											stringvalidator.RegexMatches(regexp.MustCompile("^0[A-Z]{2}[0-9A-Z]{26}$"), ""),
-										},
-									},
-									"type_": schema.StringAttribute{
-										Required: true,
-										Validators: []validator.String{
-											stringvalidator.OneOf(
-												"Rule",
-												"Section",
-											),
-										},
-									},
-								},
-								CustomType: AnchorType{
-									ObjectType: types.ObjectType{
-										AttrTypes: AnchorValue{}.AttributeTypes(ctx),
-									},
-								},
-								Optional: true,
-								Computed: true,
-							},
-							"position": schema.StringAttribute{
-								Required:            true,
-								Description:         "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
-								MarkdownDescription: "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
-								Validators: []validator.String{
-									stringvalidator.OneOf(
-										"top",
-										"bottom",
-										"before",
-										"after",
-									),
-								},
-							},
-							"section_id": schema.StringAttribute{
-								Optional:            true,
-								Computed:            true,
-								Description:         "The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.",
-								MarkdownDescription: "The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.",
-								Validators: []validator.String{
-									stringvalidator.LengthBetween(29, 29),
-									stringvalidator.RegexMatches(regexp.MustCompile("^0[A-Z]{2}[0-9A-Z]{26}$"), ""),
-								},
-							},
-						},
-						CustomType: TargetType{
-							ObjectType: types.ObjectType{
-								AttrTypes: TargetValue{}.AttributeTypes(ctx),
-							},
-						},
-						Required: true,
-					},
-				},
-				CustomType: PositioningType{
-					ObjectType: types.ObjectType{
-						AttrTypes: PositioningValue{}.AttributeTypes(ctx),
-					},
-				},
-				Optional:            true,
-				Computed:            true,
-				Description:         "Optional placement directive for the entity. On create, when omitted, the entity is placed at the top of the stack. On update, when omitted, the entity's current position is preserved.",
-				MarkdownDescription: "Optional placement directive for the entity. On create, when omitted, the entity is placed at the top of the stack. On update, when omitted, the entity's current position is preserved.",
-			},
-			"priority": schema.Int64Attribute{
-				Computed:            true,
-				Description:         "Order position of the rule in the list",
-				MarkdownDescription: "Order position of the rule in the list",
-			},
 			"scope": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"device_groups": schema.SingleNestedAttribute{
@@ -2438,17 +2529,14 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 }
 
 type SecurityRuleModel struct {
-	ConfigurationVersion types.String       `tfsdk:"configuration_version"`
-	Controls             ControlsValue      `tfsdk:"controls"`
-	Description          types.String       `tfsdk:"description"`
-	Id                   types.String       `tfsdk:"id"`
-	Mode                 types.String       `tfsdk:"mode"`
-	Name                 types.String       `tfsdk:"name"`
-	PolicyProfile        PolicyProfileValue `tfsdk:"policy_profile"`
-	Positioning          PositioningValue   `tfsdk:"positioning"`
-	Priority             types.Int64        `tfsdk:"priority"`
-	Scope                ScopeValue         `tfsdk:"scope"`
-	Section              SectionValue       `tfsdk:"section"`
+	Controls      ControlsValue      `tfsdk:"controls"`
+	Description   types.String       `tfsdk:"description"`
+	Id            types.String       `tfsdk:"id"`
+	Mode          types.String       `tfsdk:"mode"`
+	Name          types.String       `tfsdk:"name"`
+	PolicyProfile PolicyProfileValue `tfsdk:"policy_profile"`
+	Scope         ScopeValue         `tfsdk:"scope"`
+	Section       SectionValue       `tfsdk:"section"`
 }
 
 var _ basetypes.ObjectTypable = ControlsType{}
@@ -2528,6 +2616,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`allowed_printers expected to be basetypes.ObjectValue, was: %T`, allowedPrintersAttribute))
+	}
+
+	authenticationFactorAttribute, ok := attributes["authentication_factor"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`authentication_factor is missing from object`)
+
+		return nil, diags
+	}
+
+	authenticationFactorVal, ok := authenticationFactorAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`authentication_factor expected to be basetypes.ObjectValue, was: %T`, authenticationFactorAttribute))
 	}
 
 	authenticationServerAllowlistAttribute, ok := attributes["authentication_server_allowlist"]
@@ -2888,6 +2994,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`google_cloud_print expected to be basetypes.ObjectValue, was: %T`, googleCloudPrintAttribute))
+	}
+
+	hardwareBackedKeysProtectionAttribute, ok := attributes["hardware_backed_keys_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hardware_backed_keys_protection is missing from object`)
+
+		return nil, diags
+	}
+
+	hardwareBackedKeysProtectionVal, ok := hardwareBackedKeysProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hardware_backed_keys_protection expected to be basetypes.ObjectValue, was: %T`, hardwareBackedKeysProtectionAttribute))
 	}
 
 	hideSensitiveDataFromExtensionsAttribute, ok := attributes["hide_sensitive_data_from_extensions"]
@@ -3582,6 +3706,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		AdvancedBrowserProtection:         advancedBrowserProtectionVal,
 		AllowedOrBlockedExtensions:        allowedOrBlockedExtensionsVal,
 		AllowedPrinters:                   allowedPrintersVal,
+		AuthenticationFactor:              authenticationFactorVal,
 		AuthenticationServerAllowlist:     authenticationServerAllowlistVal,
 		AutofillOfCreditCards:             autofillOfCreditCardsVal,
 		AutofillOfForms:                   autofillOfFormsVal,
@@ -3602,6 +3727,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		FlushBrowserData:                  flushBrowserDataVal,
 		ForceHttps:                        forceHttpsVal,
 		GoogleCloudPrint:                  googleCloudPrintVal,
+		HardwareBackedKeysProtection:      hardwareBackedKeysProtectionVal,
 		HideSensitiveDataFromExtensions:   hideSensitiveDataFromExtensionsVal,
 		InternetExplorerCompatibilityMode: internetExplorerCompatibilityModeVal,
 		JavaScriptRunningFromOmnibox:      javaScriptRunningFromOmniboxVal,
@@ -3761,6 +3887,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`allowed_printers expected to be basetypes.ObjectValue, was: %T`, allowedPrintersAttribute))
 	}
 
+	authenticationFactorAttribute, ok := attributes["authentication_factor"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`authentication_factor is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	authenticationFactorVal, ok := authenticationFactorAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`authentication_factor expected to be basetypes.ObjectValue, was: %T`, authenticationFactorAttribute))
+	}
+
 	authenticationServerAllowlistAttribute, ok := attributes["authentication_server_allowlist"]
 
 	if !ok {
@@ -4119,6 +4263,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`google_cloud_print expected to be basetypes.ObjectValue, was: %T`, googleCloudPrintAttribute))
+	}
+
+	hardwareBackedKeysProtectionAttribute, ok := attributes["hardware_backed_keys_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hardware_backed_keys_protection is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	hardwareBackedKeysProtectionVal, ok := hardwareBackedKeysProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hardware_backed_keys_protection expected to be basetypes.ObjectValue, was: %T`, hardwareBackedKeysProtectionAttribute))
 	}
 
 	hideSensitiveDataFromExtensionsAttribute, ok := attributes["hide_sensitive_data_from_extensions"]
@@ -4813,6 +4975,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		AdvancedBrowserProtection:         advancedBrowserProtectionVal,
 		AllowedOrBlockedExtensions:        allowedOrBlockedExtensionsVal,
 		AllowedPrinters:                   allowedPrintersVal,
+		AuthenticationFactor:              authenticationFactorVal,
 		AuthenticationServerAllowlist:     authenticationServerAllowlistVal,
 		AutofillOfCreditCards:             autofillOfCreditCardsVal,
 		AutofillOfForms:                   autofillOfFormsVal,
@@ -4833,6 +4996,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		FlushBrowserData:                  flushBrowserDataVal,
 		ForceHttps:                        forceHttpsVal,
 		GoogleCloudPrint:                  googleCloudPrintVal,
+		HardwareBackedKeysProtection:      hardwareBackedKeysProtectionVal,
 		HideSensitiveDataFromExtensions:   hideSensitiveDataFromExtensionsVal,
 		InternetExplorerCompatibilityMode: internetExplorerCompatibilityModeVal,
 		JavaScriptRunningFromOmnibox:      javaScriptRunningFromOmniboxVal,
@@ -4946,6 +5110,7 @@ type ControlsValue struct {
 	AdvancedBrowserProtection         basetypes.ObjectValue `tfsdk:"advanced_browser_protection"`
 	AllowedOrBlockedExtensions        basetypes.ObjectValue `tfsdk:"allowed_or_blocked_extensions"`
 	AllowedPrinters                   basetypes.ObjectValue `tfsdk:"allowed_printers"`
+	AuthenticationFactor              basetypes.ObjectValue `tfsdk:"authentication_factor"`
 	AuthenticationServerAllowlist     basetypes.ObjectValue `tfsdk:"authentication_server_allowlist"`
 	AutofillOfCreditCards             basetypes.ObjectValue `tfsdk:"autofill_of_credit_cards"`
 	AutofillOfForms                   basetypes.ObjectValue `tfsdk:"autofill_of_forms"`
@@ -4966,6 +5131,7 @@ type ControlsValue struct {
 	FlushBrowserData                  basetypes.ObjectValue `tfsdk:"flush_browser_data"`
 	ForceHttps                        basetypes.ObjectValue `tfsdk:"force_https"`
 	GoogleCloudPrint                  basetypes.ObjectValue `tfsdk:"google_cloud_print"`
+	HardwareBackedKeysProtection      basetypes.ObjectValue `tfsdk:"hardware_backed_keys_protection"`
 	HideSensitiveDataFromExtensions   basetypes.ObjectValue `tfsdk:"hide_sensitive_data_from_extensions"`
 	InternetExplorerCompatibilityMode basetypes.ObjectValue `tfsdk:"internet_explorer_compatibility_mode"`
 	JavaScriptRunningFromOmnibox      basetypes.ObjectValue `tfsdk:"java_script_running_from_omnibox"`
@@ -5008,7 +5174,7 @@ type ControlsValue struct {
 }
 
 func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 61)
+	attrTypes := make(map[string]tftypes.Type, 63)
 
 	var val tftypes.Value
 	var err error
@@ -5021,6 +5187,9 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["allowed_printers"] = basetypes.ObjectType{
 		AttrTypes: AllowedPrintersValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["authentication_factor"] = basetypes.ObjectType{
+		AttrTypes: AuthenticationFactorValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["authentication_server_allowlist"] = basetypes.ObjectType{
 		AttrTypes: AuthenticationServerAllowlistValue{}.AttributeTypes(ctx),
@@ -5081,6 +5250,9 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["google_cloud_print"] = basetypes.ObjectType{
 		AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["hardware_backed_keys_protection"] = basetypes.ObjectType{
+		AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["hide_sensitive_data_from_extensions"] = basetypes.ObjectType{
 		AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
@@ -5201,7 +5373,7 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 61)
+		vals := make(map[string]tftypes.Value, 63)
 
 		val, err = v.AdvancedBrowserProtection.ToTerraformValue(ctx)
 
@@ -5226,6 +5398,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["allowed_printers"] = val
+
+		val, err = v.AuthenticationFactor.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["authentication_factor"] = val
 
 		val, err = v.AuthenticationServerAllowlist.ToTerraformValue(ctx)
 
@@ -5386,6 +5566,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["google_cloud_print"] = val
+
+		val, err = v.HardwareBackedKeysProtection.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["hardware_backed_keys_protection"] = val
 
 		val, err = v.HideSensitiveDataFromExtensions.ToTerraformValue(ctx)
 
@@ -5780,6 +5968,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		allowedPrinters = types.ObjectValueMust(
 			AllowedPrintersValue{}.AttributeTypes(ctx),
 			v.AllowedPrinters.Attributes(),
+		)
+	}
+
+	var authenticationFactor basetypes.ObjectValue
+
+	if v.AuthenticationFactor.IsNull() {
+		authenticationFactor = types.ObjectNull(
+			AuthenticationFactorValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.AuthenticationFactor.IsUnknown() {
+		authenticationFactor = types.ObjectUnknown(
+			AuthenticationFactorValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.AuthenticationFactor.IsNull() && !v.AuthenticationFactor.IsUnknown() {
+		authenticationFactor = types.ObjectValueMust(
+			AuthenticationFactorValue{}.AttributeTypes(ctx),
+			v.AuthenticationFactor.Attributes(),
 		)
 	}
 
@@ -6200,6 +6409,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		googleCloudPrint = types.ObjectValueMust(
 			GoogleCloudPrintValue{}.AttributeTypes(ctx),
 			v.GoogleCloudPrint.Attributes(),
+		)
+	}
+
+	var hardwareBackedKeysProtection basetypes.ObjectValue
+
+	if v.HardwareBackedKeysProtection.IsNull() {
+		hardwareBackedKeysProtection = types.ObjectNull(
+			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.HardwareBackedKeysProtection.IsUnknown() {
+		hardwareBackedKeysProtection = types.ObjectUnknown(
+			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.HardwareBackedKeysProtection.IsNull() && !v.HardwareBackedKeysProtection.IsUnknown() {
+		hardwareBackedKeysProtection = types.ObjectValueMust(
+			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+			v.HardwareBackedKeysProtection.Attributes(),
 		)
 	}
 
@@ -7011,6 +7241,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"allowed_printers": basetypes.ObjectType{
 			AttrTypes: AllowedPrintersValue{}.AttributeTypes(ctx),
 		},
+		"authentication_factor": basetypes.ObjectType{
+			AttrTypes: AuthenticationFactorValue{}.AttributeTypes(ctx),
+		},
 		"authentication_server_allowlist": basetypes.ObjectType{
 			AttrTypes: AuthenticationServerAllowlistValue{}.AttributeTypes(ctx),
 		},
@@ -7070,6 +7303,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		},
 		"google_cloud_print": basetypes.ObjectType{
 			AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
+		},
+		"hardware_backed_keys_protection": basetypes.ObjectType{
+			AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
 		},
 		"hide_sensitive_data_from_extensions": basetypes.ObjectType{
 			AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
@@ -7201,6 +7437,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"advanced_browser_protection":          advancedBrowserProtection,
 			"allowed_or_blocked_extensions":        allowedOrBlockedExtensions,
 			"allowed_printers":                     allowedPrinters,
+			"authentication_factor":                authenticationFactor,
 			"authentication_server_allowlist":      authenticationServerAllowlist,
 			"autofill_of_credit_cards":             autofillOfCreditCards,
 			"autofill_of_forms":                    autofillOfForms,
@@ -7221,6 +7458,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"flush_browser_data":                   flushBrowserData,
 			"force_https":                          forceHttps,
 			"google_cloud_print":                   googleCloudPrint,
+			"hardware_backed_keys_protection":      hardwareBackedKeysProtection,
 			"hide_sensitive_data_from_extensions":  hideSensitiveDataFromExtensions,
 			"internet_explorer_compatibility_mode": internetExplorerCompatibilityMode,
 			"java_script_running_from_omnibox":     javaScriptRunningFromOmnibox,
@@ -7288,6 +7526,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.AllowedPrinters.Equal(other.AllowedPrinters) {
+		return false
+	}
+
+	if !v.AuthenticationFactor.Equal(other.AuthenticationFactor) {
 		return false
 	}
 
@@ -7368,6 +7610,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.GoogleCloudPrint.Equal(other.GoogleCloudPrint) {
+		return false
+	}
+
+	if !v.HardwareBackedKeysProtection.Equal(other.HardwareBackedKeysProtection) {
 		return false
 	}
 
@@ -7545,6 +7791,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		"allowed_printers": basetypes.ObjectType{
 			AttrTypes: AllowedPrintersValue{}.AttributeTypes(ctx),
 		},
+		"authentication_factor": basetypes.ObjectType{
+			AttrTypes: AuthenticationFactorValue{}.AttributeTypes(ctx),
+		},
 		"authentication_server_allowlist": basetypes.ObjectType{
 			AttrTypes: AuthenticationServerAllowlistValue{}.AttributeTypes(ctx),
 		},
@@ -7604,6 +7853,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"google_cloud_print": basetypes.ObjectType{
 			AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
+		},
+		"hardware_backed_keys_protection": basetypes.ObjectType{
+			AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
 		},
 		"hide_sensitive_data_from_extensions": basetypes.ObjectType{
 			AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
@@ -9353,6 +9605,1823 @@ func (v AllowedPrintersValue) AttributeTypes(ctx context.Context) map[string]att
 		"allowed_printers": basetypes.ListType{
 			ElemType: types.StringType,
 		},
+	}
+}
+
+var _ basetypes.ObjectTypable = AuthenticationFactorType{}
+
+type AuthenticationFactorType struct {
+	basetypes.ObjectType
+}
+
+func (t AuthenticationFactorType) Equal(o attr.Type) bool {
+	other, ok := o.(AuthenticationFactorType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t AuthenticationFactorType) String() string {
+	return "AuthenticationFactorType"
+}
+
+func (t AuthenticationFactorType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	identityProviderAttribute, ok := attributes["identity_provider"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`identity_provider is missing from object`)
+
+		return nil, diags
+	}
+
+	identityProviderVal, ok := identityProviderAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`identity_provider expected to be basetypes.ObjectValue, was: %T`, identityProviderAttribute))
+	}
+
+	methodAttribute, ok := attributes["method"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`method is missing from object`)
+
+		return nil, diags
+	}
+
+	methodVal, ok := methodAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`method expected to be basetypes.StringValue, was: %T`, methodAttribute))
+	}
+
+	passkeyAttribute, ok := attributes["passkey"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`passkey is missing from object`)
+
+		return nil, diags
+	}
+
+	passkeyVal, ok := passkeyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`passkey expected to be basetypes.ObjectValue, was: %T`, passkeyAttribute))
+	}
+
+	pinCodeAttribute, ok := attributes["pin_code"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`pin_code is missing from object`)
+
+		return nil, diags
+	}
+
+	pinCodeVal, ok := pinCodeAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`pin_code expected to be basetypes.ObjectValue, was: %T`, pinCodeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return AuthenticationFactorValue{
+		IdentityProvider: identityProviderVal,
+		Method:           methodVal,
+		Passkey:          passkeyVal,
+		PinCode:          pinCodeVal,
+		state:            attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAuthenticationFactorValueNull() AuthenticationFactorValue {
+	return AuthenticationFactorValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewAuthenticationFactorValueUnknown() AuthenticationFactorValue {
+	return AuthenticationFactorValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewAuthenticationFactorValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (AuthenticationFactorValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing AuthenticationFactorValue Attribute Value",
+				"While creating a AuthenticationFactorValue value, a missing attribute value was detected. "+
+					"A AuthenticationFactorValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AuthenticationFactorValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid AuthenticationFactorValue Attribute Type",
+				"While creating a AuthenticationFactorValue value, an invalid attribute value was detected. "+
+					"A AuthenticationFactorValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AuthenticationFactorValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("AuthenticationFactorValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra AuthenticationFactorValue Attribute Value",
+				"While creating a AuthenticationFactorValue value, an extra attribute value was detected. "+
+					"A AuthenticationFactorValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra AuthenticationFactorValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewAuthenticationFactorValueUnknown(), diags
+	}
+
+	identityProviderAttribute, ok := attributes["identity_provider"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`identity_provider is missing from object`)
+
+		return NewAuthenticationFactorValueUnknown(), diags
+	}
+
+	identityProviderVal, ok := identityProviderAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`identity_provider expected to be basetypes.ObjectValue, was: %T`, identityProviderAttribute))
+	}
+
+	methodAttribute, ok := attributes["method"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`method is missing from object`)
+
+		return NewAuthenticationFactorValueUnknown(), diags
+	}
+
+	methodVal, ok := methodAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`method expected to be basetypes.StringValue, was: %T`, methodAttribute))
+	}
+
+	passkeyAttribute, ok := attributes["passkey"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`passkey is missing from object`)
+
+		return NewAuthenticationFactorValueUnknown(), diags
+	}
+
+	passkeyVal, ok := passkeyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`passkey expected to be basetypes.ObjectValue, was: %T`, passkeyAttribute))
+	}
+
+	pinCodeAttribute, ok := attributes["pin_code"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`pin_code is missing from object`)
+
+		return NewAuthenticationFactorValueUnknown(), diags
+	}
+
+	pinCodeVal, ok := pinCodeAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`pin_code expected to be basetypes.ObjectValue, was: %T`, pinCodeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewAuthenticationFactorValueUnknown(), diags
+	}
+
+	return AuthenticationFactorValue{
+		IdentityProvider: identityProviderVal,
+		Method:           methodVal,
+		Passkey:          passkeyVal,
+		PinCode:          pinCodeVal,
+		state:            attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAuthenticationFactorValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) AuthenticationFactorValue {
+	object, diags := NewAuthenticationFactorValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewAuthenticationFactorValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t AuthenticationFactorType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewAuthenticationFactorValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewAuthenticationFactorValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewAuthenticationFactorValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewAuthenticationFactorValueMust(AuthenticationFactorValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t AuthenticationFactorType) ValueType(ctx context.Context) attr.Value {
+	return AuthenticationFactorValue{}
+}
+
+var _ basetypes.ObjectValuable = AuthenticationFactorValue{}
+
+type AuthenticationFactorValue struct {
+	IdentityProvider basetypes.ObjectValue `tfsdk:"identity_provider"`
+	Method           basetypes.StringValue `tfsdk:"method"`
+	Passkey          basetypes.ObjectValue `tfsdk:"passkey"`
+	PinCode          basetypes.ObjectValue `tfsdk:"pin_code"`
+	state            attr.ValueState
+}
+
+func (v AuthenticationFactorValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["identity_provider"] = basetypes.ObjectType{
+		AttrTypes: IdentityProviderValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["method"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["passkey"] = basetypes.ObjectType{
+		AttrTypes: PasskeyValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["pin_code"] = basetypes.ObjectType{
+		AttrTypes: PinCodeValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 4)
+
+		val, err = v.IdentityProvider.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["identity_provider"] = val
+
+		val, err = v.Method.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["method"] = val
+
+		val, err = v.Passkey.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["passkey"] = val
+
+		val, err = v.PinCode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["pin_code"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v AuthenticationFactorValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v AuthenticationFactorValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v AuthenticationFactorValue) String() string {
+	return "AuthenticationFactorValue"
+}
+
+func (v AuthenticationFactorValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var identityProvider basetypes.ObjectValue
+
+	if v.IdentityProvider.IsNull() {
+		identityProvider = types.ObjectNull(
+			IdentityProviderValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.IdentityProvider.IsUnknown() {
+		identityProvider = types.ObjectUnknown(
+			IdentityProviderValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.IdentityProvider.IsNull() && !v.IdentityProvider.IsUnknown() {
+		identityProvider = types.ObjectValueMust(
+			IdentityProviderValue{}.AttributeTypes(ctx),
+			v.IdentityProvider.Attributes(),
+		)
+	}
+
+	var passkey basetypes.ObjectValue
+
+	if v.Passkey.IsNull() {
+		passkey = types.ObjectNull(
+			PasskeyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Passkey.IsUnknown() {
+		passkey = types.ObjectUnknown(
+			PasskeyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Passkey.IsNull() && !v.Passkey.IsUnknown() {
+		passkey = types.ObjectValueMust(
+			PasskeyValue{}.AttributeTypes(ctx),
+			v.Passkey.Attributes(),
+		)
+	}
+
+	var pinCode basetypes.ObjectValue
+
+	if v.PinCode.IsNull() {
+		pinCode = types.ObjectNull(
+			PinCodeValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.PinCode.IsUnknown() {
+		pinCode = types.ObjectUnknown(
+			PinCodeValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.PinCode.IsNull() && !v.PinCode.IsUnknown() {
+		pinCode = types.ObjectValueMust(
+			PinCodeValue{}.AttributeTypes(ctx),
+			v.PinCode.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"identity_provider": basetypes.ObjectType{
+			AttrTypes: IdentityProviderValue{}.AttributeTypes(ctx),
+		},
+		"method": basetypes.StringType{},
+		"passkey": basetypes.ObjectType{
+			AttrTypes: PasskeyValue{}.AttributeTypes(ctx),
+		},
+		"pin_code": basetypes.ObjectType{
+			AttrTypes: PinCodeValue{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"identity_provider": identityProvider,
+			"method":            v.Method,
+			"passkey":           passkey,
+			"pin_code":          pinCode,
+		})
+
+	return objVal, diags
+}
+
+func (v AuthenticationFactorValue) Equal(o attr.Value) bool {
+	other, ok := o.(AuthenticationFactorValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.IdentityProvider.Equal(other.IdentityProvider) {
+		return false
+	}
+
+	if !v.Method.Equal(other.Method) {
+		return false
+	}
+
+	if !v.Passkey.Equal(other.Passkey) {
+		return false
+	}
+
+	if !v.PinCode.Equal(other.PinCode) {
+		return false
+	}
+
+	return true
+}
+
+func (v AuthenticationFactorValue) Type(ctx context.Context) attr.Type {
+	return AuthenticationFactorType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v AuthenticationFactorValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"identity_provider": basetypes.ObjectType{
+			AttrTypes: IdentityProviderValue{}.AttributeTypes(ctx),
+		},
+		"method": basetypes.StringType{},
+		"passkey": basetypes.ObjectType{
+			AttrTypes: PasskeyValue{}.AttributeTypes(ctx),
+		},
+		"pin_code": basetypes.ObjectType{
+			AttrTypes: PinCodeValue{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = IdentityProviderType{}
+
+type IdentityProviderType struct {
+	basetypes.ObjectType
+}
+
+func (t IdentityProviderType) Equal(o attr.Type) bool {
+	other, ok := o.(IdentityProviderType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t IdentityProviderType) String() string {
+	return "IdentityProviderType"
+}
+
+func (t IdentityProviderType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	authProfileIdAttribute, ok := attributes["auth_profile_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`auth_profile_id is missing from object`)
+
+		return nil, diags
+	}
+
+	authProfileIdVal, ok := authProfileIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`auth_profile_id expected to be basetypes.StringValue, was: %T`, authProfileIdAttribute))
+	}
+
+	forceReauthenticationAttribute, ok := attributes["force_reauthentication"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`force_reauthentication is missing from object`)
+
+		return nil, diags
+	}
+
+	forceReauthenticationVal, ok := forceReauthenticationAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`force_reauthentication expected to be basetypes.BoolValue, was: %T`, forceReauthenticationAttribute))
+	}
+
+	incognitoAttribute, ok := attributes["incognito"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`incognito is missing from object`)
+
+		return nil, diags
+	}
+
+	incognitoVal, ok := incognitoAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`incognito expected to be basetypes.BoolValue, was: %T`, incognitoAttribute))
+	}
+
+	profileSourceAttribute, ok := attributes["profile_source"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`profile_source is missing from object`)
+
+		return nil, diags
+	}
+
+	profileSourceVal, ok := profileSourceAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`profile_source expected to be basetypes.StringValue, was: %T`, profileSourceAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return IdentityProviderValue{
+		AuthProfileId:         authProfileIdVal,
+		ForceReauthentication: forceReauthenticationVal,
+		Incognito:             incognitoVal,
+		ProfileSource:         profileSourceVal,
+		state:                 attr.ValueStateKnown,
+	}, diags
+}
+
+func NewIdentityProviderValueNull() IdentityProviderValue {
+	return IdentityProviderValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewIdentityProviderValueUnknown() IdentityProviderValue {
+	return IdentityProviderValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewIdentityProviderValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (IdentityProviderValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing IdentityProviderValue Attribute Value",
+				"While creating a IdentityProviderValue value, a missing attribute value was detected. "+
+					"A IdentityProviderValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("IdentityProviderValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid IdentityProviderValue Attribute Type",
+				"While creating a IdentityProviderValue value, an invalid attribute value was detected. "+
+					"A IdentityProviderValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("IdentityProviderValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("IdentityProviderValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra IdentityProviderValue Attribute Value",
+				"While creating a IdentityProviderValue value, an extra attribute value was detected. "+
+					"A IdentityProviderValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra IdentityProviderValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewIdentityProviderValueUnknown(), diags
+	}
+
+	authProfileIdAttribute, ok := attributes["auth_profile_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`auth_profile_id is missing from object`)
+
+		return NewIdentityProviderValueUnknown(), diags
+	}
+
+	authProfileIdVal, ok := authProfileIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`auth_profile_id expected to be basetypes.StringValue, was: %T`, authProfileIdAttribute))
+	}
+
+	forceReauthenticationAttribute, ok := attributes["force_reauthentication"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`force_reauthentication is missing from object`)
+
+		return NewIdentityProviderValueUnknown(), diags
+	}
+
+	forceReauthenticationVal, ok := forceReauthenticationAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`force_reauthentication expected to be basetypes.BoolValue, was: %T`, forceReauthenticationAttribute))
+	}
+
+	incognitoAttribute, ok := attributes["incognito"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`incognito is missing from object`)
+
+		return NewIdentityProviderValueUnknown(), diags
+	}
+
+	incognitoVal, ok := incognitoAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`incognito expected to be basetypes.BoolValue, was: %T`, incognitoAttribute))
+	}
+
+	profileSourceAttribute, ok := attributes["profile_source"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`profile_source is missing from object`)
+
+		return NewIdentityProviderValueUnknown(), diags
+	}
+
+	profileSourceVal, ok := profileSourceAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`profile_source expected to be basetypes.StringValue, was: %T`, profileSourceAttribute))
+	}
+
+	if diags.HasError() {
+		return NewIdentityProviderValueUnknown(), diags
+	}
+
+	return IdentityProviderValue{
+		AuthProfileId:         authProfileIdVal,
+		ForceReauthentication: forceReauthenticationVal,
+		Incognito:             incognitoVal,
+		ProfileSource:         profileSourceVal,
+		state:                 attr.ValueStateKnown,
+	}, diags
+}
+
+func NewIdentityProviderValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) IdentityProviderValue {
+	object, diags := NewIdentityProviderValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewIdentityProviderValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t IdentityProviderType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewIdentityProviderValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewIdentityProviderValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewIdentityProviderValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewIdentityProviderValueMust(IdentityProviderValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t IdentityProviderType) ValueType(ctx context.Context) attr.Value {
+	return IdentityProviderValue{}
+}
+
+var _ basetypes.ObjectValuable = IdentityProviderValue{}
+
+type IdentityProviderValue struct {
+	AuthProfileId         basetypes.StringValue `tfsdk:"auth_profile_id"`
+	ForceReauthentication basetypes.BoolValue   `tfsdk:"force_reauthentication"`
+	Incognito             basetypes.BoolValue   `tfsdk:"incognito"`
+	ProfileSource         basetypes.StringValue `tfsdk:"profile_source"`
+	state                 attr.ValueState
+}
+
+func (v IdentityProviderValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["auth_profile_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["force_reauthentication"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["incognito"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["profile_source"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 4)
+
+		val, err = v.AuthProfileId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["auth_profile_id"] = val
+
+		val, err = v.ForceReauthentication.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["force_reauthentication"] = val
+
+		val, err = v.Incognito.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["incognito"] = val
+
+		val, err = v.ProfileSource.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["profile_source"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v IdentityProviderValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v IdentityProviderValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v IdentityProviderValue) String() string {
+	return "IdentityProviderValue"
+}
+
+func (v IdentityProviderValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"auth_profile_id":        basetypes.StringType{},
+		"force_reauthentication": basetypes.BoolType{},
+		"incognito":              basetypes.BoolType{},
+		"profile_source":         basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"auth_profile_id":        v.AuthProfileId,
+			"force_reauthentication": v.ForceReauthentication,
+			"incognito":              v.Incognito,
+			"profile_source":         v.ProfileSource,
+		})
+
+	return objVal, diags
+}
+
+func (v IdentityProviderValue) Equal(o attr.Value) bool {
+	other, ok := o.(IdentityProviderValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.AuthProfileId.Equal(other.AuthProfileId) {
+		return false
+	}
+
+	if !v.ForceReauthentication.Equal(other.ForceReauthentication) {
+		return false
+	}
+
+	if !v.Incognito.Equal(other.Incognito) {
+		return false
+	}
+
+	if !v.ProfileSource.Equal(other.ProfileSource) {
+		return false
+	}
+
+	return true
+}
+
+func (v IdentityProviderValue) Type(ctx context.Context) attr.Type {
+	return IdentityProviderType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v IdentityProviderValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"auth_profile_id":        basetypes.StringType{},
+		"force_reauthentication": basetypes.BoolType{},
+		"incognito":              basetypes.BoolType{},
+		"profile_source":         basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = PasskeyType{}
+
+type PasskeyType struct {
+	basetypes.ObjectType
+}
+
+func (t PasskeyType) Equal(o attr.Type) bool {
+	other, ok := o.(PasskeyType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t PasskeyType) String() string {
+	return "PasskeyType"
+}
+
+func (t PasskeyType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	externalAuthenticatorAttribute, ok := attributes["external_authenticator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`external_authenticator is missing from object`)
+
+		return nil, diags
+	}
+
+	externalAuthenticatorVal, ok := externalAuthenticatorAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`external_authenticator expected to be basetypes.BoolValue, was: %T`, externalAuthenticatorAttribute))
+	}
+
+	internalAuthenticatorAttribute, ok := attributes["internal_authenticator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`internal_authenticator is missing from object`)
+
+		return nil, diags
+	}
+
+	internalAuthenticatorVal, ok := internalAuthenticatorAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`internal_authenticator expected to be basetypes.BoolValue, was: %T`, internalAuthenticatorAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return PasskeyValue{
+		ExternalAuthenticator: externalAuthenticatorVal,
+		InternalAuthenticator: internalAuthenticatorVal,
+		state:                 attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPasskeyValueNull() PasskeyValue {
+	return PasskeyValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewPasskeyValueUnknown() PasskeyValue {
+	return PasskeyValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewPasskeyValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PasskeyValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing PasskeyValue Attribute Value",
+				"While creating a PasskeyValue value, a missing attribute value was detected. "+
+					"A PasskeyValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PasskeyValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid PasskeyValue Attribute Type",
+				"While creating a PasskeyValue value, an invalid attribute value was detected. "+
+					"A PasskeyValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PasskeyValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PasskeyValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra PasskeyValue Attribute Value",
+				"While creating a PasskeyValue value, an extra attribute value was detected. "+
+					"A PasskeyValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra PasskeyValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewPasskeyValueUnknown(), diags
+	}
+
+	externalAuthenticatorAttribute, ok := attributes["external_authenticator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`external_authenticator is missing from object`)
+
+		return NewPasskeyValueUnknown(), diags
+	}
+
+	externalAuthenticatorVal, ok := externalAuthenticatorAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`external_authenticator expected to be basetypes.BoolValue, was: %T`, externalAuthenticatorAttribute))
+	}
+
+	internalAuthenticatorAttribute, ok := attributes["internal_authenticator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`internal_authenticator is missing from object`)
+
+		return NewPasskeyValueUnknown(), diags
+	}
+
+	internalAuthenticatorVal, ok := internalAuthenticatorAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`internal_authenticator expected to be basetypes.BoolValue, was: %T`, internalAuthenticatorAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPasskeyValueUnknown(), diags
+	}
+
+	return PasskeyValue{
+		ExternalAuthenticator: externalAuthenticatorVal,
+		InternalAuthenticator: internalAuthenticatorVal,
+		state:                 attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPasskeyValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PasskeyValue {
+	object, diags := NewPasskeyValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewPasskeyValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t PasskeyType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewPasskeyValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewPasskeyValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewPasskeyValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewPasskeyValueMust(PasskeyValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t PasskeyType) ValueType(ctx context.Context) attr.Value {
+	return PasskeyValue{}
+}
+
+var _ basetypes.ObjectValuable = PasskeyValue{}
+
+type PasskeyValue struct {
+	ExternalAuthenticator basetypes.BoolValue `tfsdk:"external_authenticator"`
+	InternalAuthenticator basetypes.BoolValue `tfsdk:"internal_authenticator"`
+	state                 attr.ValueState
+}
+
+func (v PasskeyValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["external_authenticator"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["internal_authenticator"] = basetypes.BoolType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.ExternalAuthenticator.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["external_authenticator"] = val
+
+		val, err = v.InternalAuthenticator.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["internal_authenticator"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v PasskeyValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v PasskeyValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v PasskeyValue) String() string {
+	return "PasskeyValue"
+}
+
+func (v PasskeyValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"external_authenticator": basetypes.BoolType{},
+		"internal_authenticator": basetypes.BoolType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"external_authenticator": v.ExternalAuthenticator,
+			"internal_authenticator": v.InternalAuthenticator,
+		})
+
+	return objVal, diags
+}
+
+func (v PasskeyValue) Equal(o attr.Value) bool {
+	other, ok := o.(PasskeyValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.ExternalAuthenticator.Equal(other.ExternalAuthenticator) {
+		return false
+	}
+
+	if !v.InternalAuthenticator.Equal(other.InternalAuthenticator) {
+		return false
+	}
+
+	return true
+}
+
+func (v PasskeyValue) Type(ctx context.Context) attr.Type {
+	return PasskeyType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v PasskeyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"external_authenticator": basetypes.BoolType{},
+		"internal_authenticator": basetypes.BoolType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = PinCodeType{}
+
+type PinCodeType struct {
+	basetypes.ObjectType
+}
+
+func (t PinCodeType) Equal(o attr.Type) bool {
+	other, ok := o.(PinCodeType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t PinCodeType) String() string {
+	return "PinCodeType"
+}
+
+func (t PinCodeType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	maxFailedAttemptsAttribute, ok := attributes["max_failed_attempts"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`max_failed_attempts is missing from object`)
+
+		return nil, diags
+	}
+
+	maxFailedAttemptsVal, ok := maxFailedAttemptsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`max_failed_attempts expected to be basetypes.Int64Value, was: %T`, maxFailedAttemptsAttribute))
+	}
+
+	minLengthAttribute, ok := attributes["min_length"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`min_length is missing from object`)
+
+		return nil, diags
+	}
+
+	minLengthVal, ok := minLengthAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`min_length expected to be basetypes.Int64Value, was: %T`, minLengthAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return PinCodeValue{
+		MaxFailedAttempts: maxFailedAttemptsVal,
+		MinLength:         minLengthVal,
+		state:             attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPinCodeValueNull() PinCodeValue {
+	return PinCodeValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewPinCodeValueUnknown() PinCodeValue {
+	return PinCodeValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewPinCodeValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PinCodeValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing PinCodeValue Attribute Value",
+				"While creating a PinCodeValue value, a missing attribute value was detected. "+
+					"A PinCodeValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PinCodeValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid PinCodeValue Attribute Type",
+				"While creating a PinCodeValue value, an invalid attribute value was detected. "+
+					"A PinCodeValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PinCodeValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PinCodeValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra PinCodeValue Attribute Value",
+				"While creating a PinCodeValue value, an extra attribute value was detected. "+
+					"A PinCodeValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra PinCodeValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewPinCodeValueUnknown(), diags
+	}
+
+	maxFailedAttemptsAttribute, ok := attributes["max_failed_attempts"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`max_failed_attempts is missing from object`)
+
+		return NewPinCodeValueUnknown(), diags
+	}
+
+	maxFailedAttemptsVal, ok := maxFailedAttemptsAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`max_failed_attempts expected to be basetypes.Int64Value, was: %T`, maxFailedAttemptsAttribute))
+	}
+
+	minLengthAttribute, ok := attributes["min_length"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`min_length is missing from object`)
+
+		return NewPinCodeValueUnknown(), diags
+	}
+
+	minLengthVal, ok := minLengthAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`min_length expected to be basetypes.Int64Value, was: %T`, minLengthAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPinCodeValueUnknown(), diags
+	}
+
+	return PinCodeValue{
+		MaxFailedAttempts: maxFailedAttemptsVal,
+		MinLength:         minLengthVal,
+		state:             attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPinCodeValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PinCodeValue {
+	object, diags := NewPinCodeValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewPinCodeValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t PinCodeType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewPinCodeValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewPinCodeValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewPinCodeValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewPinCodeValueMust(PinCodeValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t PinCodeType) ValueType(ctx context.Context) attr.Value {
+	return PinCodeValue{}
+}
+
+var _ basetypes.ObjectValuable = PinCodeValue{}
+
+type PinCodeValue struct {
+	MaxFailedAttempts basetypes.Int64Value `tfsdk:"max_failed_attempts"`
+	MinLength         basetypes.Int64Value `tfsdk:"min_length"`
+	state             attr.ValueState
+}
+
+func (v PinCodeValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["max_failed_attempts"] = basetypes.Int64Type{}.TerraformType(ctx)
+	attrTypes["min_length"] = basetypes.Int64Type{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.MaxFailedAttempts.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["max_failed_attempts"] = val
+
+		val, err = v.MinLength.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["min_length"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v PinCodeValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v PinCodeValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v PinCodeValue) String() string {
+	return "PinCodeValue"
+}
+
+func (v PinCodeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"max_failed_attempts": basetypes.Int64Type{},
+		"min_length":          basetypes.Int64Type{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"max_failed_attempts": v.MaxFailedAttempts,
+			"min_length":          v.MinLength,
+		})
+
+	return objVal, diags
+}
+
+func (v PinCodeValue) Equal(o attr.Value) bool {
+	other, ok := o.(PinCodeValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.MaxFailedAttempts.Equal(other.MaxFailedAttempts) {
+		return false
+	}
+
+	if !v.MinLength.Equal(other.MinLength) {
+		return false
+	}
+
+	return true
+}
+
+func (v PinCodeValue) Type(ctx context.Context) attr.Type {
+	return PinCodeType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v PinCodeValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"max_failed_attempts": basetypes.Int64Type{},
+		"min_length":          basetypes.Int64Type{},
 	}
 }
 
@@ -17074,6 +19143,330 @@ func (v GoogleCloudPrintValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v GoogleCloudPrintValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"action": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = HardwareBackedKeysProtectionType{}
+
+type HardwareBackedKeysProtectionType struct {
+	basetypes.ObjectType
+}
+
+func (t HardwareBackedKeysProtectionType) Equal(o attr.Type) bool {
+	other, ok := o.(HardwareBackedKeysProtectionType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t HardwareBackedKeysProtectionType) String() string {
+	return "HardwareBackedKeysProtectionType"
+}
+
+func (t HardwareBackedKeysProtectionType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return nil, diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return HardwareBackedKeysProtectionValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewHardwareBackedKeysProtectionValueNull() HardwareBackedKeysProtectionValue {
+	return HardwareBackedKeysProtectionValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewHardwareBackedKeysProtectionValueUnknown() HardwareBackedKeysProtectionValue {
+	return HardwareBackedKeysProtectionValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewHardwareBackedKeysProtectionValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (HardwareBackedKeysProtectionValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing HardwareBackedKeysProtectionValue Attribute Value",
+				"While creating a HardwareBackedKeysProtectionValue value, a missing attribute value was detected. "+
+					"A HardwareBackedKeysProtectionValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid HardwareBackedKeysProtectionValue Attribute Type",
+				"While creating a HardwareBackedKeysProtectionValue value, an invalid attribute value was detected. "+
+					"A HardwareBackedKeysProtectionValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra HardwareBackedKeysProtectionValue Attribute Value",
+				"While creating a HardwareBackedKeysProtectionValue value, an extra attribute value was detected. "+
+					"A HardwareBackedKeysProtectionValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra HardwareBackedKeysProtectionValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewHardwareBackedKeysProtectionValueUnknown(), diags
+	}
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return NewHardwareBackedKeysProtectionValueUnknown(), diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return NewHardwareBackedKeysProtectionValueUnknown(), diags
+	}
+
+	return HardwareBackedKeysProtectionValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewHardwareBackedKeysProtectionValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) HardwareBackedKeysProtectionValue {
+	object, diags := NewHardwareBackedKeysProtectionValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewHardwareBackedKeysProtectionValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t HardwareBackedKeysProtectionType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewHardwareBackedKeysProtectionValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewHardwareBackedKeysProtectionValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewHardwareBackedKeysProtectionValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewHardwareBackedKeysProtectionValueMust(HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t HardwareBackedKeysProtectionType) ValueType(ctx context.Context) attr.Value {
+	return HardwareBackedKeysProtectionValue{}
+}
+
+var _ basetypes.ObjectValuable = HardwareBackedKeysProtectionValue{}
+
+type HardwareBackedKeysProtectionValue struct {
+	Action basetypes.StringValue `tfsdk:"action"`
+	state  attr.ValueState
+}
+
+func (v HardwareBackedKeysProtectionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Action.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["action"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v HardwareBackedKeysProtectionValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v HardwareBackedKeysProtectionValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v HardwareBackedKeysProtectionValue) String() string {
+	return "HardwareBackedKeysProtectionValue"
+}
+
+func (v HardwareBackedKeysProtectionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"action": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"action": v.Action,
+		})
+
+	return objVal, diags
+}
+
+func (v HardwareBackedKeysProtectionValue) Equal(o attr.Value) bool {
+	other, ok := o.(HardwareBackedKeysProtectionValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Action.Equal(other.Action) {
+		return false
+	}
+
+	return true
+}
+
+func (v HardwareBackedKeysProtectionValue) Type(ctx context.Context) attr.Type {
+	return HardwareBackedKeysProtectionType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v HardwareBackedKeysProtectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 	}
@@ -27806,6 +30199,24 @@ func (t SessionRefreshType) ValueFromObject(ctx context.Context, in basetypes.Ob
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	inactivityTimeoutAttribute, ok := attributes["inactivity_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`inactivity_timeout is missing from object`)
+
+		return nil, diags
+	}
+
+	inactivityTimeoutVal, ok := inactivityTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`inactivity_timeout expected to be basetypes.StringValue, was: %T`, inactivityTimeoutAttribute))
+	}
+
 	maxSessionDurationAttribute, ok := attributes["max_session_duration"]
 
 	if !ok {
@@ -27848,6 +30259,7 @@ func (t SessionRefreshType) ValueFromObject(ctx context.Context, in basetypes.Ob
 
 	return SessionRefreshValue{
 		Action:             actionVal,
+		InactivityTimeout:  inactivityTimeoutVal,
 		MaxSessionDuration: maxSessionDurationVal,
 		OnBrowserClosed:    onBrowserClosedVal,
 		state:              attr.ValueStateKnown,
@@ -27935,6 +30347,24 @@ func NewSessionRefreshValue(attributeTypes map[string]attr.Type, attributes map[
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	inactivityTimeoutAttribute, ok := attributes["inactivity_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`inactivity_timeout is missing from object`)
+
+		return NewSessionRefreshValueUnknown(), diags
+	}
+
+	inactivityTimeoutVal, ok := inactivityTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`inactivity_timeout expected to be basetypes.StringValue, was: %T`, inactivityTimeoutAttribute))
+	}
+
 	maxSessionDurationAttribute, ok := attributes["max_session_duration"]
 
 	if !ok {
@@ -27977,6 +30407,7 @@ func NewSessionRefreshValue(attributeTypes map[string]attr.Type, attributes map[
 
 	return SessionRefreshValue{
 		Action:             actionVal,
+		InactivityTimeout:  inactivityTimeoutVal,
 		MaxSessionDuration: maxSessionDurationVal,
 		OnBrowserClosed:    onBrowserClosedVal,
 		state:              attr.ValueStateKnown,
@@ -28052,18 +30483,20 @@ var _ basetypes.ObjectValuable = SessionRefreshValue{}
 
 type SessionRefreshValue struct {
 	Action             basetypes.StringValue `tfsdk:"action"`
+	InactivityTimeout  basetypes.StringValue `tfsdk:"inactivity_timeout"`
 	MaxSessionDuration basetypes.StringValue `tfsdk:"max_session_duration"`
 	OnBrowserClosed    basetypes.BoolValue   `tfsdk:"on_browser_closed"`
 	state              attr.ValueState
 }
 
 func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
+	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["inactivity_timeout"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["max_session_duration"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["on_browser_closed"] = basetypes.BoolType{}.TerraformType(ctx)
 
@@ -28071,7 +30504,7 @@ func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
+		vals := make(map[string]tftypes.Value, 4)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -28080,6 +30513,14 @@ func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 		}
 
 		vals["action"] = val
+
+		val, err = v.InactivityTimeout.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["inactivity_timeout"] = val
 
 		val, err = v.MaxSessionDuration.ToTerraformValue(ctx)
 
@@ -28128,6 +30569,7 @@ func (v SessionRefreshValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	attributeTypes := map[string]attr.Type{
 		"action":               basetypes.StringType{},
+		"inactivity_timeout":   basetypes.StringType{},
 		"max_session_duration": basetypes.StringType{},
 		"on_browser_closed":    basetypes.BoolType{},
 	}
@@ -28144,6 +30586,7 @@ func (v SessionRefreshValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 		attributeTypes,
 		map[string]attr.Value{
 			"action":               v.Action,
+			"inactivity_timeout":   v.InactivityTimeout,
 			"max_session_duration": v.MaxSessionDuration,
 			"on_browser_closed":    v.OnBrowserClosed,
 		})
@@ -28170,6 +30613,10 @@ func (v SessionRefreshValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.InactivityTimeout.Equal(other.InactivityTimeout) {
+		return false
+	}
+
 	if !v.MaxSessionDuration.Equal(other.MaxSessionDuration) {
 		return false
 	}
@@ -28192,6 +30639,7 @@ func (v SessionRefreshValue) Type(ctx context.Context) attr.Type {
 func (v SessionRefreshValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action":               basetypes.StringType{},
+		"inactivity_timeout":   basetypes.StringType{},
 		"max_session_duration": basetypes.StringType{},
 		"on_browser_closed":    basetypes.BoolType{},
 	}
@@ -32688,1197 +35136,6 @@ func (v PolicyProfileValue) AttributeTypes(ctx context.Context) map[string]attr.
 	return map[string]attr.Type{
 		"id":   basetypes.StringType{},
 		"name": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = PositioningType{}
-
-type PositioningType struct {
-	basetypes.ObjectType
-}
-
-func (t PositioningType) Equal(o attr.Type) bool {
-	other, ok := o.(PositioningType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t PositioningType) String() string {
-	return "PositioningType"
-}
-
-func (t PositioningType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	targetAttribute, ok := attributes["target"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`target is missing from object`)
-
-		return nil, diags
-	}
-
-	targetVal, ok := targetAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`target expected to be basetypes.ObjectValue, was: %T`, targetAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return PositioningValue{
-		Target: targetVal,
-		state:  attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPositioningValueNull() PositioningValue {
-	return PositioningValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewPositioningValueUnknown() PositioningValue {
-	return PositioningValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewPositioningValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PositioningValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing PositioningValue Attribute Value",
-				"While creating a PositioningValue value, a missing attribute value was detected. "+
-					"A PositioningValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PositioningValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid PositioningValue Attribute Type",
-				"While creating a PositioningValue value, an invalid attribute value was detected. "+
-					"A PositioningValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PositioningValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PositioningValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra PositioningValue Attribute Value",
-				"While creating a PositioningValue value, an extra attribute value was detected. "+
-					"A PositioningValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PositioningValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewPositioningValueUnknown(), diags
-	}
-
-	targetAttribute, ok := attributes["target"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`target is missing from object`)
-
-		return NewPositioningValueUnknown(), diags
-	}
-
-	targetVal, ok := targetAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`target expected to be basetypes.ObjectValue, was: %T`, targetAttribute))
-	}
-
-	if diags.HasError() {
-		return NewPositioningValueUnknown(), diags
-	}
-
-	return PositioningValue{
-		Target: targetVal,
-		state:  attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPositioningValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PositioningValue {
-	object, diags := NewPositioningValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewPositioningValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t PositioningType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewPositioningValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewPositioningValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewPositioningValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewPositioningValueMust(PositioningValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t PositioningType) ValueType(ctx context.Context) attr.Value {
-	return PositioningValue{}
-}
-
-var _ basetypes.ObjectValuable = PositioningValue{}
-
-type PositioningValue struct {
-	Target basetypes.ObjectValue `tfsdk:"target"`
-	state  attr.ValueState
-}
-
-func (v PositioningValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 1)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["target"] = basetypes.ObjectType{
-		AttrTypes: TargetValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 1)
-
-		val, err = v.Target.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["target"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v PositioningValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v PositioningValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v PositioningValue) String() string {
-	return "PositioningValue"
-}
-
-func (v PositioningValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	var target basetypes.ObjectValue
-
-	if v.Target.IsNull() {
-		target = types.ObjectNull(
-			TargetValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.Target.IsUnknown() {
-		target = types.ObjectUnknown(
-			TargetValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.Target.IsNull() && !v.Target.IsUnknown() {
-		target = types.ObjectValueMust(
-			TargetValue{}.AttributeTypes(ctx),
-			v.Target.Attributes(),
-		)
-	}
-
-	attributeTypes := map[string]attr.Type{
-		"target": basetypes.ObjectType{
-			AttrTypes: TargetValue{}.AttributeTypes(ctx),
-		},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"target": target,
-		})
-
-	return objVal, diags
-}
-
-func (v PositioningValue) Equal(o attr.Value) bool {
-	other, ok := o.(PositioningValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Target.Equal(other.Target) {
-		return false
-	}
-
-	return true
-}
-
-func (v PositioningValue) Type(ctx context.Context) attr.Type {
-	return PositioningType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v PositioningValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"target": basetypes.ObjectType{
-			AttrTypes: TargetValue{}.AttributeTypes(ctx),
-		},
-	}
-}
-
-var _ basetypes.ObjectTypable = TargetType{}
-
-type TargetType struct {
-	basetypes.ObjectType
-}
-
-func (t TargetType) Equal(o attr.Type) bool {
-	other, ok := o.(TargetType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t TargetType) String() string {
-	return "TargetType"
-}
-
-func (t TargetType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	anchorAttribute, ok := attributes["anchor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`anchor is missing from object`)
-
-		return nil, diags
-	}
-
-	anchorVal, ok := anchorAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`anchor expected to be basetypes.ObjectValue, was: %T`, anchorAttribute))
-	}
-
-	positionAttribute, ok := attributes["position"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`position is missing from object`)
-
-		return nil, diags
-	}
-
-	positionVal, ok := positionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`position expected to be basetypes.StringValue, was: %T`, positionAttribute))
-	}
-
-	sectionIdAttribute, ok := attributes["section_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`section_id is missing from object`)
-
-		return nil, diags
-	}
-
-	sectionIdVal, ok := sectionIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`section_id expected to be basetypes.StringValue, was: %T`, sectionIdAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return TargetValue{
-		Anchor:    anchorVal,
-		Position:  positionVal,
-		SectionId: sectionIdVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewTargetValueNull() TargetValue {
-	return TargetValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewTargetValueUnknown() TargetValue {
-	return TargetValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewTargetValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (TargetValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing TargetValue Attribute Value",
-				"While creating a TargetValue value, a missing attribute value was detected. "+
-					"A TargetValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("TargetValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid TargetValue Attribute Type",
-				"While creating a TargetValue value, an invalid attribute value was detected. "+
-					"A TargetValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("TargetValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("TargetValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra TargetValue Attribute Value",
-				"While creating a TargetValue value, an extra attribute value was detected. "+
-					"A TargetValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra TargetValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewTargetValueUnknown(), diags
-	}
-
-	anchorAttribute, ok := attributes["anchor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`anchor is missing from object`)
-
-		return NewTargetValueUnknown(), diags
-	}
-
-	anchorVal, ok := anchorAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`anchor expected to be basetypes.ObjectValue, was: %T`, anchorAttribute))
-	}
-
-	positionAttribute, ok := attributes["position"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`position is missing from object`)
-
-		return NewTargetValueUnknown(), diags
-	}
-
-	positionVal, ok := positionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`position expected to be basetypes.StringValue, was: %T`, positionAttribute))
-	}
-
-	sectionIdAttribute, ok := attributes["section_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`section_id is missing from object`)
-
-		return NewTargetValueUnknown(), diags
-	}
-
-	sectionIdVal, ok := sectionIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`section_id expected to be basetypes.StringValue, was: %T`, sectionIdAttribute))
-	}
-
-	if diags.HasError() {
-		return NewTargetValueUnknown(), diags
-	}
-
-	return TargetValue{
-		Anchor:    anchorVal,
-		Position:  positionVal,
-		SectionId: sectionIdVal,
-		state:     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewTargetValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) TargetValue {
-	object, diags := NewTargetValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewTargetValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t TargetType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewTargetValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewTargetValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewTargetValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewTargetValueMust(TargetValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t TargetType) ValueType(ctx context.Context) attr.Value {
-	return TargetValue{}
-}
-
-var _ basetypes.ObjectValuable = TargetValue{}
-
-type TargetValue struct {
-	Anchor    basetypes.ObjectValue `tfsdk:"anchor"`
-	Position  basetypes.StringValue `tfsdk:"position"`
-	SectionId basetypes.StringValue `tfsdk:"section_id"`
-	state     attr.ValueState
-}
-
-func (v TargetValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["anchor"] = basetypes.ObjectType{
-		AttrTypes: AnchorValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["position"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["section_id"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
-
-		val, err = v.Anchor.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["anchor"] = val
-
-		val, err = v.Position.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["position"] = val
-
-		val, err = v.SectionId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["section_id"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v TargetValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v TargetValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v TargetValue) String() string {
-	return "TargetValue"
-}
-
-func (v TargetValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	var anchor basetypes.ObjectValue
-
-	if v.Anchor.IsNull() {
-		anchor = types.ObjectNull(
-			AnchorValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.Anchor.IsUnknown() {
-		anchor = types.ObjectUnknown(
-			AnchorValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.Anchor.IsNull() && !v.Anchor.IsUnknown() {
-		anchor = types.ObjectValueMust(
-			AnchorValue{}.AttributeTypes(ctx),
-			v.Anchor.Attributes(),
-		)
-	}
-
-	attributeTypes := map[string]attr.Type{
-		"anchor": basetypes.ObjectType{
-			AttrTypes: AnchorValue{}.AttributeTypes(ctx),
-		},
-		"position":   basetypes.StringType{},
-		"section_id": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"anchor":     anchor,
-			"position":   v.Position,
-			"section_id": v.SectionId,
-		})
-
-	return objVal, diags
-}
-
-func (v TargetValue) Equal(o attr.Value) bool {
-	other, ok := o.(TargetValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Anchor.Equal(other.Anchor) {
-		return false
-	}
-
-	if !v.Position.Equal(other.Position) {
-		return false
-	}
-
-	if !v.SectionId.Equal(other.SectionId) {
-		return false
-	}
-
-	return true
-}
-
-func (v TargetValue) Type(ctx context.Context) attr.Type {
-	return TargetType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v TargetValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"anchor": basetypes.ObjectType{
-			AttrTypes: AnchorValue{}.AttributeTypes(ctx),
-		},
-		"position":   basetypes.StringType{},
-		"section_id": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = AnchorType{}
-
-type AnchorType struct {
-	basetypes.ObjectType
-}
-
-func (t AnchorType) Equal(o attr.Type) bool {
-	other, ok := o.(AnchorType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t AnchorType) String() string {
-	return "AnchorType"
-}
-
-func (t AnchorType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	idAttribute, ok := attributes["id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`id is missing from object`)
-
-		return nil, diags
-	}
-
-	idVal, ok := idAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
-	}
-
-	type_Attribute, ok := attributes["type_"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`type_ is missing from object`)
-
-		return nil, diags
-	}
-
-	type_Val, ok := type_Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`type_ expected to be basetypes.StringValue, was: %T`, type_Attribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return AnchorValue{
-		Id:    idVal,
-		Type_: type_Val,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewAnchorValueNull() AnchorValue {
-	return AnchorValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewAnchorValueUnknown() AnchorValue {
-	return AnchorValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewAnchorValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (AnchorValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing AnchorValue Attribute Value",
-				"While creating a AnchorValue value, a missing attribute value was detected. "+
-					"A AnchorValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("AnchorValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid AnchorValue Attribute Type",
-				"While creating a AnchorValue value, an invalid attribute value was detected. "+
-					"A AnchorValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("AnchorValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("AnchorValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra AnchorValue Attribute Value",
-				"While creating a AnchorValue value, an extra attribute value was detected. "+
-					"A AnchorValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra AnchorValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewAnchorValueUnknown(), diags
-	}
-
-	idAttribute, ok := attributes["id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`id is missing from object`)
-
-		return NewAnchorValueUnknown(), diags
-	}
-
-	idVal, ok := idAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
-	}
-
-	type_Attribute, ok := attributes["type_"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`type_ is missing from object`)
-
-		return NewAnchorValueUnknown(), diags
-	}
-
-	type_Val, ok := type_Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`type_ expected to be basetypes.StringValue, was: %T`, type_Attribute))
-	}
-
-	if diags.HasError() {
-		return NewAnchorValueUnknown(), diags
-	}
-
-	return AnchorValue{
-		Id:    idVal,
-		Type_: type_Val,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewAnchorValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) AnchorValue {
-	object, diags := NewAnchorValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewAnchorValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t AnchorType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewAnchorValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewAnchorValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewAnchorValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewAnchorValueMust(AnchorValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t AnchorType) ValueType(ctx context.Context) attr.Value {
-	return AnchorValue{}
-}
-
-var _ basetypes.ObjectValuable = AnchorValue{}
-
-type AnchorValue struct {
-	Id    basetypes.StringValue `tfsdk:"id"`
-	Type_ basetypes.StringValue `tfsdk:"type_"`
-	state attr.ValueState
-}
-
-func (v AnchorValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["type_"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Id.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["id"] = val
-
-		val, err = v.Type_.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["type_"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v AnchorValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v AnchorValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v AnchorValue) String() string {
-	return "AnchorValue"
-}
-
-func (v AnchorValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"id":    basetypes.StringType{},
-		"type_": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"id":    v.Id,
-			"type_": v.Type_,
-		})
-
-	return objVal, diags
-}
-
-func (v AnchorValue) Equal(o attr.Value) bool {
-	other, ok := o.(AnchorValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Id.Equal(other.Id) {
-		return false
-	}
-
-	if !v.Type_.Equal(other.Type_) {
-		return false
-	}
-
-	return true
-}
-
-func (v AnchorValue) Type(ctx context.Context) attr.Type {
-	return AnchorType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v AnchorValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"id":    basetypes.StringType{},
-		"type_": basetypes.StringType{},
 	}
 }
 
