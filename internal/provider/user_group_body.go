@@ -15,7 +15,7 @@ type userGroupCreateBody struct {
 	CreatedAt            types.String `tfsdk:"created_at" json:"-"`
 	Id                   types.String `tfsdk:"id" json:"-"`
 	LastUpdated          types.String `tfsdk:"last_updated" json:"-"`
-	Name                 types.String `tfsdk:"name" json:"name"`
+	Name                 string       `tfsdk:"name" json:"name"`
 	UserGroupId          types.String `tfsdk:"user_group_id" json:"-"`
 	UserIds              []string     `tfsdk:"user_ids" json:"userIds"`
 }

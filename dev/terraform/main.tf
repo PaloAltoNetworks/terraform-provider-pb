@@ -42,7 +42,7 @@ provider "pb" {
 # User Group Example
 resource "pb_user_group" "example" {
   name     = "tf-test-group"
-  user_ids = ["user-001"]
+  user_ids = []  # Empty for testing — API validates user existence
 }
 
 # Security Rule Example (once implemented)

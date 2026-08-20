@@ -73,7 +73,7 @@ func (r *userGroupResource) Create(ctx context.Context, req resource.CreateReque
 	}
 
 	body := userGroupCreateBody{
-		Name:    plan.Name,
+		Name:    plan.Name.ValueString(),
 		UserIds: userIds,
 	}
 

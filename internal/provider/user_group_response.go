@@ -24,6 +24,7 @@ func (r *userGroupResource) stateFromAPI(m gen.UserGroupModel, data userGroupAPI
 	m.CreatedAt = types.StringPointerValue(data.CreatedAt)
 	m.LastUpdated = types.StringPointerValue(data.LastUpdated)
 	m.ConfigurationVersion = types.StringPointerValue(data.ConfigurationVersion)
+	m.UserGroupId = types.StringPointerValue(data.UserGroupId)
 	if m.UserGroupId.IsNull() {
 		m.UserGroupId = m.Id
 	}
