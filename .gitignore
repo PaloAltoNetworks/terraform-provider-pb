@@ -45,3 +45,6 @@ dev/terraform/crash.log
 
 # Provider binary (built locally)
 /bin/
+
+# Codegen scratch (spec intermediates + python venv)
+scripts/generate/temp/

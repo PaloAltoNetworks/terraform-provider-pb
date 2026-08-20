@@ -1,41 +1,74 @@
-#!/bin/bash
-# Generate provider schemas and models from the OpenAPI spec.
-# Produces internal/generated/ (per-resource packages with generated Schema and Model types).
+#!/usr/bin/env bash
+# Regenerate the schema/model layer from the live OpenAPI spec.
+# Produces internal/generated/ (per-resource packages with generated Schema and
+# Model types). The hand-written CRUD under internal/provider is untouched.
 #
-# Requires: tfplugingen-openapi and tfplugingen-framework in $PATH.
-# Install with: go install github.com/hashicorp/terraform-plugin-codegen-openapi@latest
-#               go install github.com/hashicorp/terraform-plugin-codegen-framework@latest
-#
-# Spec source: configurable via PB_SPEC_URL (default: production).
+# Requires: httpie, python3, and tfplugingen-openapi / tfplugingen-framework:
+#   go install github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@latest
+#   go install github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@latest
 set -euo pipefail
+cd "$(dirname "$0")"
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TRANSFORMS="$ROOT/scripts/generate/transforms"
-TEMP_DIR="$(mktemp -d)"
-trap "rm -rf $TEMP_DIR" EXIT
+ROOT="$(cd .. && pwd)"
+TMP="generate/temp"
+TRANSFORMS="generate/transforms"
+mkdir -p "$TMP"
+export PATH="$HOME/go/bin:$PATH"
 
-# Spec source (configurable; default production).
-SPEC_URL="${PB_SPEC_URL:-https://idm.sase.paloaltonetworks.com/oas-mtls-federated}"
+# The federated spec is published on staging only. Override for a local copy:
+#   PB_SPEC_URL=file:///path/to/spec.yaml make generate-schemas
+SPEC_URL="${PB_SPEC_URL:-https://idm.staging.talon-sec.com/oas-mtls-federated}"
 
-echo "[1/5] Fetch OpenAPI spec..."
-https --ignore-stdin -b GET "$SPEC_URL" > "$TEMP_DIR/spec.yaml"
+echo "[1/10] fetch OpenAPI spec…"
+if [[ "$SPEC_URL" == file://* ]]; then
+  cp "${SPEC_URL#file://}" "$TMP/spec.yaml"
+else
+  https --ignore-stdin -b GET "$SPEC_URL" > "$TMP/spec.yaml"
+fi
 
-echo "[2/5] Convert yaml → json..."
-python3 -c "import yaml, json; json.dump(yaml.safe_load(open('$TEMP_DIR/spec.yaml')), open('$TEMP_DIR/spec.json','w'))"
+echo "[2/10] yaml → json…"
+# The transforms need pyyaml, which the system python usually lacks; keep a venv
+# under $TMP so the pip install is paid once rather than on every run.
+[ -d "$TMP/v" ] || python3 -m venv "$TMP/v"
+"$TMP/v/bin/pip" -q install pyyaml >/dev/null 2>&1 || true
+PY="$TMP/v/bin/python"
+"$PY" -c "import yaml,json; json.dump(yaml.safe_load(open('$TMP/spec.yaml')), open('$TMP/spec.json','w'))"
 
-echo "[3/5] Flatten allOf..."
-python3 "$TRANSFORMS/flatten_allof.py" "$TEMP_DIR/spec.json" "$TEMP_DIR/spec-flat.json"
+echo "[3/10] flatten allOf (codegen-prep)…"
+"$PY" "$TRANSFORMS/flatten_allof.py" "$TMP/spec.json" "$TMP/spec-flat.json"
 
-echo "[4/5] tfplugingen-openapi → provider_code_spec.json..."
-tfplugingen-openapi generate --config "$ROOT/generator_config.yml" --output "$TEMP_DIR/provider_code_spec.json" "$TEMP_DIR/spec-flat.json"
+echo "[4/10] collapse discriminated oneOf → single object…"
+# Must precede the IR step: tfplugingen-openapi drops the ENTIRE resource when it
+# meets a oneOf, so one union under security_rule/customization_rule deletes them.
+"$PY" "$TRANSFORMS/collapse_discriminated_oneof.py" "$TMP/spec-flat.json" "$TMP/spec-oneof.json"
 
-echo "[5/5] Codegen transforms..."
-python3 "$TRANSFORMS/escape_go_keywords.py" "$TEMP_DIR/provider_code_spec.json" "$TEMP_DIR/provider_code_spec.san.json"
-python3 "$TRANSFORMS/honor_write_only.py" "$TEMP_DIR/spec-flat.json" "$TEMP_DIR/provider_code_spec.san.json" "$TEMP_DIR/provider_code_spec.san.json"
-python3 "$TRANSFORMS/fix_descriptions.py" "$TEMP_DIR/provider_code_spec.san.json" "$TEMP_DIR/provider_code_spec.san.json"
+echo "[5/10] give untyped properties a concrete type…"
+# Same failure mode for a property with no `type` (Chromium policy values).
+"$PY" "$TRANSFORMS/type_untyped.py" "$TMP/spec-oneof.json" "$TMP/spec-ready.json"
 
-echo "[6/6] tfplugingen-framework → Go..."
+echo "[6/10] tfplugingen-openapi → provider_code_spec.json (the IR)…"
+tfplugingen-openapi generate --config "$ROOT/generator_config.yml" \
+  --output "$TMP/provider_code_spec.json" "$TMP/spec-ready.json"
+
+echo "[7/10] sanitize IR: escape Go keywords + de-dup nested type names…"
+# Works around tfplugingen-framework #76/#77 (reserved-keyword crash) and
+# #152/#156/#216 (duplicate nested type names) by appending '_' to offending
+# attribute names. The trailing '_' is collapsed by convert.snakeToCamel, so the
+# API wire key is unchanged.
+"$PY" "$TRANSFORMS/escape_go_keywords.py" "$TMP/provider_code_spec.json" "$TMP/provider_code_spec.san.json"
+
+echo "[8/10] honor writeOnly: force write-only attributes to plain Optional…"
+# tfplugingen-openapi drops the spec's `writeOnly` flag, so a write-only field is
+# emitted computed_optional (sometimes with a Default) — irreconcilable with its
+# absent read-back ("inconsistent result after apply" once configured). Re-read the
+# flag from the pre-IR spec and strip computed+default.
+"$PY" "$TRANSFORMS/honor_write_only.py" "$TMP/spec-ready.json" "$TMP/provider_code_spec.san.json" "$TMP/provider_code_spec.san.json"
+
+echo "[9/10] flatten multi-line descriptions for docs rendering…"
+"$PY" "$TRANSFORMS/fix_descriptions.py" "$TMP/provider_code_spec.san.json" "$TMP/provider_code_spec.san.json"
+
+echo "[10/10] tfplugingen-framework → Go (no --package → per-resource pkgs)…"
 rm -rf "$ROOT/internal/generated" && mkdir -p "$ROOT/internal/generated"
-tfplugingen-framework generate all --input "$TEMP_DIR/provider_code_spec.san.json" --output "$ROOT/internal/generated"
+tfplugingen-framework generate all --input "$TMP/provider_code_spec.san.json" --output "$ROOT/internal/generated"
 
 echo "✅ Generated schemas and models in internal/generated/"
