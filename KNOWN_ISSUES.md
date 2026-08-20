@@ -10,24 +10,31 @@ Ordered roughly by severity.
 
 ## 1. Policy rules cannot be created concurrently
 
-Creating two `pb_security_rule` resources at the same time in one tenant makes the
-API fail:
+Creating security rules in parallel in one tenant makes some of them fail. Minimal
+reproduction, no Terraform involved — three POSTs to
+`/v1/policy/security/rules`, identical except for `name`:
 
 ```
-POST /v1/policy/security/rules -> {"code":"INTERNAL_ERROR","message":"Failed to create ..."}
+serial:      3/3 -> 201 {"id": ...}
+concurrent:  2/3 -> 201, 1/3 -> {"code":"INTERNAL_ERROR","message":"Failed to create rule"}
 ```
 
-Roughly one create in three fails under `resource.ParallelTest`; serially they are
-stable. The acceptance tests therefore use `resource.Test`, deviating from
-`provider-resources`, which prefers `ParallelTest`.
+Two things make this worse than a plain race:
 
-This is worth raising with the API owners: it is an INTERNAL_ERROR rather than a
-409/conflict, so it looks like a server fault, and it will affect any practitioner
-applying several rules in one configuration — Terraform parallelises resource
-creation by default (`-parallelism=10`).
+- It is reported as `INTERNAL_ERROR`, not a 409/conflict or a 429, so a client
+  cannot tell a retryable contention failure from a genuine server fault.
+- Terraform parallelises resource creation by default (`-parallelism=10`), so any
+  configuration declaring several rules will hit it — this is not only a test
+  concern.
 
-**Possible provider-side mitigation:** serialise policy writes behind a mutex, or
-retry on INTERNAL_ERROR. Both mask a server issue, so neither is done yet.
+**Hypothesis, unverified:** rules carry a server-assigned `priority`, and
+concurrent inserts race while computing the next position. Worth confirming with
+the API owners before any provider-side workaround.
+
+**In the provider:** nothing. The acceptance tests use `resource.Test` rather than
+`resource.ParallelTest` to stay stable, which is a deliberate deviation from
+`provider-resources`. Serialising writes behind a mutex or retrying on
+INTERNAL_ERROR would both paper over a server bug and were not done.
 
 ---
 
