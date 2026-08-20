@@ -191,7 +191,7 @@ resources:
       method: GET
     update:
       path: /v1/policy/security/rules/{id}
-      method: PATCH
+      method: PUT
     delete:
       path: /v1/policy/security/rules/{id}
       method: DELETE
@@ -199,8 +199,10 @@ resources:
       ignores:
         - metadata
         - provider
+        - positioning
+        - priority
     terraform:
-      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
+      read_only_attrs: [id]
 
   sign_in_rule:
     create:
@@ -211,7 +213,7 @@ resources:
       method: GET
     update:
       path: /v1/policy/sign-in/rules/{id}
-      method: PATCH
+      method: PUT
     delete:
       path: /v1/policy/sign-in/rules/{id}
       method: DELETE
@@ -219,8 +221,10 @@ resources:
       ignores:
         - metadata
         - provider
+        - positioning
+        - priority
     terraform:
-      read_only_attrs: [id, priority, section, configuration_version, created_at, created_by, last_updated, updated_at, updated_by, policy_profile]
+      read_only_attrs: [id]
 
   customization_rule:
     create:
