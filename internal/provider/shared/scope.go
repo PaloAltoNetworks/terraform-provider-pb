@@ -3,81 +3,172 @@
 
 package shared
 
-import "context"
+import (
+	"context"
 
-// ScopeBody is the typed request-body scope, shared by all policy rule types.
-// Populated via req.Config.Get and sent on the wire with camelCase JSON keys.
-type ScopeBody struct {
-	DeviceGroups *DeviceGroupsBody `tfsdk:"device_groups" json:"deviceGroups,omitempty"`
-	Locations    *LocationsBody    `tfsdk:"locations" json:"locations,omitempty"`
-	PrivateIps   *PrivateIpsBody   `tfsdk:"private_ips" json:"privateIps,omitempty"`
-	PublicIps    *PublicIpsBody    `tfsdk:"public_ips" json:"publicIps,omitempty"`
-	Users        *UsersBody        `tfsdk:"users" json:"users,omitempty"`
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+)
+
+// Scope is modelled as three separate types, deliberately:
+//
+//	ScopePlan  — decoded from the plan; framework types, so it can hold unknown
+//	ScopeBody  — the JSON request payload; plain Go types
+//	ScopeAPI   — the JSON response; tolerant of read-expanded entity refs
+//
+// One struct cannot serve the first two. Every scope attribute is
+// Optional+Computed, so an unconfigured one is *unknown* in the plan, and unknown
+// does not fit in a []string or *bool — the decode fails outright. Giving a single
+// struct both tfsdk and json tags forces exactly that collision, so the plan side
+// keeps framework types and an explicit conversion produces the wire body.
+
+// ScopePlan is the plan-side scope: framework types throughout.
+type ScopePlan struct {
+	DeviceGroups basetypes.ObjectValue `tfsdk:"device_groups"`
+	Locations    basetypes.ObjectValue `tfsdk:"locations"`
+	PrivateIps   basetypes.ObjectValue `tfsdk:"private_ips"`
+	PublicIps    basetypes.ObjectValue `tfsdk:"public_ips"`
+	Users        basetypes.ObjectValue `tfsdk:"users"`
 }
 
-// ToAPI converts user-configured ScopeBody to API ScopeAPI wire format.
-// Handles nil pointers and empty lists by collapsing to empty arrays with isAny false.
-func (b *ScopeBody) ToAPI() ScopeAPI {
-	if b == nil {
-		return ScopeAPI{
-			DeviceGroups: DeviceGroupsAPI{},
-			Locations:    LocationsAPI{},
-			PrivateIps:   PrivateIpsAPI{},
-			PublicIps:    PublicIpsAPI{},
-			Users:        UsersAPI{},
-		}
-	}
-	api := ScopeAPI{}
+type deviceGroupsPlan struct {
+	DeviceGroups types.List `tfsdk:"device_groups"`
+	IsAny        types.Bool `tfsdk:"is_any"`
+}
 
-	if b.DeviceGroups != nil {
-		api.DeviceGroups.DeviceGroups = EntityRefs(b.DeviceGroups.DeviceGroups)
-		api.DeviceGroups.IsAny = b.DeviceGroups.IsAny != nil && *b.DeviceGroups.IsAny
-	}
-	if b.Locations != nil {
-		api.Locations.Locations = EntityRefs(b.Locations.Locations)
-		api.Locations.IsAny = b.Locations.IsAny != nil && *b.Locations.IsAny
-	}
-	if b.PrivateIps != nil {
-		api.PrivateIps.PrivateIps = EntityRefs(b.PrivateIps.PrivateIps)
-		api.PrivateIps.IsAny = b.PrivateIps.IsAny != nil && *b.PrivateIps.IsAny
-	}
-	if b.PublicIps != nil {
-		api.PublicIps.PublicIps = EntityRefs(b.PublicIps.PublicIps)
-		api.PublicIps.IsAny = b.PublicIps.IsAny != nil && *b.PublicIps.IsAny
-	}
-	if b.Users != nil {
-		api.Users.Users = EntityRefs(b.Users.Users)
-		api.Users.UserGroups = EntityRefs(b.Users.UserGroups)
-		api.Users.IsAny = b.Users.IsAny != nil && *b.Users.IsAny
-	}
+type locationsPlan struct {
+	Locations types.List `tfsdk:"locations"`
+	IsAny     types.Bool `tfsdk:"is_any"`
+}
 
-	return api
+type privateIpsPlan struct {
+	PrivateIps types.List `tfsdk:"private_ips"`
+	IsAny      types.Bool `tfsdk:"is_any"`
+}
+
+type publicIpsPlan struct {
+	PublicIps types.List `tfsdk:"public_ips"`
+	IsAny     types.Bool `tfsdk:"is_any"`
+}
+
+type usersPlan struct {
+	Users      types.List `tfsdk:"users"`
+	UserGroups types.List `tfsdk:"user_groups"`
+	IsAny      types.Bool `tfsdk:"is_any"`
+}
+
+// ScopeBody is the request-body scope, sent with camelCase JSON keys.
+type ScopeBody struct {
+	DeviceGroups *DeviceGroupsBody `json:"deviceGroups,omitempty"`
+	Locations    *LocationsBody    `json:"locations,omitempty"`
+	PrivateIps   *PrivateIpsBody   `json:"privateIps,omitempty"`
+	PublicIps    *PublicIpsBody    `json:"publicIps,omitempty"`
+	Users        *UsersBody        `json:"users,omitempty"`
 }
 
 type DeviceGroupsBody struct {
-	DeviceGroups []string `tfsdk:"device_groups" json:"deviceGroups,omitempty"`
-	IsAny        *bool    `tfsdk:"is_any" json:"isAny,omitempty"`
+	DeviceGroups []string `json:"deviceGroups,omitempty"`
+	IsAny        *bool    `json:"isAny,omitempty"`
 }
 
 type LocationsBody struct {
-	IsAny     *bool    `tfsdk:"is_any" json:"isAny,omitempty"`
-	Locations []string `tfsdk:"locations" json:"locations,omitempty"`
+	Locations []string `json:"locations,omitempty"`
+	IsAny     *bool    `json:"isAny,omitempty"`
 }
 
 type PrivateIpsBody struct {
-	IsAny      *bool    `tfsdk:"is_any" json:"isAny,omitempty"`
-	PrivateIps []string `tfsdk:"private_ips" json:"privateIps,omitempty"`
+	PrivateIps []string `json:"privateIps,omitempty"`
+	IsAny      *bool    `json:"isAny,omitempty"`
 }
 
 type PublicIpsBody struct {
-	IsAny     *bool    `tfsdk:"is_any" json:"isAny,omitempty"`
-	PublicIps []string `tfsdk:"public_ips" json:"publicIps,omitempty"`
+	PublicIps []string `json:"publicIps,omitempty"`
+	IsAny     *bool    `json:"isAny,omitempty"`
 }
 
 type UsersBody struct {
-	IsAny      *bool    `tfsdk:"is_any" json:"isAny,omitempty"`
-	UserGroups []string `tfsdk:"user_groups" json:"userGroups,omitempty"`
-	Users      []string `tfsdk:"users" json:"users,omitempty"`
+	Users      []string `json:"users,omitempty"`
+	UserGroups []string `json:"userGroups,omitempty"`
+	IsAny      *bool    `json:"isAny,omitempty"`
+}
+
+// ScopeToBody converts a planned scope object into the wire body. A dimension the
+// practitioner did not configure is null or unknown and is omitted entirely.
+func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.Diagnostics) *ScopeBody {
+	if scope.IsNull() || scope.IsUnknown() {
+		return nil
+	}
+	var p ScopePlan
+	diags.Append(scope.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+	if diags.HasError() {
+		return nil
+	}
+
+	var b ScopeBody
+	opts := basetypes.ObjectAsOptions{}
+
+	if isSet(p.DeviceGroups) {
+		var d deviceGroupsPlan
+		diags.Append(p.DeviceGroups.As(ctx, &d, opts)...)
+		b.DeviceGroups = &DeviceGroupsBody{
+			DeviceGroups: stringSlice(ctx, d.DeviceGroups, diags),
+			IsAny:        boolPtr(d.IsAny),
+		}
+	}
+	if isSet(p.Locations) {
+		var d locationsPlan
+		diags.Append(p.Locations.As(ctx, &d, opts)...)
+		b.Locations = &LocationsBody{
+			Locations: stringSlice(ctx, d.Locations, diags),
+			IsAny:     boolPtr(d.IsAny),
+		}
+	}
+	if isSet(p.PrivateIps) {
+		var d privateIpsPlan
+		diags.Append(p.PrivateIps.As(ctx, &d, opts)...)
+		b.PrivateIps = &PrivateIpsBody{
+			PrivateIps: stringSlice(ctx, d.PrivateIps, diags),
+			IsAny:      boolPtr(d.IsAny),
+		}
+	}
+	if isSet(p.PublicIps) {
+		var d publicIpsPlan
+		diags.Append(p.PublicIps.As(ctx, &d, opts)...)
+		b.PublicIps = &PublicIpsBody{
+			PublicIps: stringSlice(ctx, d.PublicIps, diags),
+			IsAny:     boolPtr(d.IsAny),
+		}
+	}
+	if isSet(p.Users) {
+		var d usersPlan
+		diags.Append(p.Users.As(ctx, &d, opts)...)
+		b.Users = &UsersBody{
+			Users:      stringSlice(ctx, d.Users, diags),
+			UserGroups: stringSlice(ctx, d.UserGroups, diags),
+			IsAny:      boolPtr(d.IsAny),
+		}
+	}
+	return &b
+}
+
+func isSet(o basetypes.ObjectValue) bool { return !o.IsNull() && !o.IsUnknown() }
+
+func boolPtr(b types.Bool) *bool {
+	if b.IsNull() || b.IsUnknown() {
+		return nil
+	}
+	v := b.ValueBool()
+	return &v
+}
+
+func stringSlice(ctx context.Context, l types.List, diags *diag.Diagnostics) []string {
+	if l.IsNull() || l.IsUnknown() {
+		return nil
+	}
+	var out []string
+	diags.Append(l.ElementsAs(ctx, &out, false)...)
+	return out
 }
 
 // ScopeAPI is the typed GET response scope. Every dimension is always returned.
@@ -113,31 +204,4 @@ type UsersAPI struct {
 	Users      EntityRefs `json:"users"`
 	UserGroups EntityRefs `json:"userGroups"`
 	IsAny      bool       `json:"isAny"`
-}
-
-// FromAPI converts API ScopeAPI response to state ScopeBody format.
-func (a ScopeAPI) ToBody(ctx context.Context) *ScopeBody {
-	return &ScopeBody{
-		DeviceGroups: &DeviceGroupsBody{
-			DeviceGroups: []string(a.DeviceGroups.DeviceGroups),
-			IsAny:        &a.DeviceGroups.IsAny,
-		},
-		Locations: &LocationsBody{
-			Locations: []string(a.Locations.Locations),
-			IsAny:     &a.Locations.IsAny,
-		},
-		PrivateIps: &PrivateIpsBody{
-			PrivateIps: []string(a.PrivateIps.PrivateIps),
-			IsAny:      &a.PrivateIps.IsAny,
-		},
-		PublicIps: &PublicIpsBody{
-			PublicIps: []string(a.PublicIps.PublicIps),
-			IsAny:     &a.PublicIps.IsAny,
-		},
-		Users: &UsersBody{
-			Users:      []string(a.Users.Users),
-			UserGroups: []string(a.Users.UserGroups),
-			IsAny:      &a.Users.IsAny,
-		},
-	}
 }

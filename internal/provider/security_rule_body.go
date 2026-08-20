@@ -4,38 +4,19 @@
 package provider
 
 import (
+	"context"
+
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// securityRuleConfig is the decode target for req.Config.Get.
-//
-// Config rather than Plan is load bearing: nearly every attribute here is
-// Optional+Computed, so one the practitioner did not configure is *unknown* in
-// the plan, and an unknown cannot be decoded into a plain Go string or slice.
-// Config has no unknowns — an unset attribute is null — so the plain types below
-// decode cleanly. Nothing is lost: the schema defaults were generated from the
-// spec's own `default:` keywords, so letting the API apply them is equivalent.
-//
-// Config.Get requires an exact struct<->object match, so every schema attribute
-// appears here, including the server-owned ones that never reach the wire.
-type securityRuleConfig struct {
-	Name        string            `tfsdk:"name"`
-	Mode        string            `tfsdk:"mode"`
-	Description *string           `tfsdk:"description"`
-	Scope       *shared.ScopeBody `tfsdk:"scope"`
-	Controls    gen.ControlsValue `tfsdk:"controls"`
-
-	Id            types.String           `tfsdk:"id"`
-	PolicyProfile gen.PolicyProfileValue `tfsdk:"policy_profile"`
-	Section       gen.SectionValue       `tfsdk:"section"`
-}
-
 // securityRuleBody is the POST/PUT payload; both endpoints take the same shape.
+// It carries json tags only — the plan is read into the generated model, which is
+// framework types throughout, and converted here. Keeping the two apart is what
+// lets the model hold unknown values that must not reach the wire.
 type securityRuleBody struct {
 	Name        string            `json:"name"`
 	Mode        string            `json:"mode"`
@@ -44,31 +25,48 @@ type securityRuleBody struct {
 	Controls    map[string]any    `json:"controls"`
 }
 
-// toBody converts decoded configuration into the wire payload.
-func (c securityRuleConfig) toBody() securityRuleBody {
-	return securityRuleBody{
-		Name:        c.Name,
-		Mode:        c.Mode,
-		Description: c.Description,
-		Scope:       c.Scope,
-		// The API rejects a missing controls key even when no control is set, so
-		// this is always present — never omitempty.
-		// TODO(controls): translate c.Controls field by field; until then
-		// validateControls rejects a configured block rather than dropping it.
+// bodyFromPlan converts the planned model into the wire payload.
+//
+// Reading the plan rather than the config is deliberate: the plan is what
+// Terraform committed to, and it carries the schema defaults and plan-modifier
+// results that the config does not. security_rule has 7 attributes with generated
+// defaults; sourcing the payload from config would silently drop all of them.
+//
+// Nearly every attribute is Optional+Computed, so an unconfigured one is unknown
+// in the plan. Each is checked and omitted rather than sent as a null.
+func bodyFromPlan(ctx context.Context, plan gen.SecurityRuleModel, diags *diag.Diagnostics) securityRuleBody {
+	body := securityRuleBody{
+		Name: plan.Name.ValueString(),
+		Mode: plan.Mode.ValueString(),
+		// The API rejects a missing controls key and an empty one alike
+		// (minProperties: 1), so this is always sent — never omitempty.
 		Controls: map[string]any{},
 	}
+
+	if !plan.Description.IsNull() && !plan.Description.IsUnknown() {
+		v := plan.Description.ValueString()
+		body.Description = &v
+	}
+
+	scope, d := plan.Scope.ToObjectValue(ctx)
+	diags.Append(d...)
+	if !diags.HasError() {
+		body.Scope = shared.ScopeToBody(ctx, scope, diags)
+	}
+
+	return body
 }
 
 // validateControls fails loudly while the controls tree is untranslated, so a
 // configured block is never silently omitted from the payload.
-func validateControls(c securityRuleConfig, diags *diag.Diagnostics) {
-	if c.Controls.IsNull() || c.Controls.IsUnknown() {
+func validateControls(plan gen.SecurityRuleModel, diags *diag.Diagnostics) {
+	if plan.Controls.IsNull() || plan.Controls.IsUnknown() {
 		return
 	}
 	diags.AddAttributeError(
 		path.Root("controls"),
 		"Controls Not Yet Supported",
 		"pb_security_rule cannot yet translate the controls block into an API "+
-			"payload. Remove it from the configuration until support lands.",
+			"payload. See KNOWN_ISSUES.md.",
 	)
 }

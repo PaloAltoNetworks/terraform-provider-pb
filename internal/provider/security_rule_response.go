@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
@@ -50,29 +51,44 @@ func stateFromAPI(ctx context.Context, api securityRuleAPIResponse, base gen.Sec
 }
 
 // scopeValueFromAPI converts the response scope into the generated ScopeValue.
-// ToBody normalises the read-expanded form back to plain id lists, and each
-// dimension is always present in the response.
+// Every dimension is always present in the response; EntityRefs has already
+// collapsed the API's read-expanded {id,name} objects back to plain id lists.
 func scopeValueFromAPI(ctx context.Context, api shared.ScopeAPI, diags *diag.Diagnostics) gen.ScopeValue {
-	b := api.ToBody(ctx)
 	attrTypes := gen.ScopeValue{}.AttributeTypes(ctx)
 
-	obj := func(name string, v any) attr.Value {
-		t, ok := attrTypes[name].(types.ObjectType)
+	dim := func(name string, vals map[string]attr.Value) attr.Value {
+		t, ok := attrTypes[name].(basetypes.ObjectType)
 		if !ok {
 			diags.AddError("Error reading Security Rule", "scope."+name+" is not an object type")
 			return types.ObjectNull(nil)
 		}
-		o, d := types.ObjectValueFrom(ctx, t.AttrTypes, v)
+		o, d := types.ObjectValue(t.AttrTypes, vals)
 		diags.Append(d...)
 		return o
 	}
 
 	v, d := gen.NewScopeValue(attrTypes, map[string]attr.Value{
-		"device_groups": obj("device_groups", b.DeviceGroups),
-		"locations":     obj("locations", b.Locations),
-		"private_ips":   obj("private_ips", b.PrivateIps),
-		"public_ips":    obj("public_ips", b.PublicIps),
-		"users":         obj("users", b.Users),
+		"device_groups": dim("device_groups", map[string]attr.Value{
+			"device_groups": shared.StringList(api.DeviceGroups.DeviceGroups),
+			"is_any":        types.BoolValue(api.DeviceGroups.IsAny),
+		}),
+		"locations": dim("locations", map[string]attr.Value{
+			"locations": shared.StringList(api.Locations.Locations),
+			"is_any":    types.BoolValue(api.Locations.IsAny),
+		}),
+		"private_ips": dim("private_ips", map[string]attr.Value{
+			"private_ips": shared.StringList(api.PrivateIps.PrivateIps),
+			"is_any":      types.BoolValue(api.PrivateIps.IsAny),
+		}),
+		"public_ips": dim("public_ips", map[string]attr.Value{
+			"public_ips": shared.StringList(api.PublicIps.PublicIps),
+			"is_any":     types.BoolValue(api.PublicIps.IsAny),
+		}),
+		"users": dim("users", map[string]attr.Value{
+			"users":       shared.StringList(api.Users.Users),
+			"user_groups": shared.StringList(api.Users.UserGroups),
+			"is_any":      types.BoolValue(api.Users.IsAny),
+		}),
 	})
 	diags.Append(d...)
 	return v

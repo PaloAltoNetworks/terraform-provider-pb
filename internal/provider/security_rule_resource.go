@@ -63,17 +63,16 @@ func (r *securityRuleResource) Configure(_ context.Context, req resource.Configu
 func (r *securityRuleResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan gen.SecurityRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	var cfg securityRuleConfig
-	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	validateControls(cfg, &resp.Diagnostics)
+	validateControls(plan, &resp.Diagnostics)
+	body := bodyFromPlan(ctx, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	id, err := r.client.CreateSecurityRule(ctx, cfg.toBody())
+	id, err := r.client.CreateSecurityRule(ctx, body)
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Error creating Security Rule",
@@ -132,18 +131,17 @@ func (r *securityRuleResource) Update(ctx context.Context, req resource.UpdateRe
 	var plan, state gen.SecurityRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	var cfg securityRuleConfig
-	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	validateControls(cfg, &resp.Diagnostics)
+	validateControls(plan, &resp.Diagnostics)
+	body := bodyFromPlan(ctx, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	id := state.Id.ValueString()
-	if err := r.client.UpdateSecurityRule(ctx, id, cfg.toBody()); err != nil {
+	if err := r.client.UpdateSecurityRule(ctx, id, body); err != nil {
 		resp.Diagnostics.AddError(
 			"Error updating Security Rule",
 			fmt.Sprintf("updating Security Rule (%s): %s", id, err),
