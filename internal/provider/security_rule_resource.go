@@ -10,20 +10,25 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-var _ resource.Resource = (*securityRuleResource)(nil)
-
-type securityRuleResource struct {
-	client securityRuleClient
-}
+var (
+	_ resource.Resource                = &securityRuleResource{}
+	_ resource.ResourceWithConfigure   = &securityRuleResource{}
+	_ resource.ResourceWithImportState = &securityRuleResource{}
+)
 
 func NewSecurityRuleResource() resource.Resource {
 	return &securityRuleResource{}
+}
+
+type securityRuleResource struct {
+	client securityRuleClient
 }
 
 func (r *securityRuleResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -32,120 +37,153 @@ func (r *securityRuleResource) Metadata(_ context.Context, req resource.Metadata
 
 func (r *securityRuleResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	s := gen.SecurityRuleResourceSchema(ctx)
-	for _, p := range []string{"id"} {
-		shared.AttachUseStateForUnknown(&s, p)
-	}
+
+	// controls stays Required, as the spec declares. The API rejects both a
+	// missing controls key and an empty one (minProperties: 1), so making it
+	// optional would only turn a plan-time error into an apply-time 400.
+	shared.AttachUseStateForUnknown(&s, "id")
 	resp.Schema = s
 }
 
 func (r *securityRuleResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
 	if req.ProviderData == nil {
-		return
+		return // provider not yet configured
 	}
-	client, ok := req.ProviderData.(*client.Client)
+	c, ok := req.ProviderData.(*client.Client)
 	if !ok {
 		resp.Diagnostics.AddError(
-			"Unexpected Configure Resource Type",
-			fmt.Sprintf("Expected *client.Client, got: %T. Please report this issue to the provider developers.", req.ProviderData),
+			"Unexpected Resource Configure Type",
+			fmt.Sprintf("Expected *client.Client, got: %T.", req.ProviderData),
 		)
 		return
 	}
-	r.client = securityRuleClient{http: client}
+	r.client = securityRuleClient{http: c}
 }
 
 func (r *securityRuleResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var body securityRuleBody
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &body)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	id, err := r.client.CreateSecurityRule(ctx, body)
-	if err != nil {
-		resp.Diagnostics.AddError("Create security_rule failed", err.Error())
-		return
-	}
-
-	api, err := r.client.GetSecurityRule(ctx, id)
-	if err != nil {
-		resp.Diagnostics.AddError("Read security_rule after create failed", err.Error())
-		return
-	}
-
 	var plan gen.SecurityRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	var cfg securityRuleConfig
+	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	validateControls(cfg, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	resp.Diagnostics.Append(resp.State.Set(ctx, r.stateFromAPI(ctx, api, plan))...)
+	id, err := r.client.CreateSecurityRule(ctx, cfg.toBody())
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error creating Security Rule",
+			fmt.Sprintf("creating Security Rule (%s): %s", plan.Name.ValueString(), err),
+		)
+		return
+	}
+
+	// The create response carries only {id}; re-read for the full object.
+	api, err := r.client.GetSecurityRule(ctx, id)
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error reading Security Rule after create",
+			fmt.Sprintf("reading Security Rule (%s): %s", id, err),
+		)
+		return
+	}
+
+	state := stateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
 func (r *securityRuleResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var state gen.SecurityRuleModel
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	var data gen.SecurityRuleModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	id := state.Id.ValueString()
+	id := data.Id.ValueString()
 	api, err := r.client.GetSecurityRule(ctx, id)
 	if errors.Is(err, client.ErrNotFound) {
+		tflog.Warn(ctx, "Security Rule not found, removing from state", map[string]any{"id": id})
 		resp.State.RemoveResource(ctx)
 		return
 	}
 	if err != nil {
-		resp.Diagnostics.AddError("Read security_rule failed", err.Error())
+		resp.Diagnostics.AddError(
+			"Error reading Security Rule",
+			fmt.Sprintf("reading Security Rule (%s): %s", id, err),
+		)
 		return
 	}
 
-	resp.Diagnostics.Append(resp.State.Set(ctx, r.stateFromAPI(ctx, api, state))...)
-}
-
-func (r *securityRuleResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var body securityRuleBody
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &body)...)
+	state := stateFromAPI(ctx, api, data, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
 
-	var state gen.SecurityRuleModel
+func (r *securityRuleResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var plan, state gen.SecurityRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	var cfg securityRuleConfig
+	resp.Diagnostics.Append(req.Config.Get(ctx, &cfg)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	validateControls(cfg, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	id := state.Id.ValueString()
-	if err := r.client.UpdateSecurityRule(ctx, id, body); err != nil {
-		resp.Diagnostics.AddError("Update security_rule failed", err.Error())
+	if err := r.client.UpdateSecurityRule(ctx, id, cfg.toBody()); err != nil {
+		resp.Diagnostics.AddError(
+			"Error updating Security Rule",
+			fmt.Sprintf("updating Security Rule (%s): %s", id, err),
+		)
 		return
 	}
 
 	api, err := r.client.GetSecurityRule(ctx, id)
 	if err != nil {
-		resp.Diagnostics.AddError("Read security_rule after update failed", err.Error())
+		resp.Diagnostics.AddError(
+			"Error reading Security Rule after update",
+			fmt.Sprintf("reading Security Rule (%s): %s", id, err),
+		)
 		return
 	}
 
-	var plan gen.SecurityRuleModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	newState := stateFromAPI(ctx, api, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
-	resp.Diagnostics.Append(resp.State.Set(ctx, r.stateFromAPI(ctx, api, plan))...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &newState)...)
 }
 
 func (r *securityRuleResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var state gen.SecurityRuleModel
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	var data gen.SecurityRuleModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	id := state.Id.ValueString()
-	if err := r.client.DeleteSecurityRule(ctx, id); err != nil && !errors.Is(err, client.ErrNotFound) {
-		resp.Diagnostics.AddError("Delete security_rule failed", err.Error())
+	id := data.Id.ValueString()
+	err := r.client.DeleteSecurityRule(ctx, id)
+	if errors.Is(err, client.ErrNotFound) {
+		return // already gone: desired end state reached
+	}
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Error deleting Security Rule",
+			fmt.Sprintf("deleting Security Rule (%s): %s", id, err),
+		)
 	}
 }
 

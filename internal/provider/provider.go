@@ -189,7 +189,9 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 func (p *PBProvider) Resources(ctx context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		NewUserGroupResource,
-		NewSecurityRuleResource,
+		// NewSecurityRuleResource is withheld until the controls tree is
+		// translated: the API requires controls with at least one entry
+		// (minProperties: 1), so every create currently fails. See KNOWN_ISSUES.md.
 	}
 }
 
