@@ -194,27 +194,19 @@ func (p *PBProvider) Resources(ctx context.Context) []func() resource.Resource {
 }
 
 func (p *PBProvider) EphemeralResources(ctx context.Context) []func() ephemeral.EphemeralResource {
-	return []func() ephemeral.EphemeralResource{
-		NewExampleEphemeralResource,
-	}
+	return nil
 }
 
 func (p *PBProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{
-		NewExampleDataSource,
-	}
+	return nil
 }
 
 func (p *PBProvider) Functions(ctx context.Context) []func() function.Function {
-	return []func() function.Function{
-		NewExampleFunction,
-	}
+	return nil
 }
 
 func (p *PBProvider) Actions(ctx context.Context) []func() action.Action {
-	return []func() action.Action{
-		NewExampleAction,
-	}
+	return nil
 }
 
 func New(version string) func() provider.Provider {

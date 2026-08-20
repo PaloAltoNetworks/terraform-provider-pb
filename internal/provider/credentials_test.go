@@ -70,6 +70,10 @@ func TestResolveCredentials_ConfigBeatsEnv(t *testing.T) {
 }
 
 func TestResolveCredentials_Incomplete(t *testing.T) {
+	// The resolver falls back to the environment, so a real PB_* in the caller's
+	// shell would satisfy the chain and mask the case under test.
+	clearPBEnv(t)
+
 	// Only client_id, no secret.
 	_, err := ResolveCredentials(
 		context.Background(),
@@ -166,4 +170,15 @@ func is(err error, target error) bool {
 		return x.Is(target)
 	}
 	return false
+}
+
+// clearPBEnv blanks every PB_* variable for the duration of a test, so a resolver
+// test asserts on its arguments rather than on the developer's shell.
+func clearPBEnv(t *testing.T) {
+	t.Helper()
+	for _, k := range []string{
+		"PB_CLIENT_ID", "PB_CLIENT_SECRET", "PB_TSG_ID", "PB_ENDPOINT", "PB_AUTH_URL",
+	} {
+		t.Setenv(k, "")
+	}
 }

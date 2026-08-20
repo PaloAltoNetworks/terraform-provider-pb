@@ -1,0 +1,219 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package provider
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
+
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
+)
+
+const securityRuleResourceName = "pb_security_rule.test"
+
+// These use resource.Test rather than resource.ParallelTest, deliberately.
+// Creating policy rules concurrently in one tenant makes the API fail with
+// INTERNAL_ERROR ("Failed to create ..."): the writes contend server-side. Run in
+// parallel, roughly one in three creates fails; run serially, they are stable.
+
+func TestAccSecurityRule_basic(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRuleConfig_basic(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("name"), knownvalue.StringExact(rName)),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("mode"), knownvalue.StringExact("active")),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("id"), knownvalue.NotNull()),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("browser_history").AtMapKey("action"),
+						knownvalue.StringExact("disable")),
+					// A control the config never mentions must be null, not unknown.
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("web_usb_api"), knownvalue.Null()),
+				},
+			},
+			{
+				ResourceName:      securityRuleResourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// TestAccSecurityRule_controls exercises the translation in both directions: a
+// control is added, one is removed, and a scalar inside a control changes.
+func TestAccSecurityRule_controls(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRuleConfig_controls(rName, 15, false),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("browser_lock").AtMapKey("idle_timeout_minutes"),
+						knownvalue.Int64Exact(15)),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("web_usb_api"), knownvalue.Null()),
+					// A list inside a control must survive the round trip.
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("popups").AtMapKey("excluded_domains"),
+						knownvalue.ListExact([]knownvalue.Check{
+							knownvalue.StringExact("example.com"),
+						})),
+				},
+			},
+			{
+				Config: testAccSecurityRuleConfig_controls(rName, 30, true),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("browser_lock").AtMapKey("idle_timeout_minutes"),
+						knownvalue.Int64Exact(30)),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("web_usb_api").AtMapKey("action"),
+						knownvalue.StringExact("block")),
+				},
+			},
+			{
+				// Back to the first shape: web_usb_api must return to null rather
+				// than lingering in state.
+				Config: testAccSecurityRuleConfig_controls(rName, 30, false),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("web_usb_api"), knownvalue.Null()),
+				},
+			},
+		},
+	})
+}
+
+func TestAccSecurityRule_disappears(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config:             testAccSecurityRuleConfig_basic(rName),
+				Check:              testAccCheckSecurityRuleDisappears(t, securityRuleResourceName),
+				ExpectNonEmptyPlan: true,
+			},
+		},
+	})
+}
+
+func testAccSecurityRuleConfig_basic(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  scope = {
+    users = { is_any = true }
+  }
+
+  controls = {
+    browser_history = { action = "disable" }
+  }
+}
+`, rName)
+}
+
+func testAccSecurityRuleConfig_controls(rName string, idleTimeout int, withUsb bool) string {
+	usb := ""
+	if withUsb {
+		usb = `    web_usb_api = { action = "block" }`
+	}
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  description = "controls round-trip"
+
+  scope = {
+    users = { is_any = true }
+  }
+
+  controls = {
+    browser_history = { action = "disable" }
+    popups = {
+      action           = "block"
+      excluded_domains = ["example.com"]
+    }
+    browser_lock = {
+      action               = "enable"
+      idle_timeout_minutes = %[2]d
+    }
+%[3]s
+  }
+}
+`, rName, idleTimeout, usb)
+}
+
+func testAccCheckSecurityRuleDisappears(t *testing.T, name string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[name]
+		if !ok {
+			return fmt.Errorf("%s not found in state", name)
+		}
+		id := rs.Primary.Attributes["id"]
+		c := securityRuleClient{http: testAccClient(t)}
+		if err := c.DeleteSecurityRule(context.Background(), id); err != nil {
+			return fmt.Errorf("deleting security rule (%s) out of band: %w", id, err)
+		}
+		return nil
+	}
+}
+
+func testAccCheckSecurityRuleDestroy(s *terraform.State) error {
+	var c *securityRuleClient
+	ctx := context.Background()
+
+	for _, rs := range s.RootModule().Resources {
+		if rs.Type != "pb_security_rule" {
+			continue
+		}
+		if c == nil {
+			raw, err := testAccDestroyClient()
+			if err != nil {
+				return err
+			}
+			c = &securityRuleClient{http: raw}
+		}
+		id := rs.Primary.Attributes["id"]
+		_, err := c.GetSecurityRule(ctx, id)
+		if errors.Is(err, client.ErrNotFound) {
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("checking security rule (%s) was destroyed: %w", id, err)
+		}
+		return fmt.Errorf("security rule (%s) still exists", id)
+	}
+	return nil
+}

@@ -8,12 +8,26 @@ Ordered roughly by severity.
 
 ---
 
-## 1. `pb_security_rule` has no acceptance tests
+## 1. Policy rules cannot be created concurrently
 
-The controls translation is covered by unit tests (all 63 mappings validated
-against the generated schema, and every wire key pinned), and full CRUD has been
-verified by hand against staging. But there is no `_basic`/`_disappears`/
-per-attribute acceptance suite as `user_group` now has.
+Creating two `pb_security_rule` resources at the same time in one tenant makes the
+API fail:
+
+```
+POST /v1/policy/security/rules -> {"code":"INTERNAL_ERROR","message":"Failed to create ..."}
+```
+
+Roughly one create in three fails under `resource.ParallelTest`; serially they are
+stable. The acceptance tests therefore use `resource.Test`, deviating from
+`provider-resources`, which prefers `ParallelTest`.
+
+This is worth raising with the API owners: it is an INTERNAL_ERROR rather than a
+409/conflict, so it looks like a server fault, and it will affect any practitioner
+applying several rules in one configuration — Terraform parallelises resource
+creation by default (`-parallelism=10`).
+
+**Possible provider-side mitigation:** serialise policy writes behind a mutex, or
+retry on INTERNAL_ERROR. Both mask a server issue, so neither is done yet.
 
 ---
 
@@ -22,23 +36,6 @@ per-attribute acceptance suite as `user_group` now has.
 `positioning` and `priority` are ignored in `generator_config.yml`, so rule
 ordering cannot be managed through Terraform. Deferred deliberately; revisit when
 rule ordering matters.
-
----
-
-## 3. Scaffolding resources are still registered
-
-`provider.go` still exposes the template's example objects:
-
-- `NewExampleEphemeralResource` in `EphemeralResources`
-- `NewExampleDataSource` in `DataSources`
-- `NewExampleFunction` in `Functions`
-- `NewExampleAction` in `Actions`
-
-These are HashiCorp scaffolding, not Prisma Browser features, and would ship as
-public surface. Their `_test.go` files are also the only tests currently exercising
-the provider server.
-
-**Fix:** delete them once at least one real data source exists.
 
 ---
 
