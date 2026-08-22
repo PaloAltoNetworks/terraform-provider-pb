@@ -210,8 +210,6 @@ resources:
       ignores:
         - metadata
         - provider
-        - positioning
-        - priority
         - configurationVersion
     terraform:
       read_only_attrs: [id]
@@ -233,8 +231,6 @@ resources:
       ignores:
         - metadata
         - provider
-        - positioning
-        - priority
         - configurationVersion
     terraform:
       read_only_attrs: [id]
@@ -256,8 +252,6 @@ resources:
       ignores:
         - metadata
         - provider
-        - positioning
-        - priority
         - configurationVersion
     terraform:
       read_only_attrs: [id]
@@ -279,8 +273,6 @@ resources:
       ignores:
         - metadata
         - provider
-        - positioning
-        - priority
         - configurationVersion
     terraform:
       read_only_attrs: [id]

@@ -54,6 +54,29 @@ func (r *securityRuleResource) Schema(ctx context.Context, _ resource.SchemaRequ
 		s.Attributes["description"] = a
 	}
 
+	// positioning is a placement directive the API accepts on write and never
+	// returns. Generated as Optional+Computed, an unset one would stay unknown
+	// after apply and Terraform would reject the result; and because nothing
+	// echoes it, state simply keeps whatever was configured. Drop Computed here
+	// and on its optional descendants so null means null at every level.
+	if a, ok := s.Attributes["positioning"].(schema.SingleNestedAttribute); ok {
+		a.Computed = false
+		if tgt, ok := a.Attributes["target"].(schema.SingleNestedAttribute); ok {
+			if anchor, ok := tgt.Attributes["anchor"].(schema.SingleNestedAttribute); ok {
+				anchor.Computed = false
+				tgt.Attributes["anchor"] = anchor
+			}
+			if sid, ok := tgt.Attributes["section_id"].(schema.StringAttribute); ok {
+				sid.Computed = false
+				tgt.Attributes["section_id"] = sid
+			}
+			a.Attributes["target"] = tgt
+		}
+		s.Attributes["positioning"] = a
+	}
+
+	// id only. priority is server-assigned and recomputed whenever the rule moves,
+	// so anchoring it to prior state would plan a stale value and fail the apply.
 	shared.AttachUseStateForUnknown(&s, "id")
 	resp.Schema = s
 }

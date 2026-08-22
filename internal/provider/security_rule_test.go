@@ -330,3 +330,58 @@ resource "pb_security_rule" "test" {
 }
 `, rName)
 }
+
+// TestAccSecurityRule_positioning covers the placement directive and the priority
+// it produces. positioning is write-only — the GET never returns it — so state
+// keeps what was configured, while priority is server-assigned and read back.
+func TestAccSecurityRule_positioning(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRuleConfig_positioning(rName, "top"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("positioning").AtMapKey("target").AtMapKey("position"),
+						knownvalue.StringExact("top")),
+					// Server-assigned.
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("priority"), knownvalue.NotNull()),
+					// Not configured, and never returned: must be null, not unknown.
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("positioning").AtMapKey("target").AtMapKey("anchor"),
+						knownvalue.Null()),
+				},
+			},
+			{
+				Config: testAccSecurityRuleConfig_positioning(rName, "bottom"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("positioning").AtMapKey("target").AtMapKey("position"),
+						knownvalue.StringExact("bottom")),
+				},
+			},
+		},
+	})
+}
+
+func testAccSecurityRuleConfig_positioning(rName, position string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  positioning = {
+    target = { position = %[2]q }
+  }
+
+  controls = {
+    browser_history = { action = "disable" }
+  }
+}
+`, rName, position)
+}

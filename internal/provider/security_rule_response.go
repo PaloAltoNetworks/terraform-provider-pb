@@ -24,6 +24,7 @@ type securityRuleAPIResponse struct {
 	Mode          string              `json:"mode"`
 	Description   *string             `json:"description"`
 	Scope         shared.ScopeAPI     `json:"scope"`
+	Priority      int64               `json:"priority"`
 	Section       *shared.RuleSection `json:"section"`
 	PolicyProfile *shared.RuleSection `json:"policyProfile"`
 	Controls      *controlsBody       `json:"controls"`
@@ -45,6 +46,7 @@ func stateFromAPI(ctx context.Context, api securityRuleAPIResponse, base gen.Sec
 	} else {
 		m.Description = types.StringValue(*api.Description)
 	}
+	m.Priority = types.Int64Value(api.Priority)
 	m.Scope = scopeValueFromAPI(ctx, api.Scope, diags)
 	m.Controls = controlsToState(ctx, mergeControls(controlsToBody(ctx, base.Controls, diags), api.Controls, diags), diags)
 	m.Section = sectionValue(ctx, api.Section, diags)

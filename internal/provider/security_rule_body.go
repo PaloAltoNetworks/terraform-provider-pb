@@ -7,6 +7,8 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
@@ -22,6 +24,7 @@ type securityRuleBody struct {
 	Description *string           `json:"description,omitempty"`
 	Scope       *shared.ScopeBody `json:"scope,omitempty"`
 	Controls    *controlsBody     `json:"controls"`
+	Positioning *positioningBody  `json:"positioning,omitempty"`
 }
 
 // bodyFromPlan converts the planned model into the request body payload.
@@ -49,11 +52,78 @@ func bodyFromPlan(ctx context.Context, plan gen.SecurityRuleModel, diags *diag.D
 		body.Description = &v
 	}
 
+	body.Positioning = positioningToBody(ctx, plan.Positioning, diags)
+
 	scope, d := plan.Scope.ToObjectValue(ctx)
 	diags.Append(d...)
 	if !diags.HasError() {
 		body.Scope = shared.ScopeToBody(ctx, scope, diags)
 	}
 
+	return body
+}
+
+// positioning places a rule relative to another rule or section. It is a POST/PUT
+// input only — the GET never returns it — so it is write-only in practice.
+type positioningPlan struct {
+	Target basetypes.ObjectValue `tfsdk:"target"`
+}
+
+type targetPlan struct {
+	Anchor    basetypes.ObjectValue `tfsdk:"anchor"`
+	Position  types.String          `tfsdk:"position"`
+	SectionId types.String          `tfsdk:"section_id"`
+}
+
+type anchorPlan struct {
+	Id    types.String `tfsdk:"id"`
+	Type_ types.String `tfsdk:"type_"`
+}
+
+type positioningBody struct {
+	Target targetBody `json:"target"`
+}
+
+type targetBody struct {
+	Anchor    *anchorBody `json:"anchor,omitempty"`
+	Position  string      `json:"position"`
+	SectionId *string     `json:"sectionId,omitempty"`
+}
+
+type anchorBody struct {
+	Id   string `json:"id"`
+	Type string `json:"type"`
+}
+
+// positioningToBody converts the planned placement directive into the payload.
+func positioningToBody(ctx context.Context, v gen.PositioningValue, diags *diag.Diagnostics) *positioningBody {
+	if v.IsNull() || v.IsUnknown() {
+		return nil
+	}
+	obj, d := v.ToObjectValue(ctx)
+	diags.Append(d...)
+	if diags.HasError() {
+		return nil
+	}
+
+	var p positioningPlan
+	diags.Append(obj.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+	if p.Target.IsNull() || p.Target.IsUnknown() {
+		return nil
+	}
+
+	var t targetPlan
+	diags.Append(p.Target.As(ctx, &t, basetypes.ObjectAsOptions{})...)
+	body := &positioningBody{Target: targetBody{Position: t.Position.ValueString()}}
+
+	if !t.SectionId.IsNull() && !t.SectionId.IsUnknown() {
+		s := t.SectionId.ValueString()
+		body.Target.SectionId = &s
+	}
+	if !t.Anchor.IsNull() && !t.Anchor.IsUnknown() {
+		var a anchorPlan
+		diags.Append(t.Anchor.As(ctx, &a, basetypes.ObjectAsOptions{})...)
+		body.Target.Anchor = &anchorBody{Id: a.Id.ValueString(), Type: a.Type_.ValueString()}
+	}
 	return body
 }

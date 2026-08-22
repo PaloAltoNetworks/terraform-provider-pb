@@ -2358,6 +2358,86 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The linked policy profile",
 				MarkdownDescription: "The linked policy profile",
 			},
+			"positioning": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"target": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"anchor": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"id": schema.StringAttribute{
+										Required:            true,
+										Description:         "The entity ID of the anchor item.",
+										MarkdownDescription: "The entity ID of the anchor item.",
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(29, 29),
+											stringvalidator.RegexMatches(regexp.MustCompile("^0[A-Z]{2}[0-9A-Z]{26}$"), ""),
+										},
+									},
+									"type_": schema.StringAttribute{
+										Required: true,
+										Validators: []validator.String{
+											stringvalidator.OneOf(
+												"Rule",
+												"Section",
+											),
+										},
+									},
+								},
+								CustomType: AnchorType{
+									ObjectType: types.ObjectType{
+										AttrTypes: AnchorValue{}.AttributeTypes(ctx),
+									},
+								},
+								Optional: true,
+								Computed: true,
+							},
+							"position": schema.StringAttribute{
+								Required:            true,
+								Description:         "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
+								MarkdownDescription: "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"top",
+										"bottom",
+										"before",
+										"after",
+									),
+								},
+							},
+							"section_id": schema.StringAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.",
+								MarkdownDescription: "The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.",
+								Validators: []validator.String{
+									stringvalidator.LengthBetween(29, 29),
+									stringvalidator.RegexMatches(regexp.MustCompile("^0[A-Z]{2}[0-9A-Z]{26}$"), ""),
+								},
+							},
+						},
+						CustomType: TargetType{
+							ObjectType: types.ObjectType{
+								AttrTypes: TargetValue{}.AttributeTypes(ctx),
+							},
+						},
+						Required: true,
+					},
+				},
+				CustomType: PositioningType{
+					ObjectType: types.ObjectType{
+						AttrTypes: PositioningValue{}.AttributeTypes(ctx),
+					},
+				},
+				Optional:            true,
+				Computed:            true,
+				Description:         "Optional placement directive for the entity. On create, when omitted, the entity is placed at the top of the stack. On update, when omitted, the entity's current position is preserved.",
+				MarkdownDescription: "Optional placement directive for the entity. On create, when omitted, the entity is placed at the top of the stack. On update, when omitted, the entity's current position is preserved.",
+			},
+			"priority": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "Order position of the rule in the list",
+				MarkdownDescription: "Order position of the rule in the list",
+			},
 			"scope": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"device_groups": schema.SingleNestedAttribute{
@@ -2535,6 +2615,8 @@ type SecurityRuleModel struct {
 	Mode          types.String       `tfsdk:"mode"`
 	Name          types.String       `tfsdk:"name"`
 	PolicyProfile PolicyProfileValue `tfsdk:"policy_profile"`
+	Positioning   PositioningValue   `tfsdk:"positioning"`
+	Priority      types.Int64        `tfsdk:"priority"`
 	Scope         ScopeValue         `tfsdk:"scope"`
 	Section       SectionValue       `tfsdk:"section"`
 }
@@ -35136,6 +35218,1197 @@ func (v PolicyProfileValue) AttributeTypes(ctx context.Context) map[string]attr.
 	return map[string]attr.Type{
 		"id":   basetypes.StringType{},
 		"name": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = PositioningType{}
+
+type PositioningType struct {
+	basetypes.ObjectType
+}
+
+func (t PositioningType) Equal(o attr.Type) bool {
+	other, ok := o.(PositioningType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t PositioningType) String() string {
+	return "PositioningType"
+}
+
+func (t PositioningType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	targetAttribute, ok := attributes["target"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`target is missing from object`)
+
+		return nil, diags
+	}
+
+	targetVal, ok := targetAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`target expected to be basetypes.ObjectValue, was: %T`, targetAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return PositioningValue{
+		Target: targetVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPositioningValueNull() PositioningValue {
+	return PositioningValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewPositioningValueUnknown() PositioningValue {
+	return PositioningValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewPositioningValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PositioningValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing PositioningValue Attribute Value",
+				"While creating a PositioningValue value, a missing attribute value was detected. "+
+					"A PositioningValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PositioningValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid PositioningValue Attribute Type",
+				"While creating a PositioningValue value, an invalid attribute value was detected. "+
+					"A PositioningValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("PositioningValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PositioningValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra PositioningValue Attribute Value",
+				"While creating a PositioningValue value, an extra attribute value was detected. "+
+					"A PositioningValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra PositioningValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewPositioningValueUnknown(), diags
+	}
+
+	targetAttribute, ok := attributes["target"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`target is missing from object`)
+
+		return NewPositioningValueUnknown(), diags
+	}
+
+	targetVal, ok := targetAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`target expected to be basetypes.ObjectValue, was: %T`, targetAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPositioningValueUnknown(), diags
+	}
+
+	return PositioningValue{
+		Target: targetVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPositioningValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PositioningValue {
+	object, diags := NewPositioningValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewPositioningValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t PositioningType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewPositioningValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewPositioningValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewPositioningValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewPositioningValueMust(PositioningValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t PositioningType) ValueType(ctx context.Context) attr.Value {
+	return PositioningValue{}
+}
+
+var _ basetypes.ObjectValuable = PositioningValue{}
+
+type PositioningValue struct {
+	Target basetypes.ObjectValue `tfsdk:"target"`
+	state  attr.ValueState
+}
+
+func (v PositioningValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["target"] = basetypes.ObjectType{
+		AttrTypes: TargetValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Target.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["target"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v PositioningValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v PositioningValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v PositioningValue) String() string {
+	return "PositioningValue"
+}
+
+func (v PositioningValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var target basetypes.ObjectValue
+
+	if v.Target.IsNull() {
+		target = types.ObjectNull(
+			TargetValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Target.IsUnknown() {
+		target = types.ObjectUnknown(
+			TargetValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Target.IsNull() && !v.Target.IsUnknown() {
+		target = types.ObjectValueMust(
+			TargetValue{}.AttributeTypes(ctx),
+			v.Target.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"target": basetypes.ObjectType{
+			AttrTypes: TargetValue{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"target": target,
+		})
+
+	return objVal, diags
+}
+
+func (v PositioningValue) Equal(o attr.Value) bool {
+	other, ok := o.(PositioningValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Target.Equal(other.Target) {
+		return false
+	}
+
+	return true
+}
+
+func (v PositioningValue) Type(ctx context.Context) attr.Type {
+	return PositioningType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v PositioningValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"target": basetypes.ObjectType{
+			AttrTypes: TargetValue{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = TargetType{}
+
+type TargetType struct {
+	basetypes.ObjectType
+}
+
+func (t TargetType) Equal(o attr.Type) bool {
+	other, ok := o.(TargetType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t TargetType) String() string {
+	return "TargetType"
+}
+
+func (t TargetType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	anchorAttribute, ok := attributes["anchor"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`anchor is missing from object`)
+
+		return nil, diags
+	}
+
+	anchorVal, ok := anchorAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`anchor expected to be basetypes.ObjectValue, was: %T`, anchorAttribute))
+	}
+
+	positionAttribute, ok := attributes["position"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`position is missing from object`)
+
+		return nil, diags
+	}
+
+	positionVal, ok := positionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`position expected to be basetypes.StringValue, was: %T`, positionAttribute))
+	}
+
+	sectionIdAttribute, ok := attributes["section_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`section_id is missing from object`)
+
+		return nil, diags
+	}
+
+	sectionIdVal, ok := sectionIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`section_id expected to be basetypes.StringValue, was: %T`, sectionIdAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return TargetValue{
+		Anchor:    anchorVal,
+		Position:  positionVal,
+		SectionId: sectionIdVal,
+		state:     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewTargetValueNull() TargetValue {
+	return TargetValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewTargetValueUnknown() TargetValue {
+	return TargetValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewTargetValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (TargetValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing TargetValue Attribute Value",
+				"While creating a TargetValue value, a missing attribute value was detected. "+
+					"A TargetValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("TargetValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid TargetValue Attribute Type",
+				"While creating a TargetValue value, an invalid attribute value was detected. "+
+					"A TargetValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("TargetValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("TargetValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra TargetValue Attribute Value",
+				"While creating a TargetValue value, an extra attribute value was detected. "+
+					"A TargetValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra TargetValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewTargetValueUnknown(), diags
+	}
+
+	anchorAttribute, ok := attributes["anchor"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`anchor is missing from object`)
+
+		return NewTargetValueUnknown(), diags
+	}
+
+	anchorVal, ok := anchorAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`anchor expected to be basetypes.ObjectValue, was: %T`, anchorAttribute))
+	}
+
+	positionAttribute, ok := attributes["position"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`position is missing from object`)
+
+		return NewTargetValueUnknown(), diags
+	}
+
+	positionVal, ok := positionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`position expected to be basetypes.StringValue, was: %T`, positionAttribute))
+	}
+
+	sectionIdAttribute, ok := attributes["section_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`section_id is missing from object`)
+
+		return NewTargetValueUnknown(), diags
+	}
+
+	sectionIdVal, ok := sectionIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`section_id expected to be basetypes.StringValue, was: %T`, sectionIdAttribute))
+	}
+
+	if diags.HasError() {
+		return NewTargetValueUnknown(), diags
+	}
+
+	return TargetValue{
+		Anchor:    anchorVal,
+		Position:  positionVal,
+		SectionId: sectionIdVal,
+		state:     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewTargetValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) TargetValue {
+	object, diags := NewTargetValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewTargetValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t TargetType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewTargetValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewTargetValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewTargetValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewTargetValueMust(TargetValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t TargetType) ValueType(ctx context.Context) attr.Value {
+	return TargetValue{}
+}
+
+var _ basetypes.ObjectValuable = TargetValue{}
+
+type TargetValue struct {
+	Anchor    basetypes.ObjectValue `tfsdk:"anchor"`
+	Position  basetypes.StringValue `tfsdk:"position"`
+	SectionId basetypes.StringValue `tfsdk:"section_id"`
+	state     attr.ValueState
+}
+
+func (v TargetValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["anchor"] = basetypes.ObjectType{
+		AttrTypes: AnchorValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["position"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["section_id"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Anchor.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["anchor"] = val
+
+		val, err = v.Position.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["position"] = val
+
+		val, err = v.SectionId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["section_id"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v TargetValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v TargetValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v TargetValue) String() string {
+	return "TargetValue"
+}
+
+func (v TargetValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var anchor basetypes.ObjectValue
+
+	if v.Anchor.IsNull() {
+		anchor = types.ObjectNull(
+			AnchorValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Anchor.IsUnknown() {
+		anchor = types.ObjectUnknown(
+			AnchorValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Anchor.IsNull() && !v.Anchor.IsUnknown() {
+		anchor = types.ObjectValueMust(
+			AnchorValue{}.AttributeTypes(ctx),
+			v.Anchor.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"anchor": basetypes.ObjectType{
+			AttrTypes: AnchorValue{}.AttributeTypes(ctx),
+		},
+		"position":   basetypes.StringType{},
+		"section_id": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"anchor":     anchor,
+			"position":   v.Position,
+			"section_id": v.SectionId,
+		})
+
+	return objVal, diags
+}
+
+func (v TargetValue) Equal(o attr.Value) bool {
+	other, ok := o.(TargetValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Anchor.Equal(other.Anchor) {
+		return false
+	}
+
+	if !v.Position.Equal(other.Position) {
+		return false
+	}
+
+	if !v.SectionId.Equal(other.SectionId) {
+		return false
+	}
+
+	return true
+}
+
+func (v TargetValue) Type(ctx context.Context) attr.Type {
+	return TargetType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v TargetValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"anchor": basetypes.ObjectType{
+			AttrTypes: AnchorValue{}.AttributeTypes(ctx),
+		},
+		"position":   basetypes.StringType{},
+		"section_id": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = AnchorType{}
+
+type AnchorType struct {
+	basetypes.ObjectType
+}
+
+func (t AnchorType) Equal(o attr.Type) bool {
+	other, ok := o.(AnchorType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t AnchorType) String() string {
+	return "AnchorType"
+}
+
+func (t AnchorType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	idAttribute, ok := attributes["id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`id is missing from object`)
+
+		return nil, diags
+	}
+
+	idVal, ok := idAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
+	}
+
+	type_Attribute, ok := attributes["type_"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`type_ is missing from object`)
+
+		return nil, diags
+	}
+
+	type_Val, ok := type_Attribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`type_ expected to be basetypes.StringValue, was: %T`, type_Attribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return AnchorValue{
+		Id:    idVal,
+		Type_: type_Val,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAnchorValueNull() AnchorValue {
+	return AnchorValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewAnchorValueUnknown() AnchorValue {
+	return AnchorValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewAnchorValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (AnchorValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing AnchorValue Attribute Value",
+				"While creating a AnchorValue value, a missing attribute value was detected. "+
+					"A AnchorValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AnchorValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid AnchorValue Attribute Type",
+				"While creating a AnchorValue value, an invalid attribute value was detected. "+
+					"A AnchorValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AnchorValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("AnchorValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra AnchorValue Attribute Value",
+				"While creating a AnchorValue value, an extra attribute value was detected. "+
+					"A AnchorValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra AnchorValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewAnchorValueUnknown(), diags
+	}
+
+	idAttribute, ok := attributes["id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`id is missing from object`)
+
+		return NewAnchorValueUnknown(), diags
+	}
+
+	idVal, ok := idAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
+	}
+
+	type_Attribute, ok := attributes["type_"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`type_ is missing from object`)
+
+		return NewAnchorValueUnknown(), diags
+	}
+
+	type_Val, ok := type_Attribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`type_ expected to be basetypes.StringValue, was: %T`, type_Attribute))
+	}
+
+	if diags.HasError() {
+		return NewAnchorValueUnknown(), diags
+	}
+
+	return AnchorValue{
+		Id:    idVal,
+		Type_: type_Val,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAnchorValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) AnchorValue {
+	object, diags := NewAnchorValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewAnchorValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t AnchorType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewAnchorValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewAnchorValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewAnchorValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewAnchorValueMust(AnchorValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t AnchorType) ValueType(ctx context.Context) attr.Value {
+	return AnchorValue{}
+}
+
+var _ basetypes.ObjectValuable = AnchorValue{}
+
+type AnchorValue struct {
+	Id    basetypes.StringValue `tfsdk:"id"`
+	Type_ basetypes.StringValue `tfsdk:"type_"`
+	state attr.ValueState
+}
+
+func (v AnchorValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["type_"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Id.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["id"] = val
+
+		val, err = v.Type_.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["type_"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v AnchorValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v AnchorValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v AnchorValue) String() string {
+	return "AnchorValue"
+}
+
+func (v AnchorValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"id":    basetypes.StringType{},
+		"type_": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"id":    v.Id,
+			"type_": v.Type_,
+		})
+
+	return objVal, diags
+}
+
+func (v AnchorValue) Equal(o attr.Value) bool {
+	other, ok := o.(AnchorValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Id.Equal(other.Id) {
+		return false
+	}
+
+	if !v.Type_.Equal(other.Type_) {
+		return false
+	}
+
+	return true
+}
+
+func (v AnchorValue) Type(ctx context.Context) attr.Type {
+	return AnchorType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v AnchorValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"id":    basetypes.StringType{},
+		"type_": basetypes.StringType{},
 	}
 }
 
