@@ -7,9 +7,8 @@ configuration through the Prisma Browser public API.
 Built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework)
 (protocol 6).
 
-> **Status: pre-release.** This provider is being migrated from an earlier prototype and has not yet
-> published a `v0.1.0`. Resource coverage and interfaces may change. See
-> [`MIGRATION_PLAN.md`](MIGRATION_PLAN.md).
+> **Status: pre-release.** No `v0.1.0` has been published; resource coverage and interfaces may
+> change. Known defects and gaps are tracked in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
 
 ## Requirements
 
