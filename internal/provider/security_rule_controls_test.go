@@ -15,11 +15,11 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 )
 
-// populated returns a controlsWire with every control non-nil, so a single pass
+// populated returns a controlsBody with every control non-nil, so a single pass
 // exercises all 63 mappings.
-func populated(t *testing.T) *controlsWire {
+func populated(t *testing.T) *controlsBody {
 	t.Helper()
-	w := &controlsWire{}
+	w := &controlsBody{}
 	v := reflect.ValueOf(w).Elem()
 	for i := 0; i < v.NumField(); i++ {
 		f := v.Field(i)
@@ -31,20 +31,20 @@ func populated(t *testing.T) *controlsWire {
 }
 
 // TestControlsToValue_MatchesSchema converts every control into state and fails on
-// any diagnostic. This is what proves the tfsdk tags on the wire structs line up
+// any diagnostic. This is what proves the tfsdk tags on the body structs line up
 // with the generated schema: a misspelled or missing tag makes ObjectValueFrom
 // report a type mismatch here rather than at apply time against a live tenant.
 func TestControlsToValue_MatchesSchema(t *testing.T) {
 	ctx := context.Background()
 	var diags diag.Diagnostics
 
-	got := controlsToValue(ctx, populated(t), &diags)
+	got := controlsToState(ctx, populated(t), &diags)
 
 	if diags.HasError() {
 		for _, d := range diags.Errors() {
 			t.Errorf("%s: %s", d.Summary(), d.Detail())
 		}
-		t.Fatalf("controlsToValue produced %d error(s)", diags.ErrorsCount())
+		t.Fatalf("controlsToState produced %d error(s)", diags.ErrorsCount())
 	}
 	if got.IsNull() || got.IsUnknown() {
 		t.Fatal("expected a known controls object")
@@ -58,7 +58,7 @@ func TestControlsToValue_NilIsNull(t *testing.T) {
 	ctx := context.Background()
 	var diags diag.Diagnostics
 
-	got := controlsToValue(ctx, &controlsWire{}, &diags)
+	got := controlsToState(ctx, &controlsBody{}, &diags)
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags.Errors())
 	}
@@ -81,11 +81,11 @@ func TestControlsToValue_NilIsNull(t *testing.T) {
 	}
 }
 
-// TestControlsWire_JSONKeys pins the wire spelling of every control. Re-camelising
+// TestControlsBody_JSONFieldNames pins the API field name of every control. Re-camelising
 // the schema name gets javaScriptV8JitAndWebAssembly wrong, and the API ignores an
 // unrecognised key rather than rejecting it — so a typo here silently drops the
 // control instead of failing.
-func TestControlsWire_JSONKeys(t *testing.T) {
+func TestControlsBody_JSONFieldNames(t *testing.T) {
 	raw, err := json.Marshal(populated(t))
 	if err != nil {
 		t.Fatalf("marshalling controls: %v", err)
@@ -121,27 +121,27 @@ func TestControlsWire_JSONKeys(t *testing.T) {
 	}
 	for _, k := range want {
 		if _, ok := got[k]; !ok {
-			t.Errorf("missing wire key %q", k)
+			t.Errorf("missing API field %q", k)
 		}
 	}
 	for k := range got {
 		if !slices.Contains(want, k) {
-			t.Errorf("unexpected wire key %q", k)
+			t.Errorf("unexpected API field %q", k)
 		}
 	}
 }
 
-// TestControlsToWire_NullControlsIsNil covers the guard the API cares about: with
+// TestControlsToBody_NullControlsIsNil covers the guard the API cares about: with
 // no controls configured there is nothing to send, and the caller must not emit an
 // empty object (the API enforces minProperties: 1).
-func TestControlsToWire_NullControlsIsNil(t *testing.T) {
+func TestControlsToBody_NullControlsIsNil(t *testing.T) {
 	ctx := context.Background()
 	var diags diag.Diagnostics
 
-	if got := controlsToWire(ctx, gen.NewControlsValueNull(), &diags); got != nil {
+	if got := controlsToBody(ctx, gen.NewControlsValueNull(), &diags); got != nil {
 		t.Errorf("expected nil for a null controls block, got %#v", got)
 	}
-	if got := controlsToWire(ctx, gen.NewControlsValueUnknown(), &diags); got != nil {
+	if got := controlsToBody(ctx, gen.NewControlsValueUnknown(), &diags); got != nil {
 		t.Errorf("expected nil for an unknown controls block, got %#v", got)
 	}
 	if diags.HasError() {

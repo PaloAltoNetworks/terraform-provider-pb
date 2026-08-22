@@ -15,16 +15,16 @@ import (
 // securityRuleBody is the POST/PUT payload; both endpoints take the same shape.
 // It carries json tags only — the plan is read into the generated model, which is
 // framework types throughout, and converted here. Keeping the two apart is what
-// lets the model hold unknown values that must not reach the wire.
+// lets the model hold unknown values that must not reach the request body.
 type securityRuleBody struct {
 	Name        string            `json:"name"`
 	Mode        string            `json:"mode"`
 	Description *string           `json:"description,omitempty"`
 	Scope       *shared.ScopeBody `json:"scope,omitempty"`
-	Controls    *controlsWire     `json:"controls"`
+	Controls    *controlsBody     `json:"controls"`
 }
 
-// bodyFromPlan converts the planned model into the wire payload.
+// bodyFromPlan converts the planned model into the request body payload.
 //
 // Reading the plan rather than the config is deliberate: the plan is what
 // Terraform committed to, and it carries the schema defaults and plan-modifier
@@ -42,7 +42,7 @@ func bodyFromPlan(ctx context.Context, plan gen.SecurityRuleModel, diags *diag.D
 	// The API rejects both a missing controls key and an empty one
 	// (minProperties: 1); controls is Required in the schema, so a valid plan
 	// always carries at least one.
-	body.Controls = controlsToWire(ctx, plan.Controls, diags)
+	body.Controls = controlsToBody(ctx, plan.Controls, diags)
 
 	if !plan.Description.IsNull() && !plan.Description.IsUnknown() {
 		v := plan.Description.ValueString()
