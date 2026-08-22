@@ -6,11 +6,11 @@ package provider
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_user_group"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 // userGroupAPIResponse is the user-group wire response. Endpoints populate
@@ -52,7 +52,16 @@ func mergeMembers(ctx context.Context, prior types.List, apiIDs []string, diags 
 			return prior
 		}
 	}
-	return shared.StringList(apiIDs)
+	if apiIDs == nil {
+		return types.ListNull(types.StringType)
+	}
+	elems := make([]attr.Value, 0, len(apiIDs))
+	for _, id := range apiIDs {
+		elems = append(elems, types.StringValue(id))
+	}
+	v, d := types.ListValue(types.StringType, elems)
+	diags.Append(d...)
+	return v
 }
 
 func sameSet(a, b []string) bool {

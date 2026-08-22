@@ -93,8 +93,8 @@ type UsersBody struct {
 	IsAny      *bool    `json:"isAny,omitempty"`
 }
 
-// ScopeToBody converts a planned scope object into the wire body. A dimension the
-// practitioner did not configure is null or unknown and is omitted entirely.
+// ScopeToBody converts a planned scope object into the request body. A dimension
+// the practitioner did not configure is null or unknown and is omitted entirely.
 func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.Diagnostics) *ScopeBody {
 	if scope.IsNull() || scope.IsUnknown() {
 		return nil
@@ -104,71 +104,82 @@ func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.D
 	if diags.HasError() {
 		return nil
 	}
-
 	var b ScopeBody
-	opts := basetypes.ObjectAsOptions{}
 
-	if isSet(p.DeviceGroups) {
+	if !p.DeviceGroups.IsNull() && !p.DeviceGroups.IsUnknown() {
 		var d deviceGroupsPlan
-		diags.Append(p.DeviceGroups.As(ctx, &d, opts)...)
-		b.DeviceGroups = &DeviceGroupsBody{
-			DeviceGroups: stringSlice(ctx, d.DeviceGroups, diags),
-			IsAny:        boolPtr(d.IsAny),
+		diags.Append(p.DeviceGroups.As(ctx, &d, basetypes.ObjectAsOptions{})...)
+		out := &DeviceGroupsBody{}
+		if !d.IsAny.IsNull() && !d.IsAny.IsUnknown() {
+			v := d.IsAny.ValueBool()
+			out.IsAny = &v
 		}
+		if !d.DeviceGroups.IsNull() && !d.DeviceGroups.IsUnknown() {
+			diags.Append(d.DeviceGroups.ElementsAs(ctx, &out.DeviceGroups, false)...)
+		}
+		b.DeviceGroups = out
 	}
-	if isSet(p.Locations) {
+
+	if !p.Locations.IsNull() && !p.Locations.IsUnknown() {
 		var d locationsPlan
-		diags.Append(p.Locations.As(ctx, &d, opts)...)
-		b.Locations = &LocationsBody{
-			Locations: stringSlice(ctx, d.Locations, diags),
-			IsAny:     boolPtr(d.IsAny),
+		diags.Append(p.Locations.As(ctx, &d, basetypes.ObjectAsOptions{})...)
+		out := &LocationsBody{}
+		if !d.IsAny.IsNull() && !d.IsAny.IsUnknown() {
+			v := d.IsAny.ValueBool()
+			out.IsAny = &v
 		}
+		if !d.Locations.IsNull() && !d.Locations.IsUnknown() {
+			diags.Append(d.Locations.ElementsAs(ctx, &out.Locations, false)...)
+		}
+		b.Locations = out
 	}
-	if isSet(p.PrivateIps) {
+
+	if !p.PrivateIps.IsNull() && !p.PrivateIps.IsUnknown() {
 		var d privateIpsPlan
-		diags.Append(p.PrivateIps.As(ctx, &d, opts)...)
-		b.PrivateIps = &PrivateIpsBody{
-			PrivateIps: stringSlice(ctx, d.PrivateIps, diags),
-			IsAny:      boolPtr(d.IsAny),
+		diags.Append(p.PrivateIps.As(ctx, &d, basetypes.ObjectAsOptions{})...)
+		out := &PrivateIpsBody{}
+		if !d.IsAny.IsNull() && !d.IsAny.IsUnknown() {
+			v := d.IsAny.ValueBool()
+			out.IsAny = &v
 		}
+		if !d.PrivateIps.IsNull() && !d.PrivateIps.IsUnknown() {
+			diags.Append(d.PrivateIps.ElementsAs(ctx, &out.PrivateIps, false)...)
+		}
+		b.PrivateIps = out
 	}
-	if isSet(p.PublicIps) {
+
+	if !p.PublicIps.IsNull() && !p.PublicIps.IsUnknown() {
 		var d publicIpsPlan
-		diags.Append(p.PublicIps.As(ctx, &d, opts)...)
-		b.PublicIps = &PublicIpsBody{
-			PublicIps: stringSlice(ctx, d.PublicIps, diags),
-			IsAny:     boolPtr(d.IsAny),
+		diags.Append(p.PublicIps.As(ctx, &d, basetypes.ObjectAsOptions{})...)
+		out := &PublicIpsBody{}
+		if !d.IsAny.IsNull() && !d.IsAny.IsUnknown() {
+			v := d.IsAny.ValueBool()
+			out.IsAny = &v
 		}
+		if !d.PublicIps.IsNull() && !d.PublicIps.IsUnknown() {
+			diags.Append(d.PublicIps.ElementsAs(ctx, &out.PublicIps, false)...)
+		}
+		b.PublicIps = out
 	}
-	if isSet(p.Users) {
+
+	if !p.Users.IsNull() && !p.Users.IsUnknown() {
 		var d usersPlan
-		diags.Append(p.Users.As(ctx, &d, opts)...)
-		b.Users = &UsersBody{
-			Users:      stringSlice(ctx, d.Users, diags),
-			UserGroups: stringSlice(ctx, d.UserGroups, diags),
-			IsAny:      boolPtr(d.IsAny),
+		diags.Append(p.Users.As(ctx, &d, basetypes.ObjectAsOptions{})...)
+		out := &UsersBody{}
+		if !d.IsAny.IsNull() && !d.IsAny.IsUnknown() {
+			v := d.IsAny.ValueBool()
+			out.IsAny = &v
 		}
+		if !d.Users.IsNull() && !d.Users.IsUnknown() {
+			diags.Append(d.Users.ElementsAs(ctx, &out.Users, false)...)
+		}
+		if !d.UserGroups.IsNull() && !d.UserGroups.IsUnknown() {
+			diags.Append(d.UserGroups.ElementsAs(ctx, &out.UserGroups, false)...)
+		}
+		b.Users = out
 	}
+
 	return &b
-}
-
-func isSet(o basetypes.ObjectValue) bool { return !o.IsNull() && !o.IsUnknown() }
-
-func boolPtr(b types.Bool) *bool {
-	if b.IsNull() || b.IsUnknown() {
-		return nil
-	}
-	v := b.ValueBool()
-	return &v
-}
-
-func stringSlice(ctx context.Context, l types.List, diags *diag.Diagnostics) []string {
-	if l.IsNull() || l.IsUnknown() {
-		return nil
-	}
-	var out []string
-	diags.Append(l.ElementsAs(ctx, &out, false)...)
-	return out
 }
 
 // ScopeAPI is the typed GET response scope. Every dimension is always returned.

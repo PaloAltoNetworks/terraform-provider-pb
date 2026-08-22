@@ -6,9 +6,6 @@ package shared
 
 import (
 	"encoding/json"
-
-	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // IDResponse is the {id} body policy rule create endpoints return.
@@ -54,18 +51,6 @@ func (e *EntityRefs) UnmarshalJSON(b []byte) error {
 	}
 	*e = out
 	return nil
-}
-
-// StringList converts a []string to a types.List of strings, or null if nil.
-func StringList(strs []string) types.List {
-	if strs == nil {
-		return types.ListNull(types.StringType)
-	}
-	vals := make([]attr.Value, len(strs))
-	for i, s := range strs {
-		vals[i] = types.StringValue(s)
-	}
-	return types.ListValueMust(types.StringType, vals)
 }
 
 // Decode unmarshals JSON bytes into a typed value, handling the {data:...} envelope.
