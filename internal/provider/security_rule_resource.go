@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
@@ -41,6 +42,18 @@ func (r *securityRuleResource) Schema(ctx context.Context, _ resource.SchemaRequ
 	// controls stays Required, as the spec declares. The API rejects both a
 	// missing controls key and an empty one (minProperties: 1), so making it
 	// optional would only turn a plan-time error into an apply-time 400.
+
+	// description is Optional+Computed as generated, because the spec marks it
+	// optional and the generator adds Computed by default. Nothing server-side
+	// assigns it, though, and Computed tells Terraform the provider owns the value
+	// — so removing it from configuration is silently ignored and it can never be
+	// cleared. Dropping Computed makes a null config mean what it says.
+	// stateFromAPI already normalises the API's "" back to null to match.
+	if a, ok := s.Attributes["description"].(schema.StringAttribute); ok {
+		a.Computed = false
+		s.Attributes["description"] = a
+	}
+
 	shared.AttachUseStateForUnknown(&s, "id")
 	resp.Schema = s
 }

@@ -48,23 +48,33 @@ rule ordering matters.
 
 ## 3. Acceptance test coverage
 
-Both resources have suites following `.claude/skills/provider-test-patterns`:
-`_basic` (with an `ImportStateVerify` step), `_disappears`, and a per-attribute
-test — using `CheckDestroy` and `ConfigStateChecks` with
-`statecheck`/`knownvalue`/`tfjsonpath`, with names randomised via
-`acctest.RandomWithPrefix`.
+10 acceptance tests, following `.claude/skills/provider-test-patterns`. Both
+resources have `_basic` (with `ImportStateVerify`), `_disappears`, and
+per-attribute tests. `security_rule` adds `_allControlShapes` (one control from
+each of the 24 shapes, exercising the nested lists and the flattened
+`authentication_factor` union), `_attributes` (mode change; description set,
+changed and cleared) and `_scope` (all five dimensions).
 
-`user_group` uses `ParallelTest`; `security_rule` cannot (see issue 1).
+`user_group` uses `ParallelTest`; `security_rule` cannot (issue 1). Membership ids
+come from `PB_TEST_USER_IDS`; those tests skip when it is unset.
 
-`user_group` membership ids come from `PB_TEST_USER_IDS` (comma-separated ULIDs),
-since the API validates that members exist and hardcoding would tie the suite to
-one tenant. Its tests skip when it is unset.
-
-Not yet covered: the other three rule resources, which are not implemented.
+Two things remain unverified: 59 of 63 controls are only covered structurally, by
+shape rather than individually, and the other three rule resources do not exist
+yet.
 
 ---
 
-## 4. `pb_user_group` exposes both `id` and `user_group_id`
+## 4. Some control fields cannot be imported
+
+The API accepts fields it never echoes — `allowedPrinters.allowSaveAsPdf` is sent
+as `true` and the GET returns only `{"action":"allowAny"}`. For a managed resource
+`mergeControls` overlays the response onto what was sent, so the value survives.
+On import there is no prior value to merge against, so it cannot be recovered;
+`_allControlShapes` lists it in `ImportStateVerifyIgnore`.
+
+---
+
+## 5. `pb_user_group` exposes both `id` and `user_group_id`
 
 The two always hold the same value. `generator_config.yml` aliases `userGroupId` to
 `id` and also sets `id_attr: user_group_id`, so both land in the schema.
@@ -77,7 +87,7 @@ schema change, so it should happen before any release.
 
 ---
 
-## 5. Duplicate names surface as a misleading API error
+## 6. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -95,7 +105,7 @@ randomising names in tests (issue 4) avoids the collision entirely.
 
 ---
 
-## 6. Fixed, but worth recording: partial applies orphan resources
+## 7. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -114,7 +124,7 @@ clean" makes it permanent.
 
 ---
 
-## 7. `configuration_version` still present on data sources
+## 8. `configuration_version` still present on data sources
 
 Ignored on all resources (it is a query parameter with a `"draft"` default that the
 API never echoes, so it broke every create). Data sources still carry it, where it is
@@ -122,7 +132,7 @@ arguably a legitimate filter. Unreviewed — revisit when data sources are imple
 
 ---
 
-## 8. Codegen cannot see the spec without VPN
+## 9. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -130,7 +140,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 9. Two `controls` fields are dropped by codegen — no longer true, but check
+## 10. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted

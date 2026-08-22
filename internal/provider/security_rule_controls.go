@@ -5,6 +5,7 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 
@@ -1035,4 +1036,76 @@ func controlsToValue(ctx context.Context, w *controlsWire, diags *diag.Diagnosti
 	})
 	diags.Append(d...)
 	return v
+}
+
+// mergeControls overlays the API response onto what we sent, key by key.
+//
+// The API accepts fields it does not echo back: send
+// allowedPrinters.allowSaveAsPdf=true and the GET returns only {action}. Building
+// state from the response alone would null that field, and because it carries a
+// schema default the plan had it known — so Terraform rejects the apply with
+// "provider produced inconsistent result".
+//
+// The rule is the same one Read applies elsewhere: a field the response omits
+// keeps the value we already had. Merging the two JSON encodings applies it at
+// every depth without a bespoke merge per control shape; sent is the plan on
+// create/update and prior state on read.
+func mergeControls(sent, got *controlsWire, diags *diag.Diagnostics) *controlsWire {
+	if sent == nil {
+		return got
+	}
+	if got == nil {
+		return sent
+	}
+
+	toMap := func(v *controlsWire) map[string]any {
+		raw, err := json.Marshal(v)
+		if err != nil {
+			diags.AddError("Error reading Security Rule", "encoding controls: "+err.Error())
+			return nil
+		}
+		var m map[string]any
+		if err := json.Unmarshal(raw, &m); err != nil {
+			diags.AddError("Error reading Security Rule", "decoding controls: "+err.Error())
+			return nil
+		}
+		return m
+	}
+
+	base, over := toMap(sent), toMap(got)
+	if diags.HasError() {
+		return got
+	}
+
+	raw, err := json.Marshal(overlay(base, over))
+	if err != nil {
+		diags.AddError("Error reading Security Rule", "re-encoding controls: "+err.Error())
+		return got
+	}
+	var out controlsWire
+	if err := json.Unmarshal(raw, &out); err != nil {
+		diags.AddError("Error reading Security Rule", "re-decoding controls: "+err.Error())
+		return got
+	}
+	return &out
+}
+
+// overlay merges over onto base, recursing into nested objects. Lists are taken
+// wholesale from over — a list the API returns is authoritative, since a partial
+// element-wise merge would be meaningless.
+func overlay(base, over map[string]any) map[string]any {
+	out := make(map[string]any, len(base)+len(over))
+	for k, v := range base {
+		out[k] = v
+	}
+	for k, v := range over {
+		if bm, ok := out[k].(map[string]any); ok {
+			if om, ok := v.(map[string]any); ok {
+				out[k] = overlay(bm, om)
+				continue
+			}
+		}
+		out[k] = v
+	}
+	return out
 }

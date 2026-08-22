@@ -217,3 +217,116 @@ func testAccCheckSecurityRuleDestroy(s *terraform.State) error {
 	}
 	return nil
 }
+
+// TestAccSecurityRule_attributes covers the top-level attributes the other tests
+// only set at create: changing mode, and setting, changing and then *removing*
+// description. Removal is the interesting case — the API returns an unset
+// description as "" rather than omitting it, so stateFromAPI normalises it back to
+// null; without that, an unconfigured description would diff on every plan.
+func TestAccSecurityRule_attributes(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRuleConfig_attributes(rName, "active", `description = "first"`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("description"), knownvalue.StringExact("first")),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("mode"), knownvalue.StringExact("active")),
+				},
+			},
+			{
+				Config: testAccSecurityRuleConfig_attributes(rName, "disabled", `description = "second"`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("description"), knownvalue.StringExact("second")),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("mode"), knownvalue.StringExact("disabled")),
+				},
+			},
+			{
+				// description removed entirely.
+				Config: testAccSecurityRuleConfig_attributes(rName, "disabled", ""),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("description"), knownvalue.Null()),
+				},
+			},
+		},
+	})
+}
+
+// TestAccSecurityRule_scope exercises all five scope dimensions with real lists,
+// rather than only users.is_any as the other tests do.
+func TestAccSecurityRule_scope(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRuleConfig_scope(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("scope").AtMapKey("private_ips").AtMapKey("private_ips"),
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("10.0.0.0/8")})),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("scope").AtMapKey("public_ips").AtMapKey("public_ips"),
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("203.0.113.0/24")})),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("scope").AtMapKey("locations").AtMapKey("is_any"), knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("scope").AtMapKey("device_groups").AtMapKey("is_any"), knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("scope").AtMapKey("users").AtMapKey("is_any"), knownvalue.Bool(true)),
+				},
+			},
+		},
+	})
+}
+
+func testAccSecurityRuleConfig_attributes(rName, mode, description string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name = %[1]q
+  mode = %[2]q
+  %[3]s
+
+  scope = {
+    users = { is_any = true }
+  }
+
+  controls = {
+    browser_history = { action = "disable" }
+  }
+}
+`, rName, mode, description)
+}
+
+func testAccSecurityRuleConfig_scope(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  scope = {
+    users         = { is_any = true }
+    device_groups = { is_any = true }
+    locations     = { is_any = true }
+    private_ips   = { private_ips = ["10.0.0.0/8"] }
+    public_ips    = { public_ips = ["203.0.113.0/24"] }
+  }
+
+  controls = {
+    browser_history = { action = "disable" }
+  }
+}
+`, rName)
+}

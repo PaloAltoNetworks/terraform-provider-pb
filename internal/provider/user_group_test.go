@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
@@ -192,4 +193,43 @@ func testAccDestroyClient() (*client.Client, error) {
 		return nil, fmt.Errorf("minting token: %w", err)
 	}
 	return client.New(creds.Endpoint, token), nil
+}
+
+// TestAccUserGroup_rename covers the RequiresReplace path. The update endpoint
+// carries only a membership delta and has no name field, so a rename must destroy
+// and recreate rather than attempt an in-place update that would silently no-op.
+func TestAccUserGroup_rename(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+	rNameUpdated := acctest.RandomWithPrefix("tf-acc-test")
+	ids := testUserIDs(t, 2)
+
+	resource.ParallelTest(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckUserGroupDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccUserGroupConfig_basic(rName, ids),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(userGroupResourceName,
+						tfjsonpath.New("name"), knownvalue.StringExact(rName)),
+				},
+			},
+			{
+				Config: testAccUserGroupConfig_basic(rNameUpdated, ids),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(userGroupResourceName,
+							plancheck.ResourceActionDestroyBeforeCreate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(userGroupResourceName,
+						tfjsonpath.New("name"), knownvalue.StringExact(rNameUpdated)),
+					statecheck.ExpectKnownValue(userGroupResourceName,
+						tfjsonpath.New("user_ids"), knownvalue.ListSizeExact(2)),
+				},
+			},
+		},
+	})
 }
