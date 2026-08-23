@@ -192,6 +192,9 @@ func (p *PBProvider) Resources(ctx context.Context) []func() resource.Resource {
 		NewSecurityRuleResource,
 		NewSignInRuleResource,
 		NewCustomizationRuleResource,
+		// NewAccessAndDataRuleResource is withheld: the conversions are written and
+		// create succeeds, but the resource does not reach a stable plan.
+		// See KNOWN_ISSUES.md.
 	}
 }
 

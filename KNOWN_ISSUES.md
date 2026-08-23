@@ -39,7 +39,51 @@ INTERNAL_ERROR would both paper over a server bug and were not done.
 
 ---
 
-## 2. Observed once: TestAccSignInRule_positioning flake
+## 2. `pb_access_and_data_rule` does not reach a stable plan
+
+**Status:** blocking. Withheld from `provider.Resources()`; its acceptance tests
+are behind the `acctest_access_and_data` build tag.
+
+The conversions are written — all five nested trees and the 118 object types
+beneath them — and create succeeds against staging. The resource never converges,
+though: the plan after apply is 57 lines, every one of them a computed attribute
+going to `(known after apply)`, with no concrete value change anywhere.
+
+The cause is that the API echoes only a subset of what it accepts. Sending
+`access {action}` and `tracking {logLevel}` returns:
+
+```
+access:   {action, mfaRequired}
+tracking: {logLevel, shouldLogQueryParams, shouldLogSpaNavigationEvents, sessionRecording}
+```
+
+So each nested attribute is one of three kinds, and they are mixed within a single
+object:
+
+1. echoed with a server-assigned default (`mfaRequired`) — Optional+Computed is
+   right; state gets a value and a null config reuses it
+2. never echoed (`address_bar_label`, `evidence_type`, `should_log_gen_ai_prompt`)
+   — Optional+Computed is wrong; state stays null, and a null config against null
+   state plans `unknown` on every run
+3. practitioner-set — either marking works
+
+Group 2 is what breaks it. One unresolved attribute marks the resource as
+updating, and Terraform then invalidates every other computed attribute on it,
+which is why the diff is 57 lines rather than three.
+
+**What is needed:** decide how to treat group 2. Dropping `Computed` from them
+makes a null config mean null and the plan settle, but it requires knowing which
+attributes the API never returns — roughly 180 nested attributes, only
+determinable by probing. Alternatives are to have ToState echo the configuration
+rather than the response for those attributes (losing drift detection), or to ask
+the API owners to echo what they accept.
+
+This is the same class as the `description` fix on the other rule resources, but
+there it was one attribute and here it is most of them.
+
+---
+
+## 3. Observed once: TestAccSignInRule_positioning flake
 
 Failed once during a full-suite run and has not reproduced since — it passes in
 isolation and in forced uncached full runs. The failure output was not captured,
@@ -55,7 +99,7 @@ report `ok (cached)` without executing. Use `-count=1`.
 
 ---
 
-## 3. Acceptance test coverage
+## 4. Acceptance test coverage
 
 10 acceptance tests, following `.claude/skills/provider-test-patterns`. Both
 resources have `_basic` (with `ImportStateVerify`), `_disappears`, and
@@ -78,7 +122,7 @@ not individually. `access_and_data_rule` is not implemented yet.
 
 ---
 
-## 4. Some control fields cannot be imported
+## 5. Some control fields cannot be imported
 
 The API accepts fields it never echoes — `allowedPrinters.allowSaveAsPdf` is sent
 as `true` and the GET returns only `{"action":"allowAny"}`. For a managed resource
@@ -88,7 +132,7 @@ On import there is no prior value to merge against, so it cannot be recovered;
 
 ---
 
-## 5. Duplicate names surface as a misleading API error
+## 6. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -106,7 +150,7 @@ randomising names in tests (issue 4) avoids the collision entirely.
 
 ---
 
-## 6. Fixed, but worth recording: partial applies orphan resources
+## 7. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -125,7 +169,7 @@ clean" makes it permanent.
 
 ---
 
-## 7. `configuration_version` still present on data sources
+## 8. `configuration_version` still present on data sources
 
 Ignored on all resources (it is a query parameter with a `"draft"` default that the
 API never echoes, so it broke every create). Data sources still carry it, where it is
@@ -133,7 +177,7 @@ arguably a legitimate filter. Unreviewed — revisit when data sources are imple
 
 ---
 
-## 8. Codegen cannot see the spec without VPN
+## 9. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -141,7 +185,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 9. Two `controls` fields are dropped by codegen — no longer true, but check
+## 10. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted
