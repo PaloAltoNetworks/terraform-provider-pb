@@ -186,12 +186,14 @@ resources:
         - createdBy
         - updatedAt
         - updatedBy
+        # Deprecated duplicate of id, returned alongside it by POST and PUT.
+        # Ignored rather than aliased so only one identifier reaches the schema.
+        - deviceGroupId
       attributes:
         aliases:
           device-group-id: id
-          deviceGroupId: id
     terraform:
-      id_attr: device_group_id
+      id_attr: id
 
   security_rule:
     create:

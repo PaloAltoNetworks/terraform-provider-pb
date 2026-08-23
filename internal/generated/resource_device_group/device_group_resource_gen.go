@@ -1360,12 +1360,6 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 				Optional: true,
 				Computed: true,
 			},
-			"device_group_id": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Deprecated: use `id` instead. The ID of the newly created device group.",
-				MarkdownDescription: "Deprecated: use `id` instead. The ID of the newly created device group.",
-				DeprecationMessage:  "This attribute is deprecated.",
-			},
 			"devices": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Computed:            true,
@@ -1403,12 +1397,11 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 }
 
 type DeviceGroupModel struct {
-	Attributes    AttributesValue `tfsdk:"attributes"`
-	DeviceGroupId types.String    `tfsdk:"device_group_id"`
-	Devices       types.List      `tfsdk:"devices"`
-	Id            types.String    `tfsdk:"id"`
-	Name          types.String    `tfsdk:"name"`
-	Platform      types.String    `tfsdk:"platform"`
+	Attributes AttributesValue `tfsdk:"attributes"`
+	Devices    types.List      `tfsdk:"devices"`
+	Id         types.String    `tfsdk:"id"`
+	Name       types.String    `tfsdk:"name"`
+	Platform   types.String    `tfsdk:"platform"`
 }
 
 var _ basetypes.ObjectTypable = AttributesType{}
