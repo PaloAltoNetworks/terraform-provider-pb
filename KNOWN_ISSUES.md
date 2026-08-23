@@ -10,7 +10,8 @@ Ordered roughly by severity.
 
 ## 1. Policy rules cannot be created concurrently
 
-Creating security rules in parallel in one tenant makes some of them fail. Minimal
+Creating policy rules in parallel in one tenant makes some of them fail (seen on
+both security and sign-in rules). Minimal
 reproduction, no Terraform involved — three POSTs to
 `/v1/policy/security/rules`, identical except for `name`:
 
@@ -50,9 +51,11 @@ changed and cleared) and `_scope` (all five dimensions).
 `user_group` uses `ParallelTest`; `security_rule` cannot (issue 1). Membership ids
 come from `PB_TEST_USER_IDS`; those tests skip when it is unset.
 
-Two things remain unverified: 59 of 63 controls are only covered structurally, by
-shape rather than individually, and the other three rule resources do not exist
-yet.
+`sign_in_rule` has the same suite minus controls, which it does not have.
+
+Two things remain unverified: 59 of 63 security_rule controls are covered
+structurally, by shape rather than individually, and `customization_rule` and
+`access_and_data_rule` do not exist yet.
 
 ---
 
