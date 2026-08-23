@@ -40,15 +40,12 @@ func TestAccUserGroup_basic(t *testing.T) {
 						tfjsonpath.New("user_ids"), knownvalue.ListSizeExact(2)),
 					statecheck.ExpectKnownValue(userGroupResourceName,
 						tfjsonpath.New("id"), knownvalue.NotNull()),
-					statecheck.ExpectKnownValue(userGroupResourceName,
-						tfjsonpath.New("user_group_id"), knownvalue.NotNull()),
 				},
 			},
 			{
 				ResourceName:      userGroupResourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
-				ImportStateIdFunc: testAccUserGroupImportID,
 			},
 		},
 	})
@@ -120,14 +117,6 @@ resource "pb_user_group" "test" {
 `, rName, hclStringList(userIDs))
 }
 
-func testAccUserGroupImportID(s *terraform.State) (string, error) {
-	rs, ok := s.RootModule().Resources[userGroupResourceName]
-	if !ok {
-		return "", fmt.Errorf("%s not found in state", userGroupResourceName)
-	}
-	return rs.Primary.Attributes["user_group_id"], nil
-}
-
 // testAccCheckUserGroupDisappears deletes the group out of band.
 func testAccCheckUserGroupDisappears(t *testing.T, name string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
@@ -135,7 +124,7 @@ func testAccCheckUserGroupDisappears(t *testing.T, name string) resource.TestChe
 		if !ok {
 			return fmt.Errorf("%s not found in state", name)
 		}
-		id := rs.Primary.Attributes["user_group_id"]
+		id := rs.Primary.Attributes["id"]
 		c := userGroupClient{http: testAccClient(t)}
 		if err := c.DeleteUserGroup(context.Background(), id); err != nil {
 			return fmt.Errorf("deleting user group (%s) out of band: %w", id, err)
@@ -161,7 +150,7 @@ func testAccCheckUserGroupDestroy(s *terraform.State) error {
 			}
 			c = &userGroupClient{http: raw}
 		}
-		id := rs.Primary.Attributes["user_group_id"]
+		id := rs.Primary.Attributes["id"]
 		_, err := c.GetUserGroup(ctx, id)
 		if errors.Is(err, client.ErrNotFound) {
 			continue

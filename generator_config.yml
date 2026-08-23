@@ -136,11 +136,11 @@ resources:
         - configurationVersion
         - createdAt
         - lastUpdated
-      attributes:
-        aliases:
-          userGroupId: id
+        # userGroupId is a deprecated alias of id and always holds the same value;
+        # exposing both would give the resource two identifiers.
+        - userGroupId
     terraform:
-      id_attr: user_group_id
+      id_attr: id
       update_body: user_group_update
 
   cloud_storage:

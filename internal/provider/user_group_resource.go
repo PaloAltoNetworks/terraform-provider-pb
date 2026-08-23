@@ -38,12 +38,7 @@ func (r *userGroupResource) Schema(ctx context.Context, _ resource.SchemaRequest
 		a.PlanModifiers = append(a.PlanModifiers, stringplanmodifier.RequiresReplace())
 		s.Attributes["name"] = a
 	}
-	// id and user_group_id are the same server-assigned value (user_group_id is
-	// this resource's id_attr); anchoring both keeps an unchanged resource from
-	// re-planning them as "known after apply".
-	for _, p := range []string{"id", "user_group_id"} {
-		shared.AttachUseStateForUnknown(&s, p)
-	}
+	shared.AttachUseStateForUnknown(&s, "id")
 	resp.Schema = s
 }
 
@@ -108,7 +103,7 @@ func (r *userGroupResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	id := state.UserGroupId.ValueString()
+	id := state.Id.ValueString()
 	api, err := r.client.GetUserGroup(ctx, id)
 	if errors.Is(err, client.ErrNotFound) {
 		resp.State.RemoveResource(ctx)
@@ -151,7 +146,7 @@ func (r *userGroupResource) Update(ctx context.Context, req resource.UpdateReque
 		return
 	}
 
-	id := state.UserGroupId.ValueString()
+	id := state.Id.ValueString()
 	if len(users) > 0 {
 		if err := r.client.UpdateUserGroup(ctx, id, userGroupUpdateBody{Users: users}); err != nil {
 			resp.Diagnostics.AddError("Update user_group failed", err.Error())
@@ -175,12 +170,12 @@ func (r *userGroupResource) Delete(ctx context.Context, req resource.DeleteReque
 		return
 	}
 
-	id := state.UserGroupId.ValueString()
+	id := state.Id.ValueString()
 	if err := r.client.DeleteUserGroup(ctx, id); err != nil && !errors.Is(err, client.ErrNotFound) {
 		resp.Diagnostics.AddError("Delete user_group failed", err.Error())
 	}
 }
 
 func (r *userGroupResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resource.ImportStatePassthroughID(ctx, path.Root("user_group_id"), req, resp)
+	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }

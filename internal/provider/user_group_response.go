@@ -17,9 +17,8 @@ import (
 // different subsets: the GET returns {id, name}, create/update return
 // {id, userGroupId}. Absent fields decode to nil.
 type userGroupAPIResponse struct {
-	Id          *string `json:"id"`
-	Name        *string `json:"name"`
-	UserGroupId *string `json:"userGroupId"`
+	Id   *string `json:"id"`
+	Name *string `json:"name"`
 }
 
 // stateFromAPI overlays the API response onto m (the plan on create/update, prior
@@ -30,10 +29,6 @@ func (r *userGroupResource) stateFromAPI(m gen.UserGroupModel, data userGroupAPI
 	m.Id = types.StringPointerValue(data.Id)
 	if data.Name != nil {
 		m.Name = types.StringValue(*data.Name)
-	}
-	m.UserGroupId = types.StringPointerValue(data.UserGroupId)
-	if m.UserGroupId.IsNull() {
-		m.UserGroupId = m.Id // create/GET echo only one of the two
 	}
 	return &m
 }

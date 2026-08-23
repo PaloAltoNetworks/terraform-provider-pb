@@ -22,12 +22,6 @@ func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Name of the user group",
 				MarkdownDescription: "Name of the user group",
 			},
-			"user_group_id": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Deprecated: use `id` instead. The ID of the newly created user group.",
-				MarkdownDescription: "Deprecated: use `id` instead. The ID of the newly created user group.",
-				DeprecationMessage:  "This attribute is deprecated.",
-			},
 			"user_ids": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Required:            true,
@@ -39,8 +33,7 @@ func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 }
 
 type UserGroupModel struct {
-	Id          types.String `tfsdk:"id"`
-	Name        types.String `tfsdk:"name"`
-	UserGroupId types.String `tfsdk:"user_group_id"`
-	UserIds     types.List   `tfsdk:"user_ids"`
+	Id      types.String `tfsdk:"id"`
+	Name    types.String `tfsdk:"name"`
+	UserIds types.List   `tfsdk:"user_ids"`
 }
