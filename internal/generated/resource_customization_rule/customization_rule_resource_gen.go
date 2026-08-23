@@ -288,7 +288,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"rules_": schema.ListNestedAttribute{
+							"rules": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"filter": schema.SingleNestedAttribute{
@@ -2124,7 +2124,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Whether the Welcome step is enabled.",
 												MarkdownDescription: "Whether the Welcome step is enabled.",
 											},
-											"link_": schema.SingleNestedAttribute{
+											"link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
 														Required:            true,
@@ -2451,7 +2451,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 					"request_desktop_mobile_site": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
-							"rules__": schema.ListNestedAttribute{
+							"rules": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"domain": schema.StringAttribute{
@@ -2592,7 +2592,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"shortcuts_": schema.ListNestedAttribute{
+							"shortcuts": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"name": schema.StringAttribute{
@@ -10584,7 +10584,7 @@ func (t AutomaticClientCertificateSelectionType) ValueFromObject(ctx context.Con
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	rules_Attribute, ok := attributes["rules_"]
+	rules_Attribute, ok := attributes["rules"]
 
 	if !ok {
 		diags.AddError(
@@ -10694,7 +10694,7 @@ func NewAutomaticClientCertificateSelectionValue(attributeTypes map[string]attr.
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	rules_Attribute, ok := attributes["rules_"]
+	rules_Attribute, ok := attributes["rules"]
 
 	if !ok {
 		diags.AddError(
@@ -10792,7 +10792,7 @@ var _ basetypes.ObjectValuable = AutomaticClientCertificateSelectionValue{}
 
 type AutomaticClientCertificateSelectionValue struct {
 	Action basetypes.StringValue `tfsdk:"action"`
-	Rules_ basetypes.ListValue   `tfsdk:"rules_"`
+	Rules_ basetypes.ListValue   `tfsdk:"rules"`
 	state  attr.ValueState
 }
 
@@ -10803,7 +10803,7 @@ func (v AutomaticClientCertificateSelectionValue) ToTerraformValue(ctx context.C
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["rules_"] = basetypes.ListType{
+	attrTypes["rules"] = basetypes.ListType{
 		ElemType: Rules_Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -10827,7 +10827,7 @@ func (v AutomaticClientCertificateSelectionValue) ToTerraformValue(ctx context.C
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["rules_"] = val
+		vals["rules"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -10889,7 +10889,7 @@ func (v AutomaticClientCertificateSelectionValue) ToObjectValue(ctx context.Cont
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"rules_": basetypes.ListType{
+		"rules": basetypes.ListType{
 			ElemType: Rules_Value{}.Type(ctx),
 		},
 	}
@@ -10906,7 +10906,7 @@ func (v AutomaticClientCertificateSelectionValue) ToObjectValue(ctx context.Cont
 		attributeTypes,
 		map[string]attr.Value{
 			"action": v.Action,
-			"rules_": rules_,
+			"rules": rules_,
 		})
 
 	return objVal, diags
@@ -10949,7 +10949,7 @@ func (v AutomaticClientCertificateSelectionValue) Type(ctx context.Context) attr
 func (v AutomaticClientCertificateSelectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"rules_": basetypes.ListType{
+		"rules": basetypes.ListType{
 			ElemType: Rules_Value{}.Type(ctx),
 		},
 	}
@@ -33499,7 +33499,7 @@ func (t WelcomeType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
 	}
 
-	link_Attribute, ok := attributes["link_"]
+	link_Attribute, ok := attributes["link"]
 
 	if !ok {
 		diags.AddError(
@@ -33647,7 +33647,7 @@ func NewWelcomeValue(attributeTypes map[string]attr.Type, attributes map[string]
 			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
 	}
 
-	link_Attribute, ok := attributes["link_"]
+	link_Attribute, ok := attributes["link"]
 
 	if !ok {
 		diags.AddError(
@@ -33766,7 +33766,7 @@ var _ basetypes.ObjectValuable = WelcomeValue{}
 type WelcomeValue struct {
 	Description basetypes.StringValue `tfsdk:"description"`
 	Enabled     basetypes.BoolValue   `tfsdk:"enabled"`
-	Link_       basetypes.ObjectValue `tfsdk:"link_"`
+	Link_       basetypes.ObjectValue `tfsdk:"link"`
 	Title       basetypes.StringValue `tfsdk:"title"`
 	state       attr.ValueState
 }
@@ -33779,7 +33779,7 @@ func (v WelcomeValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["link_"] = basetypes.ObjectType{
+	attrTypes["link"] = basetypes.ObjectType{
 		AttrTypes: Link_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -33812,7 +33812,7 @@ func (v WelcomeValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["link_"] = val
+		vals["link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -33875,7 +33875,7 @@ func (v WelcomeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
 		"enabled":     basetypes.BoolType{},
-		"link_": basetypes.ObjectType{
+		"link": basetypes.ObjectType{
 			AttrTypes: Link_Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -33894,7 +33894,7 @@ func (v WelcomeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		map[string]attr.Value{
 			"description": v.Description,
 			"enabled":     v.Enabled,
-			"link_":       link_,
+			"link":       link_,
 			"title":       v.Title,
 		})
 
@@ -33947,7 +33947,7 @@ func (v WelcomeValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
 		"enabled":     basetypes.BoolType{},
-		"link_": basetypes.ObjectType{
+		"link": basetypes.ObjectType{
 			AttrTypes: Link_Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -37761,7 +37761,7 @@ func (t RequestDesktopMobileSiteType) ValueFromObject(ctx context.Context, in ba
 
 	attributes := in.Attributes()
 
-	rules__Attribute, ok := attributes["rules__"]
+	rules__Attribute, ok := attributes["rules"]
 
 	if !ok {
 		diags.AddError(
@@ -37852,7 +37852,7 @@ func NewRequestDesktopMobileSiteValue(attributeTypes map[string]attr.Type, attri
 		return NewRequestDesktopMobileSiteValueUnknown(), diags
 	}
 
-	rules__Attribute, ok := attributes["rules__"]
+	rules__Attribute, ok := attributes["rules"]
 
 	if !ok {
 		diags.AddError(
@@ -37948,7 +37948,7 @@ func (t RequestDesktopMobileSiteType) ValueType(ctx context.Context) attr.Value 
 var _ basetypes.ObjectValuable = RequestDesktopMobileSiteValue{}
 
 type RequestDesktopMobileSiteValue struct {
-	Rules__ basetypes.ListValue `tfsdk:"rules__"`
+	Rules__ basetypes.ListValue `tfsdk:"rules"`
 	state   attr.ValueState
 }
 
@@ -37958,7 +37958,7 @@ func (v RequestDesktopMobileSiteValue) ToTerraformValue(ctx context.Context) (tf
 	var val tftypes.Value
 	var err error
 
-	attrTypes["rules__"] = basetypes.ListType{
+	attrTypes["rules"] = basetypes.ListType{
 		ElemType: Rules__Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -37974,7 +37974,7 @@ func (v RequestDesktopMobileSiteValue) ToTerraformValue(ctx context.Context) (tf
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["rules__"] = val
+		vals["rules"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -38035,7 +38035,7 @@ func (v RequestDesktopMobileSiteValue) ToObjectValue(ctx context.Context) (baset
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"rules__": basetypes.ListType{
+		"rules": basetypes.ListType{
 			ElemType: Rules__Value{}.Type(ctx),
 		},
 	}
@@ -38051,7 +38051,7 @@ func (v RequestDesktopMobileSiteValue) ToObjectValue(ctx context.Context) (baset
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"rules__": rules__,
+			"rules": rules__,
 		})
 
 	return objVal, diags
@@ -38089,7 +38089,7 @@ func (v RequestDesktopMobileSiteValue) Type(ctx context.Context) attr.Type {
 
 func (v RequestDesktopMobileSiteValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"rules__": basetypes.ListType{
+		"rules": basetypes.ListType{
 			ElemType: Rules__Value{}.Type(ctx),
 		},
 	}
@@ -39579,7 +39579,7 @@ func (t SidebarType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	shortcuts_Attribute, ok := attributes["shortcuts_"]
+	shortcuts_Attribute, ok := attributes["shortcuts"]
 
 	if !ok {
 		diags.AddError(
@@ -39689,7 +39689,7 @@ func NewSidebarValue(attributeTypes map[string]attr.Type, attributes map[string]
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	shortcuts_Attribute, ok := attributes["shortcuts_"]
+	shortcuts_Attribute, ok := attributes["shortcuts"]
 
 	if !ok {
 		diags.AddError(
@@ -39787,7 +39787,7 @@ var _ basetypes.ObjectValuable = SidebarValue{}
 
 type SidebarValue struct {
 	Action     basetypes.StringValue `tfsdk:"action"`
-	Shortcuts_ basetypes.ListValue   `tfsdk:"shortcuts_"`
+	Shortcuts_ basetypes.ListValue   `tfsdk:"shortcuts"`
 	state      attr.ValueState
 }
 
@@ -39798,7 +39798,7 @@ func (v SidebarValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["shortcuts_"] = basetypes.ListType{
+	attrTypes["shortcuts"] = basetypes.ListType{
 		ElemType: Shortcuts_Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -39822,7 +39822,7 @@ func (v SidebarValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["shortcuts_"] = val
+		vals["shortcuts"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -39884,7 +39884,7 @@ func (v SidebarValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"shortcuts_": basetypes.ListType{
+		"shortcuts": basetypes.ListType{
 			ElemType: Shortcuts_Value{}.Type(ctx),
 		},
 	}
@@ -39901,7 +39901,7 @@ func (v SidebarValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		attributeTypes,
 		map[string]attr.Value{
 			"action":     v.Action,
-			"shortcuts_": shortcuts_,
+			"shortcuts": shortcuts_,
 		})
 
 	return objVal, diags
@@ -39944,7 +39944,7 @@ func (v SidebarValue) Type(ctx context.Context) attr.Type {
 func (v SidebarValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"shortcuts_": basetypes.ListType{
+		"shortcuts": basetypes.ListType{
 			ElemType: Shortcuts_Value{}.Type(ctx),
 		},
 	}

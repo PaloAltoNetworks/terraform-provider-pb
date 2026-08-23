@@ -259,7 +259,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									stringvalidator.LengthAtMost(360),
 								},
 							},
-							"external_link_": schema.SingleNestedAttribute{
+							"external_link": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"label": schema.StringAttribute{
 										Required: true,
@@ -322,7 +322,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "When true, redirection happens automatically without an interstitial dialog. Only valid when redirectToPrismaBrowser is true.",
 								Default:             booldefault.StaticBool(false),
 							},
-							"custom_dialog_text_": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -333,7 +333,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link__": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -548,7 +548,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Whether this rule applies to no or specific external dynamic lists",
 								MarkdownDescription: "Whether this rule applies to no or specific external dynamic lists",
 							},
-							"specific_____": schema.SingleNestedAttribute{
+							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"external_dynamic_list_ids": schema.ListNestedAttribute{
 										NestedObject: schema.NestedAttributeObject{
@@ -606,7 +606,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"specific_": schema.SingleNestedAttribute{
+							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
 										ElementType: types.StringType,
@@ -654,7 +654,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Allow users to connect to any non-web app via Manual Connect",
 								MarkdownDescription: "Allow users to connect to any non-web app via Manual Connect",
 							},
-							"specific__": schema.SingleNestedAttribute{
+							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
 										ElementType: types.StringType,
@@ -696,7 +696,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"specific___": schema.SingleNestedAttribute{
+							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
 										ElementType: types.StringType,
@@ -738,7 +738,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"specific____": schema.SingleNestedAttribute{
+							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
 										ElementType: types.StringType,
@@ -1132,7 +1132,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Whether this clipboard direction is configured.",
 										MarkdownDescription: "Whether this clipboard direction is configured.",
 									},
-									"custom_dialog_text__": schema.SingleNestedAttribute{
+									"custom_dialog_text": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"description": schema.StringAttribute{
 												Optional:            true,
@@ -1143,7 +1143,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 													stringvalidator.LengthAtMost(360),
 												},
 											},
-											"external_link___": schema.SingleNestedAttribute{
+											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
 														Required: true,
@@ -1207,7 +1207,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Whether to exclude the browser URL address bar from the restriction.",
 										MarkdownDescription: "Whether to exclude the browser URL address bar from the restriction.",
 									},
-									"user_prompt_": schema.SingleNestedAttribute{
+									"user_prompt": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"duration_minutes": schema.StringAttribute{
 												Optional:            true,
@@ -1286,7 +1286,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Whether this clipboard direction is configured.",
 										MarkdownDescription: "Whether this clipboard direction is configured.",
 									},
-									"custom_dialog_text___": schema.SingleNestedAttribute{
+									"custom_dialog_text": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"description": schema.StringAttribute{
 												Optional:            true,
@@ -1297,7 +1297,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 													stringvalidator.LengthAtMost(360),
 												},
 											},
-											"external_link____": schema.SingleNestedAttribute{
+											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
 														Required: true,
@@ -1361,7 +1361,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Whether to exclude the browser URL address bar from the restriction.",
 										MarkdownDescription: "Whether to exclude the browser URL address bar from the restriction.",
 									},
-									"user_prompt__": schema.SingleNestedAttribute{
+									"user_prompt": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"duration_minutes": schema.StringAttribute{
 												Optional:            true,
@@ -1576,7 +1576,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												MarkdownDescription: "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
 												Default:             booldefault.StaticBool(false),
 											},
-											"user_prompt___": schema.SingleNestedAttribute{
+											"user_prompt": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"duration_minutes": schema.StringAttribute{
 														Optional:            true,
@@ -1648,7 +1648,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Response-only. The resolved display name of the cloud-storage integration referenced by cloudStorageProvider. Omitted when the integration has been deleted or cannot be resolved.",
 										MarkdownDescription: "Response-only. The resolved display name of the cloud-storage integration referenced by cloudStorageProvider. Omitted when the integration has been deleted or cannot be resolved.",
 									},
-									"custom_dialog_text____": schema.SingleNestedAttribute{
+									"custom_dialog_text": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"description": schema.StringAttribute{
 												Optional:            true,
@@ -1659,7 +1659,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 													stringvalidator.LengthAtMost(360),
 												},
 											},
-											"external_link_____": schema.SingleNestedAttribute{
+											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
 														Required: true,
@@ -1881,7 +1881,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												MarkdownDescription: "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
 												Default:             booldefault.StaticBool(false),
 											},
-											"user_prompt____": schema.SingleNestedAttribute{
+											"user_prompt": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"duration_minutes": schema.StringAttribute{
 														Optional:            true,
@@ -1941,7 +1941,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Prompt and MFA settings applied before the action is enforced.",
 										MarkdownDescription: "Prompt and MFA settings applied before the action is enforced.",
 									},
-									"custom_dialog_text_____": schema.SingleNestedAttribute{
+									"custom_dialog_text": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"description": schema.StringAttribute{
 												Optional:            true,
@@ -1952,7 +1952,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 													stringvalidator.LengthAtMost(360),
 												},
 											},
-											"external_link______": schema.SingleNestedAttribute{
+											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
 														Required: true,
@@ -1999,7 +1999,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Custom dialog text shown to the user.",
 										MarkdownDescription: "Custom dialog text shown to the user.",
 									},
-									"file_sha256filter_": schema.SingleNestedAttribute{
+									"file_sha256filter": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"hashes": schema.ListAttribute{
 												ElementType:         types.StringType,
@@ -2033,7 +2033,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Filter by SHA-256 file hashes.",
 										MarkdownDescription: "Filter by SHA-256 file hashes.",
 									},
-									"file_size_limit_": schema.SingleNestedAttribute{
+									"file_size_limit": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"operator": schema.StringAttribute{
 												Required:            true,
@@ -2080,7 +2080,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Filter by file size threshold.",
 										MarkdownDescription: "Filter by file size threshold.",
 									},
-									"file_type_filter_": schema.SingleNestedAttribute{
+									"file_type_filter": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"custom_extensions": schema.ListAttribute{
 												ElementType:         types.StringType,
@@ -2161,7 +2161,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text______": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -2172,7 +2172,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link_______": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -2243,7 +2243,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text_______": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -2254,7 +2254,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -2359,7 +2359,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Optional: true,
 								Computed: true,
 							},
-							"custom_dialog_text________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -2370,7 +2370,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link_________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -2501,7 +2501,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text_________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -2512,7 +2512,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link__________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -2559,7 +2559,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom dialog text shown to the user.",
 								MarkdownDescription: "Custom dialog text shown to the user.",
 							},
-							"user_prompt_____": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -2638,7 +2638,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Allow login forms to function. Only relevant when action is enable.",
 								MarkdownDescription: "Allow login forms to function. Only relevant when action is enable.",
 							},
-							"custom_dialog_text__________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -2649,7 +2649,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link___________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -2696,7 +2696,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom dialog text shown to the user.",
 								MarkdownDescription: "Custom dialog text shown to the user.",
 							},
-							"user_prompt______": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -2791,7 +2791,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									listvalidator.UniqueValues(),
 								},
 							},
-							"user_prompt_______": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -2888,7 +2888,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text___________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -2899,7 +2899,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link____________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -2946,7 +2946,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom dialog text shown to the user.",
 								MarkdownDescription: "Custom dialog text shown to the user.",
 							},
-							"user_prompt________": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -3121,7 +3121,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"user_prompt_________": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -3345,7 +3345,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text____________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -3356,7 +3356,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link_____________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -3425,7 +3425,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Whether the same protection secret is reused across all applications in the rule's scope. Requires accountProtection=true.",
 								MarkdownDescription: "Whether the same protection secret is reused across all applications in the rule's scope. Requires accountProtection=true.",
 							},
-							"user_prompt__________": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -3500,7 +3500,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text_____________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -3511,7 +3511,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link______________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -3565,7 +3565,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Identity-provider domains the action applies to (e.g. \"okta.com\"). Required when action is 'allowSpecific' or 'blockSpecific'.",
 								MarkdownDescription: "Identity-provider domains the action applies to (e.g. \"okta.com\"). Required when action is 'allowSpecific' or 'blockSpecific'.",
 							},
-							"user_prompt___________": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -3638,7 +3638,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text______________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -3649,7 +3649,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link_______________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -3702,7 +3702,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Whether the user must complete an MFA challenge before passkey login is allowed.",
 								MarkdownDescription: "Whether the user must complete an MFA challenge before passkey login is allowed.",
 							},
-							"user_prompt____________": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -3775,7 +3775,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									),
 								},
 							},
-							"custom_dialog_text_______________": schema.SingleNestedAttribute{
+							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"description": schema.StringAttribute{
 										Optional:            true,
@@ -3786,7 +3786,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.LengthAtMost(360),
 										},
 									},
-									"external_link________________": schema.SingleNestedAttribute{
+									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
 												Required: true,
@@ -3853,7 +3853,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Social login providers to block. Required when action is 'blockSpecific' and not allowed when action is 'allowAll'.",
 								MarkdownDescription: "Social login providers to block. Required when action is 'blockSpecific' and not allowed when action is 'allowAll'.",
 							},
-							"user_prompt_____________": schema.SingleNestedAttribute{
+							"user_prompt": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
@@ -7034,7 +7034,7 @@ func (t EnforceRedirectDialogTextType) ValueFromObject(ctx context.Context, in b
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_Attribute, ok := attributes["external_link_"]
+	externalLink_Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -7163,7 +7163,7 @@ func NewEnforceRedirectDialogTextValue(attributeTypes map[string]attr.Type, attr
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_Attribute, ok := attributes["external_link_"]
+	externalLink_Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -7280,7 +7280,7 @@ var _ basetypes.ObjectValuable = EnforceRedirectDialogTextValue{}
 
 type EnforceRedirectDialogTextValue struct {
 	Description   basetypes.StringValue `tfsdk:"description"`
-	ExternalLink_ basetypes.ObjectValue `tfsdk:"external_link_"`
+	ExternalLink_ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title         basetypes.StringValue `tfsdk:"title"`
 	state         attr.ValueState
 }
@@ -7292,7 +7292,7 @@ func (v EnforceRedirectDialogTextValue) ToTerraformValue(ctx context.Context) (t
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link_"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -7317,7 +7317,7 @@ func (v EnforceRedirectDialogTextValue) ToTerraformValue(ctx context.Context) (t
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link_"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -7379,7 +7379,7 @@ func (v EnforceRedirectDialogTextValue) ToObjectValue(ctx context.Context) (base
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -7397,7 +7397,7 @@ func (v EnforceRedirectDialogTextValue) ToObjectValue(ctx context.Context) (base
 		attributeTypes,
 		map[string]attr.Value{
 			"description":    v.Description,
-			"external_link_": externalLink_,
+			"external_link": externalLink_,
 			"title":          v.Title,
 		})
 
@@ -7445,7 +7445,7 @@ func (v EnforceRedirectDialogTextValue) Type(ctx context.Context) attr.Type {
 func (v EnforceRedirectDialogTextValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -7874,7 +7874,7 @@ func (t OpenInPrismaBrowserType) ValueFromObject(ctx context.Context, in basetyp
 			fmt.Sprintf(`auto_redirect_to_prisma_browser expected to be basetypes.BoolValue, was: %T`, autoRedirectToPrismaBrowserAttribute))
 	}
 
-	customDialogText_Attribute, ok := attributes["custom_dialog_text_"]
+	customDialogText_Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -8003,7 +8003,7 @@ func NewOpenInPrismaBrowserValue(attributeTypes map[string]attr.Type, attributes
 			fmt.Sprintf(`auto_redirect_to_prisma_browser expected to be basetypes.BoolValue, was: %T`, autoRedirectToPrismaBrowserAttribute))
 	}
 
-	customDialogText_Attribute, ok := attributes["custom_dialog_text_"]
+	customDialogText_Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -8120,7 +8120,7 @@ var _ basetypes.ObjectValuable = OpenInPrismaBrowserValue{}
 
 type OpenInPrismaBrowserValue struct {
 	AutoRedirectToPrismaBrowser basetypes.BoolValue   `tfsdk:"auto_redirect_to_prisma_browser"`
-	CustomDialogText_           basetypes.ObjectValue `tfsdk:"custom_dialog_text_"`
+	CustomDialogText_           basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	RedirectToPrismaBrowser     basetypes.BoolValue   `tfsdk:"redirect_to_prisma_browser"`
 	state                       attr.ValueState
 }
@@ -8132,7 +8132,7 @@ func (v OpenInPrismaBrowserValue) ToTerraformValue(ctx context.Context) (tftypes
 	var err error
 
 	attrTypes["auto_redirect_to_prisma_browser"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text_"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["redirect_to_prisma_browser"] = basetypes.BoolType{}.TerraformType(ctx)
@@ -8157,7 +8157,7 @@ func (v OpenInPrismaBrowserValue) ToTerraformValue(ctx context.Context) (tftypes
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text_"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.RedirectToPrismaBrowser.ToTerraformValue(ctx)
 
@@ -8219,7 +8219,7 @@ func (v OpenInPrismaBrowserValue) ToObjectValue(ctx context.Context) (basetypes.
 
 	attributeTypes := map[string]attr.Type{
 		"auto_redirect_to_prisma_browser": basetypes.BoolType{},
-		"custom_dialog_text_": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_Value{}.AttributeTypes(ctx),
 		},
 		"redirect_to_prisma_browser": basetypes.BoolType{},
@@ -8237,7 +8237,7 @@ func (v OpenInPrismaBrowserValue) ToObjectValue(ctx context.Context) (basetypes.
 		attributeTypes,
 		map[string]attr.Value{
 			"auto_redirect_to_prisma_browser": v.AutoRedirectToPrismaBrowser,
-			"custom_dialog_text_":             customDialogText_,
+			"custom_dialog_text":             customDialogText_,
 			"redirect_to_prisma_browser":      v.RedirectToPrismaBrowser,
 		})
 
@@ -8285,7 +8285,7 @@ func (v OpenInPrismaBrowserValue) Type(ctx context.Context) attr.Type {
 func (v OpenInPrismaBrowserValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"auto_redirect_to_prisma_browser": basetypes.BoolType{},
-		"custom_dialog_text_": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_Value{}.AttributeTypes(ctx),
 		},
 		"redirect_to_prisma_browser": basetypes.BoolType{},
@@ -8335,7 +8335,7 @@ func (t CustomDialogText_Type) ValueFromObject(ctx context.Context, in basetypes
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink__Attribute, ok := attributes["external_link__"]
+	externalLink__Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -8464,7 +8464,7 @@ func NewCustomDialogText_Value(attributeTypes map[string]attr.Type, attributes m
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink__Attribute, ok := attributes["external_link__"]
+	externalLink__Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -8581,7 +8581,7 @@ var _ basetypes.ObjectValuable = CustomDialogText_Value{}
 
 type CustomDialogText_Value struct {
 	Description    basetypes.StringValue `tfsdk:"description"`
-	ExternalLink__ basetypes.ObjectValue `tfsdk:"external_link__"`
+	ExternalLink__ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title          basetypes.StringValue `tfsdk:"title"`
 	state          attr.ValueState
 }
@@ -8593,7 +8593,7 @@ func (v CustomDialogText_Value) ToTerraformValue(ctx context.Context) (tftypes.V
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link__"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink__Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -8618,7 +8618,7 @@ func (v CustomDialogText_Value) ToTerraformValue(ctx context.Context) (tftypes.V
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link__"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -8680,7 +8680,7 @@ func (v CustomDialogText_Value) ToObjectValue(ctx context.Context) (basetypes.Ob
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link__": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink__Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -8698,7 +8698,7 @@ func (v CustomDialogText_Value) ToObjectValue(ctx context.Context) (basetypes.Ob
 		attributeTypes,
 		map[string]attr.Value{
 			"description":     v.Description,
-			"external_link__": externalLink__,
+			"external_link": externalLink__,
 			"title":           v.Title,
 		})
 
@@ -8746,7 +8746,7 @@ func (v CustomDialogText_Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText_Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link__": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink__Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -11532,7 +11532,7 @@ func (t ExternalDynamicListsType) ValueFromObject(ctx context.Context, in basety
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific_____Attribute, ok := attributes["specific_____"]
+	specific_____Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -11642,7 +11642,7 @@ func NewExternalDynamicListsValue(attributeTypes map[string]attr.Type, attribute
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific_____Attribute, ok := attributes["specific_____"]
+	specific_____Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -11740,7 +11740,7 @@ var _ basetypes.ObjectValuable = ExternalDynamicListsValue{}
 
 type ExternalDynamicListsValue struct {
 	AccessMode    basetypes.StringValue `tfsdk:"access_mode"`
-	Specific_____ basetypes.ObjectValue `tfsdk:"specific_____"`
+	Specific_____ basetypes.ObjectValue `tfsdk:"specific"`
 	state         attr.ValueState
 }
 
@@ -11751,7 +11751,7 @@ func (v ExternalDynamicListsValue) ToTerraformValue(ctx context.Context) (tftype
 	var err error
 
 	attrTypes["access_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["specific_____"] = basetypes.ObjectType{
+	attrTypes["specific"] = basetypes.ObjectType{
 		AttrTypes: Specific_____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -11775,7 +11775,7 @@ func (v ExternalDynamicListsValue) ToTerraformValue(ctx context.Context) (tftype
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["specific_____"] = val
+		vals["specific"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -11829,7 +11829,7 @@ func (v ExternalDynamicListsValue) ToObjectValue(ctx context.Context) (basetypes
 
 	attributeTypes := map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific_____": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific_____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -11846,7 +11846,7 @@ func (v ExternalDynamicListsValue) ToObjectValue(ctx context.Context) (basetypes
 		attributeTypes,
 		map[string]attr.Value{
 			"access_mode":   v.AccessMode,
-			"specific_____": specific_____,
+			"specific": specific_____,
 		})
 
 	return objVal, diags
@@ -11889,7 +11889,7 @@ func (v ExternalDynamicListsValue) Type(ctx context.Context) attr.Type {
 func (v ExternalDynamicListsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific_____": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific_____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -12676,7 +12676,7 @@ func (t LocalDesktopType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific_Attribute, ok := attributes["specific_"]
+	specific_Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -12786,7 +12786,7 @@ func NewLocalDesktopValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific_Attribute, ok := attributes["specific_"]
+	specific_Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -12884,7 +12884,7 @@ var _ basetypes.ObjectValuable = LocalDesktopValue{}
 
 type LocalDesktopValue struct {
 	AccessMode basetypes.StringValue `tfsdk:"access_mode"`
-	Specific_  basetypes.ObjectValue `tfsdk:"specific_"`
+	Specific_  basetypes.ObjectValue `tfsdk:"specific"`
 	state      attr.ValueState
 }
 
@@ -12895,7 +12895,7 @@ func (v LocalDesktopValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	var err error
 
 	attrTypes["access_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["specific_"] = basetypes.ObjectType{
+	attrTypes["specific"] = basetypes.ObjectType{
 		AttrTypes: Specific_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -12919,7 +12919,7 @@ func (v LocalDesktopValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["specific_"] = val
+		vals["specific"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -12973,7 +12973,7 @@ func (v LocalDesktopValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 
 	attributeTypes := map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific_": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific_Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -12990,7 +12990,7 @@ func (v LocalDesktopValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		attributeTypes,
 		map[string]attr.Value{
 			"access_mode": v.AccessMode,
-			"specific_":   specific_,
+			"specific":   specific_,
 		})
 
 	return objVal, diags
@@ -13033,7 +13033,7 @@ func (v LocalDesktopValue) Type(ctx context.Context) attr.Type {
 func (v LocalDesktopValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific_": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific_Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -13450,7 +13450,7 @@ func (t NonWebType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`allow_manual_connection expected to be basetypes.BoolValue, was: %T`, allowManualConnectionAttribute))
 	}
 
-	specific__Attribute, ok := attributes["specific__"]
+	specific__Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -13579,7 +13579,7 @@ func NewNonWebValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`allow_manual_connection expected to be basetypes.BoolValue, was: %T`, allowManualConnectionAttribute))
 	}
 
-	specific__Attribute, ok := attributes["specific__"]
+	specific__Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -13679,7 +13679,7 @@ var _ basetypes.ObjectValuable = NonWebValue{}
 type NonWebValue struct {
 	AccessMode            basetypes.StringValue `tfsdk:"access_mode"`
 	AllowManualConnection basetypes.BoolValue   `tfsdk:"allow_manual_connection"`
-	Specific__            basetypes.ObjectValue `tfsdk:"specific__"`
+	Specific__            basetypes.ObjectValue `tfsdk:"specific"`
 	state                 attr.ValueState
 }
 
@@ -13691,7 +13691,7 @@ func (v NonWebValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 
 	attrTypes["access_mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["allow_manual_connection"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["specific__"] = basetypes.ObjectType{
+	attrTypes["specific"] = basetypes.ObjectType{
 		AttrTypes: Specific__Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -13723,7 +13723,7 @@ func (v NonWebValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["specific__"] = val
+		vals["specific"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -13778,7 +13778,7 @@ func (v NonWebValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	attributeTypes := map[string]attr.Type{
 		"access_mode":             basetypes.StringType{},
 		"allow_manual_connection": basetypes.BoolType{},
-		"specific__": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific__Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -13796,7 +13796,7 @@ func (v NonWebValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		map[string]attr.Value{
 			"access_mode":             v.AccessMode,
 			"allow_manual_connection": v.AllowManualConnection,
-			"specific__":              specific__,
+			"specific":              specific__,
 		})
 
 	return objVal, diags
@@ -13844,7 +13844,7 @@ func (v NonWebValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"access_mode":             basetypes.StringType{},
 		"allow_manual_connection": basetypes.BoolType{},
-		"specific__": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific__Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -14243,7 +14243,7 @@ func (t PrivateType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific___Attribute, ok := attributes["specific___"]
+	specific___Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -14353,7 +14353,7 @@ func NewPrivateValue(attributeTypes map[string]attr.Type, attributes map[string]
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific___Attribute, ok := attributes["specific___"]
+	specific___Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -14451,7 +14451,7 @@ var _ basetypes.ObjectValuable = PrivateValue{}
 
 type PrivateValue struct {
 	AccessMode  basetypes.StringValue `tfsdk:"access_mode"`
-	Specific___ basetypes.ObjectValue `tfsdk:"specific___"`
+	Specific___ basetypes.ObjectValue `tfsdk:"specific"`
 	state       attr.ValueState
 }
 
@@ -14462,7 +14462,7 @@ func (v PrivateValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 	var err error
 
 	attrTypes["access_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["specific___"] = basetypes.ObjectType{
+	attrTypes["specific"] = basetypes.ObjectType{
 		AttrTypes: Specific___Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -14486,7 +14486,7 @@ func (v PrivateValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["specific___"] = val
+		vals["specific"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -14540,7 +14540,7 @@ func (v PrivateValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 
 	attributeTypes := map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific___": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific___Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -14557,7 +14557,7 @@ func (v PrivateValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		attributeTypes,
 		map[string]attr.Value{
 			"access_mode": v.AccessMode,
-			"specific___": specific___,
+			"specific": specific___,
 		})
 
 	return objVal, diags
@@ -14600,7 +14600,7 @@ func (v PrivateValue) Type(ctx context.Context) attr.Type {
 func (v PrivateValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific___": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific___Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -14999,7 +14999,7 @@ func (t SaasType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue)
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific____Attribute, ok := attributes["specific____"]
+	specific____Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -15109,7 +15109,7 @@ func NewSaasValue(attributeTypes map[string]attr.Type, attributes map[string]att
 			fmt.Sprintf(`access_mode expected to be basetypes.StringValue, was: %T`, accessModeAttribute))
 	}
 
-	specific____Attribute, ok := attributes["specific____"]
+	specific____Attribute, ok := attributes["specific"]
 
 	if !ok {
 		diags.AddError(
@@ -15207,7 +15207,7 @@ var _ basetypes.ObjectValuable = SaasValue{}
 
 type SaasValue struct {
 	AccessMode   basetypes.StringValue `tfsdk:"access_mode"`
-	Specific____ basetypes.ObjectValue `tfsdk:"specific____"`
+	Specific____ basetypes.ObjectValue `tfsdk:"specific"`
 	state        attr.ValueState
 }
 
@@ -15218,7 +15218,7 @@ func (v SaasValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 	var err error
 
 	attrTypes["access_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["specific____"] = basetypes.ObjectType{
+	attrTypes["specific"] = basetypes.ObjectType{
 		AttrTypes: Specific____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -15242,7 +15242,7 @@ func (v SaasValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["specific____"] = val
+		vals["specific"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -15296,7 +15296,7 @@ func (v SaasValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 
 	attributeTypes := map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific____": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -15313,7 +15313,7 @@ func (v SaasValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 		attributeTypes,
 		map[string]attr.Value{
 			"access_mode":  v.AccessMode,
-			"specific____": specific____,
+			"specific": specific____,
 		})
 
 	return objVal, diags
@@ -15356,7 +15356,7 @@ func (v SaasValue) Type(ctx context.Context) attr.Type {
 func (v SaasValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"access_mode": basetypes.StringType{},
-		"specific____": basetypes.ObjectType{
+		"specific": basetypes.ObjectType{
 			AttrTypes: Specific____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -23481,7 +23481,7 @@ func (t DataInType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`active expected to be basetypes.BoolValue, was: %T`, activeAttribute))
 	}
 
-	customDialogText__Attribute, ok := attributes["custom_dialog_text__"]
+	customDialogText__Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -23535,7 +23535,7 @@ func (t DataInType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`exclude_omnibox expected to be basetypes.BoolValue, was: %T`, excludeOmniboxAttribute))
 	}
 
-	userPrompt_Attribute, ok := attributes["user_prompt_"]
+	userPrompt_Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -23667,7 +23667,7 @@ func NewDataInValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`active expected to be basetypes.BoolValue, was: %T`, activeAttribute))
 	}
 
-	customDialogText__Attribute, ok := attributes["custom_dialog_text__"]
+	customDialogText__Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -23721,7 +23721,7 @@ func NewDataInValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`exclude_omnibox expected to be basetypes.BoolValue, was: %T`, excludeOmniboxAttribute))
 	}
 
-	userPrompt_Attribute, ok := attributes["user_prompt_"]
+	userPrompt_Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -23824,10 +23824,10 @@ var _ basetypes.ObjectValuable = DataInValue{}
 type DataInValue struct {
 	Action             basetypes.StringValue `tfsdk:"action"`
 	Active             basetypes.BoolValue   `tfsdk:"active"`
-	CustomDialogText__ basetypes.ObjectValue `tfsdk:"custom_dialog_text__"`
+	CustomDialogText__ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	ExcludeElements    basetypes.ListValue   `tfsdk:"exclude_elements"`
 	ExcludeOmnibox     basetypes.BoolValue   `tfsdk:"exclude_omnibox"`
-	UserPrompt_        basetypes.ObjectValue `tfsdk:"user_prompt_"`
+	UserPrompt_        basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state              attr.ValueState
 }
 
@@ -23839,14 +23839,14 @@ func (v DataInValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["active"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text__"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText__Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["exclude_elements"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 	attrTypes["exclude_omnibox"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["user_prompt_"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -23878,7 +23878,7 @@ func (v DataInValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text__"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.ExcludeElements.ToTerraformValue(ctx)
 
@@ -23902,7 +23902,7 @@ func (v DataInValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt_"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -23991,14 +23991,14 @@ func (v DataInValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		return types.ObjectUnknown(map[string]attr.Type{
 			"action": basetypes.StringType{},
 			"active": basetypes.BoolType{},
-			"custom_dialog_text__": basetypes.ObjectType{
+			"custom_dialog_text": basetypes.ObjectType{
 				AttrTypes: CustomDialogText__Value{}.AttributeTypes(ctx),
 			},
 			"exclude_elements": basetypes.ListType{
 				ElemType: types.StringType,
 			},
 			"exclude_omnibox": basetypes.BoolType{},
-			"user_prompt_": basetypes.ObjectType{
+			"user_prompt": basetypes.ObjectType{
 				AttrTypes: UserPrompt_Value{}.AttributeTypes(ctx),
 			},
 		}), diags
@@ -24007,14 +24007,14 @@ func (v DataInValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"active": basetypes.BoolType{},
-		"custom_dialog_text__": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText__Value{}.AttributeTypes(ctx),
 		},
 		"exclude_elements": basetypes.ListType{
 			ElemType: types.StringType,
 		},
 		"exclude_omnibox": basetypes.BoolType{},
-		"user_prompt_": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -24032,10 +24032,10 @@ func (v DataInValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		map[string]attr.Value{
 			"action":               v.Action,
 			"active":               v.Active,
-			"custom_dialog_text__": customDialogText__,
+			"custom_dialog_text": customDialogText__,
 			"exclude_elements":     excludeElementsVal,
 			"exclude_omnibox":      v.ExcludeOmnibox,
-			"user_prompt_":         userPrompt_,
+			"user_prompt":         userPrompt_,
 		})
 
 	return objVal, diags
@@ -24095,14 +24095,14 @@ func (v DataInValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"active": basetypes.BoolType{},
-		"custom_dialog_text__": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText__Value{}.AttributeTypes(ctx),
 		},
 		"exclude_elements": basetypes.ListType{
 			ElemType: types.StringType,
 		},
 		"exclude_omnibox": basetypes.BoolType{},
-		"user_prompt_": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -24151,7 +24151,7 @@ func (t CustomDialogText__Type) ValueFromObject(ctx context.Context, in basetype
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink___Attribute, ok := attributes["external_link___"]
+	externalLink___Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -24280,7 +24280,7 @@ func NewCustomDialogText__Value(attributeTypes map[string]attr.Type, attributes 
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink___Attribute, ok := attributes["external_link___"]
+	externalLink___Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -24397,7 +24397,7 @@ var _ basetypes.ObjectValuable = CustomDialogText__Value{}
 
 type CustomDialogText__Value struct {
 	Description     basetypes.StringValue `tfsdk:"description"`
-	ExternalLink___ basetypes.ObjectValue `tfsdk:"external_link___"`
+	ExternalLink___ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title           basetypes.StringValue `tfsdk:"title"`
 	state           attr.ValueState
 }
@@ -24409,7 +24409,7 @@ func (v CustomDialogText__Value) ToTerraformValue(ctx context.Context) (tftypes.
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link___"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink___Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -24434,7 +24434,7 @@ func (v CustomDialogText__Value) ToTerraformValue(ctx context.Context) (tftypes.
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link___"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -24496,7 +24496,7 @@ func (v CustomDialogText__Value) ToObjectValue(ctx context.Context) (basetypes.O
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link___": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink___Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -24514,7 +24514,7 @@ func (v CustomDialogText__Value) ToObjectValue(ctx context.Context) (basetypes.O
 		attributeTypes,
 		map[string]attr.Value{
 			"description":      v.Description,
-			"external_link___": externalLink___,
+			"external_link": externalLink___,
 			"title":            v.Title,
 		})
 
@@ -24562,7 +24562,7 @@ func (v CustomDialogText__Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText__Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link___": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink___Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -25388,7 +25388,7 @@ func (t DataOutType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 			fmt.Sprintf(`active expected to be basetypes.BoolValue, was: %T`, activeAttribute))
 	}
 
-	customDialogText___Attribute, ok := attributes["custom_dialog_text___"]
+	customDialogText___Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -25442,7 +25442,7 @@ func (t DataOutType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 			fmt.Sprintf(`exclude_omnibox expected to be basetypes.BoolValue, was: %T`, excludeOmniboxAttribute))
 	}
 
-	userPrompt__Attribute, ok := attributes["user_prompt__"]
+	userPrompt__Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -25574,7 +25574,7 @@ func NewDataOutValue(attributeTypes map[string]attr.Type, attributes map[string]
 			fmt.Sprintf(`active expected to be basetypes.BoolValue, was: %T`, activeAttribute))
 	}
 
-	customDialogText___Attribute, ok := attributes["custom_dialog_text___"]
+	customDialogText___Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -25628,7 +25628,7 @@ func NewDataOutValue(attributeTypes map[string]attr.Type, attributes map[string]
 			fmt.Sprintf(`exclude_omnibox expected to be basetypes.BoolValue, was: %T`, excludeOmniboxAttribute))
 	}
 
-	userPrompt__Attribute, ok := attributes["user_prompt__"]
+	userPrompt__Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -25731,10 +25731,10 @@ var _ basetypes.ObjectValuable = DataOutValue{}
 type DataOutValue struct {
 	Action              basetypes.StringValue `tfsdk:"action"`
 	Active              basetypes.BoolValue   `tfsdk:"active"`
-	CustomDialogText___ basetypes.ObjectValue `tfsdk:"custom_dialog_text___"`
+	CustomDialogText___ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	ExcludeElements     basetypes.ListValue   `tfsdk:"exclude_elements"`
 	ExcludeOmnibox      basetypes.BoolValue   `tfsdk:"exclude_omnibox"`
-	UserPrompt__        basetypes.ObjectValue `tfsdk:"user_prompt__"`
+	UserPrompt__        basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state               attr.ValueState
 }
 
@@ -25746,14 +25746,14 @@ func (v DataOutValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["active"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text___"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText___Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["exclude_elements"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 	attrTypes["exclude_omnibox"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["user_prompt__"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt__Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -25785,7 +25785,7 @@ func (v DataOutValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text___"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.ExcludeElements.ToTerraformValue(ctx)
 
@@ -25809,7 +25809,7 @@ func (v DataOutValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt__"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -25898,14 +25898,14 @@ func (v DataOutValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		return types.ObjectUnknown(map[string]attr.Type{
 			"action": basetypes.StringType{},
 			"active": basetypes.BoolType{},
-			"custom_dialog_text___": basetypes.ObjectType{
+			"custom_dialog_text": basetypes.ObjectType{
 				AttrTypes: CustomDialogText___Value{}.AttributeTypes(ctx),
 			},
 			"exclude_elements": basetypes.ListType{
 				ElemType: types.StringType,
 			},
 			"exclude_omnibox": basetypes.BoolType{},
-			"user_prompt__": basetypes.ObjectType{
+			"user_prompt": basetypes.ObjectType{
 				AttrTypes: UserPrompt__Value{}.AttributeTypes(ctx),
 			},
 		}), diags
@@ -25914,14 +25914,14 @@ func (v DataOutValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"active": basetypes.BoolType{},
-		"custom_dialog_text___": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText___Value{}.AttributeTypes(ctx),
 		},
 		"exclude_elements": basetypes.ListType{
 			ElemType: types.StringType,
 		},
 		"exclude_omnibox": basetypes.BoolType{},
-		"user_prompt__": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt__Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -25939,10 +25939,10 @@ func (v DataOutValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		map[string]attr.Value{
 			"action":                v.Action,
 			"active":                v.Active,
-			"custom_dialog_text___": customDialogText___,
+			"custom_dialog_text": customDialogText___,
 			"exclude_elements":      excludeElementsVal,
 			"exclude_omnibox":       v.ExcludeOmnibox,
-			"user_prompt__":         userPrompt__,
+			"user_prompt":         userPrompt__,
 		})
 
 	return objVal, diags
@@ -26002,14 +26002,14 @@ func (v DataOutValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"active": basetypes.BoolType{},
-		"custom_dialog_text___": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText___Value{}.AttributeTypes(ctx),
 		},
 		"exclude_elements": basetypes.ListType{
 			ElemType: types.StringType,
 		},
 		"exclude_omnibox": basetypes.BoolType{},
-		"user_prompt__": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt__Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -26058,7 +26058,7 @@ func (t CustomDialogText___Type) ValueFromObject(ctx context.Context, in basetyp
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink____Attribute, ok := attributes["external_link____"]
+	externalLink____Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -26187,7 +26187,7 @@ func NewCustomDialogText___Value(attributeTypes map[string]attr.Type, attributes
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink____Attribute, ok := attributes["external_link____"]
+	externalLink____Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -26304,7 +26304,7 @@ var _ basetypes.ObjectValuable = CustomDialogText___Value{}
 
 type CustomDialogText___Value struct {
 	Description      basetypes.StringValue `tfsdk:"description"`
-	ExternalLink____ basetypes.ObjectValue `tfsdk:"external_link____"`
+	ExternalLink____ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title            basetypes.StringValue `tfsdk:"title"`
 	state            attr.ValueState
 }
@@ -26316,7 +26316,7 @@ func (v CustomDialogText___Value) ToTerraformValue(ctx context.Context) (tftypes
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link____"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -26341,7 +26341,7 @@ func (v CustomDialogText___Value) ToTerraformValue(ctx context.Context) (tftypes
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link____"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -26403,7 +26403,7 @@ func (v CustomDialogText___Value) ToObjectValue(ctx context.Context) (basetypes.
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link____": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink____Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -26421,7 +26421,7 @@ func (v CustomDialogText___Value) ToObjectValue(ctx context.Context) (basetypes.
 		attributeTypes,
 		map[string]attr.Value{
 			"description":       v.Description,
-			"external_link____": externalLink____,
+			"external_link": externalLink____,
 			"title":             v.Title,
 		})
 
@@ -26469,7 +26469,7 @@ func (v CustomDialogText___Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText___Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link____": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink____Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -28937,7 +28937,7 @@ func (t FileDownloadType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`cloud_storage_provider_name expected to be basetypes.StringValue, was: %T`, cloudStorageProviderNameAttribute))
 	}
 
-	customDialogText____Attribute, ok := attributes["custom_dialog_text____"]
+	customDialogText____Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -29199,7 +29199,7 @@ func NewFileDownloadValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`cloud_storage_provider_name expected to be basetypes.StringValue, was: %T`, cloudStorageProviderNameAttribute))
 	}
 
-	customDialogText____Attribute, ok := attributes["custom_dialog_text____"]
+	customDialogText____Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -29364,7 +29364,7 @@ type FileDownloadValue struct {
 	BeforeDownload           basetypes.ObjectValue `tfsdk:"before_download"`
 	CloudStorageProvider     basetypes.StringValue `tfsdk:"cloud_storage_provider"`
 	CloudStorageProviderName basetypes.StringValue `tfsdk:"cloud_storage_provider_name"`
-	CustomDialogText____     basetypes.ObjectValue `tfsdk:"custom_dialog_text____"`
+	CustomDialogText____     basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	FileSha256filter         basetypes.ObjectValue `tfsdk:"file_sha256filter"`
 	FileSizeLimit            basetypes.ObjectValue `tfsdk:"file_size_limit"`
 	FileTypeFilter           basetypes.ObjectValue `tfsdk:"file_type_filter"`
@@ -29385,7 +29385,7 @@ func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	}.TerraformType(ctx)
 	attrTypes["cloud_storage_provider"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["cloud_storage_provider_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text____"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["file_sha256filter"] = basetypes.ObjectType{
@@ -29458,7 +29458,7 @@ func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text____"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.FileSha256filter.ToTerraformValue(ctx)
 
@@ -29627,7 +29627,7 @@ func (v FileDownloadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		},
 		"cloud_storage_provider":      basetypes.StringType{},
 		"cloud_storage_provider_name": basetypes.StringType{},
-		"custom_dialog_text____": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText____Value{}.AttributeTypes(ctx),
 		},
 		"file_sha256filter": basetypes.ObjectType{
@@ -29658,7 +29658,7 @@ func (v FileDownloadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"before_download":             beforeDownload,
 			"cloud_storage_provider":      v.CloudStorageProvider,
 			"cloud_storage_provider_name": v.CloudStorageProviderName,
-			"custom_dialog_text____":      customDialogText____,
+			"custom_dialog_text":      customDialogText____,
 			"file_sha256filter":           fileSha256filter,
 			"file_size_limit":             fileSizeLimit,
 			"file_type_filter":            fileTypeFilter,
@@ -29743,7 +29743,7 @@ func (v FileDownloadValue) AttributeTypes(ctx context.Context) map[string]attr.T
 		},
 		"cloud_storage_provider":      basetypes.StringType{},
 		"cloud_storage_provider_name": basetypes.StringType{},
-		"custom_dialog_text____": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText____Value{}.AttributeTypes(ctx),
 		},
 		"file_sha256filter": basetypes.ObjectType{
@@ -29801,7 +29801,7 @@ func (t BeforeDownloadType) ValueFromObject(ctx context.Context, in basetypes.Ob
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	userPrompt___Attribute, ok := attributes["user_prompt___"]
+	userPrompt___Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -29911,7 +29911,7 @@ func NewBeforeDownloadValue(attributeTypes map[string]attr.Type, attributes map[
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	userPrompt___Attribute, ok := attributes["user_prompt___"]
+	userPrompt___Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -30009,7 +30009,7 @@ var _ basetypes.ObjectValuable = BeforeDownloadValue{}
 
 type BeforeDownloadValue struct {
 	MfaRequired   basetypes.BoolValue   `tfsdk:"mfa_required"`
-	UserPrompt___ basetypes.ObjectValue `tfsdk:"user_prompt___"`
+	UserPrompt___ basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state         attr.ValueState
 }
 
@@ -30020,7 +30020,7 @@ func (v BeforeDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 	var err error
 
 	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["user_prompt___"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt___Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -30044,7 +30044,7 @@ func (v BeforeDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt___"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -30098,7 +30098,7 @@ func (v BeforeDownloadValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	attributeTypes := map[string]attr.Type{
 		"mfa_required": basetypes.BoolType{},
-		"user_prompt___": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt___Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -30115,7 +30115,7 @@ func (v BeforeDownloadValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 		attributeTypes,
 		map[string]attr.Value{
 			"mfa_required":   v.MfaRequired,
-			"user_prompt___": userPrompt___,
+			"user_prompt": userPrompt___,
 		})
 
 	return objVal, diags
@@ -30158,7 +30158,7 @@ func (v BeforeDownloadValue) Type(ctx context.Context) attr.Type {
 func (v BeforeDownloadValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"mfa_required": basetypes.BoolType{},
-		"user_prompt___": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt___Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -30586,7 +30586,7 @@ func (t CustomDialogText____Type) ValueFromObject(ctx context.Context, in basety
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_____Attribute, ok := attributes["external_link_____"]
+	externalLink_____Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -30715,7 +30715,7 @@ func NewCustomDialogText____Value(attributeTypes map[string]attr.Type, attribute
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_____Attribute, ok := attributes["external_link_____"]
+	externalLink_____Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -30832,7 +30832,7 @@ var _ basetypes.ObjectValuable = CustomDialogText____Value{}
 
 type CustomDialogText____Value struct {
 	Description       basetypes.StringValue `tfsdk:"description"`
-	ExternalLink_____ basetypes.ObjectValue `tfsdk:"external_link_____"`
+	ExternalLink_____ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title             basetypes.StringValue `tfsdk:"title"`
 	state             attr.ValueState
 }
@@ -30844,7 +30844,7 @@ func (v CustomDialogText____Value) ToTerraformValue(ctx context.Context) (tftype
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link_____"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink_____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -30869,7 +30869,7 @@ func (v CustomDialogText____Value) ToTerraformValue(ctx context.Context) (tftype
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link_____"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -30931,7 +30931,7 @@ func (v CustomDialogText____Value) ToObjectValue(ctx context.Context) (basetypes
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_____": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_____Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -30949,7 +30949,7 @@ func (v CustomDialogText____Value) ToObjectValue(ctx context.Context) (basetypes
 		attributeTypes,
 		map[string]attr.Value{
 			"description":        v.Description,
-			"external_link_____": externalLink_____,
+			"external_link": externalLink_____,
 			"title":              v.Title,
 		})
 
@@ -30997,7 +30997,7 @@ func (v CustomDialogText____Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText____Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_____": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_____Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -32796,7 +32796,7 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`before_upload expected to be basetypes.ObjectValue, was: %T`, beforeUploadAttribute))
 	}
 
-	customDialogText_____Attribute, ok := attributes["custom_dialog_text_____"]
+	customDialogText_____Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -32814,7 +32814,7 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`custom_dialog_text_____ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____Attribute))
 	}
 
-	fileSha256filter_Attribute, ok := attributes["file_sha256filter_"]
+	fileSha256filter_Attribute, ok := attributes["file_sha256filter"]
 
 	if !ok {
 		diags.AddError(
@@ -32832,7 +32832,7 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`file_sha256filter_ expected to be basetypes.ObjectValue, was: %T`, fileSha256filter_Attribute))
 	}
 
-	fileSizeLimit_Attribute, ok := attributes["file_size_limit_"]
+	fileSizeLimit_Attribute, ok := attributes["file_size_limit"]
 
 	if !ok {
 		diags.AddError(
@@ -32850,7 +32850,7 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`file_size_limit_ expected to be basetypes.ObjectValue, was: %T`, fileSizeLimit_Attribute))
 	}
 
-	fileTypeFilter_Attribute, ok := attributes["file_type_filter_"]
+	fileTypeFilter_Attribute, ok := attributes["file_type_filter"]
 
 	if !ok {
 		diags.AddError(
@@ -33001,7 +33001,7 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`before_upload expected to be basetypes.ObjectValue, was: %T`, beforeUploadAttribute))
 	}
 
-	customDialogText_____Attribute, ok := attributes["custom_dialog_text_____"]
+	customDialogText_____Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -33019,7 +33019,7 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`custom_dialog_text_____ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____Attribute))
 	}
 
-	fileSha256filter_Attribute, ok := attributes["file_sha256filter_"]
+	fileSha256filter_Attribute, ok := attributes["file_sha256filter"]
 
 	if !ok {
 		diags.AddError(
@@ -33037,7 +33037,7 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`file_sha256filter_ expected to be basetypes.ObjectValue, was: %T`, fileSha256filter_Attribute))
 	}
 
-	fileSizeLimit_Attribute, ok := attributes["file_size_limit_"]
+	fileSizeLimit_Attribute, ok := attributes["file_size_limit"]
 
 	if !ok {
 		diags.AddError(
@@ -33055,7 +33055,7 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`file_size_limit_ expected to be basetypes.ObjectValue, was: %T`, fileSizeLimit_Attribute))
 	}
 
-	fileTypeFilter_Attribute, ok := attributes["file_type_filter_"]
+	fileTypeFilter_Attribute, ok := attributes["file_type_filter"]
 
 	if !ok {
 		diags.AddError(
@@ -33160,10 +33160,10 @@ type FileUploadValue struct {
 	Action                basetypes.StringValue `tfsdk:"action"`
 	ApplyOn               basetypes.StringValue `tfsdk:"apply_on"`
 	BeforeUpload          basetypes.ObjectValue `tfsdk:"before_upload"`
-	CustomDialogText_____ basetypes.ObjectValue `tfsdk:"custom_dialog_text_____"`
-	FileSha256filter_     basetypes.ObjectValue `tfsdk:"file_sha256filter_"`
-	FileSizeLimit_        basetypes.ObjectValue `tfsdk:"file_size_limit_"`
-	FileTypeFilter_       basetypes.ObjectValue `tfsdk:"file_type_filter_"`
+	CustomDialogText_____ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	FileSha256filter_     basetypes.ObjectValue `tfsdk:"file_sha256filter"`
+	FileSizeLimit_        basetypes.ObjectValue `tfsdk:"file_size_limit"`
+	FileTypeFilter_       basetypes.ObjectValue `tfsdk:"file_type_filter"`
 	state                 attr.ValueState
 }
 
@@ -33178,16 +33178,16 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	attrTypes["before_upload"] = basetypes.ObjectType{
 		AttrTypes: BeforeUploadValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["custom_dialog_text_____"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["file_sha256filter_"] = basetypes.ObjectType{
+	attrTypes["file_sha256filter"] = basetypes.ObjectType{
 		AttrTypes: FileSha256filter_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["file_size_limit_"] = basetypes.ObjectType{
+	attrTypes["file_size_limit"] = basetypes.ObjectType{
 		AttrTypes: FileSizeLimit_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["file_type_filter_"] = basetypes.ObjectType{
+	attrTypes["file_type_filter"] = basetypes.ObjectType{
 		AttrTypes: FileTypeFilter_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -33227,7 +33227,7 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text_____"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.FileSha256filter_.ToTerraformValue(ctx)
 
@@ -33235,7 +33235,7 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["file_sha256filter_"] = val
+		vals["file_sha256filter"] = val
 
 		val, err = v.FileSizeLimit_.ToTerraformValue(ctx)
 
@@ -33243,7 +33243,7 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["file_size_limit_"] = val
+		vals["file_size_limit"] = val
 
 		val, err = v.FileTypeFilter_.ToTerraformValue(ctx)
 
@@ -33251,7 +33251,7 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["file_type_filter_"] = val
+		vals["file_type_filter"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -33393,16 +33393,16 @@ func (v FileUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"before_upload": basetypes.ObjectType{
 			AttrTypes: BeforeUploadValue{}.AttributeTypes(ctx),
 		},
-		"custom_dialog_text_____": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_____Value{}.AttributeTypes(ctx),
 		},
-		"file_sha256filter_": basetypes.ObjectType{
+		"file_sha256filter": basetypes.ObjectType{
 			AttrTypes: FileSha256filter_Value{}.AttributeTypes(ctx),
 		},
-		"file_size_limit_": basetypes.ObjectType{
+		"file_size_limit": basetypes.ObjectType{
 			AttrTypes: FileSizeLimit_Value{}.AttributeTypes(ctx),
 		},
-		"file_type_filter_": basetypes.ObjectType{
+		"file_type_filter": basetypes.ObjectType{
 			AttrTypes: FileTypeFilter_Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -33421,10 +33421,10 @@ func (v FileUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"action":                  v.Action,
 			"apply_on":                v.ApplyOn,
 			"before_upload":           beforeUpload,
-			"custom_dialog_text_____": customDialogText_____,
-			"file_sha256filter_":      fileSha256filter_,
-			"file_size_limit_":        fileSizeLimit_,
-			"file_type_filter_":       fileTypeFilter_,
+			"custom_dialog_text": customDialogText_____,
+			"file_sha256filter":      fileSha256filter_,
+			"file_size_limit":        fileSizeLimit_,
+			"file_type_filter":       fileTypeFilter_,
 		})
 
 	return objVal, diags
@@ -33491,16 +33491,16 @@ func (v FileUploadValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"before_upload": basetypes.ObjectType{
 			AttrTypes: BeforeUploadValue{}.AttributeTypes(ctx),
 		},
-		"custom_dialog_text_____": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_____Value{}.AttributeTypes(ctx),
 		},
-		"file_sha256filter_": basetypes.ObjectType{
+		"file_sha256filter": basetypes.ObjectType{
 			AttrTypes: FileSha256filter_Value{}.AttributeTypes(ctx),
 		},
-		"file_size_limit_": basetypes.ObjectType{
+		"file_size_limit": basetypes.ObjectType{
 			AttrTypes: FileSizeLimit_Value{}.AttributeTypes(ctx),
 		},
-		"file_type_filter_": basetypes.ObjectType{
+		"file_type_filter": basetypes.ObjectType{
 			AttrTypes: FileTypeFilter_Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -33549,7 +33549,7 @@ func (t BeforeUploadType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	userPrompt____Attribute, ok := attributes["user_prompt____"]
+	userPrompt____Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -33659,7 +33659,7 @@ func NewBeforeUploadValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	userPrompt____Attribute, ok := attributes["user_prompt____"]
+	userPrompt____Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -33757,7 +33757,7 @@ var _ basetypes.ObjectValuable = BeforeUploadValue{}
 
 type BeforeUploadValue struct {
 	MfaRequired    basetypes.BoolValue   `tfsdk:"mfa_required"`
-	UserPrompt____ basetypes.ObjectValue `tfsdk:"user_prompt____"`
+	UserPrompt____ basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state          attr.ValueState
 }
 
@@ -33768,7 +33768,7 @@ func (v BeforeUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	var err error
 
 	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["user_prompt____"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -33792,7 +33792,7 @@ func (v BeforeUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt____"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -33846,7 +33846,7 @@ func (v BeforeUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 
 	attributeTypes := map[string]attr.Type{
 		"mfa_required": basetypes.BoolType{},
-		"user_prompt____": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -33863,7 +33863,7 @@ func (v BeforeUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		attributeTypes,
 		map[string]attr.Value{
 			"mfa_required":    v.MfaRequired,
-			"user_prompt____": userPrompt____,
+			"user_prompt": userPrompt____,
 		})
 
 	return objVal, diags
@@ -33906,7 +33906,7 @@ func (v BeforeUploadValue) Type(ctx context.Context) attr.Type {
 func (v BeforeUploadValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"mfa_required": basetypes.BoolType{},
-		"user_prompt____": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -34334,7 +34334,7 @@ func (t CustomDialogText_____Type) ValueFromObject(ctx context.Context, in baset
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink______Attribute, ok := attributes["external_link______"]
+	externalLink______Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -34463,7 +34463,7 @@ func NewCustomDialogText_____Value(attributeTypes map[string]attr.Type, attribut
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink______Attribute, ok := attributes["external_link______"]
+	externalLink______Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -34580,7 +34580,7 @@ var _ basetypes.ObjectValuable = CustomDialogText_____Value{}
 
 type CustomDialogText_____Value struct {
 	Description        basetypes.StringValue `tfsdk:"description"`
-	ExternalLink______ basetypes.ObjectValue `tfsdk:"external_link______"`
+	ExternalLink______ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title              basetypes.StringValue `tfsdk:"title"`
 	state              attr.ValueState
 }
@@ -34592,7 +34592,7 @@ func (v CustomDialogText_____Value) ToTerraformValue(ctx context.Context) (tftyp
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link______"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink______Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -34617,7 +34617,7 @@ func (v CustomDialogText_____Value) ToTerraformValue(ctx context.Context) (tftyp
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link______"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -34679,7 +34679,7 @@ func (v CustomDialogText_____Value) ToObjectValue(ctx context.Context) (basetype
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link______": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink______Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -34697,7 +34697,7 @@ func (v CustomDialogText_____Value) ToObjectValue(ctx context.Context) (basetype
 		attributeTypes,
 		map[string]attr.Value{
 			"description":         v.Description,
-			"external_link______": externalLink______,
+			"external_link": externalLink______,
 			"title":               v.Title,
 		})
 
@@ -34745,7 +34745,7 @@ func (v CustomDialogText_____Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText_____Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link______": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink______Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -36508,7 +36508,7 @@ func (t GenAipromptType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText______Attribute, ok := attributes["custom_dialog_text______"]
+	customDialogText______Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -36618,7 +36618,7 @@ func NewGenAipromptValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText______Attribute, ok := attributes["custom_dialog_text______"]
+	customDialogText______Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -36716,7 +36716,7 @@ var _ basetypes.ObjectValuable = GenAipromptValue{}
 
 type GenAipromptValue struct {
 	Action                 basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText______ basetypes.ObjectValue `tfsdk:"custom_dialog_text______"`
+	CustomDialogText______ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	state                  attr.ValueState
 }
 
@@ -36727,7 +36727,7 @@ func (v GenAipromptValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text______"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText______Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -36751,7 +36751,7 @@ func (v GenAipromptValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text______"] = val
+		vals["custom_dialog_text"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -36805,7 +36805,7 @@ func (v GenAipromptValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text______": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText______Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -36822,7 +36822,7 @@ func (v GenAipromptValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                   v.Action,
-			"custom_dialog_text______": customDialogText______,
+			"custom_dialog_text": customDialogText______,
 		})
 
 	return objVal, diags
@@ -36865,7 +36865,7 @@ func (v GenAipromptValue) Type(ctx context.Context) attr.Type {
 func (v GenAipromptValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text______": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText______Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -36914,7 +36914,7 @@ func (t CustomDialogText______Type) ValueFromObject(ctx context.Context, in base
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_______Attribute, ok := attributes["external_link_______"]
+	externalLink_______Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -37043,7 +37043,7 @@ func NewCustomDialogText______Value(attributeTypes map[string]attr.Type, attribu
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_______Attribute, ok := attributes["external_link_______"]
+	externalLink_______Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -37160,7 +37160,7 @@ var _ basetypes.ObjectValuable = CustomDialogText______Value{}
 
 type CustomDialogText______Value struct {
 	Description         basetypes.StringValue `tfsdk:"description"`
-	ExternalLink_______ basetypes.ObjectValue `tfsdk:"external_link_______"`
+	ExternalLink_______ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title               basetypes.StringValue `tfsdk:"title"`
 	state               attr.ValueState
 }
@@ -37172,7 +37172,7 @@ func (v CustomDialogText______Value) ToTerraformValue(ctx context.Context) (tfty
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link_______"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink_______Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -37197,7 +37197,7 @@ func (v CustomDialogText______Value) ToTerraformValue(ctx context.Context) (tfty
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link_______"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -37259,7 +37259,7 @@ func (v CustomDialogText______Value) ToObjectValue(ctx context.Context) (basetyp
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_______": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_______Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -37277,7 +37277,7 @@ func (v CustomDialogText______Value) ToObjectValue(ctx context.Context) (basetyp
 		attributeTypes,
 		map[string]attr.Value{
 			"description":          v.Description,
-			"external_link_______": externalLink_______,
+			"external_link": externalLink_______,
 			"title":                v.Title,
 		})
 
@@ -37325,7 +37325,7 @@ func (v CustomDialogText______Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText______Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_______": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_______Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -37754,7 +37754,7 @@ func (t LivePageScanningType) ValueFromObject(ctx context.Context, in basetypes.
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_______Attribute, ok := attributes["custom_dialog_text_______"]
+	customDialogText_______Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -37883,7 +37883,7 @@ func NewLivePageScanningValue(attributeTypes map[string]attr.Type, attributes ma
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_______Attribute, ok := attributes["custom_dialog_text_______"]
+	customDialogText_______Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -38000,7 +38000,7 @@ var _ basetypes.ObjectValuable = LivePageScanningValue{}
 
 type LivePageScanningValue struct {
 	Action                  basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText_______ basetypes.ObjectValue `tfsdk:"custom_dialog_text_______"`
+	CustomDialogText_______ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	OauthProtection         basetypes.ObjectValue `tfsdk:"oauth_protection"`
 	state                   attr.ValueState
 }
@@ -38012,7 +38012,7 @@ func (v LivePageScanningValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text_______"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_______Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["oauth_protection"] = basetypes.ObjectType{
@@ -38039,7 +38039,7 @@ func (v LivePageScanningValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text_______"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.OauthProtection.ToTerraformValue(ctx)
 
@@ -38122,7 +38122,7 @@ func (v LivePageScanningValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_______": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______Value{}.AttributeTypes(ctx),
 		},
 		"oauth_protection": basetypes.ObjectType{
@@ -38142,7 +38142,7 @@ func (v LivePageScanningValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                    v.Action,
-			"custom_dialog_text_______": customDialogText_______,
+			"custom_dialog_text": customDialogText_______,
 			"oauth_protection":          oauthProtection,
 		})
 
@@ -38190,7 +38190,7 @@ func (v LivePageScanningValue) Type(ctx context.Context) attr.Type {
 func (v LivePageScanningValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_______": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______Value{}.AttributeTypes(ctx),
 		},
 		"oauth_protection": basetypes.ObjectType{
@@ -38242,7 +38242,7 @@ func (t CustomDialogText_______Type) ValueFromObject(ctx context.Context, in bas
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink________Attribute, ok := attributes["external_link________"]
+	externalLink________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -38371,7 +38371,7 @@ func NewCustomDialogText_______Value(attributeTypes map[string]attr.Type, attrib
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink________Attribute, ok := attributes["external_link________"]
+	externalLink________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -38488,7 +38488,7 @@ var _ basetypes.ObjectValuable = CustomDialogText_______Value{}
 
 type CustomDialogText_______Value struct {
 	Description          basetypes.StringValue `tfsdk:"description"`
-	ExternalLink________ basetypes.ObjectValue `tfsdk:"external_link________"`
+	ExternalLink________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                basetypes.StringValue `tfsdk:"title"`
 	state                attr.ValueState
 }
@@ -38500,7 +38500,7 @@ func (v CustomDialogText_______Value) ToTerraformValue(ctx context.Context) (tft
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -38525,7 +38525,7 @@ func (v CustomDialogText_______Value) ToTerraformValue(ctx context.Context) (tft
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -38587,7 +38587,7 @@ func (v CustomDialogText_______Value) ToObjectValue(ctx context.Context) (basety
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -38605,7 +38605,7 @@ func (v CustomDialogText_______Value) ToObjectValue(ctx context.Context) (basety
 		attributeTypes,
 		map[string]attr.Value{
 			"description":           v.Description,
-			"external_link________": externalLink________,
+			"external_link": externalLink________,
 			"title":                 v.Title,
 		})
 
@@ -38653,7 +38653,7 @@ func (v CustomDialogText_______Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText_______Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -39515,7 +39515,7 @@ func (t MaliciousFileProtectionType) ValueFromObject(ctx context.Context, in bas
 			fmt.Sprintf(`block_unsupported_file_types expected to be basetypes.BoolValue, was: %T`, blockUnsupportedFileTypesAttribute))
 	}
 
-	customDialogText________Attribute, ok := attributes["custom_dialog_text________"]
+	customDialogText________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -39777,7 +39777,7 @@ func NewMaliciousFileProtectionValue(attributeTypes map[string]attr.Type, attrib
 			fmt.Sprintf(`block_unsupported_file_types expected to be basetypes.BoolValue, was: %T`, blockUnsupportedFileTypesAttribute))
 	}
 
-	customDialogText________Attribute, ok := attributes["custom_dialog_text________"]
+	customDialogText________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -39976,7 +39976,7 @@ type MaliciousFileProtectionValue struct {
 	BlockOnScanError          basetypes.BoolValue   `tfsdk:"block_on_scan_error"`
 	BlockOversizedFiles       basetypes.BoolValue   `tfsdk:"block_oversized_files"`
 	BlockUnsupportedFileTypes basetypes.BoolValue   `tfsdk:"block_unsupported_file_types"`
-	CustomDialogText________  basetypes.ObjectValue `tfsdk:"custom_dialog_text________"`
+	CustomDialogText________  basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	DetectionAction           basetypes.StringValue `tfsdk:"detection_action"`
 	Provider                  basetypes.StringValue `tfsdk:"provider"`
 	ScanConfigurationId       basetypes.StringValue `tfsdk:"scan_configuration_id"`
@@ -39995,7 +39995,7 @@ func (v MaliciousFileProtectionValue) ToTerraformValue(ctx context.Context) (tft
 	attrTypes["block_on_scan_error"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["block_oversized_files"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["block_unsupported_file_types"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["detection_action"] = basetypes.StringType{}.TerraformType(ctx)
@@ -40048,7 +40048,7 @@ func (v MaliciousFileProtectionValue) ToTerraformValue(ctx context.Context) (tft
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.DetectionAction.ToTerraformValue(ctx)
 
@@ -40145,7 +40145,7 @@ func (v MaliciousFileProtectionValue) ToObjectValue(ctx context.Context) (basety
 		"block_on_scan_error":          basetypes.BoolType{},
 		"block_oversized_files":        basetypes.BoolType{},
 		"block_unsupported_file_types": basetypes.BoolType{},
-		"custom_dialog_text________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText________Value{}.AttributeTypes(ctx),
 		},
 		"detection_action":      basetypes.StringType{},
@@ -40170,7 +40170,7 @@ func (v MaliciousFileProtectionValue) ToObjectValue(ctx context.Context) (basety
 			"block_on_scan_error":          v.BlockOnScanError,
 			"block_oversized_files":        v.BlockOversizedFiles,
 			"block_unsupported_file_types": v.BlockUnsupportedFileTypes,
-			"custom_dialog_text________":   customDialogText________,
+			"custom_dialog_text":   customDialogText________,
 			"detection_action":             v.DetectionAction,
 			"provider":                     v.Provider,
 			"scan_configuration_id":        v.ScanConfigurationId,
@@ -40253,7 +40253,7 @@ func (v MaliciousFileProtectionValue) AttributeTypes(ctx context.Context) map[st
 		"block_on_scan_error":          basetypes.BoolType{},
 		"block_oversized_files":        basetypes.BoolType{},
 		"block_unsupported_file_types": basetypes.BoolType{},
-		"custom_dialog_text________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText________Value{}.AttributeTypes(ctx),
 		},
 		"detection_action":      basetypes.StringType{},
@@ -40307,7 +40307,7 @@ func (t CustomDialogText________Type) ValueFromObject(ctx context.Context, in ba
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_________Attribute, ok := attributes["external_link_________"]
+	externalLink_________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -40436,7 +40436,7 @@ func NewCustomDialogText________Value(attributeTypes map[string]attr.Type, attri
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_________Attribute, ok := attributes["external_link_________"]
+	externalLink_________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -40553,7 +40553,7 @@ var _ basetypes.ObjectValuable = CustomDialogText________Value{}
 
 type CustomDialogText________Value struct {
 	Description           basetypes.StringValue `tfsdk:"description"`
-	ExternalLink_________ basetypes.ObjectValue `tfsdk:"external_link_________"`
+	ExternalLink_________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                 basetypes.StringValue `tfsdk:"title"`
 	state                 attr.ValueState
 }
@@ -40565,7 +40565,7 @@ func (v CustomDialogText________Value) ToTerraformValue(ctx context.Context) (tf
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link_________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink_________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -40590,7 +40590,7 @@ func (v CustomDialogText________Value) ToTerraformValue(ctx context.Context) (tf
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link_________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -40652,7 +40652,7 @@ func (v CustomDialogText________Value) ToObjectValue(ctx context.Context) (baset
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -40670,7 +40670,7 @@ func (v CustomDialogText________Value) ToObjectValue(ctx context.Context) (baset
 		attributeTypes,
 		map[string]attr.Value{
 			"description":            v.Description,
-			"external_link_________": externalLink_________,
+			"external_link": externalLink_________,
 			"title":                  v.Title,
 		})
 
@@ -40718,7 +40718,7 @@ func (v CustomDialogText________Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -41471,7 +41471,7 @@ func (t PrintType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_________Attribute, ok := attributes["custom_dialog_text_________"]
+	customDialogText_________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -41489,7 +41489,7 @@ func (t PrintType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue
 			fmt.Sprintf(`custom_dialog_text_________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_________Attribute))
 	}
 
-	userPrompt_____Attribute, ok := attributes["user_prompt_____"]
+	userPrompt_____Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -41600,7 +41600,7 @@ func NewPrintValue(attributeTypes map[string]attr.Type, attributes map[string]at
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_________Attribute, ok := attributes["custom_dialog_text_________"]
+	customDialogText_________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -41618,7 +41618,7 @@ func NewPrintValue(attributeTypes map[string]attr.Type, attributes map[string]at
 			fmt.Sprintf(`custom_dialog_text_________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_________Attribute))
 	}
 
-	userPrompt_____Attribute, ok := attributes["user_prompt_____"]
+	userPrompt_____Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -41717,8 +41717,8 @@ var _ basetypes.ObjectValuable = PrintValue{}
 
 type PrintValue struct {
 	Action                    basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText_________ basetypes.ObjectValue `tfsdk:"custom_dialog_text_________"`
-	UserPrompt_____           basetypes.ObjectValue `tfsdk:"user_prompt_____"`
+	CustomDialogText_________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	UserPrompt_____           basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                     attr.ValueState
 }
 
@@ -41729,10 +41729,10 @@ func (v PrintValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text_________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["user_prompt_____"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt_____Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -41756,7 +41756,7 @@ func (v PrintValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text_________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.UserPrompt_____.ToTerraformValue(ctx)
 
@@ -41764,7 +41764,7 @@ func (v PrintValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt_____"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -41839,10 +41839,10 @@ func (v PrintValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_________Value{}.AttributeTypes(ctx),
 		},
-		"user_prompt_____": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -41859,8 +41859,8 @@ func (v PrintValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                      v.Action,
-			"custom_dialog_text_________": customDialogText_________,
-			"user_prompt_____":            userPrompt_____,
+			"custom_dialog_text": customDialogText_________,
+			"user_prompt":            userPrompt_____,
 		})
 
 	return objVal, diags
@@ -41907,10 +41907,10 @@ func (v PrintValue) Type(ctx context.Context) attr.Type {
 func (v PrintValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_________Value{}.AttributeTypes(ctx),
 		},
-		"user_prompt_____": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_____Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -41959,7 +41959,7 @@ func (t CustomDialogText_________Type) ValueFromObject(ctx context.Context, in b
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink__________Attribute, ok := attributes["external_link__________"]
+	externalLink__________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -42088,7 +42088,7 @@ func NewCustomDialogText_________Value(attributeTypes map[string]attr.Type, attr
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink__________Attribute, ok := attributes["external_link__________"]
+	externalLink__________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -42205,7 +42205,7 @@ var _ basetypes.ObjectValuable = CustomDialogText_________Value{}
 
 type CustomDialogText_________Value struct {
 	Description            basetypes.StringValue `tfsdk:"description"`
-	ExternalLink__________ basetypes.ObjectValue `tfsdk:"external_link__________"`
+	ExternalLink__________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                  basetypes.StringValue `tfsdk:"title"`
 	state                  attr.ValueState
 }
@@ -42217,7 +42217,7 @@ func (v CustomDialogText_________Value) ToTerraformValue(ctx context.Context) (t
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link__________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink__________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -42242,7 +42242,7 @@ func (v CustomDialogText_________Value) ToTerraformValue(ctx context.Context) (t
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link__________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -42304,7 +42304,7 @@ func (v CustomDialogText_________Value) ToObjectValue(ctx context.Context) (base
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link__________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink__________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -42322,7 +42322,7 @@ func (v CustomDialogText_________Value) ToObjectValue(ctx context.Context) (base
 		attributeTypes,
 		map[string]attr.Value{
 			"description":             v.Description,
-			"external_link__________": externalLink__________,
+			"external_link": externalLink__________,
 			"title":                   v.Title,
 		})
 
@@ -42370,7 +42370,7 @@ func (v CustomDialogText_________Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText_________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link__________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink__________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -43196,7 +43196,7 @@ func (t ReadOnlyWebpageType) ValueFromObject(ctx context.Context, in basetypes.O
 			fmt.Sprintf(`allow_login_forms expected to be basetypes.BoolValue, was: %T`, allowLoginFormsAttribute))
 	}
 
-	customDialogText__________Attribute, ok := attributes["custom_dialog_text__________"]
+	customDialogText__________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -43214,7 +43214,7 @@ func (t ReadOnlyWebpageType) ValueFromObject(ctx context.Context, in basetypes.O
 			fmt.Sprintf(`custom_dialog_text__________ expected to be basetypes.ObjectValue, was: %T`, customDialogText__________Attribute))
 	}
 
-	userPrompt______Attribute, ok := attributes["user_prompt______"]
+	userPrompt______Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -43344,7 +43344,7 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 			fmt.Sprintf(`allow_login_forms expected to be basetypes.BoolValue, was: %T`, allowLoginFormsAttribute))
 	}
 
-	customDialogText__________Attribute, ok := attributes["custom_dialog_text__________"]
+	customDialogText__________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -43362,7 +43362,7 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 			fmt.Sprintf(`custom_dialog_text__________ expected to be basetypes.ObjectValue, was: %T`, customDialogText__________Attribute))
 	}
 
-	userPrompt______Attribute, ok := attributes["user_prompt______"]
+	userPrompt______Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -43463,8 +43463,8 @@ var _ basetypes.ObjectValuable = ReadOnlyWebpageValue{}
 type ReadOnlyWebpageValue struct {
 	Action                     basetypes.StringValue `tfsdk:"action"`
 	AllowLoginForms            basetypes.BoolValue   `tfsdk:"allow_login_forms"`
-	CustomDialogText__________ basetypes.ObjectValue `tfsdk:"custom_dialog_text__________"`
-	UserPrompt______           basetypes.ObjectValue `tfsdk:"user_prompt______"`
+	CustomDialogText__________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	UserPrompt______           basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                      attr.ValueState
 }
 
@@ -43476,10 +43476,10 @@ func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["allow_login_forms"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text__________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText__________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["user_prompt______"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt______Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -43511,7 +43511,7 @@ func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text__________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.UserPrompt______.ToTerraformValue(ctx)
 
@@ -43519,7 +43519,7 @@ func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt______"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -43595,10 +43595,10 @@ func (v ReadOnlyWebpageValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 	attributeTypes := map[string]attr.Type{
 		"action":            basetypes.StringType{},
 		"allow_login_forms": basetypes.BoolType{},
-		"custom_dialog_text__________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText__________Value{}.AttributeTypes(ctx),
 		},
-		"user_prompt______": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt______Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -43616,8 +43616,8 @@ func (v ReadOnlyWebpageValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 		map[string]attr.Value{
 			"action":                       v.Action,
 			"allow_login_forms":            v.AllowLoginForms,
-			"custom_dialog_text__________": customDialogText__________,
-			"user_prompt______":            userPrompt______,
+			"custom_dialog_text": customDialogText__________,
+			"user_prompt":            userPrompt______,
 		})
 
 	return objVal, diags
@@ -43669,10 +43669,10 @@ func (v ReadOnlyWebpageValue) AttributeTypes(ctx context.Context) map[string]att
 	return map[string]attr.Type{
 		"action":            basetypes.StringType{},
 		"allow_login_forms": basetypes.BoolType{},
-		"custom_dialog_text__________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText__________Value{}.AttributeTypes(ctx),
 		},
-		"user_prompt______": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt______Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -43721,7 +43721,7 @@ func (t CustomDialogText__________Type) ValueFromObject(ctx context.Context, in 
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink___________Attribute, ok := attributes["external_link___________"]
+	externalLink___________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -43850,7 +43850,7 @@ func NewCustomDialogText__________Value(attributeTypes map[string]attr.Type, att
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink___________Attribute, ok := attributes["external_link___________"]
+	externalLink___________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -43967,7 +43967,7 @@ var _ basetypes.ObjectValuable = CustomDialogText__________Value{}
 
 type CustomDialogText__________Value struct {
 	Description             basetypes.StringValue `tfsdk:"description"`
-	ExternalLink___________ basetypes.ObjectValue `tfsdk:"external_link___________"`
+	ExternalLink___________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                   basetypes.StringValue `tfsdk:"title"`
 	state                   attr.ValueState
 }
@@ -43979,7 +43979,7 @@ func (v CustomDialogText__________Value) ToTerraformValue(ctx context.Context) (
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link___________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink___________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -44004,7 +44004,7 @@ func (v CustomDialogText__________Value) ToTerraformValue(ctx context.Context) (
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link___________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -44066,7 +44066,7 @@ func (v CustomDialogText__________Value) ToObjectValue(ctx context.Context) (bas
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link___________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink___________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -44084,7 +44084,7 @@ func (v CustomDialogText__________Value) ToObjectValue(ctx context.Context) (bas
 		attributeTypes,
 		map[string]attr.Value{
 			"description":              v.Description,
-			"external_link___________": externalLink___________,
+			"external_link": externalLink___________,
 			"title":                    v.Title,
 		})
 
@@ -44132,7 +44132,7 @@ func (v CustomDialogText__________Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText__________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link___________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink___________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -44994,7 +44994,7 @@ func (t ScreenshotType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`allowed_application_ids expected to be basetypes.ListValue, was: %T`, allowedApplicationIdsAttribute))
 	}
 
-	userPrompt_______Attribute, ok := attributes["user_prompt_______"]
+	userPrompt_______Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -45161,7 +45161,7 @@ func NewScreenshotValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`allowed_application_ids expected to be basetypes.ListValue, was: %T`, allowedApplicationIdsAttribute))
 	}
 
-	userPrompt_______Attribute, ok := attributes["user_prompt_______"]
+	userPrompt_______Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -45265,7 +45265,7 @@ type ScreenshotValue struct {
 	AllowBrowserSnippingTool     basetypes.BoolValue   `tfsdk:"allow_browser_snipping_tool"`
 	AllowSpecificScreenShareApps basetypes.BoolValue   `tfsdk:"allow_specific_screen_share_apps"`
 	AllowedApplicationIds        basetypes.ListValue   `tfsdk:"allowed_application_ids"`
-	UserPrompt_______            basetypes.ObjectValue `tfsdk:"user_prompt_______"`
+	UserPrompt_______            basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                        attr.ValueState
 }
 
@@ -45281,7 +45281,7 @@ func (v ScreenshotValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	attrTypes["allowed_application_ids"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["user_prompt_______"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt_______Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -45329,7 +45329,7 @@ func (v ScreenshotValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt_______"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -45401,7 +45401,7 @@ func (v ScreenshotValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"allowed_application_ids": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"user_prompt_______": basetypes.ObjectType{
+			"user_prompt": basetypes.ObjectType{
 				AttrTypes: UserPrompt_______Value{}.AttributeTypes(ctx),
 			},
 		}), diags
@@ -45414,7 +45414,7 @@ func (v ScreenshotValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"allowed_application_ids": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"user_prompt_______": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_______Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -45434,7 +45434,7 @@ func (v ScreenshotValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"allow_browser_snipping_tool":      v.AllowBrowserSnippingTool,
 			"allow_specific_screen_share_apps": v.AllowSpecificScreenShareApps,
 			"allowed_application_ids":          allowedApplicationIdsVal,
-			"user_prompt_______":               userPrompt_______,
+			"user_prompt":               userPrompt_______,
 		})
 
 	return objVal, diags
@@ -45494,7 +45494,7 @@ func (v ScreenshotValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		"allowed_application_ids": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"user_prompt_______": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_______Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -46246,7 +46246,7 @@ func (t TypingGuardType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText___________Attribute, ok := attributes["custom_dialog_text___________"]
+	customDialogText___________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -46264,7 +46264,7 @@ func (t TypingGuardType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`custom_dialog_text___________ expected to be basetypes.ObjectValue, was: %T`, customDialogText___________Attribute))
 	}
 
-	userPrompt________Attribute, ok := attributes["user_prompt________"]
+	userPrompt________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -46375,7 +46375,7 @@ func NewTypingGuardValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText___________Attribute, ok := attributes["custom_dialog_text___________"]
+	customDialogText___________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -46393,7 +46393,7 @@ func NewTypingGuardValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`custom_dialog_text___________ expected to be basetypes.ObjectValue, was: %T`, customDialogText___________Attribute))
 	}
 
-	userPrompt________Attribute, ok := attributes["user_prompt________"]
+	userPrompt________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -46492,8 +46492,8 @@ var _ basetypes.ObjectValuable = TypingGuardValue{}
 
 type TypingGuardValue struct {
 	Action                      basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText___________ basetypes.ObjectValue `tfsdk:"custom_dialog_text___________"`
-	UserPrompt________          basetypes.ObjectValue `tfsdk:"user_prompt________"`
+	CustomDialogText___________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	UserPrompt________          basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                       attr.ValueState
 }
 
@@ -46504,10 +46504,10 @@ func (v TypingGuardValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text___________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["user_prompt________"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -46531,7 +46531,7 @@ func (v TypingGuardValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text___________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.UserPrompt________.ToTerraformValue(ctx)
 
@@ -46539,7 +46539,7 @@ func (v TypingGuardValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt________"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -46614,10 +46614,10 @@ func (v TypingGuardValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text___________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
 		},
-		"user_prompt________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -46634,8 +46634,8 @@ func (v TypingGuardValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                        v.Action,
-			"custom_dialog_text___________": customDialogText___________,
-			"user_prompt________":           userPrompt________,
+			"custom_dialog_text": customDialogText___________,
+			"user_prompt":           userPrompt________,
 		})
 
 	return objVal, diags
@@ -46682,10 +46682,10 @@ func (v TypingGuardValue) Type(ctx context.Context) attr.Type {
 func (v TypingGuardValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text___________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
 		},
-		"user_prompt________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -46734,7 +46734,7 @@ func (t CustomDialogText___________Type) ValueFromObject(ctx context.Context, in
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink____________Attribute, ok := attributes["external_link____________"]
+	externalLink____________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -46863,7 +46863,7 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink____________Attribute, ok := attributes["external_link____________"]
+	externalLink____________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -46980,7 +46980,7 @@ var _ basetypes.ObjectValuable = CustomDialogText___________Value{}
 
 type CustomDialogText___________Value struct {
 	Description              basetypes.StringValue `tfsdk:"description"`
-	ExternalLink____________ basetypes.ObjectValue `tfsdk:"external_link____________"`
+	ExternalLink____________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                    basetypes.StringValue `tfsdk:"title"`
 	state                    attr.ValueState
 }
@@ -46992,7 +46992,7 @@ func (v CustomDialogText___________Value) ToTerraformValue(ctx context.Context) 
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link____________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -47017,7 +47017,7 @@ func (v CustomDialogText___________Value) ToTerraformValue(ctx context.Context) 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link____________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -47079,7 +47079,7 @@ func (v CustomDialogText___________Value) ToObjectValue(ctx context.Context) (ba
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link____________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -47097,7 +47097,7 @@ func (v CustomDialogText___________Value) ToObjectValue(ctx context.Context) (ba
 		attributeTypes,
 		map[string]attr.Value{
 			"description":               v.Description,
-			"external_link____________": externalLink____________,
+			"external_link": externalLink____________,
 			"title":                     v.Title,
 		})
 
@@ -47145,7 +47145,7 @@ func (v CustomDialogText___________Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText___________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link____________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -49143,7 +49143,7 @@ func (t WebpageDataMaskingType) ValueFromObject(ctx context.Context, in basetype
 			fmt.Sprintf(`mask_type expected to be basetypes.StringValue, was: %T`, maskTypeAttribute))
 	}
 
-	userPrompt_________Attribute, ok := attributes["user_prompt_________"]
+	userPrompt_________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -49291,7 +49291,7 @@ func NewWebpageDataMaskingValue(attributeTypes map[string]attr.Type, attributes 
 			fmt.Sprintf(`mask_type expected to be basetypes.StringValue, was: %T`, maskTypeAttribute))
 	}
 
-	userPrompt_________Attribute, ok := attributes["user_prompt_________"]
+	userPrompt_________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -49410,7 +49410,7 @@ var _ basetypes.ObjectValuable = WebpageDataMaskingValue{}
 type WebpageDataMaskingValue struct {
 	Action                basetypes.StringValue `tfsdk:"action"`
 	MaskType              basetypes.StringValue `tfsdk:"mask_type"`
-	UserPrompt_________   basetypes.ObjectValue `tfsdk:"user_prompt_________"`
+	UserPrompt_________   basetypes.ObjectValue `tfsdk:"user_prompt"`
 	VisibleCharacterCount basetypes.StringValue `tfsdk:"visible_character_count"`
 	state                 attr.ValueState
 }
@@ -49423,7 +49423,7 @@ func (v WebpageDataMaskingValue) ToTerraformValue(ctx context.Context) (tftypes.
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["mask_type"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["user_prompt_________"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt_________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["visible_character_count"] = basetypes.StringType{}.TerraformType(ctx)
@@ -49456,7 +49456,7 @@ func (v WebpageDataMaskingValue) ToTerraformValue(ctx context.Context) (tftypes.
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt_________"] = val
+		vals["user_prompt"] = val
 
 		val, err = v.VisibleCharacterCount.ToTerraformValue(ctx)
 
@@ -49519,7 +49519,7 @@ func (v WebpageDataMaskingValue) ToObjectValue(ctx context.Context) (basetypes.O
 	attributeTypes := map[string]attr.Type{
 		"action":    basetypes.StringType{},
 		"mask_type": basetypes.StringType{},
-		"user_prompt_________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_________Value{}.AttributeTypes(ctx),
 		},
 		"visible_character_count": basetypes.StringType{},
@@ -49538,7 +49538,7 @@ func (v WebpageDataMaskingValue) ToObjectValue(ctx context.Context) (basetypes.O
 		map[string]attr.Value{
 			"action":                  v.Action,
 			"mask_type":               v.MaskType,
-			"user_prompt_________":    userPrompt_________,
+			"user_prompt":    userPrompt_________,
 			"visible_character_count": v.VisibleCharacterCount,
 		})
 
@@ -49591,7 +49591,7 @@ func (v WebpageDataMaskingValue) AttributeTypes(ctx context.Context) map[string]
 	return map[string]attr.Type{
 		"action":    basetypes.StringType{},
 		"mask_type": basetypes.StringType{},
-		"user_prompt_________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_________Value{}.AttributeTypes(ctx),
 		},
 		"visible_character_count": basetypes.StringType{},
@@ -51695,7 +51695,7 @@ func (t FormLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText____________Attribute, ok := attributes["custom_dialog_text____________"]
+	customDialogText____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -51767,7 +51767,7 @@ func (t FormLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 			fmt.Sprintf(`shared_account_protection expected to be basetypes.BoolValue, was: %T`, sharedAccountProtectionAttribute))
 	}
 
-	userPrompt__________Attribute, ok := attributes["user_prompt__________"]
+	userPrompt__________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -51900,7 +51900,7 @@ func NewFormLoginValue(attributeTypes map[string]attr.Type, attributes map[strin
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText____________Attribute, ok := attributes["custom_dialog_text____________"]
+	customDialogText____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -51972,7 +51972,7 @@ func NewFormLoginValue(attributeTypes map[string]attr.Type, attributes map[strin
 			fmt.Sprintf(`shared_account_protection expected to be basetypes.BoolValue, was: %T`, sharedAccountProtectionAttribute))
 	}
 
-	userPrompt__________Attribute, ok := attributes["user_prompt__________"]
+	userPrompt__________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -52076,11 +52076,11 @@ var _ basetypes.ObjectValuable = FormLoginValue{}
 type FormLoginValue struct {
 	AccountProtection            basetypes.BoolValue   `tfsdk:"account_protection"`
 	Action                       basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text____________"`
+	CustomDialogText____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	Domains                      basetypes.ListValue   `tfsdk:"domains"`
 	MfaRequired                  basetypes.BoolValue   `tfsdk:"mfa_required"`
 	SharedAccountProtection      basetypes.BoolValue   `tfsdk:"shared_account_protection"`
-	UserPrompt__________         basetypes.ObjectValue `tfsdk:"user_prompt__________"`
+	UserPrompt__________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                        attr.ValueState
 }
 
@@ -52092,7 +52092,7 @@ func (v FormLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 
 	attrTypes["account_protection"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text____________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["domains"] = basetypes.ListType{
@@ -52100,7 +52100,7 @@ func (v FormLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	}.TerraformType(ctx)
 	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["shared_account_protection"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["user_prompt__________"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -52132,7 +52132,7 @@ func (v FormLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text____________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.Domains.ToTerraformValue(ctx)
 
@@ -52164,7 +52164,7 @@ func (v FormLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt__________"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -52253,7 +52253,7 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		return types.ObjectUnknown(map[string]attr.Type{
 			"account_protection": basetypes.BoolType{},
 			"action":             basetypes.StringType{},
-			"custom_dialog_text____________": basetypes.ObjectType{
+			"custom_dialog_text": basetypes.ObjectType{
 				AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 			},
 			"domains": basetypes.ListType{
@@ -52261,7 +52261,7 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 			},
 			"mfa_required":              basetypes.BoolType{},
 			"shared_account_protection": basetypes.BoolType{},
-			"user_prompt__________": basetypes.ObjectType{
+			"user_prompt": basetypes.ObjectType{
 				AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 			},
 		}), diags
@@ -52270,7 +52270,7 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 	attributeTypes := map[string]attr.Type{
 		"account_protection": basetypes.BoolType{},
 		"action":             basetypes.StringType{},
-		"custom_dialog_text____________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 		},
 		"domains": basetypes.ListType{
@@ -52278,7 +52278,7 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		},
 		"mfa_required":              basetypes.BoolType{},
 		"shared_account_protection": basetypes.BoolType{},
-		"user_prompt__________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -52296,11 +52296,11 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		map[string]attr.Value{
 			"account_protection":             v.AccountProtection,
 			"action":                         v.Action,
-			"custom_dialog_text____________": customDialogText____________,
+			"custom_dialog_text": customDialogText____________,
 			"domains":                        domainsVal,
 			"mfa_required":                   v.MfaRequired,
 			"shared_account_protection":      v.SharedAccountProtection,
-			"user_prompt__________":          userPrompt__________,
+			"user_prompt":          userPrompt__________,
 		})
 
 	return objVal, diags
@@ -52364,7 +52364,7 @@ func (v FormLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 	return map[string]attr.Type{
 		"account_protection": basetypes.BoolType{},
 		"action":             basetypes.StringType{},
-		"custom_dialog_text____________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 		},
 		"domains": basetypes.ListType{
@@ -52372,7 +52372,7 @@ func (v FormLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 		},
 		"mfa_required":              basetypes.BoolType{},
 		"shared_account_protection": basetypes.BoolType{},
-		"user_prompt__________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -52421,7 +52421,7 @@ func (t CustomDialogText____________Type) ValueFromObject(ctx context.Context, i
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_____________Attribute, ok := attributes["external_link_____________"]
+	externalLink_____________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -52550,7 +52550,7 @@ func NewCustomDialogText____________Value(attributeTypes map[string]attr.Type, a
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_____________Attribute, ok := attributes["external_link_____________"]
+	externalLink_____________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -52667,7 +52667,7 @@ var _ basetypes.ObjectValuable = CustomDialogText____________Value{}
 
 type CustomDialogText____________Value struct {
 	Description               basetypes.StringValue `tfsdk:"description"`
-	ExternalLink_____________ basetypes.ObjectValue `tfsdk:"external_link_____________"`
+	ExternalLink_____________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                     basetypes.StringValue `tfsdk:"title"`
 	state                     attr.ValueState
 }
@@ -52679,7 +52679,7 @@ func (v CustomDialogText____________Value) ToTerraformValue(ctx context.Context)
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link_____________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -52704,7 +52704,7 @@ func (v CustomDialogText____________Value) ToTerraformValue(ctx context.Context)
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link_____________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -52766,7 +52766,7 @@ func (v CustomDialogText____________Value) ToObjectValue(ctx context.Context) (b
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_____________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -52784,7 +52784,7 @@ func (v CustomDialogText____________Value) ToObjectValue(ctx context.Context) (b
 		attributeTypes,
 		map[string]attr.Value{
 			"description":                v.Description,
-			"external_link_____________": externalLink_____________,
+			"external_link": externalLink_____________,
 			"title":                      v.Title,
 		})
 
@@ -52832,7 +52832,7 @@ func (v CustomDialogText____________Value) Type(ctx context.Context) attr.Type {
 func (v CustomDialogText____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_____________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -53640,7 +53640,7 @@ func (t IdpLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_____________Attribute, ok := attributes["custom_dialog_text_____________"]
+	customDialogText_____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -53676,7 +53676,7 @@ func (t IdpLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
 	}
 
-	userPrompt___________Attribute, ok := attributes["user_prompt___________"]
+	userPrompt___________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -53788,7 +53788,7 @@ func NewIdpLoginValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_____________Attribute, ok := attributes["custom_dialog_text_____________"]
+	customDialogText_____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -53824,7 +53824,7 @@ func NewIdpLoginValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
 	}
 
-	userPrompt___________Attribute, ok := attributes["user_prompt___________"]
+	userPrompt___________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -53924,9 +53924,9 @@ var _ basetypes.ObjectValuable = IdpLoginValue{}
 
 type IdpLoginValue struct {
 	Action                        basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText_____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text_____________"`
+	CustomDialogText_____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	Providers                     basetypes.ListValue   `tfsdk:"providers"`
-	UserPrompt___________         basetypes.ObjectValue `tfsdk:"user_prompt___________"`
+	UserPrompt___________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                         attr.ValueState
 }
 
@@ -53937,13 +53937,13 @@ func (v IdpLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text_____________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["providers"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["user_prompt___________"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -53967,7 +53967,7 @@ func (v IdpLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text_____________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.Providers.ToTerraformValue(ctx)
 
@@ -53983,7 +53983,7 @@ func (v IdpLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt___________"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -54071,13 +54071,13 @@ func (v IdpLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"action": basetypes.StringType{},
-			"custom_dialog_text_____________": basetypes.ObjectType{
+			"custom_dialog_text": basetypes.ObjectType{
 				AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 			},
 			"providers": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"user_prompt___________": basetypes.ObjectType{
+			"user_prompt": basetypes.ObjectType{
 				AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
 			},
 		}), diags
@@ -54085,13 +54085,13 @@ func (v IdpLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_____________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 		},
 		"providers": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"user_prompt___________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -54108,9 +54108,9 @@ func (v IdpLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                          v.Action,
-			"custom_dialog_text_____________": customDialogText_____________,
+			"custom_dialog_text": customDialogText_____________,
 			"providers":                       providersVal,
-			"user_prompt___________":          userPrompt___________,
+			"user_prompt":          userPrompt___________,
 		})
 
 	return objVal, diags
@@ -54161,13 +54161,13 @@ func (v IdpLoginValue) Type(ctx context.Context) attr.Type {
 func (v IdpLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_____________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 		},
 		"providers": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"user_prompt___________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -54216,7 +54216,7 @@ func (t CustomDialogText_____________Type) ValueFromObject(ctx context.Context, 
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink______________Attribute, ok := attributes["external_link______________"]
+	externalLink______________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -54345,7 +54345,7 @@ func NewCustomDialogText_____________Value(attributeTypes map[string]attr.Type, 
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink______________Attribute, ok := attributes["external_link______________"]
+	externalLink______________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -54462,7 +54462,7 @@ var _ basetypes.ObjectValuable = CustomDialogText_____________Value{}
 
 type CustomDialogText_____________Value struct {
 	Description                basetypes.StringValue `tfsdk:"description"`
-	ExternalLink______________ basetypes.ObjectValue `tfsdk:"external_link______________"`
+	ExternalLink______________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                      basetypes.StringValue `tfsdk:"title"`
 	state                      attr.ValueState
 }
@@ -54474,7 +54474,7 @@ func (v CustomDialogText_____________Value) ToTerraformValue(ctx context.Context
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link______________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink______________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -54499,7 +54499,7 @@ func (v CustomDialogText_____________Value) ToTerraformValue(ctx context.Context
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link______________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -54561,7 +54561,7 @@ func (v CustomDialogText_____________Value) ToObjectValue(ctx context.Context) (
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link______________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink______________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -54579,7 +54579,7 @@ func (v CustomDialogText_____________Value) ToObjectValue(ctx context.Context) (
 		attributeTypes,
 		map[string]attr.Value{
 			"description":                 v.Description,
-			"external_link______________": externalLink______________,
+			"external_link": externalLink______________,
 			"title":                       v.Title,
 		})
 
@@ -54627,7 +54627,7 @@ func (v CustomDialogText_____________Value) Type(ctx context.Context) attr.Type 
 func (v CustomDialogText_____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link______________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink______________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -55435,7 +55435,7 @@ func (t PasskeyLoginType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText______________Attribute, ok := attributes["custom_dialog_text______________"]
+	customDialogText______________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -55471,7 +55471,7 @@ func (t PasskeyLoginType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	userPrompt____________Attribute, ok := attributes["user_prompt____________"]
+	userPrompt____________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -55583,7 +55583,7 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText______________Attribute, ok := attributes["custom_dialog_text______________"]
+	customDialogText______________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -55619,7 +55619,7 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	userPrompt____________Attribute, ok := attributes["user_prompt____________"]
+	userPrompt____________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -55719,9 +55719,9 @@ var _ basetypes.ObjectValuable = PasskeyLoginValue{}
 
 type PasskeyLoginValue struct {
 	Action                         basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text______________"`
+	CustomDialogText______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	MfaRequired                    basetypes.BoolValue   `tfsdk:"mfa_required"`
-	UserPrompt____________         basetypes.ObjectValue `tfsdk:"user_prompt____________"`
+	UserPrompt____________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                          attr.ValueState
 }
 
@@ -55732,11 +55732,11 @@ func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text______________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["user_prompt____________"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -55760,7 +55760,7 @@ func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text______________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.MfaRequired.ToTerraformValue(ctx)
 
@@ -55776,7 +55776,7 @@ func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt____________"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -55851,11 +55851,11 @@ func (v PasskeyLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text______________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
 		},
 		"mfa_required": basetypes.BoolType{},
-		"user_prompt____________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -55872,9 +55872,9 @@ func (v PasskeyLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                           v.Action,
-			"custom_dialog_text______________": customDialogText______________,
+			"custom_dialog_text": customDialogText______________,
 			"mfa_required":                     v.MfaRequired,
-			"user_prompt____________":          userPrompt____________,
+			"user_prompt":          userPrompt____________,
 		})
 
 	return objVal, diags
@@ -55925,11 +55925,11 @@ func (v PasskeyLoginValue) Type(ctx context.Context) attr.Type {
 func (v PasskeyLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text______________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
 		},
 		"mfa_required": basetypes.BoolType{},
-		"user_prompt____________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -55978,7 +55978,7 @@ func (t CustomDialogText______________Type) ValueFromObject(ctx context.Context,
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_______________Attribute, ok := attributes["external_link_______________"]
+	externalLink_______________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -56107,7 +56107,7 @@ func NewCustomDialogText______________Value(attributeTypes map[string]attr.Type,
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink_______________Attribute, ok := attributes["external_link_______________"]
+	externalLink_______________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -56224,7 +56224,7 @@ var _ basetypes.ObjectValuable = CustomDialogText______________Value{}
 
 type CustomDialogText______________Value struct {
 	Description                 basetypes.StringValue `tfsdk:"description"`
-	ExternalLink_______________ basetypes.ObjectValue `tfsdk:"external_link_______________"`
+	ExternalLink_______________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                       basetypes.StringValue `tfsdk:"title"`
 	state                       attr.ValueState
 }
@@ -56236,7 +56236,7 @@ func (v CustomDialogText______________Value) ToTerraformValue(ctx context.Contex
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link_______________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink_______________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -56261,7 +56261,7 @@ func (v CustomDialogText______________Value) ToTerraformValue(ctx context.Contex
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link_______________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -56323,7 +56323,7 @@ func (v CustomDialogText______________Value) ToObjectValue(ctx context.Context) 
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_______________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_______________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -56341,7 +56341,7 @@ func (v CustomDialogText______________Value) ToObjectValue(ctx context.Context) 
 		attributeTypes,
 		map[string]attr.Value{
 			"description":                  v.Description,
-			"external_link_______________": externalLink_______________,
+			"external_link": externalLink_______________,
 			"title":                        v.Title,
 		})
 
@@ -56389,7 +56389,7 @@ func (v CustomDialogText______________Value) Type(ctx context.Context) attr.Type
 func (v CustomDialogText______________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link_______________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink_______________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -57197,7 +57197,7 @@ func (t SocialLoginType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_______________Attribute, ok := attributes["custom_dialog_text_______________"]
+	customDialogText_______________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -57269,7 +57269,7 @@ func (t SocialLoginType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
 	}
 
-	userPrompt_____________Attribute, ok := attributes["user_prompt_____________"]
+	userPrompt_____________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -57383,7 +57383,7 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText_______________Attribute, ok := attributes["custom_dialog_text_______________"]
+	customDialogText_______________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
@@ -57455,7 +57455,7 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
 	}
 
-	userPrompt_____________Attribute, ok := attributes["user_prompt_____________"]
+	userPrompt_____________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
@@ -57557,11 +57557,11 @@ var _ basetypes.ObjectValuable = SocialLoginValue{}
 
 type SocialLoginValue struct {
 	Action                          basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText_______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text_______________"`
+	CustomDialogText_______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	GoogleAllowedDomains            basetypes.ListValue   `tfsdk:"google_allowed_domains"`
 	MfaRequired                     basetypes.BoolValue   `tfsdk:"mfa_required"`
 	Providers                       basetypes.ListValue   `tfsdk:"providers"`
-	UserPrompt_____________         basetypes.ObjectValue `tfsdk:"user_prompt_____________"`
+	UserPrompt_____________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                           attr.ValueState
 }
 
@@ -57572,7 +57572,7 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text_______________"] = basetypes.ObjectType{
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["google_allowed_domains"] = basetypes.ListType{
@@ -57582,7 +57582,7 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	attrTypes["providers"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["user_prompt_____________"] = basetypes.ObjectType{
+	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt_____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
@@ -57606,7 +57606,7 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["custom_dialog_text_______________"] = val
+		vals["custom_dialog_text"] = val
 
 		val, err = v.GoogleAllowedDomains.ToTerraformValue(ctx)
 
@@ -57638,7 +57638,7 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["user_prompt_____________"] = val
+		vals["user_prompt"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -57726,7 +57726,7 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"action": basetypes.StringType{},
-			"custom_dialog_text_______________": basetypes.ObjectType{
+			"custom_dialog_text": basetypes.ObjectType{
 				AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 			},
 			"google_allowed_domains": basetypes.ListType{
@@ -57736,7 +57736,7 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 			"providers": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"user_prompt_____________": basetypes.ObjectType{
+			"user_prompt": basetypes.ObjectType{
 				AttrTypes: UserPrompt_____________Value{}.AttributeTypes(ctx),
 			},
 		}), diags
@@ -57757,7 +57757,7 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"action": basetypes.StringType{},
-			"custom_dialog_text_______________": basetypes.ObjectType{
+			"custom_dialog_text": basetypes.ObjectType{
 				AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 			},
 			"google_allowed_domains": basetypes.ListType{
@@ -57767,7 +57767,7 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 			"providers": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"user_prompt_____________": basetypes.ObjectType{
+			"user_prompt": basetypes.ObjectType{
 				AttrTypes: UserPrompt_____________Value{}.AttributeTypes(ctx),
 			},
 		}), diags
@@ -57775,7 +57775,7 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_______________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 		},
 		"google_allowed_domains": basetypes.ListType{
@@ -57785,7 +57785,7 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 		"providers": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"user_prompt_____________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_____________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -57802,11 +57802,11 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                            v.Action,
-			"custom_dialog_text_______________": customDialogText_______________,
+			"custom_dialog_text": customDialogText_______________,
 			"google_allowed_domains":            googleAllowedDomainsVal,
 			"mfa_required":                      v.MfaRequired,
 			"providers":                         providersVal,
-			"user_prompt_____________":          userPrompt_____________,
+			"user_prompt":          userPrompt_____________,
 		})
 
 	return objVal, diags
@@ -57865,7 +57865,7 @@ func (v SocialLoginValue) Type(ctx context.Context) attr.Type {
 func (v SocialLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-		"custom_dialog_text_______________": basetypes.ObjectType{
+		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 		},
 		"google_allowed_domains": basetypes.ListType{
@@ -57875,7 +57875,7 @@ func (v SocialLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Ty
 		"providers": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"user_prompt_____________": basetypes.ObjectType{
+		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_____________Value{}.AttributeTypes(ctx),
 		},
 	}
@@ -57924,7 +57924,7 @@ func (t CustomDialogText_______________Type) ValueFromObject(ctx context.Context
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink________________Attribute, ok := attributes["external_link________________"]
+	externalLink________________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -58053,7 +58053,7 @@ func NewCustomDialogText_______________Value(attributeTypes map[string]attr.Type
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink________________Attribute, ok := attributes["external_link________________"]
+	externalLink________________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
@@ -58170,7 +58170,7 @@ var _ basetypes.ObjectValuable = CustomDialogText_______________Value{}
 
 type CustomDialogText_______________Value struct {
 	Description                  basetypes.StringValue `tfsdk:"description"`
-	ExternalLink________________ basetypes.ObjectValue `tfsdk:"external_link________________"`
+	ExternalLink________________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                        basetypes.StringValue `tfsdk:"title"`
 	state                        attr.ValueState
 }
@@ -58182,7 +58182,7 @@ func (v CustomDialogText_______________Value) ToTerraformValue(ctx context.Conte
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link________________"] = basetypes.ObjectType{
+	attrTypes["external_link"] = basetypes.ObjectType{
 		AttrTypes: ExternalLink________________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
@@ -58207,7 +58207,7 @@ func (v CustomDialogText_______________Value) ToTerraformValue(ctx context.Conte
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["external_link________________"] = val
+		vals["external_link"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -58269,7 +58269,7 @@ func (v CustomDialogText_______________Value) ToObjectValue(ctx context.Context)
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link________________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink________________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
@@ -58287,7 +58287,7 @@ func (v CustomDialogText_______________Value) ToObjectValue(ctx context.Context)
 		attributeTypes,
 		map[string]attr.Value{
 			"description":                   v.Description,
-			"external_link________________": externalLink________________,
+			"external_link": externalLink________________,
 			"title":                         v.Title,
 		})
 
@@ -58335,7 +58335,7 @@ func (v CustomDialogText_______________Value) Type(ctx context.Context) attr.Typ
 func (v CustomDialogText_______________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
-		"external_link________________": basetypes.ObjectType{
+		"external_link": basetypes.ObjectType{
 			AttrTypes: ExternalLink________________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},

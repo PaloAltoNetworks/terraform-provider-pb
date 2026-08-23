@@ -828,7 +828,7 @@ func customizationRules_ToState(ctx context.Context, sent, got *customizationRul
 
 type customizationAutomaticClientCertificateSelectionPlan struct {
 	Action types.String `tfsdk:"action"`
-	Rules_ types.List   `tfsdk:"rules_"`
+	Rules_ types.List   `tfsdk:"rules"`
 }
 
 type customizationAutomaticClientCertificateSelectionBody struct {
@@ -888,7 +888,7 @@ func customizationAutomaticClientCertificateSelectionToState(ctx context.Context
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action": types.StringValue(b.Action),
-		"rules_": rulesValue,
+		"rules":  rulesValue,
 	})
 	diags.Append(d...)
 	return v
@@ -2461,7 +2461,7 @@ func customizationLink_ToState(sent, got *customizationLink_Body, attrTypes map[
 type customizationWelcomePlan struct {
 	Description types.String          `tfsdk:"description"`
 	Enabled     types.Bool            `tfsdk:"enabled"`
-	Link_       basetypes.ObjectValue `tfsdk:"link_"`
+	Link_       basetypes.ObjectValue `tfsdk:"link"`
 	Title       types.String          `tfsdk:"title"`
 }
 
@@ -2532,7 +2532,7 @@ func customizationWelcomeToState(ctx context.Context, sent, got *customizationWe
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description": descriptionValue,
 		"enabled":     types.BoolValue(b.Enabled),
-		"link_":       linkValue,
+		"link":        linkValue,
 		"title":       titleValue,
 	})
 	diags.Append(d...)
@@ -3026,7 +3026,7 @@ func customizationRules__ToState(sent, got *customizationRules__Body, attrTypes 
 // ------------------------------------------- request_desktop_mobile_site
 
 type customizationRequestDesktopMobileSitePlan struct {
-	Rules__ types.List `tfsdk:"rules__"`
+	Rules__ types.List `tfsdk:"rules"`
 }
 
 type customizationRequestDesktopMobileSiteBody struct {
@@ -3084,7 +3084,7 @@ func customizationRequestDesktopMobileSiteToState(ctx context.Context, sent, got
 	}
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"rules__": rulesValue,
+		"rules": rulesValue,
 	})
 	diags.Append(d...)
 	return v
@@ -3272,7 +3272,7 @@ func customizationShortcuts_ToState(sent, got *customizationShortcuts_Body, attr
 
 type customizationSidebarPlan struct {
 	Action     types.String `tfsdk:"action"`
-	Shortcuts_ types.List   `tfsdk:"shortcuts_"`
+	Shortcuts_ types.List   `tfsdk:"shortcuts"`
 }
 
 type customizationSidebarBody struct {
@@ -3331,8 +3331,8 @@ func customizationSidebarToState(ctx context.Context, sent, got *customizationSi
 	}
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":     types.StringValue(b.Action),
-		"shortcuts_": shortcutsValue,
+		"action":    types.StringValue(b.Action),
+		"shortcuts": shortcutsValue,
 	})
 	diags.Append(d...)
 	return v

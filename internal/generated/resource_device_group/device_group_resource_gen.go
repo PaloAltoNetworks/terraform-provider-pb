@@ -646,7 +646,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							"enabled": schema.BoolAttribute{
 								Required: true,
 							},
-							"systems_": schema.ListNestedAttribute{
+							"systems": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"configuration_value": schema.StringAttribute{
@@ -782,7 +782,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 									"any": schema.BoolAttribute{
 										Required: true,
 									},
-									"os_": schema.ListNestedAttribute{
+									"os": schema.ListNestedAttribute{
 										NestedObject: schema.NestedAttributeObject{
 											Attributes: map[string]schema.Attribute{
 												"enabled": schema.BoolAttribute{
@@ -988,14 +988,14 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional: true,
 								Computed: true,
 							},
-							"mac_os_": schema.SingleNestedAttribute{
+							"mac_os": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"any": schema.BoolAttribute{
 										Optional: true,
 										Computed: true,
 										Default:  booldefault.StaticBool(false),
 									},
-									"versions_": schema.ListNestedAttribute{
+									"versions": schema.ListNestedAttribute{
 										NestedObject: schema.NestedAttributeObject{
 											Attributes: map[string]schema.Attribute{
 												"enabled": schema.BoolAttribute{
@@ -1039,7 +1039,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 										Default:  booldefault.StaticBool(false),
 									},
-									"versions__": schema.ListNestedAttribute{
+									"versions": schema.ListNestedAttribute{
 										NestedObject: schema.NestedAttributeObject{
 											Attributes: map[string]schema.Attribute{
 												"editions": schema.ListAttribute{
@@ -1209,7 +1209,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							"enabled": schema.BoolAttribute{
 								Required: true,
 							},
-							"mac_os__": schema.ListNestedAttribute{
+							"mac_os": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"name": schema.StringAttribute{
@@ -1240,7 +1240,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 								Default:  booldefault.StaticBool(false),
 							},
-							"win_": schema.ListNestedAttribute{
+							"win": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"certificate_thumbprint": schema.StringAttribute{
@@ -14786,7 +14786,7 @@ func (t MobileDeviceManagementType) ValueFromObject(ctx context.Context, in base
 			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
 	}
 
-	systems_Attribute, ok := attributes["systems_"]
+	systems_Attribute, ok := attributes["systems"]
 
 	if !ok {
 		diags.AddError(
@@ -14896,7 +14896,7 @@ func NewMobileDeviceManagementValue(attributeTypes map[string]attr.Type, attribu
 			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
 	}
 
-	systems_Attribute, ok := attributes["systems_"]
+	systems_Attribute, ok := attributes["systems"]
 
 	if !ok {
 		diags.AddError(
@@ -14994,7 +14994,7 @@ var _ basetypes.ObjectValuable = MobileDeviceManagementValue{}
 
 type MobileDeviceManagementValue struct {
 	Enabled  basetypes.BoolValue `tfsdk:"enabled"`
-	Systems_ basetypes.ListValue `tfsdk:"systems_"`
+	Systems_ basetypes.ListValue `tfsdk:"systems"`
 	state    attr.ValueState
 }
 
@@ -15005,7 +15005,7 @@ func (v MobileDeviceManagementValue) ToTerraformValue(ctx context.Context) (tfty
 	var err error
 
 	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["systems_"] = basetypes.ListType{
+	attrTypes["systems"] = basetypes.ListType{
 		ElemType: Systems_Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -15029,7 +15029,7 @@ func (v MobileDeviceManagementValue) ToTerraformValue(ctx context.Context) (tfty
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["systems_"] = val
+		vals["systems"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -15091,7 +15091,7 @@ func (v MobileDeviceManagementValue) ToObjectValue(ctx context.Context) (basetyp
 
 	attributeTypes := map[string]attr.Type{
 		"enabled": basetypes.BoolType{},
-		"systems_": basetypes.ListType{
+		"systems": basetypes.ListType{
 			ElemType: Systems_Value{}.Type(ctx),
 		},
 	}
@@ -15108,7 +15108,7 @@ func (v MobileDeviceManagementValue) ToObjectValue(ctx context.Context) (basetyp
 		attributeTypes,
 		map[string]attr.Value{
 			"enabled":  v.Enabled,
-			"systems_": systems_,
+			"systems": systems_,
 		})
 
 	return objVal, diags
@@ -15151,7 +15151,7 @@ func (v MobileDeviceManagementValue) Type(ctx context.Context) attr.Type {
 func (v MobileDeviceManagementValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"enabled": basetypes.BoolType{},
-		"systems_": basetypes.ListType{
+		"systems": basetypes.ListType{
 			ElemType: Systems_Value{}.Type(ctx),
 		},
 	}
@@ -17782,7 +17782,7 @@ func (t IosType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) 
 			fmt.Sprintf(`any expected to be basetypes.BoolValue, was: %T`, anyAttribute))
 	}
 
-	os_Attribute, ok := attributes["os_"]
+	os_Attribute, ok := attributes["os"]
 
 	if !ok {
 		diags.AddError(
@@ -17892,7 +17892,7 @@ func NewIosValue(attributeTypes map[string]attr.Type, attributes map[string]attr
 			fmt.Sprintf(`any expected to be basetypes.BoolValue, was: %T`, anyAttribute))
 	}
 
-	os_Attribute, ok := attributes["os_"]
+	os_Attribute, ok := attributes["os"]
 
 	if !ok {
 		diags.AddError(
@@ -17990,7 +17990,7 @@ var _ basetypes.ObjectValuable = IosValue{}
 
 type IosValue struct {
 	Any   basetypes.BoolValue `tfsdk:"any"`
-	Os_   basetypes.ListValue `tfsdk:"os_"`
+	Os_   basetypes.ListValue `tfsdk:"os"`
 	state attr.ValueState
 }
 
@@ -18001,7 +18001,7 @@ func (v IosValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	var err error
 
 	attrTypes["any"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["os_"] = basetypes.ListType{
+	attrTypes["os"] = basetypes.ListType{
 		ElemType: Os_Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -18025,7 +18025,7 @@ func (v IosValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["os_"] = val
+		vals["os"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -18087,7 +18087,7 @@ func (v IosValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, dia
 
 	attributeTypes := map[string]attr.Type{
 		"any": basetypes.BoolType{},
-		"os_": basetypes.ListType{
+		"os": basetypes.ListType{
 			ElemType: Os_Value{}.Type(ctx),
 		},
 	}
@@ -18104,7 +18104,7 @@ func (v IosValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, dia
 		attributeTypes,
 		map[string]attr.Value{
 			"any": v.Any,
-			"os_": os_,
+			"os": os_,
 		})
 
 	return objVal, diags
@@ -18147,7 +18147,7 @@ func (v IosValue) Type(ctx context.Context) attr.Type {
 func (v IosValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"any": basetypes.BoolType{},
-		"os_": basetypes.ListType{
+		"os": basetypes.ListType{
 			ElemType: Os_Value{}.Type(ctx),
 		},
 	}
@@ -20625,7 +20625,7 @@ func (t OsVersionType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 			fmt.Sprintf(`linux expected to be basetypes.ObjectValue, was: %T`, linuxAttribute))
 	}
 
-	macOs_Attribute, ok := attributes["mac_os_"]
+	macOs_Attribute, ok := attributes["mac_os"]
 
 	if !ok {
 		diags.AddError(
@@ -20792,7 +20792,7 @@ func NewOsVersionValue(attributeTypes map[string]attr.Type, attributes map[strin
 			fmt.Sprintf(`linux expected to be basetypes.ObjectValue, was: %T`, linuxAttribute))
 	}
 
-	macOs_Attribute, ok := attributes["mac_os_"]
+	macOs_Attribute, ok := attributes["mac_os"]
 
 	if !ok {
 		diags.AddError(
@@ -20930,7 +20930,7 @@ var _ basetypes.ObjectValuable = OsVersionValue{}
 type OsVersionValue struct {
 	Enabled basetypes.BoolValue   `tfsdk:"enabled"`
 	Linux   basetypes.ObjectValue `tfsdk:"linux"`
-	MacOs_  basetypes.ObjectValue `tfsdk:"mac_os_"`
+	MacOs_  basetypes.ObjectValue `tfsdk:"mac_os"`
 	Negate  basetypes.BoolValue   `tfsdk:"negate"`
 	Windows basetypes.ObjectValue `tfsdk:"windows"`
 	state   attr.ValueState
@@ -20946,7 +20946,7 @@ func (v OsVersionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	attrTypes["linux"] = basetypes.ObjectType{
 		AttrTypes: LinuxValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["mac_os_"] = basetypes.ObjectType{
+	attrTypes["mac_os"] = basetypes.ObjectType{
 		AttrTypes: MacOs_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["negate"] = basetypes.BoolType{}.TerraformType(ctx)
@@ -20982,7 +20982,7 @@ func (v OsVersionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["mac_os_"] = val
+		vals["mac_os"] = val
 
 		val, err = v.Negate.ToTerraformValue(ctx)
 
@@ -21097,7 +21097,7 @@ func (v OsVersionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		"linux": basetypes.ObjectType{
 			AttrTypes: LinuxValue{}.AttributeTypes(ctx),
 		},
-		"mac_os_": basetypes.ObjectType{
+		"mac_os": basetypes.ObjectType{
 			AttrTypes: MacOs_Value{}.AttributeTypes(ctx),
 		},
 		"negate": basetypes.BoolType{},
@@ -21119,7 +21119,7 @@ func (v OsVersionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		map[string]attr.Value{
 			"enabled": v.Enabled,
 			"linux":   linux,
-			"mac_os_": macOs_,
+			"mac_os": macOs_,
 			"negate":  v.Negate,
 			"windows": windows,
 		})
@@ -21179,7 +21179,7 @@ func (v OsVersionValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 		"linux": basetypes.ObjectType{
 			AttrTypes: LinuxValue{}.AttributeTypes(ctx),
 		},
-		"mac_os_": basetypes.ObjectType{
+		"mac_os": basetypes.ObjectType{
 			AttrTypes: MacOs_Value{}.AttributeTypes(ctx),
 		},
 		"negate": basetypes.BoolType{},
@@ -22080,7 +22080,7 @@ func (t MacOs_Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`any expected to be basetypes.BoolValue, was: %T`, anyAttribute))
 	}
 
-	versions_Attribute, ok := attributes["versions_"]
+	versions_Attribute, ok := attributes["versions"]
 
 	if !ok {
 		diags.AddError(
@@ -22190,7 +22190,7 @@ func NewMacOs_Value(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`any expected to be basetypes.BoolValue, was: %T`, anyAttribute))
 	}
 
-	versions_Attribute, ok := attributes["versions_"]
+	versions_Attribute, ok := attributes["versions"]
 
 	if !ok {
 		diags.AddError(
@@ -22288,7 +22288,7 @@ var _ basetypes.ObjectValuable = MacOs_Value{}
 
 type MacOs_Value struct {
 	Any       basetypes.BoolValue `tfsdk:"any"`
-	Versions_ basetypes.ListValue `tfsdk:"versions_"`
+	Versions_ basetypes.ListValue `tfsdk:"versions"`
 	state     attr.ValueState
 }
 
@@ -22299,7 +22299,7 @@ func (v MacOs_Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 	var err error
 
 	attrTypes["any"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["versions_"] = basetypes.ListType{
+	attrTypes["versions"] = basetypes.ListType{
 		ElemType: Versions_Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -22323,7 +22323,7 @@ func (v MacOs_Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["versions_"] = val
+		vals["versions"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -22385,7 +22385,7 @@ func (v MacOs_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 
 	attributeTypes := map[string]attr.Type{
 		"any": basetypes.BoolType{},
-		"versions_": basetypes.ListType{
+		"versions": basetypes.ListType{
 			ElemType: Versions_Value{}.Type(ctx),
 		},
 	}
@@ -22402,7 +22402,7 @@ func (v MacOs_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		attributeTypes,
 		map[string]attr.Value{
 			"any":       v.Any,
-			"versions_": versions_,
+			"versions": versions_,
 		})
 
 	return objVal, diags
@@ -22445,7 +22445,7 @@ func (v MacOs_Value) Type(ctx context.Context) attr.Type {
 func (v MacOs_Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"any": basetypes.BoolType{},
-		"versions_": basetypes.ListType{
+		"versions": basetypes.ListType{
 			ElemType: Versions_Value{}.Type(ctx),
 		},
 	}
@@ -22928,7 +22928,7 @@ func (t WindowsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVal
 			fmt.Sprintf(`any expected to be basetypes.BoolValue, was: %T`, anyAttribute))
 	}
 
-	versions__Attribute, ok := attributes["versions__"]
+	versions__Attribute, ok := attributes["versions"]
 
 	if !ok {
 		diags.AddError(
@@ -23038,7 +23038,7 @@ func NewWindowsValue(attributeTypes map[string]attr.Type, attributes map[string]
 			fmt.Sprintf(`any expected to be basetypes.BoolValue, was: %T`, anyAttribute))
 	}
 
-	versions__Attribute, ok := attributes["versions__"]
+	versions__Attribute, ok := attributes["versions"]
 
 	if !ok {
 		diags.AddError(
@@ -23136,7 +23136,7 @@ var _ basetypes.ObjectValuable = WindowsValue{}
 
 type WindowsValue struct {
 	Any        basetypes.BoolValue `tfsdk:"any"`
-	Versions__ basetypes.ListValue `tfsdk:"versions__"`
+	Versions__ basetypes.ListValue `tfsdk:"versions"`
 	state      attr.ValueState
 }
 
@@ -23147,7 +23147,7 @@ func (v WindowsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 	var err error
 
 	attrTypes["any"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["versions__"] = basetypes.ListType{
+	attrTypes["versions"] = basetypes.ListType{
 		ElemType: Versions__Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -23171,7 +23171,7 @@ func (v WindowsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, erro
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["versions__"] = val
+		vals["versions"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -23233,7 +23233,7 @@ func (v WindowsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 
 	attributeTypes := map[string]attr.Type{
 		"any": basetypes.BoolType{},
-		"versions__": basetypes.ListType{
+		"versions": basetypes.ListType{
 			ElemType: Versions__Value{}.Type(ctx),
 		},
 	}
@@ -23250,7 +23250,7 @@ func (v WindowsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		attributeTypes,
 		map[string]attr.Value{
 			"any":        v.Any,
-			"versions__": versions__,
+			"versions": versions__,
 		})
 
 	return objVal, diags
@@ -23293,7 +23293,7 @@ func (v WindowsValue) Type(ctx context.Context) attr.Type {
 func (v WindowsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"any": basetypes.BoolType{},
-		"versions__": basetypes.ListType{
+		"versions": basetypes.ListType{
 			ElemType: Versions__Value{}.Type(ctx),
 		},
 	}
@@ -25935,7 +25935,7 @@ func (t RunningProcessesType) ValueFromObject(ctx context.Context, in basetypes.
 			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
 	}
 
-	macOs__Attribute, ok := attributes["mac_os__"]
+	macOs__Attribute, ok := attributes["mac_os"]
 
 	if !ok {
 		diags.AddError(
@@ -25971,7 +25971,7 @@ func (t RunningProcessesType) ValueFromObject(ctx context.Context, in basetypes.
 			fmt.Sprintf(`negate expected to be basetypes.BoolValue, was: %T`, negateAttribute))
 	}
 
-	win_Attribute, ok := attributes["win_"]
+	win_Attribute, ok := attributes["win"]
 
 	if !ok {
 		diags.AddError(
@@ -26083,7 +26083,7 @@ func NewRunningProcessesValue(attributeTypes map[string]attr.Type, attributes ma
 			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
 	}
 
-	macOs__Attribute, ok := attributes["mac_os__"]
+	macOs__Attribute, ok := attributes["mac_os"]
 
 	if !ok {
 		diags.AddError(
@@ -26119,7 +26119,7 @@ func NewRunningProcessesValue(attributeTypes map[string]attr.Type, attributes ma
 			fmt.Sprintf(`negate expected to be basetypes.BoolValue, was: %T`, negateAttribute))
 	}
 
-	win_Attribute, ok := attributes["win_"]
+	win_Attribute, ok := attributes["win"]
 
 	if !ok {
 		diags.AddError(
@@ -26219,9 +26219,9 @@ var _ basetypes.ObjectValuable = RunningProcessesValue{}
 
 type RunningProcessesValue struct {
 	Enabled basetypes.BoolValue `tfsdk:"enabled"`
-	MacOs__ basetypes.ListValue `tfsdk:"mac_os__"`
+	MacOs__ basetypes.ListValue `tfsdk:"mac_os"`
 	Negate  basetypes.BoolValue `tfsdk:"negate"`
-	Win_    basetypes.ListValue `tfsdk:"win_"`
+	Win_    basetypes.ListValue `tfsdk:"win"`
 	state   attr.ValueState
 }
 
@@ -26232,11 +26232,11 @@ func (v RunningProcessesValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 	var err error
 
 	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["mac_os__"] = basetypes.ListType{
+	attrTypes["mac_os"] = basetypes.ListType{
 		ElemType: MacOs__Value{}.Type(ctx),
 	}.TerraformType(ctx)
 	attrTypes["negate"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["win_"] = basetypes.ListType{
+	attrTypes["win"] = basetypes.ListType{
 		ElemType: Win_Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -26260,7 +26260,7 @@ func (v RunningProcessesValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["mac_os__"] = val
+		vals["mac_os"] = val
 
 		val, err = v.Negate.ToTerraformValue(ctx)
 
@@ -26276,7 +26276,7 @@ func (v RunningProcessesValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["win_"] = val
+		vals["win"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -26367,11 +26367,11 @@ func (v RunningProcessesValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 
 	attributeTypes := map[string]attr.Type{
 		"enabled": basetypes.BoolType{},
-		"mac_os__": basetypes.ListType{
+		"mac_os": basetypes.ListType{
 			ElemType: MacOs__Value{}.Type(ctx),
 		},
 		"negate": basetypes.BoolType{},
-		"win_": basetypes.ListType{
+		"win": basetypes.ListType{
 			ElemType: Win_Value{}.Type(ctx),
 		},
 	}
@@ -26388,9 +26388,9 @@ func (v RunningProcessesValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 		attributeTypes,
 		map[string]attr.Value{
 			"enabled":  v.Enabled,
-			"mac_os__": macOs__,
+			"mac_os": macOs__,
 			"negate":   v.Negate,
-			"win_":     win_,
+			"win":     win_,
 		})
 
 	return objVal, diags
@@ -26441,11 +26441,11 @@ func (v RunningProcessesValue) Type(ctx context.Context) attr.Type {
 func (v RunningProcessesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"enabled": basetypes.BoolType{},
-		"mac_os__": basetypes.ListType{
+		"mac_os": basetypes.ListType{
 			ElemType: MacOs__Value{}.Type(ctx),
 		},
 		"negate": basetypes.BoolType{},
-		"win_": basetypes.ListType{
+		"win": basetypes.ListType{
 			ElemType: Win_Value{}.Type(ctx),
 		},
 	}

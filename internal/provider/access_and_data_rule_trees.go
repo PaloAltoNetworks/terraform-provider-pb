@@ -284,7 +284,7 @@ func accessDataExternalLink_ToState(sent, got *accessDataExternalLink_Body, attr
 
 type accessDataEnforceRedirectDialogTextPlan struct {
 	Description   types.String          `tfsdk:"description"`
-	ExternalLink_ basetypes.ObjectValue `tfsdk:"external_link_"`
+	ExternalLink_ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title         types.String          `tfsdk:"title"`
 }
 
@@ -340,9 +340,9 @@ func accessDataEnforceRedirectDialogTextToState(ctx context.Context, sent, got *
 	externalLinkValue := accessDataExternalLink_ToState(externalLinkSent, externalLink, gen.ExternalLink_Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":    descriptionValue,
-		"external_link_": externalLinkValue,
-		"title":          types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -392,7 +392,7 @@ func accessDataExternalLink__ToState(sent, got *accessDataExternalLink__Body, at
 
 type accessDataCustomDialogText_Plan struct {
 	Description    types.String          `tfsdk:"description"`
-	ExternalLink__ basetypes.ObjectValue `tfsdk:"external_link__"`
+	ExternalLink__ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title          types.String          `tfsdk:"title"`
 }
 
@@ -448,9 +448,9 @@ func accessDataCustomDialogText_ToState(ctx context.Context, sent, got *accessDa
 	externalLinkValue := accessDataExternalLink__ToState(externalLinkSent, externalLink, gen.ExternalLink__Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":     descriptionValue,
-		"external_link__": externalLinkValue,
-		"title":           types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -460,7 +460,7 @@ func accessDataCustomDialogText_ToState(ctx context.Context, sent, got *accessDa
 
 type accessDataOpenInPrismaBrowserPlan struct {
 	AutoRedirectToPrismaBrowser types.Bool            `tfsdk:"auto_redirect_to_prisma_browser"`
-	CustomDialogText_           basetypes.ObjectValue `tfsdk:"custom_dialog_text_"`
+	CustomDialogText_           basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	RedirectToPrismaBrowser     types.Bool            `tfsdk:"redirect_to_prisma_browser"`
 }
 
@@ -517,7 +517,7 @@ func accessDataOpenInPrismaBrowserToState(ctx context.Context, sent, got *access
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"auto_redirect_to_prisma_browser": autoRedirectToPrismaBrowserValue,
-		"custom_dialog_text_":             customDialogTextValue,
+		"custom_dialog_text":              customDialogTextValue,
 		"redirect_to_prisma_browser":      types.BoolValue(b.RedirectToPrismaBrowser),
 	})
 	diags.Append(d...)
@@ -1064,7 +1064,7 @@ func accessDataSpecific_____ToState(ctx context.Context, sent, got *accessDataSp
 
 type accessDataExternalDynamicListsPlan struct {
 	AccessMode    types.String          `tfsdk:"access_mode"`
-	Specific_____ basetypes.ObjectValue `tfsdk:"specific_____"`
+	Specific_____ basetypes.ObjectValue `tfsdk:"specific"`
 }
 
 type accessDataExternalDynamicListsBody struct {
@@ -1118,8 +1118,8 @@ func accessDataExternalDynamicListsToState(ctx context.Context, sent, got *acces
 	specificValue := accessDataSpecific_____ToState(ctx, specificSent, specific, gen.Specific_____Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"access_mode":   accessModeValue,
-		"specific_____": specificValue,
+		"access_mode": accessModeValue,
+		"specific":    specificValue,
 	})
 	diags.Append(d...)
 	return v
@@ -1174,7 +1174,7 @@ func accessDataSpecific_ToState(sent, got *accessDataSpecific_Body, attrTypes ma
 
 type accessDataLocalDesktopPlan struct {
 	AccessMode types.String          `tfsdk:"access_mode"`
-	Specific_  basetypes.ObjectValue `tfsdk:"specific_"`
+	Specific_  basetypes.ObjectValue `tfsdk:"specific"`
 }
 
 type accessDataLocalDesktopBody struct {
@@ -1217,7 +1217,7 @@ func accessDataLocalDesktopToState(ctx context.Context, sent, got *accessDataLoc
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode": types.StringValue(b.AccessMode),
-		"specific_":   specificValue,
+		"specific":    specificValue,
 	})
 	diags.Append(d...)
 	return v
@@ -1273,7 +1273,7 @@ func accessDataSpecific__ToState(sent, got *accessDataSpecific__Body, attrTypes 
 type accessDataNonWebPlan struct {
 	AccessMode            types.String          `tfsdk:"access_mode"`
 	AllowManualConnection types.Bool            `tfsdk:"allow_manual_connection"`
-	Specific__            basetypes.ObjectValue `tfsdk:"specific__"`
+	Specific__            basetypes.ObjectValue `tfsdk:"specific"`
 }
 
 type accessDataNonWebBody struct {
@@ -1330,7 +1330,7 @@ func accessDataNonWebToState(ctx context.Context, sent, got *accessDataNonWebBod
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode":             types.StringValue(b.AccessMode),
 		"allow_manual_connection": allowManualConnectionValue,
-		"specific__":              specificValue,
+		"specific":                specificValue,
 	})
 	diags.Append(d...)
 	return v
@@ -1385,7 +1385,7 @@ func accessDataSpecific___ToState(sent, got *accessDataSpecific___Body, attrType
 
 type accessDataPrivatePlan struct {
 	AccessMode  types.String          `tfsdk:"access_mode"`
-	Specific___ basetypes.ObjectValue `tfsdk:"specific___"`
+	Specific___ basetypes.ObjectValue `tfsdk:"specific"`
 }
 
 type accessDataPrivateBody struct {
@@ -1428,7 +1428,7 @@ func accessDataPrivateToState(ctx context.Context, sent, got *accessDataPrivateB
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode": types.StringValue(b.AccessMode),
-		"specific___": specificValue,
+		"specific":    specificValue,
 	})
 	diags.Append(d...)
 	return v
@@ -1578,7 +1578,7 @@ func accessDataSpecific____ToState(ctx context.Context, sent, got *accessDataSpe
 
 type accessDataSaasPlan struct {
 	AccessMode   types.String          `tfsdk:"access_mode"`
-	Specific____ basetypes.ObjectValue `tfsdk:"specific____"`
+	Specific____ basetypes.ObjectValue `tfsdk:"specific"`
 }
 
 type accessDataSaasBody struct {
@@ -1620,8 +1620,8 @@ func accessDataSaasToState(ctx context.Context, sent, got *accessDataSaasBody, a
 	specificValue := accessDataSpecific____ToState(ctx, specificSent, specific, gen.Specific____Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"access_mode":  types.StringValue(b.AccessMode),
-		"specific____": specificValue,
+		"access_mode": types.StringValue(b.AccessMode),
+		"specific":    specificValue,
 	})
 	diags.Append(d...)
 	return v
@@ -2403,7 +2403,7 @@ func accessDataExternalLink___ToState(sent, got *accessDataExternalLink___Body, 
 
 type accessDataCustomDialogText__Plan struct {
 	Description     types.String          `tfsdk:"description"`
-	ExternalLink___ basetypes.ObjectValue `tfsdk:"external_link___"`
+	ExternalLink___ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title           types.String          `tfsdk:"title"`
 }
 
@@ -2459,9 +2459,9 @@ func accessDataCustomDialogText__ToState(ctx context.Context, sent, got *accessD
 	externalLinkValue := accessDataExternalLink___ToState(externalLinkSent, externalLink, gen.ExternalLink___Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":      descriptionValue,
-		"external_link___": externalLinkValue,
-		"title":            types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -2525,10 +2525,10 @@ func accessDataUserPrompt_ToState(sent, got *accessDataUserPrompt_Body, attrType
 type accessDataDataInPlan struct {
 	Action             types.String          `tfsdk:"action"`
 	Active             types.Bool            `tfsdk:"active"`
-	CustomDialogText__ basetypes.ObjectValue `tfsdk:"custom_dialog_text__"`
+	CustomDialogText__ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	ExcludeElements    types.List            `tfsdk:"exclude_elements"`
 	ExcludeOmnibox     types.Bool            `tfsdk:"exclude_omnibox"`
-	UserPrompt_        basetypes.ObjectValue `tfsdk:"user_prompt_"`
+	UserPrompt_        basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataDataInBody struct {
@@ -2617,12 +2617,12 @@ func accessDataDataInToState(ctx context.Context, sent, got *accessDataDataInBod
 	userPromptValue := accessDataUserPrompt_ToState(userPromptSent, userPrompt, gen.UserPrompt_Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":               actionValue,
-		"active":               types.BoolValue(b.Active),
-		"custom_dialog_text__": customDialogTextValue,
-		"exclude_elements":     stringsToState(excludeElements, diags),
-		"exclude_omnibox":      excludeOmniboxValue,
-		"user_prompt_":         userPromptValue,
+		"action":             actionValue,
+		"active":             types.BoolValue(b.Active),
+		"custom_dialog_text": customDialogTextValue,
+		"exclude_elements":   stringsToState(excludeElements, diags),
+		"exclude_omnibox":    excludeOmniboxValue,
+		"user_prompt":        userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -2672,7 +2672,7 @@ func accessDataExternalLink____ToState(sent, got *accessDataExternalLink____Body
 
 type accessDataCustomDialogText___Plan struct {
 	Description      types.String          `tfsdk:"description"`
-	ExternalLink____ basetypes.ObjectValue `tfsdk:"external_link____"`
+	ExternalLink____ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title            types.String          `tfsdk:"title"`
 }
 
@@ -2728,9 +2728,9 @@ func accessDataCustomDialogText___ToState(ctx context.Context, sent, got *access
 	externalLinkValue := accessDataExternalLink____ToState(externalLinkSent, externalLink, gen.ExternalLink____Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":       descriptionValue,
-		"external_link____": externalLinkValue,
-		"title":             types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -2794,10 +2794,10 @@ func accessDataUserPrompt__ToState(sent, got *accessDataUserPrompt__Body, attrTy
 type accessDataDataOutPlan struct {
 	Action              types.String          `tfsdk:"action"`
 	Active              types.Bool            `tfsdk:"active"`
-	CustomDialogText___ basetypes.ObjectValue `tfsdk:"custom_dialog_text___"`
+	CustomDialogText___ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	ExcludeElements     types.List            `tfsdk:"exclude_elements"`
 	ExcludeOmnibox      types.Bool            `tfsdk:"exclude_omnibox"`
-	UserPrompt__        basetypes.ObjectValue `tfsdk:"user_prompt__"`
+	UserPrompt__        basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataDataOutBody struct {
@@ -2886,12 +2886,12 @@ func accessDataDataOutToState(ctx context.Context, sent, got *accessDataDataOutB
 	userPromptValue := accessDataUserPrompt__ToState(userPromptSent, userPrompt, gen.UserPrompt__Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                actionValue,
-		"active":                types.BoolValue(b.Active),
-		"custom_dialog_text___": customDialogTextValue,
-		"exclude_elements":      stringsToState(excludeElements, diags),
-		"exclude_omnibox":       excludeOmniboxValue,
-		"user_prompt__":         userPromptValue,
+		"action":             actionValue,
+		"active":             types.BoolValue(b.Active),
+		"custom_dialog_text": customDialogTextValue,
+		"exclude_elements":   stringsToState(excludeElements, diags),
+		"exclude_omnibox":    excludeOmniboxValue,
+		"user_prompt":        userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -3164,7 +3164,7 @@ func accessDataUserPrompt___ToState(sent, got *accessDataUserPrompt___Body, attr
 
 type accessDataBeforeDownloadPlan struct {
 	MfaRequired   types.Bool            `tfsdk:"mfa_required"`
-	UserPrompt___ basetypes.ObjectValue `tfsdk:"user_prompt___"`
+	UserPrompt___ basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataBeforeDownloadBody struct {
@@ -3218,8 +3218,8 @@ func accessDataBeforeDownloadToState(ctx context.Context, sent, got *accessDataB
 	userPromptValue := accessDataUserPrompt___ToState(userPromptSent, userPrompt, gen.UserPrompt___Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"mfa_required":   mfaRequiredValue,
-		"user_prompt___": userPromptValue,
+		"mfa_required": mfaRequiredValue,
+		"user_prompt":  userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -3269,7 +3269,7 @@ func accessDataExternalLink_____ToState(sent, got *accessDataExternalLink_____Bo
 
 type accessDataCustomDialogText____Plan struct {
 	Description       types.String          `tfsdk:"description"`
-	ExternalLink_____ basetypes.ObjectValue `tfsdk:"external_link_____"`
+	ExternalLink_____ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title             types.String          `tfsdk:"title"`
 }
 
@@ -3325,9 +3325,9 @@ func accessDataCustomDialogText____ToState(ctx context.Context, sent, got *acces
 	externalLinkValue := accessDataExternalLink_____ToState(externalLinkSent, externalLink, gen.ExternalLink_____Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":        descriptionValue,
-		"external_link_____": externalLinkValue,
-		"title":              types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -3504,7 +3504,7 @@ type accessDataFileDownloadPlan struct {
 	BeforeDownload           basetypes.ObjectValue `tfsdk:"before_download"`
 	CloudStorageProvider     types.String          `tfsdk:"cloud_storage_provider"`
 	CloudStorageProviderName types.String          `tfsdk:"cloud_storage_provider_name"`
-	CustomDialogText____     basetypes.ObjectValue `tfsdk:"custom_dialog_text____"`
+	CustomDialogText____     basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	FileSha256filter         basetypes.ObjectValue `tfsdk:"file_sha256filter"`
 	FileSizeLimit            basetypes.ObjectValue `tfsdk:"file_size_limit"`
 	FileTypeFilter           basetypes.ObjectValue `tfsdk:"file_type_filter"`
@@ -3659,7 +3659,7 @@ func accessDataFileDownloadToState(ctx context.Context, sent, got *accessDataFil
 		"before_download":             beforeDownloadValue,
 		"cloud_storage_provider":      cloudStorageProviderValue,
 		"cloud_storage_provider_name": cloudStorageProviderNameValue,
-		"custom_dialog_text____":      customDialogTextValue,
+		"custom_dialog_text":          customDialogTextValue,
 		"file_sha256filter":           fileSha256filterValue,
 		"file_size_limit":             fileSizeLimitValue,
 		"file_type_filter":            fileTypeFilterValue,
@@ -3725,7 +3725,7 @@ func accessDataUserPrompt____ToState(sent, got *accessDataUserPrompt____Body, at
 
 type accessDataBeforeUploadPlan struct {
 	MfaRequired    types.Bool            `tfsdk:"mfa_required"`
-	UserPrompt____ basetypes.ObjectValue `tfsdk:"user_prompt____"`
+	UserPrompt____ basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataBeforeUploadBody struct {
@@ -3779,8 +3779,8 @@ func accessDataBeforeUploadToState(ctx context.Context, sent, got *accessDataBef
 	userPromptValue := accessDataUserPrompt____ToState(userPromptSent, userPrompt, gen.UserPrompt____Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"mfa_required":    mfaRequiredValue,
-		"user_prompt____": userPromptValue,
+		"mfa_required": mfaRequiredValue,
+		"user_prompt":  userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -3830,7 +3830,7 @@ func accessDataExternalLink______ToState(sent, got *accessDataExternalLink______
 
 type accessDataCustomDialogText_____Plan struct {
 	Description        types.String          `tfsdk:"description"`
-	ExternalLink______ basetypes.ObjectValue `tfsdk:"external_link______"`
+	ExternalLink______ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title              types.String          `tfsdk:"title"`
 }
 
@@ -3886,9 +3886,9 @@ func accessDataCustomDialogText_____ToState(ctx context.Context, sent, got *acce
 	externalLinkValue := accessDataExternalLink______ToState(externalLinkSent, externalLink, gen.ExternalLink______Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":         descriptionValue,
-		"external_link______": externalLinkValue,
-		"title":               types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -4062,10 +4062,10 @@ type accessDataFileUploadPlan struct {
 	Action                types.String          `tfsdk:"action"`
 	ApplyOn               types.String          `tfsdk:"apply_on"`
 	BeforeUpload          basetypes.ObjectValue `tfsdk:"before_upload"`
-	CustomDialogText_____ basetypes.ObjectValue `tfsdk:"custom_dialog_text_____"`
-	FileSha256filter_     basetypes.ObjectValue `tfsdk:"file_sha256filter_"`
-	FileSizeLimit_        basetypes.ObjectValue `tfsdk:"file_size_limit_"`
-	FileTypeFilter_       basetypes.ObjectValue `tfsdk:"file_type_filter_"`
+	CustomDialogText_____ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	FileSha256filter_     basetypes.ObjectValue `tfsdk:"file_sha256filter"`
+	FileSizeLimit_        basetypes.ObjectValue `tfsdk:"file_size_limit"`
+	FileTypeFilter_       basetypes.ObjectValue `tfsdk:"file_type_filter"`
 }
 
 type accessDataFileUploadBody struct {
@@ -4172,13 +4172,13 @@ func accessDataFileUploadToState(ctx context.Context, sent, got *accessDataFileU
 	fileTypeFilterValue := accessDataFileTypeFilter_ToState(fileTypeFilterSent, fileTypeFilter, gen.FileTypeFilter_Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                  types.StringValue(b.Action),
-		"apply_on":                applyOnValue,
-		"before_upload":           beforeUploadValue,
-		"custom_dialog_text_____": customDialogTextValue,
-		"file_sha256filter_":      fileSha256filterValue,
-		"file_size_limit_":        fileSizeLimitValue,
-		"file_type_filter_":       fileTypeFilterValue,
+		"action":             types.StringValue(b.Action),
+		"apply_on":           applyOnValue,
+		"before_upload":      beforeUploadValue,
+		"custom_dialog_text": customDialogTextValue,
+		"file_sha256filter":  fileSha256filterValue,
+		"file_size_limit":    fileSizeLimitValue,
+		"file_type_filter":   fileTypeFilterValue,
 	})
 	diags.Append(d...)
 	return v
@@ -4293,7 +4293,7 @@ func accessDataExternalLink_______ToState(sent, got *accessDataExternalLink_____
 
 type accessDataCustomDialogText______Plan struct {
 	Description         types.String          `tfsdk:"description"`
-	ExternalLink_______ basetypes.ObjectValue `tfsdk:"external_link_______"`
+	ExternalLink_______ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title               types.String          `tfsdk:"title"`
 }
 
@@ -4349,9 +4349,9 @@ func accessDataCustomDialogText______ToState(ctx context.Context, sent, got *acc
 	externalLinkValue := accessDataExternalLink_______ToState(externalLinkSent, externalLink, gen.ExternalLink_______Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":          descriptionValue,
-		"external_link_______": externalLinkValue,
-		"title":                types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -4361,7 +4361,7 @@ func accessDataCustomDialogText______ToState(ctx context.Context, sent, got *acc
 
 type accessDataGenAipromptPlan struct {
 	Action                 types.String          `tfsdk:"action"`
-	CustomDialogText______ basetypes.ObjectValue `tfsdk:"custom_dialog_text______"`
+	CustomDialogText______ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 }
 
 type accessDataGenAipromptBody struct {
@@ -4403,8 +4403,8 @@ func accessDataGenAipromptToState(ctx context.Context, sent, got *accessDataGenA
 	customDialogTextValue := accessDataCustomDialogText______ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText______Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                   types.StringValue(b.Action),
-		"custom_dialog_text______": customDialogTextValue,
+		"action":             types.StringValue(b.Action),
+		"custom_dialog_text": customDialogTextValue,
 	})
 	diags.Append(d...)
 	return v
@@ -4454,7 +4454,7 @@ func accessDataExternalLink________ToState(sent, got *accessDataExternalLink____
 
 type accessDataCustomDialogText_______Plan struct {
 	Description          types.String          `tfsdk:"description"`
-	ExternalLink________ basetypes.ObjectValue `tfsdk:"external_link________"`
+	ExternalLink________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                types.String          `tfsdk:"title"`
 }
 
@@ -4510,9 +4510,9 @@ func accessDataCustomDialogText_______ToState(ctx context.Context, sent, got *ac
 	externalLinkValue := accessDataExternalLink________ToState(externalLinkSent, externalLink, gen.ExternalLink________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":           descriptionValue,
-		"external_link________": externalLinkValue,
-		"title":                 types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -4575,7 +4575,7 @@ func accessDataOauthProtectionToState(sent, got *accessDataOauthProtectionBody, 
 
 type accessDataLivePageScanningPlan struct {
 	Action                  types.String          `tfsdk:"action"`
-	CustomDialogText_______ basetypes.ObjectValue `tfsdk:"custom_dialog_text_______"`
+	CustomDialogText_______ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	OauthProtection         basetypes.ObjectValue `tfsdk:"oauth_protection"`
 }
 
@@ -4631,9 +4631,9 @@ func accessDataLivePageScanningToState(ctx context.Context, sent, got *accessDat
 	oauthProtectionValue := accessDataOauthProtectionToState(oauthProtectionSent, oauthProtection, gen.OauthProtectionValue{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                    types.StringValue(b.Action),
-		"custom_dialog_text_______": customDialogTextValue,
-		"oauth_protection":          oauthProtectionValue,
+		"action":             types.StringValue(b.Action),
+		"custom_dialog_text": customDialogTextValue,
+		"oauth_protection":   oauthProtectionValue,
 	})
 	diags.Append(d...)
 	return v
@@ -4683,7 +4683,7 @@ func accessDataExternalLink_________ToState(sent, got *accessDataExternalLink___
 
 type accessDataCustomDialogText________Plan struct {
 	Description           types.String          `tfsdk:"description"`
-	ExternalLink_________ basetypes.ObjectValue `tfsdk:"external_link_________"`
+	ExternalLink_________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                 types.String          `tfsdk:"title"`
 }
 
@@ -4739,9 +4739,9 @@ func accessDataCustomDialogText________ToState(ctx context.Context, sent, got *a
 	externalLinkValue := accessDataExternalLink_________ToState(externalLinkSent, externalLink, gen.ExternalLink_________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":            descriptionValue,
-		"external_link_________": externalLinkValue,
-		"title":                  types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -4754,7 +4754,7 @@ type accessDataMaliciousFileProtectionPlan struct {
 	BlockOnScanError          types.Bool            `tfsdk:"block_on_scan_error"`
 	BlockOversizedFiles       types.Bool            `tfsdk:"block_oversized_files"`
 	BlockUnsupportedFileTypes types.Bool            `tfsdk:"block_unsupported_file_types"`
-	CustomDialogText________  basetypes.ObjectValue `tfsdk:"custom_dialog_text________"`
+	CustomDialogText________  basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	DetectionAction           types.String          `tfsdk:"detection_action"`
 	Provider                  types.String          `tfsdk:"provider"`
 	ScanConfigurationId       types.String          `tfsdk:"scan_configuration_id"`
@@ -4909,7 +4909,7 @@ func accessDataMaliciousFileProtectionToState(ctx context.Context, sent, got *ac
 		"block_on_scan_error":          blockOnScanErrorValue,
 		"block_oversized_files":        blockOversizedFilesValue,
 		"block_unsupported_file_types": blockUnsupportedFileTypesValue,
-		"custom_dialog_text________":   customDialogTextValue,
+		"custom_dialog_text":           customDialogTextValue,
 		"detection_action":             detectionActionValue,
 		"provider":                     providerValue,
 		"scan_configuration_id":        scanConfigurationIdValue,
@@ -5001,7 +5001,7 @@ func accessDataExternalLink__________ToState(sent, got *accessDataExternalLink__
 
 type accessDataCustomDialogText_________Plan struct {
 	Description            types.String          `tfsdk:"description"`
-	ExternalLink__________ basetypes.ObjectValue `tfsdk:"external_link__________"`
+	ExternalLink__________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                  types.String          `tfsdk:"title"`
 }
 
@@ -5057,9 +5057,9 @@ func accessDataCustomDialogText_________ToState(ctx context.Context, sent, got *
 	externalLinkValue := accessDataExternalLink__________ToState(externalLinkSent, externalLink, gen.ExternalLink__________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":             descriptionValue,
-		"external_link__________": externalLinkValue,
-		"title":                   types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -5122,8 +5122,8 @@ func accessDataUserPrompt_____ToState(sent, got *accessDataUserPrompt_____Body, 
 
 type accessDataPrintPlan struct {
 	Action                    types.String          `tfsdk:"action"`
-	CustomDialogText_________ basetypes.ObjectValue `tfsdk:"custom_dialog_text_________"`
-	UserPrompt_____           basetypes.ObjectValue `tfsdk:"user_prompt_____"`
+	CustomDialogText_________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	UserPrompt_____           basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataPrintBody struct {
@@ -5178,9 +5178,9 @@ func accessDataPrintToState(ctx context.Context, sent, got *accessDataPrintBody,
 	userPromptValue := accessDataUserPrompt_____ToState(userPromptSent, userPrompt, gen.UserPrompt_____Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                      types.StringValue(b.Action),
-		"custom_dialog_text_________": customDialogTextValue,
-		"user_prompt_____":            userPromptValue,
+		"action":             types.StringValue(b.Action),
+		"custom_dialog_text": customDialogTextValue,
+		"user_prompt":        userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -5230,7 +5230,7 @@ func accessDataExternalLink___________ToState(sent, got *accessDataExternalLink_
 
 type accessDataCustomDialogText__________Plan struct {
 	Description             types.String          `tfsdk:"description"`
-	ExternalLink___________ basetypes.ObjectValue `tfsdk:"external_link___________"`
+	ExternalLink___________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                   types.String          `tfsdk:"title"`
 }
 
@@ -5286,9 +5286,9 @@ func accessDataCustomDialogText__________ToState(ctx context.Context, sent, got 
 	externalLinkValue := accessDataExternalLink___________ToState(externalLinkSent, externalLink, gen.ExternalLink___________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":              descriptionValue,
-		"external_link___________": externalLinkValue,
-		"title":                    types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -5352,8 +5352,8 @@ func accessDataUserPrompt______ToState(sent, got *accessDataUserPrompt______Body
 type accessDataReadOnlyWebpagePlan struct {
 	Action                     types.String          `tfsdk:"action"`
 	AllowLoginForms            types.Bool            `tfsdk:"allow_login_forms"`
-	CustomDialogText__________ basetypes.ObjectValue `tfsdk:"custom_dialog_text__________"`
-	UserPrompt______           basetypes.ObjectValue `tfsdk:"user_prompt______"`
+	CustomDialogText__________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	UserPrompt______           basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataReadOnlyWebpageBody struct {
@@ -5421,10 +5421,10 @@ func accessDataReadOnlyWebpageToState(ctx context.Context, sent, got *accessData
 	userPromptValue := accessDataUserPrompt______ToState(userPromptSent, userPrompt, gen.UserPrompt______Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                       types.StringValue(b.Action),
-		"allow_login_forms":            allowLoginFormsValue,
-		"custom_dialog_text__________": customDialogTextValue,
-		"user_prompt______":            userPromptValue,
+		"action":             types.StringValue(b.Action),
+		"allow_login_forms":  allowLoginFormsValue,
+		"custom_dialog_text": customDialogTextValue,
+		"user_prompt":        userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -5490,7 +5490,7 @@ type accessDataScreenshotPlan struct {
 	AllowBrowserSnippingTool     types.Bool            `tfsdk:"allow_browser_snipping_tool"`
 	AllowSpecificScreenShareApps types.Bool            `tfsdk:"allow_specific_screen_share_apps"`
 	AllowedApplicationIds        types.List            `tfsdk:"allowed_application_ids"`
-	UserPrompt_______            basetypes.ObjectValue `tfsdk:"user_prompt_______"`
+	UserPrompt_______            basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataScreenshotBody struct {
@@ -5570,7 +5570,7 @@ func accessDataScreenshotToState(ctx context.Context, sent, got *accessDataScree
 		"allow_browser_snipping_tool":      allowBrowserSnippingToolValue,
 		"allow_specific_screen_share_apps": allowSpecificScreenShareAppsValue,
 		"allowed_application_ids":          stringsToState(allowedApplicationIds, diags),
-		"user_prompt_______":               userPromptValue,
+		"user_prompt":                      userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -5657,7 +5657,7 @@ func accessDataExternalLink____________ToState(sent, got *accessDataExternalLink
 
 type accessDataCustomDialogText___________Plan struct {
 	Description              types.String          `tfsdk:"description"`
-	ExternalLink____________ basetypes.ObjectValue `tfsdk:"external_link____________"`
+	ExternalLink____________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                    types.String          `tfsdk:"title"`
 }
 
@@ -5713,9 +5713,9 @@ func accessDataCustomDialogText___________ToState(ctx context.Context, sent, got
 	externalLinkValue := accessDataExternalLink____________ToState(externalLinkSent, externalLink, gen.ExternalLink____________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":               descriptionValue,
-		"external_link____________": externalLinkValue,
-		"title":                     types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -5778,8 +5778,8 @@ func accessDataUserPrompt________ToState(sent, got *accessDataUserPrompt________
 
 type accessDataTypingGuardPlan struct {
 	Action                      types.String          `tfsdk:"action"`
-	CustomDialogText___________ basetypes.ObjectValue `tfsdk:"custom_dialog_text___________"`
-	UserPrompt________          basetypes.ObjectValue `tfsdk:"user_prompt________"`
+	CustomDialogText___________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	UserPrompt________          basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataTypingGuardBody struct {
@@ -5834,9 +5834,9 @@ func accessDataTypingGuardToState(ctx context.Context, sent, got *accessDataTypi
 	userPromptValue := accessDataUserPrompt________ToState(userPromptSent, userPrompt, gen.UserPrompt________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                        types.StringValue(b.Action),
-		"custom_dialog_text___________": customDialogTextValue,
-		"user_prompt________":           userPromptValue,
+		"action":             types.StringValue(b.Action),
+		"custom_dialog_text": customDialogTextValue,
+		"user_prompt":        userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -6063,7 +6063,7 @@ func accessDataUserPrompt_________ToState(sent, got *accessDataUserPrompt_______
 type accessDataWebpageDataMaskingPlan struct {
 	Action                types.String          `tfsdk:"action"`
 	MaskType              types.String          `tfsdk:"mask_type"`
-	UserPrompt_________   basetypes.ObjectValue `tfsdk:"user_prompt_________"`
+	UserPrompt_________   basetypes.ObjectValue `tfsdk:"user_prompt"`
 	VisibleCharacterCount types.String          `tfsdk:"visible_character_count"`
 }
 
@@ -6134,7 +6134,7 @@ func accessDataWebpageDataMaskingToState(ctx context.Context, sent, got *accessD
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":                  types.StringValue(b.Action),
 		"mask_type":               maskTypeValue,
-		"user_prompt_________":    userPromptValue,
+		"user_prompt":             userPromptValue,
 		"visible_character_count": visibleCharacterCountValue,
 	})
 	diags.Append(d...)
@@ -6728,7 +6728,7 @@ func accessDataExternalLink_____________ToState(sent, got *accessDataExternalLin
 
 type accessDataCustomDialogText____________Plan struct {
 	Description               types.String          `tfsdk:"description"`
-	ExternalLink_____________ basetypes.ObjectValue `tfsdk:"external_link_____________"`
+	ExternalLink_____________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                     types.String          `tfsdk:"title"`
 }
 
@@ -6784,9 +6784,9 @@ func accessDataCustomDialogText____________ToState(ctx context.Context, sent, go
 	externalLinkValue := accessDataExternalLink_____________ToState(externalLinkSent, externalLink, gen.ExternalLink_____________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":                descriptionValue,
-		"external_link_____________": externalLinkValue,
-		"title":                      types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -6850,11 +6850,11 @@ func accessDataUserPrompt__________ToState(sent, got *accessDataUserPrompt______
 type accessDataFormLoginPlan struct {
 	AccountProtection            types.Bool            `tfsdk:"account_protection"`
 	Action                       types.String          `tfsdk:"action"`
-	CustomDialogText____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text____________"`
+	CustomDialogText____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	Domains                      types.List            `tfsdk:"domains"`
 	MfaRequired                  types.Bool            `tfsdk:"mfa_required"`
 	SharedAccountProtection      types.Bool            `tfsdk:"shared_account_protection"`
-	UserPrompt__________         basetypes.ObjectValue `tfsdk:"user_prompt__________"`
+	UserPrompt__________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataFormLoginBody struct {
@@ -6956,13 +6956,13 @@ func accessDataFormLoginToState(ctx context.Context, sent, got *accessDataFormLo
 	userPromptValue := accessDataUserPrompt__________ToState(userPromptSent, userPrompt, gen.UserPrompt__________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"account_protection":             accountProtectionValue,
-		"action":                         types.StringValue(b.Action),
-		"custom_dialog_text____________": customDialogTextValue,
-		"domains":                        stringsToState(domains, diags),
-		"mfa_required":                   mfaRequiredValue,
-		"shared_account_protection":      sharedAccountProtectionValue,
-		"user_prompt__________":          userPromptValue,
+		"account_protection":        accountProtectionValue,
+		"action":                    types.StringValue(b.Action),
+		"custom_dialog_text":        customDialogTextValue,
+		"domains":                   stringsToState(domains, diags),
+		"mfa_required":              mfaRequiredValue,
+		"shared_account_protection": sharedAccountProtectionValue,
+		"user_prompt":               userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -7012,7 +7012,7 @@ func accessDataExternalLink______________ToState(sent, got *accessDataExternalLi
 
 type accessDataCustomDialogText_____________Plan struct {
 	Description                types.String          `tfsdk:"description"`
-	ExternalLink______________ basetypes.ObjectValue `tfsdk:"external_link______________"`
+	ExternalLink______________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                      types.String          `tfsdk:"title"`
 }
 
@@ -7068,9 +7068,9 @@ func accessDataCustomDialogText_____________ToState(ctx context.Context, sent, g
 	externalLinkValue := accessDataExternalLink______________ToState(externalLinkSent, externalLink, gen.ExternalLink______________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":                 descriptionValue,
-		"external_link______________": externalLinkValue,
-		"title":                       types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -7133,9 +7133,9 @@ func accessDataUserPrompt___________ToState(sent, got *accessDataUserPrompt_____
 
 type accessDataIdpLoginPlan struct {
 	Action                        types.String          `tfsdk:"action"`
-	CustomDialogText_____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text_____________"`
+	CustomDialogText_____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	Providers                     types.List            `tfsdk:"providers"`
-	UserPrompt___________         basetypes.ObjectValue `tfsdk:"user_prompt___________"`
+	UserPrompt___________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataIdpLoginBody struct {
@@ -7198,10 +7198,10 @@ func accessDataIdpLoginToState(ctx context.Context, sent, got *accessDataIdpLogi
 	userPromptValue := accessDataUserPrompt___________ToState(userPromptSent, userPrompt, gen.UserPrompt___________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                          types.StringValue(b.Action),
-		"custom_dialog_text_____________": customDialogTextValue,
-		"providers":                       stringsToState(providers, diags),
-		"user_prompt___________":          userPromptValue,
+		"action":             types.StringValue(b.Action),
+		"custom_dialog_text": customDialogTextValue,
+		"providers":          stringsToState(providers, diags),
+		"user_prompt":        userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -7251,7 +7251,7 @@ func accessDataExternalLink_______________ToState(sent, got *accessDataExternalL
 
 type accessDataCustomDialogText______________Plan struct {
 	Description                 types.String          `tfsdk:"description"`
-	ExternalLink_______________ basetypes.ObjectValue `tfsdk:"external_link_______________"`
+	ExternalLink_______________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                       types.String          `tfsdk:"title"`
 }
 
@@ -7307,9 +7307,9 @@ func accessDataCustomDialogText______________ToState(ctx context.Context, sent, 
 	externalLinkValue := accessDataExternalLink_______________ToState(externalLinkSent, externalLink, gen.ExternalLink_______________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":                  descriptionValue,
-		"external_link_______________": externalLinkValue,
-		"title":                        types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -7372,9 +7372,9 @@ func accessDataUserPrompt____________ToState(sent, got *accessDataUserPrompt____
 
 type accessDataPasskeyLoginPlan struct {
 	Action                         types.String          `tfsdk:"action"`
-	CustomDialogText______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text______________"`
+	CustomDialogText______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	MfaRequired                    types.Bool            `tfsdk:"mfa_required"`
-	UserPrompt____________         basetypes.ObjectValue `tfsdk:"user_prompt____________"`
+	UserPrompt____________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataPasskeyLoginBody struct {
@@ -7442,10 +7442,10 @@ func accessDataPasskeyLoginToState(ctx context.Context, sent, got *accessDataPas
 	userPromptValue := accessDataUserPrompt____________ToState(userPromptSent, userPrompt, gen.UserPrompt____________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                           types.StringValue(b.Action),
-		"custom_dialog_text______________": customDialogTextValue,
-		"mfa_required":                     mfaRequiredValue,
-		"user_prompt____________":          userPromptValue,
+		"action":             types.StringValue(b.Action),
+		"custom_dialog_text": customDialogTextValue,
+		"mfa_required":       mfaRequiredValue,
+		"user_prompt":        userPromptValue,
 	})
 	diags.Append(d...)
 	return v
@@ -7495,7 +7495,7 @@ func accessDataExternalLink________________ToState(sent, got *accessDataExternal
 
 type accessDataCustomDialogText_______________Plan struct {
 	Description                  types.String          `tfsdk:"description"`
-	ExternalLink________________ basetypes.ObjectValue `tfsdk:"external_link________________"`
+	ExternalLink________________ basetypes.ObjectValue `tfsdk:"external_link"`
 	Title                        types.String          `tfsdk:"title"`
 }
 
@@ -7551,9 +7551,9 @@ func accessDataCustomDialogText_______________ToState(ctx context.Context, sent,
 	externalLinkValue := accessDataExternalLink________________ToState(externalLinkSent, externalLink, gen.ExternalLink________________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"description":                   descriptionValue,
-		"external_link________________": externalLinkValue,
-		"title":                         types.StringValue(b.Title),
+		"description":   descriptionValue,
+		"external_link": externalLinkValue,
+		"title":         types.StringValue(b.Title),
 	})
 	diags.Append(d...)
 	return v
@@ -7616,11 +7616,11 @@ func accessDataUserPrompt_____________ToState(sent, got *accessDataUserPrompt___
 
 type accessDataSocialLoginPlan struct {
 	Action                          types.String          `tfsdk:"action"`
-	CustomDialogText_______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text_______________"`
+	CustomDialogText_______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	GoogleAllowedDomains            types.List            `tfsdk:"google_allowed_domains"`
 	MfaRequired                     types.Bool            `tfsdk:"mfa_required"`
 	Providers                       types.List            `tfsdk:"providers"`
-	UserPrompt_____________         basetypes.ObjectValue `tfsdk:"user_prompt_____________"`
+	UserPrompt_____________         basetypes.ObjectValue `tfsdk:"user_prompt"`
 }
 
 type accessDataSocialLoginBody struct {
@@ -7704,12 +7704,12 @@ func accessDataSocialLoginToState(ctx context.Context, sent, got *accessDataSoci
 	userPromptValue := accessDataUserPrompt_____________ToState(userPromptSent, userPrompt, gen.UserPrompt_____________Value{}.AttributeTypes(ctx), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":                            types.StringValue(b.Action),
-		"custom_dialog_text_______________": customDialogTextValue,
-		"google_allowed_domains":            stringsToState(googleAllowedDomains, diags),
-		"mfa_required":                      mfaRequiredValue,
-		"providers":                         stringsToState(providers, diags),
-		"user_prompt_____________":          userPromptValue,
+		"action":                 types.StringValue(b.Action),
+		"custom_dialog_text":     customDialogTextValue,
+		"google_allowed_domains": stringsToState(googleAllowedDomains, diags),
+		"mfa_required":           mfaRequiredValue,
+		"providers":              stringsToState(providers, diags),
+		"user_prompt":            userPromptValue,
 	})
 	diags.Append(d...)
 	return v

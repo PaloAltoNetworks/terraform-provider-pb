@@ -195,7 +195,7 @@ func DeviceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"disk_encryption_details": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
-					"products_": schema.ListNestedAttribute{
+					"products": schema.ListNestedAttribute{
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"product_name": schema.StringAttribute{
@@ -241,7 +241,7 @@ func DeviceDataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"firewall_details": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
-					"products__": schema.ListNestedAttribute{
+					"products": schema.ListNestedAttribute{
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"enabled": schema.BoolAttribute{
@@ -4269,7 +4269,7 @@ func (t DiskEncryptionDetailsType) ValueFromObject(ctx context.Context, in baset
 
 	attributes := in.Attributes()
 
-	products_Attribute, ok := attributes["products_"]
+	products_Attribute, ok := attributes["products"]
 
 	if !ok {
 		diags.AddError(
@@ -4360,7 +4360,7 @@ func NewDiskEncryptionDetailsValue(attributeTypes map[string]attr.Type, attribut
 		return NewDiskEncryptionDetailsValueUnknown(), diags
 	}
 
-	products_Attribute, ok := attributes["products_"]
+	products_Attribute, ok := attributes["products"]
 
 	if !ok {
 		diags.AddError(
@@ -4456,7 +4456,7 @@ func (t DiskEncryptionDetailsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = DiskEncryptionDetailsValue{}
 
 type DiskEncryptionDetailsValue struct {
-	Products_ basetypes.ListValue `tfsdk:"products_"`
+	Products_ basetypes.ListValue `tfsdk:"products"`
 	state     attr.ValueState
 }
 
@@ -4466,7 +4466,7 @@ func (v DiskEncryptionDetailsValue) ToTerraformValue(ctx context.Context) (tftyp
 	var val tftypes.Value
 	var err error
 
-	attrTypes["products_"] = basetypes.ListType{
+	attrTypes["products"] = basetypes.ListType{
 		ElemType: Products_Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -4482,7 +4482,7 @@ func (v DiskEncryptionDetailsValue) ToTerraformValue(ctx context.Context) (tftyp
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["products_"] = val
+		vals["products"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -4543,7 +4543,7 @@ func (v DiskEncryptionDetailsValue) ToObjectValue(ctx context.Context) (basetype
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"products_": basetypes.ListType{
+		"products": basetypes.ListType{
 			ElemType: Products_Value{}.Type(ctx),
 		},
 	}
@@ -4559,7 +4559,7 @@ func (v DiskEncryptionDetailsValue) ToObjectValue(ctx context.Context) (basetype
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"products_": products_,
+			"products": products_,
 		})
 
 	return objVal, diags
@@ -4597,7 +4597,7 @@ func (v DiskEncryptionDetailsValue) Type(ctx context.Context) attr.Type {
 
 func (v DiskEncryptionDetailsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"products_": basetypes.ListType{
+		"products": basetypes.ListType{
 			ElemType: Products_Value{}.Type(ctx),
 		},
 	}
@@ -5007,7 +5007,7 @@ func (t FirewallDetailsType) ValueFromObject(ctx context.Context, in basetypes.O
 
 	attributes := in.Attributes()
 
-	products__Attribute, ok := attributes["products__"]
+	products__Attribute, ok := attributes["products"]
 
 	if !ok {
 		diags.AddError(
@@ -5098,7 +5098,7 @@ func NewFirewallDetailsValue(attributeTypes map[string]attr.Type, attributes map
 		return NewFirewallDetailsValueUnknown(), diags
 	}
 
-	products__Attribute, ok := attributes["products__"]
+	products__Attribute, ok := attributes["products"]
 
 	if !ok {
 		diags.AddError(
@@ -5194,7 +5194,7 @@ func (t FirewallDetailsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = FirewallDetailsValue{}
 
 type FirewallDetailsValue struct {
-	Products__ basetypes.ListValue `tfsdk:"products__"`
+	Products__ basetypes.ListValue `tfsdk:"products"`
 	state      attr.ValueState
 }
 
@@ -5204,7 +5204,7 @@ func (v FirewallDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 	var val tftypes.Value
 	var err error
 
-	attrTypes["products__"] = basetypes.ListType{
+	attrTypes["products"] = basetypes.ListType{
 		ElemType: Products__Value{}.Type(ctx),
 	}.TerraformType(ctx)
 
@@ -5220,7 +5220,7 @@ func (v FirewallDetailsValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["products__"] = val
+		vals["products"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -5281,7 +5281,7 @@ func (v FirewallDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"products__": basetypes.ListType{
+		"products": basetypes.ListType{
 			ElemType: Products__Value{}.Type(ctx),
 		},
 	}
@@ -5297,7 +5297,7 @@ func (v FirewallDetailsValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"products__": products__,
+			"products": products__,
 		})
 
 	return objVal, diags
@@ -5335,7 +5335,7 @@ func (v FirewallDetailsValue) Type(ctx context.Context) attr.Type {
 
 func (v FirewallDetailsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"products__": basetypes.ListType{
+		"products": basetypes.ListType{
 			ElemType: Products__Value{}.Type(ctx),
 		},
 	}
