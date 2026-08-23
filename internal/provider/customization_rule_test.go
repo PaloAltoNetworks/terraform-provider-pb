@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -115,6 +116,110 @@ func TestAccCustomizationRule_disappears(t *testing.T) {
 			},
 		},
 	})
+}
+
+// TestAccCustomizationRule_flatControls covers the non-action control shapes:
+// a required discriminator with dependent optional fields, an enum, an int and a
+// list, all round-tripping through the API.
+func TestAccCustomizationRule_flatControls(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCustomizationRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCustomizationRuleConfig_flatControls(rName, "Acme Corp", 7),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("company_name").AtMapKey("name"),
+						knownvalue.StringExact("Acme Corp")),
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("cached_session_duration").AtMapKey("duration_days"),
+						knownvalue.Int64Exact(7)),
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("on_browser_startup").AtMapKey("urls_to_open"),
+						knownvalue.ListExact([]knownvalue.Check{
+							knownvalue.StringExact("https://example.com/"),
+						})),
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("theme_color").AtMapKey("mode"),
+						knownvalue.StringExact("custom")),
+				},
+			},
+			{
+				Config: testAccCustomizationRuleConfig_flatControls(rName, "Globex", 30),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("company_name").AtMapKey("name"),
+						knownvalue.StringExact("Globex")),
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("cached_session_duration").AtMapKey("duration_days"),
+						knownvalue.Int64Exact(30)),
+				},
+			},
+		},
+	})
+}
+
+// TestAccCustomizationRule_unsupportedControl asserts the guard: a control whose
+// conversion is not written yet must fail the plan by name, not be dropped.
+func TestAccCustomizationRule_unsupportedControl(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  controls = {
+    incognito = { action = "block" }
+    sidebar   = { action = "enable" }
+  }
+}
+`, rName),
+				ExpectError: regexp.MustCompile(`cannot yet translate these controls[\s\S]*sidebar`),
+			},
+		},
+	})
+}
+
+func testAccCustomizationRuleConfig_flatControls(rName, company string, days int) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  scope = {
+    users = { is_any = true }
+  }
+
+  controls = {
+    company_name = {
+      mode = "setName"
+      name = %[2]q
+    }
+    cached_session_duration = {
+      mode          = "custom"
+      duration_days = %[3]d
+    }
+    theme_color = {
+      mode  = "custom"
+      color = "#112233"
+    }
+    on_browser_startup = {
+      action       = "openUrls"
+      urls_to_open = ["https://example.com/"]
+    }
+  }
+}
+`, rName, company, days)
 }
 
 func testAccCustomizationRuleConfig_basic(rName string) string {

@@ -68,7 +68,9 @@ changed and cleared) and `_scope` (all five dimensions).
 come from `PB_TEST_USER_IDS`; those tests skip when it is unset.
 
 `sign_in_rule` and `customization_rule` have the same suite, minus the controls
-tests where they do not apply.
+tests where they do not apply. customization_rule additionally asserts that a
+control whose conversion is not yet written fails the plan by name rather than
+being dropped.
 
 Two things remain unverified: 59 of 63 security_rule controls are covered
 structurally, by shape rather than individually, and `customization_rule` and
