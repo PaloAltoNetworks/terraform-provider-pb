@@ -1,0 +1,144 @@
+# API changes requested
+
+Things the Prisma Browser public API does that make a correct Terraform provider
+impossible or awkward. Each entry says what happens, why it matters to Terraform
+specifically, and what would fix it.
+
+Ordered by how much they cost us.
+
+---
+
+## 1. GET should return the resource's persisted state, in a stable shape
+
+**Today:** the GET response for `access_and_data_rule` includes a different set of
+`tracking` fields depending on `logLevel`, and omits fields it holds values for.
+From `access_and_data_policy_get_rule_by_id.go` on master:
+
+```go
+if logLevel == On                    { tracking.ShouldLogQueryParams = ... }
+if logLevel == On || == Anonymized   { tracking.ShouldLogSpaNavigationEvents = ... }
+if logLevel == Enhanced              { tracking.EvidenceType = ... }
+if (logLevel == On || == Enhanced) &&
+   dataControls.GenAIPrompt.IsSet()  { tracking.ShouldLogGenAiPrompt = ... }
+```
+
+Observed:
+
+| `logLevel` | fields returned |
+|---|---|
+| `off` | `logLevel`, `sessionRecording` |
+| `anonymized` | + `shouldLogSpaNavigationEvents` |
+| `on` | + `shouldLogQueryParams` |
+| `enhanced` | `logLevel`, `sessionRecording`, `shouldLogSpaNavigationEvents`, `evidenceType` |
+
+Note `enhanced` *drops* `shouldLogQueryParams`, so it is not merely additive. The
+same handler also forces `logLevel: off` for pre-login rules "regardless of the
+persisted value", so the response can contradict the database.
+
+**Why it matters:** Terraform keeps a copy of the resource in state and re-plans
+against it. A field that is absent from the response becomes null in state. For an
+Optional+Computed attribute with a null config *and* null state, Terraform plans
+`unknown` — the provider is permitted to fill it. It never does, so the plan never
+settles. Measured on a minimal rule: 19 such attributes, which mark the resource as
+updating, which invalidates 13 more computed attributes that *do* hold values. A
+57-line diff from a configuration that changed nothing.
+
+The deeper problem is that omission is ambiguous. The provider cannot distinguish:
+
+- the field is unset
+- the field is set but not applicable right now
+- the field is set and the server simply did not mention it
+
+**What would fix it:** always return every field of the resource, with the value
+actually persisted, regardless of whether it is currently applicable. Null when the
+server holds nothing. If a field must be suppressed (the pre-login case), the
+response needs to say so explicitly rather than silently projecting a different
+shape.
+
+This single change removes the need for every workaround below.
+
+---
+
+## 2. Reject input that will not be honoured
+
+**Today:** mostly good. `evidenceType` under the wrong `logLevel` is rejected:
+
+```
+evidenceType is only applicable when logLevel is 'enhanced'
+tracking.shouldLogGenAiPrompt requires dataControls.genAIPrompt
+```
+
+That is exactly the right behaviour and we would like it to be universal.
+
+Elsewhere it is not. `allowedPrinters.allowSaveAsPdf` on `security_rule` is
+accepted and then never echoed, so the provider cannot tell whether it took
+effect.
+
+**Why it matters:** silently-ignored input becomes a lie in Terraform state — the
+practitioner's configuration says one thing, the server holds another, and nothing
+ever reports the difference. A 400 is strictly better: loud, immediate, and it
+names the field.
+
+**What would fix it:** any field the server will not honour should be a validation
+error, never a silent drop.
+
+---
+
+## 3. Express conditional requirements in the OpenAPI spec
+
+**Today:** rules like "`evidenceType` requires `logLevel: enhanced`" and
+"`shouldLogGenAiPrompt` requires `dataControls.genAIPrompt`" exist only in handler
+code. Similarly `allowedOrBlockedExtensions.riskLevel` is rejected unless
+`mode = blockByListOrRisk`, and `browserSelfProtection.enforcement` is required
+when `action = enable`.
+
+**Why it matters:** the provider schema is generated from the spec, so these
+constraints cannot be expressed as plan-time validators. Practitioners hit them as
+apply-time 400s, after Terraform has already begun changing infrastructure.
+
+**What would fix it:** encode them in the spec where OpenAPI allows
+(`dependentRequired`, `allOf`/`if`/`then`), or publish them in a machine-readable
+form we can generate validators from. Even a documented list would let us hand-write
+validators.
+
+---
+
+## 4. Policy rules cannot be created concurrently
+
+**Today:** creating rules in parallel in one tenant fails. Reproduced without
+Terraform — three concurrent POSTs to `/v1/policy/security/rules`, identical but
+for `name`:
+
+```
+serial:      3/3 -> 201
+concurrent:  2/3 -> 201, 1/3 -> {"code":"INTERNAL_ERROR","message":"Failed to create rule"}
+```
+
+Seen on both security and sign-in rules.
+
+**Why it matters:** Terraform creates resources in parallel by default
+(`-parallelism=10`), so any configuration declaring several rules will hit this. It
+is reported as `INTERNAL_ERROR` rather than a 409 or 429, so a client cannot tell a
+retryable contention failure from a genuine fault and cannot safely retry.
+
+**What would fix it:** make concurrent creation safe, or return a distinguishable
+status (409/429) so clients can back off. A plausible cause is the server-assigned
+`priority` racing while computing the next position.
+
+---
+
+## 5. Duplicate names report as an internal-sounding error
+
+**Today:** creating a user group whose name already exists returns:
+
+```
+400 {"code":"VALIDATION_ERROR","message":"failed to create local group"}
+```
+
+**Why it matters:** nothing in that message mentions names or conflicts. It cost
+real debugging time here, and it is indistinguishable from a genuine validation
+failure — which matters because a partially-failed apply can leave an orphan whose
+only symptom is this error on every retry.
+
+**What would fix it:** name the conflict, e.g. `a user group named "x" already
+exists`, ideally as a 409.

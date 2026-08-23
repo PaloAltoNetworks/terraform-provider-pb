@@ -45,41 +45,35 @@ INTERNAL_ERROR would both paper over a server bug and were not done.
 are behind the `acctest_access_and_data` build tag.
 
 The conversions are written — all five nested trees and the 118 object types
-beneath them — and create succeeds against staging. The resource never converges,
-though: the plan after apply is 57 lines, every one of them a computed attribute
-going to `(known after apply)`, with no concrete value change anywhere.
+beneath them — and create succeeds. The resource never converges: the plan after a
+successful apply is 57 lines, every one a computed attribute going to
+`(known after apply)`.
 
-The cause is that the API echoes only a subset of what it accepts. Sending
-`access {action}` and `tracking {logLevel}` returns:
+**Cause, measured rather than inferred.** Dumping the plan JSON shows *zero*
+concrete before/after differences. The update is driven entirely by 19 attributes
+that are null in state, null in config, and Optional+Computed — Terraform plans
+`unknown` for those, because the provider is allowed to fill them. That marks the
+resource as updating, which then invalidates 13 further computed attributes that do
+hold values.
 
-```
-access:   {action, mfaRequired}
-tracking: {logLevel, shouldLogQueryParams, shouldLogSpaNavigationEvents, sessionRecording}
-```
+They are null in state because the API omits them. See API_REQUESTS.md #1: the GET
+returns a different field set depending on `logLevel`, and the server code gates
+each field explicitly.
 
-So each nested attribute is one of three kinds, and they are mixed within a single
-object:
+**Workaround, not yet implemented.** Attach `UseStateForUnknown` to every
+Optional+Computed attribute in this resource. When such an attribute is unknown in
+the plan, it takes the prior state value instead: null stays null, an existing
+value is kept, and a configured value still wins. That removes the trigger without
+needing to know which attributes the API populates.
 
-1. echoed with a server-assigned default (`mfaRequired`) — Optional+Computed is
-   right; state gets a value and a null config reuses it
-2. never echoed (`address_bar_label`, `evidence_type`, `should_log_gen_ai_prompt`)
-   — Optional+Computed is wrong; state stays null, and a null config against null
-   state plans `unknown` on every run
-3. practitioner-set — either marking works
+It is a workaround, not a fix, and it has one known hole: if the gating attribute
+changes (say `logLevel` `on` -> `enhanced`), prior state for `evidence_type` is
+null but the server will now populate it, so the plan says null and the apply
+returns `screenshots` — "provider produced inconsistent result". That is a loud,
+correct error rather than silent drift, and it only occurs on gate transitions.
 
-Group 2 is what breaks it. One unresolved attribute marks the resource as
-updating, and Terraform then invalidates every other computed attribute on it,
-which is why the diff is 57 lines rather than three.
-
-**What is needed:** decide how to treat group 2. Dropping `Computed` from them
-makes a null config mean null and the plan settle, but it requires knowing which
-attributes the API never returns — roughly 180 nested attributes, only
-determinable by probing. Alternatives are to have ToState echo the configuration
-rather than the response for those attributes (losing drift detection), or to ask
-the API owners to echo what they accept.
-
-This is the same class as the `description` fix on the other rule resources, but
-there it was one attribute and here it is most of them.
+The clean fix is API_REQUESTS.md #1. No static schema marking can be correct for an
+attribute whose server-populated-ness depends on a sibling's runtime value.
 
 ---
 
