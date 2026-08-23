@@ -56,8 +56,10 @@ func stateFromAPI(ctx context.Context, api securityRuleAPIResponse, base gen.Sec
 	// positioning is write-only: the API never returns it, so state keeps whatever
 	// was configured (already carried in base).
 
+	// controlsToState takes both what was sent and what came back: the API accepts
+	// some fields it never echoes, so a response-only view would null them.
 	sent := controlsToBody(ctx, base.Controls, diags)
-	m.Controls = controlsToState(ctx, mergeControls(sent, api.Controls, diags), diags)
+	m.Controls = controlsToState(ctx, sent, api.Controls, diags)
 
 	return m
 }

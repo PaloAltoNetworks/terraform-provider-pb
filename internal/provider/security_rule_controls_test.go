@@ -38,7 +38,7 @@ func TestControlsToValue_MatchesSchema(t *testing.T) {
 	ctx := context.Background()
 	var diags diag.Diagnostics
 
-	got := controlsToState(ctx, populated(t), &diags)
+	got := controlsToState(ctx, nil, populated(t), &diags)
 
 	if diags.HasError() {
 		for _, d := range diags.Errors() {
@@ -58,7 +58,7 @@ func TestControlsToValue_NilIsNull(t *testing.T) {
 	ctx := context.Background()
 	var diags diag.Diagnostics
 
-	got := controlsToState(ctx, &controlsBody{}, &diags)
+	got := controlsToState(ctx, nil, &controlsBody{}, &diags)
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags.Errors())
 	}
