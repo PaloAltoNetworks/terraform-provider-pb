@@ -115,8 +115,8 @@ report `ok (cached)` without executing. Use `-count=1`.
 
 ## 4. Acceptance test coverage
 
-10 acceptance tests, following `.claude/skills/provider-test-patterns`. Both
-resources have `_basic` (with `ImportStateVerify`), `_disappears`, and
+32 acceptance tests, following `.claude/skills/provider-test-patterns`. Every
+resource has `_basic` (with `ImportStateVerify`), `_disappears`, and
 per-attribute tests. `security_rule` adds `_allControlShapes` (one control from
 each of the 24 shapes, exercising the nested lists and the flattened
 `authentication_factor` union), `_attributes` (mode change; description set,
@@ -133,9 +133,16 @@ enterprise_browser_policies value that the spec leaves untyped.
 Coverage is by shape rather than per control: 59 of security_rule's 63 and most
 of customization_rule's 48 are exercised through a representative of their shape,
 not individually. `access_and_data_rule` has `_basic` and `_disappears`, plus five
-unit tests covering the plan modifier —
-including that `priority` is pinned only when `positioning` is unchanged. Its
-control trees are not yet covered by shape.
+unit tests covering the plan modifier — including that `priority` is pinned only
+when `positioning` is unchanged. Its control trees are not yet covered by shape.
+
+`device_group` has `_basic` (rename in place), `_attributes` (one check from each
+of the five common shapes), `_disappears`, and `_repeatedNestedNames`. The last
+one is deliberate: `mac_os`/`win` appear under both `file_existence` and
+`running_processes`, `systems` under two checks, and `versions` under all three
+`os_version` families, each with a different shape. Codegen gives each its own Go
+type, and pairing one wrongly would put Windows fields under the macOS list —
+which no other test would notice.
 
 ---
 
@@ -149,7 +156,28 @@ On import there is no prior value to merge against, so it cannot be recovered;
 
 ---
 
-## 6. Duplicate names surface as a misleading API error
+## 6. Enum values on list elements lose their plan-time validator
+
+`stringvalidator.OneOf` is generated for a scalar enum attribute but not for the
+elements of a list. `device_group`'s vendor lists are the clearest case:
+`diskEncryption.specificVendors` (99 members), `firewall.specificVendors` (123)
+and `endpointProtection.selectedVendors` (267) all generate as a plain
+`ListAttribute` of `types.StringType`.
+
+An invalid value therefore survives planning and fails at apply:
+
+```
+400 VALIDATION_ERROR: invalid: attributes (invalid: diskEncryption
+    (invalid: specificVendors (invalid: [0] (invalid value: BitLocker))))
+```
+
+That is the same complaint as API_REQUESTS.md #3 but with a different cause: the
+constraint *is* in the spec, and the generator drops it. A transform could attach
+the validator to the element type, or the lists could be hand-validated.
+
+---
+
+## 7. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -159,7 +187,7 @@ Creating a user group whose name already exists returns:
 
 There is nothing in that message about names or conflicts. This cost significant
 debugging time, and it compounds with partial applies: a create that succeeds
-server-side but then fails in the provider (as issue 7 did) leaves an orphan, and
+server-side but then fails in the provider (as issue 8 did) leaves an orphan, and
 every retry afterwards hits this error and looks like a fresh validation failure.
 
 **Mitigations:** `dev/terraform/cleanup.sh` removes leftover `tf-test-*` groups, and
@@ -167,7 +195,7 @@ randomising names in tests (issue 4) avoids the collision entirely.
 
 ---
 
-## 7. Fixed, but worth recording: partial applies orphan resources
+## 8. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -186,7 +214,7 @@ clean" makes it permanent.
 
 ---
 
-## 8. `configuration_version` still present on data sources
+## 9. `configuration_version` still present on data sources
 
 Ignored on all resources (it is a query parameter with a `"draft"` default that the
 API never echoes, so it broke every create). Data sources still carry it, where it is
@@ -194,7 +222,7 @@ arguably a legitimate filter. Unreviewed — revisit when data sources are imple
 
 ---
 
-## 9. Codegen cannot see the spec without VPN
+## 10. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -202,7 +230,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 10. Two `controls` fields are dropped by codegen — no longer true, but check
+## 11. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted
