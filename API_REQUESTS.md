@@ -55,7 +55,33 @@ server holds nothing. If a field must be suppressed (the pre-login case), the
 response needs to say so explicitly rather than silently projecting a different
 shape.
 
-This single change removes the need for every workaround below.
+### Caveat: this conflicts with #2 as written
+
+Naively removing the gates breaks GET -> PUT round-tripping. The write path
+*rejects* exactly the fields the read path omits, and the two are currently
+consistent with each other:
+
+| field | GET (`get_rule_by_id.go:209-232`) | POST/PUT (`post_rule.go:648-669`) |
+|---|---|---|
+| `shouldLogQueryParams` | omitted unless `logLevel=on` | rejected unless `logLevel=on` |
+| `evidenceType` | omitted unless `enhanced` | rejected unless `enhanced` |
+| `shouldLogGenAiPrompt` | omitted unless `on`/`enhanced` | rejected unless `on`/`enhanced` |
+
+So a GET on a `logLevel:off` rule that returned `evidenceType` would 400 when fed
+straight back to PUT — breaking every existing client, not just Terraform.
+
+The version of this ask that does not conflict: **emit the key with an explicit
+`null`** when the field is not applicable, rather than omitting it, and have the
+write path treat an explicit null as absent. Null is a *known* value, so the
+attribute goes null-in-state instead of absent-then-unknown, and the plan settles.
+Nothing legal today becomes illegal. Cost is `OptBool` -> `OptNilBool` in
+`AccessAndDataTracking.yaml`, an ogen regenerate, and a null-tolerance branch in the
+two validators.
+
+**Current status:** not requested. Worked around provider-side instead — see
+KNOWN_ISSUES.md #2. The workaround is a scoped resource-level plan modifier and it
+carries real costs (an attribute removed from configuration inside a pinned subtree
+does not take effect), so this ask is still worth doing.
 
 ---
 

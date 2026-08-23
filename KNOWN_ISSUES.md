@@ -39,15 +39,16 @@ INTERNAL_ERROR would both paper over a server bug and were not done.
 
 ---
 
-## 2. `pb_access_and_data_rule` does not reach a stable plan
+## 2. `pb_access_and_data_rule` reaches a stable plan only via a plan modifier
 
-**Status:** blocking. Withheld from `provider.Resources()`; its acceptance tests
-are behind the `acctest_access_and_data` build tag.
+**Status:** worked around and registered. The resource is in
+`provider.Resources()` and its plan settles; its acceptance tests are still behind
+the `acctest_access_and_data` build tag.
 
 The conversions are written — all five nested trees and the 118 object types
-beneath them — and create succeeds. The resource never converges: the plan after a
-successful apply is 57 lines, every one a computed attribute going to
-`(known after apply)`.
+beneath them — and create succeeds. Before the workaround the resource never
+converged: the plan after a successful apply was 57 lines, every one a computed
+attribute going to `(known after apply)`.
 
 **Cause, measured rather than inferred.** Dumping the plan JSON shows *zero*
 concrete before/after differences. The update is driven entirely by 19 attributes
@@ -60,20 +61,39 @@ They are null in state because the API omits them. See API_REQUESTS.md #1: the G
 returns a different field set depending on `logLevel`, and the server code gates
 each field explicitly.
 
-**Workaround, not yet implemented.** Attach `UseStateForUnknown` to every
-Optional+Computed attribute in this resource. When such an attribute is unknown in
-the plan, it takes the prior state value instead: null stays null, an existing
-value is kept, and a configured value still wins. That removes the trigger without
-needing to know which attributes the API populates.
+**Workaround, implemented** in `internal/provider/access_and_data_rule_plan.go`.
+A resource-level `ModifyPlan` walks the raw plan with `tftypes.Transform` and
+replaces each unknown with the prior state value. Doing it once at resource level
+rather than per attribute is deliberate: `UseStateForUnknown` as an attribute-level
+modifier panics on these generated nested object types, because `ValueFromObject`
+is strict about the concrete type it receives (framework #754/#767).
 
-It is a workaround, not a fix, and it has one known hole: if the gating attribute
-changes (say `logLevel` `on` -> `enhanced`), prior state for `evidence_type` is
-null but the server will now populate it, so the plan says null and the apply
-returns `screenshots` — "provider produced inconsistent result". That is a loud,
-correct error rather than silent drift, and it only occurs on gate transitions.
+Pinning a **null** prior is the point of the exercise, not an edge case: an omitted
+GET field lands in state as null, and null is a *known* value, so pinning it is
+what lets the plan settle.
 
-The clean fix is API_REQUESTS.md #1. No static schema marking can be correct for an
-attribute whose server-populated-ness depends on a sibling's runtime value.
+Scope is explicit rather than global, and the boundary matters:
+
+- Pinned: `access`, `applications`, `tracking`, `data_controls`, `login_controls`,
+  `scope`, `authentication_state`, `section`, `control_set`.
+- `priority` is pinned **conditionally** — only when `positioning` is unchanged
+  between state and plan. The server reassigns priority when a rule moves, and a
+  move is requested through `positioning`, so that is the honest signal. Pinning it
+  unconditionally reproduces the "inconsistent result after apply" bug already
+  fixed once on `security_rule` (a moved rule came back 1 -> 35).
+
+Two known holes:
+
+- Removing an attribute from configuration inside a pinned subtree plans as unknown
+  and is pinned back to its prior value, so the removal does not take effect. This
+  is the same trade `UseStateForUnknown` makes everywhere else.
+- If a gating attribute changes (say `logLevel` `on` -> `enhanced`), prior state for
+  `evidence_type` is null but the server will now populate it, so the plan says null
+  and the apply returns `screenshots` — "provider produced inconsistent result".
+  Loud and correct rather than silent drift, and only on gate transitions.
+
+The clean fix is still API_REQUESTS.md #1. No static schema marking can be correct
+for an attribute whose server-populated-ness depends on a sibling's runtime value.
 
 ---
 
@@ -112,7 +132,10 @@ enterprise_browser_policies value that the spec leaves untyped.
 
 Coverage is by shape rather than per control: 59 of security_rule's 63 and most
 of customization_rule's 48 are exercised through a representative of their shape,
-not individually. `access_and_data_rule` is not implemented yet.
+not individually. `access_and_data_rule` has `_basic` and `_disappears` behind the
+`acctest_access_and_data` tag, plus five unit tests covering the plan modifier —
+including that `priority` is pinned only when `positioning` is unchanged. Its
+control trees are not yet covered by shape.
 
 ---
 
