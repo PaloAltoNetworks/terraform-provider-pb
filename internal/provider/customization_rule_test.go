@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -163,33 +162,6 @@ func TestAccCustomizationRule_flatControls(t *testing.T) {
 	})
 }
 
-// TestAccCustomizationRule_unsupportedControl asserts the guard: a control whose
-// conversion is not written yet must fail the plan by name, not be dropped.
-func TestAccCustomizationRule_unsupportedControl(t *testing.T) {
-	rName := acctest.RandomWithPrefix("tf-acc-test")
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{
-			{
-				Config: fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
-  name = %[1]q
-  mode = "active"
-
-  controls = {
-    incognito = { action = "block" }
-    sidebar   = { action = "enable" }
-  }
-}
-`, rName),
-				ExpectError: regexp.MustCompile(`cannot yet translate these controls[\s\S]*sidebar`),
-			},
-		},
-	})
-}
-
 func testAccCustomizationRuleConfig_flatControls(rName, company string, days int) string {
 	return fmt.Sprintf(`
 resource "pb_customization_rule" "test" {
@@ -220,6 +192,111 @@ resource "pb_customization_rule" "test" {
   }
 }
 `, rName, company, days)
+}
+
+// TestAccCustomizationRule_nestedControls exercises the controls that nest, which
+// is where the conversions are most likely to be wrong: lists of objects, objects
+// inside those objects, and the enterprise_browser_policies value that the spec
+// leaves untyped and the codegen models as a jsonencode'd string.
+func TestAccCustomizationRule_nestedControls(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCustomizationRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCustomizationRuleConfig_nestedControls(rName, "Welcome"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					// list of objects
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("admin_messages").AtMapKey("messages"),
+						knownvalue.ListSizeExact(1)),
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("admin_messages").AtMapKey("messages").
+							AtSliceIndex(0).AtMapKey("title"),
+						knownvalue.StringExact("Welcome")),
+					// list of objects, each holding a list
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("auto_launch_external_applications").
+							AtMapKey("rules").AtSliceIndex(0).AtMapKey("allowed_origins"),
+						knownvalue.ListExact([]knownvalue.Check{
+							knownvalue.StringExact("https://example.com"),
+						})),
+					// object inside an object
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("internal_network_detection").
+							AtMapKey("host_detection").AtMapKey("fqdn"),
+						knownvalue.StringExact("intranet.example.com")),
+					// the untyped spec value, carried as encoded JSON
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("enterprise_browser_policies").
+							AtMapKey("policies").AtSliceIndex(0).AtMapKey("value"),
+						knownvalue.StringExact(`["bad.example.com"]`)),
+				},
+			},
+			{
+				Config: testAccCustomizationRuleConfig_nestedControls(rName, "Updated"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(customizationRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("admin_messages").AtMapKey("messages").
+							AtSliceIndex(0).AtMapKey("title"),
+						knownvalue.StringExact("Updated")),
+				},
+			},
+		},
+	})
+}
+
+func testAccCustomizationRuleConfig_nestedControls(rName, title string) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  scope = {
+    users = { is_any = true }
+  }
+
+  controls = {
+    admin_messages = {
+      mode = "enabled"
+      messages = [{
+        title       = %[2]q
+        description = "posted by the acceptance suite"
+      }]
+    }
+
+    auto_launch_external_applications = {
+      action = "bypassPrompt"
+      rules = [{
+        protocol        = "msteams"
+        allowed_origins = ["https://example.com"]
+      }]
+    }
+
+    internal_network_detection = {
+      action          = "enabled"
+      agent_detection = true
+      host_detection = {
+        fqdn                  = "intranet.example.com"
+        expected_ip_addresses = ["10.1.2.3"]
+      }
+    }
+
+    enterprise_browser_policies = {
+      mode = "enabled"
+      policies = [{
+        # The API validates policy names against a whitelist, and the value must
+        # match the policy's own type — URLBlocklist takes a list of strings.
+        policy = "URLBlocklist"
+        value  = jsonencode(["bad.example.com"])
+      }]
+    }
+  }
+}
+`, rName, title)
 }
 
 func testAccCustomizationRuleConfig_basic(rName string) string {

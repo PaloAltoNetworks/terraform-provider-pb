@@ -68,13 +68,13 @@ changed and cleared) and `_scope` (all five dimensions).
 come from `PB_TEST_USER_IDS`; those tests skip when it is unset.
 
 `sign_in_rule` and `customization_rule` have the same suite, minus the controls
-tests where they do not apply. customization_rule additionally asserts that a
-control whose conversion is not yet written fails the plan by name rather than
-being dropped.
+tests where they do not apply. customization_rule additionally covers its flat
+and nested control families, including the deeply nested lists and the
+enterprise_browser_policies value that the spec leaves untyped.
 
-Two things remain unverified: 59 of 63 security_rule controls are covered
-structurally, by shape rather than individually, and `customization_rule` and
-`access_and_data_rule` do not exist yet.
+Coverage is by shape rather than per control: 59 of security_rule's 63 and most
+of customization_rule's 48 are exercised through a representative of their shape,
+not individually. `access_and_data_rule` is not implemented yet.
 
 ---
 
