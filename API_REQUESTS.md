@@ -100,6 +100,20 @@ Elsewhere it is not. `allowedPrinters.allowSaveAsPdf` on `security_rule` is
 accepted and then never echoed, so the provider cannot tell whether it took
 effect.
 
+`device_group`'s `csZtaScore` is a second case, and a sharper one. `basicScore`,
+`overallScore` and `breakdownScores` are mutually exclusive with a silent
+precedence. Sending all three returns 201 and persists only `basicScore`:
+
+```
+POST {"csZtaScore":{"enabled":true,"basicScore":"Medium",
+      "overallScore":{...},"breakdownScores":{...}}}       -> 201
+GET  {"csZtaScore":{"enabled":true,"basicScore":"Medium"}} -- the other two are gone
+```
+
+Terraform reports this as "provider produced inconsistent result after apply",
+which is loud but blames the provider for the server discarding accepted input.
+A 400 naming the conflict would be correct.
+
 **Why it matters:** silently-ignored input becomes a lie in Terraform state — the
 practitioner's configuration says one thing, the server holds another, and nothing
 ever reports the difference. A 400 is strictly better: loud, immediate, and it
@@ -114,7 +128,11 @@ error, never a silent drop.
 
 **Today:** rules like "`evidenceType` requires `logLevel: enhanced`" and
 "`shouldLogGenAiPrompt` requires `dataControls.genAIPrompt`" exist only in handler
-code. Similarly `allowedOrBlockedExtensions.riskLevel` is rejected unless
+code. `device_group` adds another: every `mobileOsVersion` os entry must carry
+`latest: true`, or the create is rejected whatever the version — while the spec
+marks `latest` optional and only `enabled`/`version` required. The rejection is a
+bare `VALIDATION_ERROR: failed to create device group` that names no field, so it
+took a six-case bisect against the API to find. Similarly `allowedOrBlockedExtensions.riskLevel` is rejected unless
 `mode = blockByListOrRisk`, and `browserSelfProtection.enforcement` is required
 when `action = enable`.
 

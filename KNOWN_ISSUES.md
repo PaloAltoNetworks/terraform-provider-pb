@@ -115,7 +115,7 @@ report `ok (cached)` without executing. Use `-count=1`.
 
 ## 4. Acceptance test coverage
 
-32 acceptance tests, following `.claude/skills/provider-test-patterns`. Every
+34 acceptance tests, following `.claude/skills/provider-test-patterns`. Every
 resource has `_basic` (with `ImportStateVerify`), `_disappears`, and
 per-attribute tests. `security_rule` adds `_allControlShapes` (one control from
 each of the 24 shapes, exercising the nested lists and the flattened
@@ -137,7 +137,12 @@ unit tests covering the plan modifier — including that `priority` is pinned on
 when `positioning` is unchanged. Its control trees are not yet covered by shape.
 
 `device_group` has `_basic` (rename in place), `_attributes` (one check from each
-of the five common shapes), `_disappears`, and `_repeatedNestedNames`. The last
+of the five common shapes), `_disappears`, `_repeatedNestedNames`, `_deepNesting`
+and `_mobileOsVersion` — 13 of its 28 checks. The last two cover the structures
+nothing else reaches: an object three levels deep (`cs_zta_score`), a list inside
+a list (`registry`, also the only user of the `type_` keyword escape), a
+single-nested object inside list elements (`client_certificate.dn`), and the
+android/ios pair that share a shape but get distinct generated types. The last
 one is deliberate: `mac_os`/`win` appear under both `file_existence` and
 `running_processes`, `systems` under two checks, and `versions` under all three
 `os_version` families, each with a different shape. Codegen gives each its own Go
