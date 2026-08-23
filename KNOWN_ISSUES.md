@@ -39,7 +39,23 @@ INTERNAL_ERROR would both paper over a server bug and were not done.
 
 ---
 
-## 2. Acceptance test coverage
+## 2. Observed once: TestAccSignInRule_positioning flake
+
+Failed once during a full-suite run and has not reproduced since — it passes in
+isolation and in forced uncached full runs. The failure output was not captured,
+so the cause is unknown.
+
+Worth watching rather than chasing. If it recurs, capture the diagnostic before
+re-running: the likely candidates are the concurrency problem in issue 1, or the
+priority recompute that a positioning change triggers across other rules in the
+tenant.
+
+Note when verifying: `go test` caches a passing package result, so a re-run can
+report `ok (cached)` without executing. Use `-count=1`.
+
+---
+
+## 3. Acceptance test coverage
 
 10 acceptance tests, following `.claude/skills/provider-test-patterns`. Both
 resources have `_basic` (with `ImportStateVerify`), `_disappears`, and
@@ -51,7 +67,8 @@ changed and cleared) and `_scope` (all five dimensions).
 `user_group` uses `ParallelTest`; `security_rule` cannot (issue 1). Membership ids
 come from `PB_TEST_USER_IDS`; those tests skip when it is unset.
 
-`sign_in_rule` has the same suite minus controls, which it does not have.
+`sign_in_rule` and `customization_rule` have the same suite, minus the controls
+tests where they do not apply.
 
 Two things remain unverified: 59 of 63 security_rule controls are covered
 structurally, by shape rather than individually, and `customization_rule` and
@@ -59,7 +76,7 @@ structurally, by shape rather than individually, and `customization_rule` and
 
 ---
 
-## 3. Some control fields cannot be imported
+## 4. Some control fields cannot be imported
 
 The API accepts fields it never echoes — `allowedPrinters.allowSaveAsPdf` is sent
 as `true` and the GET returns only `{"action":"allowAny"}`. For a managed resource
@@ -69,7 +86,7 @@ On import there is no prior value to merge against, so it cannot be recovered;
 
 ---
 
-## 4. Duplicate names surface as a misleading API error
+## 5. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -87,7 +104,7 @@ randomising names in tests (issue 4) avoids the collision entirely.
 
 ---
 
-## 5. Fixed, but worth recording: partial applies orphan resources
+## 6. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -106,7 +123,7 @@ clean" makes it permanent.
 
 ---
 
-## 6. `configuration_version` still present on data sources
+## 7. `configuration_version` still present on data sources
 
 Ignored on all resources (it is a query parameter with a `"draft"` default that the
 API never echoes, so it broke every create). Data sources still carry it, where it is
@@ -114,7 +131,7 @@ arguably a legitimate filter. Unreviewed — revisit when data sources are imple
 
 ---
 
-## 7. Codegen cannot see the spec without VPN
+## 8. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -122,7 +139,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 8. Two `controls` fields are dropped by codegen — no longer true, but check
+## 9. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted
