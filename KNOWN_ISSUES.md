@@ -42,8 +42,8 @@ INTERNAL_ERROR would both paper over a server bug and were not done.
 ## 2. `pb_access_and_data_rule` reaches a stable plan only via a plan modifier
 
 **Status:** worked around and registered. The resource is in
-`provider.Resources()` and its plan settles; its acceptance tests are still behind
-the `acctest_access_and_data` build tag.
+`provider.Resources()`, its plan settles, and its acceptance tests run with
+everything else.
 
 The conversions are written — all five nested trees and the 118 object types
 beneath them — and create succeeds. Before the workaround the resource never
@@ -132,8 +132,8 @@ enterprise_browser_policies value that the spec leaves untyped.
 
 Coverage is by shape rather than per control: 59 of security_rule's 63 and most
 of customization_rule's 48 are exercised through a representative of their shape,
-not individually. `access_and_data_rule` has `_basic` and `_disappears` behind the
-`acctest_access_and_data` tag, plus five unit tests covering the plan modifier —
+not individually. `access_and_data_rule` has `_basic` and `_disappears`, plus five
+unit tests covering the plan modifier —
 including that `priority` is pinned only when `positioning` is unchanged. Its
 control trees are not yet covered by shape.
 
