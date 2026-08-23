@@ -69,20 +69,7 @@ On import there is no prior value to merge against, so it cannot be recovered;
 
 ---
 
-## 4. `pb_user_group` exposes both `id` and `user_group_id`
-
-The two always hold the same value. `generator_config.yml` aliases `userGroupId` to
-`id` and also sets `id_attr: user_group_id`, so both land in the schema.
-
-`provider-resources` is explicit: *"If the API has its own identifier, expose it
-under its real meaning and do not add a second, redundant `id`."*
-
-**Fix:** pick one. Removing `id` is the more correct reading, but it is a breaking
-schema change, so it should happen before any release.
-
----
-
-## 5. Duplicate names surface as a misleading API error
+## 4. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -100,7 +87,7 @@ randomising names in tests (issue 4) avoids the collision entirely.
 
 ---
 
-## 6. Fixed, but worth recording: partial applies orphan resources
+## 5. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -119,7 +106,7 @@ clean" makes it permanent.
 
 ---
 
-## 7. `configuration_version` still present on data sources
+## 6. `configuration_version` still present on data sources
 
 Ignored on all resources (it is a query parameter with a `"draft"` default that the
 API never echoes, so it broke every create). Data sources still carry it, where it is
@@ -127,7 +114,7 @@ arguably a legitimate filter. Unreviewed — revisit when data sources are imple
 
 ---
 
-## 8. Codegen cannot see the spec without VPN
+## 7. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -135,7 +122,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 9. Two `controls` fields are dropped by codegen — no longer true, but check
+## 8. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted
