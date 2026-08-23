@@ -78,6 +78,14 @@ def walk_elem(et):
 # the API wire key is unchanged and convert needs no override.
 #
 # Only NESTED attributes generate a Go type, so only those need uniquifying.
+#
+# The suffix is only needed on the *Go type* name, but the generator derives the
+# type name and the Terraform attribute name from this one field — so renaming
+# here also renames the attribute a practitioner writes in HCL. Left alone that
+# produces names like custom_dialog_text_______________. Every rename is
+# therefore recorded and undone on the generated Go afterwards by
+# restore_attr_names.py, which puts the attribute names back and leaves the type
+# names suffixed.
 # ---------------------------------------------------------------------------
 
 NESTED_KINDS = {"single_nested", "list_nested", "set_nested", "map_nested"}
@@ -95,21 +103,25 @@ def pascal(name):
     return _snake_letters.sub(lambda m: m.group(0).replace("_", "").upper(), name)
 
 
-def uniquify_attr(attr, used):
+def uniquify_attr(attr, used, renames):
     kind = next(k for k in attr if k != "name")
     if kind in NESTED_KINDS:
+        # base is the name as pass 1 left it, so a keyword escape (import_) is
+        # preserved and only the dedup suffix is recorded for removal.
         base = attr["name"]
         while pascal(attr["name"]) in used:
             attr["name"] += "_"
         used.add(pascal(attr["name"]))
+        if attr["name"] != base:
+            renames[attr["name"]] = base
     # recurse
     body = attr[next(k for k in attr if k != "name")]
     if kind == "single_nested":
         for a in body.get("attributes", []):
-            uniquify_attr(a, used)
+            uniquify_attr(a, used, renames)
     elif kind in ("list_nested", "set_nested", "map_nested"):
         for a in body.get("nested_object", {}).get("attributes", []):
-            uniquify_attr(a, used)
+            uniquify_attr(a, used, renames)
 
 
 # ---------------------------------------------------------------------------
@@ -143,16 +155,26 @@ def strip_bad_regex(obj):
 
 
 ir = json.load(open(sys.argv[1]))
-for coll in ("resources", "datasources"):
+# {"resource_security_rule": {"rules_": "rules", ...}, ...} — keyed by the
+# package directory tfplugingen-framework will generate, so the restore pass can
+# scope each mapping to the files it came from.
+all_renames = {}
+for coll, prefix in (("resources", "resource"), ("datasources", "datasource")):
     for r in ir.get(coll, []):
         # Pass 1: escape Go keywords
         for a in r["schema"]["attributes"]:
             walk_attr(a)
         # Pass 2: de-duplicate nested type names (per resource)
-        used = set()
+        used, renames = set(), {}
         for a in r["schema"]["attributes"]:
-            uniquify_attr(a, used)
+            uniquify_attr(a, used, renames)
+        if renames:
+            all_renames[f"{prefix}_{r['name']}"] = renames
 # Pass 3: drop RE2-incompatible regex validators (whole IR)
 strip_bad_regex(ir)
 json.dump(ir, open(sys.argv[2], "w"))
-print("escaped Go keywords + de-duplicated nested types + dropped RE2-incompatible regex")
+if len(sys.argv) > 3:
+    json.dump(all_renames, open(sys.argv[3], "w"), indent=2, sort_keys=True)
+total = sum(len(v) for v in all_renames.values())
+print(f"escaped Go keywords + de-duplicated {total} nested type name(s) "
+      f"+ dropped RE2-incompatible regex")
