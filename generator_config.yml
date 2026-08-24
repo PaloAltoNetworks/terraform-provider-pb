@@ -8,6 +8,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - provider
 
   user:
@@ -16,6 +17,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - provider
 
   user_group:
@@ -24,6 +26,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - provider
         - metadata
       attributes:
@@ -36,6 +39,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - provider
         - metadata
       attributes:
@@ -52,6 +56,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - limit
         - includeDeleted
         - user.name
@@ -70,6 +75,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - limit
         - device.hostname
         - user.name
@@ -91,6 +97,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - metadata
         - limit
         - cursor
@@ -101,6 +108,7 @@ data_sources:
       method: GET
     schema:
       ignores:
+        - configurationVersion
         - limit
         - deviceGroup.name
         - deviceGroup.platform

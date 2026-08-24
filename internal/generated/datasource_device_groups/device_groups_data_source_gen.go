@@ -5,14 +5,11 @@ package datasource_device_groups
 import (
 	"context"
 	"fmt"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -21,15 +18,6 @@ import (
 func DeviceGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"configuration_version": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Configuration version to retrieve (draft, active, or version number)",
-				MarkdownDescription: "Configuration version to retrieve (draft, active, or version number)",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("^([dD]raft|[aA]ctive|[1-9][0-9]{0,9}|0CV[0-9A-Z]{26})$"), ""),
-				},
-			},
 			"data": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
@@ -1242,10 +1230,9 @@ func DeviceGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type DeviceGroupsModel struct {
-	ConfigurationVersion types.String  `tfsdk:"configuration_version"`
-	Data                 types.List    `tfsdk:"data"`
-	IncludeTotalCount    types.Bool    `tfsdk:"include_total_count"`
-	PageInfo             PageInfoValue `tfsdk:"page_info"`
+	Data              types.List    `tfsdk:"data"`
+	IncludeTotalCount types.Bool    `tfsdk:"include_total_count"`
+	PageInfo          PageInfoValue `tfsdk:"page_info"`
 }
 
 var _ basetypes.ObjectTypable = DataType{}
@@ -15778,7 +15765,7 @@ func (v MobileDeviceManagementValue) ToObjectValue(ctx context.Context) (basetyp
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"enabled":  v.Enabled,
+			"enabled": v.Enabled,
 			"systems": systems_,
 		})
 
@@ -18775,7 +18762,7 @@ func (v IosValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, dia
 		attributeTypes,
 		map[string]attr.Value{
 			"any": v.Any,
-			"os": os_,
+			"os":  os_,
 		})
 
 	return objVal, diags
@@ -21790,7 +21777,7 @@ func (v OsVersionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		map[string]attr.Value{
 			"enabled": v.Enabled,
 			"linux":   linux,
-			"mac_os": macOs_,
+			"mac_os":  macOs_,
 			"negate":  v.Negate,
 			"windows": windows,
 		})
@@ -23072,7 +23059,7 @@ func (v MacOs_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"any":       v.Any,
+			"any":      v.Any,
 			"versions": versions_,
 		})
 
@@ -23920,7 +23907,7 @@ func (v WindowsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"any":        v.Any,
+			"any":      v.Any,
 			"versions": versions__,
 		})
 
@@ -27058,9 +27045,9 @@ func (v RunningProcessesValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"enabled":  v.Enabled,
-			"mac_os": macOs__,
-			"negate":   v.Negate,
+			"enabled": v.Enabled,
+			"mac_os":  macOs__,
+			"negate":  v.Negate,
 			"win":     win_,
 		})
 

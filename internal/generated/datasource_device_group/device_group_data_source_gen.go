@@ -5,14 +5,11 @@ package datasource_device_group
 import (
 	"context"
 	"fmt"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -1149,15 +1146,6 @@ func DeviceGroupDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 				Computed: true,
 			},
-			"configuration_version": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Configuration version to retrieve (draft, active, or version number)",
-				MarkdownDescription: "Configuration version to retrieve (draft, active, or version number)",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("^([dD]raft|[aA]ctive|[1-9][0-9]{0,9}|0CV[0-9A-Z]{26})$"), ""),
-				},
-			},
 			"created_at": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Created at timestamp",
@@ -1204,16 +1192,15 @@ func DeviceGroupDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type DeviceGroupModel struct {
-	Attributes           AttributesValue `tfsdk:"attributes"`
-	ConfigurationVersion types.String    `tfsdk:"configuration_version"`
-	CreatedAt            types.String    `tfsdk:"created_at"`
-	CreatedBy            types.String    `tfsdk:"created_by"`
-	Devices              types.List      `tfsdk:"devices"`
-	Id                   types.String    `tfsdk:"id"`
-	Name                 types.String    `tfsdk:"name"`
-	Platform             types.String    `tfsdk:"platform"`
-	UpdatedAt            types.String    `tfsdk:"updated_at"`
-	UpdatedBy            types.String    `tfsdk:"updated_by"`
+	Attributes AttributesValue `tfsdk:"attributes"`
+	CreatedAt  types.String    `tfsdk:"created_at"`
+	CreatedBy  types.String    `tfsdk:"created_by"`
+	Devices    types.List      `tfsdk:"devices"`
+	Id         types.String    `tfsdk:"id"`
+	Name       types.String    `tfsdk:"name"`
+	Platform   types.String    `tfsdk:"platform"`
+	UpdatedAt  types.String    `tfsdk:"updated_at"`
+	UpdatedBy  types.String    `tfsdk:"updated_by"`
 }
 
 var _ basetypes.ObjectTypable = AttributesType{}
@@ -14919,7 +14906,7 @@ func (v MobileDeviceManagementValue) ToObjectValue(ctx context.Context) (basetyp
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"enabled":  v.Enabled,
+			"enabled": v.Enabled,
 			"systems": systems_,
 		})
 
@@ -17916,7 +17903,7 @@ func (v IosValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, dia
 		attributeTypes,
 		map[string]attr.Value{
 			"any": v.Any,
-			"os": os_,
+			"os":  os_,
 		})
 
 	return objVal, diags
@@ -20931,7 +20918,7 @@ func (v OsVersionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		map[string]attr.Value{
 			"enabled": v.Enabled,
 			"linux":   linux,
-			"mac_os": macOs_,
+			"mac_os":  macOs_,
 			"negate":  v.Negate,
 			"windows": windows,
 		})
@@ -22213,7 +22200,7 @@ func (v MacOs_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"any":       v.Any,
+			"any":      v.Any,
 			"versions": versions_,
 		})
 
@@ -23061,7 +23048,7 @@ func (v WindowsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"any":        v.Any,
+			"any":      v.Any,
 			"versions": versions__,
 		})
 
@@ -26199,9 +26186,9 @@ func (v RunningProcessesValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"enabled":  v.Enabled,
-			"mac_os": macOs__,
-			"negate":   v.Negate,
+			"enabled": v.Enabled,
+			"mac_os":  macOs__,
+			"negate":  v.Negate,
 			"win":     win_,
 		})
 

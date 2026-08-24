@@ -4,10 +4,7 @@ package datasource_user_group
 
 import (
 	"context"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 )
@@ -15,15 +12,6 @@ import (
 func UserGroupDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"configuration_version": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Configuration version to retrieve (draft, active, or version number)",
-				MarkdownDescription: "Configuration version to retrieve (draft, active, or version number)",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("^([dD]raft|[aA]ctive|[1-9][0-9]{0,9}|0CV[0-9A-Z]{26})$"), ""),
-				},
-			},
 			"created_at": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Created at",
@@ -49,9 +37,8 @@ func UserGroupDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type UserGroupModel struct {
-	ConfigurationVersion types.String `tfsdk:"configuration_version"`
-	CreatedAt            types.String `tfsdk:"created_at"`
-	Id                   types.String `tfsdk:"id"`
-	LastUpdated          types.String `tfsdk:"last_updated"`
-	Name                 types.String `tfsdk:"name"`
+	CreatedAt   types.String `tfsdk:"created_at"`
+	Id          types.String `tfsdk:"id"`
+	LastUpdated types.String `tfsdk:"last_updated"`
+	Name        types.String `tfsdk:"name"`
 }

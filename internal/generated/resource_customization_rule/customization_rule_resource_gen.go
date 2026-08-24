@@ -10906,7 +10906,7 @@ func (v AutomaticClientCertificateSelectionValue) ToObjectValue(ctx context.Cont
 		attributeTypes,
 		map[string]attr.Value{
 			"action": v.Action,
-			"rules": rules_,
+			"rules":  rules_,
 		})
 
 	return objVal, diags
@@ -33894,7 +33894,7 @@ func (v WelcomeValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 		map[string]attr.Value{
 			"description": v.Description,
 			"enabled":     v.Enabled,
-			"link":       link_,
+			"link":        link_,
 			"title":       v.Title,
 		})
 
@@ -39900,7 +39900,7 @@ func (v SidebarValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"action":     v.Action,
+			"action":    v.Action,
 			"shortcuts": shortcuts_,
 		})
 

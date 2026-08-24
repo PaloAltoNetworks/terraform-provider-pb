@@ -147,7 +147,30 @@ validators.
 
 ---
 
-## 4. Policy rules cannot be created concurrently
+## 4. Group membership cannot be read back on a draft tenant
+
+**Today:** `pb_user_group` cannot refresh `user_ids`. Writes land in the draft
+configuration version, and no read path can see draft membership:
+
+- `GET /v1/user-groups/{id}` returns no members at all — only `id`, `name`,
+  `provider` and timestamps. Same for the list endpoint.
+- The only membership read is `GET /v1/users?groupId=`, which rejects the
+  version parameter outright:
+  `400 unsupported query parameter(s): configurationVersion`
+- A freshly created group exists only in draft; it 404s under
+  `configurationVersion=active`.
+
+**Why it matters:** the provider writes members, cannot read them back, and so
+plans to add them again on every run. Two acceptance tests fail on this and the
+attribute is effectively unusable.
+
+**What would fix it:** either return members on `GET /v1/user-groups/{id}` (which
+is version-aware), or accept `configurationVersion` on `/v1/users`. The first is
+better — it removes a second round trip.
+
+---
+
+## 5. Policy rules cannot be created concurrently
 
 **Today:** creating rules in parallel in one tenant fails. Reproduced without
 Terraform — three concurrent POSTs to `/v1/policy/security/rules`, identical but
@@ -171,7 +194,7 @@ status (409/429) so clients can back off. A plausible cause is the server-assign
 
 ---
 
-## 5. Duplicate names report as an internal-sounding error
+## 6. Duplicate names report as an internal-sounding error
 
 **Today:** creating a user group whose name already exists returns:
 

@@ -5,14 +5,11 @@ package datasource_user_groups
 import (
 	"context"
 	"fmt"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -21,15 +18,6 @@ import (
 func UserGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"configuration_version": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Configuration version to retrieve (draft, active, or version number)",
-				MarkdownDescription: "Configuration version to retrieve (draft, active, or version number)",
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile("^([dD]raft|[aA]ctive|[1-9][0-9]{0,9}|0CV[0-9A-Z]{26})$"), ""),
-				},
-			},
 			"data": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
@@ -98,10 +86,9 @@ func UserGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type UserGroupsModel struct {
-	ConfigurationVersion types.String  `tfsdk:"configuration_version"`
-	Data                 types.List    `tfsdk:"data"`
-	IncludeTotalCount    types.Bool    `tfsdk:"include_total_count"`
-	PageInfo             PageInfoValue `tfsdk:"page_info"`
+	Data              types.List    `tfsdk:"data"`
+	IncludeTotalCount types.Bool    `tfsdk:"include_total_count"`
+	PageInfo          PageInfoValue `tfsdk:"page_info"`
 }
 
 var _ basetypes.ObjectTypable = DataType{}

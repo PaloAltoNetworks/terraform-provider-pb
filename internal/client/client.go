@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
@@ -92,7 +93,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body any) ([]byte,
 		}
 		reader = bytes.NewReader(b)
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.BaseURL+path, reader)
+	req, err := http.NewRequestWithContext(ctx, method, c.BaseURL+withDraftVersion(method, path), reader)
 	if err != nil {
 		return nil, err
 	}
@@ -114,4 +115,53 @@ func (c *Client) Do(ctx context.Context, method, path string, body any) ([]byte,
 		return raw, fmt.Errorf("%s %s -> %d: %s", method, path, resp.StatusCode, string(raw))
 	}
 	return raw, nil
+}
+
+// Writes land in the tenant's draft configuration version, and the active
+// version does not see them until the draft is published — a freshly created
+// entity 404s under configurationVersion=active. Reads must therefore be
+// draft-scoped, or the provider writes an entity and immediately fails to read
+// it back.
+//
+// The parameter is only accepted by endpoints serving versioned configuration.
+// Devices, users, user-requests and the integrations are runtime or identity
+// data with no versions, and reject it outright:
+//
+//	GET /v1/users?groupId=...&configurationVersion=draft
+//	-> 400 unsupported query parameter(s): configurationVersion
+//
+// so those paths are left alone.
+const draftVersionParam = "configurationVersion=draft"
+
+// unversionedPrefixes are the paths that do not accept configurationVersion.
+// Listed as prefixes because each covers both the collection and the item.
+var unversionedPrefixes = []string{
+	"/v1/users",
+	"/v1/devices",
+	"/v1/user-requests",
+	"/v1/integrations/",
+	"/v1/configuration-management/",
+	"/v1/applications/categories",
+	"/v1/applications/plugins",
+}
+
+// withDraftVersion adds configurationVersion=draft to a GET on a versioned
+// endpoint. Only GET: writes target the draft implicitly, and the parameter is
+// not a write-side input.
+func withDraftVersion(method, path string) string {
+	if method != http.MethodGet {
+		return path
+	}
+	for _, prefix := range unversionedPrefixes {
+		if strings.HasPrefix(path, prefix) {
+			return path
+		}
+	}
+	if strings.Contains(path, "configurationVersion=") {
+		return path // caller was explicit; leave it
+	}
+	if strings.Contains(path, "?") {
+		return path + "&" + draftVersionParam
+	}
+	return path + "?" + draftVersionParam
 }
