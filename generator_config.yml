@@ -278,3 +278,95 @@ resources:
         - configurationVersion
     terraform:
       read_only_attrs: [id]
+
+  # Policy sections group rules within a policy. All four families share the same
+  # request/response schemas ($ref-identical, not merely similar) and differ only
+  # in path, so these four entries are the same block four times over.
+  #
+  # update is PATCH rather than PUT: SectionUpdateRequest (PUT) accepts only
+  # `name`, while SectionPatchRequest accepts `name` and `positioning`. A move is
+  # an update, so PUT alone cannot express one.
+
+  security_section:
+    create:
+      path: /v1/policy/security/sections
+      method: POST
+    read:
+      path: /v1/policy/security/sections/{id}
+      method: GET
+    update:
+      path: /v1/policy/security/sections/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/security/sections/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+        - configurationVersion
+    terraform:
+      read_only_attrs: [id]
+
+  sign_in_section:
+    create:
+      path: /v1/policy/sign-in/sections
+      method: POST
+    read:
+      path: /v1/policy/sign-in/sections/{id}
+      method: GET
+    update:
+      path: /v1/policy/sign-in/sections/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/sign-in/sections/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+        - configurationVersion
+    terraform:
+      read_only_attrs: [id]
+
+  customization_section:
+    create:
+      path: /v1/policy/customization/sections
+      method: POST
+    read:
+      path: /v1/policy/customization/sections/{id}
+      method: GET
+    update:
+      path: /v1/policy/customization/sections/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/customization/sections/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+        - configurationVersion
+    terraform:
+      read_only_attrs: [id]
+
+  access_and_data_section:
+    create:
+      path: /v1/policy/access-and-data/sections
+      method: POST
+    read:
+      path: /v1/policy/access-and-data/sections/{id}
+      method: GET
+    update:
+      path: /v1/policy/access-and-data/sections/{id}
+      method: PATCH
+    delete:
+      path: /v1/policy/access-and-data/sections/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - metadata
+        - provider
+        - configurationVersion
+    terraform:
+      read_only_attrs: [id]
