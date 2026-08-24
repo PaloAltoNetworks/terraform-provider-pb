@@ -129,46 +129,70 @@ report `ok (cached)` without executing. Use `-count=1`.
 
 ---
 
-## 4. The staging tenant used for testing is corrupted
+## 4. `pb_user_group` cannot refresh `user_ids`
 
-Not a provider or API defect, and not something to design around. Recorded
-because diagnosing it from the outside costs hours.
+**Status:** two acceptance tests fail on this — `TestAccUserGroup_basic` and
+`_rename`. Everything else in the resource works.
 
-Creating a rule with `positioning.target.sectionId` set returns a deterministic
-500 on this tenant — 0 successes in 12 attempts, against 20/20 for the identical
-payload with `sectionId` null or absent. The public API surfaces only:
+A group created through the API lives in the tenant's draft configuration
+version; it 404s under `configurationVersion=active`. Its members are written
+there too. But the group's own GET returns no members at all — only `id`, `name`,
+`provider` and timestamps — so membership has to come from
+`GET /v1/users?groupId=`, and that endpoint does not accept
+`configurationVersion` (400). It can only resolve against the active version,
+where the draft group does not exist.
+
+So `ListMembers` returns nothing, `user_ids` goes null in state, and the next
+plan wants to add the members again:
 
 ```
-500 {"code":"INTERNAL_ERROR","message":"Failed to create rule"}
+~ resource "pb_user_group" "test" {
+    + user_ids = [ "0UR01KT760...", "0UR01KTPQW..." ]
+  }
 ```
 
-The `public-api` pod logs the real cause:
+Confirmed in `cloud-apps` rather than inferred: `user_groups` gained
+`configuration_version_id` in migration `20260226182642_user_group_draft`, and
+`user_group_users` FKs to the group row, so the association is versioned with its
+group. `users` has no such column and cannot exist in a draft, which is why the
+parameter is absent from `/v1/users`.
+
+Two earlier diagnoses of this were wrong and are recorded so they are not
+repeated: it is not that membership fails to write (an unvalidated bogus user id
+also returns 201, which says nothing about the write), and it is not an
+scm-vs-local provider mismatch (a `cie` user behaves identically).
+
+**No provider-side fix exists.** The read path is missing; see API_REQUESTS #4.
+
+---
+
+## 5. Historical: the first staging tenant was corrupted
+
+Kept because the symptom is distinctive and cost hours. Superseded — testing
+moved to a healthy tenant on 2026-08-24.
+
+On the old tenant, creating a rule with `positioning.target.sectionId` returned a
+deterministic 500 (0 successes in 12 attempts, against 20/20 without it). The
+`public-api` pod logs showed the rule being created and the move into the section
+then failing:
 
 ```
-[WARN]  failed to move id: 0RL...  to position {10 0SR...}.
+[WARN]  failed to move id: 0RL... to position {10 0SR...}.
 [ERROR] failed to move rule to requested position
 [WARN]  draft mode flag enabled but no configuration versions exist,
         treating as disabled
 ```
 
-The rule is created, the move into the section fails, and the whole request
-500s. The create is rolled back — both rule ids returned NOT_FOUND afterwards —
-so this orphans nothing.
-
-The last warning is the tenant defect: draft mode is on with no configuration
-versions. `PATCH /positions` and rule `PATCH` place a rule in a section fine on
-the same tenant; only the create path fails.
-
-**On a healthy tenant, creating a rule directly into a section works**, so
-`section_id` should be modelled as an ordinary create-time field. Do not build a
-create-then-PATCH workaround for this.
+The last line was the tenant defect. The create was rolled back, so it orphaned
+nothing. On the current tenant the same call succeeds 3/3 and the rules read back
+with the correct section, so `section_id` is an ordinary create-time field.
 
 Worth knowing for whoever reads pod logs next: the service is `public-api` (not
 `device-service`), and `.claude/skills/chronosphere-viewer` has the query recipe.
 
 ---
 
-## 5. Acceptance test coverage
+## 6. Acceptance test coverage
 
 38 acceptance tests, following `.claude/skills/provider-test-patterns`. Every
 resource has `_basic` (with `ImportStateVerify`), `_disappears`, and
@@ -178,7 +202,10 @@ each of the 24 shapes, exercising the nested lists and the flattened
 changed and cleared) and `_scope` (all five dimensions).
 
 `user_group` uses `ParallelTest`; `security_rule` cannot (issue 1). Membership ids
-come from `PB_TEST_USER_IDS`; those tests skip when it is unset.
+come from `PB_TEST_USER_IDS`; those tests skip when it is unset, and
+`_userIDs` needs three ids where the current tenant has three users total.
+Two of the `user_group` tests fail for the reason in issue 4, not for anything
+the provider does.
 
 `sign_in_rule` and `customization_rule` have the same suite, minus the controls
 tests where they do not apply. customization_rule additionally covers its flat
@@ -212,7 +239,7 @@ which no other test would notice.
 
 ---
 
-## 6. Some control fields cannot be imported
+## 7. Some control fields cannot be imported
 
 The API accepts fields it never echoes — `allowedPrinters.allowSaveAsPdf` is sent
 as `true` and the GET returns only `{"action":"allowAny"}`. For a managed resource
@@ -222,7 +249,7 @@ On import there is no prior value to merge against, so it cannot be recovered;
 
 ---
 
-## 7. Enum values on list elements lose their plan-time validator
+## 8. Enum values on list elements lose their plan-time validator
 
 `stringvalidator.OneOf` is generated for a scalar enum attribute but not for the
 elements of a list. `device_group`'s vendor lists are the clearest case:
@@ -243,7 +270,7 @@ the validator to the element type, or the lists could be hand-validated.
 
 ---
 
-## 8. Duplicate names surface as a misleading API error
+## 9. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -253,15 +280,15 @@ Creating a user group whose name already exists returns:
 
 There is nothing in that message about names or conflicts. This cost significant
 debugging time, and it compounds with partial applies: a create that succeeds
-server-side but then fails in the provider (as issue 9 did) leaves an orphan, and
+server-side but then fails in the provider (as issue 10 did) leaves an orphan, and
 every retry afterwards hits this error and looks like a fresh validation failure.
 
 **Mitigations:** `dev/terraform/cleanup.sh` removes leftover `tf-test-*` groups, and
-randomising names in tests (issue 5) avoids the collision entirely.
+randomising names in tests (issue 6) avoids the collision entirely.
 
 ---
 
-## 9. Fixed, but worth recording: partial applies orphan resources
+## 10. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -280,15 +307,25 @@ clean" makes it permanent.
 
 ---
 
-## 10. `configuration_version` still present on data sources
+## 11. Fixed: `configuration_version` is no longer a practitioner concern
 
-Ignored on all resources (it is a query parameter with a `"draft"` default that the
-API never echoes, so it broke every create). Data sources still carry it, where it is
-arguably a legitimate filter. Unreviewed — revisit when data sources are implemented.
+It was ignored on resources (a query parameter with a `"draft"` default that the
+API never echoes, so it broke every create) but still generated on four data
+sources, where it looked like a legitimate filter.
+
+It is not one. Reads must be draft-scoped or the provider cannot read back what
+it just wrote, so the version is now chosen in one place — `withDraftVersion` in
+`internal/client` — and applied to every GET on a versioned endpoint. Choosing it
+is not the practitioner's decision, so the attribute is ignored everywhere and no
+longer appears in any generated schema.
+
+The 15 endpoints serving unversioned runtime data (users, devices, user-requests,
+integrations, configuration-management) reject the parameter with a 400 and are
+skipped by prefix.
 
 ---
 
-## 11. Codegen cannot see the spec without VPN
+## 12. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -296,7 +333,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 12. Two `controls` fields are dropped by codegen — no longer true, but check
+## 13. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted

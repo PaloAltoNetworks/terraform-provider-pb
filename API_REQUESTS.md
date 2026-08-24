@@ -147,26 +147,39 @@ validators.
 
 ---
 
-## 4. Group membership cannot be read back on a draft tenant
+## 4. `/v1/users` does not accept `configurationVersion`
 
-**Today:** `pb_user_group` cannot refresh `user_ids`. Writes land in the draft
-configuration version, and no read path can see draft membership:
+**Today:** `configurationVersionParameter` is referenced by 28 paths in
+`mtls-devices.yml`, including both `/v1/user-groups` and `/v1/user-groups/{id}`,
+and defaults to `draft`. `/v1/users` is not one of them — it declares 12 query
+parameters and that is not among them, so it resolves only against the active
+version:
 
-- `GET /v1/user-groups/{id}` returns no members at all — only `id`, `name`,
-  `provider` and timestamps. Same for the list endpoint.
-- The only membership read is `GET /v1/users?groupId=`, which rejects the
-  version parameter outright:
-  `400 unsupported query parameter(s): configurationVersion`
-- A freshly created group exists only in draft; it 404s under
-  `configurationVersion=active`.
+```
+GET /v1/users?groupId=<id>&configurationVersion=draft
+-> 400 unsupported query parameter(s): configurationVersion
+```
 
-**Why it matters:** the provider writes members, cannot read them back, and so
-plans to add them again on every run. Two acceptance tests fail on this and the
-attribute is effectively unusable.
+**Why it matters:** membership is the one part of a user group the group's own
+GET does not return, so it has to be read from `/v1/users?groupId=`. A group
+created through the API lives in the draft — it 404s under
+`configurationVersion=active` — and its members are therefore invisible to the
+only endpoint that can report them. The provider writes `user_ids`, cannot read
+them back, and plans to add them again on every run.
 
-**What would fix it:** either return members on `GET /v1/user-groups/{id}` (which
-is version-aware), or accept `configurationVersion` on `/v1/users`. The first is
-better — it removes a second round trip.
+This is a read gap, not a write failure. The membership is written: `user_groups`
+carries `configuration_version_id` (added in `20260226182642_user_group_draft`),
+and `user_group_users` hangs off the draft group row, so the association is
+versioned with its group. `users` itself has no `configuration_version_id` and
+cannot exist in a draft, which is presumably why the parameter was left off.
+
+**What would fix it:** add `configurationVersionParameter` to
+`/oas-mtls/v1/users` and scope the `groupId` filter to the requested version.
+Users are unversioned, so the parameter would only affect which group rows the
+filter resolves against.
+
+Alternatively, return members on `GET /v1/user-groups/{id}`, which is already
+version-aware. That would also remove a round trip.
 
 ---
 
