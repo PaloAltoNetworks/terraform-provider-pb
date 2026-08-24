@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -62,17 +63,53 @@ func accessAndDataRoundTripFixture() map[string]any {
 			"customDialogText":          dialog("access"),
 			"enforceRedirectDialogText": dialog("access.enforceRedirectDialogText"),
 			"userPrompt":                prompt("10"),
+			"customLabel":               map[string]any{"color": "#F01370", "icon": "Bank", "name": "name@customLabel"},
+			"enforceRedirect":           map[string]any{"url": "https://example.com/enforceRedirect", "autoRedirect": true},
+			"webpageFrame":              map[string]any{"color": "#0094FF", "text": "text@webpageFrame"},
 			"openInPrismaBrowser": map[string]any{
 				"redirectToPrismaBrowser": true,
 				"customDialogText":        dialog("access.openInPrismaBrowser"),
 			},
 		},
 		// {accessMode, specific} is the fourth-most-reused shape, at five paths.
+		//
+		// tenantConditions is the other cross-wiring hazard in this resource: its
+		// eight vendors reduce to three shapes, so google/googleCloudConsole are
+		// indistinguishable by type, as are claudeai/openai. Each gets values
+		// naming its own vendor.
 		"applications": map[string]any{
-			"saas":         map[string]any{"accessMode": "any"},
-			"private":      map[string]any{"accessMode": "none"},
-			"localDesktop": map[string]any{"accessMode": "none"},
-			"nonWeb":       map[string]any{"accessMode": "none"},
+			// Only saas.specific carries urls and webClassifications; the other
+			// three are applicationIds alone, and applicationGroups keys on
+			// applicationGroupIds instead.
+			"saas": map[string]any{
+				"accessMode": "specific",
+				"specific": map[string]any{
+					"applicationIds":     []any{"app@saas"},
+					"urls":               []any{map[string]any{"url": "https://example.com/saas", "strict_mode": true}},
+					"webClassifications": []any{"saas-classification"},
+				},
+			},
+			"private":      map[string]any{"accessMode": "specific", "specific": map[string]any{"applicationIds": []any{"app@private"}}},
+			"localDesktop": map[string]any{"accessMode": "specific", "specific": map[string]any{"applicationIds": []any{"app@localDesktop"}}},
+			"nonWeb": map[string]any{
+				"accessMode":            "specific",
+				"allowManualConnection": true,
+				"specific":              map[string]any{"applicationIds": []any{"app@nonWeb"}},
+			},
+			"applicationGroups": map[string]any{
+				"accessMode": "specific",
+				"specific":   map[string]any{"applicationGroupIds": []any{"group@applicationGroups"}},
+			},
+			"tenantConditions": map[string]any{
+				"aws":                map[string]any{"accountIds": []any{"acct@aws"}, "regions": []any{"eu-west-1"}},
+				"claudeai":           map[string]any{"accountIds": []any{"acct@claudeai"}, "domains": []any{"claudeai.example"}},
+				"openai":             map[string]any{"accountIds": []any{"acct@openai"}, "domains": []any{"openai.example"}},
+				"github":             map[string]any{"accountIds": []any{"acct@github"}},
+				"google":             map[string]any{"domains": []any{"google.example"}},
+				"googleCloudConsole": map[string]any{"domains": []any{"googleCloudConsole.example"}},
+				"microsoft365":       map[string]any{"domains": []any{"microsoft365.example"}, "resourceHosts": []any{"host@microsoft365"}},
+				"slack":              map[string]any{"workspaceNames": []any{"workspace@slack"}},
+			},
 		},
 		"tracking": map[string]any{
 			"logLevel": "on",
@@ -93,6 +130,25 @@ func accessAndDataRoundTripFixture() map[string]any {
 				"customDialogText": dialog("readOnlyWebpage"),
 				"userPrompt":       prompt("540"),
 			},
+			"dlpProfile": map[string]any{"id": "id@dlpProfile", "name": "name@dlpProfile"},
+			"userAgent":  map[string]any{"mode": "custom", "additionalComponent": "component@userAgent"},
+			"webUserInteraction": map[string]any{
+				"action":    "disable",
+				"selectors": []any{map[string]any{"name": "name@webUserInteraction", "selector": "selector@webUserInteraction"}},
+			},
+			"webpageWatermarking": map[string]any{
+				"action": "enable",
+				"settings": map[string]any{
+					"densityLevel": "high", "logoColor": "white", "opacityPercentage": 42,
+					"rotationDegrees": "45", "showCompanyLogo": true, "showQrCode": false,
+					"showTextDetails": true,
+				},
+			},
+			"customHttpHeader":         map[string]any{"mode": "custom", "customHeaderName": "name@customHttpHeader", "customHeaderValue": "value@customHttpHeader"},
+			"developerToolsOnWebPages": map[string]any{"action": "block"},
+			"microphone":               map[string]any{"action": "block"},
+			"shareWithAiAssistant":     map[string]any{"action": "block"},
+			"camera":                   map[string]any{"action": "block"},
 			"genAIPrompt": map[string]any{
 				"action":           "block",
 				"customDialogText": dialog("genAIPrompt"),
@@ -100,6 +156,7 @@ func accessAndDataRoundTripFixture() map[string]any {
 			"livePageScanning": map[string]any{
 				"action":           "block",
 				"customDialogText": dialog("livePageScanning"),
+				"oauthProtection":  map[string]any{"active": true, "strictMode": false},
 			},
 			"maliciousFileProtection": map[string]any{
 				"action":           "block",
@@ -119,6 +176,9 @@ func accessAndDataRoundTripFixture() map[string]any {
 				"fileDownload": map[string]any{
 					"action":           "block",
 					"customDialogText": dialog("fileProtection.fileDownload"),
+					"fileSha256Filter": map[string]any{"operator": "allow", "hashes": []any{"hash@fileDownload"}},
+					"fileSizeLimit":    map[string]any{"operator": "lessThan", "value": 10, "unit": "MB"},
+					"fileTypeFilter":   map[string]any{"operator": "in", "customExtensions": []any{"ext@fileDownload"}},
 					"beforeDownload": map[string]any{
 						"mfaRequired": true,
 						"userPrompt":  prompt("86400"),
@@ -127,6 +187,8 @@ func accessAndDataRoundTripFixture() map[string]any {
 				"fileUpload": map[string]any{
 					"action":           "block",
 					"customDialogText": dialog("fileProtection.fileUpload"),
+					"fileSizeLimit":    map[string]any{"operator": "greaterThan", "value": 20, "unit": "KB"},
+					"fileTypeFilter":   map[string]any{"operator": "notIn", "customExtensions": []any{"ext@fileUpload"}},
 					"beforeUpload": map[string]any{
 						"mfaRequired": false,
 						"userPrompt":  prompt("129600"),
@@ -242,6 +304,24 @@ func diffSubtree(t *testing.T, path string, want, got any) {
 				continue
 			}
 			diffSubtree(t, path+"."+k, wv, gv)
+		}
+	case int:
+		// JSON numbers come back as float64.
+		if g, ok := got.(float64); !ok || int(g) != w {
+			t.Errorf("%s: got %v, want %d", path, got, w)
+		}
+	case []any:
+		g, ok := got.([]any)
+		if !ok {
+			t.Errorf("%s: expected a list, got %T (%v)", path, got, got)
+			return
+		}
+		if len(g) != len(w) {
+			t.Errorf("%s: got %d elements, want %d", path, len(g), len(w))
+			return
+		}
+		for i := range w {
+			diffSubtree(t, fmt.Sprintf("%s[%d]", path, i), w[i], g[i])
 		}
 	default:
 		if want != got {
