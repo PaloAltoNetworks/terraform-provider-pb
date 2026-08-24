@@ -22,4 +22,9 @@ provider "pb" {
 
 ### Optional
 
-- `endpoint` (String) Example provider attribute
+- `auth_url` (String) OAuth2 token endpoint URL. May also be set via the `PB_AUTH_URL` environment variable. Defaults to production.
+- `client_id` (String) Service-account client ID. May also be set via the `PB_CLIENT_ID` environment variable.
+- `client_secret` (String, Sensitive) Service-account client secret. May also be set via the `PB_CLIENT_SECRET` environment variable.
+- `endpoint` (String) PB API endpoint URL. May also be set via the `PB_ENDPOINT` environment variable. Defaults to production.
+- `skip_credentials_validation` (Boolean) Skip the identity validation normally performed during provider configuration. Useful for testing or air-gapped environments.
+- `tsg_id` (String) Tenant Service Group ID, sent as OAuth scope `tsg_id:<id>`. May also be set via the `PB_TSG_ID` environment variable.

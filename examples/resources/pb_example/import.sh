@@ -1,1 +1,0 @@
-terraform import pb_example.test "id-123"

@@ -331,11 +331,36 @@ skipped by prefix.
 
 ---
 
-## 12. Codegen cannot see the spec without VPN
+## 12. Docs and CI
 
-`scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
-which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
-`PB_SPEC_URL=file:///path/to/spec.yaml` works around it for offline runs.
+`make generate` renders `docs/` from the schemas plus `examples/`, and every
+registered resource now has both. The template's `pb_example` scaffolding is
+gone — it documented a resource that never existed.
+
+`type_` and `import_` appear in the docs as attribute names. They are the
+Go-keyword escapes from `escape_go_keywords.py` pass 1, not the dedup suffixes
+that issue 11 removed, and they are load-bearing: the generator cannot emit a Go
+field called `type`. They are the one place the implementation still shows
+through to practitioners.
+
+CI is split by what it can reach:
+
+- `test.yml` runs on pull requests: build, lint, docs-drift, and **unit tests
+  only**. It deliberately does not set `TF_ACC`. Forks have no secrets, and with
+  `TF_ACC=1` and no credentials every `TestAcc*` skips while the job still exits
+  0 — indistinguishable from a green run.
+- `nightly.yml` runs at 02:00 UTC: regenerates from the live spec and reports
+  drift, then runs the full acceptance suite against staging. It fails loudly if
+  the credentials are missing, for the reason above, and uses `-count=1` because
+  a cached `ok` would report success without contacting the API.
+
+The nightly is serialised on a `concurrency` group: there is one staging tenant
+and the tests create real rules in it, so overlapping runs would fight over names
+and priorities.
+
+**Note:** an earlier version of this entry said the spec was unreachable without
+VPN. It is not — `idm.staging.talon-sec.com` resolves publicly and the nightly
+fetches it directly. `PB_SPEC_URL` still overrides it for offline runs.
 
 ---
 

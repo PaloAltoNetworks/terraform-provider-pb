@@ -52,9 +52,15 @@ jobs:
           git diff --compact-summary --exit-code || \
             (echo; echo "Unexpected difference in directories after code generation. Run 'make generate' command and commit."; exit 1)
 
-  # Run acceptance tests in a matrix with Terraform CLI versions
+  # Unit tests only, across Terraform CLI versions.
+  #
+  # This deliberately does NOT set TF_ACC. Acceptance tests need credentials for
+  # a real tenant, which pull requests from forks cannot have; with TF_ACC set
+  # and no credentials every TestAcc* skips and the job still exits 0, which
+  # looks identical to a passing run. The acceptance suite runs in nightly.yml,
+  # where the credentials exist and their absence is a hard failure.
   test:
-    name: 'Acceptance Tests: Terraform ${{ matrix.terraform }}'
+    name: 'Unit Tests: Terraform ${{ matrix.terraform }}'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -76,7 +82,5 @@ jobs:
           terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
       - run: go mod download
-      - env:
-          TF_ACC: "1"
-        run: go test -v -cover ./internal/provider/
+      - run: go test -v -cover -count=1 ./...
         timeout-minutes: 10

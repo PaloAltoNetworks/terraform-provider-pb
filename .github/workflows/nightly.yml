@@ -1,0 +1,156 @@
+# Nightly regeneration and acceptance run against the staging tenant.
+#
+# Separate from test.yml because both halves need things a pull request cannot
+# have: the upstream OpenAPI spec, and credentials for a real tenant. Pull
+# requests from forks get neither, which is why the acceptance job here fails
+# loudly when credentials are absent rather than skipping — a suite where every
+# TestAcc* skips still exits 0, and that is indistinguishable from a green run.
+name: Nightly
+
+on:
+  schedule:
+    # 02:00 UTC daily, outside working hours in both IL and US.
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      run_acceptance:
+        description: 'Run the acceptance suite against staging'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# One staging tenant, and the acceptance tests create and delete real rules in
+# it. Overlapping runs would fight over names and priorities, so queue instead
+# of cancelling: a half-finished run leaves resources behind.
+concurrency:
+  group: nightly-staging
+  cancel-in-progress: false
+
+jobs:
+  # Regenerate from the live spec and report drift. This is the job that notices
+  # the API changing underneath us — a new field, a changed enum, a resource the
+  # generator starts or stops emitting.
+  schema-drift:
+    name: Schema drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - name: Install codegen tools
+        run: |
+          go install github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@latest
+          go install github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@latest
+          python3 -m pip install --quiet httpie
+
+      - name: Regenerate from the live spec
+        env:
+          PB_SPEC_URL: ${{ vars.PB_SPEC_URL || 'https://idm.staging.talon-sec.com/oas-mtls-federated' }}
+        run: make generate-schemas
+
+      - name: Report drift
+        run: |
+          if git diff --quiet -- internal/generated generator_config.yml; then
+            echo "No drift: generated code matches the live spec."
+            exit 0
+          fi
+          echo "::warning::The live spec no longer matches the committed generated code."
+          git diff --compact-summary -- internal/generated
+          echo
+          echo "Run 'make generate-schemas' locally, review, and commit."
+          exit 1
+
+      - name: Upload the regenerated tree
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: regenerated-schemas
+          path: internal/generated/
+          retention-days: 7
+
+  # The real acceptance suite, against staging. test.yml cannot do this: it runs
+  # on pull requests, where secrets are unavailable to forks.
+  acceptance:
+    name: Acceptance (staging)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: github.event_name == 'schedule' || inputs.run_acceptance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: 'go.mod'
+          cache: true
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_wrapper: false
+
+      # Without this the suite skips every acceptance test and still exits 0.
+      - name: Require credentials
+        env:
+          PB_CLIENT_ID: ${{ secrets.PB_CLIENT_ID }}
+          PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
+          PB_TSG_ID: ${{ secrets.PB_TSG_ID }}
+          PB_TEST_USER_IDS: ${{ secrets.PB_TEST_USER_IDS }}
+        run: |
+          missing=
+          for v in PB_CLIENT_ID PB_CLIENT_SECRET PB_TSG_ID PB_TEST_USER_IDS; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            echo "Every TestAcc* would skip and the run would report success."
+            exit 1
+          fi
+          echo "All credentials present."
+
+      - run: go mod download
+
+      - name: Acceptance tests
+        env:
+          TF_ACC: '1'
+          PB_CLIENT_ID: ${{ secrets.PB_CLIENT_ID }}
+          PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
+          PB_TSG_ID: ${{ secrets.PB_TSG_ID }}
+          PB_TEST_USER_IDS: ${{ secrets.PB_TEST_USER_IDS }}
+          PB_ENDPOINT: ${{ vars.PB_ENDPOINT }}
+          PB_AUTH_URL: ${{ vars.PB_AUTH_URL }}
+        # -count=1 because go test caches a passing package result, and a cached
+        # "ok" would report success without contacting the API at all.
+        run: go test -v -count=1 -timeout 60m ./... 2>&1 | tee test-output.txt
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### Acceptance run"
+            echo
+            echo "| result | count |"
+            echo "|---|---|"
+            echo "| passed | $(grep -cE '^(--- PASS|    --- PASS)' test-output.txt || true) |"
+            echo "| failed | $(grep -cE '^--- FAIL' test-output.txt || true) |"
+            echo "| skipped | $(grep -cE '^--- SKIP' test-output.txt || true) |"
+            echo
+            if grep -qE '^--- (FAIL|SKIP)' test-output.txt; then
+              echo '```'
+              grep -E '^--- (FAIL|SKIP)' test-output.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: acceptance-output
+          path: test-output.txt
+          retention-days: 14
