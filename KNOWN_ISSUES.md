@@ -129,7 +129,46 @@ report `ok (cached)` without executing. Use `-count=1`.
 
 ---
 
-## 4. Acceptance test coverage
+## 4. The staging tenant used for testing is corrupted
+
+Not a provider or API defect, and not something to design around. Recorded
+because diagnosing it from the outside costs hours.
+
+Creating a rule with `positioning.target.sectionId` set returns a deterministic
+500 on this tenant — 0 successes in 12 attempts, against 20/20 for the identical
+payload with `sectionId` null or absent. The public API surfaces only:
+
+```
+500 {"code":"INTERNAL_ERROR","message":"Failed to create rule"}
+```
+
+The `public-api` pod logs the real cause:
+
+```
+[WARN]  failed to move id: 0RL...  to position {10 0SR...}.
+[ERROR] failed to move rule to requested position
+[WARN]  draft mode flag enabled but no configuration versions exist,
+        treating as disabled
+```
+
+The rule is created, the move into the section fails, and the whole request
+500s. The create is rolled back — both rule ids returned NOT_FOUND afterwards —
+so this orphans nothing.
+
+The last warning is the tenant defect: draft mode is on with no configuration
+versions. `PATCH /positions` and rule `PATCH` place a rule in a section fine on
+the same tenant; only the create path fails.
+
+**On a healthy tenant, creating a rule directly into a section works**, so
+`section_id` should be modelled as an ordinary create-time field. Do not build a
+create-then-PATCH workaround for this.
+
+Worth knowing for whoever reads pod logs next: the service is `public-api` (not
+`device-service`), and `.claude/skills/chronosphere-viewer` has the query recipe.
+
+---
+
+## 5. Acceptance test coverage
 
 38 acceptance tests, following `.claude/skills/provider-test-patterns`. Every
 resource has `_basic` (with `ImportStateVerify`), `_disappears`, and
@@ -173,7 +212,7 @@ which no other test would notice.
 
 ---
 
-## 5. Some control fields cannot be imported
+## 6. Some control fields cannot be imported
 
 The API accepts fields it never echoes — `allowedPrinters.allowSaveAsPdf` is sent
 as `true` and the GET returns only `{"action":"allowAny"}`. For a managed resource
@@ -183,7 +222,7 @@ On import there is no prior value to merge against, so it cannot be recovered;
 
 ---
 
-## 6. Enum values on list elements lose their plan-time validator
+## 7. Enum values on list elements lose their plan-time validator
 
 `stringvalidator.OneOf` is generated for a scalar enum attribute but not for the
 elements of a list. `device_group`'s vendor lists are the clearest case:
@@ -204,7 +243,7 @@ the validator to the element type, or the lists could be hand-validated.
 
 ---
 
-## 7. Duplicate names surface as a misleading API error
+## 8. Duplicate names surface as a misleading API error
 
 Creating a user group whose name already exists returns:
 
@@ -214,15 +253,15 @@ Creating a user group whose name already exists returns:
 
 There is nothing in that message about names or conflicts. This cost significant
 debugging time, and it compounds with partial applies: a create that succeeds
-server-side but then fails in the provider (as issue 8 did) leaves an orphan, and
+server-side but then fails in the provider (as issue 9 did) leaves an orphan, and
 every retry afterwards hits this error and looks like a fresh validation failure.
 
 **Mitigations:** `dev/terraform/cleanup.sh` removes leftover `tf-test-*` groups, and
-randomising names in tests (issue 4) avoids the collision entirely.
+randomising names in tests (issue 5) avoids the collision entirely.
 
 ---
 
-## 8. Fixed, but worth recording: partial applies orphan resources
+## 9. Fixed, but worth recording: partial applies orphan resources
 
 Three `pb_user_group` defects were found by running against staging, all now fixed:
 
@@ -241,7 +280,7 @@ clean" makes it permanent.
 
 ---
 
-## 9. `configuration_version` still present on data sources
+## 10. `configuration_version` still present on data sources
 
 Ignored on all resources (it is a query parameter with a `"draft"` default that the
 API never echoes, so it broke every create). Data sources still carry it, where it is
@@ -249,7 +288,7 @@ arguably a legitimate filter. Unreviewed — revisit when data sources are imple
 
 ---
 
-## 10. Codegen cannot see the spec without VPN
+## 11. Codegen cannot see the spec without VPN
 
 `scripts/codegen/generate.sh` fetches `https://idm.staging.talon-sec.com/oas-mtls-federated`,
 which is not publicly resolvable. Without VPN, `make generate-schemas` fails at step 1.
@@ -257,7 +296,7 @@ which is not publicly resolvable. Without VPN, `make generate-schemas` fails at 
 
 ---
 
-## 11. Two `controls` fields are dropped by codegen — no longer true, but check
+## 12. Two `controls` fields are dropped by codegen — no longer true, but check
 
 `tfplugingen-openapi` cannot map a `oneOf` or an untyped property, and skips the
 **entire resource** rather than the attribute when it meets one. That silently deleted
