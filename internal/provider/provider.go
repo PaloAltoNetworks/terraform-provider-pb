@@ -194,6 +194,10 @@ func (p *PBProvider) Resources(ctx context.Context) []func() resource.Resource {
 		NewCustomizationRuleResource,
 		NewAccessAndDataRuleResource,
 		NewDeviceGroupResource,
+		NewSecuritySectionResource,
+		NewSignInSectionResource,
+		NewCustomizationSectionResource,
+		NewAccessAndDataSectionResource,
 	}
 }
 
