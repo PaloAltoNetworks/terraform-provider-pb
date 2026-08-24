@@ -129,21 +129,17 @@ report `ok (cached)` without executing. Use `-count=1`.
 
 ---
 
-## 4. `pb_user_group` cannot refresh `user_ids`
+## 4. `pb_user_group.user_ids` is write-only
 
-**Status:** two acceptance tests fail on this — `TestAccUserGroup_basic` and
-`_rename`. Everything else in the resource works.
+**Status:** worked around. The resource works and its tests pass; membership
+changed outside Terraform is not detected.
 
-A group created through the API lives in the tenant's draft configuration
-version; it 404s under `configurationVersion=active`. Its members are written
-there too. But the group's own GET returns no members at all — only `id`, `name`,
-`provider` and timestamps — so membership has to come from
-`GET /v1/users?groupId=`, and that endpoint does not accept
-`configurationVersion` (400). It can only resolve against the active version,
-where the draft group does not exist.
-
-So `ListMembers` returns nothing, `user_ids` goes null in state, and the next
-plan wants to add the members again:
+Membership is not part of the group object, and the only endpoint that reports
+it — `GET /v1/users?groupId=` — does not accept `configurationVersion`, so it
+resolves only against the active version. A group created through the API lives
+in the draft, where that endpoint cannot see it. Reading membership back returned
+nothing, `user_ids` went null in state, and the next plan proposed adding every
+member again:
 
 ```
 ~ resource "pb_user_group" "test" {
@@ -151,18 +147,28 @@ plan wants to add the members again:
   }
 ```
 
-Confirmed in `cloud-apps` rather than inferred: `user_groups` gained
-`configuration_version_id` in migration `20260226182642_user_group_draft`, and
-`user_group_users` FKs to the group row, so the association is versioned with its
-group. `users` has no such column and cannot exist in a draft, which is why the
-parameter is absent from `/v1/users`.
+Membership *is* written, so this is a read gap rather than a write failure.
+Verified in `cloud-apps`: `user_groups` gained `configuration_version_id` in
+migration `20260226182642_user_group_draft`, and `user_group_users` FKs to the
+group row, so the association is versioned with its group. `users` has no such
+column and cannot exist in a draft, which is why the parameter is absent from
+`/v1/users`.
 
-Two earlier diagnoses of this were wrong and are recorded so they are not
-repeated: it is not that membership fails to write (an unvalidated bogus user id
-also returns 201, which says nothing about the write), and it is not an
-scm-vs-local provider mismatch (a `cie` user behaves identically).
+**Workaround.** `Read` keeps the configured `user_ids` instead of overwriting it
+with the empty result, the same treatment `positioning` gets on the rule
+resources. `user_ids` is in `ImportStateVerifyIgnore`, since an imported group has
+no members to recover.
 
-**No provider-side fix exists.** The read path is missing; see API_REQUESTS #4.
+**Reverting this is a three-line change** once `/v1/users` accepts
+`configurationVersion` (API_REQUESTS #4): restore the `ListMembers` call in
+`Read`, which the surrounding comment spells out, and bring back `mergeMembers` /
+`sameSet` from git history — they handled the ordered-list-versus-unordered-set
+mismatch and were deleted rather than left dead.
+
+Two earlier diagnoses were wrong and are recorded so they are not repeated: it is
+not that membership fails to write (an unvalidated bogus user id also returns
+201, which says nothing about the write), and it is not an scm-vs-local provider
+mismatch (a `cie` user behaves identically).
 
 ---
 

@@ -46,6 +46,10 @@ func TestAccUserGroup_basic(t *testing.T) {
 				ResourceName:      userGroupResourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+				// user_ids is write-only: the only endpoint reporting membership
+				// cannot see the draft the group lives in, so an imported group has
+				// no members to recover. See KNOWN_ISSUES #4.
+				ImportStateVerifyIgnore: []string{"user_ids"},
 			},
 		},
 	})

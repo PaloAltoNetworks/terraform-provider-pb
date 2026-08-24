@@ -114,22 +114,24 @@ func (r *userGroupResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 
-	// Membership is not part of the group object; read it separately so drift is
-	// visible and an imported group comes back with its members.
-	members, err := r.client.ListMembers(ctx, id)
-	if err != nil {
-		resp.Diagnostics.AddError(
-			"Error reading user group membership",
-			fmt.Sprintf("listing members of user group (%s): %s", id, err),
-		)
-		return
-	}
-
+	// user_ids is write-only for now, so state keeps whatever was configured.
+	//
+	// Membership is not part of the group object, and the only endpoint that
+	// reports it — GET /v1/users?groupId= — does not accept configurationVersion
+	// and so resolves only against the active version. A group created through the
+	// API lives in the draft, where that endpoint cannot see it, so reading
+	// membership back returns nothing and the next plan proposes adding every
+	// member again. Rather than write that empty result into state, the configured
+	// value is kept.
+	//
+	// The cost is that membership changed outside Terraform is not detected. That
+	// ends as soon as /v1/users accepts configurationVersion (API_REQUESTS #4):
+	// restore the ListMembers call below and drift detection comes back with it.
+	//
+	//	members, err := r.client.ListMembers(ctx, id)
+	//	next.UserIds = mergeMembers(ctx, state.UserIds, members, &resp.Diagnostics)
 	next := r.stateFromAPI(state, api)
-	next.UserIds = mergeMembers(ctx, state.UserIds, members, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
+	next.UserIds = state.UserIds
 	resp.Diagnostics.Append(resp.State.Set(ctx, next)...)
 }
 
