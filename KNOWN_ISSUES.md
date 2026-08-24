@@ -97,16 +97,32 @@ for an attribute whose server-populated-ness depends on a sibling's runtime valu
 
 ---
 
-## 3. Observed once: TestAccSignInRule_positioning flake
+## 3. The staging gateway drops connections during a full suite run
 
-Failed once during a full-suite run and has not reproduced since — it passes in
-isolation and in forced uncached full runs. The failure output was not captured,
-so the cause is unknown.
+Individual tests and single-resource runs are stable. A full `go test ./...`
+against staging takes ~5 minutes of continuous traffic and intermittently loses
+one test to a gateway 5xx — a different test each time, and always green on
+re-run. Captured examples:
 
-Worth watching rather than chasing. If it recurs, capture the diagnostic before
-re-running: the likely candidates are the concurrency problem in issue 1, or the
-priority recompute that a positioning change triggers across other rules in the
-tenant.
+```
+DELETE /v1/policy/customization/rules/... -> 502
+  {"faultstring":"Unexpected EOF at target",
+   "errorcode":"messaging.adaptors.http.flow.UnexpectedEOFAtTarget"}
+
+GET /v1/policy/security/sections/...      -> 503
+  upstream connect error or disconnect/reset before headers.
+  reset reason: remote connection failure ... Connection refused
+```
+
+Observed hitting `TestAccCustomizationRule_basic`, `TestAccSignInRule_attributes`,
+`TestAccUserGroup_rename` and `TestAccSecuritySection_basic` on different runs. In
+one measured pair of consecutive full runs, one had two such failures and the next
+was clean at 56 passes.
+
+This is the gateway rather than the provider: the errors are transport-level and
+carry no API error body. Worth distinguishing from issue 1, which is a
+deterministic `INTERNAL_ERROR` from concurrent creation and has a real server
+cause. No provider-side retry was added — that would mask both.
 
 Note when verifying: `go test` caches a passing package result, so a re-run can
 report `ok (cached)` without executing. Use `-count=1`.
@@ -115,7 +131,7 @@ report `ok (cached)` without executing. Use `-count=1`.
 
 ## 4. Acceptance test coverage
 
-34 acceptance tests, following `.claude/skills/provider-test-patterns`. Every
+38 acceptance tests, following `.claude/skills/provider-test-patterns`. Every
 resource has `_basic` (with `ImportStateVerify`), `_disappears`, and
 per-attribute tests. `security_rule` adds `_allControlShapes` (one control from
 each of the 24 shapes, exercising the nested lists and the flattened
@@ -135,6 +151,12 @@ of customization_rule's 48 are exercised through a representative of their shape
 not individually. `access_and_data_rule` has `_basic` and `_disappears`, plus five
 unit tests covering the plan modifier — including that `priority` is pinned only
 when `positioning` is unchanged. Its control trees are not yet covered by shape.
+
+The four `pb_*_section` resources share one implementation, so the suite runs in
+full against `security_section` (`_basic` with `ImportStateVerify`, `_positioning`,
+`_disappears`) and `_allFamilies` smoke-tests all four against their own endpoint,
+which is what would catch a mis-wired base path. `positioning` is in
+`ImportStateVerifyIgnore`: the API never returns it.
 
 `device_group` has `_basic` (rename in place), `_attributes` (one check from each
 of the five common shapes), `_disappears`, `_repeatedNestedNames`, `_deepNesting`

@@ -147,7 +147,43 @@ validators.
 
 ---
 
-## 4. Policy rules cannot be created concurrently
+## 4. A rule cannot be placed inside a section
+
+**Today:** sections can be created, renamed, moved and deleted, but nothing can
+be put in them through the public API. Both routes fail, on a tenant where the
+identical rule payload succeeds without a section:
+
+```
+POST /v1/policy/security/rules
+  positioning.target.sectionId = <section id>          -> 500 INTERNAL_ERROR
+    (deterministic: retried, and with position top and bottom)
+
+  positioning.target.anchor = {id: <section id>,
+                               type: "Section"}        -> 201, but the rule
+    comes back with "section": null — placed relative to the section, outside it
+```
+
+**Why it matters:** `section` is already a read-only attribute on all four rule
+resources, so a practitioner can see which section a rule is in but has no way to
+put it there. It makes `pb_*_section` a resource that can only ever hold what was
+placed by hand in the UI, and it blocks the obvious configuration:
+
+```hcl
+resource "pb_security_section" "tier1" { name = "Tier 1" }
+
+resource "pb_security_rule" "example" {
+  positioning = { target = { position = "bottom", section_id = pb_security_section.tier1.id } }
+}
+```
+
+**What would fix it:** make `sectionId` work, and return a 400 naming the field
+rather than a 500 when it cannot. Separately, `anchor` with `type: "Section"`
+placing the rule outside the section is at best surprising — if that is intended,
+it needs saying, because it silently does something other than what it reads as.
+
+---
+
+## 5. Policy rules cannot be created concurrently
 
 **Today:** creating rules in parallel in one tenant fails. Reproduced without
 Terraform — three concurrent POSTs to `/v1/policy/security/rules`, identical but
@@ -171,7 +207,7 @@ status (409/429) so clients can back off. A plausible cause is the server-assign
 
 ---
 
-## 5. Duplicate names report as an internal-sounding error
+## 6. Duplicate names report as an internal-sounding error
 
 **Today:** creating a user group whose name already exists returns:
 
