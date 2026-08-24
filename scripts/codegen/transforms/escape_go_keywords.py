@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 """Rename IR attribute names that are Go reserved keywords by appending '_'
 (import -> import_), recursively, at any nesting depth. Keeps attributes as
 nested (does NOT convert to object), so per-field optional/validators survive.

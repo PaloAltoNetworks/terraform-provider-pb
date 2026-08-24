@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 """Flatten multi-line attribute descriptions into inline markdown so they render
 correctly inside the tfplugindocs Schema bullet list.
 

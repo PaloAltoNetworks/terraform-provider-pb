@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 """Honor OpenAPI `writeOnly` in the provider code spec (the IR).
 
 tfplugingen-openapi drops the spec's `writeOnly` flag, so a write-only property is

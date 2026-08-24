@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 """Give every untyped property a concrete type.
 
 A property with no `type`, `$ref`, or composition keyword can't be mapped to a

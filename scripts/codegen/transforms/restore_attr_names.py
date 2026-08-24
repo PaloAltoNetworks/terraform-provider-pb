@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 """Undo the dedup suffixes on generated Terraform attribute names.
 
 escape_go_keywords.py pass 2 appends '_' to an IR attribute name so that

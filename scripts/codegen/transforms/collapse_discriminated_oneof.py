@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 """Collapse discriminated oneOf into a single object schema.
 
 tfplugingen-openapi does not support schema composition ("found N oneOf

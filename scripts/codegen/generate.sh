@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 # Regenerate the schema/model layer from the live OpenAPI spec.
 # Produces internal/generated/ (per-resource packages with generated Schema and
 # Model types). The hand-written CRUD under internal/provider is untouched.

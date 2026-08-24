@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) Palo Alto Networks, Inc.
+# SPDX-License-Identifier: MPL-2.0
+
 """Type-aware allOf flattener: codegen-prep transform so OAS3 schema composition
 (allOf) is collapsed into plain object/scalar schemas that tfplugingen-openapi
 (and other codegen tools that don't support allOf) can consume.
