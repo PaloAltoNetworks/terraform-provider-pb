@@ -66,36 +66,25 @@ func (r *accessDataRuleResource) ModifyPlan(ctx context.Context, req resource.Mo
 	// does change, priority is left unknown and the server decides.
 	pinPriority := accessDataPositioningUnchanged(req)
 
-	planned, err := tftypes.Transform(req.Plan.Raw, func(p *tftypes.AttributePath, v tftypes.Value) (tftypes.Value, error) {
-		if v.IsKnown() {
-			return v, nil
+	// Transform visits every node of the plan, children before parents, and
+	// replaces each with whatever the callback returns. An unknown parent is a
+	// leaf — its children are never visited — so a pinned subtree is substituted
+	// whole, at its highest unknown node.
+	planned, err := tftypes.Transform(req.Plan.Raw, func(p *tftypes.AttributePath, planned tftypes.Value) (tftypes.Value, error) {
+		// Only unknowns are candidates. Anything the practitioner configured, or
+		// Terraform already resolved, is left exactly as it is. Note that null
+		// counts as known, so a null the practitioner set is never overwritten.
+		if planned.IsKnown() {
+			return planned, nil
 		}
-		pinned := accessDataPathIsPinned(p)
-		if pinPriority && accessDataPathHasRoot(p, "priority") {
-			pinned = true
+		if !shouldTakePriorValue(p, pinPriority) {
+			return planned, nil
 		}
-		if !pinned {
-			return v, nil
-		}
-
-		prior, remaining, walkErr := tftypes.WalkAttributePath(req.State.Raw, p)
-		if walkErr != nil || len(remaining.Steps()) > 0 {
-			// The attribute has no counterpart in prior state. That is an expected
-			// outcome, not a failure: leave the value unknown and let the server
-			// decide rather than inventing one.
-			return v, nil //nolint:nilerr // a missing prior value is not an error
-		}
-		priorValue, ok := prior.(tftypes.Value)
+		prior, ok := priorValueAt(req.State.Raw, p, planned.Type())
 		if !ok {
-			return v, nil
+			return planned, nil
 		}
-		// A null prior is pinned exactly like any other value. That is the case
-		// this exists for: the GET omitted the field, so state holds null, and
-		// null is a known value that lets the plan settle.
-		if !priorValue.Type().Equal(v.Type()) {
-			return v, nil
-		}
-		return priorValue, nil
+		return prior, nil
 	})
 	if err != nil {
 		resp.Diagnostics.AddError(
@@ -106,6 +95,45 @@ func (r *accessDataRuleResource) ModifyPlan(ctx context.Context, req resource.Mo
 	}
 
 	resp.Plan.Raw = planned
+}
+
+// shouldTakePriorValue reports whether an unknown at this path should be replaced
+// by its prior state value. The pinned control trees always are; priority only
+// while the rule is staying put.
+func shouldTakePriorValue(p *tftypes.AttributePath, pinPriority bool) bool {
+	if accessDataPathIsPinned(p) {
+		return true
+	}
+	return pinPriority && accessDataPathHasRoot(p, "priority")
+}
+
+// priorValueAt returns the value stored at path in prior state, and whether it
+// can stand in for a planned value of wantType.
+//
+// It reports false rather than an error in three cases, none of which is a
+// failure: the path does not exist in prior state, the walk returned something
+// other than a value, or the stored value has a different type from the planned
+// one. The last guards against state that predates a schema change — substituting
+// a String where the plan expects an Object would build an invalid plan and fail
+// somewhere far less obvious than here. In every case the caller leaves the
+// attribute unknown and lets the server decide.
+//
+// A null prior is a perfectly good substitute, and is the case this whole
+// mechanism exists for: the GET omitted the field, so state holds null, and null
+// is a known value that lets the plan settle.
+func priorValueAt(state tftypes.Value, p *tftypes.AttributePath, wantType tftypes.Type) (tftypes.Value, bool) {
+	found, remaining, err := tftypes.WalkAttributePath(state, p)
+	if err != nil || len(remaining.Steps()) > 0 {
+		return tftypes.Value{}, false
+	}
+	value, ok := found.(tftypes.Value)
+	if !ok {
+		return tftypes.Value{}, false
+	}
+	if !value.Type().Equal(wantType) {
+		return tftypes.Value{}, false
+	}
+	return value, true
 }
 
 // accessDataPositioningUnchanged reports whether the plan leaves positioning
