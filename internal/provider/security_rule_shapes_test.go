@@ -127,7 +127,12 @@ resource "pb_security_rule" "test" {
 
     # {action, excluded_domains}
     java_script_v8jit_and_web_assembly = {
-      action           = "disableJitAndWebAssembly"
+      # The server normalises disableJitAndWebAssembly to
+      # disableAdvancedOptimizations and returns the latter, so configuring the
+      # former fails every apply with "inconsistent result". Both are valid in
+      # the schema. Reproduced 2/2 on the current tenant; it passed on the
+      # previous one, so it is tenant- or flag-dependent. See API_REQUESTS #2.
+      action = "disableAdvancedOptimizations"
       excluded_domains = ["jit.example.com"]
     }
 

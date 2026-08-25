@@ -114,6 +114,52 @@ Terraform reports this as "provider produced inconsistent result after apply",
 which is loud but blames the provider for the server discarding accepted input.
 A 400 naming the conflict would be correct.
 
+
+### Conditional rules found by exercising the API, 2026-08-25
+
+Building three maximal `access_and_data_rule` configurations surfaced fourteen
+constraints that exist only in the handler. None is in the OpenAPI spec, so none
+can become a plan-time validator, and each is an apply-time 400:
+
+```
+access:      userPrompt only when action is 'prompt'
+             customDialogText only when action is 'block'
+             authenticationDurationMinutes only when mfaRequired is true
+             customLabel requires addressBarLabel to be 'custom'
+userPrompt:  durationMinutes only when mode is 'adminApproval'
+formLogin:   mfaRequired not allowed when action is 'blockAll'
+passkeyLogin: userPrompt not allowed when action is 'allow'
+             mfaRequired not allowed when action is 'block'
+socialLogin: userPrompt not allowed when action is 'allowAll'
+             providers required when action is 'blockSpecific'
+print:       userPrompt not allowed when action is 'block'
+nonWeb:      allowManualConnection cannot be true when accessMode is 'none'
+fileDownload: filters not allowed when applyOn is 'any'
+webUserInteraction: selectors must be empty when action is 'disable'
+```
+
+Two more are tenant state rather than request validation, and cannot be
+expressed in a spec at all: `livePageScanning.oauthProtection` is "not available
+for this tenant", and `typingGuard` / `webpageDataMasking` fail with "the
+selected data profile is not compatible with one or more of the configured data
+controls".
+
+This is the concrete cost of #3. Every one was found by trial and error against
+staging, each costing a round trip.
+
+### Silent normalisation
+
+`securityRule.controls.javaScriptV8JitAndWebAssembly.action` accepts
+`disableJitAndWebAssembly` and returns `disableAdvancedOptimizations`. Both are
+valid enum members. Terraform reports this as "inconsistent result after apply"
+and blames the provider. Reproduced 2/2 on the current tenant; it passed on the
+previous one, so it appears tenant- or flag-dependent.
+
+`applications.saas.specific.urls` is asymmetric: written as objects
+(`{url, strict_mode}`), returned as bare strings. `strict_mode` is not returned
+at all. The provider now decodes both shapes and carries `strict_mode` over from
+the request, but a symmetric response would be better.
+
 **Why it matters:** silently-ignored input becomes a lie in Terraform state — the
 practitioner's configuration says one thing, the server holds another, and nothing
 ever reports the difference. A 400 is strictly better: loud, immediate, and it

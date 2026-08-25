@@ -5,6 +5,7 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -1446,6 +1447,36 @@ type accessDataUrlsBody struct {
 	Url        string `json:"url"`
 }
 
+// UnmarshalJSON tolerates the response shape, which is not the request shape.
+//
+// A rule is created with objects:
+//
+//	"urls": [{"url": "https://example.com", "strict_mode": true}]
+//
+// and read back with bare strings:
+//
+//	"urls": ["https://example.com"]
+//
+// Without this the GET after a create fails to decode, which leaves the rule
+// created on the server and absent from state — an orphan the practitioner has
+// to clean up by hand. strict_mode is not returned at all, so it survives only
+// because ToState prefers what was sent when the response omits a field.
+func (u *accessDataUrlsBody) UnmarshalJSON(data []byte) error {
+	var url string
+	if err := json.Unmarshal(data, &url); err == nil {
+		u.Url = url
+		return nil
+	}
+	// Aliased to avoid recursing into this method.
+	type plain accessDataUrlsBody
+	var p plain
+	if err := json.Unmarshal(data, &p); err != nil {
+		return err
+	}
+	*u = accessDataUrlsBody(p)
+	return nil
+}
+
 func accessDataUrlsToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *accessDataUrlsBody {
 	if o.IsNull() || o.IsUnknown() {
 		return nil
@@ -1547,11 +1578,24 @@ func accessDataSpecific____ToState(ctx context.Context, sent, got *accessDataSpe
 		urls = sent.Urls
 	}
 	urlsElem := gen.UrlsValue{}.Type(ctx)
+	// The response returns each url as a bare string, so strict_mode is absent
+	// from it entirely and has to come from what was sent. Paired on the url,
+	// which is the element's identity — the response order is not guaranteed to
+	// match the request. Without this, strict_mode resolves to its schema default
+	// of false in the plan and to null in state, and every apply fails with
+	// "inconsistent result after apply".
+	sentUrls := map[string]*accessDataUrlsBody{}
+	if sent != nil {
+		for i := range sent.Urls {
+			sentUrls[sent.Urls[i].Url] = &sent.Urls[i]
+		}
+	}
+
 	urlsValue := types.ListNull(urlsElem)
 	if urls != nil {
 		elems := make([]attr.Value, 0, len(urls))
 		for i := range urls {
-			ov := accessDataUrlsToState(nil, &urls[i], gen.UrlsValue{}.AttributeTypes(ctx), diags)
+			ov := accessDataUrlsToState(sentUrls[urls[i].Url], &urls[i], gen.UrlsValue{}.AttributeTypes(ctx), diags)
 			cv, cd := gen.NewUrlsValue(gen.UrlsValue{}.AttributeTypes(ctx), ov.Attributes())
 			diags.Append(cd...)
 			elems = append(elems, cv)
