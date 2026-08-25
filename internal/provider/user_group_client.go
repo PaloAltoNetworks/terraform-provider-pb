@@ -86,3 +86,45 @@ func (c userGroupClient) ListMembers(ctx context.Context, groupID string) ([]str
 		cursor = page.PageInfo.Cursor
 	}
 }
+
+// userGroupPage is one page of the list endpoint. Pagination sits beside the
+// data envelope rather than inside it, so this is decoded directly.
+type userGroupPage struct {
+	Data     []userGroupAPIResponse `json:"data"`
+	PageInfo struct {
+		HasNextPage bool   `json:"hasNextPage"`
+		Cursor      string `json:"cursor"`
+	} `json:"pageInfo"`
+}
+
+// ListUserGroups walks every page and returns all groups, with the pageInfo of
+// the final page. Paging is not the practitioner's job: a data source that
+// returned only the first page would silently omit the rest, and HCL cannot ask
+// for the next one.
+func (c userGroupClient) ListUserGroups(ctx context.Context) ([]userGroupAPIResponse, bool, string, error) {
+	var (
+		all         []userGroupAPIResponse
+		cursor      string
+		hasNextPage bool
+	)
+	for {
+		path := userGroupPath + "?limit=100"
+		if cursor != "" {
+			path += "&cursor=" + url.QueryEscape(cursor)
+		}
+		raw, err := c.http.Do(ctx, "GET", path, nil)
+		if err != nil {
+			return nil, false, "", err
+		}
+		var page userGroupPage
+		if err := json.Unmarshal(raw, &page); err != nil {
+			return nil, false, "", err
+		}
+		all = append(all, page.Data...)
+
+		hasNextPage, cursor = page.PageInfo.HasNextPage, page.PageInfo.Cursor
+		if !hasNextPage || cursor == "" {
+			return all, hasNextPage, cursor, nil
+		}
+	}
+}

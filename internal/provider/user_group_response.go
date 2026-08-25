@@ -15,6 +15,12 @@ import (
 type userGroupAPIResponse struct {
 	Id   *string `json:"id"`
 	Name *string `json:"name"`
+
+	// Read-only metadata. The resource ignores these — nothing configures them —
+	// but the data sources expose them, and one decode shape serves both.
+	CreatedAt   *string `json:"createdAt"`
+	LastUpdated *string `json:"lastUpdated"`
+	Provider    *string `json:"provider"`
 }
 
 // stateFromAPI overlays the API response onto m (the plan on create/update, prior

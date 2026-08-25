@@ -10,8 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
-
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_device_group"
 )
 
 // The posture checks that nest further: object lists, and objects of objects.
@@ -964,17 +962,17 @@ func mobileOsVersionToBody(ctx context.Context, o basetypes.ObjectValue, diags *
 	}
 }
 
-// mobileFamilyToState builds one of android/ios. They hold the same shape but
-// codegen gives each its own element type — OsValue for android, Os_Value for
-// ios — so the caller passes the pair it needs.
-func mobileFamilyToState(b *mobileFamilyBody, attrTypes map[string]attr.Type, osTypes map[string]attr.Type, osElem attr.Type, newOs func(map[string]attr.Type, map[string]attr.Value) (attr.Value, diag.Diagnostics), diags *diag.Diagnostics) basetypes.ObjectValue {
+// mobileFamilyToState builds one of android/ios. They hold the same shape, and
+// codegen still gives each its own element type — OsValue for android, Os_Value
+// for ios — but reading the type from the parent means one function serves both.
+func mobileFamilyToState(ctx context.Context, b *mobileFamilyBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	if b == nil {
 		return types.ObjectNull(attrTypes)
 	}
 
-	osList := types.ListNull(osElem)
+	var osRows []map[string]attr.Value
 	if b.Os != nil {
-		elems := make([]attr.Value, 0, len(b.Os))
+		osRows = make([]map[string]attr.Value, 0, len(b.Os))
 		for _, e := range b.Os {
 			latest := types.BoolNull()
 			if e.Latest != nil {
@@ -984,23 +982,18 @@ func mobileFamilyToState(b *mobileFamilyBody, attrTypes map[string]attr.Type, os
 			if e.MinSecurityPatch != nil {
 				minSecurityPatch = types.StringValue(*e.MinSecurityPatch)
 			}
-			ov, d := newOs(osTypes, map[string]attr.Value{
+			osRows = append(osRows, map[string]attr.Value{
 				"enabled":            types.BoolValue(e.Enabled),
 				"latest":             latest,
 				"min_security_patch": minSecurityPatch,
 				"version":            types.StringValue(e.Version),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(osElem, elems)
-		diags.Append(d...)
-		osList = lv
 	}
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"any": types.BoolValue(b.Any),
-		"os":  osList,
+		"os":  objectList(ctx, attrTypes["os"], osRows, diags),
 	})
 	diags.Append(d...)
 	return v
@@ -1011,17 +1004,8 @@ func mobileOsVersionToState(ctx context.Context, b *mobileOsVersionBody, attrTyp
 		return types.ObjectNull(attrTypes)
 	}
 
-	android := mobileFamilyToState(b.Android, gen.AndroidValue{}.AttributeTypes(ctx),
-		gen.OsValue{}.AttributeTypes(ctx), gen.OsValue{}.Type(ctx),
-		func(t map[string]attr.Type, v map[string]attr.Value) (attr.Value, diag.Diagnostics) {
-			return gen.NewOsValue(t, v)
-		}, diags)
-
-	ios := mobileFamilyToState(b.Ios, gen.IosValue{}.AttributeTypes(ctx),
-		gen.Os_Value{}.AttributeTypes(ctx), gen.Os_Value{}.Type(ctx),
-		func(t map[string]attr.Type, v map[string]attr.Value) (attr.Value, diag.Diagnostics) {
-			return gen.NewOs_Value(t, v)
-		}, diags)
+	android := mobileFamilyToState(ctx, b.Android, childTypes(attrTypes, "android"), diags)
+	ios := mobileFamilyToState(ctx, b.Ios, childTypes(attrTypes, "ios"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"android": android,
@@ -1408,18 +1392,17 @@ func registryToState(ctx context.Context, b *registryBody, attrTypes map[string]
 		return types.ObjectNull(attrTypes)
 	}
 
-	keyTypes := gen.RegKeysValue{}.AttributeTypes(ctx)
-	keyElem := gen.RegKeysValue{}.Type(ctx)
-	valueTypes := gen.ValuesValue{}.AttributeTypes(ctx)
-	valueElem := gen.ValuesValue{}.Type(ctx)
+	// reg_keys is a list of objects each holding a further list, so the inner
+	// element type is read from the outer element's types.
+	keyTypes := elementTypes(attrTypes, "reg_keys")
 
-	keys := types.ListNull(keyElem)
+	var keyRows []map[string]attr.Value
 	if b.RegKeys != nil {
-		keyElems := make([]attr.Value, 0, len(b.RegKeys))
+		keyRows = make([]map[string]attr.Value, 0, len(b.RegKeys))
 		for _, k := range b.RegKeys {
-			values := types.ListNull(valueElem)
+			var valueRows []map[string]attr.Value
 			if k.Values != nil {
-				valueElems := make([]attr.Value, 0, len(k.Values))
+				valueRows = make([]map[string]attr.Value, 0, len(k.Values))
 				for _, val := range k.Values {
 					data := types.StringNull()
 					if val.Data != nil {
@@ -1430,30 +1413,21 @@ func registryToState(ctx context.Context, b *registryBody, attrTypes map[string]
 					if val.Type != nil {
 						typeValue = types.StringValue(*val.Type)
 					}
-					ov, d := gen.NewValuesValue(valueTypes, map[string]attr.Value{
+					valueRows = append(valueRows, map[string]attr.Value{
 						"data":  data,
 						"name":  types.StringValue(val.Name),
 						"type_": typeValue,
 					})
-					diags.Append(d...)
-					valueElems = append(valueElems, ov)
 				}
-				lv, d := types.ListValue(valueElem, valueElems)
-				diags.Append(d...)
-				values = lv
 			}
 
-			ov, d := gen.NewRegKeysValue(keyTypes, map[string]attr.Value{
+			keyRows = append(keyRows, map[string]attr.Value{
 				"path":   types.StringValue(k.Path),
-				"values": values,
+				"values": objectList(ctx, keyTypes["values"], valueRows, diags),
 			})
-			diags.Append(d...)
-			keyElems = append(keyElems, ov)
 		}
-		lv, d := types.ListValue(keyElem, keyElems)
-		diags.Append(d...)
-		keys = lv
 	}
+	keys := objectList(ctx, attrTypes["reg_keys"], keyRows, diags)
 
 	negate := types.BoolNull()
 	if b.Negate != nil {

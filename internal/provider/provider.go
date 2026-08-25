@@ -208,6 +208,8 @@ func (p *PBProvider) EphemeralResources(ctx context.Context) []func() ephemeral.
 func (p *PBProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		NewDeviceGroupDataSource,
+		NewUserGroupDataSource,
+		NewUserGroupsDataSource,
 		NewDeviceGroupsDataSource,
 	}
 }
