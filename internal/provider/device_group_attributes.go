@@ -137,40 +137,47 @@ func deviceGroupAttributesToBody(ctx context.Context, v gen.AttributesValue, dia
 	}
 }
 
-func deviceGroupAttributesToState(ctx context.Context, b *deviceGroupAttributesBody, diags *diag.Diagnostics) gen.AttributesValue {
+// deviceGroupAttributesToState maps the posture tree onto state.
+//
+// It takes the attribute types rather than naming a generated package, and
+// returns a plain object for the caller to wrap in its own type. That is what
+// lets the resource and both data sources share one implementation: the
+// generator emits a separate copy of all 57 types per package, and a value built
+// for one cannot be placed inside another.
+func deviceGroupAttributesToState(ctx context.Context, b *deviceGroupAttributesBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	if b == nil {
-		return gen.NewAttributesValueNull()
+		return types.ObjectNull(attrTypes)
 	}
 
-	v, d := gen.NewAttributesValue(gen.AttributesValue{}.AttributeTypes(ctx), map[string]attr.Value{
-		"browser_brand":                 browserBrandToState(ctx, b.BrowserBrand, gen.BrowserBrandValue{}.AttributeTypes(ctx), diags),
-		"browser_eol":                   toggleToState(b.BrowserEol, gen.BrowserEolValue{}.AttributeTypes(ctx), diags),
-		"client_certificate":            clientCertificateToState(ctx, b.ClientCertificate, gen.ClientCertificateValue{}.AttributeTypes(ctx), diags),
-		"cs_zta_score":                  csZtaScoreToState(ctx, b.CsZtaScore, gen.CsZtaScoreValue{}.AttributeTypes(ctx), diags),
-		"device_management":             deviceManagementToState(ctx, b.DeviceManagement, gen.DeviceManagementValue{}.AttributeTypes(ctx), diags),
-		"device_manufacturer":           deviceManufacturerToState(ctx, b.DeviceManufacturer, gen.DeviceManufacturerValue{}.AttributeTypes(ctx), diags),
-		"device_type":                   deviceTypeToState(b.DeviceType, gen.DeviceTypeValue{}.AttributeTypes(ctx), diags),
-		"disk_encryption":               vendorToggleToState(b.DiskEncryption, gen.DiskEncryptionValue{}.AttributeTypes(ctx), diags),
-		"endpoint_protection":           endpointProtectionToState(ctx, b.EndpointProtection, gen.EndpointProtectionValue{}.AttributeTypes(ctx), diags),
-		"file_existence":                fileExistenceToState(ctx, b.FileExistence, gen.FileExistenceValue{}.AttributeTypes(ctx), diags),
-		"firewall":                      vendorToggleToState(b.Firewall, gen.FirewallValue{}.AttributeTypes(ctx), diags),
-		"location_services":             toggleToState(b.LocationServices, gen.LocationServicesValue{}.AttributeTypes(ctx), diags),
-		"mobile_device_management":      mobileDeviceManagementToState(ctx, b.MobileDeviceManagement, gen.MobileDeviceManagementValue{}.AttributeTypes(ctx), diags),
-		"mobile_device_manufacturers":   mobileDeviceManufacturersToState(b.MobileDeviceManufacturers, gen.MobileDeviceManufacturersValue{}.AttributeTypes(ctx), diags),
-		"mobile_device_type":            mobileDeviceTypeToState(b.MobileDeviceType, gen.MobileDeviceTypeValue{}.AttributeTypes(ctx), diags),
-		"mobile_os_version":             mobileOsVersionToState(ctx, b.MobileOsVersion, gen.MobileOsVersionValue{}.AttributeTypes(ctx), diags),
-		"mobile_root_jail_break_status": enabledOnlyToState(b.MobileRootJailBreakStatus, gen.MobileRootJailBreakStatusValue{}.AttributeTypes(ctx), diags),
-		"mobile_screen_lock":            enabledOnlyToState(b.MobileScreenLock, gen.MobileScreenLockValue{}.AttributeTypes(ctx), diags),
-		"normal_osboot_mode":            toggleToState(b.NormalOsbootMode, gen.NormalOsbootModeValue{}.AttributeTypes(ctx), diags),
-		"os_password":                   osPasswordToState(ctx, b.OsPassword, gen.OsPasswordValue{}.AttributeTypes(ctx), diags),
-		"os_version":                    osVersionToState(ctx, b.OsVersion, gen.OsVersionValue{}.AttributeTypes(ctx), diags),
-		"privileged_process":            toggleToState(b.PrivilegedProcess, gen.PrivilegedProcessValue{}.AttributeTypes(ctx), diags),
-		"registry":                      registryToState(ctx, b.Registry, gen.RegistryValue{}.AttributeTypes(ctx), diags),
-		"remote_connection":             toggleToState(b.RemoteConnection, gen.RemoteConnectionValue{}.AttributeTypes(ctx), diags),
-		"running_processes":             runningProcessesToState(ctx, b.RunningProcesses, gen.RunningProcessesValue{}.AttributeTypes(ctx), diags),
-		"screen_lock":                   toggleToState(b.ScreenLock, gen.ScreenLockValue{}.AttributeTypes(ctx), diags),
-		"serial_number":                 serialNumberToState(b.SerialNumber, gen.SerialNumberValue{}.AttributeTypes(ctx), diags),
-		"system_integrity":              toggleToState(b.SystemIntegrity, gen.SystemIntegrityValue{}.AttributeTypes(ctx), diags),
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"browser_brand":                 browserBrandToState(ctx, b.BrowserBrand, childTypes(attrTypes, "browser_brand"), diags),
+		"browser_eol":                   toggleToState(b.BrowserEol, childTypes(attrTypes, "browser_eol"), diags),
+		"client_certificate":            clientCertificateToState(ctx, b.ClientCertificate, childTypes(attrTypes, "client_certificate"), diags),
+		"cs_zta_score":                  csZtaScoreToState(b.CsZtaScore, childTypes(attrTypes, "cs_zta_score"), diags),
+		"device_management":             deviceManagementToState(ctx, b.DeviceManagement, childTypes(attrTypes, "device_management"), diags),
+		"device_manufacturer":           deviceManufacturerToState(ctx, b.DeviceManufacturer, childTypes(attrTypes, "device_manufacturer"), diags),
+		"device_type":                   deviceTypeToState(b.DeviceType, childTypes(attrTypes, "device_type"), diags),
+		"disk_encryption":               vendorToggleToState(b.DiskEncryption, childTypes(attrTypes, "disk_encryption"), diags),
+		"endpoint_protection":           endpointProtectionToState(b.EndpointProtection, childTypes(attrTypes, "endpoint_protection"), diags),
+		"file_existence":                fileExistenceToState(ctx, b.FileExistence, childTypes(attrTypes, "file_existence"), diags),
+		"firewall":                      vendorToggleToState(b.Firewall, childTypes(attrTypes, "firewall"), diags),
+		"location_services":             toggleToState(b.LocationServices, childTypes(attrTypes, "location_services"), diags),
+		"mobile_device_management":      mobileDeviceManagementToState(ctx, b.MobileDeviceManagement, childTypes(attrTypes, "mobile_device_management"), diags),
+		"mobile_device_manufacturers":   mobileDeviceManufacturersToState(b.MobileDeviceManufacturers, childTypes(attrTypes, "mobile_device_manufacturers"), diags),
+		"mobile_device_type":            mobileDeviceTypeToState(b.MobileDeviceType, childTypes(attrTypes, "mobile_device_type"), diags),
+		"mobile_os_version":             mobileOsVersionToState(ctx, b.MobileOsVersion, childTypes(attrTypes, "mobile_os_version"), diags),
+		"mobile_root_jail_break_status": enabledOnlyToState(b.MobileRootJailBreakStatus, childTypes(attrTypes, "mobile_root_jail_break_status"), diags),
+		"mobile_screen_lock":            enabledOnlyToState(b.MobileScreenLock, childTypes(attrTypes, "mobile_screen_lock"), diags),
+		"normal_osboot_mode":            toggleToState(b.NormalOsbootMode, childTypes(attrTypes, "normal_osboot_mode"), diags),
+		"os_password":                   osPasswordToState(b.OsPassword, childTypes(attrTypes, "os_password"), diags),
+		"os_version":                    osVersionToState(ctx, b.OsVersion, childTypes(attrTypes, "os_version"), diags),
+		"privileged_process":            toggleToState(b.PrivilegedProcess, childTypes(attrTypes, "privileged_process"), diags),
+		"registry":                      registryToState(ctx, b.Registry, childTypes(attrTypes, "registry"), diags),
+		"remote_connection":             toggleToState(b.RemoteConnection, childTypes(attrTypes, "remote_connection"), diags),
+		"running_processes":             runningProcessesToState(ctx, b.RunningProcesses, childTypes(attrTypes, "running_processes"), diags),
+		"screen_lock":                   toggleToState(b.ScreenLock, childTypes(attrTypes, "screen_lock"), diags),
+		"serial_number":                 serialNumberToState(b.SerialNumber, childTypes(attrTypes, "serial_number"), diags),
+		"system_integrity":              toggleToState(b.SystemIntegrity, childTypes(attrTypes, "system_integrity"), diags),
 	})
 	diags.Append(d...)
 	return v
@@ -545,12 +552,12 @@ func osPasswordToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.
 	return b
 }
 
-func osPasswordToState(ctx context.Context, b *osPasswordBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func osPasswordToState(b *osPasswordBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	if b == nil {
 		return types.ObjectNull(attrTypes)
 	}
 
-	complexityTypes := gen.ComplexityValue{}.AttributeTypes(ctx)
+	complexityTypes := childTypes(attrTypes, "complexity")
 	complexity := types.ObjectNull(complexityTypes)
 	if b.Complexity != nil {
 		cv, d := types.ObjectValue(complexityTypes, map[string]attr.Value{
@@ -636,12 +643,12 @@ func endpointProtectionToBody(ctx context.Context, o basetypes.ObjectValue, diag
 	return b
 }
 
-func endpointProtectionToState(ctx context.Context, b *endpointProtectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func endpointProtectionToState(b *endpointProtectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	if b == nil {
 		return types.ObjectNull(attrTypes)
 	}
 
-	lastTypes := gen.LastDefinitionUpdateValue{}.AttributeTypes(ctx)
+	lastTypes := childTypes(attrTypes, "last_definition_update")
 	last := types.ObjectNull(lastTypes)
 	if b.LastDefinitionUpdate != nil {
 		lv, d := types.ObjectValue(lastTypes, map[string]attr.Value{

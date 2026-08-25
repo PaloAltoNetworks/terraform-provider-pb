@@ -29,6 +29,14 @@ type deviceGroupAPIResponse struct {
 	Id         string                     `json:"id"`
 	Name       string                     `json:"name"`
 	Platform   string                     `json:"platform"`
+
+	// Audit fields. The resource ignores them — they are generated-schema noise
+	// on something a practitioner writes — but the data sources expose them, and
+	// one decode shape for both is simpler than two.
+	CreatedAt string `json:"createdAt"`
+	CreatedBy string `json:"createdBy"`
+	UpdatedAt string `json:"updatedAt"`
+	UpdatedBy string `json:"updatedBy"`
 }
 
 func deviceGroupBodyFromPlan(ctx context.Context, plan gen.DeviceGroupModel, diags *diag.Diagnostics) deviceGroupBody {
@@ -41,10 +49,23 @@ func deviceGroupBodyFromPlan(ctx context.Context, plan gen.DeviceGroupModel, dia
 
 func deviceGroupStateFromAPI(ctx context.Context, api deviceGroupAPIResponse, diags *diag.Diagnostics) gen.DeviceGroupModel {
 	return gen.DeviceGroupModel{
-		Attributes: deviceGroupAttributesToState(ctx, api.Attributes, diags),
+		Attributes: deviceGroupAttributesValue(ctx, api.Attributes, diags),
 		Devices:    stringsToState(api.Devices, diags),
 		Id:         types.StringValue(api.Id),
 		Name:       types.StringValue(api.Name),
 		Platform:   types.StringValue(api.Platform),
 	}
+}
+
+// deviceGroupAttributesValue wraps the shared conversion in the resource's own
+// generated type. The data sources do the same with theirs.
+func deviceGroupAttributesValue(ctx context.Context, b *deviceGroupAttributesBody, diags *diag.Diagnostics) gen.AttributesValue {
+	attrTypes := gen.AttributesValue{}.AttributeTypes(ctx)
+	if b == nil {
+		return gen.NewAttributesValueNull()
+	}
+	obj := deviceGroupAttributesToState(ctx, b, attrTypes, diags)
+	v, d := gen.NewAttributesValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return v
 }

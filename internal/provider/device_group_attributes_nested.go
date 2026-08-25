@@ -81,27 +81,21 @@ func browserBrandToState(ctx context.Context, b *browserBrandBody, attrTypes map
 		return types.ObjectNull(attrTypes)
 	}
 
-	brandTypes := gen.BrandsValue{}.AttributeTypes(ctx)
-	brandElem := gen.BrandsValue{}.Type(ctx)
-	brands := types.ListNull(brandElem)
+	var brandRows []map[string]attr.Value
 	if b.Brands != nil {
-		elems := make([]attr.Value, 0, len(b.Brands))
+		brandRows = make([]map[string]attr.Value, 0, len(b.Brands))
 		for _, br := range b.Brands {
 			minVersion := types.StringNull()
 			if br.MinVersion != nil {
 				minVersion = types.StringValue(*br.MinVersion)
 			}
-			ov, d := gen.NewBrandsValue(brandTypes, map[string]attr.Value{
+			brandRows = append(brandRows, map[string]attr.Value{
 				"brand":       types.StringValue(br.Brand),
 				"min_version": minVersion,
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(brandElem, elems)
-		diags.Append(d...)
-		brands = lv
 	}
+	brands := objectList(ctx, attrTypes["brands"], brandRows, diags)
 
 	negate := types.BoolNull()
 	if b.Negate != nil {
@@ -208,13 +202,10 @@ func clientCertificateToState(ctx context.Context, b *clientCertificateBody, att
 		return types.ObjectNull(attrTypes)
 	}
 
-	dnTypes := gen.DnValue{}.AttributeTypes(ctx)
-	certTypes := gen.IssuerCertificatesValue{}.AttributeTypes(ctx)
-	certElem := gen.IssuerCertificatesValue{}.Type(ctx)
-
-	certs := types.ListNull(certElem)
+	dnTypes := childTypes(elementTypes(attrTypes, "issuer_certificates"), "dn")
+	var certRows []map[string]attr.Value
 	if b.IssuerCertificates != nil {
-		elems := make([]attr.Value, 0, len(b.IssuerCertificates))
+		certRows = make([]map[string]attr.Value, 0, len(b.IssuerCertificates))
 		for _, c := range b.IssuerCertificates {
 			cn := types.StringNull()
 			if c.Dn.Cn != nil {
@@ -237,18 +228,14 @@ func clientCertificateToState(ctx context.Context, b *clientCertificateBody, att
 			})
 			diags.Append(d...)
 
-			ov, d := gen.NewIssuerCertificatesValue(certTypes, map[string]attr.Value{
+			certRows = append(certRows, map[string]attr.Value{
 				"dn":            dn,
 				"raw":           types.StringValue(c.Raw),
 				"serial_number": types.StringValue(c.SerialNumber),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(certElem, elems)
-		diags.Append(d...)
-		certs = lv
 	}
+	certs := objectList(ctx, attrTypes["issuer_certificates"], certRows, diags)
 
 	negate := types.BoolNull()
 	if b.Negate != nil {
@@ -360,19 +347,19 @@ func csZtaScoreToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.
 	return b
 }
 
-func csZtaScoreToState(ctx context.Context, b *csZtaScoreBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func csZtaScoreToState(b *csZtaScoreBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	if b == nil {
 		return types.ObjectNull(attrTypes)
 	}
 
-	breakdownTypes := gen.BreakdownScoresValue{}.AttributeTypes(ctx)
+	breakdownTypes := childTypes(attrTypes, "breakdown_scores")
 	breakdown := types.ObjectNull(breakdownTypes)
 	if b.BreakdownScores != nil {
 		osScore := b.BreakdownScores.OsScore
 		sensorScore := b.BreakdownScores.SensorScore
 		bv, d := types.ObjectValue(breakdownTypes, map[string]attr.Value{
-			"os_score":     scoreRangeToState(&osScore, gen.OsScoreValue{}.AttributeTypes(ctx), diags),
-			"sensor_score": scoreRangeToState(&sensorScore, gen.SensorScoreValue{}.AttributeTypes(ctx), diags),
+			"os_score":     scoreRangeToState(&osScore, childTypes(breakdownTypes, "os_score"), diags),
+			"sensor_score": scoreRangeToState(&sensorScore, childTypes(breakdownTypes, "sensor_score"), diags),
 		})
 		diags.Append(d...)
 		breakdown = bv
@@ -393,7 +380,7 @@ func csZtaScoreToState(ctx context.Context, b *csZtaScoreBody, attrTypes map[str
 		"customer_ids":     stringsToState(b.CustomerIds, diags),
 		"enabled":          types.BoolValue(b.Enabled),
 		"negate":           negate,
-		"overall_score":    scoreRangeToState(b.OverallScore, gen.OverallScoreValue{}.AttributeTypes(ctx), diags),
+		"overall_score":    scoreRangeToState(b.OverallScore, childTypes(attrTypes, "overall_score"), diags),
 	})
 	diags.Append(d...)
 	return v
@@ -455,23 +442,17 @@ func deviceManagementToState(ctx context.Context, b *deviceManagementBody, attrT
 	}
 
 	// deviceManagement.systems -> SystemsValue {domains, name}.
-	systemTypes := gen.SystemsValue{}.AttributeTypes(ctx)
-	systemElem := gen.SystemsValue{}.Type(ctx)
-	systems := types.ListNull(systemElem)
+	var systemsRows []map[string]attr.Value
 	if b.Systems != nil {
-		elems := make([]attr.Value, 0, len(b.Systems))
+		systemsRows = make([]map[string]attr.Value, 0, len(b.Systems))
 		for _, s := range b.Systems {
-			ov, d := gen.NewSystemsValue(systemTypes, map[string]attr.Value{
+			systemsRows = append(systemsRows, map[string]attr.Value{
 				"domains": stringsToState(s.Domains, diags),
 				"name":    types.StringValue(s.Name),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(systemElem, elems)
-		diags.Append(d...)
-		systems = lv
 	}
+	systems := objectList(ctx, attrTypes["systems"], systemsRows, diags)
 
 	negate := types.BoolNull()
 	if b.Negate != nil {
@@ -538,27 +519,21 @@ func mobileDeviceManagementToState(ctx context.Context, b *mobileDeviceManagemen
 	}
 
 	// mobileDeviceManagement.systems -> Systems_Value {configuration_value, name}.
-	systemTypes := gen.Systems_Value{}.AttributeTypes(ctx)
-	systemElem := gen.Systems_Value{}.Type(ctx)
-	systems := types.ListNull(systemElem)
+	var systemsRows []map[string]attr.Value
 	if b.Systems != nil {
-		elems := make([]attr.Value, 0, len(b.Systems))
+		systemsRows = make([]map[string]attr.Value, 0, len(b.Systems))
 		for _, s := range b.Systems {
 			configurationValue := types.StringNull()
 			if s.ConfigurationValue != nil {
 				configurationValue = types.StringValue(*s.ConfigurationValue)
 			}
-			ov, d := gen.NewSystems_Value(systemTypes, map[string]attr.Value{
+			systemsRows = append(systemsRows, map[string]attr.Value{
 				"configuration_value": configurationValue,
 				"name":                types.StringValue(s.Name),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(systemElem, elems)
-		diags.Append(d...)
-		systems = lv
 	}
+	systems := objectList(ctx, attrTypes["systems"], systemsRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"enabled": types.BoolValue(b.Enabled),
@@ -623,23 +598,17 @@ func deviceManufacturerToState(ctx context.Context, b *deviceManufacturerBody, a
 		return types.ObjectNull(attrTypes)
 	}
 
-	vendorTypes := gen.SelectedVendorsValue{}.AttributeTypes(ctx)
-	vendorElem := gen.SelectedVendorsValue{}.Type(ctx)
-	vendors := types.ListNull(vendorElem)
+	var vendorsRows []map[string]attr.Value
 	if b.SelectedVendors != nil {
-		elems := make([]attr.Value, 0, len(b.SelectedVendors))
+		vendorsRows = make([]map[string]attr.Value, 0, len(b.SelectedVendors))
 		for _, vend := range b.SelectedVendors {
-			ov, d := gen.NewSelectedVendorsValue(vendorTypes, map[string]attr.Value{
+			vendorsRows = append(vendorsRows, map[string]attr.Value{
 				"manufacturer": types.StringValue(vend.Manufacturer),
 				"models":       stringsToState(vend.Models, diags),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(vendorElem, elems)
-		diags.Append(d...)
-		vendors = lv
 	}
+	vendors := objectList(ctx, attrTypes["selected_vendors"], vendorsRows, diags)
 
 	negate := types.BoolNull()
 	if b.Negate != nil {
@@ -736,50 +705,38 @@ func fileExistenceToState(ctx context.Context, b *fileExistenceBody, attrTypes m
 	}
 
 	// fileExistence.macOS -> MacOsValue {path, team_identifier}.
-	macTypes := gen.MacOsValue{}.AttributeTypes(ctx)
-	macElem := gen.MacOsValue{}.Type(ctx)
-	macOs := types.ListNull(macElem)
+	var macOsRows []map[string]attr.Value
 	if b.MacOs != nil {
-		elems := make([]attr.Value, 0, len(b.MacOs))
+		macOsRows = make([]map[string]attr.Value, 0, len(b.MacOs))
 		for _, f := range b.MacOs {
 			teamIdentifier := types.StringNull()
 			if f.TeamIdentifier != nil {
 				teamIdentifier = types.StringValue(*f.TeamIdentifier)
 			}
-			ov, d := gen.NewMacOsValue(macTypes, map[string]attr.Value{
+			macOsRows = append(macOsRows, map[string]attr.Value{
 				"path":            types.StringValue(f.Path),
 				"team_identifier": teamIdentifier,
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(macElem, elems)
-		diags.Append(d...)
-		macOs = lv
 	}
+	macOs := objectList(ctx, attrTypes["mac_os"], macOsRows, diags)
 
 	// fileExistence.win -> WinValue {certificate_thumbprint, path}.
-	winTypes := gen.WinValue{}.AttributeTypes(ctx)
-	winElem := gen.WinValue{}.Type(ctx)
-	win := types.ListNull(winElem)
+	var winRows []map[string]attr.Value
 	if b.Win != nil {
-		elems := make([]attr.Value, 0, len(b.Win))
+		winRows = make([]map[string]attr.Value, 0, len(b.Win))
 		for _, f := range b.Win {
 			thumbprint := types.StringNull()
 			if f.CertificateThumbprint != nil {
 				thumbprint = types.StringValue(*f.CertificateThumbprint)
 			}
-			ov, d := gen.NewWinValue(winTypes, map[string]attr.Value{
+			winRows = append(winRows, map[string]attr.Value{
 				"certificate_thumbprint": thumbprint,
 				"path":                   types.StringValue(f.Path),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(winElem, elems)
-		diags.Append(d...)
-		win = lv
 	}
+	win := objectList(ctx, attrTypes["win"], winRows, diags)
 
 	negate := types.BoolNull()
 	if b.Negate != nil {
@@ -877,50 +834,38 @@ func runningProcessesToState(ctx context.Context, b *runningProcessesBody, attrT
 	}
 
 	// runningProcesses.macOS -> MacOs__Value {name, team_identifier}.
-	macTypes := gen.MacOs__Value{}.AttributeTypes(ctx)
-	macElem := gen.MacOs__Value{}.Type(ctx)
-	macOs := types.ListNull(macElem)
+	var macOsRows []map[string]attr.Value
 	if b.MacOs != nil {
-		elems := make([]attr.Value, 0, len(b.MacOs))
+		macOsRows = make([]map[string]attr.Value, 0, len(b.MacOs))
 		for _, proc := range b.MacOs {
 			teamIdentifier := types.StringNull()
 			if proc.TeamIdentifier != nil {
 				teamIdentifier = types.StringValue(*proc.TeamIdentifier)
 			}
-			ov, d := gen.NewMacOs__Value(macTypes, map[string]attr.Value{
+			macOsRows = append(macOsRows, map[string]attr.Value{
 				"name":            types.StringValue(proc.Name),
 				"team_identifier": teamIdentifier,
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(macElem, elems)
-		diags.Append(d...)
-		macOs = lv
 	}
+	macOs := objectList(ctx, attrTypes["mac_os"], macOsRows, diags)
 
 	// runningProcesses.win -> Win_Value {certificate_thumbprint, name}.
-	winTypes := gen.Win_Value{}.AttributeTypes(ctx)
-	winElem := gen.Win_Value{}.Type(ctx)
-	win := types.ListNull(winElem)
+	var winRows []map[string]attr.Value
 	if b.Win != nil {
-		elems := make([]attr.Value, 0, len(b.Win))
+		winRows = make([]map[string]attr.Value, 0, len(b.Win))
 		for _, proc := range b.Win {
 			thumbprint := types.StringNull()
 			if proc.CertificateThumbprint != nil {
 				thumbprint = types.StringValue(*proc.CertificateThumbprint)
 			}
-			ov, d := gen.NewWin_Value(winTypes, map[string]attr.Value{
+			winRows = append(winRows, map[string]attr.Value{
 				"certificate_thumbprint": thumbprint,
 				"name":                   types.StringValue(proc.Name),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(winElem, elems)
-		diags.Append(d...)
-		win = lv
 	}
+	win := objectList(ctx, attrTypes["win"], winRows, diags)
 
 	negate := types.BoolNull()
 	if b.Negate != nil {
@@ -1267,14 +1212,12 @@ func osVersionToState(ctx context.Context, b *osVersionBody, attrTypes map[strin
 	}
 
 	// osVersion.linux.versions -> VersionsValue {distro, enabled, min_version}.
-	linuxTypes := gen.LinuxValue{}.AttributeTypes(ctx)
+	linuxTypes := childTypes(attrTypes, "linux")
 	linux := types.ObjectNull(linuxTypes)
 	if b.Linux != nil {
-		verTypes := gen.VersionsValue{}.AttributeTypes(ctx)
-		verElem := gen.VersionsValue{}.Type(ctx)
-		versions := types.ListNull(verElem)
+		var verRows []map[string]attr.Value
 		if b.Linux.Versions != nil {
-			elems := make([]attr.Value, 0, len(b.Linux.Versions))
+			verRows = make([]map[string]attr.Value, 0, len(b.Linux.Versions))
 			for _, ver := range b.Linux.Versions {
 				distro := types.StringNull()
 				if ver.Distro != nil {
@@ -1284,18 +1227,14 @@ func osVersionToState(ctx context.Context, b *osVersionBody, attrTypes map[strin
 				if ver.MinVersion != nil {
 					minVersion = types.StringValue(*ver.MinVersion)
 				}
-				ov, d := gen.NewVersionsValue(verTypes, map[string]attr.Value{
+				verRows = append(verRows, map[string]attr.Value{
 					"distro":      distro,
 					"enabled":     types.BoolValue(ver.Enabled),
 					"min_version": minVersion,
 				})
-				diags.Append(d...)
-				elems = append(elems, ov)
 			}
-			lv, d := types.ListValue(verElem, elems)
-			diags.Append(d...)
-			versions = lv
 		}
+		versions := objectList(ctx, linuxTypes["versions"], verRows, diags)
 		anyVersion := types.BoolNull()
 		if b.Linux.Any != nil {
 			anyVersion = types.BoolValue(*b.Linux.Any)
@@ -1309,31 +1248,25 @@ func osVersionToState(ctx context.Context, b *osVersionBody, attrTypes map[strin
 	}
 
 	// osVersion.macOS.versions -> Versions_Value {enabled, major, min_minor_version}.
-	macTypes := gen.MacOs_Value{}.AttributeTypes(ctx)
+	macTypes := childTypes(attrTypes, "mac_os")
 	macOs := types.ObjectNull(macTypes)
 	if b.MacOs != nil {
-		verTypes := gen.Versions_Value{}.AttributeTypes(ctx)
-		verElem := gen.Versions_Value{}.Type(ctx)
-		versions := types.ListNull(verElem)
+		var verRows []map[string]attr.Value
 		if b.MacOs.Versions != nil {
-			elems := make([]attr.Value, 0, len(b.MacOs.Versions))
+			verRows = make([]map[string]attr.Value, 0, len(b.MacOs.Versions))
 			for _, ver := range b.MacOs.Versions {
 				minMinor := types.StringNull()
 				if ver.MinMinorVersion != nil {
 					minMinor = types.StringValue(*ver.MinMinorVersion)
 				}
-				ov, d := gen.NewVersions_Value(verTypes, map[string]attr.Value{
+				verRows = append(verRows, map[string]attr.Value{
 					"enabled":           types.BoolValue(ver.Enabled),
 					"major":             types.StringValue(ver.Major),
 					"min_minor_version": minMinor,
 				})
-				diags.Append(d...)
-				elems = append(elems, ov)
 			}
-			lv, d := types.ListValue(verElem, elems)
-			diags.Append(d...)
-			versions = lv
 		}
+		versions := objectList(ctx, macTypes["versions"], verRows, diags)
 		anyVersion := types.BoolNull()
 		if b.MacOs.Any != nil {
 			anyVersion = types.BoolValue(*b.MacOs.Any)
@@ -1347,32 +1280,26 @@ func osVersionToState(ctx context.Context, b *osVersionBody, attrTypes map[strin
 	}
 
 	// osVersion.windows.versions -> Versions__Value {editions, enabled, major, min_build_number}.
-	windowsTypes := gen.WindowsValue{}.AttributeTypes(ctx)
+	windowsTypes := childTypes(attrTypes, "windows")
 	windows := types.ObjectNull(windowsTypes)
 	if b.Windows != nil {
-		verTypes := gen.Versions__Value{}.AttributeTypes(ctx)
-		verElem := gen.Versions__Value{}.Type(ctx)
-		versions := types.ListNull(verElem)
+		var verRows []map[string]attr.Value
 		if b.Windows.Versions != nil {
-			elems := make([]attr.Value, 0, len(b.Windows.Versions))
+			verRows = make([]map[string]attr.Value, 0, len(b.Windows.Versions))
 			for _, ver := range b.Windows.Versions {
 				minBuild := types.StringNull()
 				if ver.MinBuildNumber != nil {
 					minBuild = types.StringValue(*ver.MinBuildNumber)
 				}
-				ov, d := gen.NewVersions__Value(verTypes, map[string]attr.Value{
+				verRows = append(verRows, map[string]attr.Value{
 					"editions":         stringsToState(ver.Editions, diags),
 					"enabled":          types.BoolValue(ver.Enabled),
 					"major":            types.StringValue(ver.Major),
 					"min_build_number": minBuild,
 				})
-				diags.Append(d...)
-				elems = append(elems, ov)
 			}
-			lv, d := types.ListValue(verElem, elems)
-			diags.Append(d...)
-			versions = lv
 		}
+		versions := objectList(ctx, windowsTypes["versions"], verRows, diags)
 		anyVersion := types.BoolNull()
 		if b.Windows.Any != nil {
 			anyVersion = types.BoolValue(*b.Windows.Any)
