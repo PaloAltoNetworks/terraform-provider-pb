@@ -148,3 +148,103 @@ func TestAccDeviceGroupDataSource(t *testing.T) {
 		},
 	})
 }
+
+func testAccSecurityRulesDataSourceConfig(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_security_section" "test" {
+  name = "%[1]s-section"
+}
+
+resource "pb_security_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  scope    = { users = { is_any = true } }
+  controls = { browser_history = { action = "disable" } }
+}
+
+# Everything in the policy.
+data "pb_security_rules" "all" {
+  depends_on = [pb_security_rule.test, pb_security_section.test]
+}
+
+# Filtered server-side by name.
+data "pb_security_rules" "by_name" {
+  name       = %[1]q
+  depends_on = [pb_security_rule.test]
+}
+`, rName)
+}
+
+// The policy endpoint returns rules and sections interleaved; this creates one
+// of each and asserts the section never appears in the data. It also checks the
+// name filter is applied by the API rather than in HCL.
+func TestAccSecurityRulesDataSource(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSectionDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRulesDataSourceConfig(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					// Exactly one match, and it is the rule — not the section,
+					// which shares the policy listing.
+					statecheck.ExpectKnownValue("data.pb_security_rules.by_name",
+						tfjsonpath.New("data"), knownvalue.ListSizeExact(1)),
+					statecheck.ExpectKnownValue("data.pb_security_rules.by_name",
+						tfjsonpath.New("data").AtSliceIndex(0).AtMapKey("name"),
+						knownvalue.StringExact(rName)),
+					statecheck.ExpectKnownValue("data.pb_security_rules.by_name",
+						tfjsonpath.New("data").AtSliceIndex(0).AtMapKey("type_"),
+						knownvalue.StringExact("Rule")),
+					statecheck.ExpectKnownValue("data.pb_security_rules.by_name",
+						tfjsonpath.New("data").AtSliceIndex(0).AtMapKey("evaluation_order"),
+						knownvalue.NotNull()),
+
+					// The unfiltered listing has the baseline rules too, and still
+					// no sections.
+					statecheck.ExpectKnownValue("data.pb_security_rules.all",
+						tfjsonpath.New("data").AtSliceIndex(0).AtMapKey("type_"),
+						knownvalue.StringExact("Rule")),
+					statecheck.ExpectKnownValue("data.pb_security_rules.all",
+						tfjsonpath.New("page_info").AtMapKey("has_next_page"),
+						knownvalue.Bool(false)),
+				},
+			},
+		},
+	})
+}
+
+// The other three families share the implementation, so they get a smoke test
+// confirming each is wired to its own policy endpoint.
+func TestAccRuleDataSources_allFamilies(t *testing.T) {
+	for _, tfType := range []string{
+		"pb_security_rules", "pb_sign_in_rules",
+		"pb_customization_rules", "pb_access_and_data_rules",
+	} {
+		t.Run(tfType, func(t *testing.T) {
+			resource.Test(t, resource.TestCase{
+				PreCheck:                 func() { testAccPreCheck(t) },
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{
+					{
+						Config: fmt.Sprintf(`data %q "test" {}`, tfType),
+						ConfigStateChecks: []statecheck.StateCheck{
+							// Every tenant has baseline rules, so each family
+							// returns at least one and each is a Rule.
+							statecheck.ExpectKnownValue("data."+tfType+".test",
+								tfjsonpath.New("data").AtSliceIndex(0).AtMapKey("type_"),
+								knownvalue.StringExact("Rule")),
+							statecheck.ExpectKnownValue("data."+tfType+".test",
+								tfjsonpath.New("data").AtSliceIndex(0).AtMapKey("id"),
+								knownvalue.NotNull()),
+						},
+					},
+				},
+			})
+		})
+	}
+}

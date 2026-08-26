@@ -211,6 +211,10 @@ func (p *PBProvider) DataSources(ctx context.Context) []func() datasource.DataSo
 		NewUserGroupDataSource,
 		NewUserGroupsDataSource,
 		NewDeviceGroupsDataSource,
+		NewSecurityRulesDataSource,
+		NewSignInRulesDataSource,
+		NewCustomizationRulesDataSource,
+		NewAccessAndDataRulesDataSource,
 	}
 }
 
