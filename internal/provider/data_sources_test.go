@@ -523,3 +523,84 @@ func TestAccCustomizationRuleDataSource(t *testing.T) {
 		},
 	})
 }
+
+func testAccAccessAndDataRuleDataSourceConfig(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_access_and_data_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  description = "read back by the data source"
+
+  scope = { users = { is_any = true } }
+
+  access = { action = "allow" }
+
+  # saas.specific holds a nested list of url objects, which is the shape the read
+  # schema had to be aligned to.
+  #
+  # Both urls are written in a form the server stores verbatim. A non-strict url
+  # without a path is rewritten to "<url>/*" on create, which the resource cannot
+  # round-trip: url is Optional, so state has to equal config. Not this data
+  # source's problem, but the reason the fixture looks the way it does.
+  applications = {
+    saas = {
+      access_mode = "specific"
+      specific = {
+        urls = [
+          { url = "https://example.com", strict_mode = true },
+          { url = "https://example.org/*" },
+        ]
+      }
+    }
+  }
+
+  tracking = { log_level = "on" }
+}
+
+data "pb_access_and_data_rule" "test" {
+  id = pb_access_and_data_rule.test.id
+}
+`, rName)
+}
+
+// access_and_data_rule is the largest of the four trees, and the only one whose
+// applications field had a read shape of its own. Reaching into the nested url
+// list is what would catch a wrong pairing between the two packages.
+//
+// strict_mode is checked as null on purpose: the response returns each url as a
+// bare string, so a data source has nothing to recover it from.
+func TestAccAccessAndDataRuleDataSource(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckAccessAndDataRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAccessAndDataRuleDataSourceConfig(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("data.pb_access_and_data_rule.test",
+						tfjsonpath.New("name"), knownvalue.StringExact(rName)),
+					statecheck.ExpectKnownValue("data.pb_access_and_data_rule.test",
+						tfjsonpath.New("access").AtMapKey("action"),
+						knownvalue.StringExact("allow")),
+					statecheck.ExpectKnownValue("data.pb_access_and_data_rule.test",
+						tfjsonpath.New("applications").AtMapKey("saas").AtMapKey("access_mode"),
+						knownvalue.StringExact("specific")),
+					statecheck.ExpectKnownValue("data.pb_access_and_data_rule.test",
+						tfjsonpath.New("applications").AtMapKey("saas").AtMapKey("specific").
+							AtMapKey("urls").AtSliceIndex(0).AtMapKey("url"),
+						knownvalue.StringExact("https://example.com")),
+					statecheck.ExpectKnownValue("data.pb_access_and_data_rule.test",
+						tfjsonpath.New("applications").AtMapKey("saas").AtMapKey("specific").
+							AtMapKey("urls").AtSliceIndex(0).AtMapKey("strict_mode"),
+						knownvalue.Null()),
+					statecheck.ExpectKnownValue("data.pb_access_and_data_rule.test",
+						tfjsonpath.New("scope").AtMapKey("users").AtMapKey("is_any"),
+						knownvalue.Bool(true)),
+				},
+			},
+		},
+	})
+}

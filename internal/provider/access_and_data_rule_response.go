@@ -69,7 +69,7 @@ func accessAndDataRuleStateFromAPI(ctx context.Context, api accessAndDataRuleAPI
 	// API accepts fields it does not echo.
 	sentBody := accessAndDataRuleBodyFromPlan(ctx, base, diags)
 
-	accessObj := accessDataAccessToState(ctx, sentBody.Access, api.Access, gen.AccessValue{}.AttributeTypes(ctx), diags)
+	accessObj := accessDataAccessToState(sentBody.Access, api.Access, gen.AccessValue{}.AttributeTypes(ctx), diags)
 	accessValue, d := gen.NewAccessValue(gen.AccessValue{}.AttributeTypes(ctx), accessObj.Attributes())
 	diags.Append(d...)
 	m.Access = accessValue
@@ -96,7 +96,7 @@ func accessAndDataRuleStateFromAPI(ctx context.Context, api accessAndDataRuleAPI
 	if sentBody.LoginControls == nil && api.LoginControls == nil {
 		m.LoginControls = gen.NewLoginControlsValueNull()
 	} else {
-		obj := accessDataLoginControlsToState(ctx, sentBody.LoginControls, api.LoginControls, gen.LoginControlsValue{}.AttributeTypes(ctx), diags)
+		obj := accessDataLoginControlsToState(sentBody.LoginControls, api.LoginControls, gen.LoginControlsValue{}.AttributeTypes(ctx), diags)
 		v, dd := gen.NewLoginControlsValue(gen.LoginControlsValue{}.AttributeTypes(ctx), obj.Attributes())
 		diags.Append(dd...)
 		m.LoginControls = v

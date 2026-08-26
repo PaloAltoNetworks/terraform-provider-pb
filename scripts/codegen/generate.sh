@@ -45,11 +45,11 @@ echo "[4/12] collapse discriminated oneOf → single object…"
 # meets a oneOf, so one union under security_rule/customization_rule deletes them.
 "$PY" "$TRANSFORMS/collapse_discriminated_oneof.py" "$TMP/spec-flat.json" "$TMP/spec-oneof.json"
 
-echo "[5/12] align rule read scope with the write shape…"
+echo "[5/12] align rule read schemas with the write shapes…"
 # The API describes scope twice: PostScope (id arrays) on write, GetScope
 # ({id,name} objects) on read. Left alone, a data source's scope could not be fed
 # back into a resource. shared.EntityRefs already decodes both at runtime.
-"$PY" "$TRANSFORMS/align_read_scope.py" "$TMP/spec-oneof.json" "$TMP/spec-scoped.json"
+"$PY" "$TRANSFORMS/align_read_shapes.py" "$TMP/spec-oneof.json" "$TMP/spec-scoped.json"
 
 echo "[6/12] give untyped properties a concrete type…"
 # Same failure mode for a property with no `type` (Chromium policy values).

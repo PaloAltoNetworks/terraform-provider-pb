@@ -95,7 +95,7 @@ Optional:
 - `hide_sensitive_data_from_extensions` (Attributes) Prevent all extensions from accessing cookies and authorization data sent by the browser. (see [below for nested schema](#nestedatt--controls--hide_sensitive_data_from_extensions))
 - `internet_explorer_compatibility_mode` (Attributes) Allow access to legacy websites using Internet Explorer compatibility mode. (see [below for nested schema](#nestedatt--controls--internet_explorer_compatibility_mode))
 - `java_script_running_from_omnibox` (Attributes) Control the ability to execute JavaScript code from the browser omnibox. (see [below for nested schema](#nestedatt--controls--java_script_running_from_omnibox))
-- `java_script_v8jit_and_web_assembly` (Attributes) Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. Block WebAssembly (WASM) to reduce exploitation risks. (see [below for nested schema](#nestedatt--controls--java_script_v8jit_and_web_assembly))
+- `java_script_v8jit_and_web_assembly` (Attributes) Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. (see [below for nested schema](#nestedatt--controls--java_script_v8jit_and_web_assembly))
 - `kerberos_delegation_allowlist` (Attributes) List the hosts that may forward a user's Kerberos ticket to downstream services. (see [below for nested schema](#nestedatt--controls--kerberos_delegation_allowlist))
 - `keylogging_protection` (Attributes) Prevent keyloggers from capturing user input while using the browser (Windows only). (see [below for nested schema](#nestedatt--controls--keylogging_protection))
 - `launching_external_applications` (Attributes) Configure the default behavior when users click links that launch external applications. You can then define exceptions for specific applications. (see [below for nested schema](#nestedatt--controls--launching_external_applications))
@@ -475,7 +475,7 @@ Required:
 
 Required:
 
-- `action` (String) JavaScript v8 JIT and WebAssembly protection level.
+- `action` (String) JavaScript v8 JIT protection level.
 
 Optional:
 

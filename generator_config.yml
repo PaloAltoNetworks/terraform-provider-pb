@@ -214,6 +214,16 @@ data_sources:
         - provider
         - configurationVersion
 
+  access_and_data_rule:
+    read:
+      path: /v1/policy/access-and-data/rules/{id}
+      method: GET
+    schema:
+      ignores:
+        - metadata
+        - provider
+        - configurationVersion
+
 resources:
   user_group:
     create:

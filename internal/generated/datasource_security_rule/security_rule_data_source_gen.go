@@ -737,8 +737,8 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
 								Computed:            true,
-								Description:         "JavaScript v8 JIT and WebAssembly protection level.",
-								MarkdownDescription: "JavaScript v8 JIT and WebAssembly protection level.",
+								Description:         "JavaScript v8 JIT protection level.",
+								MarkdownDescription: "JavaScript v8 JIT protection level.",
 							},
 							"excluded_domains": schema.ListAttribute{
 								ElementType:         types.StringType,
@@ -753,8 +753,8 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. Block WebAssembly (WASM) to reduce exploitation risks.",
-						MarkdownDescription: "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. Block WebAssembly (WASM) to reduce exploitation risks.",
+						Description:         "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
+						MarkdownDescription: "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
 					},
 					"kerberos_delegation_allowlist": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{

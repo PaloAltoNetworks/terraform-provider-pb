@@ -1127,8 +1127,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
 								Required:            true,
-								Description:         "JavaScript v8 JIT and WebAssembly protection level.",
-								MarkdownDescription: "JavaScript v8 JIT and WebAssembly protection level.",
+								Description:         "JavaScript v8 JIT protection level.",
+								MarkdownDescription: "JavaScript v8 JIT protection level.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"enable",
@@ -1156,8 +1156,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 						},
 						Optional:            true,
 						Computed:            true,
-						Description:         "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. Block WebAssembly (WASM) to reduce exploitation risks.",
-						MarkdownDescription: "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. Block WebAssembly (WASM) to reduce exploitation risks.",
+						Description:         "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
+						MarkdownDescription: "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
 					},
 					"kerberos_delegation_allowlist": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
