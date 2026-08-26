@@ -1516,7 +1516,7 @@ Optional:
 Optional:
 
 - `is_any` (Boolean) Flag indicating if any locations are included in the scope. If isAny is set to true, no other fields should be present, and all locations will be included in the scope. If isAny is set to false, the final scope must contain at least one location.
-- `locations` (List of String) Geographical locations to which the rule applies.
+- `locations` (List of String)
 
 
 <a id="nestedatt--scope--private_ips"></a>
@@ -1525,7 +1525,7 @@ Optional:
 Optional:
 
 - `is_any` (Boolean) Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.
-- `private_ips` (List of String) Private IP addresses affected by the rule.
+- `private_ips` (List of String)
 
 
 <a id="nestedatt--scope--public_ips"></a>
@@ -1534,7 +1534,7 @@ Optional:
 Optional:
 
 - `is_any` (Boolean) Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.
-- `public_ips` (List of String) Public IP addresses affected by the rule.
+- `public_ips` (List of String)
 
 
 <a id="nestedatt--scope--users"></a>

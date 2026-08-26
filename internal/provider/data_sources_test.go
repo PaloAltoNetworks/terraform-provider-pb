@@ -248,3 +248,132 @@ func TestAccRuleDataSources_allFamilies(t *testing.T) {
 		})
 	}
 }
+
+func testAccSignInRuleDataSourceConfig(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_sign_in_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  action      = "allow"
+  description = "read back by the data source"
+
+  scope = {
+    users         = { is_any = true }
+    device_groups = { is_any = true }
+  }
+}
+
+data "pb_sign_in_rule" "test" {
+  id = pb_sign_in_rule.test.id
+}
+`, rName)
+}
+
+// The singular rule data source shares its scope and section conversions with the
+// resource, wrapped in a different generated type. Reaching into the scope
+// dimensions is what would catch a wrong pairing between the two packages.
+func TestAccSignInRuleDataSource(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSignInRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSignInRuleDataSourceConfig(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("name"), knownvalue.StringExact(rName)),
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("action"), knownvalue.StringExact("allow")),
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("mode"), knownvalue.StringExact("active")),
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("description"),
+						knownvalue.StringExact("read back by the data source")),
+					// Server-assigned.
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("priority"), knownvalue.NotNull()),
+
+					// The shared scope conversion, through this package's types.
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("scope").AtMapKey("users").AtMapKey("is_any"),
+						knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("scope").AtMapKey("device_groups").AtMapKey("is_any"),
+						knownvalue.Bool(true)),
+					// Dimensions the config never set are still populated by the API.
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("scope").AtMapKey("locations").AtMapKey("is_any"),
+						knownvalue.NotNull()),
+
+					// A rule in no section reads back null rather than an empty object.
+					statecheck.ExpectKnownValue("data.pb_sign_in_rule.test",
+						tfjsonpath.New("section"), knownvalue.Null()),
+				},
+			},
+		},
+	})
+}
+
+func testAccSignInRuleScopeCompositionConfig(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_sign_in_rule" "source" {
+  name   = "%[1]s-source"
+  mode   = "active"
+  action = "allow"
+
+  scope = {
+    users         = { is_any = true }
+    device_groups = { is_any = true }
+  }
+}
+
+data "pb_sign_in_rule" "source" {
+  id = pb_sign_in_rule.source.id
+}
+
+# The point of aligning the read scope with the write scope: a data source's
+# scope is fed straight into a resource, with no reshaping in HCL.
+resource "pb_sign_in_rule" "copy" {
+  name   = "%[1]s-copy"
+  mode   = "active"
+  action = "allow"
+
+  scope = data.pb_sign_in_rule.source.scope
+}
+`, rName)
+}
+
+// The API describes scope twice — id arrays on write, {id,name} objects on read —
+// and align_read_scope.py points the read schemas at the write shape so the two
+// compose. This is the test that would fail if that transform were dropped: the
+// data source's scope would no longer be assignable to a resource's.
+func TestAccSignInRuleDataSource_scopeComposesIntoResource(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSignInRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSignInRuleScopeCompositionConfig(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("pb_sign_in_rule.copy",
+						tfjsonpath.New("scope").AtMapKey("users").AtMapKey("is_any"),
+						knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue("pb_sign_in_rule.copy",
+						tfjsonpath.New("scope").AtMapKey("device_groups").AtMapKey("is_any"),
+						knownvalue.Bool(true)),
+				},
+			},
+			{
+				// And it settles: the copied scope round-trips unchanged.
+				Config:   testAccSignInRuleScopeCompositionConfig(rName),
+				PlanOnly: true,
+			},
+		},
+	})
+}

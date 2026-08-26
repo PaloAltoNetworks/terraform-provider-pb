@@ -184,6 +184,16 @@ data_sources:
         - cursor
         - limit
 
+  sign_in_rule:
+    read:
+      path: /v1/policy/sign-in/rules/{id}
+      method: GET
+    schema:
+      ignores:
+        - metadata
+        - provider
+        - configurationVersion
+
 resources:
   user_group:
     create:
@@ -214,28 +224,6 @@ resources:
     terraform:
       id_attr: id
       update_body: user_group_update
-
-  cloud_storage:
-    create:
-      path: /v1/integrations/cloud-storage
-      method: POST
-    read:
-      path: /v1/integrations/cloud-storage/{providerId}
-      method: GET
-    update:
-      path: /v1/integrations/cloud-storage/{providerId}
-      method: PUT
-    delete:
-      path: /v1/integrations/cloud-storage/{providerId}
-      method: DELETE
-    schema:
-      ignores:
-        - provider
-      attributes:
-        aliases:
-          providerId: id
-    terraform:
-      id_attr: provider_id
 
   device_group:
     create:
