@@ -10,8 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
-
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 )
 
 // The five controls that nest further: four with lists of objects, and
@@ -99,22 +97,16 @@ func allowedOrBlockedExtensionsToState(ctx context.Context, sent, got *allowedOr
 		riskLevelValue = types.StringValue(*riskLevel)
 	}
 
-	refTypes := gen.ExtensionsValue{}.AttributeTypes(ctx)
-	refElem := gen.ExtensionsValue{}.Type(ctx)
-	extensions := types.ListNull(refElem)
+	var extensionsRows []map[string]attr.Value
 	if refs != nil {
-		elems := make([]attr.Value, 0, len(refs))
+		extensionsRows = make([]map[string]attr.Value, 0, len(refs))
 		for _, r := range refs {
-			ov, d := gen.NewExtensionsValue(refTypes, map[string]attr.Value{
+			extensionsRows = append(extensionsRows, map[string]attr.Value{
 				"id": types.StringValue(r.Id),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(refElem, elems)
-		diags.Append(d...)
-		extensions = lv
 	}
+	extensions := objectList(ctx, attrTypes["extensions"], extensionsRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"block_unknown_risk": blockUnknownValue,
@@ -238,7 +230,7 @@ func authenticationFactorToBody(ctx context.Context, o basetypes.ObjectValue, di
 	return b
 }
 
-func authenticationFactorToState(ctx context.Context, sent, got *authenticationFactorBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func authenticationFactorToState(sent, got *authenticationFactorBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -260,7 +252,7 @@ func authenticationFactorToState(ctx context.Context, sent, got *authenticationF
 		pinBody = sent.PinCode
 	}
 
-	idpTypes := gen.IdentityProviderValue{}.AttributeTypes(ctx)
+	idpTypes := childTypes(attrTypes, "identity_provider")
 	idp := types.ObjectNull(idpTypes)
 	if idpBody != nil {
 		authProfileId := types.StringNull()
@@ -289,7 +281,7 @@ func authenticationFactorToState(ctx context.Context, sent, got *authenticationF
 		idp = ov
 	}
 
-	passkeyTypes := gen.PasskeyValue{}.AttributeTypes(ctx)
+	passkeyTypes := childTypes(attrTypes, "passkey")
 	passkey := types.ObjectNull(passkeyTypes)
 	if passkeyBodyValue != nil {
 		ov, d := types.ObjectValue(passkeyTypes, map[string]attr.Value{
@@ -300,7 +292,7 @@ func authenticationFactorToState(ctx context.Context, sent, got *authenticationF
 		passkey = ov
 	}
 
-	pinTypes := gen.PinCodeValue{}.AttributeTypes(ctx)
+	pinTypes := childTypes(attrTypes, "pin_code")
 	pin := types.ObjectNull(pinTypes)
 	if pinBody != nil {
 		maxFailed := types.Int64Null()
@@ -386,27 +378,21 @@ func internetExplorerCompatibilityModeToState(ctx context.Context, sent, got *in
 		siteBodies = sent.Sites
 	}
 
-	siteTypes := gen.SitesValue{}.AttributeTypes(ctx)
-	siteElem := gen.SitesValue{}.Type(ctx)
-	sites := types.ListNull(siteElem)
+	var sitesRows []map[string]attr.Value
 	if siteBodies != nil {
-		elems := make([]attr.Value, 0, len(siteBodies))
+		sitesRows = make([]map[string]attr.Value, 0, len(siteBodies))
 		for _, s := range siteBodies {
 			documentMode := types.StringNull()
 			if s.DocumentMode != nil {
 				documentMode = types.StringValue(*s.DocumentMode)
 			}
-			ov, d := gen.NewSitesValue(siteTypes, map[string]attr.Value{
+			sitesRows = append(sitesRows, map[string]attr.Value{
 				"document_mode": documentMode,
 				"url":           types.StringValue(s.Url),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(siteElem, elems)
-		diags.Append(d...)
-		sites = lv
 	}
+	sites := objectList(ctx, attrTypes["sites"], sitesRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"sites": sites,
@@ -478,24 +464,18 @@ func launchingExternalApplicationsToState(ctx context.Context, sent, got *launch
 		exceptionBodies = sent.Exceptions
 	}
 
-	excTypes := gen.ExceptionsValue{}.AttributeTypes(ctx)
-	excElem := gen.ExceptionsValue{}.Type(ctx)
-	exceptions := types.ListNull(excElem)
+	var exceptionsRows []map[string]attr.Value
 	if exceptionBodies != nil {
-		elems := make([]attr.Value, 0, len(exceptionBodies))
+		exceptionsRows = make([]map[string]attr.Value, 0, len(exceptionBodies))
 		for _, e := range exceptionBodies {
-			ov, d := gen.NewExceptionsValue(excTypes, map[string]attr.Value{
+			exceptionsRows = append(exceptionsRows, map[string]attr.Value{
 				"action":           types.StringValue(e.Action),
 				"name":             types.StringValue(e.Name),
 				"protocol_schemes": stringsToState(e.ProtocolSchemes, diags),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(excElem, elems)
-		diags.Append(d...)
-		exceptions = lv
 	}
+	exceptions := objectList(ctx, attrTypes["exceptions"], exceptionsRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":     types.StringValue(b.Action),
@@ -570,23 +550,17 @@ func trustedCertificateAuthoritiesToState(ctx context.Context, sent, got *truste
 		mode = sent.Mode
 	}
 
-	certTypes := gen.AdditionalCertificatesValue{}.AttributeTypes(ctx)
-	certElem := gen.AdditionalCertificatesValue{}.Type(ctx)
-	certificates := types.ListNull(certElem)
+	var certificatesRows []map[string]attr.Value
 	if certBodies != nil {
-		elems := make([]attr.Value, 0, len(certBodies))
+		certificatesRows = make([]map[string]attr.Value, 0, len(certBodies))
 		for _, c := range certBodies {
-			ov, d := gen.NewAdditionalCertificatesValue(certTypes, map[string]attr.Value{
+			certificatesRows = append(certificatesRows, map[string]attr.Value{
 				"content": types.StringValue(c.Content),
 				"name":    types.StringValue(c.Name),
 			})
-			diags.Append(d...)
-			elems = append(elems, ov)
 		}
-		lv, d := types.ListValue(certElem, elems)
-		diags.Append(d...)
-		certificates = lv
 	}
+	certificates := objectList(ctx, attrTypes["additional_certificates"], certificatesRows, diags)
 
 	modeValue := types.StringNull()
 	if mode != nil {

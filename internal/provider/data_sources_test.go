@@ -377,3 +377,88 @@ func TestAccSignInRuleDataSource_scopeComposesIntoResource(t *testing.T) {
 		},
 	})
 }
+
+func testAccSecurityRuleDataSourceConfig(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  description = "read back by the data source"
+
+  scope = { users = { is_any = true } }
+
+  controls = {
+    browser_history = { action = "disable" }
+    popups          = { action = "block", excluded_domains = ["example.com"] }
+
+    # A nested list, which is where objectList does its work.
+    allowed_or_blocked_extensions = {
+      mode       = "allowByList"
+      extensions = [{ id = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+    }
+
+    # A flattened discriminated union.
+    authentication_factor = {
+      method   = "pinCode"
+      pin_code = { min_length = 6, max_failed_attempts = 5 }
+    }
+  }
+}
+
+data "pb_security_rule" "test" {
+  id = pb_security_rule.test.id
+}
+`, rName)
+}
+
+// The security_rule data source shares its controls tree with the resource — 79
+// generated types, wrapped in a different package. These assertions reach into a
+// nested list and the flattened union, which is where a wrong pairing would show.
+func TestAccSecurityRuleDataSource(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRuleDataSourceConfig(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("name"), knownvalue.StringExact(rName)),
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("description"),
+						knownvalue.StringExact("read back by the data source")),
+
+					// Flat control.
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("controls").AtMapKey("browser_history").AtMapKey("action"),
+						knownvalue.StringExact("disable")),
+					// A control carrying a plain string list.
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("controls").AtMapKey("popups").AtMapKey("excluded_domains").
+							AtSliceIndex(0),
+						knownvalue.StringExact("example.com")),
+					// A nested object list — the objectList path.
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("controls").AtMapKey("allowed_or_blocked_extensions").
+							AtMapKey("extensions").AtSliceIndex(0).AtMapKey("id"),
+						knownvalue.StringExact("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")),
+					// The flattened discriminated union.
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("controls").AtMapKey("authentication_factor").
+							AtMapKey("pin_code").AtMapKey("min_length"),
+						knownvalue.Int64Exact(6)),
+
+					// Shared scope conversion, and a rule in no section.
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("scope").AtMapKey("users").AtMapKey("is_any"),
+						knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue("data.pb_security_rule.test",
+						tfjsonpath.New("section"), knownvalue.Null()),
+				},
+			},
+		},
+	})
+}
