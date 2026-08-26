@@ -55,7 +55,7 @@ func customizationRuleStateFromAPI(ctx context.Context, api customizationRuleAPI
 	// was configured (already carried in base).
 
 	sent := customizationControlsToBody(ctx, base.Controls, diags)
-	m.Controls = customizationControlsToState(ctx, sent, api.Controls, diags)
+	m.Controls = customizationControlsValue(ctx, sent, api.Controls, diags)
 
 	return m
 }
@@ -152,6 +152,19 @@ func customizationPolicyProfileToState(ctx context.Context, s *shared.RuleSectio
 		"id":   id,
 		"name": name,
 	})
+	diags.Append(d...)
+	return v
+}
+
+// customizationControlsValue wraps the shared controls conversion in the
+// resource's generated type. The data source does the same with its own.
+func customizationControlsValue(ctx context.Context, sent, got *customizationControlsBody, diags *diag.Diagnostics) gen.ControlsValue {
+	attrTypes := gen.ControlsValue{}.AttributeTypes(ctx)
+	obj := customizationControlsToState(ctx, sent, got, attrTypes, diags)
+	if obj.IsNull() {
+		return gen.NewControlsValueNull()
+	}
+	v, d := gen.NewControlsValue(attrTypes, obj.Attributes())
 	diags.Append(d...)
 	return v
 }

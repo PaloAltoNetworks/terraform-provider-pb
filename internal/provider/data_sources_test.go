@@ -462,3 +462,64 @@ func TestAccSecurityRuleDataSource(t *testing.T) {
 		},
 	})
 }
+
+func testAccCustomizationRuleDataSourceConfig(rName string) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  description = "read back by the data source"
+
+  scope = { users = { is_any = true } }
+
+  controls = {
+    incognito = { action = "block" }
+
+    # A nested list, converted through objectList.
+    admin_messages = {
+      mode = "enabled"
+      messages = [{
+        title       = "notice"
+        description = "read back by the data source"
+      }]
+    }
+  }
+}
+
+data "pb_customization_rule" "test" {
+  id = pb_customization_rule.test.id
+}
+`, rName)
+}
+
+// customization_rule has the largest controls tree of the three sharing the
+// conversion — 94 generated types — so this reaches into a nested list element,
+// which is where a wrong pairing between the packages would surface.
+func TestAccCustomizationRuleDataSource(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCustomizationRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCustomizationRuleDataSourceConfig(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("data.pb_customization_rule.test",
+						tfjsonpath.New("name"), knownvalue.StringExact(rName)),
+					statecheck.ExpectKnownValue("data.pb_customization_rule.test",
+						tfjsonpath.New("controls").AtMapKey("incognito").AtMapKey("action"),
+						knownvalue.StringExact("block")),
+					statecheck.ExpectKnownValue("data.pb_customization_rule.test",
+						tfjsonpath.New("controls").AtMapKey("admin_messages").
+							AtMapKey("messages").AtSliceIndex(0).AtMapKey("title"),
+						knownvalue.StringExact("notice")),
+					statecheck.ExpectKnownValue("data.pb_customization_rule.test",
+						tfjsonpath.New("scope").AtMapKey("users").AtMapKey("is_any"),
+						knownvalue.Bool(true)),
+				},
+			},
+		},
+	})
+}

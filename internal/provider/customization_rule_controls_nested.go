@@ -140,20 +140,15 @@ func customizationAdminMessagesToState(ctx context.Context, sent, got *customiza
 	if messages == nil && sent != nil {
 		messages = sent.Messages
 	}
-	messagesElem := gen.MessagesValue{}.Type(ctx)
-	messagesValue := types.ListNull(messagesElem)
+	var messagesValueRows []map[string]attr.Value
 	if messages != nil {
-		elems := make([]attr.Value, 0, len(messages))
+		messagesValueRows = make([]map[string]attr.Value, 0, len(messages))
 		for i := range messages {
-			ov := customizationMessagesToState(nil, &messages[i], gen.MessagesValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewMessagesValue(gen.MessagesValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationMessagesToState(nil, &messages[i], elementTypes(attrTypes, "messages"), diags)
+			messagesValueRows = append(messagesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(messagesElem, elems)
-		diags.Append(ld...)
-		messagesValue = lv
 	}
+	messagesValue := objectList(ctx, attrTypes["messages"], messagesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"messages": messagesValue,
@@ -340,20 +335,15 @@ func customizationAiAssistantToState(ctx context.Context, sent, got *customizati
 	if providerModels == nil && sent != nil {
 		providerModels = sent.ProviderModels
 	}
-	providerModelsElem := gen.ProviderModelsValue{}.Type(ctx)
-	providerModelsValue := types.ListNull(providerModelsElem)
+	var providerModelsValueRows []map[string]attr.Value
 	if providerModels != nil {
-		elems := make([]attr.Value, 0, len(providerModels))
+		providerModelsValueRows = make([]map[string]attr.Value, 0, len(providerModels))
 		for i := range providerModels {
-			ov := customizationProviderModelsToState(nil, &providerModels[i], gen.ProviderModelsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewProviderModelsValue(gen.ProviderModelsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationProviderModelsToState(nil, &providerModels[i], elementTypes(attrTypes, "provider_models"), diags)
+			providerModelsValueRows = append(providerModelsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(providerModelsElem, elems)
-		diags.Append(ld...)
-		providerModelsValue = lv
 	}
+	providerModelsValue := objectList(ctx, attrTypes["provider_models"], providerModelsValueRows, diags)
 	trackingContentOptions := b.TrackingContentOptions
 	if trackingContentOptions == nil && sent != nil {
 		trackingContentOptions = sent.TrackingContentOptions
@@ -362,7 +352,7 @@ func customizationAiAssistantToState(ctx context.Context, sent, got *customizati
 	if sent != nil {
 		trackingContentOptionsSent = sent.TrackingContentOptions
 	}
-	trackingContentOptionsValue := customizationTrackingContentOptionsToState(trackingContentOptionsSent, trackingContentOptions, gen.TrackingContentOptionsValue{}.AttributeTypes(ctx), diags)
+	trackingContentOptionsValue := customizationTrackingContentOptionsToState(trackingContentOptionsSent, trackingContentOptions, childTypes(attrTypes, "tracking_content_options"), diags)
 	trackingLevel := b.TrackingLevel
 	if trackingLevel == nil && sent != nil {
 		trackingLevel = sent.TrackingLevel
@@ -486,20 +476,15 @@ func customizationAutoLaunchExternalApplicationsToState(ctx context.Context, sen
 	if rules == nil && sent != nil {
 		rules = sent.Rules
 	}
-	rulesElem := gen.RulesValue{}.Type(ctx)
-	rulesValue := types.ListNull(rulesElem)
+	var rulesValueRows []map[string]attr.Value
 	if rules != nil {
-		elems := make([]attr.Value, 0, len(rules))
+		rulesValueRows = make([]map[string]attr.Value, 0, len(rules))
 		for i := range rules {
-			ov := customizationRulesToState(nil, &rules[i], gen.RulesValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewRulesValue(gen.RulesValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationRulesToState(nil, &rules[i], elementTypes(attrTypes, "rules"), diags)
+			rulesValueRows = append(rulesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(rulesElem, elems)
-		diags.Append(ld...)
-		rulesValue = lv
 	}
+	rulesValue := objectList(ctx, attrTypes["rules"], rulesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action": types.StringValue(b.Action),
@@ -728,7 +713,7 @@ func customizationFilterToBody(ctx context.Context, o basetypes.ObjectValue, dia
 	return b
 }
 
-func customizationFilterToState(ctx context.Context, sent, got *customizationFilterBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationFilterToState(sent, got *customizationFilterBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -745,7 +730,7 @@ func customizationFilterToState(ctx context.Context, sent, got *customizationFil
 	if sent != nil {
 		issuerSent = sent.Issuer
 	}
-	issuerValue := customizationIssuerToState(issuerSent, issuer, gen.IssuerValue{}.AttributeTypes(ctx), diags)
+	issuerValue := customizationIssuerToState(issuerSent, issuer, childTypes(attrTypes, "issuer"), diags)
 	subject := b.Subject
 	if subject == nil && sent != nil {
 		subject = sent.Subject
@@ -754,7 +739,7 @@ func customizationFilterToState(ctx context.Context, sent, got *customizationFil
 	if sent != nil {
 		subjectSent = sent.Subject
 	}
-	subjectValue := customizationSubjectToState(subjectSent, subject, gen.SubjectValue{}.AttributeTypes(ctx), diags)
+	subjectValue := customizationSubjectToState(subjectSent, subject, childTypes(attrTypes, "subject"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"issuer":  issuerValue,
@@ -793,7 +778,7 @@ func customizationRules_ToBody(ctx context.Context, o basetypes.ObjectValue, dia
 	return b
 }
 
-func customizationRules_ToState(ctx context.Context, sent, got *customizationRules_Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationRules_ToState(sent, got *customizationRules_Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -810,7 +795,7 @@ func customizationRules_ToState(ctx context.Context, sent, got *customizationRul
 	if sent != nil {
 		filterSent = sent.Filter
 	}
-	filterValue := customizationFilterToState(ctx, filterSent, filter, gen.FilterValue{}.AttributeTypes(ctx), diags)
+	filterValue := customizationFilterToState(filterSent, filter, childTypes(attrTypes, "filter"), diags)
 	urlPatterns := b.UrlPatterns
 	if urlPatterns == nil && sent != nil {
 		urlPatterns = sent.UrlPatterns
@@ -871,20 +856,15 @@ func customizationAutomaticClientCertificateSelectionToState(ctx context.Context
 	if rules == nil && sent != nil {
 		rules = sent.Rules_
 	}
-	rulesElem := gen.Rules_Value{}.Type(ctx)
-	rulesValue := types.ListNull(rulesElem)
+	var rulesValueRows []map[string]attr.Value
 	if rules != nil {
-		elems := make([]attr.Value, 0, len(rules))
+		rulesValueRows = make([]map[string]attr.Value, 0, len(rules))
 		for i := range rules {
-			ov := customizationRules_ToState(ctx, nil, &rules[i], gen.Rules_Value{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewRules_Value(gen.Rules_Value{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationRules_ToState(nil, &rules[i], elementTypes(attrTypes, "rules"), diags)
+			rulesValueRows = append(rulesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(rulesElem, elems)
-		diags.Append(ld...)
-		rulesValue = lv
 	}
+	rulesValue := objectList(ctx, attrTypes["rules"], rulesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action": types.StringValue(b.Action),
@@ -972,7 +952,7 @@ func customizationOverridesToBody(ctx context.Context, o basetypes.ObjectValue, 
 	return b
 }
 
-func customizationOverridesToState(ctx context.Context, sent, got *customizationOverridesBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationOverridesToState(sent, got *customizationOverridesBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -997,7 +977,7 @@ func customizationOverridesToState(ctx context.Context, sent, got *customization
 	if sent != nil {
 		linkSent = sent.Link
 	}
-	linkValue := customizationLinkToState(linkSent, link, gen.LinkValue{}.AttributeTypes(ctx), diags)
+	linkValue := customizationLinkToState(linkSent, link, childTypes(attrTypes, "link"), diags)
 	title := b.Title
 	if title == nil && sent != nil {
 		title = sent.Title
@@ -1064,20 +1044,15 @@ func customizationCustomTextsToState(ctx context.Context, sent, got *customizati
 	if overrides == nil && sent != nil {
 		overrides = sent.Overrides
 	}
-	overridesElem := gen.OverridesValue{}.Type(ctx)
-	overridesValue := types.ListNull(overridesElem)
+	var overridesValueRows []map[string]attr.Value
 	if overrides != nil {
-		elems := make([]attr.Value, 0, len(overrides))
+		overridesValueRows = make([]map[string]attr.Value, 0, len(overrides))
 		for i := range overrides {
-			ov := customizationOverridesToState(ctx, nil, &overrides[i], gen.OverridesValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewOverridesValue(gen.OverridesValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationOverridesToState(nil, &overrides[i], elementTypes(attrTypes, "overrides"), diags)
+			overridesValueRows = append(overridesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(overridesElem, elems)
-		diags.Append(ld...)
-		overridesValue = lv
 	}
+	overridesValue := objectList(ctx, attrTypes["overrides"], overridesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"mode":      types.StringValue(b.Mode),
@@ -1253,7 +1228,7 @@ func customizationDeploymentUpgradeToBody(ctx context.Context, o basetypes.Objec
 	return b
 }
 
-func customizationDeploymentUpgradeToState(ctx context.Context, sent, got *customizationDeploymentUpgradeBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationDeploymentUpgradeToState(sent, got *customizationDeploymentUpgradeBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -1278,7 +1253,7 @@ func customizationDeploymentUpgradeToState(ctx context.Context, sent, got *custo
 	if sent != nil {
 		forceRollbackSent = sent.ForceRollback
 	}
-	forceRollbackValue := customizationForceRollbackToState(forceRollbackSent, forceRollback, gen.ForceRollbackValue{}.AttributeTypes(ctx), diags)
+	forceRollbackValue := customizationForceRollbackToState(forceRollbackSent, forceRollback, childTypes(attrTypes, "force_rollback"), diags)
 	gracePeriodHours := b.GracePeriodHours
 	if gracePeriodHours == nil && sent != nil {
 		gracePeriodHours = sent.GracePeriodHours
@@ -1311,7 +1286,7 @@ func customizationDeploymentUpgradeToState(ctx context.Context, sent, got *custo
 	if sent != nil {
 		pinnedVersionsSent = sent.PinnedVersions
 	}
-	pinnedVersionsValue := customizationPinnedVersionsToState(pinnedVersionsSent, pinnedVersions, gen.PinnedVersionsValue{}.AttributeTypes(ctx), diags)
+	pinnedVersionsValue := customizationPinnedVersionsToState(pinnedVersionsSent, pinnedVersions, childTypes(attrTypes, "pinned_versions"), diags)
 	versionUpdateDelayDays := b.VersionUpdateDelayDays
 	if versionUpdateDelayDays == nil && sent != nil {
 		versionUpdateDelayDays = sent.VersionUpdateDelayDays
@@ -1441,20 +1416,15 @@ func customizationEnterpriseBrowserPoliciesToState(ctx context.Context, sent, go
 	if policies == nil && sent != nil {
 		policies = sent.Policies
 	}
-	policiesElem := gen.PoliciesValue{}.Type(ctx)
-	policiesValue := types.ListNull(policiesElem)
+	var policiesValueRows []map[string]attr.Value
 	if policies != nil {
-		elems := make([]attr.Value, 0, len(policies))
+		policiesValueRows = make([]map[string]attr.Value, 0, len(policies))
 		for i := range policies {
-			ov := customizationPoliciesToState(nil, &policies[i], gen.PoliciesValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewPoliciesValue(gen.PoliciesValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationPoliciesToState(nil, &policies[i], elementTypes(attrTypes, "policies"), diags)
+			policiesValueRows = append(policiesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(policiesElem, elems)
-		diags.Append(ld...)
-		policiesValue = lv
 	}
+	policiesValue := objectList(ctx, attrTypes["policies"], policiesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"mode":     types.StringValue(b.Mode),
@@ -1610,20 +1580,15 @@ func customizationExtensionForceInstallToState(ctx context.Context, sent, got *c
 	if extensions == nil && sent != nil {
 		extensions = sent.Extensions
 	}
-	extensionsElem := gen.ExtensionsValue{}.Type(ctx)
-	extensionsValue := types.ListNull(extensionsElem)
+	var extensionsValueRows []map[string]attr.Value
 	if extensions != nil {
-		elems := make([]attr.Value, 0, len(extensions))
+		extensionsValueRows = make([]map[string]attr.Value, 0, len(extensions))
 		for i := range extensions {
-			ov := customizationExtensionsToState(nil, &extensions[i], gen.ExtensionsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewExtensionsValue(gen.ExtensionsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationExtensionsToState(nil, &extensions[i], elementTypes(attrTypes, "extensions"), diags)
+			extensionsValueRows = append(extensionsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(extensionsElem, elems)
-		diags.Append(ld...)
-		extensionsValue = lv
 	}
+	extensionsValue := objectList(ctx, attrTypes["extensions"], extensionsValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"extensions": extensionsValue,
@@ -1712,7 +1677,7 @@ func customizationInternalNetworkDetectionToBody(ctx context.Context, o basetype
 	return b
 }
 
-func customizationInternalNetworkDetectionToState(ctx context.Context, sent, got *customizationInternalNetworkDetectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationInternalNetworkDetectionToState(sent, got *customizationInternalNetworkDetectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -1737,7 +1702,7 @@ func customizationInternalNetworkDetectionToState(ctx context.Context, sent, got
 	if sent != nil {
 		hostDetectionSent = sent.HostDetection
 	}
-	hostDetectionValue := customizationHostDetectionToState(hostDetectionSent, hostDetection, gen.HostDetectionValue{}.AttributeTypes(ctx), diags)
+	hostDetectionValue := customizationHostDetectionToState(hostDetectionSent, hostDetection, childTypes(attrTypes, "host_detection"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":          types.StringValue(b.Action),
@@ -1924,20 +1889,15 @@ func customizationSectionsToState(ctx context.Context, sent, got *customizationS
 	if apps == nil && sent != nil {
 		apps = sent.Apps
 	}
-	appsElem := gen.AppsValue{}.Type(ctx)
-	appsValue := types.ListNull(appsElem)
+	var appsValueRows []map[string]attr.Value
 	if apps != nil {
-		elems := make([]attr.Value, 0, len(apps))
+		appsValueRows = make([]map[string]attr.Value, 0, len(apps))
 		for i := range apps {
-			ov := customizationAppsToState(nil, &apps[i], gen.AppsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewAppsValue(gen.AppsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationAppsToState(nil, &apps[i], elementTypes(attrTypes, "apps"), diags)
+			appsValueRows = append(appsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(appsElem, elems)
-		diags.Append(ld...)
-		appsValue = lv
 	}
+	appsValue := objectList(ctx, attrTypes["apps"], appsValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"application_group_ids": stringsToState(applicationGroupIds, diags),
@@ -2096,56 +2056,41 @@ func customizationManagedShortcutsToState(ctx context.Context, sent, got *custom
 	if pinnedShortcuts == nil && sent != nil {
 		pinnedShortcuts = sent.PinnedShortcuts
 	}
-	pinnedShortcutsElem := gen.PinnedShortcutsValue{}.Type(ctx)
-	pinnedShortcutsValue := types.ListNull(pinnedShortcutsElem)
+	var pinnedShortcutsValueRows []map[string]attr.Value
 	if pinnedShortcuts != nil {
-		elems := make([]attr.Value, 0, len(pinnedShortcuts))
+		pinnedShortcutsValueRows = make([]map[string]attr.Value, 0, len(pinnedShortcuts))
 		for i := range pinnedShortcuts {
-			ov := customizationPinnedShortcutsToState(nil, &pinnedShortcuts[i], gen.PinnedShortcutsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewPinnedShortcutsValue(gen.PinnedShortcutsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationPinnedShortcutsToState(nil, &pinnedShortcuts[i], elementTypes(attrTypes, "pinned_shortcuts"), diags)
+			pinnedShortcutsValueRows = append(pinnedShortcutsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(pinnedShortcutsElem, elems)
-		diags.Append(ld...)
-		pinnedShortcutsValue = lv
 	}
+	pinnedShortcutsValue := objectList(ctx, attrTypes["pinned_shortcuts"], pinnedShortcutsValueRows, diags)
 	sections := b.Sections
 	if sections == nil && sent != nil {
 		sections = sent.Sections
 	}
-	sectionsElem := gen.SectionsValue{}.Type(ctx)
-	sectionsValue := types.ListNull(sectionsElem)
+	var sectionsValueRows []map[string]attr.Value
 	if sections != nil {
-		elems := make([]attr.Value, 0, len(sections))
+		sectionsValueRows = make([]map[string]attr.Value, 0, len(sections))
 		for i := range sections {
-			ov := customizationSectionsToState(ctx, nil, &sections[i], gen.SectionsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewSectionsValue(gen.SectionsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationSectionsToState(ctx, nil, &sections[i], elementTypes(attrTypes, "sections"), diags)
+			sectionsValueRows = append(sectionsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(sectionsElem, elems)
-		diags.Append(ld...)
-		sectionsValue = lv
 	}
+	sectionsValue := objectList(ctx, attrTypes["sections"], sectionsValueRows, diags)
 	shortcuts := b.Shortcuts
 	if shortcuts == nil && sent != nil {
 		shortcuts = sent.Shortcuts
 	}
-	shortcutsElem := gen.ShortcutsValue{}.Type(ctx)
-	shortcutsValue := types.ListNull(shortcutsElem)
+	var shortcutsValueRows []map[string]attr.Value
 	if shortcuts != nil {
-		elems := make([]attr.Value, 0, len(shortcuts))
+		shortcutsValueRows = make([]map[string]attr.Value, 0, len(shortcuts))
 		for i := range shortcuts {
-			ov := customizationShortcutsToState(nil, &shortcuts[i], gen.ShortcutsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewShortcutsValue(gen.ShortcutsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationShortcutsToState(nil, &shortcuts[i], elementTypes(attrTypes, "shortcuts"), diags)
+			shortcutsValueRows = append(shortcutsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(shortcutsElem, elems)
-		diags.Append(ld...)
-		shortcutsValue = lv
 	}
+	shortcutsValue := objectList(ctx, attrTypes["shortcuts"], shortcutsValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"mode":             types.StringValue(b.Mode),
@@ -2494,7 +2439,7 @@ func customizationWelcomeToBody(ctx context.Context, o basetypes.ObjectValue, di
 	return b
 }
 
-func customizationWelcomeToState(ctx context.Context, sent, got *customizationWelcomeBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationWelcomeToState(sent, got *customizationWelcomeBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2519,7 +2464,7 @@ func customizationWelcomeToState(ctx context.Context, sent, got *customizationWe
 	if sent != nil {
 		linkSent = sent.Link_
 	}
-	linkValue := customizationLink_ToState(linkSent, link, gen.Link_Value{}.AttributeTypes(ctx), diags)
+	linkValue := customizationLink_ToState(linkSent, link, childTypes(attrTypes, "link"), diags)
 	title := b.Title
 	if title == nil && sent != nil {
 		title = sent.Title
@@ -2598,7 +2543,7 @@ func customizationStepsToBody(ctx context.Context, o basetypes.ObjectValue, diag
 	return b
 }
 
-func customizationStepsToState(ctx context.Context, sent, got *customizationStepsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationStepsToState(sent, got *customizationStepsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2615,7 +2560,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		customizeSent = sent.Customize
 	}
-	customizeValue := customizationCustomizeToState(customizeSent, customize, gen.CustomizeValue{}.AttributeTypes(ctx), diags)
+	customizeValue := customizationCustomizeToState(customizeSent, customize, childTypes(attrTypes, "customize"), diags)
 	extension := b.Extension
 	if extension == nil && sent != nil {
 		extension = sent.Extension
@@ -2624,7 +2569,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		extensionSent = sent.Extension
 	}
-	extensionValue := customizationExtensionToState(extensionSent, extension, gen.ExtensionValue{}.AttributeTypes(ctx), diags)
+	extensionValue := customizationExtensionToState(extensionSent, extension, childTypes(attrTypes, "extension"), diags)
 	importStep := b.Import_
 	if importStep == nil && sent != nil {
 		importStep = sent.Import_
@@ -2633,7 +2578,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		importSent = sent.Import_
 	}
-	importValue := customizationImport_ToState(importSent, importStep, gen.Import_Value{}.AttributeTypes(ctx), diags)
+	importValue := customizationImport_ToState(importSent, importStep, childTypes(attrTypes, "import_"), diags)
 	mobile := b.Mobile
 	if mobile == nil && sent != nil {
 		mobile = sent.Mobile
@@ -2642,7 +2587,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		mobileSent = sent.Mobile
 	}
-	mobileValue := customizationMobileToState(mobileSent, mobile, gen.MobileValue{}.AttributeTypes(ctx), diags)
+	mobileValue := customizationMobileToState(mobileSent, mobile, childTypes(attrTypes, "mobile"), diags)
 	passwordManager := b.PasswordManager
 	if passwordManager == nil && sent != nil {
 		passwordManager = sent.PasswordManager
@@ -2651,7 +2596,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		passwordManagerSent = sent.PasswordManager
 	}
-	passwordManagerValue := customizationPasswordManagerToState(passwordManagerSent, passwordManager, gen.PasswordManagerValue{}.AttributeTypes(ctx), diags)
+	passwordManagerValue := customizationPasswordManagerToState(passwordManagerSent, passwordManager, childTypes(attrTypes, "password_manager"), diags)
 	policy := b.Policy
 	if policy == nil && sent != nil {
 		policy = sent.Policy
@@ -2660,7 +2605,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		policySent = sent.Policy
 	}
-	policyValue := customizationPolicyToState(policySent, policy, gen.PolicyValue{}.AttributeTypes(ctx), diags)
+	policyValue := customizationPolicyToState(policySent, policy, childTypes(attrTypes, "policy"), diags)
 	restriction := b.Restriction
 	if restriction == nil && sent != nil {
 		restriction = sent.Restriction
@@ -2669,7 +2614,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		restrictionSent = sent.Restriction
 	}
-	restrictionValue := customizationRestrictionToState(restrictionSent, restriction, gen.RestrictionValue{}.AttributeTypes(ctx), diags)
+	restrictionValue := customizationRestrictionToState(restrictionSent, restriction, childTypes(attrTypes, "restriction"), diags)
 	welcome := b.Welcome
 	if welcome == nil && sent != nil {
 		welcome = sent.Welcome
@@ -2678,7 +2623,7 @@ func customizationStepsToState(ctx context.Context, sent, got *customizationStep
 	if sent != nil {
 		welcomeSent = sent.Welcome
 	}
-	welcomeValue := customizationWelcomeToState(ctx, welcomeSent, welcome, gen.WelcomeValue{}.AttributeTypes(ctx), diags)
+	welcomeValue := customizationWelcomeToState(welcomeSent, welcome, childTypes(attrTypes, "welcome"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"customize":        customizeValue,
@@ -2720,7 +2665,7 @@ func customizationOnboardingWizardToBody(ctx context.Context, o basetypes.Object
 	return b
 }
 
-func customizationOnboardingWizardToState(ctx context.Context, sent, got *customizationOnboardingWizardBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationOnboardingWizardToState(sent, got *customizationOnboardingWizardBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2737,7 +2682,7 @@ func customizationOnboardingWizardToState(ctx context.Context, sent, got *custom
 	if sent != nil {
 		stepsSent = sent.Steps
 	}
-	stepsValue := customizationStepsToState(ctx, stepsSent, steps, gen.StepsValue{}.AttributeTypes(ctx), diags)
+	stepsValue := customizationStepsToState(stepsSent, steps, childTypes(attrTypes, "steps"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"enabled": types.BoolValue(b.Enabled),
@@ -2888,38 +2833,28 @@ func customizationExclusionsToState(ctx context.Context, sent, got *customizatio
 	if processes == nil && sent != nil {
 		processes = sent.Processes
 	}
-	processesElem := gen.ProcessesValue{}.Type(ctx)
-	processesValue := types.ListNull(processesElem)
+	var processesValueRows []map[string]attr.Value
 	if processes != nil {
-		elems := make([]attr.Value, 0, len(processes))
+		processesValueRows = make([]map[string]attr.Value, 0, len(processes))
 		for i := range processes {
-			ov := customizationProcessesToState(nil, &processes[i], gen.ProcessesValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewProcessesValue(gen.ProcessesValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationProcessesToState(nil, &processes[i], elementTypes(attrTypes, "processes"), diags)
+			processesValueRows = append(processesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(processesElem, elems)
-		diags.Append(ld...)
-		processesValue = lv
 	}
+	processesValue := objectList(ctx, attrTypes["processes"], processesValueRows, diags)
 	suppressedProcesses := b.SuppressedProcesses
 	if suppressedProcesses == nil && sent != nil {
 		suppressedProcesses = sent.SuppressedProcesses
 	}
-	suppressedProcessesElem := gen.SuppressedProcessesValue{}.Type(ctx)
-	suppressedProcessesValue := types.ListNull(suppressedProcessesElem)
+	var suppressedProcessesValueRows []map[string]attr.Value
 	if suppressedProcesses != nil {
-		elems := make([]attr.Value, 0, len(suppressedProcesses))
+		suppressedProcessesValueRows = make([]map[string]attr.Value, 0, len(suppressedProcesses))
 		for i := range suppressedProcesses {
-			ov := customizationSuppressedProcessesToState(nil, &suppressedProcesses[i], gen.SuppressedProcessesValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewSuppressedProcessesValue(gen.SuppressedProcessesValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationSuppressedProcessesToState(nil, &suppressedProcesses[i], elementTypes(attrTypes, "suppressed_processes"), diags)
+			suppressedProcessesValueRows = append(suppressedProcessesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(suppressedProcessesElem, elems)
-		diags.Append(ld...)
-		suppressedProcessesValue = lv
 	}
+	suppressedProcessesValue := objectList(ctx, attrTypes["suppressed_processes"], suppressedProcessesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"paths":                stringsToState(paths, diags),
@@ -2973,7 +2908,7 @@ func customizationPrismaBrowserDesktopExtenderToState(ctx context.Context, sent,
 	if sent != nil {
 		exclusionsSent = sent.Exclusions
 	}
-	exclusionsValue := customizationExclusionsToState(ctx, exclusionsSent, exclusions, gen.ExclusionsValue{}.AttributeTypes(ctx), diags)
+	exclusionsValue := customizationExclusionsToState(ctx, exclusionsSent, exclusions, childTypes(attrTypes, "exclusions"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":     types.StringValue(b.Action),
@@ -3068,20 +3003,15 @@ func customizationRequestDesktopMobileSiteToState(ctx context.Context, sent, got
 	if rules == nil && sent != nil {
 		rules = sent.Rules__
 	}
-	rulesElem := gen.Rules__Value{}.Type(ctx)
-	rulesValue := types.ListNull(rulesElem)
+	var rulesValueRows []map[string]attr.Value
 	if rules != nil {
-		elems := make([]attr.Value, 0, len(rules))
+		rulesValueRows = make([]map[string]attr.Value, 0, len(rules))
 		for i := range rules {
-			ov := customizationRules__ToState(nil, &rules[i], gen.Rules__Value{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewRules__Value(gen.Rules__Value{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationRules__ToState(nil, &rules[i], elementTypes(attrTypes, "rules"), diags)
+			rulesValueRows = append(rulesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(rulesElem, elems)
-		diags.Append(ld...)
-		rulesValue = lv
 	}
+	rulesValue := objectList(ctx, attrTypes["rules"], rulesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"rules": rulesValue,
@@ -3174,20 +3104,15 @@ func customizationSearchEngineContentFilteringToState(ctx context.Context, sent,
 	if engines == nil && sent != nil {
 		engines = sent.Engines
 	}
-	enginesElem := gen.EnginesValue{}.Type(ctx)
-	enginesValue := types.ListNull(enginesElem)
+	var enginesValueRows []map[string]attr.Value
 	if engines != nil {
-		elems := make([]attr.Value, 0, len(engines))
+		enginesValueRows = make([]map[string]attr.Value, 0, len(engines))
 		for i := range engines {
-			ov := customizationEnginesToState(nil, &engines[i], gen.EnginesValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewEnginesValue(gen.EnginesValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationEnginesToState(nil, &engines[i], elementTypes(attrTypes, "engines"), diags)
+			enginesValueRows = append(enginesValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(enginesElem, elems)
-		diags.Append(ld...)
-		enginesValue = lv
 	}
+	enginesValue := objectList(ctx, attrTypes["engines"], enginesValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":  types.StringValue(b.Action),
@@ -3315,20 +3240,15 @@ func customizationSidebarToState(ctx context.Context, sent, got *customizationSi
 	if shortcuts == nil && sent != nil {
 		shortcuts = sent.Shortcuts_
 	}
-	shortcutsElem := gen.Shortcuts_Value{}.Type(ctx)
-	shortcutsValue := types.ListNull(shortcutsElem)
+	var shortcutsValueRows []map[string]attr.Value
 	if shortcuts != nil {
-		elems := make([]attr.Value, 0, len(shortcuts))
+		shortcutsValueRows = make([]map[string]attr.Value, 0, len(shortcuts))
 		for i := range shortcuts {
-			ov := customizationShortcuts_ToState(nil, &shortcuts[i], gen.Shortcuts_Value{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewShortcuts_Value(gen.Shortcuts_Value{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationShortcuts_ToState(nil, &shortcuts[i], elementTypes(attrTypes, "shortcuts"), diags)
+			shortcutsValueRows = append(shortcutsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(shortcutsElem, elems)
-		diags.Append(ld...)
-		shortcutsValue = lv
 	}
+	shortcutsValue := objectList(ctx, attrTypes["shortcuts"], shortcutsValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":    types.StringValue(b.Action),
@@ -3474,7 +3394,7 @@ func customizationWebAppsToBody(ctx context.Context, o basetypes.ObjectValue, di
 	return b
 }
 
-func customizationWebAppsToState(ctx context.Context, sent, got *customizationWebAppsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func customizationWebAppsToState(sent, got *customizationWebAppsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -3531,7 +3451,7 @@ func customizationWebAppsToState(ctx context.Context, sent, got *customizationWe
 	if sent != nil {
 		webAppIconSent = sent.WebAppIcon
 	}
-	webAppIconValue := customizationWebAppIconToState(webAppIconSent, webAppIcon, gen.WebAppIconValue{}.AttributeTypes(ctx), diags)
+	webAppIconValue := customizationWebAppIconToState(webAppIconSent, webAppIcon, childTypes(attrTypes, "web_app_icon"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"create_desktop_shortcut": createDesktopShortcutValue,
@@ -3591,20 +3511,15 @@ func customizationWebAppForceListToState(ctx context.Context, sent, got *customi
 	if webApps == nil && sent != nil {
 		webApps = sent.WebApps
 	}
-	webAppsElem := gen.WebAppsValue{}.Type(ctx)
-	webAppsValue := types.ListNull(webAppsElem)
+	var webAppsValueRows []map[string]attr.Value
 	if webApps != nil {
-		elems := make([]attr.Value, 0, len(webApps))
+		webAppsValueRows = make([]map[string]attr.Value, 0, len(webApps))
 		for i := range webApps {
-			ov := customizationWebAppsToState(ctx, nil, &webApps[i], gen.WebAppsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewWebAppsValue(gen.WebAppsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+			ov := customizationWebAppsToState(nil, &webApps[i], elementTypes(attrTypes, "web_apps"), diags)
+			webAppsValueRows = append(webAppsValueRows, ov.Attributes())
 		}
-		lv, ld := types.ListValue(webAppsElem, elems)
-		diags.Append(ld...)
-		webAppsValue = lv
 	}
+	webAppsValue := objectList(ctx, attrTypes["web_apps"], webAppsValueRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"web_apps": webAppsValue,

@@ -204,6 +204,16 @@ data_sources:
         - provider
         - configurationVersion
 
+  customization_rule:
+    read:
+      path: /v1/policy/customization/rules/{id}
+      method: GET
+    schema:
+      ignores:
+        - metadata
+        - provider
+        - configurationVersion
+
 resources:
   user_group:
     create:

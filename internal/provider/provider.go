@@ -214,6 +214,7 @@ func (p *PBProvider) DataSources(ctx context.Context) []func() datasource.DataSo
 		NewSecurityRulesDataSource,
 		NewSignInRuleDataSource,
 		NewSecurityRuleDataSource,
+		NewCustomizationRuleDataSource,
 		NewSignInRulesDataSource,
 		NewCustomizationRulesDataSource,
 		NewAccessAndDataRulesDataSource,
