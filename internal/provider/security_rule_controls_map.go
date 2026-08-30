@@ -8,6 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 )
@@ -158,9 +160,12 @@ func controlsToBody(ctx context.Context, c gen.ControlsValue, diags *diag.Diagno
 // controlsToState builds state from what was sent and what came back. Each
 // control prefers the response and falls back to what was sent, because the API
 // accepts fields it never echoes; see the note in security_rule_controls.go.
-func controlsToState(ctx context.Context, sent, got *controlsBody, diags *diag.Diagnostics) gen.ControlsValue {
+// It takes the attribute types rather than naming a generated package and
+// returns a plain object, so the resource and the data source — which have
+// separate generated copies of all 79 types — share one implementation.
+func controlsToState(ctx context.Context, sent, got *controlsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	if sent == nil && got == nil {
-		return gen.NewControlsValueNull()
+		return types.ObjectNull(attrTypes)
 	}
 	if sent == nil {
 		sent = &controlsBody{}
@@ -168,70 +173,70 @@ func controlsToState(ctx context.Context, sent, got *controlsBody, diags *diag.D
 	if got == nil {
 		got = &controlsBody{}
 	}
-	v, d := gen.NewControlsValue(gen.ControlsValue{}.AttributeTypes(ctx), map[string]attr.Value{
-		"advanced_browser_protection":          actionToState(sent.AdvancedBrowserProtection, got.AdvancedBrowserProtection, gen.AdvancedBrowserProtectionValue{}.AttributeTypes(ctx), diags),
-		"allowed_or_blocked_extensions":        allowedOrBlockedExtensionsToState(ctx, sent.AllowedOrBlockedExtensions, got.AllowedOrBlockedExtensions, gen.AllowedOrBlockedExtensionsValue{}.AttributeTypes(ctx), diags),
-		"allowed_printers":                     allowedPrintersToState(sent.AllowedPrinters, got.AllowedPrinters, gen.AllowedPrintersValue{}.AttributeTypes(ctx), diags),
-		"authentication_factor":                authenticationFactorToState(ctx, sent.AuthenticationFactor, got.AuthenticationFactor, gen.AuthenticationFactorValue{}.AttributeTypes(ctx), diags),
-		"authentication_server_allowlist":      includedDomainsToState(sent.AuthenticationServerAllowlist, got.AuthenticationServerAllowlist, gen.AuthenticationServerAllowlistValue{}.AttributeTypes(ctx), diags),
-		"autofill_of_credit_cards":             actionToState(sent.AutofillOfCreditCards, got.AutofillOfCreditCards, gen.AutofillOfCreditCardsValue{}.AttributeTypes(ctx), diags),
-		"autofill_of_forms":                    actionToState(sent.AutofillOfForms, got.AutofillOfForms, gen.AutofillOfFormsValue{}.AttributeTypes(ctx), diags),
-		"basic_authentication_over_http":       actionToState(sent.BasicAuthenticationOverHttp, got.BasicAuthenticationOverHttp, gen.BasicAuthenticationOverHttpValue{}.AttributeTypes(ctx), diags),
-		"block_extensions_by_permissions":      blockExtensionsByPermissionsToState(sent.BlockExtensionsByPermissions, got.BlockExtensionsByPermissions, gen.BlockExtensionsByPermissionsValue{}.AttributeTypes(ctx), diags),
-		"browser_history":                      actionToState(sent.BrowserHistory, got.BrowserHistory, gen.BrowserHistoryValue{}.AttributeTypes(ctx), diags),
-		"browser_lock":                         browserLockToState(sent.BrowserLock, got.BrowserLock, gen.BrowserLockValue{}.AttributeTypes(ctx), diags),
-		"browser_self_protection":              browserSelfProtectionToState(sent.BrowserSelfProtection, got.BrowserSelfProtection, gen.BrowserSelfProtectionValue{}.AttributeTypes(ctx), diags),
-		"cast":                                 actionToState(sent.Cast, got.Cast, gen.CastValue{}.AttributeTypes(ctx), diags),
-		"concurrent_number_of_devices":         concurrentNumberOfDevicesToState(sent.ConcurrentNumberOfDevices, got.ConcurrentNumberOfDevices, gen.ConcurrentNumberOfDevicesValue{}.AttributeTypes(ctx), diags),
-		"cookies":                              cookiesToState(sent.Cookies, got.Cookies, gen.CookiesValue{}.AttributeTypes(ctx), diags),
-		"cookies_protection":                   actionToState(sent.CookiesProtection, got.CookiesProtection, gen.CookiesProtectionValue{}.AttributeTypes(ctx), diags),
-		"developer_tools_for_extensions":       actionToState(sent.DeveloperToolsForExtensions, got.DeveloperToolsForExtensions, gen.DeveloperToolsForExtensionsValue{}.AttributeTypes(ctx), diags),
-		"dns_over_https":                       dnsOverHttpsToState(sent.DnsOverHttps, got.DnsOverHttps, gen.DnsOverHttpsValue{}.AttributeTypes(ctx), diags),
-		"end_process_via_task_manager":         actionToState(sent.EndProcessViaTaskManager, got.EndProcessViaTaskManager, gen.EndProcessViaTaskManagerValue{}.AttributeTypes(ctx), diags),
-		"enhanced_tracking_protection":         enhancedTrackingProtectionToState(sent.EnhancedTrackingProtection, got.EnhancedTrackingProtection, gen.EnhancedTrackingProtectionValue{}.AttributeTypes(ctx), diags),
-		"file_system_api":                      actionToState(sent.FileSystemApi, got.FileSystemApi, gen.FileSystemApiValue{}.AttributeTypes(ctx), diags),
-		"flush_browser_data":                   flushBrowserDataToState(sent.FlushBrowserData, got.FlushBrowserData, gen.FlushBrowserDataValue{}.AttributeTypes(ctx), diags),
-		"force_https":                          forceHttpsToState(sent.ForceHttps, got.ForceHttps, gen.ForceHttpsValue{}.AttributeTypes(ctx), diags),
-		"google_cloud_print":                   actionToState(sent.GoogleCloudPrint, got.GoogleCloudPrint, gen.GoogleCloudPrintValue{}.AttributeTypes(ctx), diags),
-		"hardware_backed_keys_protection":      actionToState(sent.HardwareBackedKeysProtection, got.HardwareBackedKeysProtection, gen.HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx), diags),
-		"hide_sensitive_data_from_extensions":  actionToState(sent.HideSensitiveDataFromExtensions, got.HideSensitiveDataFromExtensions, gen.HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx), diags),
-		"internet_explorer_compatibility_mode": internetExplorerCompatibilityModeToState(ctx, sent.InternetExplorerCompatibilityMode, got.InternetExplorerCompatibilityMode, gen.InternetExplorerCompatibilityModeValue{}.AttributeTypes(ctx), diags),
-		"java_script_running_from_omnibox":     actionToState(sent.JavaScriptRunningFromOmnibox, got.JavaScriptRunningFromOmnibox, gen.JavaScriptRunningFromOmniboxValue{}.AttributeTypes(ctx), diags),
-		"java_script_v8jit_and_web_assembly":   excludedDomainsToState(sent.JavaScriptV8jitAndWebAssembly, got.JavaScriptV8jitAndWebAssembly, gen.JavaScriptV8jitAndWebAssemblyValue{}.AttributeTypes(ctx), diags),
-		"kerberos_delegation_allowlist":        includedDomainsToState(sent.KerberosDelegationAllowlist, got.KerberosDelegationAllowlist, gen.KerberosDelegationAllowlistValue{}.AttributeTypes(ctx), diags),
-		"keylogging_protection":                keyloggingProtectionToState(sent.KeyloggingProtection, got.KeyloggingProtection, gen.KeyloggingProtectionValue{}.AttributeTypes(ctx), diags),
-		"launching_external_applications":      launchingExternalApplicationsToState(ctx, sent.LaunchingExternalApplications, got.LaunchingExternalApplications, gen.LaunchingExternalApplicationsValue{}.AttributeTypes(ctx), diags),
-		"legacy_password_manager":              legacyPasswordManagerToState(sent.LegacyPasswordManager, got.LegacyPasswordManager, gen.LegacyPasswordManagerValue{}.AttributeTypes(ctx), diags),
-		"local_fonts":                          actionToState(sent.LocalFonts, got.LocalFonts, gen.LocalFontsValue{}.AttributeTypes(ctx), diags),
-		"local_network_access_restrictions":    localNetworkAccessRestrictionsToState(sent.LocalNetworkAccessRestrictions, got.LocalNetworkAccessRestrictions, gen.LocalNetworkAccessRestrictionsValue{}.AttributeTypes(ctx), diags),
-		"mobile_password_saving":               actionToState(sent.MobilePasswordSaving, got.MobilePasswordSaving, gen.MobilePasswordSavingValue{}.AttributeTypes(ctx), diags),
-		"native_messaging_hosts":               actionToState(sent.NativeMessagingHosts, got.NativeMessagingHosts, gen.NativeMessagingHostsValue{}.AttributeTypes(ctx), diags),
-		"notifications":                        excludedDomainsToState(sent.Notifications, got.Notifications, gen.NotificationsValue{}.AttributeTypes(ctx), diags),
-		"open_links_in_external_apps":          openLinksInExternalAppsToState(sent.OpenLinksInExternalApps, got.OpenLinksInExternalApps, gen.OpenLinksInExternalAppsValue{}.AttributeTypes(ctx), diags),
-		"pages_with_insecure_content":          excludedDomainsToState(sent.PagesWithInsecureContent, got.PagesWithInsecureContent, gen.PagesWithInsecureContentValue{}.AttributeTypes(ctx), diags),
-		"pages_with_ssl_errors":                actionToState(sent.PagesWithSslErrors, got.PagesWithSslErrors, gen.PagesWithSslErrorsValue{}.AttributeTypes(ctx), diags),
-		"password_manager":                     passwordManagerToState(sent.PasswordManager, got.PasswordManager, gen.PasswordManagerValue{}.AttributeTypes(ctx), diags),
-		"pdfium":                               actionToState(sent.Pdfium, got.Pdfium, gen.PdfiumValue{}.AttributeTypes(ctx), diags),
-		"popups":                               excludedDomainsToState(sent.Popups, got.Popups, gen.PopupsValue{}.AttributeTypes(ctx), diags),
-		"post_quantum_key_security":            actionToState(sent.PostQuantumKeySecurity, got.PostQuantumKeySecurity, gen.PostQuantumKeySecurityValue{}.AttributeTypes(ctx), diags),
-		"print_preview":                        actionToState(sent.PrintPreview, got.PrintPreview, gen.PrintPreviewValue{}.AttributeTypes(ctx), diags),
-		"quic_protocol":                        actionToState(sent.QuicProtocol, got.QuicProtocol, gen.QuicProtocolValue{}.AttributeTypes(ctx), diags),
-		"remote_debugging":                     actionToState(sent.RemoteDebugging, got.RemoteDebugging, gen.RemoteDebuggingValue{}.AttributeTypes(ctx), diags),
-		"remote_host_firewall_traversal":       actionToState(sent.RemoteHostFirewallTraversal, got.RemoteHostFirewallTraversal, gen.RemoteHostFirewallTraversalValue{}.AttributeTypes(ctx), diags),
-		"restrict_extension_host_permissions":  includedDomainsToState(sent.RestrictExtensionHostPermissions, got.RestrictExtensionHostPermissions, gen.RestrictExtensionHostPermissionsValue{}.AttributeTypes(ctx), diags),
-		"sensors_api":                          actionToState(sent.SensorsApi, got.SensorsApi, gen.SensorsApiValue{}.AttributeTypes(ctx), diags),
-		"session_refresh":                      sessionRefreshToState(sent.SessionRefresh, got.SessionRefresh, gen.SessionRefreshValue{}.AttributeTypes(ctx), diags),
-		"strict_origin_isolation":              actionToState(sent.StrictOriginIsolation, got.StrictOriginIsolation, gen.StrictOriginIsolationValue{}.AttributeTypes(ctx), diags),
-		"third_party_cookies":                  actionToState(sent.ThirdPartyCookies, got.ThirdPartyCookies, gen.ThirdPartyCookiesValue{}.AttributeTypes(ctx), diags),
-		"trusted_certificate_authorities":      trustedCertificateAuthoritiesToState(ctx, sent.TrustedCertificateAuthorities, got.TrustedCertificateAuthorities, gen.TrustedCertificateAuthoritiesValue{}.AttributeTypes(ctx), diags),
-		"user_data_directory_protection":       actionToState(sent.UserDataDirectoryProtection, got.UserDataDirectoryProtection, gen.UserDataDirectoryProtectionValue{}.AttributeTypes(ctx), diags),
-		"web_bluetooth_api":                    actionToState(sent.WebBluetoothApi, got.WebBluetoothApi, gen.WebBluetoothApiValue{}.AttributeTypes(ctx), diags),
-		"web_clipboard_api":                    actionToState(sent.WebClipboardApi, got.WebClipboardApi, gen.WebClipboardApiValue{}.AttributeTypes(ctx), diags),
-		"web_gl_api":                           actionToState(sent.WebGlApi, got.WebGlApi, gen.WebGlApiValue{}.AttributeTypes(ctx), diags),
-		"web_hid_api":                          actionToState(sent.WebHidApi, got.WebHidApi, gen.WebHidApiValue{}.AttributeTypes(ctx), diags),
-		"web_rtc":                              excludedDomainsToState(sent.WebRtc, got.WebRtc, gen.WebRtcValue{}.AttributeTypes(ctx), diags),
-		"web_serial_api":                       actionToState(sent.WebSerialApi, got.WebSerialApi, gen.WebSerialApiValue{}.AttributeTypes(ctx), diags),
-		"web_usb_api":                          actionToState(sent.WebUsbApi, got.WebUsbApi, gen.WebUsbApiValue{}.AttributeTypes(ctx), diags),
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"advanced_browser_protection":          actionToState(sent.AdvancedBrowserProtection, got.AdvancedBrowserProtection, childTypes(attrTypes, "advanced_browser_protection"), diags),
+		"allowed_or_blocked_extensions":        allowedOrBlockedExtensionsToState(ctx, sent.AllowedOrBlockedExtensions, got.AllowedOrBlockedExtensions, childTypes(attrTypes, "allowed_or_blocked_extensions"), diags),
+		"allowed_printers":                     allowedPrintersToState(sent.AllowedPrinters, got.AllowedPrinters, childTypes(attrTypes, "allowed_printers"), diags),
+		"authentication_factor":                authenticationFactorToState(sent.AuthenticationFactor, got.AuthenticationFactor, childTypes(attrTypes, "authentication_factor"), diags),
+		"authentication_server_allowlist":      includedDomainsToState(sent.AuthenticationServerAllowlist, got.AuthenticationServerAllowlist, childTypes(attrTypes, "authentication_server_allowlist"), diags),
+		"autofill_of_credit_cards":             actionToState(sent.AutofillOfCreditCards, got.AutofillOfCreditCards, childTypes(attrTypes, "autofill_of_credit_cards"), diags),
+		"autofill_of_forms":                    actionToState(sent.AutofillOfForms, got.AutofillOfForms, childTypes(attrTypes, "autofill_of_forms"), diags),
+		"basic_authentication_over_http":       actionToState(sent.BasicAuthenticationOverHttp, got.BasicAuthenticationOverHttp, childTypes(attrTypes, "basic_authentication_over_http"), diags),
+		"block_extensions_by_permissions":      blockExtensionsByPermissionsToState(sent.BlockExtensionsByPermissions, got.BlockExtensionsByPermissions, childTypes(attrTypes, "block_extensions_by_permissions"), diags),
+		"browser_history":                      actionToState(sent.BrowserHistory, got.BrowserHistory, childTypes(attrTypes, "browser_history"), diags),
+		"browser_lock":                         browserLockToState(sent.BrowserLock, got.BrowserLock, childTypes(attrTypes, "browser_lock"), diags),
+		"browser_self_protection":              browserSelfProtectionToState(sent.BrowserSelfProtection, got.BrowserSelfProtection, childTypes(attrTypes, "browser_self_protection"), diags),
+		"cast":                                 actionToState(sent.Cast, got.Cast, childTypes(attrTypes, "cast"), diags),
+		"concurrent_number_of_devices":         concurrentNumberOfDevicesToState(sent.ConcurrentNumberOfDevices, got.ConcurrentNumberOfDevices, childTypes(attrTypes, "concurrent_number_of_devices"), diags),
+		"cookies":                              cookiesToState(sent.Cookies, got.Cookies, childTypes(attrTypes, "cookies"), diags),
+		"cookies_protection":                   actionToState(sent.CookiesProtection, got.CookiesProtection, childTypes(attrTypes, "cookies_protection"), diags),
+		"developer_tools_for_extensions":       actionToState(sent.DeveloperToolsForExtensions, got.DeveloperToolsForExtensions, childTypes(attrTypes, "developer_tools_for_extensions"), diags),
+		"dns_over_https":                       dnsOverHttpsToState(sent.DnsOverHttps, got.DnsOverHttps, childTypes(attrTypes, "dns_over_https"), diags),
+		"end_process_via_task_manager":         actionToState(sent.EndProcessViaTaskManager, got.EndProcessViaTaskManager, childTypes(attrTypes, "end_process_via_task_manager"), diags),
+		"enhanced_tracking_protection":         enhancedTrackingProtectionToState(sent.EnhancedTrackingProtection, got.EnhancedTrackingProtection, childTypes(attrTypes, "enhanced_tracking_protection"), diags),
+		"file_system_api":                      actionToState(sent.FileSystemApi, got.FileSystemApi, childTypes(attrTypes, "file_system_api"), diags),
+		"flush_browser_data":                   flushBrowserDataToState(sent.FlushBrowserData, got.FlushBrowserData, childTypes(attrTypes, "flush_browser_data"), diags),
+		"force_https":                          forceHttpsToState(sent.ForceHttps, got.ForceHttps, childTypes(attrTypes, "force_https"), diags),
+		"google_cloud_print":                   actionToState(sent.GoogleCloudPrint, got.GoogleCloudPrint, childTypes(attrTypes, "google_cloud_print"), diags),
+		"hardware_backed_keys_protection":      actionToState(sent.HardwareBackedKeysProtection, got.HardwareBackedKeysProtection, childTypes(attrTypes, "hardware_backed_keys_protection"), diags),
+		"hide_sensitive_data_from_extensions":  actionToState(sent.HideSensitiveDataFromExtensions, got.HideSensitiveDataFromExtensions, childTypes(attrTypes, "hide_sensitive_data_from_extensions"), diags),
+		"internet_explorer_compatibility_mode": internetExplorerCompatibilityModeToState(ctx, sent.InternetExplorerCompatibilityMode, got.InternetExplorerCompatibilityMode, childTypes(attrTypes, "internet_explorer_compatibility_mode"), diags),
+		"java_script_running_from_omnibox":     actionToState(sent.JavaScriptRunningFromOmnibox, got.JavaScriptRunningFromOmnibox, childTypes(attrTypes, "java_script_running_from_omnibox"), diags),
+		"java_script_v8jit_and_web_assembly":   excludedDomainsToState(sent.JavaScriptV8jitAndWebAssembly, got.JavaScriptV8jitAndWebAssembly, childTypes(attrTypes, "java_script_v8jit_and_web_assembly"), diags),
+		"kerberos_delegation_allowlist":        includedDomainsToState(sent.KerberosDelegationAllowlist, got.KerberosDelegationAllowlist, childTypes(attrTypes, "kerberos_delegation_allowlist"), diags),
+		"keylogging_protection":                keyloggingProtectionToState(sent.KeyloggingProtection, got.KeyloggingProtection, childTypes(attrTypes, "keylogging_protection"), diags),
+		"launching_external_applications":      launchingExternalApplicationsToState(ctx, sent.LaunchingExternalApplications, got.LaunchingExternalApplications, childTypes(attrTypes, "launching_external_applications"), diags),
+		"legacy_password_manager":              legacyPasswordManagerToState(sent.LegacyPasswordManager, got.LegacyPasswordManager, childTypes(attrTypes, "legacy_password_manager"), diags),
+		"local_fonts":                          actionToState(sent.LocalFonts, got.LocalFonts, childTypes(attrTypes, "local_fonts"), diags),
+		"local_network_access_restrictions":    localNetworkAccessRestrictionsToState(sent.LocalNetworkAccessRestrictions, got.LocalNetworkAccessRestrictions, childTypes(attrTypes, "local_network_access_restrictions"), diags),
+		"mobile_password_saving":               actionToState(sent.MobilePasswordSaving, got.MobilePasswordSaving, childTypes(attrTypes, "mobile_password_saving"), diags),
+		"native_messaging_hosts":               actionToState(sent.NativeMessagingHosts, got.NativeMessagingHosts, childTypes(attrTypes, "native_messaging_hosts"), diags),
+		"notifications":                        excludedDomainsToState(sent.Notifications, got.Notifications, childTypes(attrTypes, "notifications"), diags),
+		"open_links_in_external_apps":          openLinksInExternalAppsToState(sent.OpenLinksInExternalApps, got.OpenLinksInExternalApps, childTypes(attrTypes, "open_links_in_external_apps"), diags),
+		"pages_with_insecure_content":          excludedDomainsToState(sent.PagesWithInsecureContent, got.PagesWithInsecureContent, childTypes(attrTypes, "pages_with_insecure_content"), diags),
+		"pages_with_ssl_errors":                actionToState(sent.PagesWithSslErrors, got.PagesWithSslErrors, childTypes(attrTypes, "pages_with_ssl_errors"), diags),
+		"password_manager":                     passwordManagerToState(sent.PasswordManager, got.PasswordManager, childTypes(attrTypes, "password_manager"), diags),
+		"pdfium":                               actionToState(sent.Pdfium, got.Pdfium, childTypes(attrTypes, "pdfium"), diags),
+		"popups":                               excludedDomainsToState(sent.Popups, got.Popups, childTypes(attrTypes, "popups"), diags),
+		"post_quantum_key_security":            actionToState(sent.PostQuantumKeySecurity, got.PostQuantumKeySecurity, childTypes(attrTypes, "post_quantum_key_security"), diags),
+		"print_preview":                        actionToState(sent.PrintPreview, got.PrintPreview, childTypes(attrTypes, "print_preview"), diags),
+		"quic_protocol":                        actionToState(sent.QuicProtocol, got.QuicProtocol, childTypes(attrTypes, "quic_protocol"), diags),
+		"remote_debugging":                     actionToState(sent.RemoteDebugging, got.RemoteDebugging, childTypes(attrTypes, "remote_debugging"), diags),
+		"remote_host_firewall_traversal":       actionToState(sent.RemoteHostFirewallTraversal, got.RemoteHostFirewallTraversal, childTypes(attrTypes, "remote_host_firewall_traversal"), diags),
+		"restrict_extension_host_permissions":  includedDomainsToState(sent.RestrictExtensionHostPermissions, got.RestrictExtensionHostPermissions, childTypes(attrTypes, "restrict_extension_host_permissions"), diags),
+		"sensors_api":                          actionToState(sent.SensorsApi, got.SensorsApi, childTypes(attrTypes, "sensors_api"), diags),
+		"session_refresh":                      sessionRefreshToState(sent.SessionRefresh, got.SessionRefresh, childTypes(attrTypes, "session_refresh"), diags),
+		"strict_origin_isolation":              actionToState(sent.StrictOriginIsolation, got.StrictOriginIsolation, childTypes(attrTypes, "strict_origin_isolation"), diags),
+		"third_party_cookies":                  actionToState(sent.ThirdPartyCookies, got.ThirdPartyCookies, childTypes(attrTypes, "third_party_cookies"), diags),
+		"trusted_certificate_authorities":      trustedCertificateAuthoritiesToState(ctx, sent.TrustedCertificateAuthorities, got.TrustedCertificateAuthorities, childTypes(attrTypes, "trusted_certificate_authorities"), diags),
+		"user_data_directory_protection":       actionToState(sent.UserDataDirectoryProtection, got.UserDataDirectoryProtection, childTypes(attrTypes, "user_data_directory_protection"), diags),
+		"web_bluetooth_api":                    actionToState(sent.WebBluetoothApi, got.WebBluetoothApi, childTypes(attrTypes, "web_bluetooth_api"), diags),
+		"web_clipboard_api":                    actionToState(sent.WebClipboardApi, got.WebClipboardApi, childTypes(attrTypes, "web_clipboard_api"), diags),
+		"web_gl_api":                           actionToState(sent.WebGlApi, got.WebGlApi, childTypes(attrTypes, "web_gl_api"), diags),
+		"web_hid_api":                          actionToState(sent.WebHidApi, got.WebHidApi, childTypes(attrTypes, "web_hid_api"), diags),
+		"web_rtc":                              excludedDomainsToState(sent.WebRtc, got.WebRtc, childTypes(attrTypes, "web_rtc"), diags),
+		"web_serial_api":                       actionToState(sent.WebSerialApi, got.WebSerialApi, childTypes(attrTypes, "web_serial_api"), diags),
+		"web_usb_api":                          actionToState(sent.WebUsbApi, got.WebUsbApi, childTypes(attrTypes, "web_usb_api"), diags),
 	})
 	diags.Append(d...)
 	return v

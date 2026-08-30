@@ -1127,8 +1127,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
 								Required:            true,
-								Description:         "JavaScript v8 JIT and WebAssembly protection level.",
-								MarkdownDescription: "JavaScript v8 JIT and WebAssembly protection level.",
+								Description:         "JavaScript v8 JIT protection level.",
+								MarkdownDescription: "JavaScript v8 JIT protection level.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"enable",
@@ -1156,8 +1156,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 						},
 						Optional:            true,
 						Computed:            true,
-						Description:         "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. Block WebAssembly (WASM) to reduce exploitation risks.",
-						MarkdownDescription: "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques. Block WebAssembly (WASM) to reduce exploitation risks.",
+						Description:         "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
+						MarkdownDescription: "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
 					},
 					"kerberos_delegation_allowlist": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -2473,11 +2473,9 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any locations are included in the scope. If isAny is set to true, no other fields should be present, and all locations will be included in the scope. If isAny is set to false, the final scope must contain at least one location.",
 							},
 							"locations": schema.ListAttribute{
-								ElementType:         types.StringType,
-								Optional:            true,
-								Computed:            true,
-								Description:         "Geographical locations to which the rule applies.",
-								MarkdownDescription: "Geographical locations to which the rule applies.",
+								ElementType: types.StringType,
+								Optional:    true,
+								Computed:    true,
 							},
 						},
 						CustomType: LocationsType{
@@ -2499,11 +2497,9 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.",
 							},
 							"private_ips": schema.ListAttribute{
-								ElementType:         types.StringType,
-								Optional:            true,
-								Computed:            true,
-								Description:         "Private IP addresses affected by the rule.",
-								MarkdownDescription: "Private IP addresses affected by the rule.",
+								ElementType: types.StringType,
+								Optional:    true,
+								Computed:    true,
 							},
 						},
 						CustomType: PrivateIpsType{
@@ -2525,11 +2521,9 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.",
 							},
 							"public_ips": schema.ListAttribute{
-								ElementType:         types.StringType,
-								Optional:            true,
-								Computed:            true,
-								Description:         "Public IP addresses affected by the rule.",
-								MarkdownDescription: "Public IP addresses affected by the rule.",
+								ElementType: types.StringType,
+								Optional:    true,
+								Computed:    true,
 							},
 						},
 						CustomType: PublicIpsType{

@@ -59,7 +59,7 @@ func stateFromAPI(ctx context.Context, api securityRuleAPIResponse, base gen.Sec
 	// controlsToState takes both what was sent and what came back: the API accepts
 	// some fields it never echoes, so a response-only view would null them.
 	sent := controlsToBody(ctx, base.Controls, diags)
-	m.Controls = controlsToState(ctx, sent, api.Controls, diags)
+	m.Controls = securityControlsValue(ctx, sent, api.Controls, diags)
 
 	return m
 }
@@ -170,6 +170,19 @@ func stringsToState(values []string, diags *diag.Diagnostics) types.List {
 		elems = append(elems, types.StringValue(s))
 	}
 	v, d := types.ListValue(types.StringType, elems)
+	diags.Append(d...)
+	return v
+}
+
+// securityControlsValue wraps the shared controls conversion in the resource's
+// generated type. The data source does the same with its own.
+func securityControlsValue(ctx context.Context, sent, got *controlsBody, diags *diag.Diagnostics) gen.ControlsValue {
+	attrTypes := gen.ControlsValue{}.AttributeTypes(ctx)
+	obj := controlsToState(ctx, sent, got, attrTypes, diags)
+	if obj.IsNull() {
+		return gen.NewControlsValueNull()
+	}
+	v, d := gen.NewControlsValue(attrTypes, obj.Attributes())
 	diags.Append(d...)
 	return v
 }

@@ -228,15 +228,12 @@ Optional:
 Optional:
 
 - `application_groups` (Attributes) Application group references (see [below for nested schema](#nestedatt--applications--application_groups))
+- `external_dynamic_lists` (Attributes) External Dynamic List (EDL) references. Only domain-type EDLs are supported. EDLs are read-only in Prisma Browser and are managed in SCM. (see [below for nested schema](#nestedatt--applications--external_dynamic_lists))
 - `local_desktop` (Attributes) Local desktop application scope (Windows only) (see [below for nested schema](#nestedatt--applications--local_desktop))
 - `non_web` (Attributes) Non-web (remote connections) application scope (see [below for nested schema](#nestedatt--applications--non_web))
 - `private` (Attributes) Private application scope (see [below for nested schema](#nestedatt--applications--private))
 - `saas` (Attributes) SaaS application scope (see [below for nested schema](#nestedatt--applications--saas))
 - `tenant_conditions` (Attributes) Tenant restriction conditions for various cloud providers. Each provider section is optional. To remove a provider's restrictions, omit its section entirely. (see [below for nested schema](#nestedatt--applications--tenant_conditions))
-
-Read-Only:
-
-- `external_dynamic_lists` (Attributes) External Dynamic List (EDL) scope. Omitted for tenants without EDL support. EDLs are read-only in Prisma Browser and are managed in SCM. (see [below for nested schema](#nestedatt--applications--external_dynamic_lists))
 
 <a id="nestedatt--applications--application_groups"></a>
 ### Nested Schema for `applications.application_groups`
@@ -255,6 +252,26 @@ Optional:
 Required:
 
 - `application_group_ids` (List of String)
+
+
+
+<a id="nestedatt--applications--external_dynamic_lists"></a>
+### Nested Schema for `applications.external_dynamic_lists`
+
+Required:
+
+- `access_mode` (String) Whether this rule applies to no or specific external dynamic lists
+
+Optional:
+
+- `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--external_dynamic_lists--specific))
+
+<a id="nestedatt--applications--external_dynamic_lists--specific"></a>
+### Nested Schema for `applications.external_dynamic_lists.specific`
+
+Required:
+
+- `external_dynamic_list_ids` (List of String)
 
 
 
@@ -436,32 +453,6 @@ Optional:
 Required:
 
 - `workspace_names` (List of String) List of allowed Slack workspace names
-
-
-
-<a id="nestedatt--applications--external_dynamic_lists"></a>
-### Nested Schema for `applications.external_dynamic_lists`
-
-Read-Only:
-
-- `access_mode` (String) Whether this rule applies to no or specific external dynamic lists
-- `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--external_dynamic_lists--specific))
-
-<a id="nestedatt--applications--external_dynamic_lists--specific"></a>
-### Nested Schema for `applications.external_dynamic_lists.specific`
-
-Read-Only:
-
-- `external_dynamic_list_ids` (Attributes List) (see [below for nested schema](#nestedatt--applications--external_dynamic_lists--specific--external_dynamic_list_ids))
-
-<a id="nestedatt--applications--external_dynamic_lists--specific--external_dynamic_list_ids"></a>
-### Nested Schema for `applications.external_dynamic_lists.specific.external_dynamic_list_ids`
-
-Read-Only:
-
-- `id` (String) External dynamic list identifier
-- `name` (String) External dynamic list display name
-
 
 
 
@@ -1323,7 +1314,7 @@ Required:
 Optional:
 
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--login_controls--idp_login--custom_dialog_text))
-- `providers` (List of String) Identity-provider domains the action applies to (e.g. "okta.com"). Required when action is 'allowSpecific' or 'blockSpecific'.
+- `providers` (List of String) Identity-provider domains the action applies to (e.g. "okta.com"). Required when action is 'allowSpecific' or 'blockSpecific'. Each entry may be at most 255 characters, measured after surrounding whitespace is stripped.
 - `user_prompt` (Attributes) How an end user is prompted before a control's restriction is applied, and how long their decision is remembered. Optional; absence is equivalent to { mode: "none" } — no prompt is shown. (see [below for nested schema](#nestedatt--login_controls--idp_login--user_prompt))
 
 <a id="nestedatt--login_controls--idp_login--custom_dialog_text"></a>
@@ -1516,7 +1507,7 @@ Optional:
 Optional:
 
 - `is_any` (Boolean) Flag indicating if any locations are included in the scope. If isAny is set to true, no other fields should be present, and all locations will be included in the scope. If isAny is set to false, the final scope must contain at least one location.
-- `locations` (List of String) Geographical locations to which the rule applies.
+- `locations` (List of String)
 
 
 <a id="nestedatt--scope--private_ips"></a>
@@ -1525,7 +1516,7 @@ Optional:
 Optional:
 
 - `is_any` (Boolean) Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.
-- `private_ips` (List of String) Private IP addresses affected by the rule.
+- `private_ips` (List of String)
 
 
 <a id="nestedatt--scope--public_ips"></a>
@@ -1534,7 +1525,7 @@ Optional:
 Optional:
 
 - `is_any` (Boolean) Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.
-- `public_ips` (List of String) Public IP addresses affected by the rule.
+- `public_ips` (List of String)
 
 
 <a id="nestedatt--scope--users"></a>

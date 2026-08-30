@@ -8,6 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_customization_rule"
 )
@@ -126,9 +128,12 @@ func customizationControlsToBody(ctx context.Context, c gen.ControlsValue, diags
 
 // customizationControlsToState builds state from what was sent and what came
 // back, preferring the response field by field.
-func customizationControlsToState(ctx context.Context, sent, got *customizationControlsBody, diags *diag.Diagnostics) gen.ControlsValue {
+// It takes the attribute types rather than naming a generated package and
+// returns a plain object, so the resource and the data source — which have
+// separate generated copies of all 94 types — share one implementation.
+func customizationControlsToState(ctx context.Context, sent, got *customizationControlsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	if sent == nil && got == nil {
-		return gen.NewControlsValueNull()
+		return types.ObjectNull(attrTypes)
 	}
 	if sent == nil {
 		sent = &customizationControlsBody{}
@@ -137,55 +142,55 @@ func customizationControlsToState(ctx context.Context, sent, got *customizationC
 		got = &customizationControlsBody{}
 	}
 
-	v, d := gen.NewControlsValue(gen.ControlsValue{}.AttributeTypes(ctx), map[string]attr.Value{
-		"admin_messages":                         customizationAdminMessagesToState(ctx, sent.AdminMessages, got.AdminMessages, gen.AdminMessagesValue{}.AttributeTypes(ctx), diags),
-		"ai_assistant":                           customizationAiAssistantToState(ctx, sent.AiAssistant, got.AiAssistant, gen.AiAssistantValue{}.AttributeTypes(ctx), diags),
-		"auto_launch_external_applications":      customizationAutoLaunchExternalApplicationsToState(ctx, sent.AutoLaunchExternalApplications, got.AutoLaunchExternalApplications, gen.AutoLaunchExternalApplicationsValue{}.AttributeTypes(ctx), diags),
-		"automatic_client_certificate_selection": customizationAutomaticClientCertificateSelectionToState(ctx, sent.AutomaticClientCertificateSelection, got.AutomaticClientCertificateSelection, gen.AutomaticClientCertificateSelectionValue{}.AttributeTypes(ctx), diags),
-		"background_image":                       customizationBackgroundImageToState(sent.BackgroundImage, got.BackgroundImage, gen.BackgroundImageValue{}.AttributeTypes(ctx), diags),
-		"brand_color":                            customizationBrandColorToState(sent.BrandColor, got.BrandColor, gen.BrandColorValue{}.AttributeTypes(ctx), diags),
-		"browser_icon":                           customizationBrowserIconToState(sent.BrowserIcon, got.BrowserIcon, gen.BrowserIconValue{}.AttributeTypes(ctx), diags),
-		"built_in_dns_client":                    customizationActionToState(sent.BuiltInDnsClient, got.BuiltInDnsClient, gen.BuiltInDnsClientValue{}.AttributeTypes(ctx), diags),
-		"cached_session_duration":                customizationCachedSessionDurationToState(sent.CachedSessionDuration, got.CachedSessionDuration, gen.CachedSessionDurationValue{}.AttributeTypes(ctx), diags),
-		"company_logo":                           customizationCompanyLogoToState(sent.CompanyLogo, got.CompanyLogo, gen.CompanyLogoValue{}.AttributeTypes(ctx), diags),
-		"company_name":                           customizationCompanyNameToState(sent.CompanyName, got.CompanyName, gen.CompanyNameValue{}.AttributeTypes(ctx), diags),
-		"custom_browser_preferences":             customizationCustomBrowserPreferencesToState(sent.CustomBrowserPreferences, got.CustomBrowserPreferences, gen.CustomBrowserPreferencesValue{}.AttributeTypes(ctx), diags),
-		"custom_http_header":                     customizationCustomHttpHeaderToState(sent.CustomHttpHeader, got.CustomHttpHeader, gen.CustomHttpHeaderValue{}.AttributeTypes(ctx), diags),
-		"custom_notice":                          customizationCustomNoticeToState(sent.CustomNotice, got.CustomNotice, gen.CustomNoticeValue{}.AttributeTypes(ctx), diags),
-		"custom_profile_preferences":             customizationCustomProfilePreferencesToState(sent.CustomProfilePreferences, got.CustomProfilePreferences, gen.CustomProfilePreferencesValue{}.AttributeTypes(ctx), diags),
-		"custom_texts":                           customizationCustomTextsToState(ctx, sent.CustomTexts, got.CustomTexts, gen.CustomTextsValue{}.AttributeTypes(ctx), diags),
-		"default_ai_provider":                    customizationDefaultAiProviderToState(sent.DefaultAiProvider, got.DefaultAiProvider, gen.DefaultAiProviderValue{}.AttributeTypes(ctx), diags),
-		"default_search_provider":                customizationDefaultSearchProviderToState(sent.DefaultSearchProvider, got.DefaultSearchProvider, gen.DefaultSearchProviderValue{}.AttributeTypes(ctx), diags),
-		"deployment_upgrade":                     customizationDeploymentUpgradeToState(ctx, sent.DeploymentUpgrade, got.DeploymentUpgrade, gen.DeploymentUpgradeValue{}.AttributeTypes(ctx), diags),
-		"desktop_sharing":                        customizationActionToState(sent.DesktopSharing, got.DesktopSharing, gen.DesktopSharingValue{}.AttributeTypes(ctx), diags),
-		"enterprise_browser_policies":            customizationEnterpriseBrowserPoliciesToState(ctx, sent.EnterpriseBrowserPolicies, got.EnterpriseBrowserPolicies, gen.EnterpriseBrowserPoliciesValue{}.AttributeTypes(ctx), diags),
-		"extension_force_install":                customizationExtensionForceInstallToState(ctx, sent.ExtensionForceInstall, got.ExtensionForceInstall, gen.ExtensionForceInstallValue{}.AttributeTypes(ctx), diags),
-		"force_page_refresh_on_policy_update":    customizationActionToState(sent.ForcePageRefreshOnPolicyUpdate, got.ForcePageRefreshOnPolicyUpdate, gen.ForcePageRefreshOnPolicyUpdateValue{}.AttributeTypes(ctx), diags),
-		"history_collection":                     customizationActionToState(sent.HistoryCollection, got.HistoryCollection, gen.HistoryCollectionValue{}.AttributeTypes(ctx), diags),
-		"home_page":                              customizationHomePageToState(sent.HomePage, got.HomePage, gen.HomePageValue{}.AttributeTypes(ctx), diags),
-		"identity_provider_synced_shortcuts":     customizationIdentityProviderSyncedShortcutsToState(sent.IdentityProviderSyncedShortcuts, got.IdentityProviderSyncedShortcuts, gen.IdentityProviderSyncedShortcutsValue{}.AttributeTypes(ctx), diags),
-		"incognito":                              customizationActionToState(sent.Incognito, got.Incognito, gen.IncognitoValue{}.AttributeTypes(ctx), diags),
-		"internal_network_detection":             customizationInternalNetworkDetectionToState(ctx, sent.InternalNetworkDetection, got.InternalNetworkDetection, gen.InternalNetworkDetectionValue{}.AttributeTypes(ctx), diags),
-		"managed_shortcuts":                      customizationManagedShortcutsToState(ctx, sent.ManagedShortcuts, got.ManagedShortcuts, gen.ManagedShortcutsValue{}.AttributeTypes(ctx), diags),
-		"microsoft_auto_sso":                     customizationActionToState(sent.MicrosoftAutoSso, got.MicrosoftAutoSso, gen.MicrosoftAutoSsoValue{}.AttributeTypes(ctx), diags),
-		"new_tab_page":                           customizationNewTabPageToState(sent.NewTabPage, got.NewTabPage, gen.NewTabPageValue{}.AttributeTypes(ctx), diags),
-		"on_browser_startup":                     customizationOnBrowserStartupToState(sent.OnBrowserStartup, got.OnBrowserStartup, gen.OnBrowserStartupValue{}.AttributeTypes(ctx), diags),
-		"onboarding_wizard":                      customizationOnboardingWizardToState(ctx, sent.OnboardingWizard, got.OnboardingWizard, gen.OnboardingWizardValue{}.AttributeTypes(ctx), diags),
-		"page_translation_google_translate":      customizationActionToState(sent.PageTranslationGoogleTranslate, got.PageTranslationGoogleTranslate, gen.PageTranslationGoogleTranslateValue{}.AttributeTypes(ctx), diags),
-		"prisma_browser_desktop_extender":        customizationPrismaBrowserDesktopExtenderToState(ctx, sent.PrismaBrowserDesktopExtender, got.PrismaBrowserDesktopExtender, gen.PrismaBrowserDesktopExtenderValue{}.AttributeTypes(ctx), diags),
-		"profile_sync":                           customizationProfileSyncToState(sent.ProfileSync, got.ProfileSync, gen.ProfileSyncValue{}.AttributeTypes(ctx), diags),
-		"proxy_auto_configuration_pac_file":      customizationProxyAutoConfigurationPacFileToState(sent.ProxyAutoConfigurationPacFile, got.ProxyAutoConfigurationPacFile, gen.ProxyAutoConfigurationPacFileValue{}.AttributeTypes(ctx), diags),
-		"real_user_monitoring":                   customizationActionToState(sent.RealUserMonitoring, got.RealUserMonitoring, gen.RealUserMonitoringValue{}.AttributeTypes(ctx), diags),
-		"report_an_issue":                        customizationActionToState(sent.ReportAnIssue, got.ReportAnIssue, gen.ReportAnIssueValue{}.AttributeTypes(ctx), diags),
-		"request_desktop_mobile_site":            customizationRequestDesktopMobileSiteToState(ctx, sent.RequestDesktopMobileSite, got.RequestDesktopMobileSite, gen.RequestDesktopMobileSiteValue{}.AttributeTypes(ctx), diags),
-		"search_engine_content_filtering":        customizationSearchEngineContentFilteringToState(ctx, sent.SearchEngineContentFiltering, got.SearchEngineContentFiltering, gen.SearchEngineContentFilteringValue{}.AttributeTypes(ctx), diags),
-		"search_suggestions":                     customizationActionToState(sent.SearchSuggestions, got.SearchSuggestions, gen.SearchSuggestionsValue{}.AttributeTypes(ctx), diags),
-		"sidebar":                                customizationSidebarToState(ctx, sent.Sidebar, got.Sidebar, gen.SidebarValue{}.AttributeTypes(ctx), diags),
-		"suggest_default_browser":                customizationActionToState(sent.SuggestDefaultBrowser, got.SuggestDefaultBrowser, gen.SuggestDefaultBrowserValue{}.AttributeTypes(ctx), diags),
-		"theme_color":                            customizationThemeColorToState(sent.ThemeColor, got.ThemeColor, gen.ThemeColorValue{}.AttributeTypes(ctx), diags),
-		"traffic_flow":                           customizationActionToState(sent.TrafficFlow, got.TrafficFlow, gen.TrafficFlowValue{}.AttributeTypes(ctx), diags),
-		"user_agent":                             customizationUserAgentToState(sent.UserAgent, got.UserAgent, gen.UserAgentValue{}.AttributeTypes(ctx), diags),
-		"web_app_force_list":                     customizationWebAppForceListToState(ctx, sent.WebAppForceList, got.WebAppForceList, gen.WebAppForceListValue{}.AttributeTypes(ctx), diags),
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"admin_messages":                         customizationAdminMessagesToState(ctx, sent.AdminMessages, got.AdminMessages, childTypes(attrTypes, "admin_messages"), diags),
+		"ai_assistant":                           customizationAiAssistantToState(ctx, sent.AiAssistant, got.AiAssistant, childTypes(attrTypes, "ai_assistant"), diags),
+		"auto_launch_external_applications":      customizationAutoLaunchExternalApplicationsToState(ctx, sent.AutoLaunchExternalApplications, got.AutoLaunchExternalApplications, childTypes(attrTypes, "auto_launch_external_applications"), diags),
+		"automatic_client_certificate_selection": customizationAutomaticClientCertificateSelectionToState(ctx, sent.AutomaticClientCertificateSelection, got.AutomaticClientCertificateSelection, childTypes(attrTypes, "automatic_client_certificate_selection"), diags),
+		"background_image":                       customizationBackgroundImageToState(sent.BackgroundImage, got.BackgroundImage, childTypes(attrTypes, "background_image"), diags),
+		"brand_color":                            customizationBrandColorToState(sent.BrandColor, got.BrandColor, childTypes(attrTypes, "brand_color"), diags),
+		"browser_icon":                           customizationBrowserIconToState(sent.BrowserIcon, got.BrowserIcon, childTypes(attrTypes, "browser_icon"), diags),
+		"built_in_dns_client":                    customizationActionToState(sent.BuiltInDnsClient, got.BuiltInDnsClient, childTypes(attrTypes, "built_in_dns_client"), diags),
+		"cached_session_duration":                customizationCachedSessionDurationToState(sent.CachedSessionDuration, got.CachedSessionDuration, childTypes(attrTypes, "cached_session_duration"), diags),
+		"company_logo":                           customizationCompanyLogoToState(sent.CompanyLogo, got.CompanyLogo, childTypes(attrTypes, "company_logo"), diags),
+		"company_name":                           customizationCompanyNameToState(sent.CompanyName, got.CompanyName, childTypes(attrTypes, "company_name"), diags),
+		"custom_browser_preferences":             customizationCustomBrowserPreferencesToState(sent.CustomBrowserPreferences, got.CustomBrowserPreferences, childTypes(attrTypes, "custom_browser_preferences"), diags),
+		"custom_http_header":                     customizationCustomHttpHeaderToState(sent.CustomHttpHeader, got.CustomHttpHeader, childTypes(attrTypes, "custom_http_header"), diags),
+		"custom_notice":                          customizationCustomNoticeToState(sent.CustomNotice, got.CustomNotice, childTypes(attrTypes, "custom_notice"), diags),
+		"custom_profile_preferences":             customizationCustomProfilePreferencesToState(sent.CustomProfilePreferences, got.CustomProfilePreferences, childTypes(attrTypes, "custom_profile_preferences"), diags),
+		"custom_texts":                           customizationCustomTextsToState(ctx, sent.CustomTexts, got.CustomTexts, childTypes(attrTypes, "custom_texts"), diags),
+		"default_ai_provider":                    customizationDefaultAiProviderToState(sent.DefaultAiProvider, got.DefaultAiProvider, childTypes(attrTypes, "default_ai_provider"), diags),
+		"default_search_provider":                customizationDefaultSearchProviderToState(sent.DefaultSearchProvider, got.DefaultSearchProvider, childTypes(attrTypes, "default_search_provider"), diags),
+		"deployment_upgrade":                     customizationDeploymentUpgradeToState(sent.DeploymentUpgrade, got.DeploymentUpgrade, childTypes(attrTypes, "deployment_upgrade"), diags),
+		"desktop_sharing":                        customizationActionToState(sent.DesktopSharing, got.DesktopSharing, childTypes(attrTypes, "desktop_sharing"), diags),
+		"enterprise_browser_policies":            customizationEnterpriseBrowserPoliciesToState(ctx, sent.EnterpriseBrowserPolicies, got.EnterpriseBrowserPolicies, childTypes(attrTypes, "enterprise_browser_policies"), diags),
+		"extension_force_install":                customizationExtensionForceInstallToState(ctx, sent.ExtensionForceInstall, got.ExtensionForceInstall, childTypes(attrTypes, "extension_force_install"), diags),
+		"force_page_refresh_on_policy_update":    customizationActionToState(sent.ForcePageRefreshOnPolicyUpdate, got.ForcePageRefreshOnPolicyUpdate, childTypes(attrTypes, "force_page_refresh_on_policy_update"), diags),
+		"history_collection":                     customizationActionToState(sent.HistoryCollection, got.HistoryCollection, childTypes(attrTypes, "history_collection"), diags),
+		"home_page":                              customizationHomePageToState(sent.HomePage, got.HomePage, childTypes(attrTypes, "home_page"), diags),
+		"identity_provider_synced_shortcuts":     customizationIdentityProviderSyncedShortcutsToState(sent.IdentityProviderSyncedShortcuts, got.IdentityProviderSyncedShortcuts, childTypes(attrTypes, "identity_provider_synced_shortcuts"), diags),
+		"incognito":                              customizationActionToState(sent.Incognito, got.Incognito, childTypes(attrTypes, "incognito"), diags),
+		"internal_network_detection":             customizationInternalNetworkDetectionToState(sent.InternalNetworkDetection, got.InternalNetworkDetection, childTypes(attrTypes, "internal_network_detection"), diags),
+		"managed_shortcuts":                      customizationManagedShortcutsToState(ctx, sent.ManagedShortcuts, got.ManagedShortcuts, childTypes(attrTypes, "managed_shortcuts"), diags),
+		"microsoft_auto_sso":                     customizationActionToState(sent.MicrosoftAutoSso, got.MicrosoftAutoSso, childTypes(attrTypes, "microsoft_auto_sso"), diags),
+		"new_tab_page":                           customizationNewTabPageToState(sent.NewTabPage, got.NewTabPage, childTypes(attrTypes, "new_tab_page"), diags),
+		"on_browser_startup":                     customizationOnBrowserStartupToState(sent.OnBrowserStartup, got.OnBrowserStartup, childTypes(attrTypes, "on_browser_startup"), diags),
+		"onboarding_wizard":                      customizationOnboardingWizardToState(sent.OnboardingWizard, got.OnboardingWizard, childTypes(attrTypes, "onboarding_wizard"), diags),
+		"page_translation_google_translate":      customizationActionToState(sent.PageTranslationGoogleTranslate, got.PageTranslationGoogleTranslate, childTypes(attrTypes, "page_translation_google_translate"), diags),
+		"prisma_browser_desktop_extender":        customizationPrismaBrowserDesktopExtenderToState(ctx, sent.PrismaBrowserDesktopExtender, got.PrismaBrowserDesktopExtender, childTypes(attrTypes, "prisma_browser_desktop_extender"), diags),
+		"profile_sync":                           customizationProfileSyncToState(sent.ProfileSync, got.ProfileSync, childTypes(attrTypes, "profile_sync"), diags),
+		"proxy_auto_configuration_pac_file":      customizationProxyAutoConfigurationPacFileToState(sent.ProxyAutoConfigurationPacFile, got.ProxyAutoConfigurationPacFile, childTypes(attrTypes, "proxy_auto_configuration_pac_file"), diags),
+		"real_user_monitoring":                   customizationActionToState(sent.RealUserMonitoring, got.RealUserMonitoring, childTypes(attrTypes, "real_user_monitoring"), diags),
+		"report_an_issue":                        customizationActionToState(sent.ReportAnIssue, got.ReportAnIssue, childTypes(attrTypes, "report_an_issue"), diags),
+		"request_desktop_mobile_site":            customizationRequestDesktopMobileSiteToState(ctx, sent.RequestDesktopMobileSite, got.RequestDesktopMobileSite, childTypes(attrTypes, "request_desktop_mobile_site"), diags),
+		"search_engine_content_filtering":        customizationSearchEngineContentFilteringToState(ctx, sent.SearchEngineContentFiltering, got.SearchEngineContentFiltering, childTypes(attrTypes, "search_engine_content_filtering"), diags),
+		"search_suggestions":                     customizationActionToState(sent.SearchSuggestions, got.SearchSuggestions, childTypes(attrTypes, "search_suggestions"), diags),
+		"sidebar":                                customizationSidebarToState(ctx, sent.Sidebar, got.Sidebar, childTypes(attrTypes, "sidebar"), diags),
+		"suggest_default_browser":                customizationActionToState(sent.SuggestDefaultBrowser, got.SuggestDefaultBrowser, childTypes(attrTypes, "suggest_default_browser"), diags),
+		"theme_color":                            customizationThemeColorToState(sent.ThemeColor, got.ThemeColor, childTypes(attrTypes, "theme_color"), diags),
+		"traffic_flow":                           customizationActionToState(sent.TrafficFlow, got.TrafficFlow, childTypes(attrTypes, "traffic_flow"), diags),
+		"user_agent":                             customizationUserAgentToState(sent.UserAgent, got.UserAgent, childTypes(attrTypes, "user_agent"), diags),
+		"web_app_force_list":                     customizationWebAppForceListToState(ctx, sent.WebAppForceList, got.WebAppForceList, childTypes(attrTypes, "web_app_force_list"), diags),
 	})
 	diags.Append(d...)
 	return v

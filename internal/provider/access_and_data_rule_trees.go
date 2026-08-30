@@ -96,7 +96,7 @@ func accessDataCustomDialogTextToBody(ctx context.Context, o basetypes.ObjectVal
 	return b
 }
 
-func accessDataCustomDialogTextToState(ctx context.Context, sent, got *accessDataCustomDialogTextBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogTextToState(sent, got *accessDataCustomDialogTextBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -121,7 +121,7 @@ func accessDataCustomDialogTextToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink
 	}
-	externalLinkValue := accessDataExternalLinkToState(externalLinkSent, externalLink, gen.ExternalLinkValue{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLinkToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -313,7 +313,7 @@ func accessDataEnforceRedirectDialogTextToBody(ctx context.Context, o basetypes.
 	return b
 }
 
-func accessDataEnforceRedirectDialogTextToState(ctx context.Context, sent, got *accessDataEnforceRedirectDialogTextBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataEnforceRedirectDialogTextToState(sent, got *accessDataEnforceRedirectDialogTextBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -338,7 +338,7 @@ func accessDataEnforceRedirectDialogTextToState(ctx context.Context, sent, got *
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink_
 	}
-	externalLinkValue := accessDataExternalLink_ToState(externalLinkSent, externalLink, gen.ExternalLink_Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink_ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -421,7 +421,7 @@ func accessDataCustomDialogText_ToBody(ctx context.Context, o basetypes.ObjectVa
 	return b
 }
 
-func accessDataCustomDialogText_ToState(ctx context.Context, sent, got *accessDataCustomDialogText_Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText_ToState(sent, got *accessDataCustomDialogText_Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -446,7 +446,7 @@ func accessDataCustomDialogText_ToState(ctx context.Context, sent, got *accessDa
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink__
 	}
-	externalLinkValue := accessDataExternalLink__ToState(externalLinkSent, externalLink, gen.ExternalLink__Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink__ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -489,7 +489,7 @@ func accessDataOpenInPrismaBrowserToBody(ctx context.Context, o basetypes.Object
 	return b
 }
 
-func accessDataOpenInPrismaBrowserToState(ctx context.Context, sent, got *accessDataOpenInPrismaBrowserBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataOpenInPrismaBrowserToState(sent, got *accessDataOpenInPrismaBrowserBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -514,7 +514,7 @@ func accessDataOpenInPrismaBrowserToState(ctx context.Context, sent, got *access
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText_
 	}
-	customDialogTextValue := accessDataCustomDialogText_ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText_Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText_ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"auto_redirect_to_prisma_browser": autoRedirectToPrismaBrowserValue,
@@ -717,7 +717,7 @@ func accessDataAccessToBody(ctx context.Context, o basetypes.ObjectValue, diags 
 	return b
 }
 
-func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataAccessToState(sent, got *accessDataAccessBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -750,7 +750,7 @@ func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBod
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText
 	}
-	customDialogTextValue := accessDataCustomDialogTextToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogTextValue{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogTextToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	customLabel := b.CustomLabel
 	if customLabel == nil && sent != nil {
 		customLabel = sent.CustomLabel
@@ -759,7 +759,7 @@ func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBod
 	if sent != nil {
 		customLabelSent = sent.CustomLabel
 	}
-	customLabelValue := accessDataCustomLabelToState(customLabelSent, customLabel, gen.CustomLabelValue{}.AttributeTypes(ctx), diags)
+	customLabelValue := accessDataCustomLabelToState(customLabelSent, customLabel, childTypes(attrTypes, "custom_label"), diags)
 	enforceRedirect := b.EnforceRedirect
 	if enforceRedirect == nil && sent != nil {
 		enforceRedirect = sent.EnforceRedirect
@@ -768,7 +768,7 @@ func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBod
 	if sent != nil {
 		enforceRedirectSent = sent.EnforceRedirect
 	}
-	enforceRedirectValue := accessDataEnforceRedirectToState(enforceRedirectSent, enforceRedirect, gen.EnforceRedirectValue{}.AttributeTypes(ctx), diags)
+	enforceRedirectValue := accessDataEnforceRedirectToState(enforceRedirectSent, enforceRedirect, childTypes(attrTypes, "enforce_redirect"), diags)
 	enforceRedirectDialogText := b.EnforceRedirectDialogText
 	if enforceRedirectDialogText == nil && sent != nil {
 		enforceRedirectDialogText = sent.EnforceRedirectDialogText
@@ -777,7 +777,7 @@ func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBod
 	if sent != nil {
 		enforceRedirectDialogTextSent = sent.EnforceRedirectDialogText
 	}
-	enforceRedirectDialogTextValue := accessDataEnforceRedirectDialogTextToState(ctx, enforceRedirectDialogTextSent, enforceRedirectDialogText, gen.EnforceRedirectDialogTextValue{}.AttributeTypes(ctx), diags)
+	enforceRedirectDialogTextValue := accessDataEnforceRedirectDialogTextToState(enforceRedirectDialogTextSent, enforceRedirectDialogText, childTypes(attrTypes, "enforce_redirect_dialog_text"), diags)
 	mfaRequired := b.MfaRequired
 	if mfaRequired == nil && sent != nil {
 		mfaRequired = sent.MfaRequired
@@ -794,7 +794,7 @@ func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBod
 	if sent != nil {
 		openInPrismaBrowserSent = sent.OpenInPrismaBrowser
 	}
-	openInPrismaBrowserValue := accessDataOpenInPrismaBrowserToState(ctx, openInPrismaBrowserSent, openInPrismaBrowser, gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx), diags)
+	openInPrismaBrowserValue := accessDataOpenInPrismaBrowserToState(openInPrismaBrowserSent, openInPrismaBrowser, childTypes(attrTypes, "open_in_prisma_browser"), diags)
 	userPrompt := b.UserPrompt
 	if userPrompt == nil && sent != nil {
 		userPrompt = sent.UserPrompt
@@ -803,7 +803,7 @@ func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBod
 	if sent != nil {
 		userPromptSent = sent.UserPrompt
 	}
-	userPromptValue := accessDataUserPromptToState(userPromptSent, userPrompt, gen.UserPromptValue{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPromptToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 	webpageFrame := b.WebpageFrame
 	if webpageFrame == nil && sent != nil {
 		webpageFrame = sent.WebpageFrame
@@ -812,7 +812,7 @@ func accessDataAccessToState(ctx context.Context, sent, got *accessDataAccessBod
 	if sent != nil {
 		webpageFrameSent = sent.WebpageFrame
 	}
-	webpageFrameValue := accessDataWebpageFrameToState(webpageFrameSent, webpageFrame, gen.WebpageFrameValue{}.AttributeTypes(ctx), diags)
+	webpageFrameValue := accessDataWebpageFrameToState(webpageFrameSent, webpageFrame, childTypes(attrTypes, "webpage_frame"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":                          types.StringValue(b.Action),
@@ -902,7 +902,7 @@ func accessDataApplicationGroupsToBody(ctx context.Context, o basetypes.ObjectVa
 	return b
 }
 
-func accessDataApplicationGroupsToState(ctx context.Context, sent, got *accessDataApplicationGroupsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataApplicationGroupsToState(sent, got *accessDataApplicationGroupsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -919,76 +919,11 @@ func accessDataApplicationGroupsToState(ctx context.Context, sent, got *accessDa
 	if sent != nil {
 		specificSent = sent.Specific
 	}
-	specificValue := accessDataSpecificToState(specificSent, specific, gen.SpecificValue{}.AttributeTypes(ctx), diags)
+	specificValue := accessDataSpecificToState(specificSent, specific, childTypes(attrTypes, "specific"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode": types.StringValue(b.AccessMode),
 		"specific":    specificValue,
-	})
-	diags.Append(d...)
-	return v
-}
-
-// ------------------------------------------- external_dynamic_list_ids
-
-type accessDataExternalDynamicListIdsPlan struct {
-	Id   types.String `tfsdk:"id"`
-	Name types.String `tfsdk:"name"`
-}
-
-type accessDataExternalDynamicListIdsBody struct {
-	Id   *string `json:"id,omitempty"`
-	Name *string `json:"name,omitempty"`
-}
-
-func accessDataExternalDynamicListIdsToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *accessDataExternalDynamicListIdsBody {
-	if o.IsNull() || o.IsUnknown() {
-		return nil
-	}
-	var p accessDataExternalDynamicListIdsPlan
-	diags.Append(o.As(ctx, &p, basetypes.ObjectAsOptions{})...)
-
-	b := &accessDataExternalDynamicListIdsBody{}
-	if !p.Id.IsNull() && !p.Id.IsUnknown() {
-		v := p.Id.ValueString()
-		b.Id = &v
-	}
-	if !p.Name.IsNull() && !p.Name.IsUnknown() {
-		v := p.Name.ValueString()
-		b.Name = &v
-	}
-	return b
-}
-
-func accessDataExternalDynamicListIdsToState(sent, got *accessDataExternalDynamicListIdsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
-	b := got
-	if b == nil {
-		b = sent
-	}
-	if b == nil {
-		return types.ObjectNull(attrTypes)
-	}
-
-	id := b.Id
-	if id == nil && sent != nil {
-		id = sent.Id
-	}
-	idValue := types.StringNull()
-	if id != nil {
-		idValue = types.StringValue(*id)
-	}
-	name := b.Name
-	if name == nil && sent != nil {
-		name = sent.Name
-	}
-	nameValue := types.StringNull()
-	if name != nil {
-		nameValue = types.StringValue(*name)
-	}
-
-	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"id":   idValue,
-		"name": nameValue,
 	})
 	diags.Append(d...)
 	return v
@@ -1001,7 +936,7 @@ type accessDataSpecific_____Plan struct {
 }
 
 type accessDataSpecific_____Body struct {
-	ExternalDynamicListIds []accessDataExternalDynamicListIdsBody `json:"externalDynamicListIds,omitempty"`
+	ExternalDynamicListIds []string `json:"externalDynamicListIds"`
 }
 
 func accessDataSpecific_____ToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *accessDataSpecific_____Body {
@@ -1013,20 +948,12 @@ func accessDataSpecific_____ToBody(ctx context.Context, o basetypes.ObjectValue,
 
 	b := &accessDataSpecific_____Body{}
 	if !p.ExternalDynamicListIds.IsNull() && !p.ExternalDynamicListIds.IsUnknown() {
-		var elems []gen.ExternalDynamicListIdsValue
-		diags.Append(p.ExternalDynamicListIds.ElementsAs(ctx, &elems, false)...)
-		for _, e := range elems {
-			obj, od := e.ToObjectValue(ctx)
-			diags.Append(od...)
-			if c := accessDataExternalDynamicListIdsToBody(ctx, obj, diags); c != nil {
-				b.ExternalDynamicListIds = append(b.ExternalDynamicListIds, *c)
-			}
-		}
+		diags.Append(p.ExternalDynamicListIds.ElementsAs(ctx, &b.ExternalDynamicListIds, false)...)
 	}
 	return b
 }
 
-func accessDataSpecific_____ToState(ctx context.Context, sent, got *accessDataSpecific_____Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataSpecific_____ToState(sent, got *accessDataSpecific_____Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -1039,23 +966,9 @@ func accessDataSpecific_____ToState(ctx context.Context, sent, got *accessDataSp
 	if externalDynamicListIds == nil && sent != nil {
 		externalDynamicListIds = sent.ExternalDynamicListIds
 	}
-	externalDynamicListIdsElem := gen.ExternalDynamicListIdsValue{}.Type(ctx)
-	externalDynamicListIdsValue := types.ListNull(externalDynamicListIdsElem)
-	if externalDynamicListIds != nil {
-		elems := make([]attr.Value, 0, len(externalDynamicListIds))
-		for i := range externalDynamicListIds {
-			ov := accessDataExternalDynamicListIdsToState(nil, &externalDynamicListIds[i], gen.ExternalDynamicListIdsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewExternalDynamicListIdsValue(gen.ExternalDynamicListIdsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
-		}
-		lv, ld := types.ListValue(externalDynamicListIdsElem, elems)
-		diags.Append(ld...)
-		externalDynamicListIdsValue = lv
-	}
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"external_dynamic_list_ids": externalDynamicListIdsValue,
+		"external_dynamic_list_ids": stringsToState(externalDynamicListIds, diags),
 	})
 	diags.Append(d...)
 	return v
@@ -1091,7 +1004,7 @@ func accessDataExternalDynamicListsToBody(ctx context.Context, o basetypes.Objec
 	return b
 }
 
-func accessDataExternalDynamicListsToState(ctx context.Context, sent, got *accessDataExternalDynamicListsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataExternalDynamicListsToState(sent, got *accessDataExternalDynamicListsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -1116,7 +1029,7 @@ func accessDataExternalDynamicListsToState(ctx context.Context, sent, got *acces
 	if sent != nil {
 		specificSent = sent.Specific_____
 	}
-	specificValue := accessDataSpecific_____ToState(ctx, specificSent, specific, gen.Specific_____Value{}.AttributeTypes(ctx), diags)
+	specificValue := accessDataSpecific_____ToState(specificSent, specific, childTypes(attrTypes, "specific"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode": accessModeValue,
@@ -1197,7 +1110,7 @@ func accessDataLocalDesktopToBody(ctx context.Context, o basetypes.ObjectValue, 
 	return b
 }
 
-func accessDataLocalDesktopToState(ctx context.Context, sent, got *accessDataLocalDesktopBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataLocalDesktopToState(sent, got *accessDataLocalDesktopBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -1214,7 +1127,7 @@ func accessDataLocalDesktopToState(ctx context.Context, sent, got *accessDataLoc
 	if sent != nil {
 		specificSent = sent.Specific_
 	}
-	specificValue := accessDataSpecific_ToState(specificSent, specific, gen.Specific_Value{}.AttributeTypes(ctx), diags)
+	specificValue := accessDataSpecific_ToState(specificSent, specific, childTypes(attrTypes, "specific"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode": types.StringValue(b.AccessMode),
@@ -1301,7 +1214,7 @@ func accessDataNonWebToBody(ctx context.Context, o basetypes.ObjectValue, diags 
 	return b
 }
 
-func accessDataNonWebToState(ctx context.Context, sent, got *accessDataNonWebBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataNonWebToState(sent, got *accessDataNonWebBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -1326,7 +1239,7 @@ func accessDataNonWebToState(ctx context.Context, sent, got *accessDataNonWebBod
 	if sent != nil {
 		specificSent = sent.Specific__
 	}
-	specificValue := accessDataSpecific__ToState(specificSent, specific, gen.Specific__Value{}.AttributeTypes(ctx), diags)
+	specificValue := accessDataSpecific__ToState(specificSent, specific, childTypes(attrTypes, "specific"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode":             types.StringValue(b.AccessMode),
@@ -1408,7 +1321,7 @@ func accessDataPrivateToBody(ctx context.Context, o basetypes.ObjectValue, diags
 	return b
 }
 
-func accessDataPrivateToState(ctx context.Context, sent, got *accessDataPrivateBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataPrivateToState(sent, got *accessDataPrivateBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -1425,7 +1338,7 @@ func accessDataPrivateToState(ctx context.Context, sent, got *accessDataPrivateB
 	if sent != nil {
 		specificSent = sent.Specific___
 	}
-	specificValue := accessDataSpecific___ToState(specificSent, specific, gen.Specific___Value{}.AttributeTypes(ctx), diags)
+	specificValue := accessDataSpecific___ToState(specificSent, specific, childTypes(attrTypes, "specific"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode": types.StringValue(b.AccessMode),
@@ -1577,33 +1490,30 @@ func accessDataSpecific____ToState(ctx context.Context, sent, got *accessDataSpe
 	if urls == nil && sent != nil {
 		urls = sent.Urls
 	}
-	urlsElem := gen.UrlsValue{}.Type(ctx)
 	// The response returns each url as a bare string, so strict_mode is absent
-	// from it entirely and has to come from what was sent. Paired on the url,
-	// which is the element's identity — the response order is not guaranteed to
-	// match the request. Without this, strict_mode resolves to its schema default
-	// of false in the plan and to null in state, and every apply fails with
-	// "inconsistent result after apply".
-	sentUrls := map[string]*accessDataUrlsBody{}
-	if sent != nil {
-		for i := range sent.Urls {
-			sentUrls[sent.Urls[i].Url] = &sent.Urls[i]
-		}
-	}
-
-	urlsValue := types.ListNull(urlsElem)
+	// from it entirely and has to come from what was sent. Without the pairing,
+	// strict_mode resolves to its schema default of false in the plan and to null
+	// in state, and every apply fails with "inconsistent result after apply".
+	//
+	// The url alone is not enough to pair on: the server rewrites a non-strict
+	// url, lowercasing it and appending "/*" when it has no path, so the identity
+	// misses for exactly the elements that need it. pairSent falls back to
+	// relative order there.
+	var urlsRows []map[string]attr.Value
 	if urls != nil {
-		elems := make([]attr.Value, 0, len(urls))
-		for i := range urls {
-			ov := accessDataUrlsToState(sentUrls[urls[i].Url], &urls[i], gen.UrlsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewUrlsValue(gen.UrlsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+		var sentUrls []accessDataUrlsBody
+		if sent != nil {
+			sentUrls = sent.Urls
 		}
-		lv, ld := types.ListValue(urlsElem, elems)
-		diags.Append(ld...)
-		urlsValue = lv
+		urlsPaired := pairSent(sentUrls, urls, func(e *accessDataUrlsBody) string { return e.Url })
+		elemTypes := elementTypes(attrTypes, "urls")
+		urlsRows = make([]map[string]attr.Value, 0, len(urls))
+		for i := range urls {
+			ov := accessDataUrlsToState(urlsPaired[i], &urls[i], elemTypes, diags)
+			urlsRows = append(urlsRows, ov.Attributes())
+		}
 	}
+	urlsValue := objectList(ctx, attrTypes["urls"], urlsRows, diags)
 	webClassifications := b.WebClassifications
 	if webClassifications == nil && sent != nil {
 		webClassifications = sent.WebClassifications
@@ -1661,7 +1571,7 @@ func accessDataSaasToState(ctx context.Context, sent, got *accessDataSaasBody, a
 	if sent != nil {
 		specificSent = sent.Specific____
 	}
-	specificValue := accessDataSpecific____ToState(ctx, specificSent, specific, gen.Specific____Value{}.AttributeTypes(ctx), diags)
+	specificValue := accessDataSpecific____ToState(ctx, specificSent, specific, childTypes(attrTypes, "specific"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"access_mode": types.StringValue(b.AccessMode),
@@ -2130,7 +2040,7 @@ func accessDataTenantConditionsToBody(ctx context.Context, o basetypes.ObjectVal
 	return b
 }
 
-func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDataTenantConditionsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataTenantConditionsToState(sent, got *accessDataTenantConditionsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2147,7 +2057,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		awsSent = sent.Aws
 	}
-	awsValue := accessDataAwsToState(awsSent, aws, gen.AwsValue{}.AttributeTypes(ctx), diags)
+	awsValue := accessDataAwsToState(awsSent, aws, childTypes(attrTypes, "aws"), diags)
 	claudeai := b.Claudeai
 	if claudeai == nil && sent != nil {
 		claudeai = sent.Claudeai
@@ -2156,7 +2066,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		claudeaiSent = sent.Claudeai
 	}
-	claudeaiValue := accessDataClaudeaiToState(claudeaiSent, claudeai, gen.ClaudeaiValue{}.AttributeTypes(ctx), diags)
+	claudeaiValue := accessDataClaudeaiToState(claudeaiSent, claudeai, childTypes(attrTypes, "claudeai"), diags)
 	github := b.Github
 	if github == nil && sent != nil {
 		github = sent.Github
@@ -2165,7 +2075,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		githubSent = sent.Github
 	}
-	githubValue := accessDataGithubToState(githubSent, github, gen.GithubValue{}.AttributeTypes(ctx), diags)
+	githubValue := accessDataGithubToState(githubSent, github, childTypes(attrTypes, "github"), diags)
 	google := b.Google
 	if google == nil && sent != nil {
 		google = sent.Google
@@ -2174,7 +2084,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		googleSent = sent.Google
 	}
-	googleValue := accessDataGoogleToState(googleSent, google, gen.GoogleValue{}.AttributeTypes(ctx), diags)
+	googleValue := accessDataGoogleToState(googleSent, google, childTypes(attrTypes, "google"), diags)
 	googleCloudConsole := b.GoogleCloudConsole
 	if googleCloudConsole == nil && sent != nil {
 		googleCloudConsole = sent.GoogleCloudConsole
@@ -2183,7 +2093,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		googleCloudConsoleSent = sent.GoogleCloudConsole
 	}
-	googleCloudConsoleValue := accessDataGoogleCloudConsoleToState(googleCloudConsoleSent, googleCloudConsole, gen.GoogleCloudConsoleValue{}.AttributeTypes(ctx), diags)
+	googleCloudConsoleValue := accessDataGoogleCloudConsoleToState(googleCloudConsoleSent, googleCloudConsole, childTypes(attrTypes, "google_cloud_console"), diags)
 	microsoft365 := b.Microsoft365
 	if microsoft365 == nil && sent != nil {
 		microsoft365 = sent.Microsoft365
@@ -2192,7 +2102,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		microsoft365Sent = sent.Microsoft365
 	}
-	microsoft365Value := accessDataMicrosoft365ToState(microsoft365Sent, microsoft365, gen.Microsoft365Value{}.AttributeTypes(ctx), diags)
+	microsoft365Value := accessDataMicrosoft365ToState(microsoft365Sent, microsoft365, childTypes(attrTypes, "microsoft365"), diags)
 	openai := b.Openai
 	if openai == nil && sent != nil {
 		openai = sent.Openai
@@ -2201,7 +2111,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		openaiSent = sent.Openai
 	}
-	openaiValue := accessDataOpenaiToState(openaiSent, openai, gen.OpenaiValue{}.AttributeTypes(ctx), diags)
+	openaiValue := accessDataOpenaiToState(openaiSent, openai, childTypes(attrTypes, "openai"), diags)
 	slack := b.Slack
 	if slack == nil && sent != nil {
 		slack = sent.Slack
@@ -2210,7 +2120,7 @@ func accessDataTenantConditionsToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		slackSent = sent.Slack
 	}
-	slackValue := accessDataSlackToState(slackSent, slack, gen.SlackValue{}.AttributeTypes(ctx), diags)
+	slackValue := accessDataSlackToState(slackSent, slack, childTypes(attrTypes, "slack"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"aws":                  awsValue,
@@ -2297,7 +2207,7 @@ func accessDataApplicationsToState(ctx context.Context, sent, got *accessDataApp
 	if sent != nil {
 		applicationGroupsSent = sent.ApplicationGroups
 	}
-	applicationGroupsValue := accessDataApplicationGroupsToState(ctx, applicationGroupsSent, applicationGroups, gen.ApplicationGroupsValue{}.AttributeTypes(ctx), diags)
+	applicationGroupsValue := accessDataApplicationGroupsToState(applicationGroupsSent, applicationGroups, childTypes(attrTypes, "application_groups"), diags)
 	externalDynamicLists := b.ExternalDynamicLists
 	if externalDynamicLists == nil && sent != nil {
 		externalDynamicLists = sent.ExternalDynamicLists
@@ -2306,7 +2216,7 @@ func accessDataApplicationsToState(ctx context.Context, sent, got *accessDataApp
 	if sent != nil {
 		externalDynamicListsSent = sent.ExternalDynamicLists
 	}
-	externalDynamicListsValue := accessDataExternalDynamicListsToState(ctx, externalDynamicListsSent, externalDynamicLists, gen.ExternalDynamicListsValue{}.AttributeTypes(ctx), diags)
+	externalDynamicListsValue := accessDataExternalDynamicListsToState(externalDynamicListsSent, externalDynamicLists, childTypes(attrTypes, "external_dynamic_lists"), diags)
 	localDesktop := b.LocalDesktop
 	if localDesktop == nil && sent != nil {
 		localDesktop = sent.LocalDesktop
@@ -2315,7 +2225,7 @@ func accessDataApplicationsToState(ctx context.Context, sent, got *accessDataApp
 	if sent != nil {
 		localDesktopSent = sent.LocalDesktop
 	}
-	localDesktopValue := accessDataLocalDesktopToState(ctx, localDesktopSent, localDesktop, gen.LocalDesktopValue{}.AttributeTypes(ctx), diags)
+	localDesktopValue := accessDataLocalDesktopToState(localDesktopSent, localDesktop, childTypes(attrTypes, "local_desktop"), diags)
 	nonWeb := b.NonWeb
 	if nonWeb == nil && sent != nil {
 		nonWeb = sent.NonWeb
@@ -2324,7 +2234,7 @@ func accessDataApplicationsToState(ctx context.Context, sent, got *accessDataApp
 	if sent != nil {
 		nonWebSent = sent.NonWeb
 	}
-	nonWebValue := accessDataNonWebToState(ctx, nonWebSent, nonWeb, gen.NonWebValue{}.AttributeTypes(ctx), diags)
+	nonWebValue := accessDataNonWebToState(nonWebSent, nonWeb, childTypes(attrTypes, "non_web"), diags)
 	private := b.Private
 	if private == nil && sent != nil {
 		private = sent.Private
@@ -2333,7 +2243,7 @@ func accessDataApplicationsToState(ctx context.Context, sent, got *accessDataApp
 	if sent != nil {
 		privateSent = sent.Private
 	}
-	privateValue := accessDataPrivateToState(ctx, privateSent, private, gen.PrivateValue{}.AttributeTypes(ctx), diags)
+	privateValue := accessDataPrivateToState(privateSent, private, childTypes(attrTypes, "private"), diags)
 	saas := b.Saas
 	if saas == nil && sent != nil {
 		saas = sent.Saas
@@ -2342,7 +2252,7 @@ func accessDataApplicationsToState(ctx context.Context, sent, got *accessDataApp
 	if sent != nil {
 		saasSent = sent.Saas
 	}
-	saasValue := accessDataSaasToState(ctx, saasSent, saas, gen.SaasValue{}.AttributeTypes(ctx), diags)
+	saasValue := accessDataSaasToState(ctx, saasSent, saas, childTypes(attrTypes, "saas"), diags)
 	tenantConditions := b.TenantConditions
 	if tenantConditions == nil && sent != nil {
 		tenantConditions = sent.TenantConditions
@@ -2351,7 +2261,7 @@ func accessDataApplicationsToState(ctx context.Context, sent, got *accessDataApp
 	if sent != nil {
 		tenantConditionsSent = sent.TenantConditions
 	}
-	tenantConditionsValue := accessDataTenantConditionsToState(ctx, tenantConditionsSent, tenantConditions, gen.TenantConditionsValue{}.AttributeTypes(ctx), diags)
+	tenantConditionsValue := accessDataTenantConditionsToState(tenantConditionsSent, tenantConditions, childTypes(attrTypes, "tenant_conditions"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"application_groups":     applicationGroupsValue,
@@ -2475,7 +2385,7 @@ func accessDataCustomDialogText__ToBody(ctx context.Context, o basetypes.ObjectV
 	return b
 }
 
-func accessDataCustomDialogText__ToState(ctx context.Context, sent, got *accessDataCustomDialogText__Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText__ToState(sent, got *accessDataCustomDialogText__Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2500,7 +2410,7 @@ func accessDataCustomDialogText__ToState(ctx context.Context, sent, got *accessD
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink___
 	}
-	externalLinkValue := accessDataExternalLink___ToState(externalLinkSent, externalLink, gen.ExternalLink___Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink___ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -2612,7 +2522,7 @@ func accessDataDataInToBody(ctx context.Context, o basetypes.ObjectValue, diags 
 	return b
 }
 
-func accessDataDataInToState(ctx context.Context, sent, got *accessDataDataInBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataDataInToState(sent, got *accessDataDataInBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2637,7 +2547,7 @@ func accessDataDataInToState(ctx context.Context, sent, got *accessDataDataInBod
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText__
 	}
-	customDialogTextValue := accessDataCustomDialogText__ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText__Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText__ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	excludeElements := b.ExcludeElements
 	if excludeElements == nil && sent != nil {
 		excludeElements = sent.ExcludeElements
@@ -2658,7 +2568,7 @@ func accessDataDataInToState(ctx context.Context, sent, got *accessDataDataInBod
 	if sent != nil {
 		userPromptSent = sent.UserPrompt_
 	}
-	userPromptValue := accessDataUserPrompt_ToState(userPromptSent, userPrompt, gen.UserPrompt_Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt_ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             actionValue,
@@ -2744,7 +2654,7 @@ func accessDataCustomDialogText___ToBody(ctx context.Context, o basetypes.Object
 	return b
 }
 
-func accessDataCustomDialogText___ToState(ctx context.Context, sent, got *accessDataCustomDialogText___Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText___ToState(sent, got *accessDataCustomDialogText___Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2769,7 +2679,7 @@ func accessDataCustomDialogText___ToState(ctx context.Context, sent, got *access
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink____
 	}
-	externalLinkValue := accessDataExternalLink____ToState(externalLinkSent, externalLink, gen.ExternalLink____Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink____ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -2881,7 +2791,7 @@ func accessDataDataOutToBody(ctx context.Context, o basetypes.ObjectValue, diags
 	return b
 }
 
-func accessDataDataOutToState(ctx context.Context, sent, got *accessDataDataOutBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataDataOutToState(sent, got *accessDataDataOutBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2906,7 +2816,7 @@ func accessDataDataOutToState(ctx context.Context, sent, got *accessDataDataOutB
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText___
 	}
-	customDialogTextValue := accessDataCustomDialogText___ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText___Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText___ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	excludeElements := b.ExcludeElements
 	if excludeElements == nil && sent != nil {
 		excludeElements = sent.ExcludeElements
@@ -2927,7 +2837,7 @@ func accessDataDataOutToState(ctx context.Context, sent, got *accessDataDataOutB
 	if sent != nil {
 		userPromptSent = sent.UserPrompt__
 	}
-	userPromptValue := accessDataUserPrompt__ToState(userPromptSent, userPrompt, gen.UserPrompt__Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt__ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             actionValue,
@@ -2970,7 +2880,7 @@ func accessDataClipboardToBody(ctx context.Context, o basetypes.ObjectValue, dia
 	return b
 }
 
-func accessDataClipboardToState(ctx context.Context, sent, got *accessDataClipboardBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataClipboardToState(sent, got *accessDataClipboardBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -2987,7 +2897,7 @@ func accessDataClipboardToState(ctx context.Context, sent, got *accessDataClipbo
 	if sent != nil {
 		dataInSent = sent.DataIn
 	}
-	dataInValue := accessDataDataInToState(ctx, dataInSent, dataIn, gen.DataInValue{}.AttributeTypes(ctx), diags)
+	dataInValue := accessDataDataInToState(dataInSent, dataIn, childTypes(attrTypes, "data_in"), diags)
 	dataOut := b.DataOut
 	if dataOut == nil && sent != nil {
 		dataOut = sent.DataOut
@@ -2996,7 +2906,7 @@ func accessDataClipboardToState(ctx context.Context, sent, got *accessDataClipbo
 	if sent != nil {
 		dataOutSent = sent.DataOut
 	}
-	dataOutValue := accessDataDataOutToState(ctx, dataOutSent, dataOut, gen.DataOutValue{}.AttributeTypes(ctx), diags)
+	dataOutValue := accessDataDataOutToState(dataOutSent, dataOut, childTypes(attrTypes, "data_out"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"data_in":  dataInValue,
@@ -3234,7 +3144,7 @@ func accessDataBeforeDownloadToBody(ctx context.Context, o basetypes.ObjectValue
 	return b
 }
 
-func accessDataBeforeDownloadToState(ctx context.Context, sent, got *accessDataBeforeDownloadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataBeforeDownloadToState(sent, got *accessDataBeforeDownloadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -3259,7 +3169,7 @@ func accessDataBeforeDownloadToState(ctx context.Context, sent, got *accessDataB
 	if sent != nil {
 		userPromptSent = sent.UserPrompt___
 	}
-	userPromptValue := accessDataUserPrompt___ToState(userPromptSent, userPrompt, gen.UserPrompt___Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt___ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"mfa_required": mfaRequiredValue,
@@ -3341,7 +3251,7 @@ func accessDataCustomDialogText____ToBody(ctx context.Context, o basetypes.Objec
 	return b
 }
 
-func accessDataCustomDialogText____ToState(ctx context.Context, sent, got *accessDataCustomDialogText____Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText____ToState(sent, got *accessDataCustomDialogText____Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -3366,7 +3276,7 @@ func accessDataCustomDialogText____ToState(ctx context.Context, sent, got *acces
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink_____
 	}
-	externalLinkValue := accessDataExternalLink_____ToState(externalLinkSent, externalLink, gen.ExternalLink_____Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink_____ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -3609,7 +3519,7 @@ func accessDataFileDownloadToBody(ctx context.Context, o basetypes.ObjectValue, 
 	return b
 }
 
-func accessDataFileDownloadToState(ctx context.Context, sent, got *accessDataFileDownloadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataFileDownloadToState(sent, got *accessDataFileDownloadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -3642,7 +3552,7 @@ func accessDataFileDownloadToState(ctx context.Context, sent, got *accessDataFil
 	if sent != nil {
 		beforeDownloadSent = sent.BeforeDownload
 	}
-	beforeDownloadValue := accessDataBeforeDownloadToState(ctx, beforeDownloadSent, beforeDownload, gen.BeforeDownloadValue{}.AttributeTypes(ctx), diags)
+	beforeDownloadValue := accessDataBeforeDownloadToState(beforeDownloadSent, beforeDownload, childTypes(attrTypes, "before_download"), diags)
 	cloudStorageProvider := b.CloudStorageProvider
 	if cloudStorageProvider == nil && sent != nil {
 		cloudStorageProvider = sent.CloudStorageProvider
@@ -3667,7 +3577,7 @@ func accessDataFileDownloadToState(ctx context.Context, sent, got *accessDataFil
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText____
 	}
-	customDialogTextValue := accessDataCustomDialogText____ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText____Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText____ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	fileSha256filter := b.FileSha256filter
 	if fileSha256filter == nil && sent != nil {
 		fileSha256filter = sent.FileSha256filter
@@ -3676,7 +3586,7 @@ func accessDataFileDownloadToState(ctx context.Context, sent, got *accessDataFil
 	if sent != nil {
 		fileSha256filterSent = sent.FileSha256filter
 	}
-	fileSha256filterValue := accessDataFileSha256filterToState(fileSha256filterSent, fileSha256filter, gen.FileSha256filterValue{}.AttributeTypes(ctx), diags)
+	fileSha256filterValue := accessDataFileSha256filterToState(fileSha256filterSent, fileSha256filter, childTypes(attrTypes, "file_sha256filter"), diags)
 	fileSizeLimit := b.FileSizeLimit
 	if fileSizeLimit == nil && sent != nil {
 		fileSizeLimit = sent.FileSizeLimit
@@ -3685,7 +3595,7 @@ func accessDataFileDownloadToState(ctx context.Context, sent, got *accessDataFil
 	if sent != nil {
 		fileSizeLimitSent = sent.FileSizeLimit
 	}
-	fileSizeLimitValue := accessDataFileSizeLimitToState(fileSizeLimitSent, fileSizeLimit, gen.FileSizeLimitValue{}.AttributeTypes(ctx), diags)
+	fileSizeLimitValue := accessDataFileSizeLimitToState(fileSizeLimitSent, fileSizeLimit, childTypes(attrTypes, "file_size_limit"), diags)
 	fileTypeFilter := b.FileTypeFilter
 	if fileTypeFilter == nil && sent != nil {
 		fileTypeFilter = sent.FileTypeFilter
@@ -3694,7 +3604,7 @@ func accessDataFileDownloadToState(ctx context.Context, sent, got *accessDataFil
 	if sent != nil {
 		fileTypeFilterSent = sent.FileTypeFilter
 	}
-	fileTypeFilterValue := accessDataFileTypeFilterToState(fileTypeFilterSent, fileTypeFilter, gen.FileTypeFilterValue{}.AttributeTypes(ctx), diags)
+	fileTypeFilterValue := accessDataFileTypeFilterToState(fileTypeFilterSent, fileTypeFilter, childTypes(attrTypes, "file_type_filter"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":                      types.StringValue(b.Action),
@@ -3795,7 +3705,7 @@ func accessDataBeforeUploadToBody(ctx context.Context, o basetypes.ObjectValue, 
 	return b
 }
 
-func accessDataBeforeUploadToState(ctx context.Context, sent, got *accessDataBeforeUploadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataBeforeUploadToState(sent, got *accessDataBeforeUploadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -3820,7 +3730,7 @@ func accessDataBeforeUploadToState(ctx context.Context, sent, got *accessDataBef
 	if sent != nil {
 		userPromptSent = sent.UserPrompt____
 	}
-	userPromptValue := accessDataUserPrompt____ToState(userPromptSent, userPrompt, gen.UserPrompt____Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt____ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"mfa_required": mfaRequiredValue,
@@ -3902,7 +3812,7 @@ func accessDataCustomDialogText_____ToBody(ctx context.Context, o basetypes.Obje
 	return b
 }
 
-func accessDataCustomDialogText_____ToState(ctx context.Context, sent, got *accessDataCustomDialogText_____Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText_____ToState(sent, got *accessDataCustomDialogText_____Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -3927,7 +3837,7 @@ func accessDataCustomDialogText_____ToState(ctx context.Context, sent, got *acce
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink______
 	}
-	externalLinkValue := accessDataExternalLink______ToState(externalLinkSent, externalLink, gen.ExternalLink______Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink______ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -4152,7 +4062,7 @@ func accessDataFileUploadToBody(ctx context.Context, o basetypes.ObjectValue, di
 	return b
 }
 
-func accessDataFileUploadToState(ctx context.Context, sent, got *accessDataFileUploadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataFileUploadToState(sent, got *accessDataFileUploadBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4177,7 +4087,7 @@ func accessDataFileUploadToState(ctx context.Context, sent, got *accessDataFileU
 	if sent != nil {
 		beforeUploadSent = sent.BeforeUpload
 	}
-	beforeUploadValue := accessDataBeforeUploadToState(ctx, beforeUploadSent, beforeUpload, gen.BeforeUploadValue{}.AttributeTypes(ctx), diags)
+	beforeUploadValue := accessDataBeforeUploadToState(beforeUploadSent, beforeUpload, childTypes(attrTypes, "before_upload"), diags)
 	customDialogText := b.CustomDialogText_____
 	if customDialogText == nil && sent != nil {
 		customDialogText = sent.CustomDialogText_____
@@ -4186,7 +4096,7 @@ func accessDataFileUploadToState(ctx context.Context, sent, got *accessDataFileU
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText_____
 	}
-	customDialogTextValue := accessDataCustomDialogText_____ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText_____Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText_____ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	fileSha256filter := b.FileSha256filter_
 	if fileSha256filter == nil && sent != nil {
 		fileSha256filter = sent.FileSha256filter_
@@ -4195,7 +4105,7 @@ func accessDataFileUploadToState(ctx context.Context, sent, got *accessDataFileU
 	if sent != nil {
 		fileSha256filterSent = sent.FileSha256filter_
 	}
-	fileSha256filterValue := accessDataFileSha256filter_ToState(fileSha256filterSent, fileSha256filter, gen.FileSha256filter_Value{}.AttributeTypes(ctx), diags)
+	fileSha256filterValue := accessDataFileSha256filter_ToState(fileSha256filterSent, fileSha256filter, childTypes(attrTypes, "file_sha256filter"), diags)
 	fileSizeLimit := b.FileSizeLimit_
 	if fileSizeLimit == nil && sent != nil {
 		fileSizeLimit = sent.FileSizeLimit_
@@ -4204,7 +4114,7 @@ func accessDataFileUploadToState(ctx context.Context, sent, got *accessDataFileU
 	if sent != nil {
 		fileSizeLimitSent = sent.FileSizeLimit_
 	}
-	fileSizeLimitValue := accessDataFileSizeLimit_ToState(fileSizeLimitSent, fileSizeLimit, gen.FileSizeLimit_Value{}.AttributeTypes(ctx), diags)
+	fileSizeLimitValue := accessDataFileSizeLimit_ToState(fileSizeLimitSent, fileSizeLimit, childTypes(attrTypes, "file_size_limit"), diags)
 	fileTypeFilter := b.FileTypeFilter_
 	if fileTypeFilter == nil && sent != nil {
 		fileTypeFilter = sent.FileTypeFilter_
@@ -4213,7 +4123,7 @@ func accessDataFileUploadToState(ctx context.Context, sent, got *accessDataFileU
 	if sent != nil {
 		fileTypeFilterSent = sent.FileTypeFilter_
 	}
-	fileTypeFilterValue := accessDataFileTypeFilter_ToState(fileTypeFilterSent, fileTypeFilter, gen.FileTypeFilter_Value{}.AttributeTypes(ctx), diags)
+	fileTypeFilterValue := accessDataFileTypeFilter_ToState(fileTypeFilterSent, fileTypeFilter, childTypes(attrTypes, "file_type_filter"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -4257,7 +4167,7 @@ func accessDataFileProtectionToBody(ctx context.Context, o basetypes.ObjectValue
 	return b
 }
 
-func accessDataFileProtectionToState(ctx context.Context, sent, got *accessDataFileProtectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataFileProtectionToState(sent, got *accessDataFileProtectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4274,7 +4184,7 @@ func accessDataFileProtectionToState(ctx context.Context, sent, got *accessDataF
 	if sent != nil {
 		fileDownloadSent = sent.FileDownload
 	}
-	fileDownloadValue := accessDataFileDownloadToState(ctx, fileDownloadSent, fileDownload, gen.FileDownloadValue{}.AttributeTypes(ctx), diags)
+	fileDownloadValue := accessDataFileDownloadToState(fileDownloadSent, fileDownload, childTypes(attrTypes, "file_download"), diags)
 	fileUpload := b.FileUpload
 	if fileUpload == nil && sent != nil {
 		fileUpload = sent.FileUpload
@@ -4283,7 +4193,7 @@ func accessDataFileProtectionToState(ctx context.Context, sent, got *accessDataF
 	if sent != nil {
 		fileUploadSent = sent.FileUpload
 	}
-	fileUploadValue := accessDataFileUploadToState(ctx, fileUploadSent, fileUpload, gen.FileUploadValue{}.AttributeTypes(ctx), diags)
+	fileUploadValue := accessDataFileUploadToState(fileUploadSent, fileUpload, childTypes(attrTypes, "file_upload"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"file_download": fileDownloadValue,
@@ -4365,7 +4275,7 @@ func accessDataCustomDialogText______ToBody(ctx context.Context, o basetypes.Obj
 	return b
 }
 
-func accessDataCustomDialogText______ToState(ctx context.Context, sent, got *accessDataCustomDialogText______Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText______ToState(sent, got *accessDataCustomDialogText______Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4390,7 +4300,7 @@ func accessDataCustomDialogText______ToState(ctx context.Context, sent, got *acc
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink_______
 	}
-	externalLinkValue := accessDataExternalLink_______ToState(externalLinkSent, externalLink, gen.ExternalLink_______Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink_______ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -4427,7 +4337,7 @@ func accessDataGenAipromptToBody(ctx context.Context, o basetypes.ObjectValue, d
 	return b
 }
 
-func accessDataGenAipromptToState(ctx context.Context, sent, got *accessDataGenAipromptBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataGenAipromptToState(sent, got *accessDataGenAipromptBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4444,7 +4354,7 @@ func accessDataGenAipromptToState(ctx context.Context, sent, got *accessDataGenA
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText______
 	}
-	customDialogTextValue := accessDataCustomDialogText______ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText______Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText______ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -4526,7 +4436,7 @@ func accessDataCustomDialogText_______ToBody(ctx context.Context, o basetypes.Ob
 	return b
 }
 
-func accessDataCustomDialogText_______ToState(ctx context.Context, sent, got *accessDataCustomDialogText_______Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText_______ToState(sent, got *accessDataCustomDialogText_______Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4551,7 +4461,7 @@ func accessDataCustomDialogText_______ToState(ctx context.Context, sent, got *ac
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink________
 	}
-	externalLinkValue := accessDataExternalLink________ToState(externalLinkSent, externalLink, gen.ExternalLink________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -4646,7 +4556,7 @@ func accessDataLivePageScanningToBody(ctx context.Context, o basetypes.ObjectVal
 	return b
 }
 
-func accessDataLivePageScanningToState(ctx context.Context, sent, got *accessDataLivePageScanningBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataLivePageScanningToState(sent, got *accessDataLivePageScanningBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4663,7 +4573,7 @@ func accessDataLivePageScanningToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText_______
 	}
-	customDialogTextValue := accessDataCustomDialogText_______ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText_______Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText_______ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	oauthProtection := b.OauthProtection
 	if oauthProtection == nil && sent != nil {
 		oauthProtection = sent.OauthProtection
@@ -4672,7 +4582,7 @@ func accessDataLivePageScanningToState(ctx context.Context, sent, got *accessDat
 	if sent != nil {
 		oauthProtectionSent = sent.OauthProtection
 	}
-	oauthProtectionValue := accessDataOauthProtectionToState(oauthProtectionSent, oauthProtection, gen.OauthProtectionValue{}.AttributeTypes(ctx), diags)
+	oauthProtectionValue := accessDataOauthProtectionToState(oauthProtectionSent, oauthProtection, childTypes(attrTypes, "oauth_protection"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -4755,7 +4665,7 @@ func accessDataCustomDialogText________ToBody(ctx context.Context, o basetypes.O
 	return b
 }
 
-func accessDataCustomDialogText________ToState(ctx context.Context, sent, got *accessDataCustomDialogText________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText________ToState(sent, got *accessDataCustomDialogText________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4780,7 +4690,7 @@ func accessDataCustomDialogText________ToState(ctx context.Context, sent, got *a
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink_________
 	}
-	externalLinkValue := accessDataExternalLink_________ToState(externalLinkSent, externalLink, gen.ExternalLink_________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink_________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -4865,7 +4775,7 @@ func accessDataMaliciousFileProtectionToBody(ctx context.Context, o basetypes.Ob
 	return b
 }
 
-func accessDataMaliciousFileProtectionToState(ctx context.Context, sent, got *accessDataMaliciousFileProtectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataMaliciousFileProtectionToState(sent, got *accessDataMaliciousFileProtectionBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -4906,7 +4816,7 @@ func accessDataMaliciousFileProtectionToState(ctx context.Context, sent, got *ac
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText________
 	}
-	customDialogTextValue := accessDataCustomDialogText________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	detectionAction := b.DetectionAction
 	if detectionAction == nil && sent != nil {
 		detectionAction = sent.DetectionAction
@@ -5073,7 +4983,7 @@ func accessDataCustomDialogText_________ToBody(ctx context.Context, o basetypes.
 	return b
 }
 
-func accessDataCustomDialogText_________ToState(ctx context.Context, sent, got *accessDataCustomDialogText_________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText_________ToState(sent, got *accessDataCustomDialogText_________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -5098,7 +5008,7 @@ func accessDataCustomDialogText_________ToState(ctx context.Context, sent, got *
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink__________
 	}
-	externalLinkValue := accessDataExternalLink__________ToState(externalLinkSent, externalLink, gen.ExternalLink__________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink__________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -5193,7 +5103,7 @@ func accessDataPrintToBody(ctx context.Context, o basetypes.ObjectValue, diags *
 	return b
 }
 
-func accessDataPrintToState(ctx context.Context, sent, got *accessDataPrintBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataPrintToState(sent, got *accessDataPrintBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -5210,7 +5120,7 @@ func accessDataPrintToState(ctx context.Context, sent, got *accessDataPrintBody,
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText_________
 	}
-	customDialogTextValue := accessDataCustomDialogText_________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText_________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText_________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	userPrompt := b.UserPrompt_____
 	if userPrompt == nil && sent != nil {
 		userPrompt = sent.UserPrompt_____
@@ -5219,7 +5129,7 @@ func accessDataPrintToState(ctx context.Context, sent, got *accessDataPrintBody,
 	if sent != nil {
 		userPromptSent = sent.UserPrompt_____
 	}
-	userPromptValue := accessDataUserPrompt_____ToState(userPromptSent, userPrompt, gen.UserPrompt_____Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt_____ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -5302,7 +5212,7 @@ func accessDataCustomDialogText__________ToBody(ctx context.Context, o basetypes
 	return b
 }
 
-func accessDataCustomDialogText__________ToState(ctx context.Context, sent, got *accessDataCustomDialogText__________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText__________ToState(sent, got *accessDataCustomDialogText__________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -5327,7 +5237,7 @@ func accessDataCustomDialogText__________ToState(ctx context.Context, sent, got 
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink___________
 	}
-	externalLinkValue := accessDataExternalLink___________ToState(externalLinkSent, externalLink, gen.ExternalLink___________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink___________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -5428,7 +5338,7 @@ func accessDataReadOnlyWebpageToBody(ctx context.Context, o basetypes.ObjectValu
 	return b
 }
 
-func accessDataReadOnlyWebpageToState(ctx context.Context, sent, got *accessDataReadOnlyWebpageBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataReadOnlyWebpageToState(sent, got *accessDataReadOnlyWebpageBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -5453,7 +5363,7 @@ func accessDataReadOnlyWebpageToState(ctx context.Context, sent, got *accessData
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText__________
 	}
-	customDialogTextValue := accessDataCustomDialogText__________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText__________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText__________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	userPrompt := b.UserPrompt______
 	if userPrompt == nil && sent != nil {
 		userPrompt = sent.UserPrompt______
@@ -5462,7 +5372,7 @@ func accessDataReadOnlyWebpageToState(ctx context.Context, sent, got *accessData
 	if sent != nil {
 		userPromptSent = sent.UserPrompt______
 	}
-	userPromptValue := accessDataUserPrompt______ToState(userPromptSent, userPrompt, gen.UserPrompt______Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt______ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -5570,7 +5480,7 @@ func accessDataScreenshotToBody(ctx context.Context, o basetypes.ObjectValue, di
 	return b
 }
 
-func accessDataScreenshotToState(ctx context.Context, sent, got *accessDataScreenshotBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataScreenshotToState(sent, got *accessDataScreenshotBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -5607,7 +5517,7 @@ func accessDataScreenshotToState(ctx context.Context, sent, got *accessDataScree
 	if sent != nil {
 		userPromptSent = sent.UserPrompt_______
 	}
-	userPromptValue := accessDataUserPrompt_______ToState(userPromptSent, userPrompt, gen.UserPrompt_______Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt_______ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":                           types.StringValue(b.Action),
@@ -5729,7 +5639,7 @@ func accessDataCustomDialogText___________ToBody(ctx context.Context, o basetype
 	return b
 }
 
-func accessDataCustomDialogText___________ToState(ctx context.Context, sent, got *accessDataCustomDialogText___________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText___________ToState(sent, got *accessDataCustomDialogText___________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -5754,7 +5664,7 @@ func accessDataCustomDialogText___________ToState(ctx context.Context, sent, got
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink____________
 	}
-	externalLinkValue := accessDataExternalLink____________ToState(externalLinkSent, externalLink, gen.ExternalLink____________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink____________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -5849,7 +5759,7 @@ func accessDataTypingGuardToBody(ctx context.Context, o basetypes.ObjectValue, d
 	return b
 }
 
-func accessDataTypingGuardToState(ctx context.Context, sent, got *accessDataTypingGuardBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataTypingGuardToState(sent, got *accessDataTypingGuardBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -5866,7 +5776,7 @@ func accessDataTypingGuardToState(ctx context.Context, sent, got *accessDataTypi
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText___________
 	}
-	customDialogTextValue := accessDataCustomDialogText___________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText___________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText___________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	userPrompt := b.UserPrompt________
 	if userPrompt == nil && sent != nil {
 		userPrompt = sent.UserPrompt________
@@ -5875,7 +5785,7 @@ func accessDataTypingGuardToState(ctx context.Context, sent, got *accessDataTypi
 	if sent != nil {
 		userPromptSent = sent.UserPrompt________
 	}
-	userPromptValue := accessDataUserPrompt________ToState(userPromptSent, userPrompt, gen.UserPrompt________Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt________ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -6026,20 +5936,21 @@ func accessDataWebUserInteractionToState(ctx context.Context, sent, got *accessD
 	if selectors == nil && sent != nil {
 		selectors = sent.Selectors
 	}
-	selectorsElem := gen.SelectorsValue{}.Type(ctx)
-	selectorsValue := types.ListNull(selectorsElem)
+	var selectorsRows []map[string]attr.Value
 	if selectors != nil {
-		elems := make([]attr.Value, 0, len(selectors))
-		for i := range selectors {
-			ov := accessDataSelectorsToState(nil, &selectors[i], gen.SelectorsValue{}.AttributeTypes(ctx), diags)
-			cv, cd := gen.NewSelectorsValue(gen.SelectorsValue{}.AttributeTypes(ctx), ov.Attributes())
-			diags.Append(cd...)
-			elems = append(elems, cv)
+		var sentSelectors []accessDataSelectorsBody
+		if sent != nil {
+			sentSelectors = sent.Selectors
 		}
-		lv, ld := types.ListValue(selectorsElem, elems)
-		diags.Append(ld...)
-		selectorsValue = lv
+		selectorsPaired := pairSent(sentSelectors, selectors, func(e *accessDataSelectorsBody) string { return e.Selector })
+		elemTypes := elementTypes(attrTypes, "selectors")
+		selectorsRows = make([]map[string]attr.Value, 0, len(selectors))
+		for i := range selectors {
+			ov := accessDataSelectorsToState(selectorsPaired[i], &selectors[i], elemTypes, diags)
+			selectorsRows = append(selectorsRows, ov.Attributes())
+		}
 	}
+	selectorsValue := objectList(ctx, attrTypes["selectors"], selectorsRows, diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":    types.StringValue(b.Action),
@@ -6140,7 +6051,7 @@ func accessDataWebpageDataMaskingToBody(ctx context.Context, o basetypes.ObjectV
 	return b
 }
 
-func accessDataWebpageDataMaskingToState(ctx context.Context, sent, got *accessDataWebpageDataMaskingBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataWebpageDataMaskingToState(sent, got *accessDataWebpageDataMaskingBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -6165,7 +6076,7 @@ func accessDataWebpageDataMaskingToState(ctx context.Context, sent, got *accessD
 	if sent != nil {
 		userPromptSent = sent.UserPrompt_________
 	}
-	userPromptValue := accessDataUserPrompt_________ToState(userPromptSent, userPrompt, gen.UserPrompt_________Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt_________ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 	visibleCharacterCount := b.VisibleCharacterCount
 	if visibleCharacterCount == nil && sent != nil {
 		visibleCharacterCount = sent.VisibleCharacterCount
@@ -6351,7 +6262,7 @@ func accessDataWebpageWatermarkingToBody(ctx context.Context, o basetypes.Object
 	return b
 }
 
-func accessDataWebpageWatermarkingToState(ctx context.Context, sent, got *accessDataWebpageWatermarkingBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataWebpageWatermarkingToState(sent, got *accessDataWebpageWatermarkingBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -6368,7 +6279,7 @@ func accessDataWebpageWatermarkingToState(ctx context.Context, sent, got *access
 	if sent != nil {
 		settingsSent = sent.Settings
 	}
-	settingsValue := accessDataSettingsToState(settingsSent, settings, gen.SettingsValue{}.AttributeTypes(ctx), diags)
+	settingsValue := accessDataSettingsToState(settingsSent, settings, childTypes(attrTypes, "settings"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":   types.StringValue(b.Action),
@@ -6529,7 +6440,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		cameraSent = sent.Camera
 	}
-	cameraValue := accessDataCameraToState(cameraSent, camera, gen.CameraValue{}.AttributeTypes(ctx), diags)
+	cameraValue := accessDataCameraToState(cameraSent, camera, childTypes(attrTypes, "camera"), diags)
 	clipboard := b.Clipboard
 	if clipboard == nil && sent != nil {
 		clipboard = sent.Clipboard
@@ -6538,7 +6449,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		clipboardSent = sent.Clipboard
 	}
-	clipboardValue := accessDataClipboardToState(ctx, clipboardSent, clipboard, gen.ClipboardValue{}.AttributeTypes(ctx), diags)
+	clipboardValue := accessDataClipboardToState(clipboardSent, clipboard, childTypes(attrTypes, "clipboard"), diags)
 	customHttpHeader := b.CustomHttpHeader
 	if customHttpHeader == nil && sent != nil {
 		customHttpHeader = sent.CustomHttpHeader
@@ -6547,7 +6458,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		customHttpHeaderSent = sent.CustomHttpHeader
 	}
-	customHttpHeaderValue := accessDataCustomHttpHeaderToState(customHttpHeaderSent, customHttpHeader, gen.CustomHttpHeaderValue{}.AttributeTypes(ctx), diags)
+	customHttpHeaderValue := accessDataCustomHttpHeaderToState(customHttpHeaderSent, customHttpHeader, childTypes(attrTypes, "custom_http_header"), diags)
 	developerToolsOnWebPages := b.DeveloperToolsOnWebPages
 	if developerToolsOnWebPages == nil && sent != nil {
 		developerToolsOnWebPages = sent.DeveloperToolsOnWebPages
@@ -6556,7 +6467,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		developerToolsOnWebPagesSent = sent.DeveloperToolsOnWebPages
 	}
-	developerToolsOnWebPagesValue := accessDataDeveloperToolsOnWebPagesToState(developerToolsOnWebPagesSent, developerToolsOnWebPages, gen.DeveloperToolsOnWebPagesValue{}.AttributeTypes(ctx), diags)
+	developerToolsOnWebPagesValue := accessDataDeveloperToolsOnWebPagesToState(developerToolsOnWebPagesSent, developerToolsOnWebPages, childTypes(attrTypes, "developer_tools_on_web_pages"), diags)
 	dlpProfile := b.DlpProfile
 	if dlpProfile == nil && sent != nil {
 		dlpProfile = sent.DlpProfile
@@ -6565,7 +6476,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		dlpProfileSent = sent.DlpProfile
 	}
-	dlpProfileValue := accessDataDlpProfileToState(dlpProfileSent, dlpProfile, gen.DlpProfileValue{}.AttributeTypes(ctx), diags)
+	dlpProfileValue := accessDataDlpProfileToState(dlpProfileSent, dlpProfile, childTypes(attrTypes, "dlp_profile"), diags)
 	dlpProfileId := b.DlpProfileId
 	if dlpProfileId == nil && sent != nil {
 		dlpProfileId = sent.DlpProfileId
@@ -6582,7 +6493,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		fileProtectionSent = sent.FileProtection
 	}
-	fileProtectionValue := accessDataFileProtectionToState(ctx, fileProtectionSent, fileProtection, gen.FileProtectionValue{}.AttributeTypes(ctx), diags)
+	fileProtectionValue := accessDataFileProtectionToState(fileProtectionSent, fileProtection, childTypes(attrTypes, "file_protection"), diags)
 	genAiprompt := b.GenAiprompt
 	if genAiprompt == nil && sent != nil {
 		genAiprompt = sent.GenAiprompt
@@ -6591,7 +6502,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		genAipromptSent = sent.GenAiprompt
 	}
-	genAipromptValue := accessDataGenAipromptToState(ctx, genAipromptSent, genAiprompt, gen.GenAipromptValue{}.AttributeTypes(ctx), diags)
+	genAipromptValue := accessDataGenAipromptToState(genAipromptSent, genAiprompt, childTypes(attrTypes, "gen_aiprompt"), diags)
 	livePageScanning := b.LivePageScanning
 	if livePageScanning == nil && sent != nil {
 		livePageScanning = sent.LivePageScanning
@@ -6600,7 +6511,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		livePageScanningSent = sent.LivePageScanning
 	}
-	livePageScanningValue := accessDataLivePageScanningToState(ctx, livePageScanningSent, livePageScanning, gen.LivePageScanningValue{}.AttributeTypes(ctx), diags)
+	livePageScanningValue := accessDataLivePageScanningToState(livePageScanningSent, livePageScanning, childTypes(attrTypes, "live_page_scanning"), diags)
 	maliciousFileProtection := b.MaliciousFileProtection
 	if maliciousFileProtection == nil && sent != nil {
 		maliciousFileProtection = sent.MaliciousFileProtection
@@ -6609,7 +6520,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		maliciousFileProtectionSent = sent.MaliciousFileProtection
 	}
-	maliciousFileProtectionValue := accessDataMaliciousFileProtectionToState(ctx, maliciousFileProtectionSent, maliciousFileProtection, gen.MaliciousFileProtectionValue{}.AttributeTypes(ctx), diags)
+	maliciousFileProtectionValue := accessDataMaliciousFileProtectionToState(maliciousFileProtectionSent, maliciousFileProtection, childTypes(attrTypes, "malicious_file_protection"), diags)
 	microphone := b.Microphone
 	if microphone == nil && sent != nil {
 		microphone = sent.Microphone
@@ -6618,7 +6529,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		microphoneSent = sent.Microphone
 	}
-	microphoneValue := accessDataMicrophoneToState(microphoneSent, microphone, gen.MicrophoneValue{}.AttributeTypes(ctx), diags)
+	microphoneValue := accessDataMicrophoneToState(microphoneSent, microphone, childTypes(attrTypes, "microphone"), diags)
 	printField := b.Print
 	if printField == nil && sent != nil {
 		printField = sent.Print
@@ -6627,7 +6538,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		printSent = sent.Print
 	}
-	printValue := accessDataPrintToState(ctx, printSent, printField, gen.PrintValue{}.AttributeTypes(ctx), diags)
+	printValue := accessDataPrintToState(printSent, printField, childTypes(attrTypes, "print"), diags)
 	readOnlyWebpage := b.ReadOnlyWebpage
 	if readOnlyWebpage == nil && sent != nil {
 		readOnlyWebpage = sent.ReadOnlyWebpage
@@ -6636,7 +6547,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		readOnlyWebpageSent = sent.ReadOnlyWebpage
 	}
-	readOnlyWebpageValue := accessDataReadOnlyWebpageToState(ctx, readOnlyWebpageSent, readOnlyWebpage, gen.ReadOnlyWebpageValue{}.AttributeTypes(ctx), diags)
+	readOnlyWebpageValue := accessDataReadOnlyWebpageToState(readOnlyWebpageSent, readOnlyWebpage, childTypes(attrTypes, "read_only_webpage"), diags)
 	screenshot := b.Screenshot
 	if screenshot == nil && sent != nil {
 		screenshot = sent.Screenshot
@@ -6645,7 +6556,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		screenshotSent = sent.Screenshot
 	}
-	screenshotValue := accessDataScreenshotToState(ctx, screenshotSent, screenshot, gen.ScreenshotValue{}.AttributeTypes(ctx), diags)
+	screenshotValue := accessDataScreenshotToState(screenshotSent, screenshot, childTypes(attrTypes, "screenshot"), diags)
 	shareWithAiAssistant := b.ShareWithAiAssistant
 	if shareWithAiAssistant == nil && sent != nil {
 		shareWithAiAssistant = sent.ShareWithAiAssistant
@@ -6654,7 +6565,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		shareWithAiAssistantSent = sent.ShareWithAiAssistant
 	}
-	shareWithAiAssistantValue := accessDataShareWithAiAssistantToState(shareWithAiAssistantSent, shareWithAiAssistant, gen.ShareWithAiAssistantValue{}.AttributeTypes(ctx), diags)
+	shareWithAiAssistantValue := accessDataShareWithAiAssistantToState(shareWithAiAssistantSent, shareWithAiAssistant, childTypes(attrTypes, "share_with_ai_assistant"), diags)
 	typingGuard := b.TypingGuard
 	if typingGuard == nil && sent != nil {
 		typingGuard = sent.TypingGuard
@@ -6663,7 +6574,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		typingGuardSent = sent.TypingGuard
 	}
-	typingGuardValue := accessDataTypingGuardToState(ctx, typingGuardSent, typingGuard, gen.TypingGuardValue{}.AttributeTypes(ctx), diags)
+	typingGuardValue := accessDataTypingGuardToState(typingGuardSent, typingGuard, childTypes(attrTypes, "typing_guard"), diags)
 	userAgent := b.UserAgent
 	if userAgent == nil && sent != nil {
 		userAgent = sent.UserAgent
@@ -6672,7 +6583,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		userAgentSent = sent.UserAgent
 	}
-	userAgentValue := accessDataUserAgentToState(userAgentSent, userAgent, gen.UserAgentValue{}.AttributeTypes(ctx), diags)
+	userAgentValue := accessDataUserAgentToState(userAgentSent, userAgent, childTypes(attrTypes, "user_agent"), diags)
 	webUserInteraction := b.WebUserInteraction
 	if webUserInteraction == nil && sent != nil {
 		webUserInteraction = sent.WebUserInteraction
@@ -6681,7 +6592,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		webUserInteractionSent = sent.WebUserInteraction
 	}
-	webUserInteractionValue := accessDataWebUserInteractionToState(ctx, webUserInteractionSent, webUserInteraction, gen.WebUserInteractionValue{}.AttributeTypes(ctx), diags)
+	webUserInteractionValue := accessDataWebUserInteractionToState(ctx, webUserInteractionSent, webUserInteraction, childTypes(attrTypes, "web_user_interaction"), diags)
 	webpageDataMasking := b.WebpageDataMasking
 	if webpageDataMasking == nil && sent != nil {
 		webpageDataMasking = sent.WebpageDataMasking
@@ -6690,7 +6601,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		webpageDataMaskingSent = sent.WebpageDataMasking
 	}
-	webpageDataMaskingValue := accessDataWebpageDataMaskingToState(ctx, webpageDataMaskingSent, webpageDataMasking, gen.WebpageDataMaskingValue{}.AttributeTypes(ctx), diags)
+	webpageDataMaskingValue := accessDataWebpageDataMaskingToState(webpageDataMaskingSent, webpageDataMasking, childTypes(attrTypes, "webpage_data_masking"), diags)
 	webpageWatermarking := b.WebpageWatermarking
 	if webpageWatermarking == nil && sent != nil {
 		webpageWatermarking = sent.WebpageWatermarking
@@ -6699,7 +6610,7 @@ func accessDataDataControlsToState(ctx context.Context, sent, got *accessDataDat
 	if sent != nil {
 		webpageWatermarkingSent = sent.WebpageWatermarking
 	}
-	webpageWatermarkingValue := accessDataWebpageWatermarkingToState(ctx, webpageWatermarkingSent, webpageWatermarking, gen.WebpageWatermarkingValue{}.AttributeTypes(ctx), diags)
+	webpageWatermarkingValue := accessDataWebpageWatermarkingToState(webpageWatermarkingSent, webpageWatermarking, childTypes(attrTypes, "webpage_watermarking"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"bypass_dlp_profile_validation": bypassDlpProfileValidationValue,
@@ -6800,7 +6711,7 @@ func accessDataCustomDialogText____________ToBody(ctx context.Context, o basetyp
 	return b
 }
 
-func accessDataCustomDialogText____________ToState(ctx context.Context, sent, got *accessDataCustomDialogText____________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText____________ToState(sent, got *accessDataCustomDialogText____________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -6825,7 +6736,7 @@ func accessDataCustomDialogText____________ToState(ctx context.Context, sent, go
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink_____________
 	}
-	externalLinkValue := accessDataExternalLink_____________ToState(externalLinkSent, externalLink, gen.ExternalLink_____________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink_____________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -6943,7 +6854,7 @@ func accessDataFormLoginToBody(ctx context.Context, o basetypes.ObjectValue, dia
 	return b
 }
 
-func accessDataFormLoginToState(ctx context.Context, sent, got *accessDataFormLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataFormLoginToState(sent, got *accessDataFormLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -6968,7 +6879,7 @@ func accessDataFormLoginToState(ctx context.Context, sent, got *accessDataFormLo
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText____________
 	}
-	customDialogTextValue := accessDataCustomDialogText____________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText____________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText____________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	domains := b.Domains
 	if domains == nil && sent != nil {
 		domains = sent.Domains
@@ -6997,7 +6908,7 @@ func accessDataFormLoginToState(ctx context.Context, sent, got *accessDataFormLo
 	if sent != nil {
 		userPromptSent = sent.UserPrompt__________
 	}
-	userPromptValue := accessDataUserPrompt__________ToState(userPromptSent, userPrompt, gen.UserPrompt__________Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt__________ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"account_protection":        accountProtectionValue,
@@ -7084,7 +6995,7 @@ func accessDataCustomDialogText_____________ToBody(ctx context.Context, o basety
 	return b
 }
 
-func accessDataCustomDialogText_____________ToState(ctx context.Context, sent, got *accessDataCustomDialogText_____________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText_____________ToState(sent, got *accessDataCustomDialogText_____________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -7109,7 +7020,7 @@ func accessDataCustomDialogText_____________ToState(ctx context.Context, sent, g
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink______________
 	}
-	externalLinkValue := accessDataExternalLink______________ToState(externalLinkSent, externalLink, gen.ExternalLink______________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink______________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -7209,7 +7120,7 @@ func accessDataIdpLoginToBody(ctx context.Context, o basetypes.ObjectValue, diag
 	return b
 }
 
-func accessDataIdpLoginToState(ctx context.Context, sent, got *accessDataIdpLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataIdpLoginToState(sent, got *accessDataIdpLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -7226,7 +7137,7 @@ func accessDataIdpLoginToState(ctx context.Context, sent, got *accessDataIdpLogi
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText_____________
 	}
-	customDialogTextValue := accessDataCustomDialogText_____________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText_____________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText_____________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	providers := b.Providers
 	if providers == nil && sent != nil {
 		providers = sent.Providers
@@ -7239,7 +7150,7 @@ func accessDataIdpLoginToState(ctx context.Context, sent, got *accessDataIdpLogi
 	if sent != nil {
 		userPromptSent = sent.UserPrompt___________
 	}
-	userPromptValue := accessDataUserPrompt___________ToState(userPromptSent, userPrompt, gen.UserPrompt___________Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt___________ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -7323,7 +7234,7 @@ func accessDataCustomDialogText______________ToBody(ctx context.Context, o baset
 	return b
 }
 
-func accessDataCustomDialogText______________ToState(ctx context.Context, sent, got *accessDataCustomDialogText______________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText______________ToState(sent, got *accessDataCustomDialogText______________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -7348,7 +7259,7 @@ func accessDataCustomDialogText______________ToState(ctx context.Context, sent, 
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink_______________
 	}
-	externalLinkValue := accessDataExternalLink_______________ToState(externalLinkSent, externalLink, gen.ExternalLink_______________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink_______________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -7449,7 +7360,7 @@ func accessDataPasskeyLoginToBody(ctx context.Context, o basetypes.ObjectValue, 
 	return b
 }
 
-func accessDataPasskeyLoginToState(ctx context.Context, sent, got *accessDataPasskeyLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataPasskeyLoginToState(sent, got *accessDataPasskeyLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -7466,7 +7377,7 @@ func accessDataPasskeyLoginToState(ctx context.Context, sent, got *accessDataPas
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText______________
 	}
-	customDialogTextValue := accessDataCustomDialogText______________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText______________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText______________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	mfaRequired := b.MfaRequired
 	if mfaRequired == nil && sent != nil {
 		mfaRequired = sent.MfaRequired
@@ -7483,7 +7394,7 @@ func accessDataPasskeyLoginToState(ctx context.Context, sent, got *accessDataPas
 	if sent != nil {
 		userPromptSent = sent.UserPrompt____________
 	}
-	userPromptValue := accessDataUserPrompt____________ToState(userPromptSent, userPrompt, gen.UserPrompt____________Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt____________ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":             types.StringValue(b.Action),
@@ -7567,7 +7478,7 @@ func accessDataCustomDialogText_______________ToBody(ctx context.Context, o base
 	return b
 }
 
-func accessDataCustomDialogText_______________ToState(ctx context.Context, sent, got *accessDataCustomDialogText_______________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataCustomDialogText_______________ToState(sent, got *accessDataCustomDialogText_______________Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -7592,7 +7503,7 @@ func accessDataCustomDialogText_______________ToState(ctx context.Context, sent,
 	if sent != nil {
 		externalLinkSent = sent.ExternalLink________________
 	}
-	externalLinkValue := accessDataExternalLink________________ToState(externalLinkSent, externalLink, gen.ExternalLink________________Value{}.AttributeTypes(ctx), diags)
+	externalLinkValue := accessDataExternalLink________________ToState(externalLinkSent, externalLink, childTypes(attrTypes, "external_link"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"description":   descriptionValue,
@@ -7703,7 +7614,7 @@ func accessDataSocialLoginToBody(ctx context.Context, o basetypes.ObjectValue, d
 	return b
 }
 
-func accessDataSocialLoginToState(ctx context.Context, sent, got *accessDataSocialLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataSocialLoginToState(sent, got *accessDataSocialLoginBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -7720,7 +7631,7 @@ func accessDataSocialLoginToState(ctx context.Context, sent, got *accessDataSoci
 	if sent != nil {
 		customDialogTextSent = sent.CustomDialogText_______________
 	}
-	customDialogTextValue := accessDataCustomDialogText_______________ToState(ctx, customDialogTextSent, customDialogText, gen.CustomDialogText_______________Value{}.AttributeTypes(ctx), diags)
+	customDialogTextValue := accessDataCustomDialogText_______________ToState(customDialogTextSent, customDialogText, childTypes(attrTypes, "custom_dialog_text"), diags)
 	googleAllowedDomains := b.GoogleAllowedDomains
 	if googleAllowedDomains == nil && sent != nil {
 		googleAllowedDomains = sent.GoogleAllowedDomains
@@ -7745,7 +7656,7 @@ func accessDataSocialLoginToState(ctx context.Context, sent, got *accessDataSoci
 	if sent != nil {
 		userPromptSent = sent.UserPrompt_____________
 	}
-	userPromptValue := accessDataUserPrompt_____________ToState(userPromptSent, userPrompt, gen.UserPrompt_____________Value{}.AttributeTypes(ctx), diags)
+	userPromptValue := accessDataUserPrompt_____________ToState(userPromptSent, userPrompt, childTypes(attrTypes, "user_prompt"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"action":                 types.StringValue(b.Action),
@@ -7798,7 +7709,7 @@ func accessDataLoginControlsToBody(ctx context.Context, o basetypes.ObjectValue,
 	return b
 }
 
-func accessDataLoginControlsToState(ctx context.Context, sent, got *accessDataLoginControlsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+func accessDataLoginControlsToState(sent, got *accessDataLoginControlsBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	b := got
 	if b == nil {
 		b = sent
@@ -7815,7 +7726,7 @@ func accessDataLoginControlsToState(ctx context.Context, sent, got *accessDataLo
 	if sent != nil {
 		formLoginSent = sent.FormLogin
 	}
-	formLoginValue := accessDataFormLoginToState(ctx, formLoginSent, formLogin, gen.FormLoginValue{}.AttributeTypes(ctx), diags)
+	formLoginValue := accessDataFormLoginToState(formLoginSent, formLogin, childTypes(attrTypes, "form_login"), diags)
 	idpLogin := b.IdpLogin
 	if idpLogin == nil && sent != nil {
 		idpLogin = sent.IdpLogin
@@ -7824,7 +7735,7 @@ func accessDataLoginControlsToState(ctx context.Context, sent, got *accessDataLo
 	if sent != nil {
 		idpLoginSent = sent.IdpLogin
 	}
-	idpLoginValue := accessDataIdpLoginToState(ctx, idpLoginSent, idpLogin, gen.IdpLoginValue{}.AttributeTypes(ctx), diags)
+	idpLoginValue := accessDataIdpLoginToState(idpLoginSent, idpLogin, childTypes(attrTypes, "idp_login"), diags)
 	passkeyLogin := b.PasskeyLogin
 	if passkeyLogin == nil && sent != nil {
 		passkeyLogin = sent.PasskeyLogin
@@ -7833,7 +7744,7 @@ func accessDataLoginControlsToState(ctx context.Context, sent, got *accessDataLo
 	if sent != nil {
 		passkeyLoginSent = sent.PasskeyLogin
 	}
-	passkeyLoginValue := accessDataPasskeyLoginToState(ctx, passkeyLoginSent, passkeyLogin, gen.PasskeyLoginValue{}.AttributeTypes(ctx), diags)
+	passkeyLoginValue := accessDataPasskeyLoginToState(passkeyLoginSent, passkeyLogin, childTypes(attrTypes, "passkey_login"), diags)
 	socialLogin := b.SocialLogin
 	if socialLogin == nil && sent != nil {
 		socialLogin = sent.SocialLogin
@@ -7842,7 +7753,7 @@ func accessDataLoginControlsToState(ctx context.Context, sent, got *accessDataLo
 	if sent != nil {
 		socialLoginSent = sent.SocialLogin
 	}
-	socialLoginValue := accessDataSocialLoginToState(ctx, socialLoginSent, socialLogin, gen.SocialLoginValue{}.AttributeTypes(ctx), diags)
+	socialLoginValue := accessDataSocialLoginToState(socialLoginSent, socialLogin, childTypes(attrTypes, "social_login"), diags)
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"form_login":    formLoginValue,
