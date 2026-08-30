@@ -142,9 +142,14 @@ func customizationAdminMessagesToState(ctx context.Context, sent, got *customiza
 	}
 	var messagesValueRows []map[string]attr.Value
 	if messages != nil {
+		var sentMessages []customizationMessagesBody
+		if sent != nil {
+			sentMessages = sent.Messages
+		}
+		messagesPaired := pairSent(sentMessages, messages, func(e *customizationMessagesBody) string { return e.Title })
 		messagesValueRows = make([]map[string]attr.Value, 0, len(messages))
 		for i := range messages {
-			ov := customizationMessagesToState(nil, &messages[i], elementTypes(attrTypes, "messages"), diags)
+			ov := customizationMessagesToState(messagesPaired[i], &messages[i], elementTypes(attrTypes, "messages"), diags)
 			messagesValueRows = append(messagesValueRows, ov.Attributes())
 		}
 	}
@@ -337,9 +342,14 @@ func customizationAiAssistantToState(ctx context.Context, sent, got *customizati
 	}
 	var providerModelsValueRows []map[string]attr.Value
 	if providerModels != nil {
+		var sentProviderModels []customizationProviderModelsBody
+		if sent != nil {
+			sentProviderModels = sent.ProviderModels
+		}
+		providerModelsPaired := pairSent(sentProviderModels, providerModels, func(e *customizationProviderModelsBody) string { return e.ProviderId })
 		providerModelsValueRows = make([]map[string]attr.Value, 0, len(providerModels))
 		for i := range providerModels {
-			ov := customizationProviderModelsToState(nil, &providerModels[i], elementTypes(attrTypes, "provider_models"), diags)
+			ov := customizationProviderModelsToState(providerModelsPaired[i], &providerModels[i], elementTypes(attrTypes, "provider_models"), diags)
 			providerModelsValueRows = append(providerModelsValueRows, ov.Attributes())
 		}
 	}
@@ -478,9 +488,14 @@ func customizationAutoLaunchExternalApplicationsToState(ctx context.Context, sen
 	}
 	var rulesValueRows []map[string]attr.Value
 	if rules != nil {
+		var sentRules []customizationRulesBody
+		if sent != nil {
+			sentRules = sent.Rules
+		}
+		rulesPaired := pairSent(sentRules, rules, func(e *customizationRulesBody) string { return e.Protocol })
 		rulesValueRows = make([]map[string]attr.Value, 0, len(rules))
 		for i := range rules {
-			ov := customizationRulesToState(nil, &rules[i], elementTypes(attrTypes, "rules"), diags)
+			ov := customizationRulesToState(rulesPaired[i], &rules[i], elementTypes(attrTypes, "rules"), diags)
 			rulesValueRows = append(rulesValueRows, ov.Attributes())
 		}
 	}
@@ -858,9 +873,14 @@ func customizationAutomaticClientCertificateSelectionToState(ctx context.Context
 	}
 	var rulesValueRows []map[string]attr.Value
 	if rules != nil {
+		var sentRules_ []customizationRules_Body
+		if sent != nil {
+			sentRules_ = sent.Rules_
+		}
+		rulesPaired := pairSent(sentRules_, rules, nil)
 		rulesValueRows = make([]map[string]attr.Value, 0, len(rules))
 		for i := range rules {
-			ov := customizationRules_ToState(nil, &rules[i], elementTypes(attrTypes, "rules"), diags)
+			ov := customizationRules_ToState(rulesPaired[i], &rules[i], elementTypes(attrTypes, "rules"), diags)
 			rulesValueRows = append(rulesValueRows, ov.Attributes())
 		}
 	}
@@ -1046,9 +1066,14 @@ func customizationCustomTextsToState(ctx context.Context, sent, got *customizati
 	}
 	var overridesValueRows []map[string]attr.Value
 	if overrides != nil {
+		var sentOverrides []customizationOverridesBody
+		if sent != nil {
+			sentOverrides = sent.Overrides
+		}
+		overridesPaired := pairSent(sentOverrides, overrides, func(e *customizationOverridesBody) string { return e.Trigger })
 		overridesValueRows = make([]map[string]attr.Value, 0, len(overrides))
 		for i := range overrides {
-			ov := customizationOverridesToState(nil, &overrides[i], elementTypes(attrTypes, "overrides"), diags)
+			ov := customizationOverridesToState(overridesPaired[i], &overrides[i], elementTypes(attrTypes, "overrides"), diags)
 			overridesValueRows = append(overridesValueRows, ov.Attributes())
 		}
 	}
@@ -1418,9 +1443,14 @@ func customizationEnterpriseBrowserPoliciesToState(ctx context.Context, sent, go
 	}
 	var policiesValueRows []map[string]attr.Value
 	if policies != nil {
+		var sentPolicies []customizationPoliciesBody
+		if sent != nil {
+			sentPolicies = sent.Policies
+		}
+		policiesPaired := pairSent(sentPolicies, policies, func(e *customizationPoliciesBody) string { return e.Policy })
 		policiesValueRows = make([]map[string]attr.Value, 0, len(policies))
 		for i := range policies {
-			ov := customizationPoliciesToState(nil, &policies[i], elementTypes(attrTypes, "policies"), diags)
+			ov := customizationPoliciesToState(policiesPaired[i], &policies[i], elementTypes(attrTypes, "policies"), diags)
 			policiesValueRows = append(policiesValueRows, ov.Attributes())
 		}
 	}
@@ -1582,9 +1612,14 @@ func customizationExtensionForceInstallToState(ctx context.Context, sent, got *c
 	}
 	var extensionsValueRows []map[string]attr.Value
 	if extensions != nil {
+		var sentExtensions []customizationExtensionsBody
+		if sent != nil {
+			sentExtensions = sent.Extensions
+		}
+		extensionsPaired := pairSent(sentExtensions, extensions, func(e *customizationExtensionsBody) string { return e.Id })
 		extensionsValueRows = make([]map[string]attr.Value, 0, len(extensions))
 		for i := range extensions {
-			ov := customizationExtensionsToState(nil, &extensions[i], elementTypes(attrTypes, "extensions"), diags)
+			ov := customizationExtensionsToState(extensionsPaired[i], &extensions[i], elementTypes(attrTypes, "extensions"), diags)
 			extensionsValueRows = append(extensionsValueRows, ov.Attributes())
 		}
 	}
@@ -1891,9 +1926,14 @@ func customizationSectionsToState(ctx context.Context, sent, got *customizationS
 	}
 	var appsValueRows []map[string]attr.Value
 	if apps != nil {
+		var sentApps []customizationAppsBody
+		if sent != nil {
+			sentApps = sent.Apps
+		}
+		appsPaired := pairSent(sentApps, apps, func(e *customizationAppsBody) string { return e.Url })
 		appsValueRows = make([]map[string]attr.Value, 0, len(apps))
 		for i := range apps {
-			ov := customizationAppsToState(nil, &apps[i], elementTypes(attrTypes, "apps"), diags)
+			ov := customizationAppsToState(appsPaired[i], &apps[i], elementTypes(attrTypes, "apps"), diags)
 			appsValueRows = append(appsValueRows, ov.Attributes())
 		}
 	}
@@ -2058,9 +2098,14 @@ func customizationManagedShortcutsToState(ctx context.Context, sent, got *custom
 	}
 	var pinnedShortcutsValueRows []map[string]attr.Value
 	if pinnedShortcuts != nil {
+		var sentPinnedShortcuts []customizationPinnedShortcutsBody
+		if sent != nil {
+			sentPinnedShortcuts = sent.PinnedShortcuts
+		}
+		pinnedShortcutsPaired := pairSent(sentPinnedShortcuts, pinnedShortcuts, func(e *customizationPinnedShortcutsBody) string { return e.Url })
 		pinnedShortcutsValueRows = make([]map[string]attr.Value, 0, len(pinnedShortcuts))
 		for i := range pinnedShortcuts {
-			ov := customizationPinnedShortcutsToState(nil, &pinnedShortcuts[i], elementTypes(attrTypes, "pinned_shortcuts"), diags)
+			ov := customizationPinnedShortcutsToState(pinnedShortcutsPaired[i], &pinnedShortcuts[i], elementTypes(attrTypes, "pinned_shortcuts"), diags)
 			pinnedShortcutsValueRows = append(pinnedShortcutsValueRows, ov.Attributes())
 		}
 	}
@@ -2071,9 +2116,14 @@ func customizationManagedShortcutsToState(ctx context.Context, sent, got *custom
 	}
 	var sectionsValueRows []map[string]attr.Value
 	if sections != nil {
+		var sentSections []customizationSectionsBody
+		if sent != nil {
+			sentSections = sent.Sections
+		}
+		sectionsPaired := pairSent(sentSections, sections, func(e *customizationSectionsBody) string { return e.Id })
 		sectionsValueRows = make([]map[string]attr.Value, 0, len(sections))
 		for i := range sections {
-			ov := customizationSectionsToState(ctx, nil, &sections[i], elementTypes(attrTypes, "sections"), diags)
+			ov := customizationSectionsToState(ctx, sectionsPaired[i], &sections[i], elementTypes(attrTypes, "sections"), diags)
 			sectionsValueRows = append(sectionsValueRows, ov.Attributes())
 		}
 	}
@@ -2084,9 +2134,14 @@ func customizationManagedShortcutsToState(ctx context.Context, sent, got *custom
 	}
 	var shortcutsValueRows []map[string]attr.Value
 	if shortcuts != nil {
+		var sentShortcuts []customizationShortcutsBody
+		if sent != nil {
+			sentShortcuts = sent.Shortcuts
+		}
+		shortcutsPaired := pairSent(sentShortcuts, shortcuts, func(e *customizationShortcutsBody) string { return e.Url })
 		shortcutsValueRows = make([]map[string]attr.Value, 0, len(shortcuts))
 		for i := range shortcuts {
-			ov := customizationShortcutsToState(nil, &shortcuts[i], elementTypes(attrTypes, "shortcuts"), diags)
+			ov := customizationShortcutsToState(shortcutsPaired[i], &shortcuts[i], elementTypes(attrTypes, "shortcuts"), diags)
 			shortcutsValueRows = append(shortcutsValueRows, ov.Attributes())
 		}
 	}
@@ -2835,9 +2890,14 @@ func customizationExclusionsToState(ctx context.Context, sent, got *customizatio
 	}
 	var processesValueRows []map[string]attr.Value
 	if processes != nil {
+		var sentProcesses []customizationProcessesBody
+		if sent != nil {
+			sentProcesses = sent.Processes
+		}
+		processesPaired := pairSent(sentProcesses, processes, func(e *customizationProcessesBody) string { return e.Name })
 		processesValueRows = make([]map[string]attr.Value, 0, len(processes))
 		for i := range processes {
-			ov := customizationProcessesToState(nil, &processes[i], elementTypes(attrTypes, "processes"), diags)
+			ov := customizationProcessesToState(processesPaired[i], &processes[i], elementTypes(attrTypes, "processes"), diags)
 			processesValueRows = append(processesValueRows, ov.Attributes())
 		}
 	}
@@ -2848,9 +2908,14 @@ func customizationExclusionsToState(ctx context.Context, sent, got *customizatio
 	}
 	var suppressedProcessesValueRows []map[string]attr.Value
 	if suppressedProcesses != nil {
+		var sentSuppressedProcesses []customizationSuppressedProcessesBody
+		if sent != nil {
+			sentSuppressedProcesses = sent.SuppressedProcesses
+		}
+		suppressedProcessesPaired := pairSent(sentSuppressedProcesses, suppressedProcesses, func(e *customizationSuppressedProcessesBody) string { return e.Name })
 		suppressedProcessesValueRows = make([]map[string]attr.Value, 0, len(suppressedProcesses))
 		for i := range suppressedProcesses {
-			ov := customizationSuppressedProcessesToState(nil, &suppressedProcesses[i], elementTypes(attrTypes, "suppressed_processes"), diags)
+			ov := customizationSuppressedProcessesToState(suppressedProcessesPaired[i], &suppressedProcesses[i], elementTypes(attrTypes, "suppressed_processes"), diags)
 			suppressedProcessesValueRows = append(suppressedProcessesValueRows, ov.Attributes())
 		}
 	}
@@ -3005,9 +3070,14 @@ func customizationRequestDesktopMobileSiteToState(ctx context.Context, sent, got
 	}
 	var rulesValueRows []map[string]attr.Value
 	if rules != nil {
+		var sentRules__ []customizationRules__Body
+		if sent != nil {
+			sentRules__ = sent.Rules__
+		}
+		rulesPaired := pairSent(sentRules__, rules, func(e *customizationRules__Body) string { return e.Domain })
 		rulesValueRows = make([]map[string]attr.Value, 0, len(rules))
 		for i := range rules {
-			ov := customizationRules__ToState(nil, &rules[i], elementTypes(attrTypes, "rules"), diags)
+			ov := customizationRules__ToState(rulesPaired[i], &rules[i], elementTypes(attrTypes, "rules"), diags)
 			rulesValueRows = append(rulesValueRows, ov.Attributes())
 		}
 	}
@@ -3106,9 +3176,14 @@ func customizationSearchEngineContentFilteringToState(ctx context.Context, sent,
 	}
 	var enginesValueRows []map[string]attr.Value
 	if engines != nil {
+		var sentEngines []customizationEnginesBody
+		if sent != nil {
+			sentEngines = sent.Engines
+		}
+		enginesPaired := pairSent(sentEngines, engines, func(e *customizationEnginesBody) string { return e.Name })
 		enginesValueRows = make([]map[string]attr.Value, 0, len(engines))
 		for i := range engines {
-			ov := customizationEnginesToState(nil, &engines[i], elementTypes(attrTypes, "engines"), diags)
+			ov := customizationEnginesToState(enginesPaired[i], &engines[i], elementTypes(attrTypes, "engines"), diags)
 			enginesValueRows = append(enginesValueRows, ov.Attributes())
 		}
 	}
@@ -3242,9 +3317,14 @@ func customizationSidebarToState(ctx context.Context, sent, got *customizationSi
 	}
 	var shortcutsValueRows []map[string]attr.Value
 	if shortcuts != nil {
+		var sentShortcuts_ []customizationShortcuts_Body
+		if sent != nil {
+			sentShortcuts_ = sent.Shortcuts_
+		}
+		shortcutsPaired := pairSent(sentShortcuts_, shortcuts, func(e *customizationShortcuts_Body) string { return e.Url })
 		shortcutsValueRows = make([]map[string]attr.Value, 0, len(shortcuts))
 		for i := range shortcuts {
-			ov := customizationShortcuts_ToState(nil, &shortcuts[i], elementTypes(attrTypes, "shortcuts"), diags)
+			ov := customizationShortcuts_ToState(shortcutsPaired[i], &shortcuts[i], elementTypes(attrTypes, "shortcuts"), diags)
 			shortcutsValueRows = append(shortcutsValueRows, ov.Attributes())
 		}
 	}
@@ -3513,9 +3593,14 @@ func customizationWebAppForceListToState(ctx context.Context, sent, got *customi
 	}
 	var webAppsValueRows []map[string]attr.Value
 	if webApps != nil {
+		var sentWebApps []customizationWebAppsBody
+		if sent != nil {
+			sentWebApps = sent.WebApps
+		}
+		webAppsPaired := pairSent(sentWebApps, webApps, func(e *customizationWebAppsBody) string { return e.Url })
 		webAppsValueRows = make([]map[string]attr.Value, 0, len(webApps))
 		for i := range webApps {
-			ov := customizationWebAppsToState(nil, &webApps[i], elementTypes(attrTypes, "web_apps"), diags)
+			ov := customizationWebAppsToState(webAppsPaired[i], &webApps[i], elementTypes(attrTypes, "web_apps"), diags)
 			webAppsValueRows = append(webAppsValueRows, ov.Attributes())
 		}
 	}

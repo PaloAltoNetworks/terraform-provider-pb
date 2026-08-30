@@ -1491,24 +1491,25 @@ func accessDataSpecific____ToState(ctx context.Context, sent, got *accessDataSpe
 		urls = sent.Urls
 	}
 	// The response returns each url as a bare string, so strict_mode is absent
-	// from it entirely and has to come from what was sent. Paired on the url,
-	// which is the element's identity — the response order is not guaranteed to
-	// match the request. Without this, strict_mode resolves to its schema default
-	// of false in the plan and to null in state, and every apply fails with
-	// "inconsistent result after apply".
-	sentUrls := map[string]*accessDataUrlsBody{}
-	if sent != nil {
-		for i := range sent.Urls {
-			sentUrls[sent.Urls[i].Url] = &sent.Urls[i]
-		}
-	}
-
+	// from it entirely and has to come from what was sent. Without the pairing,
+	// strict_mode resolves to its schema default of false in the plan and to null
+	// in state, and every apply fails with "inconsistent result after apply".
+	//
+	// The url alone is not enough to pair on: the server rewrites a non-strict
+	// url, lowercasing it and appending "/*" when it has no path, so the identity
+	// misses for exactly the elements that need it. pairSent falls back to
+	// relative order there.
 	var urlsRows []map[string]attr.Value
 	if urls != nil {
+		var sentUrls []accessDataUrlsBody
+		if sent != nil {
+			sentUrls = sent.Urls
+		}
+		urlsPaired := pairSent(sentUrls, urls, func(e *accessDataUrlsBody) string { return e.Url })
 		elemTypes := elementTypes(attrTypes, "urls")
 		urlsRows = make([]map[string]attr.Value, 0, len(urls))
 		for i := range urls {
-			ov := accessDataUrlsToState(sentUrls[urls[i].Url], &urls[i], elemTypes, diags)
+			ov := accessDataUrlsToState(urlsPaired[i], &urls[i], elemTypes, diags)
 			urlsRows = append(urlsRows, ov.Attributes())
 		}
 	}
@@ -5937,10 +5938,15 @@ func accessDataWebUserInteractionToState(ctx context.Context, sent, got *accessD
 	}
 	var selectorsRows []map[string]attr.Value
 	if selectors != nil {
+		var sentSelectors []accessDataSelectorsBody
+		if sent != nil {
+			sentSelectors = sent.Selectors
+		}
+		selectorsPaired := pairSent(sentSelectors, selectors, func(e *accessDataSelectorsBody) string { return e.Selector })
 		elemTypes := elementTypes(attrTypes, "selectors")
 		selectorsRows = make([]map[string]attr.Value, 0, len(selectors))
 		for i := range selectors {
-			ov := accessDataSelectorsToState(nil, &selectors[i], elemTypes, diags)
+			ov := accessDataSelectorsToState(selectorsPaired[i], &selectors[i], elemTypes, diags)
 			selectorsRows = append(selectorsRows, ov.Attributes())
 		}
 	}
