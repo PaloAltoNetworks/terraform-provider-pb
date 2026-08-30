@@ -17,5 +17,9 @@ project {
 
     # GoReleaser tooling configuration
     ".goreleaser.yml",
+
+    # changie tooling configuration and its changelog entries
+    ".changie.yaml",
+    ".changes/**",
   ]
 }
