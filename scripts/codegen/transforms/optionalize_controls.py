@@ -54,6 +54,16 @@ import sys
 # included here.
 CONTAINERS = ("controls", "data_controls", "login_controls")
 
+# Containers that are themselves Optional+Computed, by the same argument: the
+# server returns nothing for them when they are not sent, so the container is no
+# more Computed than the controls inside it. Left Computed, the container goes
+# unknown even when every control within it is Optional, and access_and_data_rule
+# has to pin it to reach an empty plan.
+#
+# `controls` is absent because it is Required on both security_rule and
+# customization_rule, so it never goes unknown to begin with.
+OPTIONAL_CONTAINERS = ("data_controls", "login_controls")
+
 
 def attr_kind(attr):
     return next(k for k in attr if k != "name")
@@ -66,22 +76,31 @@ def children(attr):
     return attr[attr_kind(attr)].get("attributes", [])
 
 
+def make_optional(attr):
+    """Drop computed from an attribute. Reports whether anything changed."""
+    body = attr[attr_kind(attr)]
+    if not isinstance(body, dict):
+        return False
+    if body.get("computed_optional_required") != "computed_optional":
+        return False
+    body["computed_optional_required"] = "optional"
+    # A default would be planned into a control the practitioner never wrote,
+    # which is the same inconsistency in a different disguise.
+    body.pop("default", None)
+    return True
+
+
 def optionalize_controls(schema_attrs, counter, seen):
     for attr in schema_attrs:
         if attr["name"] not in CONTAINERS:
             continue
-        for control in children(attr):
-            body = control[attr_kind(control)]
-            if not isinstance(body, dict):
-                continue
-            if body.get("computed_optional_required") != "computed_optional":
-                continue
-            body["computed_optional_required"] = "optional"
-            # A default would be planned into a control the practitioner never
-            # wrote, which is the same inconsistency in a different disguise.
-            body.pop("default", None)
+        if attr["name"] in OPTIONAL_CONTAINERS and make_optional(attr):
             counter[0] += 1
-            seen.add(f'{attr["name"]}.{control["name"]}')
+            seen.add(attr["name"])
+        for control in children(attr):
+            if make_optional(control):
+                counter[0] += 1
+                seen.add(f'{attr["name"]}.{control["name"]}')
 
 
 ir = json.load(open(sys.argv[1]))

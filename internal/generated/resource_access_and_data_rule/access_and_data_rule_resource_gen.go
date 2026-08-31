@@ -3275,7 +3275,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Optional:            true,
-				Computed:            true,
 				Description:         "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled.",
 				MarkdownDescription: "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled.",
 			},
@@ -3896,7 +3895,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Optional:            true,
-				Computed:            true,
 				Description:         "Login controls for access-and-data rules.",
 				MarkdownDescription: "Login controls for access-and-data rules.",
 			},
@@ -4163,6 +4161,18 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"tracking": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
+					"data_snippet": schema.BoolAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+						MarkdownDescription: "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+					},
+					"evidence_storage": schema.BoolAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+						MarkdownDescription: "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+					},
 					"evidence_type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
@@ -63074,6 +63084,42 @@ func (t TrackingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 
 	attributes := in.Attributes()
 
+	dataSnippetAttribute, ok := attributes["data_snippet"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`data_snippet is missing from object`)
+
+		return nil, diags
+	}
+
+	dataSnippetVal, ok := dataSnippetAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`data_snippet expected to be basetypes.BoolValue, was: %T`, dataSnippetAttribute))
+	}
+
+	evidenceStorageAttribute, ok := attributes["evidence_storage"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`evidence_storage is missing from object`)
+
+		return nil, diags
+	}
+
+	evidenceStorageVal, ok := evidenceStorageAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`evidence_storage expected to be basetypes.BoolValue, was: %T`, evidenceStorageAttribute))
+	}
+
 	evidenceTypeAttribute, ok := attributes["evidence_type"]
 
 	if !ok {
@@ -63187,6 +63233,8 @@ func (t TrackingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 	}
 
 	return TrackingValue{
+		DataSnippet:                  dataSnippetVal,
+		EvidenceStorage:              evidenceStorageVal,
 		EvidenceType:                 evidenceTypeVal,
 		LogLevel:                     logLevelVal,
 		SessionRecording:             sessionRecordingVal,
@@ -63260,6 +63308,42 @@ func NewTrackingValue(attributeTypes map[string]attr.Type, attributes map[string
 		return NewTrackingValueUnknown(), diags
 	}
 
+	dataSnippetAttribute, ok := attributes["data_snippet"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`data_snippet is missing from object`)
+
+		return NewTrackingValueUnknown(), diags
+	}
+
+	dataSnippetVal, ok := dataSnippetAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`data_snippet expected to be basetypes.BoolValue, was: %T`, dataSnippetAttribute))
+	}
+
+	evidenceStorageAttribute, ok := attributes["evidence_storage"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`evidence_storage is missing from object`)
+
+		return NewTrackingValueUnknown(), diags
+	}
+
+	evidenceStorageVal, ok := evidenceStorageAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`evidence_storage expected to be basetypes.BoolValue, was: %T`, evidenceStorageAttribute))
+	}
+
 	evidenceTypeAttribute, ok := attributes["evidence_type"]
 
 	if !ok {
@@ -63373,6 +63457,8 @@ func NewTrackingValue(attributeTypes map[string]attr.Type, attributes map[string
 	}
 
 	return TrackingValue{
+		DataSnippet:                  dataSnippetVal,
+		EvidenceStorage:              evidenceStorageVal,
 		EvidenceType:                 evidenceTypeVal,
 		LogLevel:                     logLevelVal,
 		SessionRecording:             sessionRecordingVal,
@@ -63451,6 +63537,8 @@ func (t TrackingType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = TrackingValue{}
 
 type TrackingValue struct {
+	DataSnippet                  basetypes.BoolValue   `tfsdk:"data_snippet"`
+	EvidenceStorage              basetypes.BoolValue   `tfsdk:"evidence_storage"`
 	EvidenceType                 basetypes.StringValue `tfsdk:"evidence_type"`
 	LogLevel                     basetypes.StringValue `tfsdk:"log_level"`
 	SessionRecording             basetypes.BoolValue   `tfsdk:"session_recording"`
@@ -63461,11 +63549,13 @@ type TrackingValue struct {
 }
 
 func (v TrackingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 6)
+	attrTypes := make(map[string]tftypes.Type, 8)
 
 	var val tftypes.Value
 	var err error
 
+	attrTypes["data_snippet"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["evidence_storage"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["evidence_type"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["log_level"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["session_recording"] = basetypes.BoolType{}.TerraformType(ctx)
@@ -63477,7 +63567,23 @@ func (v TrackingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 6)
+		vals := make(map[string]tftypes.Value, 8)
+
+		val, err = v.DataSnippet.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["data_snippet"] = val
+
+		val, err = v.EvidenceStorage.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["evidence_storage"] = val
 
 		val, err = v.EvidenceType.ToTerraformValue(ctx)
 
@@ -63557,6 +63663,8 @@ func (v TrackingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
+		"data_snippet":                     basetypes.BoolType{},
+		"evidence_storage":                 basetypes.BoolType{},
 		"evidence_type":                    basetypes.StringType{},
 		"log_level":                        basetypes.StringType{},
 		"session_recording":                basetypes.BoolType{},
@@ -63576,6 +63684,8 @@ func (v TrackingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
+			"data_snippet":                     v.DataSnippet,
+			"evidence_storage":                 v.EvidenceStorage,
 			"evidence_type":                    v.EvidenceType,
 			"log_level":                        v.LogLevel,
 			"session_recording":                v.SessionRecording,
@@ -63600,6 +63710,14 @@ func (v TrackingValue) Equal(o attr.Value) bool {
 
 	if v.state != attr.ValueStateKnown {
 		return true
+	}
+
+	if !v.DataSnippet.Equal(other.DataSnippet) {
+		return false
+	}
+
+	if !v.EvidenceStorage.Equal(other.EvidenceStorage) {
+		return false
 	}
 
 	if !v.EvidenceType.Equal(other.EvidenceType) {
@@ -63639,6 +63757,8 @@ func (v TrackingValue) Type(ctx context.Context) attr.Type {
 
 func (v TrackingValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
+		"data_snippet":                     basetypes.BoolType{},
+		"evidence_storage":                 basetypes.BoolType{},
 		"evidence_type":                    basetypes.StringType{},
 		"log_level":                        basetypes.StringType{},
 		"session_recording":                basetypes.BoolType{},

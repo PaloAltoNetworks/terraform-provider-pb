@@ -7768,6 +7768,8 @@ func accessDataLoginControlsToState(sent, got *accessDataLoginControlsBody, attr
 // ------------------------------------------------------------ tracking
 
 type accessDataTrackingPlan struct {
+	DataSnippet                  types.Bool   `tfsdk:"data_snippet"`
+	EvidenceStorage              types.Bool   `tfsdk:"evidence_storage"`
 	EvidenceType                 types.String `tfsdk:"evidence_type"`
 	LogLevel                     types.String `tfsdk:"log_level"`
 	SessionRecording             types.Bool   `tfsdk:"session_recording"`
@@ -7777,6 +7779,8 @@ type accessDataTrackingPlan struct {
 }
 
 type accessDataTrackingBody struct {
+	DataSnippet                  *bool   `json:"dataSnippet,omitempty"`
+	EvidenceStorage              *bool   `json:"evidenceStorage,omitempty"`
 	EvidenceType                 *string `json:"evidenceType,omitempty"`
 	LogLevel                     string  `json:"logLevel"`
 	SessionRecording             *bool   `json:"sessionRecording,omitempty"`
@@ -7793,6 +7797,14 @@ func accessDataTrackingToBody(ctx context.Context, o basetypes.ObjectValue, diag
 	diags.Append(o.As(ctx, &p, basetypes.ObjectAsOptions{})...)
 
 	b := &accessDataTrackingBody{LogLevel: p.LogLevel.ValueString()}
+	if !p.DataSnippet.IsNull() && !p.DataSnippet.IsUnknown() {
+		v := p.DataSnippet.ValueBool()
+		b.DataSnippet = &v
+	}
+	if !p.EvidenceStorage.IsNull() && !p.EvidenceStorage.IsUnknown() {
+		v := p.EvidenceStorage.ValueBool()
+		b.EvidenceStorage = &v
+	}
 	if !p.EvidenceType.IsNull() && !p.EvidenceType.IsUnknown() {
 		v := p.EvidenceType.ValueString()
 		b.EvidenceType = &v
@@ -7825,6 +7837,22 @@ func accessDataTrackingToState(sent, got *accessDataTrackingBody, attrTypes map[
 		return types.ObjectNull(attrTypes)
 	}
 
+	dataSnippet := b.DataSnippet
+	if dataSnippet == nil && sent != nil {
+		dataSnippet = sent.DataSnippet
+	}
+	dataSnippetValue := types.BoolNull()
+	if dataSnippet != nil {
+		dataSnippetValue = types.BoolValue(*dataSnippet)
+	}
+	evidenceStorage := b.EvidenceStorage
+	if evidenceStorage == nil && sent != nil {
+		evidenceStorage = sent.EvidenceStorage
+	}
+	evidenceStorageValue := types.BoolNull()
+	if evidenceStorage != nil {
+		evidenceStorageValue = types.BoolValue(*evidenceStorage)
+	}
 	evidenceType := b.EvidenceType
 	if evidenceType == nil && sent != nil {
 		evidenceType = sent.EvidenceType
@@ -7867,6 +7895,8 @@ func accessDataTrackingToState(sent, got *accessDataTrackingBody, attrTypes map[
 	}
 
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"data_snippet":                     dataSnippetValue,
+		"evidence_storage":                 evidenceStorageValue,
 		"evidence_type":                    evidenceTypeValue,
 		"log_level":                        types.StringValue(b.LogLevel),
 		"session_recording":                sessionRecordingValue,

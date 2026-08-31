@@ -39,8 +39,14 @@ import (
 //
 // The individual controls no longer pay that cost, because they are plain Optional
 // rather than Optional+Computed (optionalize_controls.py) and so never go unknown.
-// What is still exposed to it are the attributes the server really does compute:
-// access, applications and tracking on access_and_data_rule.
+//
+// data_controls and login_controls are still pinned even so, and the reason is a
+// level down. optionalize_controls stops at the control itself; the fields inside a
+// configured control stay Optional+Computed, because some of them the server really
+// does fill in. Dropping the two entries was tried and the plan came back with
+// data_controls.clipboard.data_in.custom_dialog_text, exclude_elements,
+// exclude_omnibox and user_prompt all "known after apply". The container and the
+// controls are settled; their children are not.
 
 // positioning and priority behave the same way on every rule and section, so they
 // are handled here rather than repeated in each resource's pinned set.
