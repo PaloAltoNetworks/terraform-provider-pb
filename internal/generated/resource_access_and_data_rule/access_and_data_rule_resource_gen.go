@@ -3309,8 +3309,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
-				Description:         "The unique identifier of the created resource (PULID, 29 chars).",
-				MarkdownDescription: "The unique identifier of the created resource (PULID, 29 chars).",
+				Description:         "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
+				MarkdownDescription: "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
 			},
 			"login_controls": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -3397,8 +3397,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "Email domains the action applies to (e.g. \"@company.com\").",
-								MarkdownDescription: "Email domains the action applies to (e.g. \"@company.com\").",
+								Description:         "Email domains the action applies to (e.g. \"@company.com\"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in \"www\", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\").",
+								MarkdownDescription: "Email domains the action applies to (e.g. \"@company.com\"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in \"www\", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\").",
 								Validators: []validator.List{
 									listvalidator.UniqueValues(),
 								},
@@ -3830,8 +3830,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain; internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
-								MarkdownDescription: "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain; internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
+								Description:         "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
+								MarkdownDescription: "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
 								Validators: []validator.List{
 									listvalidator.UniqueValues(),
 								},

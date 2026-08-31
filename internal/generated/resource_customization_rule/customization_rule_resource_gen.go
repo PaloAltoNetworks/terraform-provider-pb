@@ -102,7 +102,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control whether admin messages appear on the new tab page.",
 						MarkdownDescription: "Control whether admin messages appear on the new tab page.",
 					},
@@ -211,9 +210,31 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Configure the built-in AI Assistant for matched users.",
 						MarkdownDescription: "Configure the built-in AI Assistant for matched users.",
+					},
+					"auth_proxy": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"action": schema.StringAttribute{
+								Required:            true,
+								Description:         "The action for this control.",
+								MarkdownDescription: "The action for this control.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"enable",
+										"disable",
+									),
+								},
+							},
+						},
+						CustomType: AuthProxyType{
+							ObjectType: types.ObjectType{
+								AttrTypes: AuthProxyValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Description:         "Enforce that SSO-protected web applications are reachable only from Prisma Browser, using IP-based enforcement.",
+						MarkdownDescription: "Enforce that SSO-protected web applications are reachable only from Prisma Browser, using IP-based enforcement.",
 					},
 					"auto_launch_external_applications": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -271,7 +292,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control whether websites can open external desktop apps without prompting users.",
 						MarkdownDescription: "Control whether websites can open external desktop apps without prompting users.",
 					},
@@ -441,7 +461,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Automatically selects matching client certificates for specified URLs to facilitate seamless authentication.",
 						MarkdownDescription: "Automatically selects matching client certificates for specified URLs to facilitate seamless authentication.",
 					},
@@ -554,7 +573,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set new tab page background",
 						MarkdownDescription: "Set new tab page background",
 					},
@@ -587,7 +605,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Choose a brand color to be applied across all user-facing browser elements, including dialogs, block pages, and other elements",
 						MarkdownDescription: "Choose a brand color to be applied across all user-facing browser elements, including dialogs, block pages, and other elements",
 					},
@@ -620,7 +637,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set the icon for the browser in the operating system",
 						MarkdownDescription: "Set the icon for the browser in the operating system",
 					},
@@ -644,7 +660,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Choose whether DNS is resolved by the browsers built-in client or by the operating system.",
 						MarkdownDescription: "Choose whether DNS is resolved by the browsers built-in client or by the operating system.",
 					},
@@ -677,7 +692,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set the duration the browser can run using securely cached credentials without syncing to the Prisma Browser management console.",
 						MarkdownDescription: "Set the duration the browser can run using securely cached credentials without syncing to the Prisma Browser management console.",
 					},
@@ -710,7 +724,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set the logo displayed in the browser on dialogs, homepage, and other pages.",
 						MarkdownDescription: "Set the logo displayed in the browser on dialogs, homepage, and other pages.",
 					},
@@ -743,7 +756,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set the name displayed in the browser on dialogs, homepage, and other pages.",
 						MarkdownDescription: "Set the name displayed in the browser on dialogs, homepage, and other pages.",
 					},
@@ -777,7 +789,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Apply custom browser preferences. Please contact Prisma Browser's support team for further guidance. When `mode` is `enabled`, `preferences` is required; when `mode` is `disabled`, `preferences` must not be set.",
 						MarkdownDescription: "Apply custom browser preferences. Please contact Prisma Browser's support team for further guidance. When `mode` is `enabled`, `preferences` is required; when `mode` is `disabled`, `preferences` must not be set.",
 					},
@@ -820,7 +831,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 						MarkdownDescription: "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 					},
@@ -880,7 +890,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set a customized notice that will be displayed to end-users when they use the Prisma mobile browser.",
 						MarkdownDescription: "Set a customized notice that will be displayed to end-users when they use the Prisma mobile browser.",
 					},
@@ -914,7 +923,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Apply custom browser profile preferences. Please contact Prisma Browser's support team for further guidance. When `mode` is `enabled`, `preferences` is required; when `mode` is `disabled`, `preferences` must not be set.",
 						MarkdownDescription: "Apply custom browser profile preferences. Please contact Prisma Browser's support team for further guidance. When `mode` is `enabled`, `preferences` is required; when `mode` is `disabled`, `preferences` must not be set.",
 					},
@@ -1011,7 +1019,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Customize and edit texts shown in browser dialogs and block pages.",
 						MarkdownDescription: "Customize and edit texts shown in browser dialogs and block pages.",
 					},
@@ -1047,7 +1054,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Selected provider will appear as a \"Prompt AI\" shortcut in the New Tab Page Enterprise Omnibox.",
 						MarkdownDescription: "Selected provider will appear as a \"Prompt AI\" shortcut in the New Tab Page Enterprise Omnibox.",
 					},
@@ -1109,7 +1115,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the default search engine provider for the address bar and context menu search access.",
 						MarkdownDescription: "Control the default search engine provider for the address bar and context menu search access.",
 					},
@@ -1263,7 +1268,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Select Prisma Browser upgrade channel.",
 						MarkdownDescription: "Select Prisma Browser upgrade channel.",
 					},
@@ -1287,7 +1291,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control end-user ability to share their entire desktop screen or desktop apps during video conferencing sessions via web apps such as Zoom, MS Teams, and Slack.",
 						MarkdownDescription: "Control end-user ability to share their entire desktop screen or desktop apps during video conferencing sessions via web apps such as Zoom, MS Teams, and Slack.",
 					},
@@ -1342,7 +1345,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Apply configurations and granular settings to your managed browsers. This control allows you to implement Chromium-based policies that are not currently available as standalone controls. Admins can browse Chromium enterprise policies at https://chromeenterprise.google/policies/, choose the policy key they need, and add it to the policies array with a value matching that policy's documented schema. Prisma Browser supports a specific subset of Chromium policy types for security reasons; contact Prisma Browser support to request evaluation for an unsupported policy.",
 						MarkdownDescription: "Apply configurations and granular settings to your managed browsers. This control allows you to implement Chromium-based policies that are not currently available as standalone controls. Admins can browse Chromium enterprise policies at https://chromeenterprise.google/policies/, choose the policy key they need, and add it to the policies array with a value matching that policy's documented schema. Prisma Browser supports a specific subset of Chromium policy types for security reasons; contact Prisma Browser support to request evaluation for an unsupported policy.",
 					},
@@ -1421,7 +1423,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set specific extensions to be installed automatically in Prisma Browser.",
 						MarkdownDescription: "Set specific extensions to be installed automatically in Prisma Browser.",
 					},
@@ -1445,7 +1446,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Force a page refresh while the end-user is browsing to immediately enforce policy changes for certain controls.",
 						MarkdownDescription: "Force a page refresh while the end-user is browsing to immediately enforce policy changes for certain controls.",
 					},
@@ -1469,7 +1469,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Collect new users' browsing history to identify trends and support enforcement decisions based on historical data.",
 						MarkdownDescription: "Collect new users' browsing history to identify trends and support enforcement decisions based on historical data.",
 					},
@@ -1516,7 +1515,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set the target page when a user clicks the Home Page button.",
 						MarkdownDescription: "Set the target page when a user clicks the Home Page button.",
 					},
@@ -1552,7 +1550,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Display a user's IDP synced company assigned applications as shortcuts on their New Tab page.",
 						MarkdownDescription: "Display a user's IDP synced company assigned applications as shortcuts on their New Tab page.",
 					},
@@ -1577,7 +1574,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to open Prisma Browser in Incognito mode.",
 						MarkdownDescription: "Control the ability to open Prisma Browser in Incognito mode.",
 					},
@@ -1638,7 +1634,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Configure internal network detection to ensure traffic is routed in an optimal way.",
 						MarkdownDescription: "Configure internal network detection to ensure traffic is routed in an optimal way.",
 					},
@@ -1693,8 +1688,8 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 								Optional:            true,
 								Computed:            true,
-								Description:         "Applications pinned to the top of the new tab page. Maximum 16 items.",
-								MarkdownDescription: "Applications pinned to the top of the new tab page. Maximum 16 items.",
+								Description:         "Applications pinned to the top of the new tab page. Maximum 16 items. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both.",
+								MarkdownDescription: "Applications pinned to the top of the new tab page. Maximum 16 items. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(16),
 								},
@@ -1706,10 +1701,10 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											ElementType:         types.StringType,
 											Optional:            true,
 											Computed:            true,
-											Description:         "IDs of linked application groups. When set, section apps are resolved from group membership at serve-time.",
-											MarkdownDescription: "IDs of linked application groups. When set, section apps are resolved from group membership at serve-time.",
+											Description:         "ID of a linked application group. Mutually exclusive with apps. When set, the PAPI GET response returns this ID as stored. Resolved apps from group membership are added to the browser policy payload delivered to endpoints. Must not be set for system sections.",
+											MarkdownDescription: "ID of a linked application group. Mutually exclusive with apps. When set, the PAPI GET response returns this ID as stored. Resolved apps from group membership are added to the browser policy payload delivered to endpoints. Must not be set for system sections.",
 											Validators: []validator.List{
-												listvalidator.SizeAtMost(10),
+												listvalidator.SizeAtMost(1),
 												listvalidator.UniqueValues(),
 											},
 										},
@@ -1751,8 +1746,8 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											},
 											Optional:            true,
 											Computed:            true,
-											Description:         "Applications in this section",
-											MarkdownDescription: "Applications in this section",
+											Description:         "Applications in this section. Required for custom sections unless applicationGroupIds is set. Must not be set for system sections (their content is platform-supplied).",
+											MarkdownDescription: "Applications in this section. Required for custom sections unless applicationGroupIds is set. Must not be set for system sections (their content is platform-supplied).",
 											Validators: []validator.List{
 												listvalidator.SizeAtMost(100),
 											},
@@ -1767,33 +1762,11 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"name": schema.StringAttribute{
 											Required:            true,
-											Description:         "Section display name",
-											MarkdownDescription: "Section display name",
+											Description:         "Section display name. System sections are identified by name: \"Identity Provider Synced\", \"Private Applications\", \"Desktop Applications\", \"Remote Connections\". Any other name creates a custom section.",
+											MarkdownDescription: "Section display name. System sections are identified by name: \"Identity Provider Synced\", \"Private Applications\", \"Desktop Applications\", \"Remote Connections\". Any other name creates a custom section.",
 											Validators: []validator.String{
 												stringvalidator.LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
-											},
-										},
-										"position": schema.Int64Attribute{
-											Required:            true,
-											Description:         "Display order",
-											MarkdownDescription: "Display order",
-											Validators: []validator.Int64{
-												int64validator.AtLeast(0),
-											},
-										},
-										"type_": schema.StringAttribute{
-											Required:            true,
-											Description:         "Section type",
-											MarkdownDescription: "Section type",
-											Validators: []validator.String{
-												stringvalidator.OneOf(
-													"custom",
-													"privateApps",
-													"remoteConnections",
-													"desktopApps",
-													"idpShortcuts",
-												),
 											},
 										},
 										"visible": schema.BoolAttribute{
@@ -1810,8 +1783,8 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 								Optional:            true,
 								Computed:            true,
-								Description:         "Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section.",
-								MarkdownDescription: "Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section.",
+								Description:         "Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section. Sections appear in the order provided. System sections not included are automatically appended with visible=true. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both. System sections are identified by name: \"Identity Provider Synced\", \"Private Applications\", \"Desktop Applications\", \"Remote Connections\". All other names are treated as custom sections.",
+								MarkdownDescription: "Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section. Sections appear in the order provided. System sections not included are automatically appended with visible=true. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both. System sections are identified by name: \"Identity Provider Synced\", \"Private Applications\", \"Desktop Applications\", \"Remote Connections\". All other names are treated as custom sections.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(50),
 								},
@@ -1860,10 +1833,10 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 								Optional:            true,
 								Computed:            true,
-								Description:         "Managed shortcuts shown on the new tab page and in bookmarks. Required when mode is setShortcuts. Must not be set when mode is noShortcuts. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400.",
-								MarkdownDescription: "Managed shortcuts shown on the new tab page and in bookmarks. Required when mode is setShortcuts. Must not be set when mode is noShortcuts. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400.",
+								Description:         "Managed shortcuts shown on the new tab page and in bookmarks. Mutually exclusive with pinnedShortcuts and sections — provide one or the other. When the enhanced sections feature is enabled, shortcuts provided here are displayed as a \"Company Shortcuts\" section on the new tab page by the browser extension. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400.",
+								MarkdownDescription: "Managed shortcuts shown on the new tab page and in bookmarks. Mutually exclusive with pinnedShortcuts and sections — provide one or the other. When the enhanced sections feature is enabled, shortcuts provided here are displayed as a \"Company Shortcuts\" section on the new tab page by the browser extension. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400.",
 								Validators: []validator.List{
-									listvalidator.SizeBetween(1, 100),
+									listvalidator.SizeBetween(1, 200),
 								},
 							},
 						},
@@ -1873,9 +1846,8 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
-						Description:         "Set the applications that appear on the new tab page and in bookmarks.",
-						MarkdownDescription: "Set the applications that appear on the new tab page and in bookmarks.",
+						Description:         "Set the applications that appear on the new tab page and in bookmarks. When the enhanced sections feature is enabled, use `pinnedShortcuts` and `sections` instead of `shortcuts`. `shortcuts` and `pinnedShortcuts`/`sections` are mutually exclusive.",
+						MarkdownDescription: "Set the applications that appear on the new tab page and in bookmarks. When the enhanced sections feature is enabled, use `pinnedShortcuts` and `sections` instead of `shortcuts`. `shortcuts` and `pinnedShortcuts`/`sections` are mutually exclusive.",
 					},
 					"microsoft_auto_sso": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1897,7 +1869,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account.",
 						MarkdownDescription: "Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account.",
 					},
@@ -1931,7 +1902,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set the type of page when a new Prisma Browser or tab is opened.",
 						MarkdownDescription: "Set the type of page when a new Prisma Browser or tab is opened.",
 					},
@@ -1975,7 +1945,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the browser's 'On Startup' settings",
 						MarkdownDescription: "Control the browser's 'On Startup' settings",
 					},
@@ -2193,7 +2162,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Configure the end-user onboarding wizard.",
 						MarkdownDescription: "Configure the end-user onboarding wizard.",
 					},
@@ -2218,7 +2186,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the Google Translation banner on foreign-language pages.",
 						MarkdownDescription: "Control the Google Translation banner on foreign-language pages.",
 					},
@@ -2318,7 +2285,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of Prisma Browser Local Extender (PABL).",
 						MarkdownDescription: "Control the use of Prisma Browser Local Extender (PABL).",
 					},
@@ -2364,7 +2330,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set up user profile sync across all the devices a user is logged in to.",
 						MarkdownDescription: "Set up user profile sync across all the devices a user is logged in to.",
 					},
@@ -2397,7 +2362,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Configure Prisma Browser to use a proxy auto-configuration (PAC) file.",
 						MarkdownDescription: "Configure Prisma Browser to use a proxy auto-configuration (PAC) file.",
 					},
@@ -2421,7 +2385,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of RUM within Prisma Browser.",
 						MarkdownDescription: "Control the use of RUM within Prisma Browser.",
 					},
@@ -2445,7 +2408,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the visibility of the \"Report an issue\" feature for end users.",
 						MarkdownDescription: "Control the visibility of the \"Report an issue\" feature for end users.",
 					},
@@ -2495,7 +2457,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Override default site settings for specific domains on mobile devices.",
 						MarkdownDescription: "Override default site settings for specific domains on mobile devices.",
 					},
@@ -2550,7 +2511,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Enable content filtering for search engines to reduce exposure to inappropriate or distracting material (e.g., adult or violent content). This setting is supported by selected search engines, as appears in the list below.",
 						MarkdownDescription: "Enable content filtering for search engines to reduce exposure to inappropriate or distracting material (e.g., adult or violent content). This setting is supported by selected search engines, as appears in the list below.",
 					},
@@ -2575,7 +2535,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Show live search suggestions in the address bar as users type.",
 						MarkdownDescription: "Show live search suggestions in the address bar as users type.",
 					},
@@ -2650,7 +2609,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Configure the browser sidebar visibility and managed sidebar shortcuts.",
 						MarkdownDescription: "Configure the browser sidebar visibility and managed sidebar shortcuts.",
 					},
@@ -2674,7 +2632,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Controls whether Prisma Browser suggests itself as the default browser to the user.",
 						MarkdownDescription: "Controls whether Prisma Browser suggests itself as the default browser to the user.",
 					},
@@ -2707,7 +2664,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set Prisma Browser's theme color.",
 						MarkdownDescription: "Set Prisma Browser's theme color.",
 					},
@@ -2732,7 +2688,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Choose the way the Prisma Browser handles network traffic.",
 						MarkdownDescription: "Choose the way the Prisma Browser handles network traffic.",
 					},
@@ -2765,7 +2720,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 						MarkdownDescription: "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 					},
@@ -2889,7 +2843,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Force-install web apps (PWAs) on managed endpoints. Users cannot uninstall these apps.",
 						MarkdownDescription: "Force-install web apps (PWAs) on managed endpoints. Users cannot uninstall these apps.",
 					},
@@ -2914,8 +2867,8 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
-				Description:         "The unique identifier of the created resource (PULID, 29 chars).",
-				MarkdownDescription: "The unique identifier of the created resource (PULID, 29 chars).",
+				Description:         "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
+				MarkdownDescription: "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
 			},
 			"mode": schema.StringAttribute{
 				Required:            true,
@@ -3277,6 +3230,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`ai_assistant expected to be basetypes.ObjectValue, was: %T`, aiAssistantAttribute))
 	}
 
+	authProxyAttribute, ok := attributes["auth_proxy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`auth_proxy is missing from object`)
+
+		return nil, diags
+	}
+
+	authProxyVal, ok := authProxyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`auth_proxy expected to be basetypes.ObjectValue, was: %T`, authProxyAttribute))
+	}
+
 	autoLaunchExternalApplicationsAttribute, ok := attributes["auto_launch_external_applications"]
 
 	if !ok {
@@ -4112,6 +4083,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 	return ControlsValue{
 		AdminMessages:                       adminMessagesVal,
 		AiAssistant:                         aiAssistantVal,
+		AuthProxy:                           authProxyVal,
 		AutoLaunchExternalApplications:      autoLaunchExternalApplicationsVal,
 		AutomaticClientCertificateSelection: automaticClientCertificateSelectionVal,
 		BackgroundImage:                     backgroundImageVal,
@@ -4261,6 +4233,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`ai_assistant expected to be basetypes.ObjectValue, was: %T`, aiAssistantAttribute))
 	}
 
+	authProxyAttribute, ok := attributes["auth_proxy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`auth_proxy is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	authProxyVal, ok := authProxyAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`auth_proxy expected to be basetypes.ObjectValue, was: %T`, authProxyAttribute))
+	}
+
 	autoLaunchExternalApplicationsAttribute, ok := attributes["auto_launch_external_applications"]
 
 	if !ok {
@@ -5096,6 +5086,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 	return ControlsValue{
 		AdminMessages:                       adminMessagesVal,
 		AiAssistant:                         aiAssistantVal,
+		AuthProxy:                           authProxyVal,
 		AutoLaunchExternalApplications:      autoLaunchExternalApplicationsVal,
 		AutomaticClientCertificateSelection: automaticClientCertificateSelectionVal,
 		BackgroundImage:                     backgroundImageVal,
@@ -5216,6 +5207,7 @@ var _ basetypes.ObjectValuable = ControlsValue{}
 type ControlsValue struct {
 	AdminMessages                       basetypes.ObjectValue `tfsdk:"admin_messages"`
 	AiAssistant                         basetypes.ObjectValue `tfsdk:"ai_assistant"`
+	AuthProxy                           basetypes.ObjectValue `tfsdk:"auth_proxy"`
 	AutoLaunchExternalApplications      basetypes.ObjectValue `tfsdk:"auto_launch_external_applications"`
 	AutomaticClientCertificateSelection basetypes.ObjectValue `tfsdk:"automatic_client_certificate_selection"`
 	BackgroundImage                     basetypes.ObjectValue `tfsdk:"background_image"`
@@ -5266,7 +5258,7 @@ type ControlsValue struct {
 }
 
 func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 48)
+	attrTypes := make(map[string]tftypes.Type, 49)
 
 	var val tftypes.Value
 	var err error
@@ -5276,6 +5268,9 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["ai_assistant"] = basetypes.ObjectType{
 		AttrTypes: AiAssistantValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["auth_proxy"] = basetypes.ObjectType{
+		AttrTypes: AuthProxyValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["auto_launch_external_applications"] = basetypes.ObjectType{
 		AttrTypes: AutoLaunchExternalApplicationsValue{}.AttributeTypes(ctx),
@@ -5420,7 +5415,7 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 48)
+		vals := make(map[string]tftypes.Value, 49)
 
 		val, err = v.AdminMessages.ToTerraformValue(ctx)
 
@@ -5437,6 +5432,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["ai_assistant"] = val
+
+		val, err = v.AuthProxy.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["auth_proxy"] = val
 
 		val, err = v.AutoLaunchExternalApplications.ToTerraformValue(ctx)
 
@@ -5874,6 +5877,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		aiAssistant = types.ObjectValueMust(
 			AiAssistantValue{}.AttributeTypes(ctx),
 			v.AiAssistant.Attributes(),
+		)
+	}
+
+	var authProxy basetypes.ObjectValue
+
+	if v.AuthProxy.IsNull() {
+		authProxy = types.ObjectNull(
+			AuthProxyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.AuthProxy.IsUnknown() {
+		authProxy = types.ObjectUnknown(
+			AuthProxyValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.AuthProxy.IsNull() && !v.AuthProxy.IsUnknown() {
+		authProxy = types.ObjectValueMust(
+			AuthProxyValue{}.AttributeTypes(ctx),
+			v.AuthProxy.Attributes(),
 		)
 	}
 
@@ -6850,6 +6874,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"ai_assistant": basetypes.ObjectType{
 			AttrTypes: AiAssistantValue{}.AttributeTypes(ctx),
 		},
+		"auth_proxy": basetypes.ObjectType{
+			AttrTypes: AuthProxyValue{}.AttributeTypes(ctx),
+		},
 		"auto_launch_external_applications": basetypes.ObjectType{
 			AttrTypes: AutoLaunchExternalApplicationsValue{}.AttributeTypes(ctx),
 		},
@@ -7003,6 +7030,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		map[string]attr.Value{
 			"admin_messages":                         adminMessages,
 			"ai_assistant":                           aiAssistant,
+			"auth_proxy":                             authProxy,
 			"auto_launch_external_applications":      autoLaunchExternalApplications,
 			"automatic_client_certificate_selection": automaticClientCertificateSelection,
 			"background_image":                       backgroundImage,
@@ -7074,6 +7102,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.AiAssistant.Equal(other.AiAssistant) {
+		return false
+	}
+
+	if !v.AuthProxy.Equal(other.AuthProxy) {
 		return false
 	}
 
@@ -7279,6 +7311,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"ai_assistant": basetypes.ObjectType{
 			AttrTypes: AiAssistantValue{}.AttributeTypes(ctx),
+		},
+		"auth_proxy": basetypes.ObjectType{
+			AttrTypes: AuthProxyValue{}.AttributeTypes(ctx),
 		},
 		"auto_launch_external_applications": basetypes.ObjectType{
 			AttrTypes: AutoLaunchExternalApplicationsValue{}.AttributeTypes(ctx),
@@ -9712,6 +9747,330 @@ func (v TrackingContentOptionsValue) AttributeTypes(ctx context.Context) map[str
 	return map[string]attr.Type{
 		"prompt_content":   basetypes.BoolType{},
 		"response_content": basetypes.BoolType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = AuthProxyType{}
+
+type AuthProxyType struct {
+	basetypes.ObjectType
+}
+
+func (t AuthProxyType) Equal(o attr.Type) bool {
+	other, ok := o.(AuthProxyType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t AuthProxyType) String() string {
+	return "AuthProxyType"
+}
+
+func (t AuthProxyType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return nil, diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return AuthProxyValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAuthProxyValueNull() AuthProxyValue {
+	return AuthProxyValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewAuthProxyValueUnknown() AuthProxyValue {
+	return AuthProxyValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewAuthProxyValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (AuthProxyValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing AuthProxyValue Attribute Value",
+				"While creating a AuthProxyValue value, a missing attribute value was detected. "+
+					"A AuthProxyValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AuthProxyValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid AuthProxyValue Attribute Type",
+				"While creating a AuthProxyValue value, an invalid attribute value was detected. "+
+					"A AuthProxyValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AuthProxyValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("AuthProxyValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra AuthProxyValue Attribute Value",
+				"While creating a AuthProxyValue value, an extra attribute value was detected. "+
+					"A AuthProxyValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra AuthProxyValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewAuthProxyValueUnknown(), diags
+	}
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return NewAuthProxyValueUnknown(), diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return NewAuthProxyValueUnknown(), diags
+	}
+
+	return AuthProxyValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAuthProxyValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) AuthProxyValue {
+	object, diags := NewAuthProxyValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewAuthProxyValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t AuthProxyType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewAuthProxyValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewAuthProxyValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewAuthProxyValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewAuthProxyValueMust(AuthProxyValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t AuthProxyType) ValueType(ctx context.Context) attr.Value {
+	return AuthProxyValue{}
+}
+
+var _ basetypes.ObjectValuable = AuthProxyValue{}
+
+type AuthProxyValue struct {
+	Action basetypes.StringValue `tfsdk:"action"`
+	state  attr.ValueState
+}
+
+func (v AuthProxyValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Action.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["action"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v AuthProxyValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v AuthProxyValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v AuthProxyValue) String() string {
+	return "AuthProxyValue"
+}
+
+func (v AuthProxyValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"action": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"action": v.Action,
+		})
+
+	return objVal, diags
+}
+
+func (v AuthProxyValue) Equal(o attr.Value) bool {
+	other, ok := o.(AuthProxyValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Action.Equal(other.Action) {
+		return false
+	}
+
+	return true
+}
+
+func (v AuthProxyValue) Type(ctx context.Context) attr.Type {
+	return AuthProxyType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v AuthProxyValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"action": basetypes.StringType{},
 	}
 }
 
@@ -27119,42 +27478,6 @@ func (t SectionsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
-	positionAttribute, ok := attributes["position"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`position is missing from object`)
-
-		return nil, diags
-	}
-
-	positionVal, ok := positionAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`position expected to be basetypes.Int64Value, was: %T`, positionAttribute))
-	}
-
-	type_Attribute, ok := attributes["type_"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`type_ is missing from object`)
-
-		return nil, diags
-	}
-
-	type_Val, ok := type_Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`type_ expected to be basetypes.StringValue, was: %T`, type_Attribute))
-	}
-
 	visibleAttribute, ok := attributes["visible"]
 
 	if !ok {
@@ -27182,8 +27505,6 @@ func (t SectionsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		Apps:                appsVal,
 		Id:                  idVal,
 		Name:                nameVal,
-		Position:            positionVal,
-		Type_:               type_Val,
 		Visible:             visibleVal,
 		state:               attr.ValueStateKnown,
 	}, diags
@@ -27324,42 +27645,6 @@ func NewSectionsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
-	positionAttribute, ok := attributes["position"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`position is missing from object`)
-
-		return NewSectionsValueUnknown(), diags
-	}
-
-	positionVal, ok := positionAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`position expected to be basetypes.Int64Value, was: %T`, positionAttribute))
-	}
-
-	type_Attribute, ok := attributes["type_"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`type_ is missing from object`)
-
-		return NewSectionsValueUnknown(), diags
-	}
-
-	type_Val, ok := type_Attribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`type_ expected to be basetypes.StringValue, was: %T`, type_Attribute))
-	}
-
 	visibleAttribute, ok := attributes["visible"]
 
 	if !ok {
@@ -27387,8 +27672,6 @@ func NewSectionsValue(attributeTypes map[string]attr.Type, attributes map[string
 		Apps:                appsVal,
 		Id:                  idVal,
 		Name:                nameVal,
-		Position:            positionVal,
-		Type_:               type_Val,
 		Visible:             visibleVal,
 		state:               attr.ValueStateKnown,
 	}, diags
@@ -27466,14 +27749,12 @@ type SectionsValue struct {
 	Apps                basetypes.ListValue   `tfsdk:"apps"`
 	Id                  basetypes.StringValue `tfsdk:"id"`
 	Name                basetypes.StringValue `tfsdk:"name"`
-	Position            basetypes.Int64Value  `tfsdk:"position"`
-	Type_               basetypes.StringValue `tfsdk:"type_"`
 	Visible             basetypes.BoolValue   `tfsdk:"visible"`
 	state               attr.ValueState
 }
 
 func (v SectionsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 7)
+	attrTypes := make(map[string]tftypes.Type, 5)
 
 	var val tftypes.Value
 	var err error
@@ -27486,15 +27767,13 @@ func (v SectionsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["position"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["type_"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["visible"] = basetypes.BoolType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 7)
+		vals := make(map[string]tftypes.Value, 5)
 
 		val, err = v.ApplicationGroupIds.ToTerraformValue(ctx)
 
@@ -27527,22 +27806,6 @@ func (v SectionsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["name"] = val
-
-		val, err = v.Position.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["position"] = val
-
-		val, err = v.Type_.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["type_"] = val
 
 		val, err = v.Visible.ToTerraformValue(ctx)
 
@@ -27630,11 +27893,9 @@ func (v SectionsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"apps": basetypes.ListType{
 				ElemType: AppsValue{}.Type(ctx),
 			},
-			"id":       basetypes.StringType{},
-			"name":     basetypes.StringType{},
-			"position": basetypes.Int64Type{},
-			"type_":    basetypes.StringType{},
-			"visible":  basetypes.BoolType{},
+			"id":      basetypes.StringType{},
+			"name":    basetypes.StringType{},
+			"visible": basetypes.BoolType{},
 		}), diags
 	}
 
@@ -27645,11 +27906,9 @@ func (v SectionsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"apps": basetypes.ListType{
 			ElemType: AppsValue{}.Type(ctx),
 		},
-		"id":       basetypes.StringType{},
-		"name":     basetypes.StringType{},
-		"position": basetypes.Int64Type{},
-		"type_":    basetypes.StringType{},
-		"visible":  basetypes.BoolType{},
+		"id":      basetypes.StringType{},
+		"name":    basetypes.StringType{},
+		"visible": basetypes.BoolType{},
 	}
 
 	if v.IsNull() {
@@ -27667,8 +27926,6 @@ func (v SectionsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"apps":                  apps,
 			"id":                    v.Id,
 			"name":                  v.Name,
-			"position":              v.Position,
-			"type_":                 v.Type_,
 			"visible":               v.Visible,
 		})
 
@@ -27706,14 +27963,6 @@ func (v SectionsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.Position.Equal(other.Position) {
-		return false
-	}
-
-	if !v.Type_.Equal(other.Type_) {
-		return false
-	}
-
 	if !v.Visible.Equal(other.Visible) {
 		return false
 	}
@@ -27737,11 +27986,9 @@ func (v SectionsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		"apps": basetypes.ListType{
 			ElemType: AppsValue{}.Type(ctx),
 		},
-		"id":       basetypes.StringType{},
-		"name":     basetypes.StringType{},
-		"position": basetypes.Int64Type{},
-		"type_":    basetypes.StringType{},
-		"visible":  basetypes.BoolType{},
+		"id":      basetypes.StringType{},
+		"name":    basetypes.StringType{},
+		"visible": basetypes.BoolType{},
 	}
 }
 
