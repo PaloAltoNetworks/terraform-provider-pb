@@ -36,16 +36,23 @@ Usage: optionalize_controls.py <ir-in.json> <ir-out.json>
 import json
 import sys
 
-# Only `controls`, which security_rule and customization_rule use to hold their
-# individual controls.
+# `controls` on security_rule and customization_rule, and the two access_and_data
+# containers the server leaves alone.
 #
-# access_and_data's access, applications, tracking, data_controls and login_controls
-# look similar but are not the same thing, and were tried here and removed. They are
-# scoping structures the server fills in: a rule created without them reads back with
-# access.mfaRequired false and every applications category set to accessMode "none".
-# Those really are Computed, and dropping it fails the apply with "inconsistent
-# result after apply: was null, but now cty.False".
-CONTAINERS = ("controls",)
+# Measured rather than assumed. A rule created with one entry in each container
+# reads back with:
+#
+#   access          server adds mfaRequired
+#   applications    server adds applicationGroups, localDesktop, nonWeb, private
+#   tracking        server adds sessionRecording, shouldLogQueryParams,
+#                   shouldLogSpaNavigationEvents
+#   dataControls    server adds nothing
+#   loginControls   server adds nothing
+#
+# So the first three are genuinely Computed and stay that way -- dropping it there
+# fails the apply with "was null, but now cty.False". The last two are not, and are
+# included here.
+CONTAINERS = ("controls", "data_controls", "login_controls")
 
 
 def attr_kind(attr):
