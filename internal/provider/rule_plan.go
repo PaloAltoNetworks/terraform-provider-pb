@@ -36,6 +36,11 @@ import (
 // subtree plans as unknown and is pinned back to its prior value, so the removal
 // does not take effect. That is the same trade UseStateForUnknown makes everywhere
 // else, and it is preferable to a resource that can never reach a clean plan.
+//
+// The individual controls no longer pay that cost, because they are plain Optional
+// rather than Optional+Computed (optionalize_controls.py) and so never go unknown.
+// What is still exposed to it are the attributes the server really does compute:
+// access, applications and tracking on access_and_data_rule.
 
 // positioning and priority behave the same way on every rule and section, so they
 // are handled here rather than repeated in each resource's pinned set.
@@ -254,16 +259,17 @@ var accessDataPinnedSubtrees = map[string]bool{
 
 // The other three rule families pin nothing beyond positioning and priority.
 //
-// They were tried with their control trees pinned as well, and it made things
-// worse: TestAccSecurityRule_controls and TestAccCustomizationRule_actionControls
-// both remove a control in their last step and assert it goes null, and pinning
-// puts the prior value back so the removal never reaches the API. Unlike
-// access_and_data, these families reach a clean plan without any pinning — every
-// acceptance step asserts an empty plan and they pass — so pinning would buy
-// nothing and cost the ability to remove a control.
+// Not because they cannot: with the controls now plain Optional there is no
+// unknown left inside a control tree for a pin to replace, so pinning them is
+// harmless. Verified by switching securityRulePinnedSubtrees to the full set and
+// running TestAccSecurityRule_controls, which removes a control in its last step
+// and asserts it goes null -- it passes. Under Optional+Computed that same
+// combination failed with "web_usb_api: expected null, got map", because the
+// removal depended on the framework's unknown surviving as far as ToBody.
 //
-// If one of them ever does develop the unsettled-plan problem, the fix is to add
-// only the subtree that causes it, with a test that shows removal still works.
+// They pin nothing because they need nothing: these families reach a clean plan
+// without it, and every acceptance step asserts an empty plan. Machinery with no
+// demonstrated need is machinery to explain later.
 var securityRulePinnedSubtrees = map[string]bool{}
 
 var customizationRulePinnedSubtrees = map[string]bool{}

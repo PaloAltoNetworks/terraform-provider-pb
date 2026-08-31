@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 const securityRuleResourceName = "pb_security_rule.test"
@@ -384,4 +385,80 @@ resource "pb_security_rule" "test" {
   }
 }
 `, rName, position)
+}
+
+// testAccAddSecurityControlOutOfBand adds a control the configuration does not
+// have, the way someone editing in the UI would.
+func testAccAddSecurityControlOutOfBand(t *testing.T, name string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[name]
+		if !ok {
+			return fmt.Errorf("%s not found in state", name)
+		}
+		id := rs.Primary.Attributes["id"]
+		ctx := context.Background()
+		c := securityRuleClient{http: testAccClient(t)}
+
+		api, err := c.GetSecurityRule(ctx, id)
+		if err != nil {
+			return fmt.Errorf("reading security rule (%s): %w", id, err)
+		}
+		isAny := true
+		controls := api.Controls
+		if controls == nil {
+			controls = &controlsBody{}
+		}
+		controls.WebUsbApi = &actionBody{Action: "block"}
+
+		body := securityRuleBody{
+			Name:     api.Name,
+			Mode:     api.Mode,
+			Scope:    &shared.ScopeBody{Users: &shared.UsersBody{IsAny: &isAny}},
+			Controls: controls,
+		}
+
+		if err := c.UpdateSecurityRule(ctx, id, body); err != nil {
+			return fmt.Errorf("adding web_usb_api out of band to (%s): %w", id, err)
+		}
+		return nil
+	}
+}
+
+// A control added outside Terraform is planned away on the next apply.
+//
+// This does NOT demonstrate that the Optional change improved drift detection. It
+// was written to show that, then A/B'd by putting web_usb_api back to
+// Optional+Computed, and it passed either way -- the out-of-band update below is a
+// full PUT, so the plan comes out non-empty whether or not the control itself is
+// visible to it. What the Optional change does buy is covered by
+// TestAccSecurityRule_controls, which removes a control from configuration: that
+// removal used to depend on the provider reading an unknown as "absent", and broke
+// the moment the subtree was pinned.
+func TestAccSecurityRule_removesControlAddedOutOfBand(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckSecurityRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccSecurityRuleConfig_basic(rName),
+				Check:  testAccAddSecurityControlOutOfBand(t, securityRuleResourceName),
+				// The refresh sees web_usb_api and the plan proposes removing it.
+				ExpectNonEmptyPlan: true,
+			},
+			{
+				// Applying the unchanged configuration puts it back to null.
+				Config: testAccSecurityRuleConfig_basic(rName),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("web_usb_api"), knownvalue.Null()),
+					statecheck.ExpectKnownValue(securityRuleResourceName,
+						tfjsonpath.New("controls").AtMapKey("browser_history").AtMapKey("action"),
+						knownvalue.StringExact("disable")),
+				},
+			},
+		},
+	})
 }
