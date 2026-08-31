@@ -546,17 +546,21 @@ func cookiesToState(sent, got *cookiesBody, attrTypes map[string]attr.Type, diag
 // ---------------------------------------------------------------- dns_over_https
 
 type dnsOverHttpsPlan struct {
-	Action      types.String `tfsdk:"action"`
-	AdnsEnabled types.Bool   `tfsdk:"adns_enabled"`
-	FailureMode types.String `tfsdk:"failure_mode"`
-	ResolverUrl types.String `tfsdk:"resolver_url"`
+	Action                  types.String `tfsdk:"action"`
+	AdnsEnabled             types.Bool   `tfsdk:"adns_enabled"`
+	DisableBuiltInDnsClient types.Bool   `tfsdk:"disable_built_in_dns_client"`
+	FailureMode             types.String `tfsdk:"failure_mode"`
+	HostsFileProtection     types.Bool   `tfsdk:"hosts_file_protection"`
+	ResolverUrl             types.String `tfsdk:"resolver_url"`
 }
 
 type dnsOverHttpsBody struct {
-	Action      string  `json:"action"`
-	AdnsEnabled *bool   `json:"adnsEnabled,omitempty"`
-	FailureMode *string `json:"failureMode,omitempty"`
-	ResolverUrl *string `json:"resolverUrl,omitempty"`
+	Action                  string  `json:"action"`
+	AdnsEnabled             *bool   `json:"adnsEnabled,omitempty"`
+	DisableBuiltInDnsClient *bool   `json:"disableBuiltInDnsClient,omitempty"`
+	FailureMode             *string `json:"failureMode,omitempty"`
+	HostsFileProtection     *bool   `json:"hostsFileProtection,omitempty"`
+	ResolverUrl             *string `json:"resolverUrl,omitempty"`
 }
 
 func dnsOverHttpsToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *dnsOverHttpsBody {
@@ -571,9 +575,17 @@ func dnsOverHttpsToBody(ctx context.Context, o basetypes.ObjectValue, diags *dia
 		v := p.AdnsEnabled.ValueBool()
 		b.AdnsEnabled = &v
 	}
+	if !p.DisableBuiltInDnsClient.IsNull() && !p.DisableBuiltInDnsClient.IsUnknown() {
+		v := p.DisableBuiltInDnsClient.ValueBool()
+		b.DisableBuiltInDnsClient = &v
+	}
 	if !p.FailureMode.IsNull() && !p.FailureMode.IsUnknown() {
 		v := p.FailureMode.ValueString()
 		b.FailureMode = &v
+	}
+	if !p.HostsFileProtection.IsNull() && !p.HostsFileProtection.IsUnknown() {
+		v := p.HostsFileProtection.ValueBool()
+		b.HostsFileProtection = &v
 	}
 	if !p.ResolverUrl.IsNull() && !p.ResolverUrl.IsUnknown() {
 		v := p.ResolverUrl.ValueString()
@@ -599,6 +611,14 @@ func dnsOverHttpsToState(sent, got *dnsOverHttpsBody, attrTypes map[string]attr.
 	if failureMode == nil && sent != nil {
 		failureMode = sent.FailureMode
 	}
+	disableBuiltInDnsClient := b.DisableBuiltInDnsClient
+	if disableBuiltInDnsClient == nil && sent != nil {
+		disableBuiltInDnsClient = sent.DisableBuiltInDnsClient
+	}
+	hostsFileProtection := b.HostsFileProtection
+	if hostsFileProtection == nil && sent != nil {
+		hostsFileProtection = sent.HostsFileProtection
+	}
 	resolverUrl := b.ResolverUrl
 	if resolverUrl == nil && sent != nil {
 		resolverUrl = sent.ResolverUrl
@@ -617,11 +637,22 @@ func dnsOverHttpsToState(sent, got *dnsOverHttpsBody, attrTypes map[string]attr.
 		resolverUrlValue = types.StringValue(*resolverUrl)
 	}
 
+	disableBuiltInDnsClientValue := types.BoolNull()
+	if disableBuiltInDnsClient != nil {
+		disableBuiltInDnsClientValue = types.BoolValue(*disableBuiltInDnsClient)
+	}
+	hostsFileProtectionValue := types.BoolNull()
+	if hostsFileProtection != nil {
+		hostsFileProtectionValue = types.BoolValue(*hostsFileProtection)
+	}
+
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"action":       types.StringValue(b.Action),
-		"adns_enabled": adnsValue,
-		"failure_mode": failureModeValue,
-		"resolver_url": resolverUrlValue,
+		"action":                      types.StringValue(b.Action),
+		"adns_enabled":                adnsValue,
+		"disable_built_in_dns_client": disableBuiltInDnsClientValue,
+		"failure_mode":                failureModeValue,
+		"hosts_file_protection":       hostsFileProtectionValue,
+		"resolver_url":                resolverUrlValue,
 	})
 	diags.Append(d...)
 	return v

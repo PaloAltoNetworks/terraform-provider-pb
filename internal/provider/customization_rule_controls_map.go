@@ -21,6 +21,7 @@ import (
 type customizationControlsBody struct {
 	AdminMessages                       *customizationAdminMessagesBody                       `json:"adminMessages,omitempty"`
 	AiAssistant                         *customizationAiAssistantBody                         `json:"aiAssistant,omitempty"`
+	AuthProxy                           *customizationActionBody                              `json:"authProxy,omitempty"`
 	AutoLaunchExternalApplications      *customizationAutoLaunchExternalApplicationsBody      `json:"autoLaunchExternalApplications,omitempty"`
 	AutomaticClientCertificateSelection *customizationAutomaticClientCertificateSelectionBody `json:"automaticClientCertificateSelection,omitempty"`
 	BackgroundImage                     *customizationBackgroundImageBody                     `json:"backgroundImage,omitempty"`
@@ -77,6 +78,7 @@ func customizationControlsToBody(ctx context.Context, c gen.ControlsValue, diags
 	return &customizationControlsBody{
 		AdminMessages:                       customizationAdminMessagesToBody(ctx, c.AdminMessages, diags),
 		AiAssistant:                         customizationAiAssistantToBody(ctx, c.AiAssistant, diags),
+		AuthProxy:                           customizationActionToBody(ctx, c.AuthProxy, diags),
 		AutoLaunchExternalApplications:      customizationAutoLaunchExternalApplicationsToBody(ctx, c.AutoLaunchExternalApplications, diags),
 		AutomaticClientCertificateSelection: customizationAutomaticClientCertificateSelectionToBody(ctx, c.AutomaticClientCertificateSelection, diags),
 		BackgroundImage:                     customizationBackgroundImageToBody(ctx, c.BackgroundImage, diags),
@@ -145,6 +147,7 @@ func customizationControlsToState(ctx context.Context, sent, got *customizationC
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"admin_messages":                         customizationAdminMessagesToState(ctx, sent.AdminMessages, got.AdminMessages, childTypes(attrTypes, "admin_messages"), diags),
 		"ai_assistant":                           customizationAiAssistantToState(ctx, sent.AiAssistant, got.AiAssistant, childTypes(attrTypes, "ai_assistant"), diags),
+		"auth_proxy":                             customizationActionToState(sent.AuthProxy, got.AuthProxy, childTypes(attrTypes, "auth_proxy"), diags),
 		"auto_launch_external_applications":      customizationAutoLaunchExternalApplicationsToState(ctx, sent.AutoLaunchExternalApplications, got.AutoLaunchExternalApplications, childTypes(attrTypes, "auto_launch_external_applications"), diags),
 		"automatic_client_certificate_selection": customizationAutomaticClientCertificateSelectionToState(ctx, sent.AutomaticClientCertificateSelection, got.AutomaticClientCertificateSelection, childTypes(attrTypes, "automatic_client_certificate_selection"), diags),
 		"background_image":                       customizationBackgroundImageToState(sent.BackgroundImage, got.BackgroundImage, childTypes(attrTypes, "background_image"), diags),
