@@ -814,8 +814,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										Attributes: map[string]schema.Attribute{
 											"duration_minutes": schema.StringAttribute{
 												Computed:            true,
-												Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 											},
 											"mode": schema.StringAttribute{
 												Computed:            true,
@@ -909,8 +909,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										Attributes: map[string]schema.Attribute{
 											"duration_minutes": schema.StringAttribute{
 												Computed:            true,
-												Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 											},
 											"mode": schema.StringAttribute{
 												Computed:            true,
@@ -1048,8 +1048,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												Attributes: map[string]schema.Attribute{
 													"duration_minutes": schema.StringAttribute{
 														Computed:            true,
-														Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 													},
 													"mode": schema.StringAttribute{
 														Computed:            true,
@@ -1238,8 +1238,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												Attributes: map[string]schema.Attribute{
 													"duration_minutes": schema.StringAttribute{
 														Computed:            true,
-														Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 													},
 													"mode": schema.StringAttribute{
 														Computed:            true,
@@ -1688,8 +1688,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -1772,8 +1772,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -1825,8 +1825,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -1921,8 +1921,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -2024,8 +2024,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -2211,8 +2211,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -2296,8 +2296,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -2380,8 +2380,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,
@@ -2476,8 +2476,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"duration_minutes": schema.StringAttribute{
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 									},
 									"mode": schema.StringAttribute{
 										Computed:            true,

@@ -1485,6 +1485,86 @@ func CustomizationRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Configure the end-user onboarding wizard.",
 						MarkdownDescription: "Configure the end-user onboarding wizard.",
 					},
+					"onboarding_wizard_mobile": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:            true,
+								Description:         "Whether the mobile onboarding wizard is enabled.",
+								MarkdownDescription: "Whether the mobile onboarding wizard is enabled.",
+							},
+							"steps": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"cross_website_tracking": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"enabled": schema.BoolAttribute{
+												Computed:            true,
+												Description:         "Whether the Allow Cross-Website Tracking step is enabled.",
+												MarkdownDescription: "Whether the Allow Cross-Website Tracking step is enabled.",
+											},
+										},
+										CustomType: CrossWebsiteTrackingType{
+											ObjectType: types.ObjectType{
+												AttrTypes: CrossWebsiteTrackingValue{}.AttributeTypes(ctx),
+											},
+										},
+										Computed:            true,
+										Description:         "Allow Cross-Website Tracking (iOS only) step configuration.",
+										MarkdownDescription: "Allow Cross-Website Tracking (iOS only) step configuration.",
+									},
+									"language": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"enabled": schema.BoolAttribute{
+												Computed:            true,
+												Description:         "Whether the Set your language step is enabled.",
+												MarkdownDescription: "Whether the Set your language step is enabled.",
+											},
+										},
+										CustomType: LanguageType{
+											ObjectType: types.ObjectType{
+												AttrTypes: LanguageValue{}.AttributeTypes(ctx),
+											},
+										},
+										Computed:            true,
+										Description:         "Set your language step configuration.",
+										MarkdownDescription: "Set your language step configuration.",
+									},
+									"policy": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"enabled": schema.BoolAttribute{
+												Computed:            true,
+												Description:         "Whether the Your organization's policy step is enabled.",
+												MarkdownDescription: "Whether the Your organization's policy step is enabled.",
+											},
+										},
+										CustomType: Policy_Type{
+											ObjectType: types.ObjectType{
+												AttrTypes: Policy_Value{}.AttributeTypes(ctx),
+											},
+										},
+										Computed:            true,
+										Description:         "Your organization's policy step configuration.",
+										MarkdownDescription: "Your organization's policy step configuration.",
+									},
+								},
+								CustomType: Steps_Type{
+									ObjectType: types.ObjectType{
+										AttrTypes: Steps_Value{}.AttributeTypes(ctx),
+									},
+								},
+								Computed:            true,
+								Description:         "Mobile onboarding wizard steps shown to end users. Required when enabled is true. Must not be set when enabled is false.",
+								MarkdownDescription: "Mobile onboarding wizard steps shown to end users. Required when enabled is true. Must not be set when enabled is false.",
+							},
+						},
+						CustomType: OnboardingWizardMobileType{
+							ObjectType: types.ObjectType{
+								AttrTypes: OnboardingWizardMobileValue{}.AttributeTypes(ctx),
+							},
+						},
+						Computed:            true,
+						Description:         "Configure the end-user onboarding wizard for mobile devices.",
+						MarkdownDescription: "Configure the end-user onboarding wizard for mobile devices.",
+					},
 					"page_translation_google_translate": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
@@ -2813,6 +2893,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`onboarding_wizard expected to be basetypes.ObjectValue, was: %T`, onboardingWizardAttribute))
 	}
 
+	onboardingWizardMobileAttribute, ok := attributes["onboarding_wizard_mobile"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`onboarding_wizard_mobile is missing from object`)
+
+		return nil, diags
+	}
+
+	onboardingWizardMobileVal, ok := onboardingWizardMobileAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`onboarding_wizard_mobile expected to be basetypes.ObjectValue, was: %T`, onboardingWizardMobileAttribute))
+	}
+
 	pageTranslationGoogleTranslateAttribute, ok := attributes["page_translation_google_translate"]
 
 	if !ok {
@@ -3122,6 +3220,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		NewTabPage:                          newTabPageVal,
 		OnBrowserStartup:                    onBrowserStartupVal,
 		OnboardingWizard:                    onboardingWizardVal,
+		OnboardingWizardMobile:              onboardingWizardMobileVal,
 		PageTranslationGoogleTranslate:      pageTranslationGoogleTranslateVal,
 		PrismaBrowserDesktopExtender:        prismaBrowserDesktopExtenderVal,
 		ProfileSync:                         profileSyncVal,
@@ -3816,6 +3915,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`onboarding_wizard expected to be basetypes.ObjectValue, was: %T`, onboardingWizardAttribute))
 	}
 
+	onboardingWizardMobileAttribute, ok := attributes["onboarding_wizard_mobile"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`onboarding_wizard_mobile is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	onboardingWizardMobileVal, ok := onboardingWizardMobileAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`onboarding_wizard_mobile expected to be basetypes.ObjectValue, was: %T`, onboardingWizardMobileAttribute))
+	}
+
 	pageTranslationGoogleTranslateAttribute, ok := attributes["page_translation_google_translate"]
 
 	if !ok {
@@ -4125,6 +4242,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		NewTabPage:                          newTabPageVal,
 		OnBrowserStartup:                    onBrowserStartupVal,
 		OnboardingWizard:                    onboardingWizardVal,
+		OnboardingWizardMobile:              onboardingWizardMobileVal,
 		PageTranslationGoogleTranslate:      pageTranslationGoogleTranslateVal,
 		PrismaBrowserDesktopExtender:        prismaBrowserDesktopExtenderVal,
 		ProfileSync:                         profileSyncVal,
@@ -4246,6 +4364,7 @@ type ControlsValue struct {
 	NewTabPage                          basetypes.ObjectValue `tfsdk:"new_tab_page"`
 	OnBrowserStartup                    basetypes.ObjectValue `tfsdk:"on_browser_startup"`
 	OnboardingWizard                    basetypes.ObjectValue `tfsdk:"onboarding_wizard"`
+	OnboardingWizardMobile              basetypes.ObjectValue `tfsdk:"onboarding_wizard_mobile"`
 	PageTranslationGoogleTranslate      basetypes.ObjectValue `tfsdk:"page_translation_google_translate"`
 	PrismaBrowserDesktopExtender        basetypes.ObjectValue `tfsdk:"prisma_browser_desktop_extender"`
 	ProfileSync                         basetypes.ObjectValue `tfsdk:"profile_sync"`
@@ -4265,7 +4384,7 @@ type ControlsValue struct {
 }
 
 func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 49)
+	attrTypes := make(map[string]tftypes.Type, 50)
 
 	var val tftypes.Value
 	var err error
@@ -4372,6 +4491,9 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	attrTypes["onboarding_wizard"] = basetypes.ObjectType{
 		AttrTypes: OnboardingWizardValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["onboarding_wizard_mobile"] = basetypes.ObjectType{
+		AttrTypes: OnboardingWizardMobileValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["page_translation_google_translate"] = basetypes.ObjectType{
 		AttrTypes: PageTranslationGoogleTranslateValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -4422,7 +4544,7 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 49)
+		vals := make(map[string]tftypes.Value, 50)
 
 		val, err = v.AdminMessages.ToTerraformValue(ctx)
 
@@ -4695,6 +4817,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["onboarding_wizard"] = val
+
+		val, err = v.OnboardingWizardMobile.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["onboarding_wizard_mobile"] = val
 
 		val, err = v.PageTranslationGoogleTranslate.ToTerraformValue(ctx)
 
@@ -5559,6 +5689,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		)
 	}
 
+	var onboardingWizardMobile basetypes.ObjectValue
+
+	if v.OnboardingWizardMobile.IsNull() {
+		onboardingWizardMobile = types.ObjectNull(
+			OnboardingWizardMobileValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.OnboardingWizardMobile.IsUnknown() {
+		onboardingWizardMobile = types.ObjectUnknown(
+			OnboardingWizardMobileValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.OnboardingWizardMobile.IsNull() && !v.OnboardingWizardMobile.IsUnknown() {
+		onboardingWizardMobile = types.ObjectValueMust(
+			OnboardingWizardMobileValue{}.AttributeTypes(ctx),
+			v.OnboardingWizardMobile.Attributes(),
+		)
+	}
+
 	var pageTranslationGoogleTranslate basetypes.ObjectValue
 
 	if v.PageTranslationGoogleTranslate.IsNull() {
@@ -5977,6 +6128,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"onboarding_wizard": basetypes.ObjectType{
 			AttrTypes: OnboardingWizardValue{}.AttributeTypes(ctx),
 		},
+		"onboarding_wizard_mobile": basetypes.ObjectType{
+			AttrTypes: OnboardingWizardMobileValue{}.AttributeTypes(ctx),
+		},
 		"page_translation_google_translate": basetypes.ObjectType{
 			AttrTypes: PageTranslationGoogleTranslateValue{}.AttributeTypes(ctx),
 		},
@@ -6069,6 +6223,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"new_tab_page":                           newTabPage,
 			"on_browser_startup":                     onBrowserStartup,
 			"onboarding_wizard":                      onboardingWizard,
+			"onboarding_wizard_mobile":               onboardingWizardMobile,
 			"page_translation_google_translate":      pageTranslationGoogleTranslate,
 			"prisma_browser_desktop_extender":        prismaBrowserDesktopExtender,
 			"profile_sync":                           profileSync,
@@ -6237,6 +6392,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.OnboardingWizard.Equal(other.OnboardingWizard) {
+		return false
+	}
+
+	if !v.OnboardingWizardMobile.Equal(other.OnboardingWizardMobile) {
 		return false
 	}
 
@@ -6414,6 +6573,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"onboarding_wizard": basetypes.ObjectType{
 			AttrTypes: OnboardingWizardValue{}.AttributeTypes(ctx),
+		},
+		"onboarding_wizard_mobile": basetypes.ObjectType{
+			AttrTypes: OnboardingWizardMobileValue{}.AttributeTypes(ctx),
 		},
 		"page_translation_google_translate": basetypes.ObjectType{
 			AttrTypes: PageTranslationGoogleTranslateValue{}.AttributeTypes(ctx),
@@ -33578,6 +33740,1899 @@ func (v Link_Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"label": basetypes.StringType{},
 		"url":   basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = OnboardingWizardMobileType{}
+
+type OnboardingWizardMobileType struct {
+	basetypes.ObjectType
+}
+
+func (t OnboardingWizardMobileType) Equal(o attr.Type) bool {
+	other, ok := o.(OnboardingWizardMobileType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t OnboardingWizardMobileType) String() string {
+	return "OnboardingWizardMobileType"
+}
+
+func (t OnboardingWizardMobileType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return nil, diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	steps_Attribute, ok := attributes["steps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`steps_ is missing from object`)
+
+		return nil, diags
+	}
+
+	steps_Val, ok := steps_Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`steps_ expected to be basetypes.ObjectValue, was: %T`, steps_Attribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return OnboardingWizardMobileValue{
+		Enabled: enabledVal,
+		Steps_:  steps_Val,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewOnboardingWizardMobileValueNull() OnboardingWizardMobileValue {
+	return OnboardingWizardMobileValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewOnboardingWizardMobileValueUnknown() OnboardingWizardMobileValue {
+	return OnboardingWizardMobileValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewOnboardingWizardMobileValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (OnboardingWizardMobileValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing OnboardingWizardMobileValue Attribute Value",
+				"While creating a OnboardingWizardMobileValue value, a missing attribute value was detected. "+
+					"A OnboardingWizardMobileValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("OnboardingWizardMobileValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid OnboardingWizardMobileValue Attribute Type",
+				"While creating a OnboardingWizardMobileValue value, an invalid attribute value was detected. "+
+					"A OnboardingWizardMobileValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("OnboardingWizardMobileValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("OnboardingWizardMobileValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra OnboardingWizardMobileValue Attribute Value",
+				"While creating a OnboardingWizardMobileValue value, an extra attribute value was detected. "+
+					"A OnboardingWizardMobileValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra OnboardingWizardMobileValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewOnboardingWizardMobileValueUnknown(), diags
+	}
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return NewOnboardingWizardMobileValueUnknown(), diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	steps_Attribute, ok := attributes["steps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`steps_ is missing from object`)
+
+		return NewOnboardingWizardMobileValueUnknown(), diags
+	}
+
+	steps_Val, ok := steps_Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`steps_ expected to be basetypes.ObjectValue, was: %T`, steps_Attribute))
+	}
+
+	if diags.HasError() {
+		return NewOnboardingWizardMobileValueUnknown(), diags
+	}
+
+	return OnboardingWizardMobileValue{
+		Enabled: enabledVal,
+		Steps_:  steps_Val,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewOnboardingWizardMobileValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) OnboardingWizardMobileValue {
+	object, diags := NewOnboardingWizardMobileValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewOnboardingWizardMobileValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t OnboardingWizardMobileType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewOnboardingWizardMobileValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewOnboardingWizardMobileValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewOnboardingWizardMobileValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewOnboardingWizardMobileValueMust(OnboardingWizardMobileValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t OnboardingWizardMobileType) ValueType(ctx context.Context) attr.Value {
+	return OnboardingWizardMobileValue{}
+}
+
+var _ basetypes.ObjectValuable = OnboardingWizardMobileValue{}
+
+type OnboardingWizardMobileValue struct {
+	Enabled basetypes.BoolValue   `tfsdk:"enabled"`
+	Steps_  basetypes.ObjectValue `tfsdk:"steps"`
+	state   attr.ValueState
+}
+
+func (v OnboardingWizardMobileValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["steps"] = basetypes.ObjectType{
+		AttrTypes: Steps_Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Enabled.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["enabled"] = val
+
+		val, err = v.Steps_.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["steps"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v OnboardingWizardMobileValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v OnboardingWizardMobileValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v OnboardingWizardMobileValue) String() string {
+	return "OnboardingWizardMobileValue"
+}
+
+func (v OnboardingWizardMobileValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var steps_ basetypes.ObjectValue
+
+	if v.Steps_.IsNull() {
+		steps_ = types.ObjectNull(
+			Steps_Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Steps_.IsUnknown() {
+		steps_ = types.ObjectUnknown(
+			Steps_Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Steps_.IsNull() && !v.Steps_.IsUnknown() {
+		steps_ = types.ObjectValueMust(
+			Steps_Value{}.AttributeTypes(ctx),
+			v.Steps_.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
+		"steps": basetypes.ObjectType{
+			AttrTypes: Steps_Value{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"enabled": v.Enabled,
+			"steps":   steps_,
+		})
+
+	return objVal, diags
+}
+
+func (v OnboardingWizardMobileValue) Equal(o attr.Value) bool {
+	other, ok := o.(OnboardingWizardMobileValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Enabled.Equal(other.Enabled) {
+		return false
+	}
+
+	if !v.Steps_.Equal(other.Steps_) {
+		return false
+	}
+
+	return true
+}
+
+func (v OnboardingWizardMobileValue) Type(ctx context.Context) attr.Type {
+	return OnboardingWizardMobileType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v OnboardingWizardMobileValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
+		"steps": basetypes.ObjectType{
+			AttrTypes: Steps_Value{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = Steps_Type{}
+
+type Steps_Type struct {
+	basetypes.ObjectType
+}
+
+func (t Steps_Type) Equal(o attr.Type) bool {
+	other, ok := o.(Steps_Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t Steps_Type) String() string {
+	return "Steps_Type"
+}
+
+func (t Steps_Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	crossWebsiteTrackingAttribute, ok := attributes["cross_website_tracking"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`cross_website_tracking is missing from object`)
+
+		return nil, diags
+	}
+
+	crossWebsiteTrackingVal, ok := crossWebsiteTrackingAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`cross_website_tracking expected to be basetypes.ObjectValue, was: %T`, crossWebsiteTrackingAttribute))
+	}
+
+	languageAttribute, ok := attributes["language"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`language is missing from object`)
+
+		return nil, diags
+	}
+
+	languageVal, ok := languageAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`language expected to be basetypes.ObjectValue, was: %T`, languageAttribute))
+	}
+
+	policy_Attribute, ok := attributes["policy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`policy_ is missing from object`)
+
+		return nil, diags
+	}
+
+	policy_Val, ok := policy_Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`policy_ expected to be basetypes.ObjectValue, was: %T`, policy_Attribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return Steps_Value{
+		CrossWebsiteTracking: crossWebsiteTrackingVal,
+		Language:             languageVal,
+		Policy_:              policy_Val,
+		state:                attr.ValueStateKnown,
+	}, diags
+}
+
+func NewSteps_ValueNull() Steps_Value {
+	return Steps_Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewSteps_ValueUnknown() Steps_Value {
+	return Steps_Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewSteps_Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (Steps_Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing Steps_Value Attribute Value",
+				"While creating a Steps_Value value, a missing attribute value was detected. "+
+					"A Steps_Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Steps_Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid Steps_Value Attribute Type",
+				"While creating a Steps_Value value, an invalid attribute value was detected. "+
+					"A Steps_Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Steps_Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("Steps_Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra Steps_Value Attribute Value",
+				"While creating a Steps_Value value, an extra attribute value was detected. "+
+					"A Steps_Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra Steps_Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewSteps_ValueUnknown(), diags
+	}
+
+	crossWebsiteTrackingAttribute, ok := attributes["cross_website_tracking"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`cross_website_tracking is missing from object`)
+
+		return NewSteps_ValueUnknown(), diags
+	}
+
+	crossWebsiteTrackingVal, ok := crossWebsiteTrackingAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`cross_website_tracking expected to be basetypes.ObjectValue, was: %T`, crossWebsiteTrackingAttribute))
+	}
+
+	languageAttribute, ok := attributes["language"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`language is missing from object`)
+
+		return NewSteps_ValueUnknown(), diags
+	}
+
+	languageVal, ok := languageAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`language expected to be basetypes.ObjectValue, was: %T`, languageAttribute))
+	}
+
+	policy_Attribute, ok := attributes["policy"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`policy_ is missing from object`)
+
+		return NewSteps_ValueUnknown(), diags
+	}
+
+	policy_Val, ok := policy_Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`policy_ expected to be basetypes.ObjectValue, was: %T`, policy_Attribute))
+	}
+
+	if diags.HasError() {
+		return NewSteps_ValueUnknown(), diags
+	}
+
+	return Steps_Value{
+		CrossWebsiteTracking: crossWebsiteTrackingVal,
+		Language:             languageVal,
+		Policy_:              policy_Val,
+		state:                attr.ValueStateKnown,
+	}, diags
+}
+
+func NewSteps_ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) Steps_Value {
+	object, diags := NewSteps_Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewSteps_ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t Steps_Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewSteps_ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewSteps_ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewSteps_ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewSteps_ValueMust(Steps_Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t Steps_Type) ValueType(ctx context.Context) attr.Value {
+	return Steps_Value{}
+}
+
+var _ basetypes.ObjectValuable = Steps_Value{}
+
+type Steps_Value struct {
+	CrossWebsiteTracking basetypes.ObjectValue `tfsdk:"cross_website_tracking"`
+	Language             basetypes.ObjectValue `tfsdk:"language"`
+	Policy_              basetypes.ObjectValue `tfsdk:"policy"`
+	state                attr.ValueState
+}
+
+func (v Steps_Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["cross_website_tracking"] = basetypes.ObjectType{
+		AttrTypes: CrossWebsiteTrackingValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["language"] = basetypes.ObjectType{
+		AttrTypes: LanguageValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["policy"] = basetypes.ObjectType{
+		AttrTypes: Policy_Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.CrossWebsiteTracking.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["cross_website_tracking"] = val
+
+		val, err = v.Language.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["language"] = val
+
+		val, err = v.Policy_.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["policy"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v Steps_Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v Steps_Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v Steps_Value) String() string {
+	return "Steps_Value"
+}
+
+func (v Steps_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var crossWebsiteTracking basetypes.ObjectValue
+
+	if v.CrossWebsiteTracking.IsNull() {
+		crossWebsiteTracking = types.ObjectNull(
+			CrossWebsiteTrackingValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.CrossWebsiteTracking.IsUnknown() {
+		crossWebsiteTracking = types.ObjectUnknown(
+			CrossWebsiteTrackingValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.CrossWebsiteTracking.IsNull() && !v.CrossWebsiteTracking.IsUnknown() {
+		crossWebsiteTracking = types.ObjectValueMust(
+			CrossWebsiteTrackingValue{}.AttributeTypes(ctx),
+			v.CrossWebsiteTracking.Attributes(),
+		)
+	}
+
+	var language basetypes.ObjectValue
+
+	if v.Language.IsNull() {
+		language = types.ObjectNull(
+			LanguageValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Language.IsUnknown() {
+		language = types.ObjectUnknown(
+			LanguageValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Language.IsNull() && !v.Language.IsUnknown() {
+		language = types.ObjectValueMust(
+			LanguageValue{}.AttributeTypes(ctx),
+			v.Language.Attributes(),
+		)
+	}
+
+	var policy_ basetypes.ObjectValue
+
+	if v.Policy_.IsNull() {
+		policy_ = types.ObjectNull(
+			Policy_Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Policy_.IsUnknown() {
+		policy_ = types.ObjectUnknown(
+			Policy_Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Policy_.IsNull() && !v.Policy_.IsUnknown() {
+		policy_ = types.ObjectValueMust(
+			Policy_Value{}.AttributeTypes(ctx),
+			v.Policy_.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"cross_website_tracking": basetypes.ObjectType{
+			AttrTypes: CrossWebsiteTrackingValue{}.AttributeTypes(ctx),
+		},
+		"language": basetypes.ObjectType{
+			AttrTypes: LanguageValue{}.AttributeTypes(ctx),
+		},
+		"policy": basetypes.ObjectType{
+			AttrTypes: Policy_Value{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"cross_website_tracking": crossWebsiteTracking,
+			"language":               language,
+			"policy":                 policy_,
+		})
+
+	return objVal, diags
+}
+
+func (v Steps_Value) Equal(o attr.Value) bool {
+	other, ok := o.(Steps_Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.CrossWebsiteTracking.Equal(other.CrossWebsiteTracking) {
+		return false
+	}
+
+	if !v.Language.Equal(other.Language) {
+		return false
+	}
+
+	if !v.Policy_.Equal(other.Policy_) {
+		return false
+	}
+
+	return true
+}
+
+func (v Steps_Value) Type(ctx context.Context) attr.Type {
+	return Steps_Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v Steps_Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"cross_website_tracking": basetypes.ObjectType{
+			AttrTypes: CrossWebsiteTrackingValue{}.AttributeTypes(ctx),
+		},
+		"language": basetypes.ObjectType{
+			AttrTypes: LanguageValue{}.AttributeTypes(ctx),
+		},
+		"policy": basetypes.ObjectType{
+			AttrTypes: Policy_Value{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = CrossWebsiteTrackingType{}
+
+type CrossWebsiteTrackingType struct {
+	basetypes.ObjectType
+}
+
+func (t CrossWebsiteTrackingType) Equal(o attr.Type) bool {
+	other, ok := o.(CrossWebsiteTrackingType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t CrossWebsiteTrackingType) String() string {
+	return "CrossWebsiteTrackingType"
+}
+
+func (t CrossWebsiteTrackingType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return nil, diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return CrossWebsiteTrackingValue{
+		Enabled: enabledVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCrossWebsiteTrackingValueNull() CrossWebsiteTrackingValue {
+	return CrossWebsiteTrackingValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewCrossWebsiteTrackingValueUnknown() CrossWebsiteTrackingValue {
+	return CrossWebsiteTrackingValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewCrossWebsiteTrackingValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CrossWebsiteTrackingValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing CrossWebsiteTrackingValue Attribute Value",
+				"While creating a CrossWebsiteTrackingValue value, a missing attribute value was detected. "+
+					"A CrossWebsiteTrackingValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CrossWebsiteTrackingValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid CrossWebsiteTrackingValue Attribute Type",
+				"While creating a CrossWebsiteTrackingValue value, an invalid attribute value was detected. "+
+					"A CrossWebsiteTrackingValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CrossWebsiteTrackingValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("CrossWebsiteTrackingValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra CrossWebsiteTrackingValue Attribute Value",
+				"While creating a CrossWebsiteTrackingValue value, an extra attribute value was detected. "+
+					"A CrossWebsiteTrackingValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra CrossWebsiteTrackingValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewCrossWebsiteTrackingValueUnknown(), diags
+	}
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return NewCrossWebsiteTrackingValueUnknown(), diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	if diags.HasError() {
+		return NewCrossWebsiteTrackingValueUnknown(), diags
+	}
+
+	return CrossWebsiteTrackingValue{
+		Enabled: enabledVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCrossWebsiteTrackingValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CrossWebsiteTrackingValue {
+	object, diags := NewCrossWebsiteTrackingValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewCrossWebsiteTrackingValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t CrossWebsiteTrackingType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewCrossWebsiteTrackingValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewCrossWebsiteTrackingValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewCrossWebsiteTrackingValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewCrossWebsiteTrackingValueMust(CrossWebsiteTrackingValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t CrossWebsiteTrackingType) ValueType(ctx context.Context) attr.Value {
+	return CrossWebsiteTrackingValue{}
+}
+
+var _ basetypes.ObjectValuable = CrossWebsiteTrackingValue{}
+
+type CrossWebsiteTrackingValue struct {
+	Enabled basetypes.BoolValue `tfsdk:"enabled"`
+	state   attr.ValueState
+}
+
+func (v CrossWebsiteTrackingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Enabled.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["enabled"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v CrossWebsiteTrackingValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v CrossWebsiteTrackingValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v CrossWebsiteTrackingValue) String() string {
+	return "CrossWebsiteTrackingValue"
+}
+
+func (v CrossWebsiteTrackingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"enabled": v.Enabled,
+		})
+
+	return objVal, diags
+}
+
+func (v CrossWebsiteTrackingValue) Equal(o attr.Value) bool {
+	other, ok := o.(CrossWebsiteTrackingValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Enabled.Equal(other.Enabled) {
+		return false
+	}
+
+	return true
+}
+
+func (v CrossWebsiteTrackingValue) Type(ctx context.Context) attr.Type {
+	return CrossWebsiteTrackingType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v CrossWebsiteTrackingValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = LanguageType{}
+
+type LanguageType struct {
+	basetypes.ObjectType
+}
+
+func (t LanguageType) Equal(o attr.Type) bool {
+	other, ok := o.(LanguageType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t LanguageType) String() string {
+	return "LanguageType"
+}
+
+func (t LanguageType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return nil, diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return LanguageValue{
+		Enabled: enabledVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewLanguageValueNull() LanguageValue {
+	return LanguageValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewLanguageValueUnknown() LanguageValue {
+	return LanguageValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewLanguageValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (LanguageValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing LanguageValue Attribute Value",
+				"While creating a LanguageValue value, a missing attribute value was detected. "+
+					"A LanguageValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("LanguageValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid LanguageValue Attribute Type",
+				"While creating a LanguageValue value, an invalid attribute value was detected. "+
+					"A LanguageValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("LanguageValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("LanguageValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra LanguageValue Attribute Value",
+				"While creating a LanguageValue value, an extra attribute value was detected. "+
+					"A LanguageValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra LanguageValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewLanguageValueUnknown(), diags
+	}
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return NewLanguageValueUnknown(), diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	if diags.HasError() {
+		return NewLanguageValueUnknown(), diags
+	}
+
+	return LanguageValue{
+		Enabled: enabledVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewLanguageValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) LanguageValue {
+	object, diags := NewLanguageValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewLanguageValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t LanguageType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewLanguageValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewLanguageValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewLanguageValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewLanguageValueMust(LanguageValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t LanguageType) ValueType(ctx context.Context) attr.Value {
+	return LanguageValue{}
+}
+
+var _ basetypes.ObjectValuable = LanguageValue{}
+
+type LanguageValue struct {
+	Enabled basetypes.BoolValue `tfsdk:"enabled"`
+	state   attr.ValueState
+}
+
+func (v LanguageValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Enabled.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["enabled"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v LanguageValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v LanguageValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v LanguageValue) String() string {
+	return "LanguageValue"
+}
+
+func (v LanguageValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"enabled": v.Enabled,
+		})
+
+	return objVal, diags
+}
+
+func (v LanguageValue) Equal(o attr.Value) bool {
+	other, ok := o.(LanguageValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Enabled.Equal(other.Enabled) {
+		return false
+	}
+
+	return true
+}
+
+func (v LanguageValue) Type(ctx context.Context) attr.Type {
+	return LanguageType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v LanguageValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = Policy_Type{}
+
+type Policy_Type struct {
+	basetypes.ObjectType
+}
+
+func (t Policy_Type) Equal(o attr.Type) bool {
+	other, ok := o.(Policy_Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t Policy_Type) String() string {
+	return "Policy_Type"
+}
+
+func (t Policy_Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return nil, diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return Policy_Value{
+		Enabled: enabledVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPolicy_ValueNull() Policy_Value {
+	return Policy_Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewPolicy_ValueUnknown() Policy_Value {
+	return Policy_Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewPolicy_Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (Policy_Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing Policy_Value Attribute Value",
+				"While creating a Policy_Value value, a missing attribute value was detected. "+
+					"A Policy_Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Policy_Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid Policy_Value Attribute Type",
+				"While creating a Policy_Value value, an invalid attribute value was detected. "+
+					"A Policy_Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Policy_Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("Policy_Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra Policy_Value Attribute Value",
+				"While creating a Policy_Value value, an extra attribute value was detected. "+
+					"A Policy_Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra Policy_Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewPolicy_ValueUnknown(), diags
+	}
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return NewPolicy_ValueUnknown(), diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPolicy_ValueUnknown(), diags
+	}
+
+	return Policy_Value{
+		Enabled: enabledVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewPolicy_ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) Policy_Value {
+	object, diags := NewPolicy_Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewPolicy_ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t Policy_Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewPolicy_ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewPolicy_ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewPolicy_ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewPolicy_ValueMust(Policy_Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t Policy_Type) ValueType(ctx context.Context) attr.Value {
+	return Policy_Value{}
+}
+
+var _ basetypes.ObjectValuable = Policy_Value{}
+
+type Policy_Value struct {
+	Enabled basetypes.BoolValue `tfsdk:"enabled"`
+	state   attr.ValueState
+}
+
+func (v Policy_Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Enabled.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["enabled"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v Policy_Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v Policy_Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v Policy_Value) String() string {
+	return "Policy_Value"
+}
+
+func (v Policy_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"enabled": v.Enabled,
+		})
+
+	return objVal, diags
+}
+
+func (v Policy_Value) Equal(o attr.Value) bool {
+	other, ok := o.(Policy_Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Enabled.Equal(other.Enabled) {
+		return false
+	}
+
+	return true
+}
+
+func (v Policy_Value) Type(ctx context.Context) attr.Type {
+	return Policy_Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v Policy_Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"enabled": basetypes.BoolType{},
 	}
 }
 

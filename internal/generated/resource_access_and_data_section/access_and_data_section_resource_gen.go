@@ -42,7 +42,8 @@ func AccessAndDataSectionResourceSchema(ctx context.Context) schema.Schema {
 							"anchor": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"id": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "The entity ID of the anchor item.",
 										MarkdownDescription: "The entity ID of the anchor item.",
 										Validators: []validator.String{
@@ -51,7 +52,8 @@ func AccessAndDataSectionResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"type_": schema.StringAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"Rule",
@@ -69,7 +71,8 @@ func AccessAndDataSectionResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"position": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								MarkdownDescription: "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								Validators: []validator.String{
@@ -97,7 +100,8 @@ func AccessAndDataSectionResourceSchema(ctx context.Context) schema.Schema {
 								AttrTypes: TargetValue{}.AttributeTypes(ctx),
 							},
 						},
-						Required: true,
+						Optional: true,
+						Computed: true,
 					},
 				},
 				CustomType: PositioningType{

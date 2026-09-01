@@ -29,7 +29,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"brand": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Browser brand",
 											MarkdownDescription: "Browser brand",
 											Validators: []validator.String{
@@ -62,7 +63,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Browser brand and version requirements",
 							},
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -83,7 +85,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"browser_eol": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -104,7 +107,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"client_certificate": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"issuer_certificates": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
@@ -133,13 +137,16 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 													AttrTypes: DnValue{}.AttributeTypes(ctx),
 												},
 											},
-											Required: true,
+											Optional: true,
+											Computed: true,
 										},
 										"raw": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 										},
 										"serial_number": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 										},
 									},
 									CustomType: IssuerCertificatesType{
@@ -191,10 +198,12 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 									"os_score": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"max": schema.Int64Attribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 											},
 											"min": schema.Int64Attribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 											},
 										},
 										CustomType: OsScoreType{
@@ -202,15 +211,18 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												AttrTypes: OsScoreValue{}.AttributeTypes(ctx),
 											},
 										},
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 									"sensor_score": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"max": schema.Int64Attribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 											},
 											"min": schema.Int64Attribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 											},
 										},
 										CustomType: SensorScoreType{
@@ -218,7 +230,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												AttrTypes: SensorScoreValue{}.AttributeTypes(ctx),
 											},
 										},
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 								},
 								CustomType: BreakdownScoresType{
@@ -239,7 +252,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "CrowdStrike customer IDs to validate",
 							},
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -249,10 +263,12 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							"overall_score": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"max": schema.Int64Attribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 									"min": schema.Int64Attribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 								},
 								CustomType: OverallScoreType{
@@ -277,7 +293,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"device_management": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -293,7 +310,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Computed:    true,
 										},
 										"name": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Device management system type",
 											MarkdownDescription: "Device management system type",
 											Validators: []validator.String{
@@ -331,7 +349,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"device_manufacturer": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -342,7 +361,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"manufacturer": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Device manufacturer",
 											MarkdownDescription: "Device manufacturer",
 											Validators: []validator.String{
@@ -391,7 +411,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"device_type": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -425,7 +446,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Whether to accept any disk encryption vendor",
 							},
 							"enabled": schema.BoolAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this attribute is enabled",
 								MarkdownDescription: "Whether this attribute is enabled",
 							},
@@ -457,15 +479,18 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"endpoint_protection": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"last_definition_update": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"enabled": schema.BoolAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 									"timeframe": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Definition update timeframe",
 										MarkdownDescription: "Definition update timeframe",
 										Validators: []validator.String{
@@ -512,13 +537,15 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"file_existence": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"mac_os": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"path": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Full path to the file on macOS",
 											MarkdownDescription: "Full path to the file on macOS",
 										},
@@ -555,7 +582,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											MarkdownDescription: "Certificate thumbprint to validate the file signature",
 										},
 										"path": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Full path to the file on Windows",
 											MarkdownDescription: "Full path to the file on Windows",
 										},
@@ -591,7 +619,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Whether to accept any firewall vendor",
 							},
 							"enabled": schema.BoolAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this attribute is enabled",
 								MarkdownDescription: "Whether this attribute is enabled",
 							},
@@ -623,7 +652,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"location_services": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -644,7 +674,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"mobile_device_management": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"systems": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
@@ -654,7 +685,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Computed: true,
 										},
 										"name": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 											Validators: []validator.String{
 												stringvalidator.OneOf(
 													"Jamf",
@@ -689,7 +721,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"mobile_device_manufacturers": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"vendors": schema.ListAttribute{
 								ElementType:         types.StringType,
@@ -712,7 +745,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"mobile_device_type": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"types": schema.ListAttribute{
 								ElementType:         types.StringType,
@@ -737,13 +771,15 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							"android": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"any": schema.BoolAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 									"os": schema.ListNestedAttribute{
 										NestedObject: schema.NestedAttributeObject{
 											Attributes: map[string]schema.Attribute{
 												"enabled": schema.BoolAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 												"latest": schema.BoolAttribute{
 													Optional: true,
@@ -754,7 +790,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 													Computed: true,
 												},
 												"version": schema.StringAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 											},
 											CustomType: OsType{
@@ -763,7 +800,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 										},
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 								},
 								CustomType: AndroidType{
@@ -775,18 +813,21 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"ios": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"any": schema.BoolAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 									"os": schema.ListNestedAttribute{
 										NestedObject: schema.NestedAttributeObject{
 											Attributes: map[string]schema.Attribute{
 												"enabled": schema.BoolAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 												"latest": schema.BoolAttribute{
 													Optional: true,
@@ -797,7 +838,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 													Computed: true,
 												},
 												"version": schema.StringAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 											},
 											CustomType: Os_Type{
@@ -806,7 +848,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 										},
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 								},
 								CustomType: IosType{
@@ -831,7 +874,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"mobile_root_jail_break_status": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 						},
 						CustomType: MobileRootJailBreakStatusType{
@@ -847,7 +891,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"mobile_screen_lock": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 						},
 						CustomType: MobileScreenLockType{
@@ -863,7 +908,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"normal_osboot_mode": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -886,7 +932,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							"complexity": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"enabled": schema.BoolAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 									},
 								},
 								CustomType: ComplexityType{
@@ -898,7 +945,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"max_age": schema.Int64Attribute{
 								Optional:            true,
@@ -931,7 +979,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"os_version": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"linux": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
@@ -959,7 +1008,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 													},
 												},
 												"enabled": schema.BoolAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 												"min_version": schema.StringAttribute{
 													Optional:            true,
@@ -999,10 +1049,12 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 										NestedObject: schema.NestedAttributeObject{
 											Attributes: map[string]schema.Attribute{
 												"enabled": schema.BoolAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 												"major": schema.StringAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 												"min_minor_version": schema.StringAttribute{
 													Optional: true,
@@ -1048,10 +1100,12 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 													Computed:    true,
 												},
 												"enabled": schema.BoolAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 												"major": schema.StringAttribute{
-													Required: true,
+													Optional: true,
+													Computed: true,
 												},
 												"min_build_number": schema.StringAttribute{
 													Optional: true,
@@ -1090,7 +1144,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"privileged_process": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -1111,7 +1166,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"registry": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -1122,7 +1178,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"path": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 										},
 										"values": schema.ListNestedAttribute{
 											NestedObject: schema.NestedAttributeObject{
@@ -1132,7 +1189,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 														Computed: true,
 													},
 													"name": schema.StringAttribute{
-														Required: true,
+														Optional: true,
+														Computed: true,
 													},
 													"type_": schema.StringAttribute{
 														Optional:            true,
@@ -1186,7 +1244,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"remote_connection": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -1207,13 +1266,15 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"running_processes": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"mac_os": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"name": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Process name or path on macOS",
 											MarkdownDescription: "Process name or path on macOS",
 										},
@@ -1250,7 +1311,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											MarkdownDescription: "Certificate thumbprint to validate the process signature",
 										},
 										"name": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Process name or path on Windows",
 											MarkdownDescription: "Process name or path on Windows",
 										},
@@ -1280,7 +1342,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"screen_lock": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this attribute is enabled",
 								MarkdownDescription: "Whether this attribute is enabled",
 							},
@@ -1305,7 +1368,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"serial_number": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -1333,7 +1397,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 					"system_integrity": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"enabled": schema.BoolAttribute{
-								Required: true,
+								Optional: true,
+								Computed: true,
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,

@@ -63,7 +63,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"id": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Chrome extension ID.",
 											MarkdownDescription: "Chrome extension ID.",
 											Validators: []validator.String{
@@ -230,12 +231,14 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							"passkey": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"external_authenticator": schema.BoolAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Allow passkeys from external authenticators such as Yubikey, smartcard, or mobile phone.",
 										MarkdownDescription: "Allow passkeys from external authenticators such as Yubikey, smartcard, or mobile phone.",
 									},
 									"internal_authenticator": schema.BoolAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Allow passkeys from device-bound authenticators such as Windows Hello or macOS Keychain.",
 										MarkdownDescription: "Allow passkeys from device-bound authenticators such as Windows Hello or macOS Keychain.",
 									},
@@ -1223,7 +1226,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"action": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 											Validators: []validator.String{
 												stringvalidator.OneOf(
 													"alwaysAllow",
@@ -1233,7 +1237,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										"name": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 											Validators: []validator.String{
 												stringvalidator.LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
@@ -1241,7 +1246,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"protocol_schemes": schema.ListAttribute{
 											ElementType: types.StringType,
-											Required:    true,
+											Optional:    true,
+											Computed:    true,
 											Validators: []validator.List{
 												listvalidator.SizeBetween(1, 256),
 												listvalidator.UniqueValues(),
@@ -1990,7 +1996,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"content": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "The certificate itself, as a single base64 string.",
 											MarkdownDescription: "The certificate itself, as a single base64 string.",
 											Validators: []validator.String{
@@ -1999,7 +2006,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										"name": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Display name for the certificate.",
 											MarkdownDescription: "Display name for the certificate.",
 											Validators: []validator.String{
@@ -2314,7 +2322,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							"anchor": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"id": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "The entity ID of the anchor item.",
 										MarkdownDescription: "The entity ID of the anchor item.",
 										Validators: []validator.String{
@@ -2323,7 +2332,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"type_": schema.StringAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"Rule",
@@ -2341,7 +2351,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"position": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								MarkdownDescription: "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								Validators: []validator.String{
@@ -2369,7 +2380,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								AttrTypes: TargetValue{}.AttributeTypes(ctx),
 							},
 						},
-						Required: true,
+						Optional: true,
+						Computed: true,
 					},
 				},
 				CustomType: PositioningType{
