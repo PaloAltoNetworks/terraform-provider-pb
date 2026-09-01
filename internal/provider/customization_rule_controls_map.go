@@ -53,6 +53,7 @@ type customizationControlsBody struct {
 	NewTabPage                          *customizationNewTabPageBody                          `json:"newTabPage,omitempty"`
 	OnBrowserStartup                    *customizationOnBrowserStartupBody                    `json:"onBrowserStartup,omitempty"`
 	OnboardingWizard                    *customizationOnboardingWizardBody                    `json:"onboardingWizard,omitempty"`
+	OnboardingWizardMobile              *customizationOnboardingWizardMobileBody              `json:"onboardingWizardMobile,omitempty"`
 	PageTranslationGoogleTranslate      *customizationActionBody                              `json:"pageTranslationGoogleTranslate,omitempty"`
 	PrismaBrowserDesktopExtender        *customizationPrismaBrowserDesktopExtenderBody        `json:"prismaBrowserDesktopExtender,omitempty"`
 	ProfileSync                         *customizationProfileSyncBody                         `json:"profileSync,omitempty"`
@@ -110,6 +111,7 @@ func customizationControlsToBody(ctx context.Context, c gen.ControlsValue, diags
 		NewTabPage:                          customizationNewTabPageToBody(ctx, c.NewTabPage, diags),
 		OnBrowserStartup:                    customizationOnBrowserStartupToBody(ctx, c.OnBrowserStartup, diags),
 		OnboardingWizard:                    customizationOnboardingWizardToBody(ctx, c.OnboardingWizard, diags),
+		OnboardingWizardMobile:              customizationOnboardingWizardMobileToBody(ctx, c.OnboardingWizardMobile, diags),
 		PageTranslationGoogleTranslate:      customizationActionToBody(ctx, c.PageTranslationGoogleTranslate, diags),
 		PrismaBrowserDesktopExtender:        customizationPrismaBrowserDesktopExtenderToBody(ctx, c.PrismaBrowserDesktopExtender, diags),
 		ProfileSync:                         customizationProfileSyncToBody(ctx, c.ProfileSync, diags),
@@ -179,6 +181,7 @@ func customizationControlsToState(ctx context.Context, sent, got *customizationC
 		"new_tab_page":                           customizationNewTabPageToState(sent.NewTabPage, got.NewTabPage, childTypes(attrTypes, "new_tab_page"), diags),
 		"on_browser_startup":                     customizationOnBrowserStartupToState(sent.OnBrowserStartup, got.OnBrowserStartup, childTypes(attrTypes, "on_browser_startup"), diags),
 		"onboarding_wizard":                      customizationOnboardingWizardToState(sent.OnboardingWizard, got.OnboardingWizard, childTypes(attrTypes, "onboarding_wizard"), diags),
+		"onboarding_wizard_mobile":               customizationOnboardingWizardMobileToState(sent.OnboardingWizardMobile, got.OnboardingWizardMobile, childTypes(attrTypes, "onboarding_wizard_mobile"), diags),
 		"page_translation_google_translate":      customizationActionToState(sent.PageTranslationGoogleTranslate, got.PageTranslationGoogleTranslate, childTypes(attrTypes, "page_translation_google_translate"), diags),
 		"prisma_browser_desktop_extender":        customizationPrismaBrowserDesktopExtenderToState(ctx, sent.PrismaBrowserDesktopExtender, got.PrismaBrowserDesktopExtender, childTypes(attrTypes, "prisma_browser_desktop_extender"), diags),
 		"profile_sync":                           customizationProfileSyncToState(sent.ProfileSync, got.ProfileSync, childTypes(attrTypes, "profile_sync"), diags),

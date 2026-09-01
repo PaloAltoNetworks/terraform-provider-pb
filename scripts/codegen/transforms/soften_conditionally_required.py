@@ -14,7 +14,7 @@ Left alone it stops the resource ever producing an empty plan, through a route
 that is not obvious. Terraform decides what to propose per attribute in
 objchange.proposedNewAttributes, and for an Optional+Computed attribute whose
 configuration is null it normally reuses the prior state -- except for this
-exception, in optionalValueNotComputable:
+exception, in github.com/hashicorp/terraform@v1.14.5/internal/plans/objchange/objchange.go, optionalValueNotComputable:
 
     If the prior value has any non-null attributes which are not computed in
     the schema, then we know there was previously a configuration value which
