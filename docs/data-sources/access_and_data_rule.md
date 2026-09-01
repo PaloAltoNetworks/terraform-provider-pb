@@ -459,7 +459,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -500,7 +500,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -570,7 +570,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -650,7 +650,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -848,7 +848,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -887,7 +887,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -908,7 +908,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -954,7 +954,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -1001,7 +1001,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -1048,7 +1048,7 @@ Read-Only:
 - `account_protection` (Boolean) Whether account protection is enabled.
 - `action` (String) Login restriction for form-based logins.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--login_controls--form_login--custom_dialog_text))
-- `domains` (List of String) Email domains the action applies to (e.g. "@company.com").
+- `domains` (List of String) Email domains the action applies to (e.g. "@company.com"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in "www", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. "@xn--mnchen-3ya.de").
 - `mfa_required` (Boolean) Whether the user must complete an MFA challenge before login is allowed.
 - `shared_account_protection` (Boolean) Whether the same protection secret is reused across all applications in the rule's scope. Requires accountProtection=true.
 - `user_prompt` (Attributes) How an end user is prompted before a control's restriction is applied, and how long their decision is remembered. Optional; absence is equivalent to { mode: "none" } — no prompt is shown. (see [below for nested schema](#nestedatt--login_controls--form_login--user_prompt))
@@ -1077,7 +1077,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -1116,7 +1116,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -1155,7 +1155,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -1167,7 +1167,7 @@ Read-Only:
 
 - `action` (String) Login restriction mode for consumer social login providers.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--login_controls--social_login--custom_dialog_text))
-- `google_allowed_domains` (List of String) Google account domains exempted from the block (e.g. "@company.com"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain; internationalized domains must be punycode-encoded (e.g. "@xn--mnchen-3ya.de"). Only valid when action is 'blockSpecific' and 'google' is in providers.
+- `google_allowed_domains` (List of String) Google account domains exempted from the block (e.g. "@company.com"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. "@xn--mnchen-3ya.de"). Only valid when action is 'blockSpecific' and 'google' is in providers.
 - `mfa_required` (Boolean) Whether the user must complete a step-up MFA challenge before social login is allowed. Only valid when action is 'allowAll'.
 - `providers` (List of String) Social login providers to block. Required when action is 'blockSpecific' and not allowed when action is 'allowAll'.
 - `user_prompt` (Attributes) How an end user is prompted before a control's restriction is applied, and how long their decision is remembered. Optional; absence is equivalent to { mode: "none" } — no prompt is shown. (see [below for nested schema](#nestedatt--login_controls--social_login--user_prompt))
@@ -1196,7 +1196,7 @@ Read-Only:
 
 Read-Only:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
 - `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
@@ -1274,6 +1274,8 @@ Read-Only:
 
 Read-Only:
 
+- `data_snippet` (Boolean) Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.
+- `evidence_storage` (Boolean) Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.
 - `evidence_type` (String) Evidence capture type for access and data tracking. Only applicable when logLevel is 'enhanced'.
 - `log_level` (String) Log privacy level for access and data tracking.
 - `session_recording` (Boolean) Whether session recording is enabled

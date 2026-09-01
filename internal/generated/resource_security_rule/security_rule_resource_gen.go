@@ -48,7 +48,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Stops zero-day WebAssembly attacks in real time by monitoring in-browser memory behavior and terminating malicious execution before any impact occurs.",
 						MarkdownDescription: "Stops zero-day WebAssembly attacks in real time by monitoring in-browser memory behavior and terminating malicious execution before any impact occurs.",
 					},
@@ -64,7 +63,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"id": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Chrome extension ID.",
 											MarkdownDescription: "Chrome extension ID.",
 											Validators: []validator.String{
@@ -120,7 +120,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control browser extension availability to users based on extension ID or risk score.",
 						MarkdownDescription: "Control browser extension availability to users based on extension ID or risk score.",
 					},
@@ -162,7 +161,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control which printers can be used when printing from Prisma Browser.",
 						MarkdownDescription: "Control which printers can be used when printing from Prisma Browser.",
 					},
@@ -233,12 +231,14 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							"passkey": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"external_authenticator": schema.BoolAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Allow passkeys from external authenticators such as Yubikey, smartcard, or mobile phone.",
 										MarkdownDescription: "Allow passkeys from external authenticators such as Yubikey, smartcard, or mobile phone.",
 									},
 									"internal_authenticator": schema.BoolAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Allow passkeys from device-bound authenticators such as Windows Hello or macOS Keychain.",
 										MarkdownDescription: "Allow passkeys from device-bound authenticators such as Windows Hello or macOS Keychain.",
 									},
@@ -301,7 +301,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "The authentication factor is used to unlock the browser, or for step-up MFA.",
 						MarkdownDescription: "The authentication factor is used to unlock the browser, or for step-up MFA.",
 					},
@@ -336,7 +335,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "List the servers allowed to use Integrated Authentication.",
 						MarkdownDescription: "List the servers allowed to use Integrated Authentication.",
 					},
@@ -360,7 +358,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control saving credit cards in the browser.",
 						MarkdownDescription: "Control saving credit cards in the browser.",
 					},
@@ -384,7 +381,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control saving forms data in the browser.",
 						MarkdownDescription: "Control saving forms data in the browser.",
 					},
@@ -408,7 +404,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set whether basic authentication can be used over HTTP websites.",
 						MarkdownDescription: "Set whether basic authentication can be used over HTTP websites.",
 					},
@@ -443,7 +438,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Prevent users from running extensions that require certain permissions.",
 						MarkdownDescription: "Prevent users from running extensions that require certain permissions.",
 					},
@@ -468,7 +462,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to delete history from the browser.",
 						MarkdownDescription: "Control the ability to delete history from the browser.",
 					},
@@ -513,7 +506,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Require the user to unlock their browser.",
 						MarkdownDescription: "Require the user to unlock their browser.",
 					},
@@ -550,7 +542,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Enables a kernel-mode driver that provides advanced runtime security for the browser. This protection is available only on Windows and applies only to devices where Prisma Browser is installed with admin permissions and the user is running the browser as admin.",
 						MarkdownDescription: "Enables a kernel-mode driver that provides advanced runtime security for the browser. This protection is available only on Windows and applies only to devices where Prisma Browser is installed with admin permissions and the user is running the browser as admin.",
 					},
@@ -574,7 +565,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to cast a tab or the whole desktop via Prisma Browser. Prisma Browser restart required to apply.",
 						MarkdownDescription: "Control the ability to cast a tab or the whole desktop via Prisma Browser. Prisma Browser restart required to apply.",
 					},
@@ -637,7 +627,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the maximum number of devices users can be logged into at the same time. Which fields are required or allowed depends on action and limitMode (see individual field descriptions).",
 						MarkdownDescription: "Control the maximum number of devices users can be logged into at the same time. Which fields are required or allowed depends on action and limitMode (see individual field descriptions).",
 					},
@@ -684,7 +673,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to store cookies on the browser.",
 						MarkdownDescription: "Control the ability to store cookies on the browser.",
 					},
@@ -708,7 +696,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the encryption of stored cookies on the device.",
 						MarkdownDescription: "Control the encryption of stored cookies on the device.",
 					},
@@ -732,7 +719,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control DevTools to avoid inspection of browser extensions.",
 						MarkdownDescription: "Control DevTools to avoid inspection of browser extensions.",
 					},
@@ -752,8 +738,14 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							"adns_enabled": schema.BoolAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled. Must not be true when resolverUrl is set.",
-								MarkdownDescription: "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled. Must not be true when resolverUrl is set.",
+								Description:         "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.",
+								MarkdownDescription: "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.",
+							},
+							"disable_built_in_dns_client": schema.BoolAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "Disable Chromium built-in DNS client. Applies when action is 'disable'.",
+								MarkdownDescription: "Disable Chromium built-in DNS client. Applies when action is 'disable'.",
 							},
 							"failure_mode": schema.StringAttribute{
 								Optional:            true,
@@ -766,6 +758,12 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										"blockOnFailure",
 									),
 								},
+							},
+							"hosts_file_protection": schema.BoolAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.",
+								MarkdownDescription: "Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.",
 							},
 							"resolver_url": schema.StringAttribute{
 								Optional:            true,
@@ -784,7 +782,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set DNS resolving on top of the HTTPS protocol, for encrypting the requests and their resolutions. resolverUrl and adnsEnabled=true are mutually exclusive.",
 						MarkdownDescription: "Set DNS resolving on top of the HTTPS protocol, for encrypting the requests and their resolutions. resolverUrl and adnsEnabled=true are mutually exclusive.",
 					},
@@ -808,7 +805,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Choose whether end users can end browser processes via the browser task manager.",
 						MarkdownDescription: "Choose whether end users can end browser processes via the browser task manager.",
 					},
@@ -843,7 +839,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Manage tracking protection and cross-site tracking.",
 						MarkdownDescription: "Manage tracking protection and cross-site tracking.",
 					},
@@ -867,7 +862,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the File System API, which might be exploited.",
 						MarkdownDescription: "Control the use of the File System API, which might be exploited.",
 					},
@@ -923,7 +917,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set temporary browser sessions, so browser data will be cleaned upon close or time period.",
 						MarkdownDescription: "Set temporary browser sessions, so browser data will be cleaned upon close or time period.",
 					},
@@ -964,7 +957,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Force using HTTPS instead of HTTP to reduce the risk of MitM attacks and sending sensitive information in cleartext.",
 						MarkdownDescription: "Force using HTTPS instead of HTTP to reduce the risk of MitM attacks and sending sensitive information in cleartext.",
 					},
@@ -988,7 +980,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the Google Cloud Print, which might be exploited.",
 						MarkdownDescription: "Control the use of the Google Cloud Print, which might be exploited.",
 					},
@@ -1012,7 +1003,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
 						MarkdownDescription: "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
 					},
@@ -1036,7 +1026,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Prevent all extensions from accessing cookies and authorization data sent by the browser.",
 						MarkdownDescription: "Prevent all extensions from accessing cookies and authorization data sent by the browser.",
 					},
@@ -1095,7 +1084,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Allow access to legacy websites using Internet Explorer compatibility mode.",
 						MarkdownDescription: "Allow access to legacy websites using Internet Explorer compatibility mode.",
 					},
@@ -1119,7 +1107,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to execute JavaScript code from the browser omnibox.",
 						MarkdownDescription: "Control the ability to execute JavaScript code from the browser omnibox.",
 					},
@@ -1155,7 +1142,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
 						MarkdownDescription: "Block JavaScript v8 JIT to reduce exploitation risks and to activate vulnerability mitigation techniques.",
 					},
@@ -1190,7 +1176,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "List the hosts that may forward a user's Kerberos ticket to downstream services.",
 						MarkdownDescription: "List the hosts that may forward a user's Kerberos ticket to downstream services.",
 					},
@@ -1220,7 +1205,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Prevent keyloggers from capturing user input while using the browser (Windows only).",
 						MarkdownDescription: "Prevent keyloggers from capturing user input while using the browser (Windows only).",
 					},
@@ -1242,7 +1226,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"action": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 											Validators: []validator.String{
 												stringvalidator.OneOf(
 													"alwaysAllow",
@@ -1252,7 +1237,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										"name": schema.StringAttribute{
-											Required: true,
+											Optional: true,
+											Computed: true,
 											Validators: []validator.String{
 												stringvalidator.LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
@@ -1260,7 +1246,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"protocol_schemes": schema.ListAttribute{
 											ElementType: types.StringType,
-											Required:    true,
+											Optional:    true,
+											Computed:    true,
 											Validators: []validator.List{
 												listvalidator.SizeBetween(1, 256),
 												listvalidator.UniqueValues(),
@@ -1288,7 +1275,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Configure the default behavior when users click links that launch external applications. You can then define exceptions for specific applications.",
 						MarkdownDescription: "Configure the default behavior when users click links that launch external applications. You can then define exceptions for specific applications.",
 					},
@@ -1365,7 +1351,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Enable the Prisma Access Browser legacy password manager for managing and securing company passwords and secrets.",
 						MarkdownDescription: "Enable the Prisma Access Browser legacy password manager for managing and securing company passwords and secrets.",
 					},
@@ -1389,7 +1374,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the access to local fonts installed on the device, which might be exploited.",
 						MarkdownDescription: "Control the access to local fonts installed on the device, which might be exploited.",
 					},
@@ -1435,7 +1419,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Manage website access to local network endpoints.",
 						MarkdownDescription: "Manage website access to local network endpoints.",
 					},
@@ -1459,7 +1442,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control passwords saving in the mobile browser.",
 						MarkdownDescription: "Control passwords saving in the mobile browser.",
 					},
@@ -1484,7 +1466,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control which native messaging hosts can communicate with Prisma Browser and its extensions.",
 						MarkdownDescription: "Control which native messaging hosts can communicate with Prisma Browser and its extensions.",
 					},
@@ -1519,7 +1500,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to display notifications in the browser.",
 						MarkdownDescription: "Control the ability to display notifications in the browser.",
 					},
@@ -1545,7 +1525,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Applications allowed to open links from the browser when action is 'allowSpecificApps'.",
 								MarkdownDescription: "Applications allowed to open links from the browser when action is 'allowSpecificApps'.",
 								Validators: []validator.List{
-									listvalidator.SizeAtMost(9),
+									listvalidator.SizeAtMost(10),
 									listvalidator.UniqueValues(),
 								},
 							},
@@ -1556,7 +1536,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability of other apps to open links from Prisma Browser.",
 						MarkdownDescription: "Control the ability of other apps to open links from Prisma Browser.",
 					},
@@ -1591,7 +1570,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set whether pages with insecure content are available.",
 						MarkdownDescription: "Set whether pages with insecure content are available.",
 					},
@@ -1615,7 +1593,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Block \"Proceed to [FQDN] (unsafe)\" option when getting an SSL error. Such errors might appear during SSL MitM attack.",
 						MarkdownDescription: "Block \"Proceed to [FQDN] (unsafe)\" option when getting an SSL error. Such errors might appear during SSL MitM attack.",
 					},
@@ -1668,7 +1645,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Enable enterprise password management powered by Idira.",
 						MarkdownDescription: "Enable enterprise password management powered by Idira.",
 					},
@@ -1692,7 +1668,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the PDFium library to render PDF pages, which might be exploited. When PDFium is disabled, encrypted PDF files won't be loaded in Prisma Browser.",
 						MarkdownDescription: "Control the use of the PDFium library to render PDF pages, which might be exploited. When PDFium is disabled, encrypted PDF files won't be loaded in Prisma Browser.",
 					},
@@ -1727,7 +1702,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to display popups in the browser.",
 						MarkdownDescription: "Control the ability to display popups in the browser.",
 					},
@@ -1752,7 +1726,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control whether to offer a post-quantum key agreement algorithm in TLS.",
 						MarkdownDescription: "Control whether to offer a post-quantum key agreement algorithm in TLS.",
 					},
@@ -1776,7 +1749,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the preview in the printing window, which might be exploited.",
 						MarkdownDescription: "Control the preview in the printing window, which might be exploited.",
 					},
@@ -1800,7 +1772,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the QUIC protocol, which might be exploited.",
 						MarkdownDescription: "Control the use of the QUIC protocol, which might be exploited.",
 					},
@@ -1824,7 +1795,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control remote debugging on Android and iOS devices to prevent data leaks and simplify troubleshooting.",
 						MarkdownDescription: "Control remote debugging on Android and iOS devices to prevent data leaks and simplify troubleshooting.",
 					},
@@ -1848,7 +1818,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Manage whether Remote Desktop may connect from outside the LAN or VPN by traversing firewalls.",
 						MarkdownDescription: "Manage whether Remote Desktop may connect from outside the LAN or VPN by traversing firewalls.",
 					},
@@ -1884,7 +1853,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Prevent extensions from running scripts and accessing content in websites.",
 						MarkdownDescription: "Prevent extensions from running scripts and accessing content in websites.",
 					},
@@ -1908,7 +1876,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the Sensor API, which might be exploited.",
 						MarkdownDescription: "Control the use of the Sensor API, which might be exploited.",
 					},
@@ -1974,7 +1941,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Periodically require the user to re-authenticate.",
 						MarkdownDescription: "Periodically require the user to re-authenticate.",
 					},
@@ -1998,7 +1964,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Isolates every origin in its own agent-cluster, preventing scripts on one sub-domain from interacting with another.",
 						MarkdownDescription: "Isolates every origin in its own agent-cluster, preventing scripts on one sub-domain from interacting with another.",
 					},
@@ -2022,7 +1987,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set whether elements in the web page that aren't from the domain that's in the browser's address bar can set cookies.",
 						MarkdownDescription: "Set whether elements in the web page that aren't from the domain that's in the browser's address bar can set cookies.",
 					},
@@ -2032,7 +1996,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"content": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "The certificate itself, as a single base64 string.",
 											MarkdownDescription: "The certificate itself, as a single base64 string.",
 											Validators: []validator.String{
@@ -2041,7 +2006,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										"name": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Display name for the certificate.",
 											MarkdownDescription: "Display name for the certificate.",
 											Validators: []validator.String{
@@ -2085,7 +2051,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Choose the certificate authorities trusted by Prisma Browser.",
 						MarkdownDescription: "Choose the certificate authorities trusted by Prisma Browser.",
 					},
@@ -2109,7 +2074,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Enforce hardware based detections to prevent data directory and browser session theft.",
 						MarkdownDescription: "Enforce hardware based detections to prevent data directory and browser session theft.",
 					},
@@ -2133,7 +2097,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the WebBluetooth API, which might be exploited.",
 						MarkdownDescription: "Control the use of the WebBluetooth API, which might be exploited.",
 					},
@@ -2157,7 +2120,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the Clipboard API, which might be exploited.",
 						MarkdownDescription: "Control the use of the Clipboard API, which might be exploited.",
 					},
@@ -2181,7 +2143,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the WebGL library, which might be exploited.",
 						MarkdownDescription: "Control the use of the WebGL library, which might be exploited.",
 					},
@@ -2205,7 +2166,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the availability of the WebHID API, which might be exploited.",
 						MarkdownDescription: "Control the availability of the WebHID API, which might be exploited.",
 					},
@@ -2240,7 +2200,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of WebRTC mechanism, which might be exploited. Disabling it might impact the usability of websites working with WebRTC functionalities, like call/video streaming.",
 						MarkdownDescription: "Control the use of WebRTC mechanism, which might be exploited. Disabling it might impact the usability of websites working with WebRTC functionalities, like call/video streaming.",
 					},
@@ -2264,7 +2223,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the WebSerial API, which might be exploited.",
 						MarkdownDescription: "Control the use of the WebSerial API, which might be exploited.",
 					},
@@ -2288,7 +2246,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the use of the WebUSB API, which might be exploited.",
 						MarkdownDescription: "Control the use of the WebUSB API, which might be exploited.",
 					},
@@ -2313,8 +2270,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
-				Description:         "The unique identifier of the created resource (PULID, 29 chars).",
-				MarkdownDescription: "The unique identifier of the created resource (PULID, 29 chars).",
+				Description:         "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
+				MarkdownDescription: "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
 			},
 			"mode": schema.StringAttribute{
 				Required:            true,
@@ -2365,7 +2322,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 							"anchor": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"id": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "The entity ID of the anchor item.",
 										MarkdownDescription: "The entity ID of the anchor item.",
 										Validators: []validator.String{
@@ -2374,7 +2332,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"type_": schema.StringAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"Rule",
@@ -2392,7 +2351,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"position": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								MarkdownDescription: "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								Validators: []validator.String{
@@ -2420,7 +2380,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								AttrTypes: TargetValue{}.AttributeTypes(ctx),
 							},
 						},
-						Required: true,
+						Optional: true,
+						Computed: true,
 					},
 				},
 				CustomType: PositioningType{
@@ -16438,6 +16399,24 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`adns_enabled expected to be basetypes.BoolValue, was: %T`, adnsEnabledAttribute))
 	}
 
+	disableBuiltInDnsClientAttribute, ok := attributes["disable_built_in_dns_client"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`disable_built_in_dns_client is missing from object`)
+
+		return nil, diags
+	}
+
+	disableBuiltInDnsClientVal, ok := disableBuiltInDnsClientAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`disable_built_in_dns_client expected to be basetypes.BoolValue, was: %T`, disableBuiltInDnsClientAttribute))
+	}
+
 	failureModeAttribute, ok := attributes["failure_mode"]
 
 	if !ok {
@@ -16454,6 +16433,24 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`failure_mode expected to be basetypes.StringValue, was: %T`, failureModeAttribute))
+	}
+
+	hostsFileProtectionAttribute, ok := attributes["hosts_file_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hosts_file_protection is missing from object`)
+
+		return nil, diags
+	}
+
+	hostsFileProtectionVal, ok := hostsFileProtectionAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hosts_file_protection expected to be basetypes.BoolValue, was: %T`, hostsFileProtectionAttribute))
 	}
 
 	resolverUrlAttribute, ok := attributes["resolver_url"]
@@ -16479,11 +16476,13 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 	}
 
 	return DnsOverHttpsValue{
-		Action:      actionVal,
-		AdnsEnabled: adnsEnabledVal,
-		FailureMode: failureModeVal,
-		ResolverUrl: resolverUrlVal,
-		state:       attr.ValueStateKnown,
+		Action:                  actionVal,
+		AdnsEnabled:             adnsEnabledVal,
+		DisableBuiltInDnsClient: disableBuiltInDnsClientVal,
+		FailureMode:             failureModeVal,
+		HostsFileProtection:     hostsFileProtectionVal,
+		ResolverUrl:             resolverUrlVal,
+		state:                   attr.ValueStateKnown,
 	}, diags
 }
 
@@ -16586,6 +16585,24 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`adns_enabled expected to be basetypes.BoolValue, was: %T`, adnsEnabledAttribute))
 	}
 
+	disableBuiltInDnsClientAttribute, ok := attributes["disable_built_in_dns_client"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`disable_built_in_dns_client is missing from object`)
+
+		return NewDnsOverHttpsValueUnknown(), diags
+	}
+
+	disableBuiltInDnsClientVal, ok := disableBuiltInDnsClientAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`disable_built_in_dns_client expected to be basetypes.BoolValue, was: %T`, disableBuiltInDnsClientAttribute))
+	}
+
 	failureModeAttribute, ok := attributes["failure_mode"]
 
 	if !ok {
@@ -16602,6 +16619,24 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`failure_mode expected to be basetypes.StringValue, was: %T`, failureModeAttribute))
+	}
+
+	hostsFileProtectionAttribute, ok := attributes["hosts_file_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hosts_file_protection is missing from object`)
+
+		return NewDnsOverHttpsValueUnknown(), diags
+	}
+
+	hostsFileProtectionVal, ok := hostsFileProtectionAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hosts_file_protection expected to be basetypes.BoolValue, was: %T`, hostsFileProtectionAttribute))
 	}
 
 	resolverUrlAttribute, ok := attributes["resolver_url"]
@@ -16627,11 +16662,13 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 	}
 
 	return DnsOverHttpsValue{
-		Action:      actionVal,
-		AdnsEnabled: adnsEnabledVal,
-		FailureMode: failureModeVal,
-		ResolverUrl: resolverUrlVal,
-		state:       attr.ValueStateKnown,
+		Action:                  actionVal,
+		AdnsEnabled:             adnsEnabledVal,
+		DisableBuiltInDnsClient: disableBuiltInDnsClientVal,
+		FailureMode:             failureModeVal,
+		HostsFileProtection:     hostsFileProtectionVal,
+		ResolverUrl:             resolverUrlVal,
+		state:                   attr.ValueStateKnown,
 	}, diags
 }
 
@@ -16703,29 +16740,33 @@ func (t DnsOverHttpsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = DnsOverHttpsValue{}
 
 type DnsOverHttpsValue struct {
-	Action      basetypes.StringValue `tfsdk:"action"`
-	AdnsEnabled basetypes.BoolValue   `tfsdk:"adns_enabled"`
-	FailureMode basetypes.StringValue `tfsdk:"failure_mode"`
-	ResolverUrl basetypes.StringValue `tfsdk:"resolver_url"`
-	state       attr.ValueState
+	Action                  basetypes.StringValue `tfsdk:"action"`
+	AdnsEnabled             basetypes.BoolValue   `tfsdk:"adns_enabled"`
+	DisableBuiltInDnsClient basetypes.BoolValue   `tfsdk:"disable_built_in_dns_client"`
+	FailureMode             basetypes.StringValue `tfsdk:"failure_mode"`
+	HostsFileProtection     basetypes.BoolValue   `tfsdk:"hosts_file_protection"`
+	ResolverUrl             basetypes.StringValue `tfsdk:"resolver_url"`
+	state                   attr.ValueState
 }
 
 func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
+	attrTypes := make(map[string]tftypes.Type, 6)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["adns_enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["disable_built_in_dns_client"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["failure_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["hosts_file_protection"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["resolver_url"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
+		vals := make(map[string]tftypes.Value, 6)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -16743,6 +16784,14 @@ func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 		vals["adns_enabled"] = val
 
+		val, err = v.DisableBuiltInDnsClient.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["disable_built_in_dns_client"] = val
+
 		val, err = v.FailureMode.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -16750,6 +16799,14 @@ func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["failure_mode"] = val
+
+		val, err = v.HostsFileProtection.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["hosts_file_protection"] = val
 
 		val, err = v.ResolverUrl.ToTerraformValue(ctx)
 
@@ -16789,10 +16846,12 @@ func (v DnsOverHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"action":       basetypes.StringType{},
-		"adns_enabled": basetypes.BoolType{},
-		"failure_mode": basetypes.StringType{},
-		"resolver_url": basetypes.StringType{},
+		"action":                      basetypes.StringType{},
+		"adns_enabled":                basetypes.BoolType{},
+		"disable_built_in_dns_client": basetypes.BoolType{},
+		"failure_mode":                basetypes.StringType{},
+		"hosts_file_protection":       basetypes.BoolType{},
+		"resolver_url":                basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -16806,10 +16865,12 @@ func (v DnsOverHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"action":       v.Action,
-			"adns_enabled": v.AdnsEnabled,
-			"failure_mode": v.FailureMode,
-			"resolver_url": v.ResolverUrl,
+			"action":                      v.Action,
+			"adns_enabled":                v.AdnsEnabled,
+			"disable_built_in_dns_client": v.DisableBuiltInDnsClient,
+			"failure_mode":                v.FailureMode,
+			"hosts_file_protection":       v.HostsFileProtection,
+			"resolver_url":                v.ResolverUrl,
 		})
 
 	return objVal, diags
@@ -16838,7 +16899,15 @@ func (v DnsOverHttpsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.DisableBuiltInDnsClient.Equal(other.DisableBuiltInDnsClient) {
+		return false
+	}
+
 	if !v.FailureMode.Equal(other.FailureMode) {
+		return false
+	}
+
+	if !v.HostsFileProtection.Equal(other.HostsFileProtection) {
 		return false
 	}
 
@@ -16859,10 +16928,12 @@ func (v DnsOverHttpsValue) Type(ctx context.Context) attr.Type {
 
 func (v DnsOverHttpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":       basetypes.StringType{},
-		"adns_enabled": basetypes.BoolType{},
-		"failure_mode": basetypes.StringType{},
-		"resolver_url": basetypes.StringType{},
+		"action":                      basetypes.StringType{},
+		"adns_enabled":                basetypes.BoolType{},
+		"disable_built_in_dns_client": basetypes.BoolType{},
+		"failure_mode":                basetypes.StringType{},
+		"hosts_file_protection":       basetypes.BoolType{},
+		"resolver_url":                basetypes.StringType{},
 	}
 }
 

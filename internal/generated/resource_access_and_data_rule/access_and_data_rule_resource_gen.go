@@ -95,14 +95,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"external_link": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"label": schema.StringAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 										Validators: []validator.String{
 											stringvalidator.LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
 									"url": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "An HTTP or HTTPS URL.",
 										MarkdownDescription: "An HTTP or HTTPS URL.",
 										Validators: []validator.String{
@@ -120,7 +122,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"title": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Dialog title.",
 								MarkdownDescription: "Dialog title.",
 								Validators: []validator.String{
@@ -142,7 +145,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"custom_label": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"color": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Hex color for the label badge.",
 								MarkdownDescription: "Hex color for the label badge.",
 								Validators: []validator.String{
@@ -161,7 +165,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 							},
 							"icon": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Icon identifier for the custom label.",
 								MarkdownDescription: "Icon identifier for the custom label.",
 								Validators: []validator.String{
@@ -229,7 +234,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Default:             booldefault.StaticBool(false),
 							},
 							"url": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "An HTTP or HTTPS URL.",
 								MarkdownDescription: "An HTTP or HTTPS URL.",
 								Validators: []validator.String{
@@ -262,14 +268,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"external_link": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"label": schema.StringAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 										Validators: []validator.String{
 											stringvalidator.LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
 									"url": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "An HTTP or HTTPS URL.",
 										MarkdownDescription: "An HTTP or HTTPS URL.",
 										Validators: []validator.String{
@@ -287,7 +295,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"title": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Dialog title.",
 								MarkdownDescription: "Dialog title.",
 								Validators: []validator.String{
@@ -336,14 +345,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -361,7 +372,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -381,7 +393,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Custom dialog text shown to the user.",
 							},
 							"redirect_to_prisma_browser": schema.BoolAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Enforce the Extension to Prisma Browser redirect for matched traffic.",
 								MarkdownDescription: "Enforce the Extension to Prisma Browser redirect for matched traffic.",
 							},
@@ -450,7 +463,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"webpage_frame": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"color": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Color of the frame border displayed around the webpage.",
 								MarkdownDescription: "Color of the frame border displayed around the webpage.",
 								Validators: []validator.String{
@@ -503,7 +517,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"application_groups": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"access_mode": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this rule applies to no or specific application groups",
 								MarkdownDescription: "Whether this rule applies to no or specific application groups",
 								Validators: []validator.String{
@@ -517,7 +532,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"application_group_ids": schema.ListAttribute{
 										ElementType: types.StringType,
-										Required:    true,
+										Optional:    true,
+										Computed:    true,
 									},
 								},
 								CustomType: SpecificType{
@@ -544,7 +560,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"external_dynamic_lists": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"access_mode": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this rule applies to no or specific external dynamic lists",
 								MarkdownDescription: "Whether this rule applies to no or specific external dynamic lists",
 								Validators: []validator.String{
@@ -558,7 +575,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"external_dynamic_list_ids": schema.ListAttribute{
 										ElementType: types.StringType,
-										Required:    true,
+										Optional:    true,
+										Computed:    true,
 									},
 								},
 								CustomType: Specific_Type{
@@ -585,7 +603,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"local_desktop": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"access_mode": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this rule applies to no, any defined, or specific local desktop apps",
 								MarkdownDescription: "Whether this rule applies to no, any defined, or specific local desktop apps",
 								Validators: []validator.String{
@@ -600,7 +619,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
 										ElementType: types.StringType,
-										Required:    true,
+										Optional:    true,
+										Computed:    true,
 									},
 								},
 								CustomType: Specific__Type{
@@ -627,7 +647,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"non_web": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"access_mode": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this rule applies to no non-web apps, any admin-defined non-web app, or specific non-web apps",
 								MarkdownDescription: "Whether this rule applies to no non-web apps, any admin-defined non-web app, or specific non-web apps",
 								Validators: []validator.String{
@@ -648,7 +669,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
 										ElementType: types.StringType,
-										Required:    true,
+										Optional:    true,
+										Computed:    true,
 									},
 								},
 								CustomType: Specific___Type{
@@ -675,7 +697,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"private": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"access_mode": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this rule applies to no, any, or specific private apps",
 								MarkdownDescription: "Whether this rule applies to no, any, or specific private apps",
 								Validators: []validator.String{
@@ -690,7 +713,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
 										ElementType: types.StringType,
-										Required:    true,
+										Optional:    true,
+										Computed:    true,
 									},
 								},
 								CustomType: Specific____Type{
@@ -717,7 +741,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					"saas": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"access_mode": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Whether this rule applies to no, any, or specific SaaS apps",
 								MarkdownDescription: "Whether this rule applies to no, any, or specific SaaS apps",
 								Validators: []validator.String{
@@ -746,7 +771,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 													Default:             booldefault.StaticBool(false),
 												},
 												"url": schema.StringAttribute{
-													Required:            true,
+													Optional:            true,
+													Computed:            true,
 													Description:         "URL pattern expression",
 													MarkdownDescription: "URL pattern expression",
 												},
@@ -870,7 +896,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"account_ids": schema.ListAttribute{
 										ElementType:         types.StringType,
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "List of allowed GitHub account IDs",
 										MarkdownDescription: "List of allowed GitHub account IDs",
 										Validators: []validator.List{
@@ -891,7 +918,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"domains": schema.ListAttribute{
 										ElementType:         types.StringType,
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "List of allowed Google domains",
 										MarkdownDescription: "List of allowed Google domains",
 										Validators: []validator.List{
@@ -912,7 +940,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"domains": schema.ListAttribute{
 										ElementType:         types.StringType,
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "List of allowed Google Cloud Console domains",
 										MarkdownDescription: "List of allowed Google Cloud Console domains",
 										Validators: []validator.List{
@@ -933,7 +962,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"domains": schema.ListAttribute{
 										ElementType:         types.StringType,
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "List of allowed Microsoft 365 domains",
 										MarkdownDescription: "List of allowed Microsoft 365 domains",
 										Validators: []validator.List{
@@ -998,7 +1028,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"workspace_names": schema.ListAttribute{
 										ElementType:         types.StringType,
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "List of allowed Slack workspace names",
 										MarkdownDescription: "List of allowed Slack workspace names",
 										Validators: []validator.List{
@@ -1097,7 +1128,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to use camera in web pages.",
 						MarkdownDescription: "Control the ability to use camera in web pages.",
 					},
@@ -1118,7 +1148,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"active": schema.BoolAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Whether this clipboard direction is configured.",
 										MarkdownDescription: "Whether this clipboard direction is configured.",
 									},
@@ -1136,14 +1167,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
-														Required: true,
+														Optional: true,
+														Computed: true,
 														Validators: []validator.String{
 															stringvalidator.LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
 													"url": schema.StringAttribute{
-														Required:            true,
+														Optional:            true,
+														Computed:            true,
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
@@ -1161,7 +1194,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Computed: true,
 											},
 											"title": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
@@ -1202,8 +1236,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											"duration_minutes": schema.StringAttribute{
 												Optional:            true,
 												Computed:            true,
-												Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 												Validators: []validator.String{
 													stringvalidator.OneOf(
 														"0",
@@ -1223,7 +1257,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											"mode": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 												MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 												Validators: []validator.String{
@@ -1272,7 +1307,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"active": schema.BoolAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Whether this clipboard direction is configured.",
 										MarkdownDescription: "Whether this clipboard direction is configured.",
 									},
@@ -1290,14 +1326,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
-														Required: true,
+														Optional: true,
+														Computed: true,
 														Validators: []validator.String{
 															stringvalidator.LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
 													"url": schema.StringAttribute{
-														Required:            true,
+														Optional:            true,
+														Computed:            true,
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
@@ -1315,7 +1353,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Computed: true,
 											},
 											"title": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
@@ -1356,8 +1395,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											"duration_minutes": schema.StringAttribute{
 												Optional:            true,
 												Computed:            true,
-												Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+												MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 												Validators: []validator.String{
 													stringvalidator.OneOf(
 														"0",
@@ -1377,7 +1416,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											"mode": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 												MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 												Validators: []validator.String{
@@ -1418,7 +1458,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control cut, copy and paste. At least one direction must be active: either dataIn.active or dataOut.active must be true.",
 						MarkdownDescription: "Control cut, copy and paste. At least one direction must be active: either dataIn.active or dataOut.active must be true.",
 					},
@@ -1461,7 +1500,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 						MarkdownDescription: "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 					},
@@ -1485,7 +1523,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console.",
 						MarkdownDescription: "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console.",
 					},
@@ -1508,7 +1545,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Expanded reference to an Enterprise DLP (EDLP) data profile.",
 						MarkdownDescription: "Expanded reference to an Enterprise DLP (EDLP) data profile.",
 					},
@@ -1525,7 +1561,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"file_download": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"action": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "How downloads are handled. allow saves the file to the user's local disk normally. useInPrismaBrowserOnly saves the file encrypted so it can only be opened inside Prisma Browser. saveToOrganizationStorage routes the download to an organization-managed cloud storage location instead of the local disk. block prevents the download.",
 										MarkdownDescription: "How downloads are handled. allow saves the file to the user's local disk normally. useInPrismaBrowserOnly saves the file encrypted so it can only be opened inside Prisma Browser. saveToOrganizationStorage routes the download to an organization-managed cloud storage location instead of the local disk. block prevents the download.",
 										Validators: []validator.String{
@@ -1571,8 +1608,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 													"duration_minutes": schema.StringAttribute{
 														Optional:            true,
 														Computed:            true,
-														Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 														Validators: []validator.String{
 															stringvalidator.OneOf(
 																"0",
@@ -1592,7 +1629,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														},
 													},
 													"mode": schema.StringAttribute{
-														Required:            true,
+														Optional:            true,
+														Computed:            true,
 														Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 														MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 														Validators: []validator.String{
@@ -1652,14 +1690,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
-														Required: true,
+														Optional: true,
+														Computed: true,
 														Validators: []validator.String{
 															stringvalidator.LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
 													"url": schema.StringAttribute{
-														Required:            true,
+														Optional:            true,
+														Computed:            true,
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
@@ -1677,7 +1717,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Computed: true,
 											},
 											"title": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
@@ -1700,7 +1741,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Attributes: map[string]schema.Attribute{
 											"hashes": schema.ListAttribute{
 												ElementType:         types.StringType,
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
 												MarkdownDescription: "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
 												Validators: []validator.List{
@@ -1709,7 +1751,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											"operator": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).",
 												MarkdownDescription: "Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).",
 												Validators: []validator.String{
@@ -1733,7 +1776,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"file_size_limit": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"operator": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Whether the rule applies to files smaller than or larger than the threshold.",
 												MarkdownDescription: "Whether the rule applies to files smaller than or larger than the threshold.",
 												Validators: []validator.String{
@@ -1759,7 +1803,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Default: stringdefault.StaticString("KB"),
 											},
 											"value": schema.Int64Attribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
 												MarkdownDescription: "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
 												Validators: []validator.Int64{
@@ -1791,7 +1836,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											"operator": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).",
 												MarkdownDescription: "Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).",
 												Validators: []validator.String{
@@ -1837,7 +1883,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"file_upload": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"action": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "How uploads are handled. allow lets any file be uploaded to the rule's apps. allowProtectedBetweenRuleApps lets a user upload only Prisma-protected files that were previously downloaded from one of this rule's web applications — keeping protected content moving only between apps that share the same scope. Requires fileDownload.action=useInPrismaBrowserOnly on a matching rule. blockOnlyProtected is the inverse — ordinary files upload normally but protected files are blocked. block prevents all uploads.",
 										MarkdownDescription: "How uploads are handled. allow lets any file be uploaded to the rule's apps. allowProtectedBetweenRuleApps lets a user upload only Prisma-protected files that were previously downloaded from one of this rule's web applications — keeping protected content moving only between apps that share the same scope. Requires fileDownload.action=useInPrismaBrowserOnly on a matching rule. blockOnlyProtected is the inverse — ordinary files upload normally but protected files are blocked. block prevents all uploads.",
 										Validators: []validator.String{
@@ -1876,8 +1923,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 													"duration_minutes": schema.StringAttribute{
 														Optional:            true,
 														Computed:            true,
-														Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+														MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 														Validators: []validator.String{
 															stringvalidator.OneOf(
 																"0",
@@ -1897,7 +1944,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														},
 													},
 													"mode": schema.StringAttribute{
-														Required:            true,
+														Optional:            true,
+														Computed:            true,
 														Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 														MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 														Validators: []validator.String{
@@ -1945,14 +1993,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											"external_link": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
 													"label": schema.StringAttribute{
-														Required: true,
+														Optional: true,
+														Computed: true,
 														Validators: []validator.String{
 															stringvalidator.LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
 													"url": schema.StringAttribute{
-														Required:            true,
+														Optional:            true,
+														Computed:            true,
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
@@ -1970,7 +2020,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Computed: true,
 											},
 											"title": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
@@ -1993,7 +2044,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Attributes: map[string]schema.Attribute{
 											"hashes": schema.ListAttribute{
 												ElementType:         types.StringType,
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
 												MarkdownDescription: "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
 												Validators: []validator.List{
@@ -2002,7 +2054,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											"operator": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).",
 												MarkdownDescription: "Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).",
 												Validators: []validator.String{
@@ -2026,7 +2079,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"file_size_limit": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"operator": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Whether the rule applies to files smaller than or larger than the threshold.",
 												MarkdownDescription: "Whether the rule applies to files smaller than or larger than the threshold.",
 												Validators: []validator.String{
@@ -2052,7 +2106,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Default: stringdefault.StaticString("KB"),
 											},
 											"value": schema.Int64Attribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
 												MarkdownDescription: "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
 												Validators: []validator.Int64{
@@ -2084,7 +2139,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											"operator": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).",
 												MarkdownDescription: "Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).",
 												Validators: []validator.String{
@@ -2134,7 +2190,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control how files enter and leave the rule's applications. Configure fileDownload and fileUpload independently — each direction owns its action, filters, prompt, MFA setting, and custom dialog text. Replaces the legacy fileDownload and fileUpload top-level controls.",
 						MarkdownDescription: "Control how files enter and leave the rule's applications. Configure fileDownload and fileUpload independently — each direction owns its action, filters, prompt, MFA setting, and custom dialog text. Replaces the legacy fileDownload and fileUpload top-level controls.",
 					},
@@ -2165,14 +2220,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -2190,7 +2247,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -2216,7 +2274,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control submission of data to Generative AI via forms.",
 						MarkdownDescription: "Control submission of data to Generative AI via forms.",
 					},
@@ -2247,14 +2304,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -2272,7 +2331,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -2294,7 +2354,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"oauth_protection": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"active": schema.BoolAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Whether OAuth protection is enabled.",
 										MarkdownDescription: "Whether OAuth protection is enabled.",
 									},
@@ -2322,7 +2383,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Prevent Exposure to malicious pages using real-time page scanning, powered by Prisma Browser's Advanced Web Protection.",
 						MarkdownDescription: "Prevent Exposure to malicious pages using real-time page scanning, powered by Prisma Browser's Advanced Web Protection.",
 					},
@@ -2363,14 +2423,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -2388,7 +2450,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -2450,7 +2513,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Prevent or detect download or upload of malicious files via Prisma Browser.",
 						MarkdownDescription: "Prevent or detect download or upload of malicious files via Prisma Browser.",
 					},
@@ -2474,7 +2536,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control the ability to use microphone in web pages.",
 						MarkdownDescription: "Control the ability to use microphone in web pages.",
 					},
@@ -2505,14 +2566,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -2530,7 +2593,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -2554,8 +2618,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -2575,7 +2639,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -2605,7 +2670,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control printing of web pages and files opened in Prisma Browser.",
 						MarkdownDescription: "Control printing of web pages and files opened in Prisma Browser.",
 					},
@@ -2642,14 +2706,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -2667,7 +2733,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -2691,8 +2758,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -2712,7 +2779,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -2742,7 +2810,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional: true,
-						Computed: true,
 					},
 					"screenshot": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -2786,8 +2853,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -2807,7 +2874,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -2837,7 +2905,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control screen capture (using snipping tools or \"print screen\"), screen recording, and screen sharing using video conferencing tools.",
 						MarkdownDescription: "Control screen capture (using snipping tools or \"print screen\"), screen recording, and screen sharing using video conferencing tools.",
 					},
@@ -2861,7 +2928,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control whether tab content from scoped applications can be shared with the AI Assistant.",
 						MarkdownDescription: "Control whether tab content from scoped applications can be shared with the AI Assistant.",
 					},
@@ -2892,14 +2958,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -2917,7 +2985,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -2941,8 +3010,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -2962,7 +3031,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -2992,7 +3062,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible.",
 						MarkdownDescription: "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible.",
 					},
@@ -3025,7 +3094,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 						MarkdownDescription: "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
 					},
@@ -3046,7 +3114,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"name": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "Human-readable name of the element being hidden.",
 											MarkdownDescription: "Human-readable name of the element being hidden.",
 											Validators: []validator.String{
@@ -3055,7 +3124,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										"selector": schema.StringAttribute{
-											Required:            true,
+											Optional:            true,
+											Computed:            true,
 											Description:         "CSS selector identifying the element to hide on the page.",
 											MarkdownDescription: "CSS selector identifying the element to hide on the page.",
 											Validators: []validator.String{
@@ -3085,7 +3155,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control webpage functionality by removing or hiding selected elements from end users, ensuring only authorized actions remain available.",
 						MarkdownDescription: "Control webpage functionality by removing or hiding selected elements from end users, ensuring only authorized actions remain available.",
 					},
@@ -3116,8 +3185,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -3137,7 +3206,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -3179,7 +3249,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional: true,
-						Computed: true,
 					},
 					"webpage_watermarking": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -3283,7 +3352,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device).",
 						MarkdownDescription: "Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device).",
 					},
@@ -3294,7 +3362,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Optional:            true,
-				Computed:            true,
 				Description:         "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled.",
 				MarkdownDescription: "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled.",
 			},
@@ -3309,8 +3376,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
-				Description:         "The unique identifier of the created resource (PULID, 29 chars).",
-				MarkdownDescription: "The unique identifier of the created resource (PULID, 29 chars).",
+				Description:         "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
+				MarkdownDescription: "Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.",
 			},
 			"login_controls": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -3349,14 +3416,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -3374,7 +3443,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -3397,8 +3467,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "Email domains the action applies to (e.g. \"@company.com\").",
-								MarkdownDescription: "Email domains the action applies to (e.g. \"@company.com\").",
+								Description:         "Email domains the action applies to (e.g. \"@company.com\"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in \"www\", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\").",
+								MarkdownDescription: "Email domains the action applies to (e.g. \"@company.com\"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in \"www\", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\").",
 								Validators: []validator.List{
 									listvalidator.UniqueValues(),
 								},
@@ -3420,8 +3490,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -3441,7 +3511,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -3471,7 +3542,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control logging in to applications and websites via Prisma Browser.",
 						MarkdownDescription: "Control logging in to applications and websites via Prisma Browser.",
 					},
@@ -3504,14 +3574,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -3529,7 +3601,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -3563,8 +3636,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -3584,7 +3657,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -3614,7 +3688,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control identity-provider (SSO/SAML) logins via Prisma Browser.",
 						MarkdownDescription: "Control identity-provider (SSO/SAML) logins via Prisma Browser.",
 					},
@@ -3645,14 +3718,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -3670,7 +3745,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -3700,8 +3776,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -3721,7 +3797,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -3751,7 +3828,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control logging in to applications with a passkey.",
 						MarkdownDescription: "Control logging in to applications with a passkey.",
 					},
@@ -3782,14 +3858,16 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"external_link": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"label": schema.StringAttribute{
-												Required: true,
+												Optional: true,
+												Computed: true,
 												Validators: []validator.String{
 													stringvalidator.LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
 											"url": schema.StringAttribute{
-												Required:            true,
+												Optional:            true,
+												Computed:            true,
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
@@ -3807,7 +3885,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed: true,
 									},
 									"title": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
@@ -3830,8 +3909,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain; internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
-								MarkdownDescription: "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain; internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
+								Description:         "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
+								MarkdownDescription: "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
 								Validators: []validator.List{
 									listvalidator.UniqueValues(),
 								},
@@ -3857,8 +3936,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 									"duration_minutes": schema.StringAttribute{
 										Optional:            true,
 										Computed:            true,
-										Description:         "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
-										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										Description:         "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
+										MarkdownDescription: "How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.",
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"0",
@@ -3878,7 +3957,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"mode": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										MarkdownDescription: "What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.",
 										Validators: []validator.String{
@@ -3908,7 +3988,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Computed:            true,
 						Description:         "Control consumer social login (OAuth) providers via Prisma Browser.",
 						MarkdownDescription: "Control consumer social login (OAuth) providers via Prisma Browser.",
 					},
@@ -3919,7 +3998,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Optional:            true,
-				Computed:            true,
 				Description:         "Login controls for access-and-data rules.",
 				MarkdownDescription: "Login controls for access-and-data rules.",
 			},
@@ -3951,7 +4029,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"anchor": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"id": schema.StringAttribute{
-										Required:            true,
+										Optional:            true,
+										Computed:            true,
 										Description:         "The entity ID of the anchor item.",
 										MarkdownDescription: "The entity ID of the anchor item.",
 										Validators: []validator.String{
@@ -3960,7 +4039,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									"type_": schema.StringAttribute{
-										Required: true,
+										Optional: true,
+										Computed: true,
 										Validators: []validator.String{
 											stringvalidator.OneOf(
 												"Rule",
@@ -3978,7 +4058,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed: true,
 							},
 							"position": schema.StringAttribute{
-								Required:            true,
+								Optional:            true,
+								Computed:            true,
 								Description:         "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								MarkdownDescription: "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.",
 								Validators: []validator.String{
@@ -4006,7 +4087,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								AttrTypes: TargetValue{}.AttributeTypes(ctx),
 							},
 						},
-						Required: true,
+						Optional: true,
+						Computed: true,
 					},
 				},
 				CustomType: PositioningType{
@@ -4186,6 +4268,18 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"tracking": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
+					"data_snippet": schema.BoolAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+						MarkdownDescription: "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+					},
+					"evidence_storage": schema.BoolAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+						MarkdownDescription: "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+					},
 					"evidence_type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
@@ -63097,6 +63191,42 @@ func (t TrackingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 
 	attributes := in.Attributes()
 
+	dataSnippetAttribute, ok := attributes["data_snippet"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`data_snippet is missing from object`)
+
+		return nil, diags
+	}
+
+	dataSnippetVal, ok := dataSnippetAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`data_snippet expected to be basetypes.BoolValue, was: %T`, dataSnippetAttribute))
+	}
+
+	evidenceStorageAttribute, ok := attributes["evidence_storage"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`evidence_storage is missing from object`)
+
+		return nil, diags
+	}
+
+	evidenceStorageVal, ok := evidenceStorageAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`evidence_storage expected to be basetypes.BoolValue, was: %T`, evidenceStorageAttribute))
+	}
+
 	evidenceTypeAttribute, ok := attributes["evidence_type"]
 
 	if !ok {
@@ -63210,6 +63340,8 @@ func (t TrackingType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 	}
 
 	return TrackingValue{
+		DataSnippet:                  dataSnippetVal,
+		EvidenceStorage:              evidenceStorageVal,
 		EvidenceType:                 evidenceTypeVal,
 		LogLevel:                     logLevelVal,
 		SessionRecording:             sessionRecordingVal,
@@ -63283,6 +63415,42 @@ func NewTrackingValue(attributeTypes map[string]attr.Type, attributes map[string
 		return NewTrackingValueUnknown(), diags
 	}
 
+	dataSnippetAttribute, ok := attributes["data_snippet"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`data_snippet is missing from object`)
+
+		return NewTrackingValueUnknown(), diags
+	}
+
+	dataSnippetVal, ok := dataSnippetAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`data_snippet expected to be basetypes.BoolValue, was: %T`, dataSnippetAttribute))
+	}
+
+	evidenceStorageAttribute, ok := attributes["evidence_storage"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`evidence_storage is missing from object`)
+
+		return NewTrackingValueUnknown(), diags
+	}
+
+	evidenceStorageVal, ok := evidenceStorageAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`evidence_storage expected to be basetypes.BoolValue, was: %T`, evidenceStorageAttribute))
+	}
+
 	evidenceTypeAttribute, ok := attributes["evidence_type"]
 
 	if !ok {
@@ -63396,6 +63564,8 @@ func NewTrackingValue(attributeTypes map[string]attr.Type, attributes map[string
 	}
 
 	return TrackingValue{
+		DataSnippet:                  dataSnippetVal,
+		EvidenceStorage:              evidenceStorageVal,
 		EvidenceType:                 evidenceTypeVal,
 		LogLevel:                     logLevelVal,
 		SessionRecording:             sessionRecordingVal,
@@ -63474,6 +63644,8 @@ func (t TrackingType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = TrackingValue{}
 
 type TrackingValue struct {
+	DataSnippet                  basetypes.BoolValue   `tfsdk:"data_snippet"`
+	EvidenceStorage              basetypes.BoolValue   `tfsdk:"evidence_storage"`
 	EvidenceType                 basetypes.StringValue `tfsdk:"evidence_type"`
 	LogLevel                     basetypes.StringValue `tfsdk:"log_level"`
 	SessionRecording             basetypes.BoolValue   `tfsdk:"session_recording"`
@@ -63484,11 +63656,13 @@ type TrackingValue struct {
 }
 
 func (v TrackingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 6)
+	attrTypes := make(map[string]tftypes.Type, 8)
 
 	var val tftypes.Value
 	var err error
 
+	attrTypes["data_snippet"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["evidence_storage"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["evidence_type"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["log_level"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["session_recording"] = basetypes.BoolType{}.TerraformType(ctx)
@@ -63500,7 +63674,23 @@ func (v TrackingValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 6)
+		vals := make(map[string]tftypes.Value, 8)
+
+		val, err = v.DataSnippet.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["data_snippet"] = val
+
+		val, err = v.EvidenceStorage.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["evidence_storage"] = val
 
 		val, err = v.EvidenceType.ToTerraformValue(ctx)
 
@@ -63580,6 +63770,8 @@ func (v TrackingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
+		"data_snippet":                     basetypes.BoolType{},
+		"evidence_storage":                 basetypes.BoolType{},
 		"evidence_type":                    basetypes.StringType{},
 		"log_level":                        basetypes.StringType{},
 		"session_recording":                basetypes.BoolType{},
@@ -63599,6 +63791,8 @@ func (v TrackingValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
+			"data_snippet":                     v.DataSnippet,
+			"evidence_storage":                 v.EvidenceStorage,
 			"evidence_type":                    v.EvidenceType,
 			"log_level":                        v.LogLevel,
 			"session_recording":                v.SessionRecording,
@@ -63623,6 +63817,14 @@ func (v TrackingValue) Equal(o attr.Value) bool {
 
 	if v.state != attr.ValueStateKnown {
 		return true
+	}
+
+	if !v.DataSnippet.Equal(other.DataSnippet) {
+		return false
+	}
+
+	if !v.EvidenceStorage.Equal(other.EvidenceStorage) {
+		return false
 	}
 
 	if !v.EvidenceType.Equal(other.EvidenceType) {
@@ -63662,6 +63864,8 @@ func (v TrackingValue) Type(ctx context.Context) attr.Type {
 
 func (v TrackingValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
+		"data_snippet":                     basetypes.BoolType{},
+		"evidence_storage":                 basetypes.BoolType{},
 		"evidence_type":                    basetypes.StringType{},
 		"log_level":                        basetypes.StringType{},
 		"session_recording":                basetypes.BoolType{},

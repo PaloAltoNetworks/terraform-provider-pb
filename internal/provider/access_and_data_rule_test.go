@@ -386,3 +386,81 @@ func TestAccAccessAndDataRule_maximal(t *testing.T) {
 		})
 	}
 }
+
+func testAccAccessAndDataRuleConfig_controlRemoval(rName string, microphone bool) string {
+	mic := ""
+	if microphone {
+		mic = `    microphone = { action = "block" }`
+	}
+	return fmt.Sprintf(`
+resource "pb_access_and_data_rule" "test" {
+  name = %[1]q
+  mode = "active"
+
+  scope        = { users = { is_any = true } }
+  access       = { action = "allow" }
+  applications = { saas = { access_mode = "any" } }
+  tracking     = { log_level = "on" }
+
+  data_controls = {
+    camera = { action = "block" }
+%[2]s
+
+    # clipboard is configured but leaves most of its fields unset. Those are
+    # Optional+Computed, so they go unknown and are pinned — which is the case
+    # removing microphone has to survive.
+    clipboard = {
+      data_in  = { active = true, action = "allow" }
+      data_out = { active = true, action = "block" }
+    }
+  }
+}
+`, rName, mic)
+}
+
+// Deleting one control from a configured data_controls really deletes it.
+//
+// Worth keeping even though nothing under data_controls is pinned any more: it is
+// the property the Optional change on the controls exists to provide, and it broke
+// under every earlier arrangement. With the controls Optional+Computed and the
+// subtree pinned, this failed with "expected nil value for Null check, got: map" --
+// the deleted control came back from prior state.
+//
+// clipboard stays configured on purpose, with most of its fields unset, so the
+// step also covers a control whose children the server fills in.
+func TestAccAccessAndDataRule_removesAWholeControl(t *testing.T) {
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckAccessAndDataRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccAccessAndDataRuleConfig_controlRemoval(rName, true),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(accessAndDataRuleResourceName,
+						tfjsonpath.New("data_controls").AtMapKey("microphone").AtMapKey("action"),
+						knownvalue.StringExact("block")),
+				},
+			},
+			{
+				// microphone is gone from the configuration.
+				Config: testAccAccessAndDataRuleConfig_controlRemoval(rName, false),
+				ConfigStateChecks: []statecheck.StateCheck{
+					// The deleted control is really gone, not restored by the pin.
+					statecheck.ExpectKnownValue(accessAndDataRuleResourceName,
+						tfjsonpath.New("data_controls").AtMapKey("microphone"), knownvalue.Null()),
+					// Its neighbours are untouched.
+					statecheck.ExpectKnownValue(accessAndDataRuleResourceName,
+						tfjsonpath.New("data_controls").AtMapKey("camera").AtMapKey("action"),
+						knownvalue.StringExact("block")),
+					statecheck.ExpectKnownValue(accessAndDataRuleResourceName,
+						tfjsonpath.New("data_controls").AtMapKey("clipboard").
+							AtMapKey("data_out").AtMapKey("action"),
+						knownvalue.StringExact("block")),
+				},
+			},
+		},
+	})
+}

@@ -21,6 +21,7 @@ import (
 type customizationControlsBody struct {
 	AdminMessages                       *customizationAdminMessagesBody                       `json:"adminMessages,omitempty"`
 	AiAssistant                         *customizationAiAssistantBody                         `json:"aiAssistant,omitempty"`
+	AuthProxy                           *customizationActionBody                              `json:"authProxy,omitempty"`
 	AutoLaunchExternalApplications      *customizationAutoLaunchExternalApplicationsBody      `json:"autoLaunchExternalApplications,omitempty"`
 	AutomaticClientCertificateSelection *customizationAutomaticClientCertificateSelectionBody `json:"automaticClientCertificateSelection,omitempty"`
 	BackgroundImage                     *customizationBackgroundImageBody                     `json:"backgroundImage,omitempty"`
@@ -52,6 +53,7 @@ type customizationControlsBody struct {
 	NewTabPage                          *customizationNewTabPageBody                          `json:"newTabPage,omitempty"`
 	OnBrowserStartup                    *customizationOnBrowserStartupBody                    `json:"onBrowserStartup,omitempty"`
 	OnboardingWizard                    *customizationOnboardingWizardBody                    `json:"onboardingWizard,omitempty"`
+	OnboardingWizardMobile              *customizationOnboardingWizardMobileBody              `json:"onboardingWizardMobile,omitempty"`
 	PageTranslationGoogleTranslate      *customizationActionBody                              `json:"pageTranslationGoogleTranslate,omitempty"`
 	PrismaBrowserDesktopExtender        *customizationPrismaBrowserDesktopExtenderBody        `json:"prismaBrowserDesktopExtender,omitempty"`
 	ProfileSync                         *customizationProfileSyncBody                         `json:"profileSync,omitempty"`
@@ -77,6 +79,7 @@ func customizationControlsToBody(ctx context.Context, c gen.ControlsValue, diags
 	return &customizationControlsBody{
 		AdminMessages:                       customizationAdminMessagesToBody(ctx, c.AdminMessages, diags),
 		AiAssistant:                         customizationAiAssistantToBody(ctx, c.AiAssistant, diags),
+		AuthProxy:                           customizationActionToBody(ctx, c.AuthProxy, diags),
 		AutoLaunchExternalApplications:      customizationAutoLaunchExternalApplicationsToBody(ctx, c.AutoLaunchExternalApplications, diags),
 		AutomaticClientCertificateSelection: customizationAutomaticClientCertificateSelectionToBody(ctx, c.AutomaticClientCertificateSelection, diags),
 		BackgroundImage:                     customizationBackgroundImageToBody(ctx, c.BackgroundImage, diags),
@@ -108,6 +111,7 @@ func customizationControlsToBody(ctx context.Context, c gen.ControlsValue, diags
 		NewTabPage:                          customizationNewTabPageToBody(ctx, c.NewTabPage, diags),
 		OnBrowserStartup:                    customizationOnBrowserStartupToBody(ctx, c.OnBrowserStartup, diags),
 		OnboardingWizard:                    customizationOnboardingWizardToBody(ctx, c.OnboardingWizard, diags),
+		OnboardingWizardMobile:              customizationOnboardingWizardMobileToBody(ctx, c.OnboardingWizardMobile, diags),
 		PageTranslationGoogleTranslate:      customizationActionToBody(ctx, c.PageTranslationGoogleTranslate, diags),
 		PrismaBrowserDesktopExtender:        customizationPrismaBrowserDesktopExtenderToBody(ctx, c.PrismaBrowserDesktopExtender, diags),
 		ProfileSync:                         customizationProfileSyncToBody(ctx, c.ProfileSync, diags),
@@ -145,6 +149,7 @@ func customizationControlsToState(ctx context.Context, sent, got *customizationC
 	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
 		"admin_messages":                         customizationAdminMessagesToState(ctx, sent.AdminMessages, got.AdminMessages, childTypes(attrTypes, "admin_messages"), diags),
 		"ai_assistant":                           customizationAiAssistantToState(ctx, sent.AiAssistant, got.AiAssistant, childTypes(attrTypes, "ai_assistant"), diags),
+		"auth_proxy":                             customizationActionToState(sent.AuthProxy, got.AuthProxy, childTypes(attrTypes, "auth_proxy"), diags),
 		"auto_launch_external_applications":      customizationAutoLaunchExternalApplicationsToState(ctx, sent.AutoLaunchExternalApplications, got.AutoLaunchExternalApplications, childTypes(attrTypes, "auto_launch_external_applications"), diags),
 		"automatic_client_certificate_selection": customizationAutomaticClientCertificateSelectionToState(ctx, sent.AutomaticClientCertificateSelection, got.AutomaticClientCertificateSelection, childTypes(attrTypes, "automatic_client_certificate_selection"), diags),
 		"background_image":                       customizationBackgroundImageToState(sent.BackgroundImage, got.BackgroundImage, childTypes(attrTypes, "background_image"), diags),
@@ -176,6 +181,7 @@ func customizationControlsToState(ctx context.Context, sent, got *customizationC
 		"new_tab_page":                           customizationNewTabPageToState(sent.NewTabPage, got.NewTabPage, childTypes(attrTypes, "new_tab_page"), diags),
 		"on_browser_startup":                     customizationOnBrowserStartupToState(sent.OnBrowserStartup, got.OnBrowserStartup, childTypes(attrTypes, "on_browser_startup"), diags),
 		"onboarding_wizard":                      customizationOnboardingWizardToState(sent.OnboardingWizard, got.OnboardingWizard, childTypes(attrTypes, "onboarding_wizard"), diags),
+		"onboarding_wizard_mobile":               customizationOnboardingWizardMobileToState(sent.OnboardingWizardMobile, got.OnboardingWizardMobile, childTypes(attrTypes, "onboarding_wizard_mobile"), diags),
 		"page_translation_google_translate":      customizationActionToState(sent.PageTranslationGoogleTranslate, got.PageTranslationGoogleTranslate, childTypes(attrTypes, "page_translation_google_translate"), diags),
 		"prisma_browser_desktop_extender":        customizationPrismaBrowserDesktopExtenderToState(ctx, sent.PrismaBrowserDesktopExtender, got.PrismaBrowserDesktopExtender, childTypes(attrTypes, "prisma_browser_desktop_extender"), diags),
 		"profile_sync":                           customizationProfileSyncToState(sent.ProfileSync, got.ProfileSync, childTypes(attrTypes, "profile_sync"), diags),

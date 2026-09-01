@@ -44,7 +44,7 @@ resource "pb_customization_rule" "example" {
 
 ### Read-Only
 
-- `id` (String) The unique identifier of the created resource (PULID, 29 chars).
+- `id` (String) Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.
 - `policy_profile` (Attributes) The linked policy profile (see [below for nested schema](#nestedatt--policy_profile))
 - `priority` (Number) Order position of the rule in the list
 - `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
@@ -56,6 +56,7 @@ Optional:
 
 - `admin_messages` (Attributes) Control whether admin messages appear on the new tab page. (see [below for nested schema](#nestedatt--controls--admin_messages))
 - `ai_assistant` (Attributes) Configure the built-in AI Assistant for matched users. (see [below for nested schema](#nestedatt--controls--ai_assistant))
+- `auth_proxy` (Attributes) Enforce that SSO-protected web applications are reachable only from Prisma Browser, using IP-based enforcement. (see [below for nested schema](#nestedatt--controls--auth_proxy))
 - `auto_launch_external_applications` (Attributes) Control whether websites can open external desktop apps without prompting users. (see [below for nested schema](#nestedatt--controls--auto_launch_external_applications))
 - `automatic_client_certificate_selection` (Attributes) Automatically selects matching client certificates for specified URLs to facilitate seamless authentication. (see [below for nested schema](#nestedatt--controls--automatic_client_certificate_selection))
 - `background_image` (Attributes) Set new tab page background (see [below for nested schema](#nestedatt--controls--background_image))
@@ -82,11 +83,12 @@ Optional:
 - `identity_provider_synced_shortcuts` (Attributes) Display a user's IDP synced company assigned applications as shortcuts on their New Tab page. (see [below for nested schema](#nestedatt--controls--identity_provider_synced_shortcuts))
 - `incognito` (Attributes) Control the ability to open Prisma Browser in Incognito mode. (see [below for nested schema](#nestedatt--controls--incognito))
 - `internal_network_detection` (Attributes) Configure internal network detection to ensure traffic is routed in an optimal way. (see [below for nested schema](#nestedatt--controls--internal_network_detection))
-- `managed_shortcuts` (Attributes) Set the applications that appear on the new tab page and in bookmarks. (see [below for nested schema](#nestedatt--controls--managed_shortcuts))
+- `managed_shortcuts` (Attributes) Set the applications that appear on the new tab page and in bookmarks. When the enhanced sections feature is enabled, use `pinnedShortcuts` and `sections` instead of `shortcuts`. `shortcuts` and `pinnedShortcuts`/`sections` are mutually exclusive. (see [below for nested schema](#nestedatt--controls--managed_shortcuts))
 - `microsoft_auto_sso` (Attributes) Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account. (see [below for nested schema](#nestedatt--controls--microsoft_auto_sso))
 - `new_tab_page` (Attributes) Set the type of page when a new Prisma Browser or tab is opened. (see [below for nested schema](#nestedatt--controls--new_tab_page))
 - `on_browser_startup` (Attributes) Control the browser's 'On Startup' settings (see [below for nested schema](#nestedatt--controls--on_browser_startup))
 - `onboarding_wizard` (Attributes) Configure the end-user onboarding wizard. (see [below for nested schema](#nestedatt--controls--onboarding_wizard))
+- `onboarding_wizard_mobile` (Attributes) Configure the end-user onboarding wizard for mobile devices. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile))
 - `page_translation_google_translate` (Attributes) Control the Google Translation banner on foreign-language pages. (see [below for nested schema](#nestedatt--controls--page_translation_google_translate))
 - `prisma_browser_desktop_extender` (Attributes) Control the use of Prisma Browser Local Extender (PABL). (see [below for nested schema](#nestedatt--controls--prisma_browser_desktop_extender))
 - `profile_sync` (Attributes) Set up user profile sync across all the devices a user is logged in to. (see [below for nested schema](#nestedatt--controls--profile_sync))
@@ -117,15 +119,12 @@ Optional:
 <a id="nestedatt--controls--admin_messages--messages"></a>
 ### Nested Schema for `controls.admin_messages.messages`
 
-Required:
-
-- `description` (String) Message body displayed on the new tab page
-- `title` (String) Message title displayed on the new tab page
-
 Optional:
 
+- `description` (String) Message body displayed on the new tab page
 - `external_link` (String) Optional URL linked from the message. Must be provided together with externalLinkName.
 - `external_link_name` (String) Optional link name for the message URL. Must be provided together with externalLink.
+- `title` (String) Message title displayed on the new tab page
 
 
 
@@ -146,7 +145,7 @@ Optional:
 <a id="nestedatt--controls--ai_assistant--provider_models"></a>
 ### Nested Schema for `controls.ai_assistant.provider_models`
 
-Required:
+Optional:
 
 - `model_ids` (List of String) Model names exposed from the selected provider. Each value is trimmed, must contain a non-whitespace character, and must exist on that provider.
 - `provider_id` (String) ID of a configured AI provider integration. The value is trimmed, must contain a non-whitespace character, and may appear only once in providerModels.
@@ -160,6 +159,14 @@ Optional:
 - `prompt_content` (Boolean)
 - `response_content` (Boolean)
 
+
+
+<a id="nestedatt--controls--auth_proxy"></a>
+### Nested Schema for `controls.auth_proxy`
+
+Required:
+
+- `action` (String) The action for this control.
 
 
 <a id="nestedatt--controls--auto_launch_external_applications"></a>
@@ -176,7 +183,7 @@ Optional:
 <a id="nestedatt--controls--auto_launch_external_applications--rules"></a>
 ### Nested Schema for `controls.auto_launch_external_applications.rules`
 
-Required:
+Optional:
 
 - `allowed_origins` (List of String) Origins allowed to launch the protocol without prompting
 - `protocol` (String) External application protocol scheme
@@ -197,7 +204,7 @@ Optional:
 <a id="nestedatt--controls--automatic_client_certificate_selection--rules"></a>
 ### Nested Schema for `controls.automatic_client_certificate_selection.rules`
 
-Required:
+Optional:
 
 - `filter` (Attributes) Certificate matching criteria for the URL set (see [below for nested schema](#nestedatt--controls--automatic_client_certificate_selection--rules--filter))
 - `url_patterns` (List of String) URL patterns where matching client certificates are selected automatically
@@ -386,20 +393,17 @@ Optional:
 <a id="nestedatt--controls--custom_texts--overrides"></a>
 ### Nested Schema for `controls.custom_texts.overrides`
 
-Required:
-
-- `trigger` (String) Trigger whose default text is overridden
-
 Optional:
 
 - `description` (String) Replacement body text for the selected trigger
 - `link` (Attributes) Optional external link shown with the custom text (see [below for nested schema](#nestedatt--controls--custom_texts--overrides--link))
 - `title` (String) Replacement title for the selected trigger
+- `trigger` (String) Trigger whose default text is overridden
 
 <a id="nestedatt--controls--custom_texts--overrides--link"></a>
 ### Nested Schema for `controls.custom_texts.overrides.link`
 
-Required:
+Optional:
 
 - `label` (String) Link text displayed to the end user
 - `url` (String) Link destination URL
@@ -463,7 +467,7 @@ Optional:
 <a id="nestedatt--controls--deployment_upgrade--pinned_versions"></a>
 ### Nested Schema for `controls.deployment_upgrade.pinned_versions`
 
-Required:
+Optional:
 
 - `mac` (String) Pinned macOS browser version
 - `windows` (String) Pinned Windows browser version
@@ -492,7 +496,7 @@ Optional:
 <a id="nestedatt--controls--enterprise_browser_policies--policies"></a>
 ### Nested Schema for `controls.enterprise_browser_policies.policies`
 
-Required:
+Optional:
 
 - `policy` (String) Policy name from the Chromium policy catalog
 - `value` (String) Policy value — can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/ Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({"key": "value"})`.
@@ -589,7 +593,7 @@ Optional:
 <a id="nestedatt--controls--internal_network_detection--host_detection"></a>
 ### Nested Schema for `controls.internal_network_detection.host_detection`
 
-Required:
+Optional:
 
 - `expected_ip_addresses` (List of String) Expected IPv4 addresses for the resolved FQDN.
 - `fqdn` (String) Internal-only FQDN to resolve.
@@ -605,65 +609,51 @@ Required:
 
 Optional:
 
-- `pinned_shortcuts` (Attributes List) Applications pinned to the top of the new tab page. Maximum 16 items. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--pinned_shortcuts))
-- `sections` (Attributes List) Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections))
-- `shortcuts` (Attributes List) Managed shortcuts shown on the new tab page and in bookmarks. Required when mode is setShortcuts. Must not be set when mode is noShortcuts. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--shortcuts))
+- `pinned_shortcuts` (Attributes List) Applications pinned to the top of the new tab page. Maximum 16 items. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--pinned_shortcuts))
+- `sections` (Attributes List) Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section. Sections appear in the order provided. System sections not included are automatically appended with visible=true. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both. System sections are identified by name: "Identity Provider Synced", "Private Applications", "Desktop Applications", "Remote Connections". All other names are treated as custom sections. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections))
+- `shortcuts` (Attributes List) Managed shortcuts shown on the new tab page and in bookmarks. Mutually exclusive with pinnedShortcuts and sections — provide one or the other. When the enhanced sections feature is enabled, shortcuts provided here are displayed as a "Company Shortcuts" section on the new tab page by the browser extension. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--shortcuts))
 
 <a id="nestedatt--controls--managed_shortcuts--pinned_shortcuts"></a>
 ### Nested Schema for `controls.managed_shortcuts.pinned_shortcuts`
 
-Required:
-
-- `name` (String) Pinned shortcut display name
-- `url` (String) Pinned shortcut destination URL
-
 Optional:
 
+- `name` (String) Pinned shortcut display name
 - `shortcut_icon_id` (String) Shortcut icon asset identifier
+- `url` (String) Pinned shortcut destination URL
 
 
 <a id="nestedatt--controls--managed_shortcuts--sections"></a>
 ### Nested Schema for `controls.managed_shortcuts.sections`
 
-Required:
-
-- `id` (String) Unique section identifier
-- `name` (String) Section display name
-- `position` (Number) Display order
-- `type_` (String) Section type
-- `visible` (Boolean) Whether the section is visible on the NTP
-
 Optional:
 
-- `application_group_ids` (List of String) IDs of linked application groups. When set, section apps are resolved from group membership at serve-time.
-- `apps` (Attributes List) Applications in this section (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections--apps))
+- `application_group_ids` (List of String) ID of a linked application group. Mutually exclusive with apps. When set, the PAPI GET response returns this ID as stored. Resolved apps from group membership are added to the browser policy payload delivered to endpoints. Must not be set for system sections.
+- `apps` (Attributes List) Applications in this section. Required for custom sections unless applicationGroupIds is set. Must not be set for system sections (their content is platform-supplied). (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections--apps))
+- `id` (String) Unique section identifier
+- `name` (String) Section display name. System sections are identified by name: "Identity Provider Synced", "Private Applications", "Desktop Applications", "Remote Connections". Any other name creates a custom section.
+- `visible` (Boolean) Whether the section is visible on the NTP
 
 <a id="nestedatt--controls--managed_shortcuts--sections--apps"></a>
 ### Nested Schema for `controls.managed_shortcuts.sections.apps`
 
-Required:
-
-- `name` (String) Application display name
-- `url` (String) Application destination URL
-
 Optional:
 
+- `name` (String) Application display name
 - `shortcut_icon_id` (String) Shortcut icon asset identifier
+- `url` (String) Application destination URL
 
 
 
 <a id="nestedatt--controls--managed_shortcuts--shortcuts"></a>
 ### Nested Schema for `controls.managed_shortcuts.shortcuts`
 
-Required:
-
-- `name` (String) Shortcut display name
-- `url` (String) Shortcut destination URL
-
 Optional:
 
+- `name` (String) Shortcut display name
 - `pinned` (Boolean) Whether the shortcut is pinned
 - `shortcut_icon_id` (String) Shortcut icon asset identifier
+- `url` (String) Shortcut destination URL
 
 
 
@@ -714,7 +704,7 @@ Optional:
 <a id="nestedatt--controls--onboarding_wizard--steps"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps`
 
-Required:
+Optional:
 
 - `customize` (Attributes) Customize step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard--steps--customize))
 - `extension` (Attributes) Popup extensions & Notifications step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard--steps--extension))
@@ -728,7 +718,7 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--customize"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.customize`
 
-Required:
+Optional:
 
 - `enabled` (Boolean) Whether the Customize step is enabled.
 
@@ -736,7 +726,7 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--extension"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.extension`
 
-Required:
+Optional:
 
 - `enabled` (Boolean) Whether the Popup extensions & Notifications step is enabled.
 
@@ -744,7 +734,7 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--import_"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.import_`
 
-Required:
+Optional:
 
 - `enabled` (Boolean) Whether the Import step is enabled.
 
@@ -752,7 +742,7 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--mobile"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.mobile`
 
-Required:
+Optional:
 
 - `enabled` (Boolean) Whether the Mobile & Sync step is enabled.
 
@@ -760,7 +750,7 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--password_manager"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.password_manager`
 
-Required:
+Optional:
 
 - `enabled` (Boolean) Whether the Password Manager step is enabled.
 
@@ -768,7 +758,7 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--policy"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.policy`
 
-Required:
+Optional:
 
 - `enabled` (Boolean) Whether the Labels & Policy indicator step is enabled.
 
@@ -776,7 +766,7 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--restriction"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.restriction`
 
-Required:
+Optional:
 
 - `enabled` (Boolean) Whether the Restrictions step is enabled.
 
@@ -784,24 +774,67 @@ Required:
 <a id="nestedatt--controls--onboarding_wizard--steps--welcome"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.welcome`
 
-Required:
-
-- `enabled` (Boolean) Whether the Welcome step is enabled.
-
 Optional:
 
 - `description` (String) Custom description for the Welcome step.
+- `enabled` (Boolean) Whether the Welcome step is enabled.
 - `link` (Attributes) Optional Welcome step link. (see [below for nested schema](#nestedatt--controls--onboarding_wizard--steps--welcome--link))
 - `title` (String) Custom title for the Welcome step.
 
 <a id="nestedatt--controls--onboarding_wizard--steps--welcome--link"></a>
 ### Nested Schema for `controls.onboarding_wizard.steps.welcome.link`
 
-Required:
+Optional:
 
 - `label` (String) Link label.
 - `url` (String) Link URL. An http(s) URL or a schemeless host.
 
+
+
+
+
+<a id="nestedatt--controls--onboarding_wizard_mobile"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile`
+
+Required:
+
+- `enabled` (Boolean) Whether the mobile onboarding wizard is enabled.
+
+Optional:
+
+- `steps` (Attributes) Mobile onboarding wizard steps shown to end users. Required when enabled is true. Must not be set when enabled is false. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps))
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps`
+
+Optional:
+
+- `cross_website_tracking` (Attributes) Allow Cross-Website Tracking (iOS only) step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps--cross_website_tracking))
+- `language` (Attributes) Set your language step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps--language))
+- `policy` (Attributes) Your organization's policy step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps--policy))
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps--cross_website_tracking"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps.cross_website_tracking`
+
+Optional:
+
+- `enabled` (Boolean) Whether the Allow Cross-Website Tracking step is enabled.
+
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps--language"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps.language`
+
+Optional:
+
+- `enabled` (Boolean) Whether the Set your language step is enabled.
+
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps--policy"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps.policy`
+
+Optional:
+
+- `enabled` (Boolean) Whether the Your organization's policy step is enabled.
 
 
 
@@ -837,7 +870,7 @@ Optional:
 <a id="nestedatt--controls--prisma_browser_desktop_extender--exclusions--processes"></a>
 ### Nested Schema for `controls.prisma_browser_desktop_extender.exclusions.processes`
 
-Required:
+Optional:
 
 - `name` (String) Process path or name.
 
@@ -845,7 +878,7 @@ Required:
 <a id="nestedatt--controls--prisma_browser_desktop_extender--exclusions--suppressed_processes"></a>
 ### Nested Schema for `controls.prisma_browser_desktop_extender.exclusions.suppressed_processes`
 
-Required:
+Optional:
 
 - `name` (String) Process path or name.
 
@@ -924,7 +957,7 @@ Optional:
 <a id="nestedatt--controls--search_engine_content_filtering--engines"></a>
 ### Nested Schema for `controls.search_engine_content_filtering.engines`
 
-Required:
+Optional:
 
 - `name` (String) Search engine name.
 
@@ -952,15 +985,12 @@ Optional:
 <a id="nestedatt--controls--sidebar--shortcuts"></a>
 ### Nested Schema for `controls.sidebar.shortcuts`
 
-Required:
-
-- `name` (String) Display name of the sidebar shortcut
-- `url` (String) Destination URL for the sidebar shortcut
-
 Optional:
 
+- `name` (String) Display name of the sidebar shortcut
 - `open_in_sideview` (Boolean) Whether the shortcut opens in side view by default rather than full view
 - `shortcut_icon_id` (String) Icon asset identifier for the sidebar shortcut. Icons can currently be uploaded via the management console; a dedicated PAPI upload endpoint is planned.
+- `url` (String) Destination URL for the sidebar shortcut
 
 
 
@@ -1043,26 +1073,23 @@ Optional:
 <a id="nestedatt--positioning"></a>
 ### Nested Schema for `positioning`
 
-Required:
+Optional:
 
 - `target` (Attributes) (see [below for nested schema](#nestedatt--positioning--target))
 
 <a id="nestedatt--positioning--target"></a>
 ### Nested Schema for `positioning.target`
 
-Required:
-
-- `position` (String) Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.
-
 Optional:
 
 - `anchor` (Attributes) (see [below for nested schema](#nestedatt--positioning--target--anchor))
+- `position` (String) Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.
 - `section_id` (String) The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.
 
 <a id="nestedatt--positioning--target--anchor"></a>
 ### Nested Schema for `positioning.target.anchor`
 
-Required:
+Optional:
 
 - `id` (String) The entity ID of the anchor item.
 - `type_` (String)

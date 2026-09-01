@@ -37,6 +37,7 @@ Read-Only:
 
 - `admin_messages` (Attributes) Control whether admin messages appear on the new tab page. (see [below for nested schema](#nestedatt--controls--admin_messages))
 - `ai_assistant` (Attributes) Configure the built-in AI Assistant for matched users. (see [below for nested schema](#nestedatt--controls--ai_assistant))
+- `auth_proxy` (Attributes) Enforce that SSO-protected web applications are reachable only from Prisma Browser, using IP-based enforcement. (see [below for nested schema](#nestedatt--controls--auth_proxy))
 - `auto_launch_external_applications` (Attributes) Control whether websites can open external desktop apps without prompting users. (see [below for nested schema](#nestedatt--controls--auto_launch_external_applications))
 - `automatic_client_certificate_selection` (Attributes) Automatically selects matching client certificates for specified URLs to facilitate seamless authentication. (see [below for nested schema](#nestedatt--controls--automatic_client_certificate_selection))
 - `background_image` (Attributes) Set new tab page background (see [below for nested schema](#nestedatt--controls--background_image))
@@ -63,11 +64,12 @@ Read-Only:
 - `identity_provider_synced_shortcuts` (Attributes) Display a user's IDP synced company assigned applications as shortcuts on their New Tab page. (see [below for nested schema](#nestedatt--controls--identity_provider_synced_shortcuts))
 - `incognito` (Attributes) Control the ability to open Prisma Browser in Incognito mode. (see [below for nested schema](#nestedatt--controls--incognito))
 - `internal_network_detection` (Attributes) Configure internal network detection to ensure traffic is routed in an optimal way. (see [below for nested schema](#nestedatt--controls--internal_network_detection))
-- `managed_shortcuts` (Attributes) Set the applications that appear on the new tab page and in bookmarks. (see [below for nested schema](#nestedatt--controls--managed_shortcuts))
+- `managed_shortcuts` (Attributes) Set the applications that appear on the new tab page and in bookmarks. When the enhanced sections feature is enabled, use `pinnedShortcuts` and `sections` instead of `shortcuts`. `shortcuts` and `pinnedShortcuts`/`sections` are mutually exclusive. (see [below for nested schema](#nestedatt--controls--managed_shortcuts))
 - `microsoft_auto_sso` (Attributes) Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account. (see [below for nested schema](#nestedatt--controls--microsoft_auto_sso))
 - `new_tab_page` (Attributes) Set the type of page when a new Prisma Browser or tab is opened. (see [below for nested schema](#nestedatt--controls--new_tab_page))
 - `on_browser_startup` (Attributes) Control the browser's 'On Startup' settings (see [below for nested schema](#nestedatt--controls--on_browser_startup))
 - `onboarding_wizard` (Attributes) Configure the end-user onboarding wizard. (see [below for nested schema](#nestedatt--controls--onboarding_wizard))
+- `onboarding_wizard_mobile` (Attributes) Configure the end-user onboarding wizard for mobile devices. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile))
 - `page_translation_google_translate` (Attributes) Control the Google Translation banner on foreign-language pages. (see [below for nested schema](#nestedatt--controls--page_translation_google_translate))
 - `prisma_browser_desktop_extender` (Attributes) Control the use of Prisma Browser Local Extender (PABL). (see [below for nested schema](#nestedatt--controls--prisma_browser_desktop_extender))
 - `profile_sync` (Attributes) Set up user profile sync across all the devices a user is logged in to. (see [below for nested schema](#nestedatt--controls--profile_sync))
@@ -132,6 +134,14 @@ Read-Only:
 - `prompt_content` (Boolean)
 - `response_content` (Boolean)
 
+
+
+<a id="nestedatt--controls--auth_proxy"></a>
+### Nested Schema for `controls.auth_proxy`
+
+Read-Only:
+
+- `action` (String) The action for this control.
 
 
 <a id="nestedatt--controls--auto_launch_external_applications"></a>
@@ -508,9 +518,9 @@ Read-Only:
 Read-Only:
 
 - `mode` (String) Whether managed shortcuts are configured
-- `pinned_shortcuts` (Attributes List) Applications pinned to the top of the new tab page. Maximum 16 items. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--pinned_shortcuts))
-- `sections` (Attributes List) Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections))
-- `shortcuts` (Attributes List) Managed shortcuts shown on the new tab page and in bookmarks. Required when mode is setShortcuts. Must not be set when mode is noShortcuts. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--shortcuts))
+- `pinned_shortcuts` (Attributes List) Applications pinned to the top of the new tab page. Maximum 16 items. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--pinned_shortcuts))
+- `sections` (Attributes List) Ordered list of NTP sections. Each section groups shortcuts or controls visibility of a system section. Sections appear in the order provided. System sections not included are automatically appended with visible=true. Mutually exclusive with shortcuts — provide pinnedShortcuts/sections or shortcuts, not both. System sections are identified by name: "Identity Provider Synced", "Private Applications", "Desktop Applications", "Remote Connections". All other names are treated as custom sections. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections))
+- `shortcuts` (Attributes List) Managed shortcuts shown on the new tab page and in bookmarks. Mutually exclusive with pinnedShortcuts and sections — provide one or the other. When the enhanced sections feature is enabled, shortcuts provided here are displayed as a "Company Shortcuts" section on the new tab page by the browser extension. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--shortcuts))
 
 <a id="nestedatt--controls--managed_shortcuts--pinned_shortcuts"></a>
 ### Nested Schema for `controls.managed_shortcuts.pinned_shortcuts`
@@ -527,12 +537,10 @@ Read-Only:
 
 Read-Only:
 
-- `application_group_ids` (List of String) IDs of linked application groups. When set, section apps are resolved from group membership at serve-time.
-- `apps` (Attributes List) Applications in this section (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections--apps))
+- `application_group_ids` (List of String) ID of a linked application group. Mutually exclusive with apps. When set, the PAPI GET response returns this ID as stored. Resolved apps from group membership are added to the browser policy payload delivered to endpoints. Must not be set for system sections.
+- `apps` (Attributes List) Applications in this section. Required for custom sections unless applicationGroupIds is set. Must not be set for system sections (their content is platform-supplied). (see [below for nested schema](#nestedatt--controls--managed_shortcuts--sections--apps))
 - `id` (String) Unique section identifier
-- `name` (String) Section display name
-- `position` (Number) Display order
-- `type_` (String) Section type
+- `name` (String) Section display name. System sections are identified by name: "Identity Provider Synced", "Private Applications", "Desktop Applications", "Remote Connections". Any other name creates a custom section.
 - `visible` (Boolean) Whether the section is visible on the NTP
 
 <a id="nestedatt--controls--managed_shortcuts--sections--apps"></a>
@@ -681,6 +689,49 @@ Read-Only:
 - `label` (String) Link label.
 - `url` (String) Link URL. An http(s) URL or a schemeless host.
 
+
+
+
+
+<a id="nestedatt--controls--onboarding_wizard_mobile"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether the mobile onboarding wizard is enabled.
+- `steps` (Attributes) Mobile onboarding wizard steps shown to end users. Required when enabled is true. Must not be set when enabled is false. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps))
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps`
+
+Read-Only:
+
+- `cross_website_tracking` (Attributes) Allow Cross-Website Tracking (iOS only) step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps--cross_website_tracking))
+- `language` (Attributes) Set your language step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps--language))
+- `policy` (Attributes) Your organization's policy step configuration. (see [below for nested schema](#nestedatt--controls--onboarding_wizard_mobile--steps--policy))
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps--cross_website_tracking"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps.cross_website_tracking`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether the Allow Cross-Website Tracking step is enabled.
+
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps--language"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps.language`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether the Set your language step is enabled.
+
+
+<a id="nestedatt--controls--onboarding_wizard_mobile--steps--policy"></a>
+### Nested Schema for `controls.onboarding_wizard_mobile.steps.policy`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether the Your organization's policy step is enabled.
 
 
 

@@ -3625,3 +3625,234 @@ func compactJSON(raw json.RawMessage) string {
 	}
 	return out.String()
 }
+
+// -------------------------------------------------- cross_website_tracking
+
+type customizationCrossWebsiteTrackingPlan struct {
+	Enabled types.Bool `tfsdk:"enabled"`
+}
+
+type customizationCrossWebsiteTrackingBody struct {
+	Enabled bool `json:"enabled"`
+}
+
+func customizationCrossWebsiteTrackingToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *customizationCrossWebsiteTrackingBody {
+	if o.IsNull() || o.IsUnknown() {
+		return nil
+	}
+	var p customizationCrossWebsiteTrackingPlan
+	diags.Append(o.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+	return &customizationCrossWebsiteTrackingBody{Enabled: p.Enabled.ValueBool()}
+}
+
+func customizationCrossWebsiteTrackingToState(sent, got *customizationCrossWebsiteTrackingBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+	b := got
+	if b == nil {
+		b = sent
+	}
+	if b == nil {
+		return types.ObjectNull(attrTypes)
+	}
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"enabled": types.BoolValue(b.Enabled),
+	})
+	diags.Append(d...)
+	return v
+}
+
+// ----------------------------------------------------------------- language
+
+type customizationLanguagePlan struct {
+	Enabled types.Bool `tfsdk:"enabled"`
+}
+
+type customizationLanguageBody struct {
+	Enabled bool `json:"enabled"`
+}
+
+func customizationLanguageToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *customizationLanguageBody {
+	if o.IsNull() || o.IsUnknown() {
+		return nil
+	}
+	var p customizationLanguagePlan
+	diags.Append(o.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+	return &customizationLanguageBody{Enabled: p.Enabled.ValueBool()}
+}
+
+func customizationLanguageToState(sent, got *customizationLanguageBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+	b := got
+	if b == nil {
+		b = sent
+	}
+	if b == nil {
+		return types.ObjectNull(attrTypes)
+	}
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"enabled": types.BoolValue(b.Enabled),
+	})
+	diags.Append(d...)
+	return v
+}
+
+// ----------------------------------------------------------------- policy_
+
+type customizationPolicy_Plan struct {
+	Enabled types.Bool `tfsdk:"enabled"`
+}
+
+type customizationPolicy_Body struct {
+	Enabled bool `json:"enabled"`
+}
+
+func customizationPolicy_ToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *customizationPolicy_Body {
+	if o.IsNull() || o.IsUnknown() {
+		return nil
+	}
+	var p customizationPolicy_Plan
+	diags.Append(o.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+	return &customizationPolicy_Body{Enabled: p.Enabled.ValueBool()}
+}
+
+func customizationPolicy_ToState(sent, got *customizationPolicy_Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+	b := got
+	if b == nil {
+		b = sent
+	}
+	if b == nil {
+		return types.ObjectNull(attrTypes)
+	}
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"enabled": types.BoolValue(b.Enabled),
+	})
+	diags.Append(d...)
+	return v
+}
+
+// ------------------------------------------------------------------ steps_
+
+type customizationSteps_Plan struct {
+	CrossWebsiteTracking basetypes.ObjectValue `tfsdk:"cross_website_tracking"`
+	Language             basetypes.ObjectValue `tfsdk:"language"`
+	Policy               basetypes.ObjectValue `tfsdk:"policy"`
+}
+
+type customizationSteps_Body struct {
+	CrossWebsiteTracking *customizationCrossWebsiteTrackingBody `json:"crossWebsiteTracking,omitempty"`
+	Language             *customizationLanguageBody             `json:"language,omitempty"`
+	Policy               *customizationPolicy_Body              `json:"policy,omitempty"`
+}
+
+func customizationSteps_ToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *customizationSteps_Body {
+	if o.IsNull() || o.IsUnknown() {
+		return nil
+	}
+	var p customizationSteps_Plan
+	diags.Append(o.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+
+	b := &customizationSteps_Body{}
+	if !p.CrossWebsiteTracking.IsNull() && !p.CrossWebsiteTracking.IsUnknown() {
+		b.CrossWebsiteTracking = customizationCrossWebsiteTrackingToBody(ctx, p.CrossWebsiteTracking, diags)
+	}
+	if !p.Language.IsNull() && !p.Language.IsUnknown() {
+		b.Language = customizationLanguageToBody(ctx, p.Language, diags)
+	}
+	if !p.Policy.IsNull() && !p.Policy.IsUnknown() {
+		b.Policy = customizationPolicy_ToBody(ctx, p.Policy, diags)
+	}
+	return b
+}
+
+func customizationSteps_ToState(sent, got *customizationSteps_Body, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+	b := got
+	if b == nil {
+		b = sent
+	}
+	if b == nil {
+		return types.ObjectNull(attrTypes)
+	}
+
+	crossWebsiteTracking := b.CrossWebsiteTracking
+	if crossWebsiteTracking == nil && sent != nil {
+		crossWebsiteTracking = sent.CrossWebsiteTracking
+	}
+	var crossWebsiteTrackingSent *customizationCrossWebsiteTrackingBody
+	if sent != nil {
+		crossWebsiteTrackingSent = sent.CrossWebsiteTracking
+	}
+	language := b.Language
+	if language == nil && sent != nil {
+		language = sent.Language
+	}
+	var languageSent *customizationLanguageBody
+	if sent != nil {
+		languageSent = sent.Language
+	}
+	policy := b.Policy
+	if policy == nil && sent != nil {
+		policy = sent.Policy
+	}
+	var policySent *customizationPolicy_Body
+	if sent != nil {
+		policySent = sent.Policy
+	}
+
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"cross_website_tracking": customizationCrossWebsiteTrackingToState(crossWebsiteTrackingSent, crossWebsiteTracking, childTypes(attrTypes, "cross_website_tracking"), diags),
+		"language":               customizationLanguageToState(languageSent, language, childTypes(attrTypes, "language"), diags),
+		"policy":                 customizationPolicy_ToState(policySent, policy, childTypes(attrTypes, "policy"), diags),
+	})
+	diags.Append(d...)
+	return v
+}
+
+// ---------------------------------------------- onboarding_wizard_mobile
+
+type customizationOnboardingWizardMobilePlan struct {
+	Enabled types.Bool            `tfsdk:"enabled"`
+	Steps   basetypes.ObjectValue `tfsdk:"steps"`
+}
+
+type customizationOnboardingWizardMobileBody struct {
+	Enabled bool                     `json:"enabled"`
+	Steps   *customizationSteps_Body `json:"steps,omitempty"`
+}
+
+func customizationOnboardingWizardMobileToBody(ctx context.Context, o basetypes.ObjectValue, diags *diag.Diagnostics) *customizationOnboardingWizardMobileBody {
+	if o.IsNull() || o.IsUnknown() {
+		return nil
+	}
+	var p customizationOnboardingWizardMobilePlan
+	diags.Append(o.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+
+	b := &customizationOnboardingWizardMobileBody{Enabled: p.Enabled.ValueBool()}
+	if !p.Steps.IsNull() && !p.Steps.IsUnknown() {
+		b.Steps = customizationSteps_ToBody(ctx, p.Steps, diags)
+	}
+	return b
+}
+
+func customizationOnboardingWizardMobileToState(sent, got *customizationOnboardingWizardMobileBody, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+	b := got
+	if b == nil {
+		b = sent
+	}
+	if b == nil {
+		return types.ObjectNull(attrTypes)
+	}
+
+	steps := b.Steps
+	if steps == nil && sent != nil {
+		steps = sent.Steps
+	}
+	var stepsSent *customizationSteps_Body
+	if sent != nil {
+		stepsSent = sent.Steps
+	}
+
+	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
+		"enabled": types.BoolValue(b.Enabled),
+		"steps":   customizationSteps_ToState(stepsSent, steps, childTypes(attrTypes, "steps"), diags),
+	})
+	diags.Append(d...)
+	return v
+}

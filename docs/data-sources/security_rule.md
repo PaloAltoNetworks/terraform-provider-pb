@@ -296,8 +296,10 @@ Read-Only:
 Read-Only:
 
 - `action` (String) Whether DNS-over-HTTPS is enabled.
-- `adns_enabled` (Boolean) Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled. Must not be true when resolverUrl is set.
+- `adns_enabled` (Boolean) Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.
+- `disable_built_in_dns_client` (Boolean) Disable Chromium built-in DNS client. Applies when action is 'disable'.
 - `failure_mode` (String) Upon DNS-over-HTTPS resolve failure. Required when action is 'enable'.
+- `hosts_file_protection` (Boolean) Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.
 - `resolver_url` (String) DNS-over-HTTPS resolver URL. Applies when action is 'enable'.
 
 

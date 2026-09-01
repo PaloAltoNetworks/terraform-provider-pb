@@ -488,13 +488,23 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 							"adns_enabled": schema.BoolAttribute{
 								Computed:            true,
-								Description:         "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled. Must not be true when resolverUrl is set.",
-								MarkdownDescription: "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled. Must not be true when resolverUrl is set.",
+								Description:         "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.",
+								MarkdownDescription: "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.",
+							},
+							"disable_built_in_dns_client": schema.BoolAttribute{
+								Computed:            true,
+								Description:         "Disable Chromium built-in DNS client. Applies when action is 'disable'.",
+								MarkdownDescription: "Disable Chromium built-in DNS client. Applies when action is 'disable'.",
 							},
 							"failure_mode": schema.StringAttribute{
 								Computed:            true,
 								Description:         "Upon DNS-over-HTTPS resolve failure. Required when action is 'enable'.",
 								MarkdownDescription: "Upon DNS-over-HTTPS resolve failure. Required when action is 'enable'.",
+							},
+							"hosts_file_protection": schema.BoolAttribute{
+								Computed:            true,
+								Description:         "Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.",
+								MarkdownDescription: "Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.",
 							},
 							"resolver_url": schema.StringAttribute{
 								Computed:            true,
@@ -15540,6 +15550,24 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`adns_enabled expected to be basetypes.BoolValue, was: %T`, adnsEnabledAttribute))
 	}
 
+	disableBuiltInDnsClientAttribute, ok := attributes["disable_built_in_dns_client"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`disable_built_in_dns_client is missing from object`)
+
+		return nil, diags
+	}
+
+	disableBuiltInDnsClientVal, ok := disableBuiltInDnsClientAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`disable_built_in_dns_client expected to be basetypes.BoolValue, was: %T`, disableBuiltInDnsClientAttribute))
+	}
+
 	failureModeAttribute, ok := attributes["failure_mode"]
 
 	if !ok {
@@ -15556,6 +15584,24 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`failure_mode expected to be basetypes.StringValue, was: %T`, failureModeAttribute))
+	}
+
+	hostsFileProtectionAttribute, ok := attributes["hosts_file_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hosts_file_protection is missing from object`)
+
+		return nil, diags
+	}
+
+	hostsFileProtectionVal, ok := hostsFileProtectionAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hosts_file_protection expected to be basetypes.BoolValue, was: %T`, hostsFileProtectionAttribute))
 	}
 
 	resolverUrlAttribute, ok := attributes["resolver_url"]
@@ -15581,11 +15627,13 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 	}
 
 	return DnsOverHttpsValue{
-		Action:      actionVal,
-		AdnsEnabled: adnsEnabledVal,
-		FailureMode: failureModeVal,
-		ResolverUrl: resolverUrlVal,
-		state:       attr.ValueStateKnown,
+		Action:                  actionVal,
+		AdnsEnabled:             adnsEnabledVal,
+		DisableBuiltInDnsClient: disableBuiltInDnsClientVal,
+		FailureMode:             failureModeVal,
+		HostsFileProtection:     hostsFileProtectionVal,
+		ResolverUrl:             resolverUrlVal,
+		state:                   attr.ValueStateKnown,
 	}, diags
 }
 
@@ -15688,6 +15736,24 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`adns_enabled expected to be basetypes.BoolValue, was: %T`, adnsEnabledAttribute))
 	}
 
+	disableBuiltInDnsClientAttribute, ok := attributes["disable_built_in_dns_client"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`disable_built_in_dns_client is missing from object`)
+
+		return NewDnsOverHttpsValueUnknown(), diags
+	}
+
+	disableBuiltInDnsClientVal, ok := disableBuiltInDnsClientAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`disable_built_in_dns_client expected to be basetypes.BoolValue, was: %T`, disableBuiltInDnsClientAttribute))
+	}
+
 	failureModeAttribute, ok := attributes["failure_mode"]
 
 	if !ok {
@@ -15704,6 +15770,24 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`failure_mode expected to be basetypes.StringValue, was: %T`, failureModeAttribute))
+	}
+
+	hostsFileProtectionAttribute, ok := attributes["hosts_file_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hosts_file_protection is missing from object`)
+
+		return NewDnsOverHttpsValueUnknown(), diags
+	}
+
+	hostsFileProtectionVal, ok := hostsFileProtectionAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hosts_file_protection expected to be basetypes.BoolValue, was: %T`, hostsFileProtectionAttribute))
 	}
 
 	resolverUrlAttribute, ok := attributes["resolver_url"]
@@ -15729,11 +15813,13 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 	}
 
 	return DnsOverHttpsValue{
-		Action:      actionVal,
-		AdnsEnabled: adnsEnabledVal,
-		FailureMode: failureModeVal,
-		ResolverUrl: resolverUrlVal,
-		state:       attr.ValueStateKnown,
+		Action:                  actionVal,
+		AdnsEnabled:             adnsEnabledVal,
+		DisableBuiltInDnsClient: disableBuiltInDnsClientVal,
+		FailureMode:             failureModeVal,
+		HostsFileProtection:     hostsFileProtectionVal,
+		ResolverUrl:             resolverUrlVal,
+		state:                   attr.ValueStateKnown,
 	}, diags
 }
 
@@ -15805,29 +15891,33 @@ func (t DnsOverHttpsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = DnsOverHttpsValue{}
 
 type DnsOverHttpsValue struct {
-	Action      basetypes.StringValue `tfsdk:"action"`
-	AdnsEnabled basetypes.BoolValue   `tfsdk:"adns_enabled"`
-	FailureMode basetypes.StringValue `tfsdk:"failure_mode"`
-	ResolverUrl basetypes.StringValue `tfsdk:"resolver_url"`
-	state       attr.ValueState
+	Action                  basetypes.StringValue `tfsdk:"action"`
+	AdnsEnabled             basetypes.BoolValue   `tfsdk:"adns_enabled"`
+	DisableBuiltInDnsClient basetypes.BoolValue   `tfsdk:"disable_built_in_dns_client"`
+	FailureMode             basetypes.StringValue `tfsdk:"failure_mode"`
+	HostsFileProtection     basetypes.BoolValue   `tfsdk:"hosts_file_protection"`
+	ResolverUrl             basetypes.StringValue `tfsdk:"resolver_url"`
+	state                   attr.ValueState
 }
 
 func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
+	attrTypes := make(map[string]tftypes.Type, 6)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["adns_enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["disable_built_in_dns_client"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["failure_mode"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["hosts_file_protection"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["resolver_url"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
+		vals := make(map[string]tftypes.Value, 6)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -15845,6 +15935,14 @@ func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 		vals["adns_enabled"] = val
 
+		val, err = v.DisableBuiltInDnsClient.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["disable_built_in_dns_client"] = val
+
 		val, err = v.FailureMode.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -15852,6 +15950,14 @@ func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["failure_mode"] = val
+
+		val, err = v.HostsFileProtection.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["hosts_file_protection"] = val
 
 		val, err = v.ResolverUrl.ToTerraformValue(ctx)
 
@@ -15891,10 +15997,12 @@ func (v DnsOverHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"action":       basetypes.StringType{},
-		"adns_enabled": basetypes.BoolType{},
-		"failure_mode": basetypes.StringType{},
-		"resolver_url": basetypes.StringType{},
+		"action":                      basetypes.StringType{},
+		"adns_enabled":                basetypes.BoolType{},
+		"disable_built_in_dns_client": basetypes.BoolType{},
+		"failure_mode":                basetypes.StringType{},
+		"hosts_file_protection":       basetypes.BoolType{},
+		"resolver_url":                basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -15908,10 +16016,12 @@ func (v DnsOverHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"action":       v.Action,
-			"adns_enabled": v.AdnsEnabled,
-			"failure_mode": v.FailureMode,
-			"resolver_url": v.ResolverUrl,
+			"action":                      v.Action,
+			"adns_enabled":                v.AdnsEnabled,
+			"disable_built_in_dns_client": v.DisableBuiltInDnsClient,
+			"failure_mode":                v.FailureMode,
+			"hosts_file_protection":       v.HostsFileProtection,
+			"resolver_url":                v.ResolverUrl,
 		})
 
 	return objVal, diags
@@ -15940,7 +16050,15 @@ func (v DnsOverHttpsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.DisableBuiltInDnsClient.Equal(other.DisableBuiltInDnsClient) {
+		return false
+	}
+
 	if !v.FailureMode.Equal(other.FailureMode) {
+		return false
+	}
+
+	if !v.HostsFileProtection.Equal(other.HostsFileProtection) {
 		return false
 	}
 
@@ -15961,10 +16079,12 @@ func (v DnsOverHttpsValue) Type(ctx context.Context) attr.Type {
 
 func (v DnsOverHttpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":       basetypes.StringType{},
-		"adns_enabled": basetypes.BoolType{},
-		"failure_mode": basetypes.StringType{},
-		"resolver_url": basetypes.StringType{},
+		"action":                      basetypes.StringType{},
+		"adns_enabled":                basetypes.BoolType{},
+		"disable_built_in_dns_client": basetypes.BoolType{},
+		"failure_mode":                basetypes.StringType{},
+		"hosts_file_protection":       basetypes.BoolType{},
+		"resolver_url":                basetypes.StringType{},
 	}
 }
 

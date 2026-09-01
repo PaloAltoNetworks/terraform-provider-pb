@@ -54,7 +54,7 @@ func planTestValue(priority, logLevel, queryParams tftypes.Value) tftypes.Value 
 	})
 }
 
-func TestAccessDataModifyPlanPinsControlsButNotPriority(t *testing.T) {
+func TestModifyPlanPinsNeitherControlsNorPriority(t *testing.T) {
 	t.Parallel()
 
 	unknownNumber := tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)
@@ -100,16 +100,12 @@ func TestAccessDataModifyPlanPinsControlsButNotPriority(t *testing.T) {
 		t.Fatalf("decoding tracking: %s", err)
 	}
 
-	// The pinned subtree takes its prior value, so the plan settles.
-	if !tracking["should_log_query_params"].IsKnown() {
-		t.Fatal("tracking.should_log_query_params stayed unknown; it should be pinned to prior state")
-	}
-	var queryParams bool
-	if err := tracking["should_log_query_params"].As(&queryParams); err != nil {
-		t.Fatalf("decoding should_log_query_params: %s", err)
-	}
-	if !queryParams {
-		t.Error("tracking.should_log_query_params = false, want the prior value true")
+	// Nothing but positioning and priority is pinned any more, so an unknown
+	// inside a control tree is left for the server to resolve. It no longer needs
+	// absorbing here: soften_conditionally_required.py stops it arising.
+	if tracking["should_log_query_params"].IsKnown() {
+		t.Errorf("tracking.should_log_query_params was pinned; only positioning and priority should be, got %s",
+			tracking["should_log_query_params"])
 	}
 }
 
@@ -180,40 +176,22 @@ func TestAccessDataModifyPlanSkipsCreateAndDestroy(t *testing.T) {
 	}
 }
 
-func TestAccessDataPathIsPinned(t *testing.T) {
+func TestPathRoot(t *testing.T) {
 	t.Parallel()
 
-	pinned := map[string]bool{
-		"access":               true,
-		"applications":         true,
-		"tracking":             true,
-		"data_controls":        true,
-		"login_controls":       true,
-		"scope":                true,
-		"authentication_state": true,
-		"section":              true,
-		"control_set":          true,
-		// Recomputed on every reorder, so explicitly not pinned.
-		"priority":    false,
-		"id":          false,
-		"name":        false,
-		"positioning": false,
+	if got := pathRoot(tftypes.NewAttributePath().WithAttributeName("scope")); got != "scope" {
+		t.Errorf("pathRoot(scope) = %q, want \"scope\"", got)
 	}
-
-	for attr, want := range pinned {
-		p := tftypes.NewAttributePath().WithAttributeName(attr)
-		if got := accessDataPathIsPinned(p); got != want {
-			t.Errorf("accessDataPathIsPinned(%q) = %v, want %v", attr, got, want)
-		}
-		// A nested path inherits its root's verdict.
-		nested := p.WithAttributeName("child")
-		if got := accessDataPathIsPinned(nested); got != want {
-			t.Errorf("accessDataPathIsPinned(%q.child) = %v, want %v", attr, got, want)
-		}
+	// A nested path reports its root, which is what makes a whole subtree pinned.
+	nested := tftypes.NewAttributePath().WithAttributeName("scope").WithAttributeName("users")
+	if got := pathRoot(nested); got != "scope" {
+		t.Errorf("pathRoot(scope.users) = %q, want \"scope\"", got)
 	}
-
-	if accessDataPathIsPinned(tftypes.NewAttributePath()) {
-		t.Error("the empty path must not be pinned")
+	if got := pathRoot(tftypes.NewAttributePath()); got != "" {
+		t.Errorf("pathRoot(empty) = %q, want \"\"", got)
+	}
+	if got := pathRoot(tftypes.NewAttributePath().WithElementKeyInt(0)); got != "" {
+		t.Errorf("pathRoot([0]) = %q, want \"\"", got)
 	}
 }
 
@@ -284,6 +262,111 @@ func TestAccessDataModifyPlanPinsPriorityOnlyWhenNotMoving(t *testing.T) {
 			if got["priority"].IsKnown() != tc.wantPinned {
 				t.Errorf("priority pinned = %v, want %v (got %s)",
 					got["priority"].IsKnown(), tc.wantPinned, got["priority"])
+			}
+		})
+	}
+}
+
+// An entity that has never been positioned has a null positioning in both config
+// and prior state, so the framework marks it unknown as soon as anything else
+// about the entity changes. Left alone that reads as a move and leaves priority
+// unknown on every update. It is pinned back to null instead.
+//
+// The distinguishing case is the one below it: an unknown positioning over a
+// non-null prior is a real move whose destination is not resolved yet, and
+// pinning priority there would promise a value the server is about to reassign.
+func TestModifyPlanPinsPositioningOnlyOverANullPrior(t *testing.T) {
+	t.Parallel()
+
+	unknownNumber := tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)
+	unknownString := tftypes.NewValue(tftypes.String, tftypes.UnknownValue)
+	priorPriority := tftypes.NewValue(tftypes.Number, big.NewFloat(7))
+	nullString := tftypes.NewValue(tftypes.String, nil)
+	bottom := tftypes.NewValue(tftypes.String, "bottom")
+
+	for _, tc := range []struct {
+		name                string
+		priorPositioning    tftypes.Value
+		wantPositioningNull bool
+		wantPriorityPinned  bool
+	}{
+		{"never positioned", nullString, true, true},
+		{"move to an unresolved destination", bottom, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			s := posTestSchema()
+			state := posTestValue(priorPriority, tc.priorPositioning)
+			plan := posTestValue(unknownNumber, unknownString)
+
+			resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Raw: plan, Schema: s}}
+			(&securityRuleResource{}).ModifyPlan(context.Background(), resource.ModifyPlanRequest{
+				State: tfsdk.State{Raw: state, Schema: s},
+				Plan:  tfsdk.Plan{Raw: plan, Schema: s},
+			}, &resp)
+
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+			}
+			var got map[string]tftypes.Value
+			if err := resp.Plan.Raw.As(&got); err != nil {
+				t.Fatalf("decoding modified plan: %s", err)
+			}
+			if got["positioning"].IsNull() != tc.wantPositioningNull {
+				t.Errorf("positioning null = %v, want %v (got %s)",
+					got["positioning"].IsNull(), tc.wantPositioningNull, got["positioning"])
+			}
+			if got["priority"].IsKnown() != tc.wantPriorityPinned {
+				t.Errorf("priority pinned = %v, want %v (got %s)",
+					got["priority"].IsKnown(), tc.wantPriorityPinned, got["priority"])
+			}
+		})
+	}
+}
+
+// Every family shares one implementation, so the pinning has to hold whichever
+// resource it is reached through.
+func TestModifyPlanAppliesToEveryRuleAndSection(t *testing.T) {
+	t.Parallel()
+
+	unknownNumber := tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)
+	priorPriority := tftypes.NewValue(tftypes.Number, big.NewFloat(3))
+	bottom := tftypes.NewValue(tftypes.String, "bottom")
+
+	for name, modify := range map[string]func(context.Context, resource.ModifyPlanRequest, *resource.ModifyPlanResponse){
+		"access_and_data_rule":    (&accessDataRuleResource{}).ModifyPlan,
+		"security_rule":           (&securityRuleResource{}).ModifyPlan,
+		"customization_rule":      (&customizationRuleResource{}).ModifyPlan,
+		"sign_in_rule":            (&signInRuleResource{}).ModifyPlan,
+		"security_section":        (&securitySectionResource{}).ModifyPlan,
+		"sign_in_section":         (&signInSectionResource{}).ModifyPlan,
+		"customization_section":   (&customizationSectionResource{}).ModifyPlan,
+		"access_and_data_section": (&accessAndDataSectionResource{}).ModifyPlan,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			s := posTestSchema()
+			state := posTestValue(priorPriority, bottom)
+			plan := posTestValue(unknownNumber, bottom)
+
+			resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Raw: plan, Schema: s}}
+			modify(context.Background(), resource.ModifyPlanRequest{
+				State: tfsdk.State{Raw: state, Schema: s},
+				Plan:  tfsdk.Plan{Raw: plan, Schema: s},
+			}, &resp)
+
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+			}
+			var got map[string]tftypes.Value
+			if err := resp.Plan.Raw.As(&got); err != nil {
+				t.Fatalf("decoding modified plan: %s", err)
+			}
+			// Staying put, so priority takes its prior value and the plan settles.
+			if !got["priority"].IsKnown() {
+				t.Error("priority stayed unknown for an entity that is not moving")
 			}
 		})
 	}
