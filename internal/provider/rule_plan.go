@@ -10,43 +10,28 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// Plan pinning, shared by the four rule resources and the four section resources.
+// positioning and priority pinning, shared by the four rule resources and the
+// four section resources.
 //
-// The GET for these resources omits fields rather than returning them null: which
-// tracking fields come back depends on logLevel, and the same holds in the other
-// control trees. An omitted field lands in state as null.
+// Both are server-assigned and neither is returned in a form Terraform can settle
+// on its own. positioning is write-only, so the API never echoes it; priority is
+// recomputed whenever the entity moves.
 //
-// Once anything about the resource changes, the framework marks every Computed
-// attribute with a null configuration as unknown, so the provider has the chance
-// to fill it in (server_planresourcechange.go, MarkComputedNilsAsUnknown). Nothing
-// ever does, so the plan never settles: measured on a minimal access-and-data
-// rule, 19 such attributes mark the resource as updating, which in turn
-// invalidates 13 computed attributes that do hold values.
+// This used to do much more. Every Computed attribute with a null configuration
+// was being marked unknown by the framework (MarkComputedNilsAsUnknown) and never
+// filled in, so the plan never settled, and whole subtrees were pinned to prior
+// state to absorb it. That was treating a symptom: the marking only runs when the
+// proposed plan already differs from prior state, and the difference came from
+// attributes the generator declared Required that the server actually supplies.
+// soften_conditionally_required.py fixes those at the schema, and the subtree
+// pinning is gone with them.
 //
-// Note the framework only does this when the proposed plan already differs from
-// prior state, so a resource nobody touched stays quiet. The cascade needs one
-// real change to start it.
-//
-// UseStateForUnknown is the usual fix, but as an attribute-level modifier it
-// panics on these generated nested object types (ValueFromObject is strict about
-// the concrete type it receives). Doing the same job once, at resource level, on
-// the raw tftypes value sidesteps that.
-//
-// Cost of this approach: removing an attribute from configuration inside a pinned
-// subtree plans as unknown and is pinned back to its prior value, so the removal
-// does not take effect. That is the same trade UseStateForUnknown makes everywhere
-// else, and it is preferable to a resource that can never reach a clean plan.
-//
-// The individual controls no longer pay that cost, because they are plain Optional
-// rather than Optional+Computed (optionalize_controls.py) and so never go unknown.
-//
-// data_controls and login_controls are still pinned even so, and the reason is a
-// level down. optionalize_controls stops at the control itself; the fields inside a
-// configured control stay Optional+Computed, because some of them the server really
-// does fill in. Dropping the two entries was tried and the plan came back with
-// data_controls.clipboard.data_in.custom_dialog_text, exclude_elements,
-// exclude_omnibox and user_prompt all "known after apply". The container and the
-// controls are settled; their children are not.
+// What is left is deliberately narrow. Pinning replaces unknowns with prior state,
+// which is a lie whenever the server would have recomputed the value -- and for
+// anything inside a control it would, since changing one field can change its
+// siblings. positioning and priority are safe because positioning is never
+// computed at all, and priority is pinned only while positioning says the entity
+// is staying put.
 
 // positioning and priority behave the same way on every rule and section, so they
 // are handled here rather than repeated in each resource's pinned set.
@@ -63,7 +48,6 @@ func pinUnknownsToPriorState(
 	req resource.ModifyPlanRequest,
 	resp *resource.ModifyPlanResponse,
 	label string,
-	pinned map[string]bool,
 ) {
 	// Null state is a create and null plan is a destroy; neither has a prior value
 	// to pin to.
@@ -90,7 +74,7 @@ func pinUnknownsToPriorState(
 
 	planned, err := tftypes.Transform(req.Plan.Raw, func(p *tftypes.AttributePath, planned tftypes.Value) (tftypes.Value, error) {
 		return pinPath(req.State.Raw, p, planned, func(root string) bool {
-			return pinned[root] || (root == positioningAttr && pinPositioning)
+			return root == positioningAttr && pinPositioning
 		})
 	})
 	if err != nil {
@@ -238,53 +222,6 @@ func pathRoot(p *tftypes.AttributePath) string {
 	return string(name)
 }
 
-// The subtrees pinned per resource. positioning and priority are handled by
-// pinUnknownsToPriorState itself and are deliberately absent here.
-//
-// section, policy_profile and control_set are server-assigned but only ever change
-// when the entity moves, which is itself a known config change. They are pinned
-// because the API returns them null for an entity in no section, and a null that
-// arrives as "absent" would otherwise keep the plan unsettled forever.
-//
-// The Required containers — controls, access, applications, tracking — are listed
-// even though a Required attribute is never null in configuration: their nested
-// children are Optional+Computed and do go unknown, and pinning happens at the
-// highest unknown node inside the subtree.
-
-var accessDataPinnedSubtrees = map[string]bool{
-	"access":               true,
-	"applications":         true,
-	"tracking":             true,
-	"data_controls":        true,
-	"login_controls":       true,
-	"scope":                true,
-	"authentication_state": true,
-	"section":              true,
-	"control_set":          true,
-}
-
-// The other three rule families pin nothing beyond positioning and priority.
-//
-// Not because they cannot: with the controls now plain Optional there is no
-// unknown left inside a control tree for a pin to replace, so pinning them is
-// harmless. Verified by switching securityRulePinnedSubtrees to the full set and
-// running TestAccSecurityRule_controls, which removes a control in its last step
-// and asserts it goes null -- it passes. Under Optional+Computed that same
-// combination failed with "web_usb_api: expected null, got map", because the
-// removal depended on the framework's unknown surviving as far as ToBody.
-//
-// They pin nothing because they need nothing: these families reach a clean plan
-// without it, and every acceptance step asserts an empty plan. Machinery with no
-// demonstrated need is machinery to explain later.
-var securityRulePinnedSubtrees = map[string]bool{}
-
-var customizationRulePinnedSubtrees = map[string]bool{}
-
-var signInRulePinnedSubtrees = map[string]bool{}
-
-// A section carries no control tree; positioning and priority are the whole job.
-var sectionPinnedSubtrees = map[string]bool{}
-
 var (
 	_ resource.ResourceWithModifyPlan = &accessDataRuleResource{}
 	_ resource.ResourceWithModifyPlan = &securityRuleResource{}
@@ -297,33 +234,33 @@ var (
 )
 
 func (r *accessDataRuleResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Access and Data Rule", accessDataPinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Access and Data Rule")
 }
 
 func (r *securityRuleResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Security Rule", securityRulePinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Security Rule")
 }
 
 func (r *customizationRuleResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Customization Rule", customizationRulePinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Customization Rule")
 }
 
 func (r *signInRuleResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Sign-In Rule", signInRulePinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Sign-In Rule")
 }
 
 func (r *securitySectionResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Security Section", sectionPinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Security Section")
 }
 
 func (r *signInSectionResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Sign-In Section", sectionPinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Sign-In Section")
 }
 
 func (r *customizationSectionResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Customization Section", sectionPinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Customization Section")
 }
 
 func (r *accessAndDataSectionResource) ModifyPlan(_ context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	pinUnknownsToPriorState(req, resp, "Access and Data Section", sectionPinnedSubtrees)
+	pinUnknownsToPriorState(req, resp, "Access and Data Section")
 }

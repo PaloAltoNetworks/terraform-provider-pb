@@ -54,7 +54,7 @@ func planTestValue(priority, logLevel, queryParams tftypes.Value) tftypes.Value 
 	})
 }
 
-func TestAccessDataModifyPlanPinsControlsButNotPriority(t *testing.T) {
+func TestModifyPlanPinsNeitherControlsNorPriority(t *testing.T) {
 	t.Parallel()
 
 	unknownNumber := tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)
@@ -100,16 +100,12 @@ func TestAccessDataModifyPlanPinsControlsButNotPriority(t *testing.T) {
 		t.Fatalf("decoding tracking: %s", err)
 	}
 
-	// The pinned subtree takes its prior value, so the plan settles.
-	if !tracking["should_log_query_params"].IsKnown() {
-		t.Fatal("tracking.should_log_query_params stayed unknown; it should be pinned to prior state")
-	}
-	var queryParams bool
-	if err := tracking["should_log_query_params"].As(&queryParams); err != nil {
-		t.Fatalf("decoding should_log_query_params: %s", err)
-	}
-	if !queryParams {
-		t.Error("tracking.should_log_query_params = false, want the prior value true")
+	// Nothing but positioning and priority is pinned any more, so an unknown
+	// inside a control tree is left for the server to resolve. It no longer needs
+	// absorbing here: soften_conditionally_required.py stops it arising.
+	if tracking["should_log_query_params"].IsKnown() {
+		t.Errorf("tracking.should_log_query_params was pinned; only positioning and priority should be, got %s",
+			tracking["should_log_query_params"])
 	}
 }
 
@@ -177,48 +173,6 @@ func TestAccessDataModifyPlanSkipsCreateAndDestroy(t *testing.T) {
 	}, &resp)
 	if !resp.Plan.Raw.IsNull() {
 		t.Error("destroy plan was modified; it must stay null")
-	}
-}
-
-// Every rule and section family pins its own subtrees, and all of them leave the
-// server-recomputed and identity attributes alone.
-func TestPinnedSubtreeSets(t *testing.T) {
-	t.Parallel()
-
-	for name, tc := range map[string]struct {
-		pinned map[string]bool
-		want   []string
-	}{
-		"access_and_data": {accessDataPinnedSubtrees, []string{
-			"access", "applications", "tracking", "data_controls",
-			"login_controls", "scope", "authentication_state", "section", "control_set"}},
-		// The other families pin nothing: positioning and priority are handled by
-		// pinUnknownsToPriorState, and pinning their control trees would stop a
-		// control being removed from configuration.
-		"security":      {securityRulePinnedSubtrees, nil},
-		"customization": {customizationRulePinnedSubtrees, nil},
-		"sign_in":       {signInRulePinnedSubtrees, nil},
-		"section":       {sectionPinnedSubtrees, nil},
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			for _, attr := range tc.want {
-				if !tc.pinned[attr] {
-					t.Errorf("%q should be pinned", attr)
-				}
-			}
-			if len(tc.pinned) != len(tc.want) {
-				t.Errorf("set has %d entries, want %d: %v", len(tc.pinned), len(tc.want), tc.pinned)
-			}
-			// positioning and priority are handled by pinUnknownsToPriorState
-			// itself; listing them here would pin positioning unconditionally and
-			// mask a move.
-			for _, attr := range []string{"id", "name", "mode", "description", "positioning", "priority"} {
-				if tc.pinned[attr] {
-					t.Errorf("%q must not be in the pinned set", attr)
-				}
-			}
-		})
 	}
 }
 
