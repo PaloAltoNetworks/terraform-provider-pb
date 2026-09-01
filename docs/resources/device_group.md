@@ -96,24 +96,18 @@ Optional:
 <a id="nestedatt--attributes--browser_brand"></a>
 ### Nested Schema for `attributes.browser_brand`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
 - `brands` (Attributes List) Browser brand and version requirements (see [below for nested schema](#nestedatt--attributes--browser_brand--brands))
+- `enabled` (Boolean)
 - `negate` (Boolean)
 
 <a id="nestedatt--attributes--browser_brand--brands"></a>
 ### Nested Schema for `attributes.browser_brand.brands`
 
-Required:
-
-- `brand` (String) Browser brand
-
 Optional:
 
+- `brand` (String) Browser brand
 - `min_version` (String)
 
 
@@ -121,31 +115,25 @@ Optional:
 <a id="nestedatt--attributes--browser_eol"></a>
 ### Nested Schema for `attributes.browser_eol`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 
 
 <a id="nestedatt--attributes--client_certificate"></a>
 ### Nested Schema for `attributes.client_certificate`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `issuer_certificates` (Attributes List) List of trusted issuer certificates to validate against (see [below for nested schema](#nestedatt--attributes--client_certificate--issuer_certificates))
 - `negate` (Boolean)
 
 <a id="nestedatt--attributes--client_certificate--issuer_certificates"></a>
 ### Nested Schema for `attributes.client_certificate.issuer_certificates`
 
-Required:
+Optional:
 
 - `dn` (Attributes) (see [below for nested schema](#nestedatt--attributes--client_certificate--issuer_certificates--dn))
 - `raw` (String)
@@ -167,22 +155,19 @@ Optional:
 <a id="nestedatt--attributes--cs_zta_score"></a>
 ### Nested Schema for `attributes.cs_zta_score`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
 - `basic_score` (String) Predefined basic ZTA score levels
 - `breakdown_scores` (Attributes) Breakdown scores with separate OS and sensor score ranges for granular validation. (see [below for nested schema](#nestedatt--attributes--cs_zta_score--breakdown_scores))
 - `customer_ids` (List of String) CrowdStrike customer IDs to validate
+- `enabled` (Boolean)
 - `negate` (Boolean)
 - `overall_score` (Attributes) (see [below for nested schema](#nestedatt--attributes--cs_zta_score--overall_score))
 
 <a id="nestedatt--attributes--cs_zta_score--breakdown_scores"></a>
 ### Nested Schema for `attributes.cs_zta_score.breakdown_scores`
 
-Required:
+Optional:
 
 - `os_score` (Attributes) (see [below for nested schema](#nestedatt--attributes--cs_zta_score--breakdown_scores--os_score))
 - `sensor_score` (Attributes) (see [below for nested schema](#nestedatt--attributes--cs_zta_score--breakdown_scores--sensor_score))
@@ -190,7 +175,7 @@ Required:
 <a id="nestedatt--attributes--cs_zta_score--breakdown_scores--os_score"></a>
 ### Nested Schema for `attributes.cs_zta_score.breakdown_scores.os_score`
 
-Required:
+Optional:
 
 - `max` (Number)
 - `min` (Number)
@@ -199,7 +184,7 @@ Required:
 <a id="nestedatt--attributes--cs_zta_score--breakdown_scores--sensor_score"></a>
 ### Nested Schema for `attributes.cs_zta_score.breakdown_scores.sensor_score`
 
-Required:
+Optional:
 
 - `max` (Number)
 - `min` (Number)
@@ -209,7 +194,7 @@ Required:
 <a id="nestedatt--attributes--cs_zta_score--overall_score"></a>
 ### Nested Schema for `attributes.cs_zta_score.overall_score`
 
-Required:
+Optional:
 
 - `max` (Number)
 - `min` (Number)
@@ -219,49 +204,37 @@ Required:
 <a id="nestedatt--attributes--device_management"></a>
 ### Nested Schema for `attributes.device_management`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 - `systems` (Attributes List) Device management system configurations (see [below for nested schema](#nestedatt--attributes--device_management--systems))
 
 <a id="nestedatt--attributes--device_management--systems"></a>
 ### Nested Schema for `attributes.device_management.systems`
 
-Required:
-
-- `name` (String) Device management system type
-
 Optional:
 
 - `domains` (List of String)
+- `name` (String) Device management system type
 
 
 
 <a id="nestedatt--attributes--device_manufacturer"></a>
 ### Nested Schema for `attributes.device_manufacturer`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 - `selected_vendors` (Attributes List) List of device manufacturers with optional specific models to check for (see [below for nested schema](#nestedatt--attributes--device_manufacturer--selected_vendors))
 
 <a id="nestedatt--attributes--device_manufacturer--selected_vendors"></a>
 ### Nested Schema for `attributes.device_manufacturer.selected_vendors`
 
-Required:
-
-- `manufacturer` (String) Device manufacturer
-
 Optional:
 
+- `manufacturer` (String) Device manufacturer
 - `models` (List of String) Optional list of specific device models from this manufacturer
 
 
@@ -269,12 +242,9 @@ Optional:
 <a id="nestedatt--attributes--device_type"></a>
 ### Nested Schema for `attributes.device_type`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 - `types` (List of String) List of device types to check for
 
@@ -282,13 +252,10 @@ Optional:
 <a id="nestedatt--attributes--disk_encryption"></a>
 ### Nested Schema for `attributes.disk_encryption`
 
-Required:
-
-- `enabled` (Boolean) Whether this attribute is enabled
-
 Optional:
 
 - `any_vendor` (Boolean) Whether to accept any disk encryption vendor
+- `enabled` (Boolean) Whether this attribute is enabled
 - `negate` (Boolean) Whether to negate this attribute
 - `specific_vendors` (List of String) Selected disk encryption vendors to check for
 
@@ -296,12 +263,9 @@ Optional:
 <a id="nestedatt--attributes--endpoint_protection"></a>
 ### Nested Schema for `attributes.endpoint_protection`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `last_definition_update` (Attributes) (see [below for nested schema](#nestedatt--attributes--endpoint_protection--last_definition_update))
 - `negate` (Boolean)
 - `selected_vendors` (List of String) Selected endpoint protection vendors to check for
@@ -309,7 +273,7 @@ Optional:
 <a id="nestedatt--attributes--endpoint_protection--last_definition_update"></a>
 ### Nested Schema for `attributes.endpoint_protection.last_definition_update`
 
-Required:
+Optional:
 
 - `enabled` (Boolean)
 - `timeframe` (String) Definition update timeframe
@@ -319,12 +283,9 @@ Required:
 <a id="nestedatt--attributes--file_existence"></a>
 ### Nested Schema for `attributes.file_existence`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `mac_os` (Attributes List) macOS file paths to check for existence (see [below for nested schema](#nestedatt--attributes--file_existence--mac_os))
 - `negate` (Boolean)
 - `win` (Attributes List) Windows file paths to check for existence (see [below for nested schema](#nestedatt--attributes--file_existence--win))
@@ -332,38 +293,29 @@ Optional:
 <a id="nestedatt--attributes--file_existence--mac_os"></a>
 ### Nested Schema for `attributes.file_existence.mac_os`
 
-Required:
-
-- `path` (String) Full path to the file on macOS
-
 Optional:
 
+- `path` (String) Full path to the file on macOS
 - `team_identifier` (String) Apple Team Identifier to validate the file signature
 
 
 <a id="nestedatt--attributes--file_existence--win"></a>
 ### Nested Schema for `attributes.file_existence.win`
 
-Required:
-
-- `path` (String) Full path to the file on Windows
-
 Optional:
 
 - `certificate_thumbprint` (String) Certificate thumbprint to validate the file signature
+- `path` (String) Full path to the file on Windows
 
 
 
 <a id="nestedatt--attributes--firewall"></a>
 ### Nested Schema for `attributes.firewall`
 
-Required:
-
-- `enabled` (Boolean) Whether this attribute is enabled
-
 Optional:
 
 - `any_vendor` (Boolean) Whether to accept any firewall vendor
+- `enabled` (Boolean) Whether this attribute is enabled
 - `negate` (Boolean) Whether to negate this attribute
 - `specific_vendors` (List of String) Selected firewall vendors to check for
 
@@ -371,79 +323,61 @@ Optional:
 <a id="nestedatt--attributes--location_services"></a>
 ### Nested Schema for `attributes.location_services`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 
 
 <a id="nestedatt--attributes--mobile_device_management"></a>
 ### Nested Schema for `attributes.mobile_device_management`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `systems` (Attributes List) Mobile device management system configurations (see [below for nested schema](#nestedatt--attributes--mobile_device_management--systems))
 
 <a id="nestedatt--attributes--mobile_device_management--systems"></a>
 ### Nested Schema for `attributes.mobile_device_management.systems`
 
-Required:
-
-- `name` (String)
-
 Optional:
 
 - `configuration_value` (String)
+- `name` (String)
 
 
 
 <a id="nestedatt--attributes--mobile_device_manufacturers"></a>
 ### Nested Schema for `attributes.mobile_device_manufacturers`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `vendors` (List of String) List of mobile device manufacturers to check for
 
 
 <a id="nestedatt--attributes--mobile_device_type"></a>
 ### Nested Schema for `attributes.mobile_device_type`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `types` (List of String) List of mobile device types to check for
 
 
 <a id="nestedatt--attributes--mobile_os_version"></a>
 ### Nested Schema for `attributes.mobile_os_version`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
 - `android` (Attributes) (see [below for nested schema](#nestedatt--attributes--mobile_os_version--android))
+- `enabled` (Boolean)
 - `ios` (Attributes) (see [below for nested schema](#nestedatt--attributes--mobile_os_version--ios))
 
 <a id="nestedatt--attributes--mobile_os_version--android"></a>
 ### Nested Schema for `attributes.mobile_os_version.android`
 
-Required:
+Optional:
 
 - `any` (Boolean)
 - `os` (Attributes List) (see [below for nested schema](#nestedatt--attributes--mobile_os_version--android--os))
@@ -451,22 +385,19 @@ Required:
 <a id="nestedatt--attributes--mobile_os_version--android--os"></a>
 ### Nested Schema for `attributes.mobile_os_version.android.os`
 
-Required:
-
-- `enabled` (Boolean)
-- `version` (String)
-
 Optional:
 
+- `enabled` (Boolean)
 - `latest` (Boolean)
 - `min_security_patch` (String)
+- `version` (String)
 
 
 
 <a id="nestedatt--attributes--mobile_os_version--ios"></a>
 ### Nested Schema for `attributes.mobile_os_version.ios`
 
-Required:
+Optional:
 
 - `any` (Boolean)
 - `os` (Attributes List) (see [below for nested schema](#nestedatt--attributes--mobile_os_version--ios--os))
@@ -474,15 +405,12 @@ Required:
 <a id="nestedatt--attributes--mobile_os_version--ios--os"></a>
 ### Nested Schema for `attributes.mobile_os_version.ios.os`
 
-Required:
-
-- `enabled` (Boolean)
-- `version` (String)
-
 Optional:
 
+- `enabled` (Boolean)
 - `latest` (Boolean)
 - `min_security_patch` (String)
+- `version` (String)
 
 
 
@@ -490,7 +418,7 @@ Optional:
 <a id="nestedatt--attributes--mobile_root_jail_break_status"></a>
 ### Nested Schema for `attributes.mobile_root_jail_break_status`
 
-Required:
+Optional:
 
 - `enabled` (Boolean)
 
@@ -498,7 +426,7 @@ Required:
 <a id="nestedatt--attributes--mobile_screen_lock"></a>
 ### Nested Schema for `attributes.mobile_screen_lock`
 
-Required:
+Optional:
 
 - `enabled` (Boolean)
 
@@ -506,25 +434,19 @@ Required:
 <a id="nestedatt--attributes--normal_osboot_mode"></a>
 ### Nested Schema for `attributes.normal_osboot_mode`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 
 
 <a id="nestedatt--attributes--os_password"></a>
 ### Nested Schema for `attributes.os_password`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
 - `complexity` (Attributes) (see [below for nested schema](#nestedatt--attributes--os_password--complexity))
+- `enabled` (Boolean)
 - `max_age` (Number) Maximum password age in days
 - `min_length` (Number) Minimum password length in characters
 - `negate` (Boolean)
@@ -532,7 +454,7 @@ Optional:
 <a id="nestedatt--attributes--os_password--complexity"></a>
 ### Nested Schema for `attributes.os_password.complexity`
 
-Required:
+Optional:
 
 - `enabled` (Boolean)
 
@@ -541,12 +463,9 @@ Required:
 <a id="nestedatt--attributes--os_version"></a>
 ### Nested Schema for `attributes.os_version`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `linux` (Attributes) (see [below for nested schema](#nestedatt--attributes--os_version--linux))
 - `mac_os` (Attributes) (see [below for nested schema](#nestedatt--attributes--os_version--mac_os))
 - `negate` (Boolean)
@@ -563,13 +482,10 @@ Optional:
 <a id="nestedatt--attributes--os_version--linux--versions"></a>
 ### Nested Schema for `attributes.os_version.linux.versions`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
 - `distro` (String) Linux distribution
+- `enabled` (Boolean)
 - `min_version` (String) Minimum Linux version (e.g., "20.04" for Ubuntu, "33" for Fedora)
 
 
@@ -585,13 +501,10 @@ Optional:
 <a id="nestedatt--attributes--os_version--mac_os--versions"></a>
 ### Nested Schema for `attributes.os_version.mac_os.versions`
 
-Required:
+Optional:
 
 - `enabled` (Boolean)
 - `major` (String)
-
-Optional:
-
 - `min_minor_version` (String)
 
 
@@ -607,14 +520,11 @@ Optional:
 <a id="nestedatt--attributes--os_version--windows--versions"></a>
 ### Nested Schema for `attributes.os_version.windows.versions`
 
-Required:
-
-- `enabled` (Boolean)
-- `major` (String)
-
 Optional:
 
 - `editions` (List of String)
+- `enabled` (Boolean)
+- `major` (String)
 - `min_build_number` (String)
 
 
@@ -623,48 +533,36 @@ Optional:
 <a id="nestedatt--attributes--privileged_process"></a>
 ### Nested Schema for `attributes.privileged_process`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 
 
 <a id="nestedatt--attributes--registry"></a>
 ### Nested Schema for `attributes.registry`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 - `reg_keys` (Attributes List) Registry key configurations to validate (see [below for nested schema](#nestedatt--attributes--registry--reg_keys))
 
 <a id="nestedatt--attributes--registry--reg_keys"></a>
 ### Nested Schema for `attributes.registry.reg_keys`
 
-Required:
-
-- `path` (String)
-
 Optional:
 
+- `path` (String)
 - `values` (Attributes List) (see [below for nested schema](#nestedatt--attributes--registry--reg_keys--values))
 
 <a id="nestedatt--attributes--registry--reg_keys--values"></a>
 ### Nested Schema for `attributes.registry.reg_keys.values`
 
-Required:
-
-- `name` (String)
-
 Optional:
 
 - `data` (String)
+- `name` (String)
 - `type_` (String) Registry value type
 
 
@@ -673,24 +571,18 @@ Optional:
 <a id="nestedatt--attributes--remote_connection"></a>
 ### Nested Schema for `attributes.remote_connection`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 
 
 <a id="nestedatt--attributes--running_processes"></a>
 ### Nested Schema for `attributes.running_processes`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `mac_os` (Attributes List) macOS process requirements to check for (see [below for nested schema](#nestedatt--attributes--running_processes--mac_os))
 - `negate` (Boolean)
 - `win` (Attributes List) Windows process requirements to check for (see [below for nested schema](#nestedatt--attributes--running_processes--win))
@@ -698,49 +590,37 @@ Optional:
 <a id="nestedatt--attributes--running_processes--mac_os"></a>
 ### Nested Schema for `attributes.running_processes.mac_os`
 
-Required:
-
-- `name` (String) Process name or path on macOS
-
 Optional:
 
+- `name` (String) Process name or path on macOS
 - `team_identifier` (String) Apple Team Identifier to validate the process signature
 
 
 <a id="nestedatt--attributes--running_processes--win"></a>
 ### Nested Schema for `attributes.running_processes.win`
 
-Required:
-
-- `name` (String) Process name or path on Windows
-
 Optional:
 
 - `certificate_thumbprint` (String) Certificate thumbprint to validate the process signature
+- `name` (String) Process name or path on Windows
 
 
 
 <a id="nestedatt--attributes--screen_lock"></a>
 ### Nested Schema for `attributes.screen_lock`
 
-Required:
-
-- `enabled` (Boolean) Whether this attribute is enabled
-
 Optional:
 
+- `enabled` (Boolean) Whether this attribute is enabled
 - `negate` (Boolean) Whether to negate this attribute
 
 
 <a id="nestedatt--attributes--serial_number"></a>
 ### Nested Schema for `attributes.serial_number`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 - `serials` (List of String) List of device serial numbers to check for
 
@@ -748,12 +628,9 @@ Optional:
 <a id="nestedatt--attributes--system_integrity"></a>
 ### Nested Schema for `attributes.system_integrity`
 
-Required:
-
-- `enabled` (Boolean)
-
 Optional:
 
+- `enabled` (Boolean)
 - `negate` (Boolean)
 
 ## Import

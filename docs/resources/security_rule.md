@@ -57,7 +57,7 @@ resource "pb_security_rule" "example" {
 
 ### Read-Only
 
-- `id` (String) The unique identifier of the created resource (PULID, 29 chars).
+- `id` (String) Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.
 - `policy_profile` (Attributes) The linked policy profile (see [below for nested schema](#nestedatt--policy_profile))
 - `priority` (Number) Order position of the rule in the list
 - `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
@@ -155,7 +155,7 @@ Optional:
 <a id="nestedatt--controls--allowed_or_blocked_extensions--extensions"></a>
 ### Nested Schema for `controls.allowed_or_blocked_extensions.extensions`
 
-Required:
+Optional:
 
 - `id` (String) Chrome extension ID.
 
@@ -201,7 +201,7 @@ Optional:
 <a id="nestedatt--controls--authentication_factor--passkey"></a>
 ### Nested Schema for `controls.authentication_factor.passkey`
 
-Required:
+Optional:
 
 - `external_authenticator` (Boolean) Allow passkeys from external authenticators such as Yubikey, smartcard, or mobile phone.
 - `internal_authenticator` (Boolean) Allow passkeys from device-bound authenticators such as Windows Hello or macOS Keychain.
@@ -358,8 +358,10 @@ Required:
 
 Optional:
 
-- `adns_enabled` (Boolean) Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled. Must not be true when resolverUrl is set.
+- `adns_enabled` (Boolean) Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.
+- `disable_built_in_dns_client` (Boolean) Disable Chromium built-in DNS client. Applies when action is 'disable'.
 - `failure_mode` (String) Upon DNS-over-HTTPS resolve failure. Required when action is 'enable'.
+- `hosts_file_protection` (Boolean) Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.
 - `resolver_url` (String) DNS-over-HTTPS resolver URL. Applies when action is 'enable'.
 
 
@@ -520,7 +522,7 @@ Optional:
 <a id="nestedatt--controls--launching_external_applications--exceptions"></a>
 ### Nested Schema for `controls.launching_external_applications.exceptions`
 
-Required:
+Optional:
 
 - `action` (String)
 - `name` (String)
@@ -761,7 +763,7 @@ Optional:
 <a id="nestedatt--controls--trusted_certificate_authorities--additional_certificates"></a>
 ### Nested Schema for `controls.trusted_certificate_authorities.additional_certificates`
 
-Required:
+Optional:
 
 - `content` (String) The certificate itself, as a single base64 string.
 - `name` (String) Display name for the certificate.
@@ -840,26 +842,23 @@ Required:
 <a id="nestedatt--positioning"></a>
 ### Nested Schema for `positioning`
 
-Required:
+Optional:
 
 - `target` (Attributes) (see [below for nested schema](#nestedatt--positioning--target))
 
 <a id="nestedatt--positioning--target"></a>
 ### Nested Schema for `positioning.target`
 
-Required:
-
-- `position` (String) Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.
-
 Optional:
 
 - `anchor` (Attributes) (see [below for nested schema](#nestedatt--positioning--target--anchor))
+- `position` (String) Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.
 - `section_id` (String) The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.
 
 <a id="nestedatt--positioning--target--anchor"></a>
 ### Nested Schema for `positioning.target.anchor`
 
-Required:
+Optional:
 
 - `id` (String) The entity ID of the anchor item.
 - `type_` (String)

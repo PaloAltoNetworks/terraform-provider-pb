@@ -72,7 +72,7 @@ resource "pb_access_and_data_rule" "example" {
 ### Read-Only
 
 - `control_set` (Attributes) Reference to the shared control set (policy profile) this rule's controls are inherited from. Present only when the rule links a shared control set. (see [below for nested schema](#nestedatt--control_set))
-- `id` (String) The unique identifier of the created resource (PULID, 29 chars).
+- `id` (String) Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.
 - `priority` (Number) Order position of the rule in the list
 - `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
 
@@ -99,19 +99,16 @@ Optional:
 <a id="nestedatt--access--custom_dialog_text"></a>
 ### Nested Schema for `access.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--access--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--access--custom_dialog_text--external_link"></a>
 ### Nested Schema for `access.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -121,44 +118,35 @@ Required:
 <a id="nestedatt--access--custom_label"></a>
 ### Nested Schema for `access.custom_label`
 
-Required:
+Optional:
 
 - `color` (String) Hex color for the label badge.
 - `icon` (String) Icon identifier for the custom label.
-
-Optional:
-
 - `name` (String) Display name for the custom label.
 
 
 <a id="nestedatt--access--enforce_redirect"></a>
 ### Nested Schema for `access.enforce_redirect`
 
-Required:
-
-- `url` (String) An HTTP or HTTPS URL.
-
 Optional:
 
 - `auto_redirect` (Boolean) When true, the added URL opens automatically from the inform page after a few seconds, without an explicit user action.
+- `url` (String) An HTTP or HTTPS URL.
 
 
 <a id="nestedatt--access--enforce_redirect_dialog_text"></a>
 ### Nested Schema for `access.enforce_redirect_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--access--enforce_redirect_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--access--enforce_redirect_dialog_text--external_link"></a>
 ### Nested Schema for `access.enforce_redirect_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -168,31 +156,25 @@ Required:
 <a id="nestedatt--access--open_in_prisma_browser"></a>
 ### Nested Schema for `access.open_in_prisma_browser`
 
-Required:
-
-- `redirect_to_prisma_browser` (Boolean) Enforce the Extension to Prisma Browser redirect for matched traffic.
-
 Optional:
 
 - `auto_redirect_to_prisma_browser` (Boolean) When true, redirection happens automatically without an interstitial dialog. Only valid when redirectToPrismaBrowser is true.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--access--open_in_prisma_browser--custom_dialog_text))
+- `redirect_to_prisma_browser` (Boolean) Enforce the Extension to Prisma Browser redirect for matched traffic.
 
 <a id="nestedatt--access--open_in_prisma_browser--custom_dialog_text"></a>
 ### Nested Schema for `access.open_in_prisma_browser.custom_dialog_text`
-
-Required:
-
-- `title` (String) Dialog title.
 
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--access--open_in_prisma_browser--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--access--open_in_prisma_browser--custom_dialog_text--external_link"></a>
 ### Nested Schema for `access.open_in_prisma_browser.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -212,12 +194,9 @@ Optional:
 <a id="nestedatt--access--webpage_frame"></a>
 ### Nested Schema for `access.webpage_frame`
 
-Required:
-
-- `color` (String) Color of the frame border displayed around the webpage.
-
 Optional:
 
+- `color` (String) Color of the frame border displayed around the webpage.
 - `text` (String) Text displayed on the frame (e.g. environment classification or compliance notice).
 
 
@@ -238,18 +217,15 @@ Optional:
 <a id="nestedatt--applications--application_groups"></a>
 ### Nested Schema for `applications.application_groups`
 
-Required:
-
-- `access_mode` (String) Whether this rule applies to no or specific application groups
-
 Optional:
 
+- `access_mode` (String) Whether this rule applies to no or specific application groups
 - `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--application_groups--specific))
 
 <a id="nestedatt--applications--application_groups--specific"></a>
 ### Nested Schema for `applications.application_groups.specific`
 
-Required:
+Optional:
 
 - `application_group_ids` (List of String)
 
@@ -258,18 +234,15 @@ Required:
 <a id="nestedatt--applications--external_dynamic_lists"></a>
 ### Nested Schema for `applications.external_dynamic_lists`
 
-Required:
-
-- `access_mode` (String) Whether this rule applies to no or specific external dynamic lists
-
 Optional:
 
+- `access_mode` (String) Whether this rule applies to no or specific external dynamic lists
 - `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--external_dynamic_lists--specific))
 
 <a id="nestedatt--applications--external_dynamic_lists--specific"></a>
 ### Nested Schema for `applications.external_dynamic_lists.specific`
 
-Required:
+Optional:
 
 - `external_dynamic_list_ids` (List of String)
 
@@ -278,18 +251,15 @@ Required:
 <a id="nestedatt--applications--local_desktop"></a>
 ### Nested Schema for `applications.local_desktop`
 
-Required:
-
-- `access_mode` (String) Whether this rule applies to no, any defined, or specific local desktop apps
-
 Optional:
 
+- `access_mode` (String) Whether this rule applies to no, any defined, or specific local desktop apps
 - `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--local_desktop--specific))
 
 <a id="nestedatt--applications--local_desktop--specific"></a>
 ### Nested Schema for `applications.local_desktop.specific`
 
-Required:
+Optional:
 
 - `application_ids` (List of String)
 
@@ -298,19 +268,16 @@ Required:
 <a id="nestedatt--applications--non_web"></a>
 ### Nested Schema for `applications.non_web`
 
-Required:
-
-- `access_mode` (String) Whether this rule applies to no non-web apps, any admin-defined non-web app, or specific non-web apps
-
 Optional:
 
+- `access_mode` (String) Whether this rule applies to no non-web apps, any admin-defined non-web app, or specific non-web apps
 - `allow_manual_connection` (Boolean) Allow users to connect to any non-web app via Manual Connect
 - `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--non_web--specific))
 
 <a id="nestedatt--applications--non_web--specific"></a>
 ### Nested Schema for `applications.non_web.specific`
 
-Required:
+Optional:
 
 - `application_ids` (List of String)
 
@@ -319,18 +286,15 @@ Required:
 <a id="nestedatt--applications--private"></a>
 ### Nested Schema for `applications.private`
 
-Required:
-
-- `access_mode` (String) Whether this rule applies to no, any, or specific private apps
-
 Optional:
 
+- `access_mode` (String) Whether this rule applies to no, any, or specific private apps
 - `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--private--specific))
 
 <a id="nestedatt--applications--private--specific"></a>
 ### Nested Schema for `applications.private.specific`
 
-Required:
+Optional:
 
 - `application_ids` (List of String)
 
@@ -339,12 +303,9 @@ Required:
 <a id="nestedatt--applications--saas"></a>
 ### Nested Schema for `applications.saas`
 
-Required:
-
-- `access_mode` (String) Whether this rule applies to no, any, or specific SaaS apps
-
 Optional:
 
+- `access_mode` (String) Whether this rule applies to no, any, or specific SaaS apps
 - `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--saas--specific))
 
 <a id="nestedatt--applications--saas--specific"></a>
@@ -359,13 +320,10 @@ Optional:
 <a id="nestedatt--applications--saas--specific--urls"></a>
 ### Nested Schema for `applications.saas.specific.urls`
 
-Required:
-
-- `url` (String) URL pattern expression
-
 Optional:
 
 - `strict_mode` (Boolean) If `true`, the URL is saved exactly as entered. If `false` (default), the system automatically normalizes the URL based on the App Type:<br><br>**Custom Apps:**<br>• **Protocol:** Defaults to `*://` if omitted.<br>• **Subdomain:** Defaults to `www` logic (hidden).<br>• **Path:** Appends `/*` if no path is specified.<br><br>**Private Apps:**<br>• **Protocol:** Defaults to `https://`. Wildcards (`*`) are **NOT** allowed.<br>• **Subdomain:** No automatic `www` handling; `www` is treated as a unique prefix.<br>• **Domain:** Supports IPv4 and Port numbers (e.g., `:8080`).<br>• **Path:** Automatically adds a trailing `*` to all paths.
+- `url` (String) URL pattern expression
 
 
 
@@ -405,7 +363,7 @@ Optional:
 <a id="nestedatt--applications--tenant_conditions--github"></a>
 ### Nested Schema for `applications.tenant_conditions.github`
 
-Required:
+Optional:
 
 - `account_ids` (List of String) List of allowed GitHub account IDs
 
@@ -413,7 +371,7 @@ Required:
 <a id="nestedatt--applications--tenant_conditions--google"></a>
 ### Nested Schema for `applications.tenant_conditions.google`
 
-Required:
+Optional:
 
 - `domains` (List of String) List of allowed Google domains
 
@@ -421,7 +379,7 @@ Required:
 <a id="nestedatt--applications--tenant_conditions--google_cloud_console"></a>
 ### Nested Schema for `applications.tenant_conditions.google_cloud_console`
 
-Required:
+Optional:
 
 - `domains` (List of String) List of allowed Google Cloud Console domains
 
@@ -429,12 +387,9 @@ Required:
 <a id="nestedatt--applications--tenant_conditions--microsoft365"></a>
 ### Nested Schema for `applications.tenant_conditions.microsoft365`
 
-Required:
-
-- `domains` (List of String) List of allowed Microsoft 365 domains
-
 Optional:
 
+- `domains` (List of String) List of allowed Microsoft 365 domains
 - `resource_hosts` (List of String) List of allowed Microsoft 365 resource hosts
 
 
@@ -450,7 +405,7 @@ Optional:
 <a id="nestedatt--applications--tenant_conditions--slack"></a>
 ### Nested Schema for `applications.tenant_conditions.slack`
 
-Required:
+Optional:
 
 - `workspace_names` (List of String) List of allowed Slack workspace names
 
@@ -466,6 +421,8 @@ Required:
 
 Optional:
 
+- `data_snippet` (Boolean) Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.
+- `evidence_storage` (Boolean) Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.
 - `evidence_type` (String) Evidence capture type for access and data tracking. Only applicable when logLevel is 'enhanced'.
 - `session_recording` (Boolean) Whether session recording is enabled
 - `should_log_gen_ai_prompt` (Boolean) Whether to include the text of prompts submitted by users to Gen AI applications. Only present when logLevel is on or enhanced. Requires the genAIPrompt data control.
@@ -519,13 +476,10 @@ Optional:
 <a id="nestedatt--data_controls--clipboard--data_in"></a>
 ### Nested Schema for `data_controls.clipboard.data_in`
 
-Required:
-
-- `active` (Boolean) Whether this clipboard direction is configured.
-
 Optional:
 
 - `action` (String) Action applied to this clipboard direction.
+- `active` (Boolean) Whether this clipboard direction is configured.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--clipboard--data_in--custom_dialog_text))
 - `exclude_elements` (List of String) HTML element class names whose copy-out is allowed even when action is 'block'. Only valid for dataOut when action is 'block'.
 - `exclude_omnibox` (Boolean) Whether to exclude the browser URL address bar from the restriction.
@@ -534,19 +488,16 @@ Optional:
 <a id="nestedatt--data_controls--clipboard--data_in--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.clipboard.data_in.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--clipboard--data_in--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--clipboard--data_in--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.clipboard.data_in.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -556,26 +507,20 @@ Required:
 <a id="nestedatt--data_controls--clipboard--data_in--user_prompt"></a>
 ### Nested Schema for `data_controls.clipboard.data_in.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
 <a id="nestedatt--data_controls--clipboard--data_out"></a>
 ### Nested Schema for `data_controls.clipboard.data_out`
 
-Required:
-
-- `active` (Boolean) Whether this clipboard direction is configured.
-
 Optional:
 
 - `action` (String) Action applied to this clipboard direction.
+- `active` (Boolean) Whether this clipboard direction is configured.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--clipboard--data_out--custom_dialog_text))
 - `exclude_elements` (List of String) HTML element class names whose copy-out is allowed even when action is 'block'. Only valid for dataOut when action is 'block'.
 - `exclude_omnibox` (Boolean) Whether to exclude the browser URL address bar from the restriction.
@@ -584,19 +529,16 @@ Optional:
 <a id="nestedatt--data_controls--clipboard--data_out--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.clipboard.data_out.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--clipboard--data_out--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--clipboard--data_out--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.clipboard.data_out.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -606,13 +548,10 @@ Required:
 <a id="nestedatt--data_controls--clipboard--data_out--user_prompt"></a>
 ### Nested Schema for `data_controls.clipboard.data_out.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -658,12 +597,9 @@ Optional:
 <a id="nestedatt--data_controls--file_protection--file_download"></a>
 ### Nested Schema for `data_controls.file_protection.file_download`
 
-Required:
-
-- `action` (String) How downloads are handled. allow saves the file to the user's local disk normally. useInPrismaBrowserOnly saves the file encrypted so it can only be opened inside Prisma Browser. saveToOrganizationStorage routes the download to an organization-managed cloud storage location instead of the local disk. block prevents the download.
-
 Optional:
 
+- `action` (String) How downloads are handled. allow saves the file to the user's local disk normally. useInPrismaBrowserOnly saves the file encrypted so it can only be opened inside Prisma Browser. saveToOrganizationStorage routes the download to an organization-managed cloud storage location instead of the local disk. block prevents the download.
 - `allow_open_outside_browser` (Boolean) Hidden from the published OpenAPI doc but present in the underlying schema — the gateway accepts the field on POST/PUT and returns it on GET. When true, users can also open the protected file in external apps on their device. When false, the file can only be opened inside Prisma Browser.
 - `apply_on` (String) Whether the download rule applies to every file (any) or only to files that match the filters below (specific).
 - `before_download` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--before_download))
@@ -685,32 +621,26 @@ Optional:
 <a id="nestedatt--data_controls--file_protection--file_download--before_download--user_prompt"></a>
 ### Nested Schema for `data_controls.file_protection.file_download.before_download.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
 <a id="nestedatt--data_controls--file_protection--file_download--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.file_protection.file_download.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--file_protection--file_download--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.file_protection.file_download.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -720,7 +650,7 @@ Required:
 <a id="nestedatt--data_controls--file_protection--file_download--file_sha256filter"></a>
 ### Nested Schema for `data_controls.file_protection.file_download.file_sha256filter`
 
-Required:
+Optional:
 
 - `hashes` (List of String) SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.
 - `operator` (String) Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).
@@ -729,26 +659,20 @@ Required:
 <a id="nestedatt--data_controls--file_protection--file_download--file_size_limit"></a>
 ### Nested Schema for `data_controls.file_protection.file_download.file_size_limit`
 
-Required:
-
-- `operator` (String) Whether the rule applies to files smaller than or larger than the threshold.
-- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).
-
 Optional:
 
+- `operator` (String) Whether the rule applies to files smaller than or larger than the threshold.
 - `unit` (String) Unit for value — bytes, kilobytes, megabytes, or gigabytes.
+- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).
 
 
 <a id="nestedatt--data_controls--file_protection--file_download--file_type_filter"></a>
 ### Nested Schema for `data_controls.file_protection.file_download.file_type_filter`
 
-Required:
-
-- `operator` (String) Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).
-
 Optional:
 
 - `custom_extensions` (List of String) Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.
+- `operator` (String) Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).
 - `predefined_types` (List of String) Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.
 
 
@@ -756,12 +680,9 @@ Optional:
 <a id="nestedatt--data_controls--file_protection--file_upload"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload`
 
-Required:
-
-- `action` (String) How uploads are handled. allow lets any file be uploaded to the rule's apps. allowProtectedBetweenRuleApps lets a user upload only Prisma-protected files that were previously downloaded from one of this rule's web applications — keeping protected content moving only between apps that share the same scope. Requires fileDownload.action=useInPrismaBrowserOnly on a matching rule. blockOnlyProtected is the inverse — ordinary files upload normally but protected files are blocked. block prevents all uploads.
-
 Optional:
 
+- `action` (String) How uploads are handled. allow lets any file be uploaded to the rule's apps. allowProtectedBetweenRuleApps lets a user upload only Prisma-protected files that were previously downloaded from one of this rule's web applications — keeping protected content moving only between apps that share the same scope. Requires fileDownload.action=useInPrismaBrowserOnly on a matching rule. blockOnlyProtected is the inverse — ordinary files upload normally but protected files are blocked. block prevents all uploads.
 - `apply_on` (String) Whether the upload rule applies to every file (any) or only to files that match the filters below (specific).
 - `before_upload` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--before_upload))
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--custom_dialog_text))
@@ -780,32 +701,26 @@ Optional:
 <a id="nestedatt--data_controls--file_protection--file_upload--before_upload--user_prompt"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload.before_upload.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
 <a id="nestedatt--data_controls--file_protection--file_upload--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--file_protection--file_upload--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -815,7 +730,7 @@ Required:
 <a id="nestedatt--data_controls--file_protection--file_upload--file_sha256filter"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload.file_sha256filter`
 
-Required:
+Optional:
 
 - `hashes` (List of String) SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.
 - `operator` (String) Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).
@@ -824,26 +739,20 @@ Required:
 <a id="nestedatt--data_controls--file_protection--file_upload--file_size_limit"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload.file_size_limit`
 
-Required:
-
-- `operator` (String) Whether the rule applies to files smaller than or larger than the threshold.
-- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).
-
 Optional:
 
+- `operator` (String) Whether the rule applies to files smaller than or larger than the threshold.
 - `unit` (String) Unit for value — bytes, kilobytes, megabytes, or gigabytes.
+- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).
 
 
 <a id="nestedatt--data_controls--file_protection--file_upload--file_type_filter"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload.file_type_filter`
 
-Required:
-
-- `operator` (String) Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).
-
 Optional:
 
 - `custom_extensions` (List of String) Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.
+- `operator` (String) Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).
 - `predefined_types` (List of String) Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.
 
 
@@ -863,19 +772,16 @@ Optional:
 <a id="nestedatt--data_controls--gen_aiprompt--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.gen_aiprompt.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--gen_aiprompt--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--gen_aiprompt--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.gen_aiprompt.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -898,19 +804,16 @@ Optional:
 <a id="nestedatt--data_controls--live_page_scanning--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.live_page_scanning.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--live_page_scanning--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--live_page_scanning--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.live_page_scanning.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -920,12 +823,9 @@ Required:
 <a id="nestedatt--data_controls--live_page_scanning--oauth_protection"></a>
 ### Nested Schema for `data_controls.live_page_scanning.oauth_protection`
 
-Required:
-
-- `active` (Boolean) Whether OAuth protection is enabled.
-
 Optional:
 
+- `active` (Boolean) Whether OAuth protection is enabled.
 - `strict_mode` (Boolean) Block suspicious OAuth applications instead of alerting on them.
 
 
@@ -952,19 +852,16 @@ Optional:
 <a id="nestedatt--data_controls--malicious_file_protection--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.malicious_file_protection.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--malicious_file_protection--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--malicious_file_protection--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.malicious_file_protection.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -995,19 +892,16 @@ Optional:
 <a id="nestedatt--data_controls--print--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.print.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--print--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--print--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.print.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -1017,13 +911,10 @@ Required:
 <a id="nestedatt--data_controls--print--user_prompt"></a>
 ### Nested Schema for `data_controls.print.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1043,19 +934,16 @@ Optional:
 <a id="nestedatt--data_controls--read_only_webpage--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.read_only_webpage.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--read_only_webpage--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--read_only_webpage--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.read_only_webpage.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -1065,13 +953,10 @@ Required:
 <a id="nestedatt--data_controls--read_only_webpage--user_prompt"></a>
 ### Nested Schema for `data_controls.read_only_webpage.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1092,13 +977,10 @@ Optional:
 <a id="nestedatt--data_controls--screenshot--user_prompt"></a>
 ### Nested Schema for `data_controls.screenshot.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1125,19 +1007,16 @@ Optional:
 <a id="nestedatt--data_controls--typing_guard--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.typing_guard.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--typing_guard--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--data_controls--typing_guard--custom_dialog_text--external_link"></a>
 ### Nested Schema for `data_controls.typing_guard.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -1147,13 +1026,10 @@ Required:
 <a id="nestedatt--data_controls--typing_guard--user_prompt"></a>
 ### Nested Schema for `data_controls.typing_guard.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1183,7 +1059,7 @@ Optional:
 <a id="nestedatt--data_controls--web_user_interaction--selectors"></a>
 ### Nested Schema for `data_controls.web_user_interaction.selectors`
 
-Required:
+Optional:
 
 - `name` (String) Human-readable name of the element being hidden.
 - `selector` (String) CSS selector identifying the element to hide on the page.
@@ -1206,13 +1082,10 @@ Optional:
 <a id="nestedatt--data_controls--webpage_data_masking--user_prompt"></a>
 ### Nested Schema for `data_controls.webpage_data_masking.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1264,7 +1137,7 @@ Optional:
 
 - `account_protection` (Boolean) Whether account protection is enabled.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--login_controls--form_login--custom_dialog_text))
-- `domains` (List of String) Email domains the action applies to (e.g. "@company.com").
+- `domains` (List of String) Email domains the action applies to (e.g. "@company.com"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in "www", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. "@xn--mnchen-3ya.de").
 - `mfa_required` (Boolean) Whether the user must complete an MFA challenge before login is allowed.
 - `shared_account_protection` (Boolean) Whether the same protection secret is reused across all applications in the rule's scope. Requires accountProtection=true.
 - `user_prompt` (Attributes) How an end user is prompted before a control's restriction is applied, and how long their decision is remembered. Optional; absence is equivalent to { mode: "none" } — no prompt is shown. (see [below for nested schema](#nestedatt--login_controls--form_login--user_prompt))
@@ -1272,19 +1145,16 @@ Optional:
 <a id="nestedatt--login_controls--form_login--custom_dialog_text"></a>
 ### Nested Schema for `login_controls.form_login.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--login_controls--form_login--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--login_controls--form_login--custom_dialog_text--external_link"></a>
 ### Nested Schema for `login_controls.form_login.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -1294,13 +1164,10 @@ Required:
 <a id="nestedatt--login_controls--form_login--user_prompt"></a>
 ### Nested Schema for `login_controls.form_login.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1320,19 +1187,16 @@ Optional:
 <a id="nestedatt--login_controls--idp_login--custom_dialog_text"></a>
 ### Nested Schema for `login_controls.idp_login.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--login_controls--idp_login--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--login_controls--idp_login--custom_dialog_text--external_link"></a>
 ### Nested Schema for `login_controls.idp_login.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -1342,13 +1206,10 @@ Required:
 <a id="nestedatt--login_controls--idp_login--user_prompt"></a>
 ### Nested Schema for `login_controls.idp_login.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1368,19 +1229,16 @@ Optional:
 <a id="nestedatt--login_controls--passkey_login--custom_dialog_text"></a>
 ### Nested Schema for `login_controls.passkey_login.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--login_controls--passkey_login--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--login_controls--passkey_login--custom_dialog_text--external_link"></a>
 ### Nested Schema for `login_controls.passkey_login.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -1390,13 +1248,10 @@ Required:
 <a id="nestedatt--login_controls--passkey_login--user_prompt"></a>
 ### Nested Schema for `login_controls.passkey_login.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1410,7 +1265,7 @@ Required:
 Optional:
 
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--login_controls--social_login--custom_dialog_text))
-- `google_allowed_domains` (List of String) Google account domains exempted from the block (e.g. "@company.com"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain; internationalized domains must be punycode-encoded (e.g. "@xn--mnchen-3ya.de"). Only valid when action is 'blockSpecific' and 'google' is in providers.
+- `google_allowed_domains` (List of String) Google account domains exempted from the block (e.g. "@company.com"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. "@xn--mnchen-3ya.de"). Only valid when action is 'blockSpecific' and 'google' is in providers.
 - `mfa_required` (Boolean) Whether the user must complete a step-up MFA challenge before social login is allowed. Only valid when action is 'allowAll'.
 - `providers` (List of String) Social login providers to block. Required when action is 'blockSpecific' and not allowed when action is 'allowAll'.
 - `user_prompt` (Attributes) How an end user is prompted before a control's restriction is applied, and how long their decision is remembered. Optional; absence is equivalent to { mode: "none" } — no prompt is shown. (see [below for nested schema](#nestedatt--login_controls--social_login--user_prompt))
@@ -1418,19 +1273,16 @@ Optional:
 <a id="nestedatt--login_controls--social_login--custom_dialog_text"></a>
 ### Nested Schema for `login_controls.social_login.custom_dialog_text`
 
-Required:
-
-- `title` (String) Dialog title.
-
 Optional:
 
 - `description` (String) Main body text.
 - `external_link` (Attributes) (see [below for nested schema](#nestedatt--login_controls--social_login--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
 
 <a id="nestedatt--login_controls--social_login--custom_dialog_text--external_link"></a>
 ### Nested Schema for `login_controls.social_login.custom_dialog_text.external_link`
 
-Required:
+Optional:
 
 - `label` (String)
 - `url` (String) An HTTP or HTTPS URL.
@@ -1440,13 +1292,10 @@ Required:
 <a id="nestedatt--login_controls--social_login--user_prompt"></a>
 ### Nested Schema for `login_controls.social_login.user_prompt`
 
-Required:
-
-- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
-
 Optional:
 
-- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Only valid when mode is adminApproval; rejected for all other modes. When mode is adminApproval and this field is omitted, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `duration_minutes` (String) How long the user's decision is remembered before they are prompted again. Which modes accept it depends on the control. A control that only remembers an admin approval accepts it when mode is adminApproval and rejects it otherwise; the login controls (formLogin, idpLogin, socialLogin, passkeyLogin) also remember the user's own bypass, so they accept it for every mode except none. When it is omitted for a mode that accepts it, the server defaults to '540' (9 hours), matching the dashboard UI default.
+- `mode` (String) What the user sees when the restriction triggers. none: no prompt, restriction is enforced silently. warnAndAllow: pop-up warning shown; user can continue. proceedWithReason: pop-up shown; user must enter a reason before continuing. adminApproval: pop-up shown; user submits a permission request an admin must approve. Explicit mode=none is accepted and is equivalent to omitting userPrompt.
 
 
 
@@ -1454,26 +1303,23 @@ Optional:
 <a id="nestedatt--positioning"></a>
 ### Nested Schema for `positioning`
 
-Required:
+Optional:
 
 - `target` (Attributes) (see [below for nested schema](#nestedatt--positioning--target))
 
 <a id="nestedatt--positioning--target"></a>
 ### Nested Schema for `positioning.target`
 
-Required:
-
-- `position` (String) Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.
-
 Optional:
 
 - `anchor` (Attributes) (see [below for nested schema](#nestedatt--positioning--target--anchor))
+- `position` (String) Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.
 - `section_id` (String) The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.
 
 <a id="nestedatt--positioning--target--anchor"></a>
 ### Nested Schema for `positioning.target.anchor`
 
-Required:
+Optional:
 
 - `id` (String) The entity ID of the anchor item.
 - `type_` (String)
