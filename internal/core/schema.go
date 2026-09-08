@@ -56,8 +56,9 @@ func OptionalTree(s *schema.Schema, paths ...string) {
 	}
 }
 
-// PinToState attaches the stock UseStateForUnknown plan modifier, so a computed
-// attribute keeps its prior value instead of going unknown on every plan.
+// UseStateForUnknown attaches the stock type-appropriate UseStateForUnknown plan
+// modifier, so a computed attribute keeps its prior value instead of going
+// unknown on every plan.
 //
 // Use it for values the server assigns once and never changes — an id. Do not
 // use it for a value the server recomputes: a rule's priority is reassigned
@@ -67,9 +68,9 @@ func OptionalTree(s *schema.Schema, paths ...string) {
 // Scalars and collections only. A nested *object* must not get an object-level
 // modifier: the generated ValueFromObject is strict about the concrete type it
 // receives and panics on the framework's own type (framework #754/#767).
-func PinToState(s *schema.Schema, paths ...string) {
+func UseStateForUnknown(s *schema.Schema, paths ...string) {
 	for _, p := range paths {
-		edit(s, p, pinToState)
+		edit(s, p, useStateForUnknown)
 	}
 }
 
@@ -119,7 +120,7 @@ func uncompute(a schema.Attribute) schema.Attribute {
 	}
 }
 
-func pinToState(a schema.Attribute) schema.Attribute {
+func useStateForUnknown(a schema.Attribute) schema.Attribute {
 	switch v := a.(type) {
 	case schema.StringAttribute:
 		v.PlanModifiers = append(v.PlanModifiers, stringplanmodifier.UseStateForUnknown())
@@ -143,7 +144,7 @@ func pinToState(a schema.Attribute) schema.Attribute {
 		v.PlanModifiers = append(v.PlanModifiers, mapplanmodifier.UseStateForUnknown())
 		return v
 	default:
-		panic(fmt.Sprintf("core.PinToState: %T is not a scalar or collection attribute. "+
+		panic(fmt.Sprintf("core.UseStateForUnknown: %T is not a scalar or collection attribute. "+
 			"Object-level UseStateForUnknown panics on generated nested types; pin the "+
 			"scalars inside it instead", a))
 	}

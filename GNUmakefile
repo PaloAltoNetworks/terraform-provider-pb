@@ -15,6 +15,21 @@ generate:
 generate-schemas:
 	./scripts/codegen/generate.sh
 
+# Scaffold a resource package. Run generate-schemas first: pbgen refuses to
+# scaffold a resource whose generated schema does not exist.
+#   make new-resource NAME=sign_in_rule PATH_=/v1/policy/sign-in/rules LABEL="Sign-In Rule"
+new-resource:
+	@test -n "$(NAME)" || (echo "usage: make new-resource NAME=<snake_name> PATH_=<endpoint> [LABEL=<label>]"; exit 1)
+	@test -n "$(PATH_)" || (echo "usage: make new-resource NAME=<snake_name> PATH_=<endpoint> [LABEL=<label>]"; exit 1)
+	go run ./cmd/pbgen resource $(NAME) --path "$(PATH_)" $(if $(LABEL),--label "$(LABEL)")
+
+# Scaffold a plural data source package.
+#   make new-list-datasource NAME=sign_in_rules BASE=/v1/policy/sign-in
+new-list-datasource:
+	@test -n "$(NAME)" || (echo "usage: make new-list-datasource NAME=<snake_name> BASE=<endpoint> [LABEL=<label>]"; exit 1)
+	@test -n "$(BASE)" || (echo "usage: make new-list-datasource NAME=<snake_name> BASE=<endpoint> [LABEL=<label>]"; exit 1)
+	go run ./cmd/pbgen list-datasource $(NAME) --base "$(BASE)" $(if $(LABEL),--label "$(LABEL)")
+
 fmt:
 	gofmt -s -w -e .
 
@@ -24,4 +39,4 @@ test:
 testacc:
 	TF_ACC=1 go test -v -cover -timeout 120m ./...
 
-.PHONY: fmt lint test testacc build install generate generate-schemas
+.PHONY: fmt lint test testacc build install generate generate-schemas new-resource new-list-datasource

@@ -14,12 +14,6 @@ import (
 	"encoding/json"
 )
 
-// IDResponse is the {id} body the rule create endpoints return. Create responses
-// carry nothing else, which is why the engine always re-reads.
-type IDResponse struct {
-	Id string `json:"id"`
-}
-
 // EntityRefs is a []string that decodes both an id-string array and the API's
 // read-expanded form ({id,name,...} objects), collapsing both to ids.
 //
@@ -52,16 +46,4 @@ func (e *EntityRefs) UnmarshalJSON(b []byte) error {
 	}
 	*e = out
 	return nil
-}
-
-// Decode unmarshals a response body, unwrapping the {data: ...} envelope some
-// endpoints use and others do not.
-func Decode(raw []byte, into any) error {
-	var envelope struct {
-		Data json.RawMessage `json:"data"`
-	}
-	if err := json.Unmarshal(raw, &envelope); err == nil && len(envelope.Data) > 0 {
-		return json.Unmarshal(envelope.Data, into)
-	}
-	return json.Unmarshal(raw, into)
 }

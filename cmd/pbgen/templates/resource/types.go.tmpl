@@ -1,0 +1,29 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package {{.Package}}
+
+// Body is the POST/PUT payload.
+//
+// Pointer fields are the optional ones: the pointer is what distinguishes "not
+// configured" (omitted) from "set to the zero value". Sending null where the
+// practitioner simply did not configure something clears the field server-side.
+//
+// Never put a framework type (types.String and friends) in here. It marshals as
+// the framework's internal struct and the API answers
+// `decode field "name": unexpected byte 123 '{'`. body_test.go asserts the
+// produced JSON for exactly that reason.
+type Body struct {
+	// TODO: the request fields, with camelCase json tags matching the API.
+	Name string `json:"name"`
+}
+
+// Response is the GET body.
+//
+// TODO: add the fields the API returns. Anything the API accepts and never
+// returns belongs in Body only — and in ImportIgnores in resource.go, because
+// an import has no prior state to recover it from.
+type Response struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}

@@ -9,13 +9,14 @@ Read this before adding a resource or an attribute.
 ## Layout
 
 ```
+cmd/pbgen/                 the scaffolding CLI, and its templates
 internal/
-  client/                  HTTP transport: one Do() primitive, draft-version handling
+  client/                  HTTP transport: Do(), Decode(), draft-version handling
   core/                    the framework — no domain knowledge
     core.go                the Definition interface a resource implements
     resource.go            the CRUD engine: Create/Read/Update/Delete/Import
     datasource.go          the item and list data source engines
-    schema.go              schema override helpers (Optional, OptionalTree, PinToState)
+    schema.go              schema override helpers (Optional, OptionalTree, UseStateForUnknown)
     lint.go                schema shapes that produce non-converging plans
     object.go              building state values from schema-declared types
     match.go               pairing a response list against the request that made it
@@ -24,7 +25,9 @@ internal/
   generated/               tfplugingen output — never edited by hand
   resources/
     policy/                shared by the four policy-rule families
-    signinrule/            one resource, one package
+    signinrule/            resource + singular data source
+  datasources/
+    signinrules/           plural data source — a different endpoint
   provider/                provider schema, credentials, and the registry
 ```
 
@@ -32,10 +35,51 @@ internal/
 holds what more than one resource family shares. Everything else lives in the
 resource package that uses it.
 
+### One package per endpoint, not per entity
+
+A resource and its **singular** data source read the same endpoint and return
+the same object, so they share a package: `Response` and the conversions are
+written once, and only the generated model type differs.
+
+A **plural** data source reads a different endpoint. `GET /v1/policy/sign-in`
+returns paginated summary rows carrying `position`, `evaluation_order` and
+`type_`, and carrying neither `scope` nor `action`; `GET
+/v1/policy/sign-in/rules/{id}` returns one full rule. Sharing a package would
+mean one package holding two unrelated wire models, so the listing gets its own
+package under `internal/datasources`.
+
 ## Adding a resource
 
-Every resource package has the same files. Copy `internal/resources/signinrule`
-and work through them in this order — each depends only on the ones above it.
+Do not copy an existing package by hand. Scaffold it:
+
+```sh
+make generate-schemas      # first: the schema comes from the OpenAPI spec
+
+make new-resource NAME=sign_in_rule PATH_=/v1/policy/sign-in/rules LABEL="Sign-In Rule"
+# or:
+go run ./cmd/pbgen resource sign_in_rule --path /v1/policy/sign-in/rules --label "Sign-In Rule"
+```
+
+That writes the whole package — already compiling, with a `TODO` at each point
+that needs a decision, and a singular data source if the generated data source
+package exists. For the plural listing:
+
+```sh
+make new-list-datasource NAME=sign_in_rules BASE=/v1/policy/sign-in
+```
+
+`pbgen` refuses to scaffold a resource whose `internal/generated/resource_<name>`
+package does not exist, because the schema is derived from the spec and must
+never be hand-written. If it is missing after `make generate-schemas`, a
+transform dropped the resource — the generator skips the *entire resource* when
+it meets a `oneOf` or an untyped property, and says so only in a `WARN` line.
+
+**The generated tests fail until you write them.** That is deliberate: a
+scaffold that passes CI while empty is how a half-finished resource gets merged.
+
+### The files it writes
+
+Each depends only on the ones above it, which is the order to fill them in.
 
 | File | What goes in it |
 | --- | --- |
@@ -45,22 +89,17 @@ and work through them in this order — each depends only on the ones above it.
 | `body.go` | `BodyFromPlan`: planned model → request payload. |
 | `state.go` | `StateFromAPI`: response → state, folded into a base. |
 | `resource.go` | The `core.Definition` — six methods, all delegation. |
-| `datasource.go` | The singular and plural data sources. |
-| `doc.go` | What the resource is and anything surprising about it. |
+| `datasource.go` | The singular data source. |
+| `README.md` | What the resource is and anything surprising about it. |
 
 Then:
 
-1. **Generate the schema.** Add the endpoints to `generator_config.yml` and run
-   `make generate-schemas`. If the resource does not appear in
-   `internal/generated/`, a transform dropped it — the generator skips the
-   *entire resource* when it meets a `oneOf` or an untyped property, and says so
-   only in a `WARN` line. Fix that before writing any Go.
-2. **Register it** in `internal/provider/registry.go`. That is the only file
+1. **Register it** in `internal/provider/registry.go`. That is the only file
    outside the resource package that changes.
-3. **Write the tests** (below).
-4. **Document it**: `examples/resources/pb_<name>/resource.tf`, then
+2. **Write the tests** (below).
+3. **Document it**: `examples/resources/pb_<name>/resource.tf`, then
    `make generate` to render `docs/`.
-5. **Add a changelog entry**: `changie new`.
+4. **Add a changelog entry**: `changie new`.
 
 ### Implementing the definition
 

@@ -1,0 +1,62 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package {{.Package}}
+
+import (
+	"context"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+
+	"{{.Module}}/internal/client"
+	"{{.Module}}/internal/core"
+	gen "{{.Module}}/internal/generated/{{.GenPackage}}"
+)
+
+// NewResource is what the provider registry references.
+func NewResource() resource.Resource {
+	return core.NewResource[gen.{{.Prefix}}Model](definition{})()
+}
+
+// definition wires the pieces together. There is no logic here on purpose: CRUD
+// lives in core/resource.go, conversion in body.go and state.go, transport in
+// client.go. Anything conditional belongs in one of those, not here.
+type definition struct{}
+
+var _ core.Definition[gen.{{.Prefix}}Model, Body, Response] = definition{}
+
+func (definition) Meta() core.Meta {
+	return core.Meta{Name: "{{.Name}}", Label: "{{.Label}}"}
+}
+
+func (definition) Schema(ctx context.Context) schema.Schema {
+	return Schema(ctx)
+}
+
+func (definition) API(c *client.Client) core.API[Body, Response] {
+	return API{http: c}
+}
+
+func (definition) ID(m gen.{{.Prefix}}Model) string {
+	return m.Id.ValueString()
+}
+
+func (definition) BodyFromPlan(ctx context.Context, plan gen.{{.Prefix}}Model, diags *diag.Diagnostics) Body {
+	return BodyFromPlan(ctx, plan, diags)
+}
+
+func (definition) StateFromAPI(ctx context.Context, api Response, base gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
+	return StateFromAPI(ctx, api, base, diags)
+}
+
+// ImportIgnores lists attributes an import cannot recover: the ones the API
+// accepts and never returns. A managed resource keeps them because StateFromAPI
+// folds into the plan, but an import has no plan to fold into.
+//
+// TODO: list them, each with a comment saying why. Delete this method if there
+// are none — an unexplained entry is usually a real bug being suppressed.
+func (definition) ImportIgnores() []string {
+	return nil
+}

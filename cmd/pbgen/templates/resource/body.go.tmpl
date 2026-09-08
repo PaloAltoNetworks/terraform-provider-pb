@@ -1,0 +1,33 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package {{.Package}}
+
+import (
+	"context"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+
+	gen "{{.Module}}/internal/generated/{{.GenPackage}}"
+)
+
+// BodyFromPlan converts the planned {{.Label}} into the request payload.
+//
+// The plan is read rather than the config because it carries schema defaults and
+// plan-modifier results that the config does not. An attribute the practitioner
+// did not configure is *unknown* in the plan, not null, and must be omitted from
+// the payload rather than sent — core.OptionalString and friends do that.
+func BodyFromPlan(ctx context.Context, plan gen.{{.Prefix}}Model, diags *diag.Diagnostics) Body {
+	var body Body
+
+	// TODO: map each attribute onto Body.
+	//
+	//	body.Name = plan.Name.ValueString()               // required: always known
+	//	body.Description = core.OptionalString(plan.Description)  // optional
+	//
+	// For a nested object, convert it through its own ToBody function; see
+	// internal/resources/policy for the shared ones.
+	_, _, _ = ctx, plan, diags
+
+	return body
+}

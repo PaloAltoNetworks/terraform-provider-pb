@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/datasources/signinrules"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/signinrule"
 )
 
@@ -23,5 +24,5 @@ var resources = []func() resource.Resource{
 
 var dataSources = []func() datasource.DataSource{
 	signinrule.NewDataSource,
-	signinrule.NewListDataSource,
+	signinrules.NewDataSource,
 }

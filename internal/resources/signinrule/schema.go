@@ -36,7 +36,7 @@ func Schema(ctx context.Context) schema.Schema {
 	// whenever the rule moves, so anchoring it to prior state plans a stale
 	// value that the apply then contradicts ("inconsistent result after
 	// apply" — it came back 1 -> 35 the first time this was tried).
-	core.PinToState(&s, "id")
+	core.UseStateForUnknown(&s, "id")
 
 	return s
 }

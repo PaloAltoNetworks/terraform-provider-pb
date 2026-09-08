@@ -11,6 +11,9 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/policy"
 )
 
+// path is this resource's endpoint. policy.SignInPath is the family base; the
+// rules collection hangs off it.
+
 const path = policy.SignInPath + "/rules"
 
 // API implements core.API for sign-in rules. It is four calls and no logic:
@@ -32,8 +35,8 @@ func (a API) Create(ctx context.Context, body Body) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var out policy.IDResponse
-	if err := policy.Decode(raw, &out); err != nil {
+	var out client.IDResponse
+	if err := client.Decode(raw, &out); err != nil {
 		return "", err
 	}
 	return out.Id, nil
@@ -45,7 +48,7 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 	if err != nil {
 		return out, err
 	}
-	return out, policy.Decode(raw, &out)
+	return out, client.Decode(raw, &out)
 }
 
 func (a API) Update(ctx context.Context, id string, body Body) error {
