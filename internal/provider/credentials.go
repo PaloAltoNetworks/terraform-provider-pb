@@ -1,7 +1,6 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-// Package provider wires the Terraform provider and authentication.
 package provider
 
 import (
@@ -11,42 +10,48 @@ import (
 	"os"
 )
 
-// ErrNoCredentials signals that a credential source had nothing to offer.
-// The chain falls through to the next source. Any other error means the source
-// was configured but unusable (e.g. invalid, missing) and is preserved.
+// Production defaults, used when neither configuration nor environment names an
+// endpoint.
+const (
+	DefaultEndpoint = "https://api.sase.paloaltonetworks.com/seb-api"
+	DefaultAuthURL  = "https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token"
+)
+
+// ErrNoCredentials signals that a credential source had nothing to offer, so the
+// chain falls through to the next one. Any other error means the source was
+// configured but unusable and is preserved.
 var ErrNoCredentials = errors.New("no credentials found")
 
-// Credentials holds a complete set of service-account OAuth2 credentials.
+// Credentials is a complete set of service-account OAuth2 credentials.
 type Credentials struct {
 	ClientID     string
 	ClientSecret string
 	TSGID        string
 	Endpoint     string
 	AuthURL      string
-	Source       string // name of the source that supplied these (for logging)
+	Source       string // which source supplied the secrets, for logging
 }
 
-// Complete checks whether both the client ID and secret are present.
+// Complete reports whether both the client ID and secret are present.
 func (c *Credentials) Complete() bool {
 	return c.ClientID != "" && c.ClientSecret != ""
 }
 
-// String returns a redacted representation (never leaks secrets).
+// String returns a redacted representation. Credentials are logged by the
+// provider on Configure, so the default struct formatting must never be
+// reachable.
 func (c *Credentials) String() string {
 	return fmt.Sprintf("Credentials{Source: %q}", c.Source)
 }
 
-// GoString returns a redacted representation (never leaks secrets).
-func (c *Credentials) GoString() string {
-	return c.String()
-}
+// GoString returns a redacted representation, for %#v.
+func (c *Credentials) GoString() string { return c.String() }
 
-// ChainError aggregates errors from all sources tried during credential resolution.
+// ChainError aggregates the sources tried during resolution.
 type ChainError struct {
-	Sources []string // list of sources tried and why they failed
+	Sources []string
 }
 
-// Error formats the chain error as a user-friendly message.
 func (ce *ChainError) Error() string {
 	s := "Credential sources tried:\n"
 	for _, src := range ce.Sources {
@@ -55,29 +60,26 @@ func (ce *ChainError) Error() string {
 	return s
 }
 
-// Is returns true if err == ErrNoCredentials (for errors.Is checks).
-// Only true when every source fell through cleanly — any hard error breaks the chain.
-func (ce *ChainError) Is(err error) bool {
-	return err == ErrNoCredentials
-}
+// Is reports true for ErrNoCredentials: every source fell through cleanly.
+func (ce *ChainError) Is(err error) bool { return err == ErrNoCredentials }
 
-// ResolveCredentials builds a credential set from configuration, environment, and defaults.
-// Precedence: static config > environment variables > defaults.
-// Secrets (clientID + clientSecret) are resolved as a complete set.
-// Non-secret values (endpoint, authURL, tsgID) are resolved field-by-field.
+// ResolveCredentials builds a credential set from configuration and environment.
+//
+// The secrets are resolved as a set — a client id from configuration is never
+// paired with a secret from the environment, because a half-matched pair fails
+// authentication in a way that is very hard to read. The non-secret values are
+// resolved field by field, since mixing those is both harmless and useful.
 func ResolveCredentials(ctx context.Context, clientID, clientSecret, tsgID, endpoint, authURL string) (*Credentials, error) {
 	creds := &Credentials{}
 	var sources []string
 
-	// Try static config first.
 	if clientID != "" && clientSecret != "" {
 		creds.ClientID = clientID
 		creds.ClientSecret = clientSecret
 		creds.Source = "static config"
-		sources = append(sources, "static config (ClientID and ClientSecret present)")
+		sources = append(sources, "static config (client_id and client_secret present)")
 	}
 
-	// Fall back to environment variables.
 	if !creds.Complete() {
 		envID := os.Getenv("PB_CLIENT_ID")
 		envSecret := os.Getenv("PB_CLIENT_SECRET")
@@ -89,36 +91,34 @@ func ResolveCredentials(ctx context.Context, clientID, clientSecret, tsgID, endp
 		}
 	}
 
-	// Non-secret values are resolved field-by-field.
-	if creds.TSGID == "" {
-		if tsgID != "" {
-			creds.TSGID = tsgID
-		} else if envTSGID := os.Getenv("PB_TSG_ID"); envTSGID != "" {
-			creds.TSGID = envTSGID
-		}
-	}
+	creds.TSGID = firstNonEmpty(tsgID, os.Getenv("PB_TSG_ID"))
+	creds.Endpoint = firstNonEmpty(endpoint, os.Getenv("PB_ENDPOINT"))
+	creds.AuthURL = firstNonEmpty(authURL, os.Getenv("PB_AUTH_URL"))
 
-	if creds.Endpoint == "" {
-		if endpoint != "" {
-			creds.Endpoint = endpoint
-		} else if envEndpoint := os.Getenv("PB_ENDPOINT"); envEndpoint != "" {
-			creds.Endpoint = envEndpoint
-		}
-	}
-
-	if creds.AuthURL == "" {
-		if authURL != "" {
-			creds.AuthURL = authURL
-		} else if envAuthURL := os.Getenv("PB_AUTH_URL"); envAuthURL != "" {
-			creds.AuthURL = envAuthURL
-		}
-	}
-
-	// If secrets are incomplete, return the aggregated error.
 	if !creds.Complete() {
 		sources = append(sources, "static config (incomplete)", "environment variables (incomplete)")
 		return nil, &ChainError{Sources: sources}
 	}
 
+	_ = ctx
 	return creds, nil
+}
+
+// ApplyDefaults fills in the endpoint and auth URL when nothing named them.
+func ApplyDefaults(c *Credentials) {
+	if c.Endpoint == "" {
+		c.Endpoint = DefaultEndpoint
+	}
+	if c.AuthURL == "" {
+		c.AuthURL = DefaultAuthURL
+	}
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, v := range values {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
 }
