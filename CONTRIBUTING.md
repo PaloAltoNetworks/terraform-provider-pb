@@ -54,19 +54,41 @@ Do not copy an existing package by hand. Scaffold it:
 
 ```sh
 make generate-schemas      # first: the schema comes from the OpenAPI spec
+make new                   # then pick from the list
+```
 
+`make new` reads `generator_config.yml` for the endpoints and scans
+`internal/generated` and `internal/resources` to work out what has a schema but
+no package yet, so the only thing to type is the label:
+
+```
+  Which resource?
+  Has a generated schema, has no package yet.
+
+  > device_group             /v1/device-groups
+    security_rule            /v1/policy/security/rules
+    user_group               /v1/user-groups
+```
+
+`make list-todo` prints the same survey without prompting — it is the migration
+to-do list, and it shrinks as you work.
+
+It writes the whole package: already compiling, with a `TODO` at each point that
+needs a decision, and a singular data source if the generated data source
+package exists.
+
+In a script or on CI there is no terminal, so use the flag form:
+
+```sh
 make new-resource NAME=sign_in_rule ENDPOINT=/v1/policy/sign-in/rules LABEL="Sign-In Rule"
-# or:
+make new-list-datasource NAME=sign_in_rules ENDPOINT=/v1/policy/sign-in
+# or directly:
 go run ./cmd/pbgen resource sign_in_rule --path /v1/policy/sign-in/rules --label "Sign-In Rule"
 ```
 
-That writes the whole package — already compiling, with a `TODO` at each point
-that needs a decision, and a singular data source if the generated data source
-package exists. For the plural listing:
-
-```sh
-make new-list-datasource NAME=sign_in_rules ENDPOINT=/v1/policy/sign-in
-```
+A singular data source with no matching resource — `device`, `user` — has no
+template. `pbgen` reports those rather than hiding them, but they are written by
+hand.
 
 `pbgen` refuses to scaffold a resource whose `internal/generated/resource_<name>`
 package does not exist, because the schema is derived from the spec and must

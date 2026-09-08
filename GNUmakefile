@@ -15,7 +15,16 @@ generate:
 generate-schemas:
 	./scripts/codegen/generate.sh
 
-# Scaffold a resource package. Run generate-schemas first: pbgen refuses to
+# Interactive scaffolding: pick from what generator_config.yml declares and the
+# filesystem says is not yet implemented. Nothing to type but the label.
+new:
+	go run ./cmd/pbgen new
+
+# What is left to scaffold. Same survey as `make new`, without the prompts.
+list-todo:
+	go run ./cmd/pbgen list
+
+# Scaffold a resource package non-interactively. Run generate-schemas first: pbgen refuses to
 # scaffold a resource whose generated schema does not exist.
 #   make new-resource NAME=sign_in_rule ENDPOINT=/v1/policy/sign-in/rules LABEL="Sign-In Rule"
 new-resource:
@@ -39,4 +48,4 @@ test:
 testacc:
 	TF_ACC=1 go test -v -cover -timeout 120m ./...
 
-.PHONY: fmt lint test testacc build install generate generate-schemas new-resource new-list-datasource
+.PHONY: fmt lint test testacc build install generate generate-schemas new list-todo new-resource new-list-datasource

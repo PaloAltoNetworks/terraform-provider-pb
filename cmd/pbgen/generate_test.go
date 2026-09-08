@@ -32,7 +32,7 @@ func TestBuildNaming(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			d, err := build(options{Name: tc.in, Dir: "internal/resources"}, "resource_"+tc.in, "datasource_"+tc.in)
+			d, err := build(spec{Name: tc.in, Dir: "internal/resources"}, "resource_"+tc.in, "datasource_"+tc.in)
 			if err != nil {
 				t.Fatalf("build: %v", err)
 			}
@@ -55,7 +55,7 @@ func TestBuildNaming(t *testing.T) {
 func TestBuildLabelOverride(t *testing.T) {
 	t.Parallel()
 
-	d, err := build(options{Name: "sign_in_rule", Label: "Sign-In Rule"}, "resource_sign_in_rule", "")
+	d, err := build(spec{Name: "sign_in_rule", Label: "Sign-In Rule"}, "resource_sign_in_rule", "")
 	if err != nil {
 		t.Fatalf("build: %v", err)
 	}
@@ -70,7 +70,7 @@ func TestBuildRejectsBadNames(t *testing.T) {
 	t.Parallel()
 
 	for _, name := range []string{"SignInRule", "sign-in-rule", "sign in rule", ""} {
-		if _, err := build(options{Name: name}, "x", ""); err == nil {
+		if _, err := build(spec{Name: name}, "x", ""); err == nil {
 			t.Errorf("build(%q) succeeded, want an error", name)
 		}
 	}

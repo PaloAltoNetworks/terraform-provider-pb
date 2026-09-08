@@ -36,6 +36,10 @@ func run(args []string) error {
 	}
 
 	switch args[0] {
+	case "new":
+		return runNew(args[1:])
+	case "list":
+		return runList(args[1:])
 	case "resource":
 		return runResource(args[1:])
 	case "list-datasource":
@@ -53,8 +57,14 @@ func usage() {
 	fmt.Fprint(os.Stderr, `pbgen scaffolds a resource or data source package.
 
 Usage:
+  pbgen new                                          interactive; pick from a list
+  pbgen list                                         what is left to scaffold
   pbgen resource <name> --path <endpoint> [flags]
   pbgen list-datasource <name> --base <endpoint> [flags]
+
+'pbgen new' reads generator_config.yml and the filesystem to work out what can be
+scaffolded, so there is nothing to type but the label. Use the flag form in
+scripts and CI, where there is no terminal.
 
   <name> is the Terraform type without the pb_ prefix, in snake_case:
   sign_in_rule gives pb_sign_in_rule in internal/resources/signinrule.
@@ -79,7 +89,7 @@ func runResource(args []string) error {
 		return fmt.Errorf("--path is required: the API endpoint the resource lives at")
 	}
 
-	return generateResource(options{
+	return generateResource(spec{
 		Name:         name,
 		Label:        *label,
 		Path:         *path,
@@ -104,7 +114,7 @@ func runListDataSource(args []string) error {
 		return fmt.Errorf("--base is required: the API endpoint the listing reads")
 	}
 
-	return generateListDataSource(options{
+	return generateListDataSource(spec{
 		Name:  name,
 		Label: *label,
 		Path:  *base,

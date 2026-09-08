@@ -17,7 +17,7 @@ import (
 //go:embed templates
 var templates embed.FS
 
-type options struct {
+type spec struct {
 	Name         string // snake_case, e.g. sign_in_rule
 	Label        string // "Sign-In Rule"
 	Path         string // /v1/policy/sign-in/rules
@@ -43,7 +43,7 @@ type data struct {
 
 const module = "github.com/PaloAltoNetworks/terraform-provider-pb"
 
-func generateResource(o options) error {
+func generateResource(o spec) error {
 	d, err := build(o, "resource_"+o.Name, "datasource_"+o.Name)
 	if err != nil {
 		return err
@@ -106,7 +106,7 @@ func dataSourceHint(d data) string {
 	return "\n     and to dataSources:\n         " + d.Package + ".NewDataSource,"
 }
 
-func generateListDataSource(o options) error {
+func generateListDataSource(o spec) error {
 	d, err := build(o, "datasource_"+o.Name, "")
 	if err != nil {
 		return err
@@ -133,7 +133,7 @@ Next:
 	return nil
 }
 
-func build(o options, genPackage, dsPackage string) (data, error) {
+func build(o spec, genPackage, dsPackage string) (data, error) {
 	if o.Name == "" {
 		return data{}, fmt.Errorf("name is required")
 	}
