@@ -55,7 +55,7 @@ Do not copy an existing package by hand. Scaffold it:
 ```sh
 make generate-schemas      # first: the schema comes from the OpenAPI spec
 
-make new-resource NAME=sign_in_rule PATH_=/v1/policy/sign-in/rules LABEL="Sign-In Rule"
+make new-resource NAME=sign_in_rule ENDPOINT=/v1/policy/sign-in/rules LABEL="Sign-In Rule"
 # or:
 go run ./cmd/pbgen resource sign_in_rule --path /v1/policy/sign-in/rules --label "Sign-In Rule"
 ```
@@ -65,7 +65,7 @@ that needs a decision, and a singular data source if the generated data source
 package exists. For the plural listing:
 
 ```sh
-make new-list-datasource NAME=sign_in_rules BASE=/v1/policy/sign-in
+make new-list-datasource NAME=sign_in_rules ENDPOINT=/v1/policy/sign-in
 ```
 
 `pbgen` refuses to scaffold a resource whose `internal/generated/resource_<name>`
