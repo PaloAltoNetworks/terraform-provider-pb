@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
@@ -52,6 +51,4 @@ func (itemDefinition) ID(m dsgen.SignInRuleModel) string {
 	return m.Id.ValueString()
 }
 
-func (itemDefinition) StateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.SignInRuleModel {
-	return DataSourceStateFromAPI(ctx, api, diags)
-}
+// StateFromAPI is in state.go, alongside the resource's.

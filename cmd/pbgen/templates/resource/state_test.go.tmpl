@@ -36,8 +36,8 @@ func decodeResponse(t *testing.T) Response {
 // internal/resources/signinrule/state_test.go is the worked example. The two
 // assertions worth copying from it:
 //
-//   - a write-only attribute survives, because StateFromAPI folds into base
-//   - an attribute the API owns is overwritten even when base holds something
+//   - a write-only attribute survives, because StateFromAPI folds into current
+//   - an attribute the API owns is overwritten even when current holds something
 //     different, or genuine drift is invisible
 func TestStateFromAPI(t *testing.T) {
 	t.Parallel()
@@ -45,7 +45,7 @@ func TestStateFromAPI(t *testing.T) {
 	t.Fatal("TODO: assert the state StateFromAPI produces, then delete this line")
 
 	var diags diag.Diagnostics
-	got := StateFromAPI(context.Background(), decodeResponse(t), gen.{{.Prefix}}Model{}, &diags)
+	got := definition{}.StateFromAPI(context.Background(), decodeResponse(t), gen.{{.Prefix}}Model{}, &diags)
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}

@@ -15,19 +15,20 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/policy"
 )
 
-// StateFromAPI folds a response into base and returns the new state.
+// StateFromAPI folds a response into current — whatever Terraform already holds
+// for this rule, which is the plan on create and update and the prior state on
+// read.
 //
-// base is the plan on create and update, and the prior state on read. Starting
-// from it rather than from a zero model is what lets an attribute the response
-// does not carry keep its value: positioning is write-only, so the assignments
-// below simply never touch it and the configured value survives.
+// Starting from it rather than from a zero model is what lets an attribute the
+// response does not carry keep its value: positioning is write-only, so the
+// assignments below never touch it and the configured value survives.
 //
-// The mirror of that is the risk: an attribute that base holds and the API *does*
-// own must be assigned unconditionally, or genuine drift is invisible. Every
-// field the response carries is written below without a "only if empty" guard,
-// deliberately.
-func StateFromAPI(ctx context.Context, api Response, base gen.SignInRuleModel, diags *diag.Diagnostics) gen.SignInRuleModel {
-	m := base
+// The mirror of that is the risk: an attribute that current holds and the API
+// *does* own must be assigned unconditionally, or genuine drift is invisible.
+// Every field the response carries is written below without an "only if empty"
+// guard, deliberately.
+func (definition) StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel, diags *diag.Diagnostics) gen.SignInRuleModel {
+	m := current
 
 	m.Id = types.StringValue(api.Id)
 	m.Name = types.StringValue(api.Name)
@@ -59,23 +60,23 @@ func StateFromAPI(ctx context.Context, api Response, base gen.SignInRuleModel, d
 	}
 
 	// positioning is deliberately not assigned: the API never returns it, so
-	// state keeps whatever base carried.
+	// state keeps whatever current carried.
 
 	return m
 }
 
-// DataSourceStateFromAPI builds the singular data source's state.
+// StateFromAPI on itemDefinition builds the singular data source's state.
 //
-// It is a separate function from StateFromAPI, and not a wrapper, because the
+// It is separate from the resource's, and not a wrapper around it, because the
 // generator emits a distinct package per data source: dsgen.ScopeValue and
 // gen.ScopeValue are unrelated Go types. What they *do* share is the conversion
 // underneath — policy.ScopeToState takes its attribute types from whichever
 // schema is passed in, so the mapping itself is written once.
 //
-// There is no base to fold into here. A data source has no plan and no prior
+// There is nothing to fold into here. A data source has no plan and no prior
 // state, so an attribute the response omits is genuinely absent — which is why
 // positioning has no counterpart in the data source schema at all.
-func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.SignInRuleModel {
+func (itemDefinition) StateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.SignInRuleModel {
 	m := dsgen.SignInRuleModel{
 		Id:          types.StringValue(api.Id),
 		Name:        types.StringValue(api.Name),

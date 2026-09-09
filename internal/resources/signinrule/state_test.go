@@ -48,7 +48,7 @@ func TestStateFromAPI(t *testing.T) {
 	ctx := context.Background()
 
 	var diags diag.Diagnostics
-	got := StateFromAPI(ctx, decodeResponse(t), baseWithPositioning(ctx, t), &diags)
+	got := definition{}.StateFromAPI(ctx, decodeResponse(t), planWithPositioning(ctx, t), &diags)
 	fatalOn(t, diags)
 
 	if got.Id.ValueString() != "0RL01ABCDEF" {
@@ -72,26 +72,26 @@ func TestStateFromAPI(t *testing.T) {
 
 	// positioning is write-only: the response does not carry it, so the value
 	// the plan supplied has to survive untouched. This is the assertion that
-	// fails if StateFromAPI ever starts from a zero model instead of base.
+	// fails if StateFromAPI ever starts from a zero model instead of current.
 	if got.Positioning.IsNull() || got.Positioning.IsUnknown() {
 		t.Error("positioning was lost: it is write-only and must be carried over from base")
 	}
 }
 
 // TestStateFromAPIOverwritesDrift is the mirror of the positioning case. An
-// attribute the API *does* own must be taken from the response even when base
+// attribute the API *does* own must be taken from the response even when current
 // holds something different, or genuine drift is invisible.
 func TestStateFromAPIOverwritesDrift(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
-	base := baseWithPositioning(ctx, t)
-	base.Name = types.StringValue("stale-name")
-	base.Mode = types.StringValue("disabled")
-	base.Description = types.StringValue("stale description")
+	current := planWithPositioning(ctx, t)
+	current.Name = types.StringValue("stale-name")
+	current.Mode = types.StringValue("disabled")
+	current.Description = types.StringValue("stale description")
 
 	var diags diag.Diagnostics
-	got := StateFromAPI(ctx, decodeResponse(t), base, &diags)
+	got := definition{}.StateFromAPI(ctx, decodeResponse(t), current, &diags)
 	fatalOn(t, diags)
 
 	if got.Name.ValueString() != "example" {
@@ -114,7 +114,7 @@ func TestStateFromAPIScope(t *testing.T) {
 	ctx := context.Background()
 
 	var diags diag.Diagnostics
-	got := StateFromAPI(ctx, decodeResponse(t), baseWithPositioning(ctx, t), &diags)
+	got := definition{}.StateFromAPI(ctx, decodeResponse(t), planWithPositioning(ctx, t), &diags)
 	fatalOn(t, diags)
 
 	scope, d := got.Scope.ToObjectValue(ctx)
@@ -135,7 +135,7 @@ func TestStateFromAPIScope(t *testing.T) {
 	}
 }
 
-// TestDataSourceStateFromAPI covers the second model. It shares the conversions
+// TestDataSourceStateFromAPI covers the data source's model. It shares the conversions
 // underneath but not the types, so a field added to one and forgotten in the
 // other shows up here.
 func TestDataSourceStateFromAPI(t *testing.T) {
@@ -143,7 +143,7 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 	ctx := context.Background()
 
 	var diags diag.Diagnostics
-	got := DataSourceStateFromAPI(ctx, decodeResponse(t), &diags)
+	got := itemDefinition{}.StateFromAPI(ctx, decodeResponse(t), &diags)
 	fatalOn(t, diags)
 
 	if got.Id.ValueString() != "0RL01ABCDEF" {
@@ -163,9 +163,9 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 	}
 }
 
-// baseWithPositioning is the plan the engine would hand StateFromAPI on create:
-// it carries the write-only positioning the response will not echo.
-func baseWithPositioning(ctx context.Context, t *testing.T) gen.SignInRuleModel {
+// planWithPositioning is what the engine hands StateFromAPI on create: the plan,
+// carrying the write-only positioning the response will not echo.
+func planWithPositioning(ctx context.Context, t *testing.T) gen.SignInRuleModel {
 	t.Helper()
 
 	target, d := types.ObjectValue(gen.TargetValue{}.AttributeTypes(ctx), map[string]attr.Value{

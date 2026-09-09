@@ -12,6 +12,9 @@ import (
 	"testing"
 )
 
+// pbgen only touches the marked regions; everything else in the fixture is here
+// to prove it survives.
+
 const registryFixture = `// Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
@@ -21,19 +24,25 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
+	// pbgen:begin imports
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/datasources/signinrules"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/signinrule"
+	// pbgen:end imports
 )
 
 // A comment that must survive the edit.
 
 var resources = []func() resource.Resource{
+	// pbgen:begin resources
 	signinrule.NewResource,
+	// pbgen:end resources
 }
 
 var dataSources = []func() datasource.DataSource{
+	// pbgen:begin dataSources
 	signinrule.NewDataSource,
 	signinrules.NewDataSource,
+	// pbgen:end dataSources
 }
 `
 
@@ -65,8 +74,7 @@ func readRegistry(t *testing.T, root string) string {
 }
 
 // A name that sorts before the existing entries has to land above them, not
-// simply get appended. "Correct line" is the whole point of doing this with a
-// parser rather than an echo >>.
+// simply get appended — "in the correct line" is the point.
 func TestRegisterSortsIntoPlace(t *testing.T) {
 	t.Parallel()
 	root := fakeRegistry(t)
@@ -96,12 +104,47 @@ func TestRegisterSortsIntoPlace(t *testing.T) {
 	})
 
 	if !strings.Contains(src, "// A comment that must survive the edit.") {
-		t.Error("the edit dropped a comment; splicing text should leave the rest of the file alone")
+		t.Error("the edit dropped a comment; only the marked regions should change")
+	}
+	for _, marker := range []string{
+		"// pbgen:begin imports", "// pbgen:end imports",
+		"// pbgen:begin resources", "// pbgen:end resources",
+		"// pbgen:begin dataSources", "// pbgen:end dataSources",
+	} {
+		if strings.Count(src, marker) != 1 {
+			t.Errorf("marker %q appears %d times, want 1", marker, strings.Count(src, marker))
+		}
 	}
 }
 
-// A name that sorts last is appended, which is the other end of the same code
-// path and the one that gets the offset arithmetic wrong.
+// A missing marker is a clear error naming what to add, not a silent no-op.
+func TestRegisterWithoutMarkers(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	dir := filepath.Join(root, "internal", "provider")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	unmarked := strings.ReplaceAll(registryFixture, "\t// pbgen:begin resources\n", "")
+	if err := os.WriteFile(filepath.Join(dir, "registry.go"), []byte(unmarked), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err := register(root, registration{
+		Import:   module + "/internal/resources/usergroup",
+		Package:  "usergroup",
+		Resource: true,
+	})
+	if err == nil {
+		t.Fatal("expected an error when the resources marker is missing")
+	}
+	if !strings.Contains(err.Error(), "pbgen:begin resources") {
+		t.Errorf("error does not name the missing marker: %v", err)
+	}
+}
+
+// A name that sorts last is appended: the other end of the same code path.
 func TestRegisterAppendsLast(t *testing.T) {
 	t.Parallel()
 	root := fakeRegistry(t)

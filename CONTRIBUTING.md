@@ -76,7 +76,18 @@ migration to-do list, and it shrinks as you work.
 It writes the whole package (already compiling, with a `TODO` at each point that
 needs a decision, and a singular data source if the generated one exists) **and
 registers it** in `internal/provider/registry.go`, inserting the import and the
-constructors in order. Re-running with `--force` will not duplicate them.
+constructors in order. The regions it owns are marked in that file:
+
+```go
+var resources = []func() resource.Resource{
+	// pbgen:begin resources
+	signinrule.NewResource,
+	// pbgen:end resources
+}
+```
+
+Everything outside a marked region is left alone, and hand-editing inside one is
+fine — pbgen sorts whatever it finds and will not duplicate on `--force`.
 
 In a script or on CI there is no terminal, so call the CLI directly:
 
@@ -108,8 +119,8 @@ Each depends only on the ones above it, which is the order to fill them in.
 | `client.go` | The four HTTP calls, implementing `core.API`. No logic. |
 | `schema.go` | The generated schema plus overrides, each with a comment saying why. |
 | `body.go` | `BodyFromPlan`: planned model → request payload. |
-| `state.go` | `StateFromAPI`: response → state, folded into a base. |
-| `resource.go` | The `core.Definition` — six methods, all delegation. |
+| `state.go` | `StateFromAPI`: response → state, folded into what Terraform holds. |
+| `resource.go` | The `core.Definition`: metadata, schema, transport, id. |
 | `datasource.go` | The singular data source. |
 | `README.md` | What the resource is and anything surprising about it. |
 
@@ -151,9 +162,14 @@ does not fit in a `*string`. One struct with both `tfsdk` and `json` tags forces
 exactly that collision.
 
 `BodyFromPlan` reads the **plan**, not the config: the plan carries schema
-defaults and plan-modifier results. `StateFromAPI` folds into **base** — the plan
-on write, prior state on read — so an attribute the API never returns keeps its
-configured value.
+defaults and plan-modifier results. `StateFromAPI` folds into **current** —
+whatever Terraform already holds for the resource, which is the plan on create
+and update and the prior state on read — so an attribute the API never returns
+keeps its configured value.
+
+Both are declared once, as methods on the definition, in the file named after
+them: `BodyFromPlan` in `body.go`, `StateFromAPI` in `state.go`. `resource.go`
+holds no conversion logic.
 
 ## Adding an attribute
 

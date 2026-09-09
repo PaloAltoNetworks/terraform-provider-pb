@@ -7,21 +7,30 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
+	// pbgen:begin imports
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/datasources/signinrules"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/signinrule"
+	// pbgen:end imports
 )
 
-// The registry: one entry per package. pbgen edits this file, inserting each
-// scaffolded constructor in order, so it is not normally hand-edited.
+// The registry: one entry per package.
+//
+// The marked regions are maintained by pbgen, which inserts each scaffolded
+// constructor in order. Editing them by hand is fine — pbgen sorts whatever it
+// finds — but adding a package here is not a step anyone has to remember.
 //
 // `go run ./cmd/pbgen list` shows what is still to be migrated onto
 // internal/core; sign_in_rule is the reference implementation.
 
 var resources = []func() resource.Resource{
+	// pbgen:begin resources
 	signinrule.NewResource,
+	// pbgen:end resources
 }
 
 var dataSources = []func() datasource.DataSource{
+	// pbgen:begin dataSources
 	signinrule.NewDataSource,
 	signinrules.NewDataSource,
+	// pbgen:end dataSources
 }

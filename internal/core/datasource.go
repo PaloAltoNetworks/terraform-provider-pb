@@ -25,9 +25,9 @@ type Reader[Response any] interface {
 // Model is this data source's own generated model, which is a different Go type
 // from the resource's even where the attributes are identical — the generator
 // emits a package per data source. StateFromAPI is therefore separate from the
-// resource's, and builds a whole model rather than folding into a base: a data
-// source has no prior state and no plan, so an attribute the response omits is
-// genuinely absent rather than merely unechoed.
+// resource's, and builds a whole model rather than folding into an existing one:
+// a data source has no prior state and no plan, so an attribute the response
+// omits is genuinely absent rather than merely unechoed.
 type ItemDefinition[Model, Response any] interface {
 	Meta() Meta
 	Schema(ctx context.Context) schema.Schema

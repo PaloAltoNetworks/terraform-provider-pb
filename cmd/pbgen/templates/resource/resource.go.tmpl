@@ -6,7 +6,6 @@ package {{.Package}}
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
@@ -42,13 +41,8 @@ func (definition) ID(m gen.{{.Prefix}}Model) string {
 	return m.Id.ValueString()
 }
 
-func (definition) BodyFromPlan(ctx context.Context, plan gen.{{.Prefix}}Model, diags *diag.Diagnostics) Body {
-	return BodyFromPlan(ctx, plan, diags)
-}
-
-func (definition) StateFromAPI(ctx context.Context, api Response, base gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
-	return StateFromAPI(ctx, api, base, diags)
-}
+// BodyFromPlan is in body.go and StateFromAPI in state.go: each is declared once,
+// as the method, in the file named after it.
 
 // ImportIgnores lists attributes an import cannot recover — the ones the API
 // accepts and never returns.

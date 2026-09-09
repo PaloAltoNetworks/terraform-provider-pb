@@ -6,7 +6,6 @@ package signinrule
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
@@ -44,13 +43,8 @@ func (definition) ID(m gen.SignInRuleModel) string {
 	return m.Id.ValueString()
 }
 
-func (definition) BodyFromPlan(ctx context.Context, plan gen.SignInRuleModel, diags *diag.Diagnostics) Body {
-	return BodyFromPlan(ctx, plan, diags)
-}
-
-func (definition) StateFromAPI(ctx context.Context, api Response, base gen.SignInRuleModel, diags *diag.Diagnostics) gen.SignInRuleModel {
-	return StateFromAPI(ctx, api, base, diags)
-}
+// BodyFromPlan is in body.go and StateFromAPI in state.go: each is declared once,
+// as the method, in the file named after it.
 
 // ImportIgnores lists what an import cannot recover.
 //

@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 
 	"{{.Module}}/internal/client"
 	"{{.Module}}/internal/core"
@@ -46,6 +45,4 @@ func (itemDefinition) ID(m dsgen.{{.Prefix}}Model) string {
 	return m.Id.ValueString()
 }
 
-func (itemDefinition) StateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.{{.Prefix}}Model {
-	return DataSourceStateFromAPI(ctx, api, diags)
-}
+// StateFromAPI is in state.go, alongside the resource's.

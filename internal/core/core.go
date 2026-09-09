@@ -67,11 +67,13 @@ type API[Body, Response any] interface {
 //     the practitioner did not configure is unknown in the plan and must be
 //     omitted from the payload rather than sent as null.
 //
-//   - StateFromAPI folds the response into base. base is the plan on create and
-//     update, and the prior state on read, so an attribute the response does not
-//     carry keeps its existing value by being left alone. That is what makes a
-//     write-only field — a placement directive the API accepts and never echoes
-//     — survive an apply instead of going null and planning a change forever.
+//   - StateFromAPI folds the response into `current`: whatever Terraform already
+//     holds for this resource. That is the plan on create and update, and the
+//     prior state on read. Starting from it means an attribute the response does
+//     not carry keeps its existing value by simply not being assigned, which is
+//     what makes a write-only field — a placement directive the API accepts and
+//     never echoes — survive an apply instead of going null and planning a
+//     change forever.
 type Definition[Model, Body, Response any] interface {
 	Meta() Meta
 
@@ -89,8 +91,9 @@ type Definition[Model, Body, Response any] interface {
 	// BodyFromPlan converts a planned resource into the request payload.
 	BodyFromPlan(ctx context.Context, plan Model, diags *diag.Diagnostics) Body
 
-	// StateFromAPI folds an API response into base, returning the new state.
-	StateFromAPI(ctx context.Context, api Response, base Model, diags *diag.Diagnostics) Model
+	// StateFromAPI folds an API response into current, returning the new state.
+	// current is the plan on create and update, the prior state on read.
+	StateFromAPI(ctx context.Context, api Response, current Model, diags *diag.Diagnostics) Model
 }
 
 // The interfaces below are optional. A definition that does not implement one

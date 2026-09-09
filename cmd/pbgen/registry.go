@@ -5,10 +5,7 @@ package main
 
 import (
 	"fmt"
-	"go/ast"
 	"go/format"
-	"go/parser"
-	"go/token"
 	"os"
 	"path/filepath"
 	"sort"
@@ -19,25 +16,33 @@ import (
 // Registering a scaffolded package is the one edit that falls outside its own
 // directory, so pbgen makes it rather than leaving a step to remember.
 //
-// The file is located by parsing and edited by splicing text at the offsets the
-// parse reports. Rewriting it from the AST would reflow the whole file and move
-// the comments; this leaves every byte alone except the lines being inserted.
-// gofmt runs afterwards, so alignment and import grouping come out right.
+// The regions pbgen owns are marked in the file itself:
+//
+//	// pbgen:begin resources
+//	signinrule.NewResource,
+//	// pbgen:end resources
+//
+// Everything outside a marked region is left alone, and the markers make it
+// obvious in the file — and in a diff — which lines are managed. Adding an entry
+// by hand inside the markers is fine; it stays sorted with the rest.
+const (
+	beginMarker = "// pbgen:begin "
+	endMarker   = "// pbgen:end "
+)
 
 type registration struct {
 	Import     string // full import path
 	Package    string // signinrule
-	Resource   bool   // add to the resources slice
-	DataSource bool   // add to the dataSources slice
+	Resource   bool   // add to the resources region
+	DataSource bool   // add to the dataSources region
 }
 
 func registryPath(root string) string {
 	return filepath.Join(root, "internal", "provider", "registry.go")
 }
 
-// register adds the constructors to internal/provider/registry.go, in order. It
-// is a no-op for anything already present, so re-running with --force does not
-// duplicate entries.
+// register adds the constructors to internal/provider/registry.go. It is a no-op
+// for anything already present, so re-running with --force does not duplicate.
 func register(root string, r registration) ([]string, error) {
 	path := registryPath(root)
 	src, err := os.ReadFile(path)
@@ -45,178 +50,103 @@ func register(root string, r registration) ([]string, error) {
 		return nil, fmt.Errorf("reading registry: %w", err)
 	}
 
-	fset := token.NewFileSet()
-	file, err := parser.ParseFile(fset, path, src, parser.ParseComments)
-	if err != nil {
-		return nil, fmt.Errorf("parsing registry: %w", err)
-	}
-
-	offset := func(p token.Pos) int { return fset.Position(p).Offset }
-
-	var edits []edit
+	lines := strings.Split(string(src), "\n")
 	var added []string
 
-	if ins, ok := importEdit(file, offset, r.Import); ok {
-		edits = append(edits, ins)
+	insert := func(region, line, describe string) error {
+		updated, changed, err := insertInRegion(lines, region, line)
+		if err != nil {
+			return err
+		}
+		lines = updated
+		if changed {
+			added = append(added, describe)
+		}
+		return nil
+	}
+
+	if err := insert("imports", strconv.Quote(r.Import), ""); err != nil {
+		return nil, err
 	}
 	if r.Resource {
 		entry := r.Package + ".NewResource"
-		if ins, ok := sliceEdit(file, offset, "resources", entry); ok {
-			edits = append(edits, ins)
-			added = append(added, entry)
+		if err := insert("resources", entry+",", entry); err != nil {
+			return nil, err
 		}
 	}
 	if r.DataSource {
 		entry := r.Package + ".NewDataSource"
-		if ins, ok := sliceEdit(file, offset, "dataSources", entry); ok {
-			edits = append(edits, ins)
-			added = append(added, entry)
+		if err := insert("dataSources", entry+",", entry); err != nil {
+			return nil, err
 		}
 	}
-	if len(edits) == 0 {
-		return nil, nil
-	}
 
-	out := apply(src, edits)
-	formatted, err := format.Source(out)
+	out, err := format.Source([]byte(strings.Join(lines, "\n")))
 	if err != nil {
 		return nil, fmt.Errorf("registry did not parse after editing: %w", err)
 	}
-	if err := os.WriteFile(path, formatted, 0o644); err != nil {
+	if err := os.WriteFile(path, out, 0o644); err != nil {
 		return nil, fmt.Errorf("writing registry: %w", err)
 	}
-	return added, nil
+
+	// The import insert reports itself with an empty string; drop it.
+	return nonEmpty(added), nil
 }
 
-type edit struct {
-	at   int
-	text string
+// insertInRegion returns lines with `line` added to the named region, kept
+// sorted, and reports whether anything changed.
+func insertInRegion(lines []string, region, line string) ([]string, bool, error) {
+	begin, end := -1, -1
+	for i, l := range lines {
+		switch strings.TrimSpace(l) {
+		case beginMarker + region:
+			begin = i
+		case endMarker + region:
+			end = i
+		}
+	}
+	switch {
+	case begin < 0:
+		return nil, false, fmt.Errorf("registry has no %q marker.\n\nAdd it around the block pbgen should manage:\n\t%s%s\n\t...\n\t%s%s",
+			beginMarker+region, beginMarker, region, endMarker, region)
+	case end < 0:
+		return nil, false, fmt.Errorf("registry has %q with no matching %q", beginMarker+region, endMarker+region)
+	case end < begin:
+		return nil, false, fmt.Errorf("registry has %q before %q", endMarker+region, beginMarker+region)
+	}
+
+	body := lines[begin+1 : end]
+	for _, l := range body {
+		if strings.TrimSpace(l) == line {
+			return lines, false, nil // already registered
+		}
+	}
+
+	entries := make([]string, 0, len(body)+1)
+	for _, l := range body {
+		if trimmed := strings.TrimSpace(l); trimmed != "" {
+			entries = append(entries, trimmed)
+		}
+	}
+	entries = append(entries, line)
+	sort.Strings(entries)
+
+	rebuilt := make([]string, 0, len(lines)+1)
+	rebuilt = append(rebuilt, lines[:begin+1]...)
+	for _, e := range entries {
+		rebuilt = append(rebuilt, "\t"+e)
+	}
+	rebuilt = append(rebuilt, lines[end:]...)
+
+	return rebuilt, true, nil
 }
 
-// apply splices the edits in, working backwards so earlier offsets stay valid.
-func apply(src []byte, edits []edit) []byte {
-	sort.Slice(edits, func(i, j int) bool { return edits[i].at > edits[j].at })
-	out := src
-	for _, e := range edits {
-		out = append(out[:e.at:e.at], append([]byte(e.text), out[e.at:]...)...)
+func nonEmpty(in []string) []string {
+	out := in[:0]
+	for _, s := range in {
+		if s != "" {
+			out = append(out, s)
+		}
 	}
 	return out
-}
-
-// importEdit inserts an import among the project's own, in sorted order. The
-// project imports are the group whose paths start with the module path; the
-// third-party group above them is left alone.
-func importEdit(file *ast.File, offset func(token.Pos) int, path string) (edit, bool) {
-	var (
-		local []*ast.ImportSpec
-		block *ast.GenDecl
-	)
-	for _, d := range file.Decls {
-		gen, ok := d.(*ast.GenDecl)
-		if !ok || gen.Tok != token.IMPORT {
-			continue
-		}
-		block = gen
-		for _, s := range gen.Specs {
-			spec, ok := s.(*ast.ImportSpec)
-			if !ok {
-				continue
-			}
-			value, err := strconv.Unquote(spec.Path.Value)
-			if err != nil {
-				continue
-			}
-			if value == path {
-				return edit{}, false // already imported
-			}
-			if strings.HasPrefix(value, module+"/") {
-				local = append(local, spec)
-			}
-		}
-	}
-	if block == nil {
-		return edit{}, false
-	}
-
-	line := "\t" + strconv.Quote(path) + "\n"
-
-	for _, spec := range local {
-		value, _ := strconv.Unquote(spec.Path.Value)
-		if value > path {
-			// Back up over the one tab every spec in a grouped block carries,
-			// so the insertion lands at the start of the line.
-			return edit{at: offset(spec.Pos()) - 1, text: line}, true
-		}
-	}
-	if len(local) > 0 {
-		// After the last project import.
-		last := local[len(local)-1]
-		return edit{at: offset(last.End()) + 1, text: line}, true
-	}
-	// No project imports yet: open a group before the closing paren.
-	return edit{at: offset(block.Rparen), text: "\n" + line}, true
-}
-
-// sliceEdit inserts an entry into a top-level slice literal, keeping it sorted.
-func sliceEdit(file *ast.File, offset func(token.Pos) int, varName, entry string) (edit, bool) {
-	lit := sliceLiteral(file, varName)
-	if lit == nil {
-		return edit{}, false
-	}
-
-	line := "\t" + entry + ",\n"
-
-	for _, el := range lit.Elts {
-		if selectorName(el) == entry {
-			return edit{}, false // already registered
-		}
-	}
-	for _, el := range lit.Elts {
-		if selectorName(el) > entry {
-			return edit{at: offset(el.Pos()) - 1, text: line}, true
-		}
-	}
-	if len(lit.Elts) > 0 {
-		last := lit.Elts[len(lit.Elts)-1]
-		// Past the trailing comma and newline of the last element.
-		return edit{at: offset(last.End()) + 2, text: line}, true
-	}
-	return edit{at: offset(lit.Lbrace) + 1, text: "\n" + line}, true
-}
-
-func sliceLiteral(file *ast.File, varName string) *ast.CompositeLit {
-	for _, d := range file.Decls {
-		gen, ok := d.(*ast.GenDecl)
-		if !ok || gen.Tok != token.VAR {
-			continue
-		}
-		for _, s := range gen.Specs {
-			spec, ok := s.(*ast.ValueSpec)
-			if !ok {
-				continue
-			}
-			for i, name := range spec.Names {
-				if name.Name != varName || i >= len(spec.Values) {
-					continue
-				}
-				if lit, ok := spec.Values[i].(*ast.CompositeLit); ok {
-					return lit
-				}
-			}
-		}
-	}
-	return nil
-}
-
-// selectorName prints a selector expression as pkg.Name.
-func selectorName(e ast.Expr) string {
-	sel, ok := e.(*ast.SelectorExpr)
-	if !ok {
-		return ""
-	}
-	ident, ok := sel.X.(*ast.Ident)
-	if !ok {
-		return ""
-	}
-	return ident.Name + "." + sel.Sel.Name
 }
