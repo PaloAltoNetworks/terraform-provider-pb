@@ -78,32 +78,44 @@ func generateResource(o spec) error {
 		return err
 	}
 
+	added, err := register(".", registration{
+		Import:     module + "/internal/resources/" + d.Package,
+		Package:    d.Package,
+		Resource:   true,
+		DataSource: d.DataSource,
+	})
+	if err != nil {
+		return err
+	}
+	reportRegistration(added)
+
 	fmt.Printf(`
 Scaffolded %s
 
 Next:
-  1. Register it in internal/provider/registry.go:
-         %s.NewResource,%s
-  2. Work through the TODOs, in this order:
+  1. Work through the TODOs, in this order:
          %s/types.go     the wire shapes
          %s/schema.go    what the generator got wrong
          %s/body.go      plan -> request
          %s/state.go     response -> state
-  3. Fill in the tests. They fail until you do, on purpose.
-  4. Add examples/resources/%s/resource.tf, then: make generate
-  5. changie new
+  2. Fill in the tests. They fail until you do, on purpose.
+  3. Add examples/resources/%s/resource.tf, then: make generate
+  4. changie new
 
 CONTRIBUTING.md has the reasoning behind each step.
-`, d.PackageDir, d.Package, dataSourceHint(d), d.PackageDir, d.PackageDir, d.PackageDir, d.PackageDir, d.TypeName)
+`, d.PackageDir, d.PackageDir, d.PackageDir, d.PackageDir, d.PackageDir, d.TypeName)
 
 	return nil
 }
 
-func dataSourceHint(d data) string {
-	if !d.DataSource {
-		return ""
+func reportRegistration(added []string) {
+	if len(added) == 0 {
+		return
 	}
-	return "\n     and to dataSources:\n         " + d.Package + ".NewDataSource,"
+	fmt.Println("  registered in internal/provider/registry.go:")
+	for _, a := range added {
+		fmt.Println("    " + a)
+	}
 }
 
 func generateListDataSource(o spec) error {
@@ -119,16 +131,24 @@ func generateListDataSource(o spec) error {
 		return err
 	}
 
+	added, err := register(".", registration{
+		Import:     module + "/internal/datasources/" + d.Package,
+		Package:    d.Package,
+		DataSource: true,
+	})
+	if err != nil {
+		return err
+	}
+	reportRegistration(added)
+
 	fmt.Printf(`
 Scaffolded %s
 
 Next:
-  1. Register it in internal/provider/registry.go, under dataSources:
-         %s.NewDataSource,
-  2. Work through the TODOs in %s/datasource.go — chiefly the filters
+  1. Work through the TODOs in %s/datasource.go — chiefly the filters
      the schema carries and the row mapping.
-  3. Add examples/data-sources/%s/data-source.tf, then: make generate
-`, d.PackageDir, d.Package, d.PackageDir, d.TypeName)
+  2. Add examples/data-sources/%s/data-source.tf, then: make generate
+`, d.PackageDir, d.PackageDir, d.TypeName)
 
 	return nil
 }

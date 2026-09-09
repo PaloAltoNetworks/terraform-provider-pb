@@ -15,50 +15,30 @@ import (
 {{- end}}
 )
 
-// StateFromAPI folds a response into base and returns the new state.
+// StateFromAPI folds a response into base — the plan on write, prior state on
+// read. An attribute the response does not carry survives by not being assigned;
+// one the API owns must be assigned unconditionally, or drift goes unnoticed.
 //
-// base is the plan on create and update, and the prior state on read. Starting
-// from it rather than from a zero model is what lets an attribute the response
-// does not carry keep its value — a write-only field survives by simply not
-// being assigned here.
+// TODO:
 //
-// The mirror of that is the risk: an attribute the API *does* own must be
-// assigned unconditionally, or genuine drift is invisible. Do not guard an
-// assignment with "only if base is empty".
+//	m.Name = types.StringValue(api.Name)
+//	m.Description = core.StringOrNull(api.Description)  // "" reads back as null
 func StateFromAPI(ctx context.Context, api Response, base gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
 	m := base
 
 	m.Id = types.StringValue(api.Id)
 
-	// TODO: assign every attribute the response carries.
-	//
-	//	m.Name = types.StringValue(api.Name)
-	//	m.Description = core.StringOrNull(api.Description)  // "" reads back as null
-	//
-	// Leave write-only attributes untouched, and say so in a comment so the next
-	// reader knows it is deliberate rather than forgotten.
-	_, _ = ctx, diags
-
 	return m
 }
 {{if .DataSource}}
-// DataSourceStateFromAPI builds the singular data source's state.
+// DataSourceStateFromAPI builds the data source's state. Separate from
+// StateFromAPI because the generated model is a different type, and there is no
+// base to fold into.
 //
-// It is separate from StateFromAPI, and not a wrapper, because the generator
-// emits a distinct package per data source: gen.XValue and dsgen.XValue are
-// unrelated Go types. Conversions that take their attribute types from the
-// schema — see internal/core/object.go — can still be shared underneath.
-//
-// There is no base to fold into: a data source has no plan and no prior state,
-// so an attribute the response omits is genuinely absent.
+// TODO: mirror StateFromAPI in this package's types.
 func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.{{.Prefix}}Model {
-	m := dsgen.{{.Prefix}}Model{
+	return dsgen.{{.Prefix}}Model{
 		Id: types.StringValue(api.Id),
 	}
-
-	// TODO: mirror StateFromAPI, in this package's types.
-	_, _ = ctx, diags
-
-	return m
 }
 {{end}}

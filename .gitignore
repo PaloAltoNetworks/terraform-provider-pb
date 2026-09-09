@@ -42,3 +42,6 @@ dev/
 
 # Codegen scratch (spec intermediates + python venv)
 scripts/codegen/.cache/
+
+# Built by `go build ./cmd/...` from the repository root.
+/pbgen

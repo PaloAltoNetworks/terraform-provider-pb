@@ -70,20 +70,19 @@ no package yet, so the only thing to type is the label:
     user_group               /v1/user-groups
 ```
 
-`make list-todo` prints the same survey without prompting — it is the migration
-to-do list, and it shrinks as you work.
+`go run ./cmd/pbgen list` prints the same survey without prompting — it is the
+migration to-do list, and it shrinks as you work.
 
-It writes the whole package: already compiling, with a `TODO` at each point that
-needs a decision, and a singular data source if the generated data source
-package exists.
+It writes the whole package (already compiling, with a `TODO` at each point that
+needs a decision, and a singular data source if the generated one exists) **and
+registers it** in `internal/provider/registry.go`, inserting the import and the
+constructors in order. Re-running with `--force` will not duplicate them.
 
-In a script or on CI there is no terminal, so use the flag form:
+In a script or on CI there is no terminal, so call the CLI directly:
 
 ```sh
-make new-resource NAME=sign_in_rule ENDPOINT=/v1/policy/sign-in/rules LABEL="Sign-In Rule"
-make new-list-datasource NAME=sign_in_rules ENDPOINT=/v1/policy/sign-in
-# or directly:
 go run ./cmd/pbgen resource sign_in_rule --path /v1/policy/sign-in/rules --label "Sign-In Rule"
+go run ./cmd/pbgen list-datasource sign_in_rules --base /v1/policy/sign-in
 ```
 
 A singular data source with no matching resource — `device`, `user` — has no
@@ -116,12 +115,10 @@ Each depends only on the ones above it, which is the order to fill them in.
 
 Then:
 
-1. **Register it** in `internal/provider/registry.go`. That is the only file
-   outside the resource package that changes.
-2. **Write the tests** (below).
-3. **Document it**: `examples/resources/pb_<name>/resource.tf`, then
+1. **Write the tests** (below).
+2. **Document it**: `examples/resources/pb_<name>/resource.tf`, then
    `make generate` to render `docs/`.
-4. **Add a changelog entry**: `changie new`.
+3. **Add a changelog entry**: `changie new`.
 
 ### Implementing the definition
 

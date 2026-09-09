@@ -3,20 +3,16 @@
 
 // Package {{.Package}} implements {{.TypeName}}, a plural data source.
 //
-// It is a package of its own, rather than part of the resource's, because it
-// reads a different endpoint: a listing returns paginated summary rows, and the
-// item endpoint returns one full object. The two responses usually share a name
-// and little else, and the generator emits a separate model for each.
+// It is its own package because it reads a different endpoint from the
+// resource: a listing returns paginated summary rows, not full objects.
 package {{.Package}}
 
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"{{.Module}}/internal/client"
 	"{{.Module}}/internal/core"
@@ -40,24 +36,14 @@ func (definition) Schema(ctx context.Context) dsschema.Schema {
 	return gen.{{.Prefix}}DataSourceSchema(ctx)
 }
 
-// List queries the endpoint and maps the rows.
+// List queries "{{.Path}}" and maps the rows.
 //
-// Filter server-side rather than in HCL: it keeps a large collection cheap to
-// query. Walk pagination here rather than exposing it — a data source returning
-// only the first page silently omits the rest, and HCL cannot ask for the next.
+// Filter server-side, not in HCL, and walk pagination here: a data source
+// returning only the first page silently omits the rest, and HCL cannot ask for
+// the next one. internal/datasources/signinrules is the worked example.
 //
-// internal/datasources/signinrules is the worked example; policy.ListClient
-// already walks pagination for the four policy families.
+// TODO: build the query from the schema's filters, call the endpoint, map each
+// row with gen.NewDataValue, and set config.Data and config.PageInfo.
 func (definition) List(ctx context.Context, c *client.Client, config gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
-	// TODO: build the query from the filters the schema carries.
-	// TODO: call the listing endpoint at "{{.Path}}", walking pagination.
-	// TODO: map each row with gen.New...Value and assign config.Data.
-	_, _, _ = ctx, c, diags
-
-	var (
-		_ attr.Value
-		_ types.List
-	)
-
 	return config
 }

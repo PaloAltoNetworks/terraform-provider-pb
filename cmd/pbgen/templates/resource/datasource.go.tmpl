@@ -15,15 +15,11 @@ import (
 	dsgen "{{.Module}}/internal/generated/{{.DSPackage}}"
 )
 
-// The singular data source lives with the resource because it is the same
-// endpoint, so Response and the conversions are shared and only the generated
-// model type differs.
-//
-// A plural (listing) data source reads a different endpoint returning a
-// different shape, and belongs in its own package under internal/datasources.
-// Scaffold it with: pbgen list-datasource <name>s --base <endpoint>
+// This data source lives with the resource because it reads the same endpoint.
+// A listing reads a different one and gets its own package under
+// internal/datasources.
 
-// NewDataSource is the singular data source: one {{.Label}}, by id.
+// NewDataSource reads one {{.Label}} by id.
 func NewDataSource() datasource.DataSource {
 	return core.NewItemDataSource[dsgen.{{.Prefix}}Model](itemDefinition{})()
 }
@@ -36,9 +32,9 @@ func (itemDefinition) Meta() core.Meta {
 	return core.Meta{Name: "{{.Name}}", Label: "{{.Label}}"}
 }
 
+// No overrides: a data source has no plan, so the Optional+Computed problem the
+// resource schema corrects does not arise.
 func (itemDefinition) Schema(ctx context.Context) dsschema.Schema {
-	// No overrides: a data source has no plan, so the Optional+Computed
-	// distinction the resource schema has to correct does not arise.
 	return dsgen.{{.Prefix}}DataSourceSchema(ctx)
 }
 

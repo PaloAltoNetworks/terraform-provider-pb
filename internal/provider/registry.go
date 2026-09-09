@@ -11,12 +11,11 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/signinrule"
 )
 
-// The registry. One entry per resource package; adding a resource means adding
-// its constructors here and nowhere else.
+// The registry: one entry per package. pbgen edits this file, inserting each
+// scaffolded constructor in order, so it is not normally hand-edited.
 //
-// Only sign_in_rule is present on this branch: it is the reference
-// implementation of the internal/core framework, and the remaining resources are
-// being migrated onto it one at a time.
+// `go run ./cmd/pbgen list` shows what is still to be migrated onto
+// internal/core; sign_in_rule is the reference implementation.
 
 var resources = []func() resource.Resource{
 	signinrule.NewResource,

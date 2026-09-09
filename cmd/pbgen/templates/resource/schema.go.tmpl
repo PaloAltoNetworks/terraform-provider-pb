@@ -12,30 +12,17 @@ import (
 	gen "{{.Module}}/internal/generated/{{.GenPackage}}"
 )
 
-// Schema is the generated schema plus the overrides below.
-//
-// The generated schema is a mechanical translation of the spec and gets two
-// things wrong often enough to expect them:
-//
-//  1. Everything optional comes out Optional+Computed. Computed tells Terraform
-//     core the provider owns the value, so removing the attribute from
-//     configuration is silently ignored and it can never be cleared. For an
-//     attribute nothing server-side assigns, use core.Optional.
-//
-//  2. An attribute the API accepts and never returns must not be Computed at any
-//     level, or an unset one stays unknown after apply and Terraform rejects the
-//     result. Use core.OptionalTree on the whole subtree.
-//
-// Every override wants a comment saying what breaks without it. One with no such
-// comment is one nobody can safely remove later.
+// Schema is the generated schema plus overrides. Give each override a comment
+// saying what breaks without it — CONTRIBUTING.md explains the two the generator
+// gets wrong most often.
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.{{.Prefix}}ResourceSchema(ctx)
 
-	// TODO: core.Optional(&s, "description") for attributes that must be
-	// clearable, and core.OptionalTree(&s, "...") for write-only subtrees.
+	// TODO: core.Optional for attributes that must be clearable,
+	// core.OptionalTree for write-only subtrees.
 
-	// The id is assigned once and never changes, so pin it or every plan shows
-	// it going unknown. Do NOT pin a value the server recomputes.
+	// Assigned once and never changed. Do not do this to a value the server
+	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")
 
 	return s

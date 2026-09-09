@@ -20,9 +20,8 @@ func NewResource() resource.Resource {
 	return core.NewResource[gen.{{.Prefix}}Model](definition{})()
 }
 
-// definition wires the pieces together. There is no logic here on purpose: CRUD
-// lives in core/resource.go, conversion in body.go and state.go, transport in
-// client.go. Anything conditional belongs in one of those, not here.
+// definition wires the pieces together and holds no logic: CRUD is in
+// core/resource.go, conversion in body.go and state.go, transport in client.go.
 type definition struct{}
 
 var _ core.Definition[gen.{{.Prefix}}Model, Body, Response] = definition{}
@@ -51,12 +50,10 @@ func (definition) StateFromAPI(ctx context.Context, api Response, base gen.{{.Pr
 	return StateFromAPI(ctx, api, base, diags)
 }
 
-// ImportIgnores lists attributes an import cannot recover: the ones the API
-// accepts and never returns. A managed resource keeps them because StateFromAPI
-// folds into the plan, but an import has no plan to fold into.
+// ImportIgnores lists attributes an import cannot recover — the ones the API
+// accepts and never returns.
 //
-// TODO: list them, each with a comment saying why. Delete this method if there
-// are none — an unexplained entry is usually a real bug being suppressed.
+// TODO: list them with a reason each, or delete this method if there are none.
 func (definition) ImportIgnores() []string {
 	return nil
 }

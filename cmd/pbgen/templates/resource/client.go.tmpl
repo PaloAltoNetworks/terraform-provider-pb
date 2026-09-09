@@ -12,20 +12,16 @@ import (
 
 const path = "{{.Path}}"
 
-// API implements core.API for {{.Label}}. Four calls and no logic: anything
-// conditional belongs in body.go or state.go, where it can be unit tested
-// without a tenant.
+// API implements core.API. Four calls and no logic — anything conditional
+// belongs in body.go or state.go, where it is unit testable.
 type API struct{ http *client.Client }
 
 var _ core.API[Body, Response] = API{}
 
-// NewAPI builds the client. Exported for the acceptance tests, which have to
-// reach the API without going through Terraform.
+// NewAPI is exported for the acceptance tests, which reach the API directly.
 func NewAPI(c *client.Client) API { return API{http: c} }
 
-// Create POSTs a new {{.Label}} and returns its id. The engine re-reads
-// afterwards, so an endpoint that returns the whole object needs no special
-// handling here.
+// Create returns the new id; the engine re-reads to build state.
 func (a API) Create(ctx context.Context, body Body) (string, error) {
 	raw, err := a.http.Do(ctx, "POST", path, body)
 	if err != nil {
