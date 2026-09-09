@@ -27,7 +27,7 @@ import (
 // *does* own must be assigned unconditionally, or genuine drift is invisible.
 // Every field the response carries is written below without an "only if empty"
 // guard, deliberately.
-func (definition) StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel, diags *diag.Diagnostics) gen.SignInRuleModel {
+func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel, diags *diag.Diagnostics) gen.SignInRuleModel {
 	m := current
 
 	m.Id = types.StringValue(api.Id)
@@ -65,7 +65,7 @@ func (definition) StateFromAPI(ctx context.Context, api Response, current gen.Si
 	return m
 }
 
-// StateFromAPI on itemDefinition builds the singular data source's state.
+// DataSourceStateFromAPI builds the singular data source's state.
 //
 // It is separate from the resource's, and not a wrapper around it, because the
 // generator emits a distinct package per data source: dsgen.ScopeValue and
@@ -76,7 +76,7 @@ func (definition) StateFromAPI(ctx context.Context, api Response, current gen.Si
 // There is nothing to fold into here. A data source has no plan and no prior
 // state, so an attribute the response omits is genuinely absent — which is why
 // positioning has no counterpart in the data source schema at all.
-func (itemDefinition) StateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.SignInRuleModel {
+func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.SignInRuleModel {
 	m := dsgen.SignInRuleModel{
 		Id:          types.StringValue(api.Id),
 		Name:        types.StringValue(api.Name),

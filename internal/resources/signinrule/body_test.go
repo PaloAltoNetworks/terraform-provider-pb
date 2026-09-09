@@ -148,7 +148,7 @@ func TestBodyFromPlan(t *testing.T) {
 			t.Parallel()
 
 			var diags diag.Diagnostics
-			body := definition{}.BodyFromPlan(ctx, tc.plan(), &diags)
+			body := BodyFromPlan(ctx, tc.plan(), &diags)
 			fatalOn(t, diags)
 			testkit.AssertBodyJSON(t, body, tc.want)
 		})

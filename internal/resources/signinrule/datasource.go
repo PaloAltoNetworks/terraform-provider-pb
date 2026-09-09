@@ -5,50 +5,78 @@ package signinrule
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
-	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_sign_in_rule"
 )
 
-// The singular data source lives here, with the resource, because it is the same
-// endpoint: GET /v1/policy/sign-in/rules/{id} returns the same object the
-// resource reads, so Response and the conversions are shared and only the
-// generated model type differs.
+// This data source lives here, with the resource, because it is the same
+// endpoint: GET /v1/policy/sign-in/rules/{id} returns the object the resource
+// reads, so Response and the conversions are shared and only the generated model
+// type differs.
 //
-// The plural data source does NOT live here. It reads a different endpoint
-// (GET /v1/policy/sign-in, the whole ordered policy) which returns a different
-// shape — paginated summary rows carrying position and evaluation_order, and
-// carrying neither scope nor action. It is internal/datasources/signinrules.
+// The plural data source does not live here. It reads GET /v1/policy/sign-in —
+// the whole ordered policy — which returns paginated summary rows carrying
+// position and evaluation_order, and carrying neither scope nor action. It is
+// internal/datasources/signinrules.
 
-// NewDataSource is the singular data source: one rule, by id.
-func NewDataSource() datasource.DataSource {
-	return core.NewItemDataSource[dsgen.SignInRuleModel](itemDefinition{})()
+var (
+	_ datasource.DataSource              = (*DataSource)(nil)
+	_ datasource.DataSourceWithConfigure = (*DataSource)(nil)
+)
+
+func NewDataSource() datasource.DataSource { return &DataSource{} }
+
+type DataSource struct {
+	client API
 }
 
-type itemDefinition struct{}
-
-var _ core.ItemDefinition[dsgen.SignInRuleModel, Response] = itemDefinition{}
-
-func (itemDefinition) Meta() core.Meta {
-	return core.Meta{Name: "sign_in_rule", Label: "Sign-In Rule"}
+func (d *DataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_sign_in_rule"
 }
 
-func (itemDefinition) Schema(ctx context.Context) dsschema.Schema {
-	// No overrides: a data source has no plan, so the Optional+Computed
-	// distinction that the resource schema has to correct does not arise.
-	return dsgen.SignInRuleDataSourceSchema(ctx)
+// No overrides: a data source has no plan, so the Optional+Computed problem the
+// resource schema corrects does not arise.
+func (d *DataSource) Schema(ctx context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
+	resp.Schema = dsgen.SignInRuleDataSourceSchema(ctx)
 }
 
-func (itemDefinition) API(c *client.Client) core.Reader[Response] {
-	return API{http: c}
+func (d *DataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
+	c, ok := core.HTTPClient(req.ProviderData, &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	d.client = API{http: c}
 }
 
-func (itemDefinition) ID(m dsgen.SignInRuleModel) string {
-	return m.Id.ValueString()
-}
+func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
+	var config dsgen.SignInRuleModel
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
-// StateFromAPI is in state.go, alongside the resource's.
+	id := config.Id.ValueString()
+	api, err := d.client.Read(ctx, id)
+	// A missing rule is an error here, not an empty result: the configuration
+	// names something it depends on.
+	if errors.Is(err, client.ErrNotFound) {
+		resp.Diagnostics.AddError(Label+" not found", fmt.Sprintf("no %s with id %q", Label, id))
+		return
+	}
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "reading", Label, id, err)
+		return
+	}
+
+	state := DataSourceStateFromAPI(ctx, api, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}

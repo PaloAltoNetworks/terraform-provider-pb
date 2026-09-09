@@ -7,21 +7,16 @@ import (
 	"context"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/policy"
 )
 
-// path is this resource's endpoint. policy.SignInPath is the family base; the
-// rules collection hangs off it.
+// endpoint is this resource's collection. policy.SignInPath is the family base;
+// the rules collection hangs off it.
+const endpoint = policy.SignInPath + "/rules"
 
-const path = policy.SignInPath + "/rules"
-
-// API implements core.API for sign-in rules. It is four calls and no logic:
-// anything conditional belongs in body.go or state.go, where it can be unit
-// tested without a tenant.
+// API is the HTTP layer: four calls, each a request and a decode, and nothing
+// else. Sequencing lives in resource.go; conversion in body.go and state.go.
 type API struct{ http *client.Client }
-
-var _ core.API[Body, Response] = API{}
 
 // NewAPI builds the client. Exported for the acceptance tests, which have to
 // reach the API without going through Terraform to check destruction and to
@@ -31,7 +26,7 @@ func NewAPI(c *client.Client) API { return API{http: c} }
 // Create POSTs a new rule and returns its id; the response carries nothing else,
 // so the engine re-reads to build state.
 func (a API) Create(ctx context.Context, body Body) (string, error) {
-	raw, err := a.http.Do(ctx, "POST", path, body)
+	raw, err := a.http.Do(ctx, "POST", endpoint, body)
 	if err != nil {
 		return "", err
 	}
@@ -44,7 +39,7 @@ func (a API) Create(ctx context.Context, body Body) (string, error) {
 
 func (a API) Read(ctx context.Context, id string) (Response, error) {
 	var out Response
-	raw, err := a.http.Do(ctx, "GET", path+"/"+id, nil)
+	raw, err := a.http.Do(ctx, "GET", endpoint+"/"+id, nil)
 	if err != nil {
 		return out, err
 	}
@@ -52,11 +47,11 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 }
 
 func (a API) Update(ctx context.Context, id string, body Body) error {
-	_, err := a.http.Do(ctx, "PUT", path+"/"+id, body)
+	_, err := a.http.Do(ctx, "PUT", endpoint+"/"+id, body)
 	return err
 }
 
 func (a API) Delete(ctx context.Context, id string) error {
-	_, err := a.http.Do(ctx, "DELETE", path+"/"+id, nil)
+	_, err := a.http.Do(ctx, "DELETE", endpoint+"/"+id, nil)
 	return err
 }

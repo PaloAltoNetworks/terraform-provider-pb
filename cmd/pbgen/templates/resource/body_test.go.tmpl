@@ -58,7 +58,7 @@ func TestBodyFromPlan(t *testing.T) {
 			t.Parallel()
 
 			var diags diag.Diagnostics
-			body := definition{}.BodyFromPlan(context.Background(), tc.plan(), &diags)
+			body := BodyFromPlan(context.Background(), tc.plan(), &diags)
 			if diags.HasError() {
 				t.Fatalf("unexpected diagnostics: %v", diags)
 			}

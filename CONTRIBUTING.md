@@ -12,10 +12,9 @@ Read this before adding a resource or an attribute.
 cmd/pbgen/                 the scaffolding CLI, and its templates
 internal/
   client/                  HTTP transport: Do(), Decode(), draft-version handling
-  core/                    the framework — no domain knowledge
-    core.go                the Definition interface a resource implements
-    resource.go            the CRUD engine: Create/Read/Update/Delete/Import
-    datasource.go          the item and list data source engines
+  core/                    shared machinery — a library, not a framework
+    lifecycle.go           helpers the CRUD methods call: Configure, diagnostics,
+                           state writing with an unknown-value check
     schema.go              schema override helpers (Optional, OptionalTree, UseStateForUnknown)
     lint.go                schema shapes that produce non-converging plans
     object.go              building state values from schema-declared types
@@ -120,7 +119,7 @@ Each depends only on the ones above it, which is the order to fill them in.
 | `schema.go` | The generated schema plus overrides, each with a comment saying why. |
 | `body.go` | `BodyFromPlan`: planned model → request payload. |
 | `state.go` | `StateFromAPI`: response → state, folded into what Terraform holds. |
-| `resource.go` | The `core.Definition`: metadata, schema, transport, id. |
+| `resource.go` | The resource itself: Metadata, Schema, Configure, Create, Read, Update, Delete, ImportState. |
 | `datasource.go` | The singular data source. |
 | `README.md` | What the resource is and anything surprising about it. |
 
@@ -131,24 +130,34 @@ Then:
    `make generate` to render `docs/`.
 3. **Add a changelog entry**: `changie new`.
 
-### Implementing the definition
+### Two layers of CRUD, and why
 
-`core.Definition` is six methods and no behaviour:
+`client.go` and `resource.go` both have Create/Read/Update/Delete. They are not
+duplicates.
 
-```go
-Meta() core.Meta                                  // name and label
-Schema(ctx) schema.Schema                         // generated + overrides
-API(*client.Client) core.API[Body, Response]      // transport
-ID(Model) string                                  // where the id lives
-BodyFromPlan(ctx, Model, *diag.Diagnostics) Body
-StateFromAPI(ctx, Response, Model, *diag.Diagnostics) Model
-```
+`client.go` is the HTTP: build a request, send it, decode the response. No
+conditionals, no diagnostics, no knowledge of Terraform. That is what makes it
+readable and what makes `body.go` and `state.go` unit-testable without a tenant.
 
-The engine supplies Metadata, Configure, Create, Read, Update, Delete and
-ImportState. Do not reimplement them. If a resource needs something the engine
-does not do, add an optional interface to `core/core.go` — there are already
-three (`DefinitionWithIDAttribute`, `DefinitionWithPlanModifier`,
-`DefinitionWithImportIgnores`) — rather than bypassing the engine.
+`resource.go` is the lifecycle: read the plan, convert it, call the client,
+decide what the result means, write state. This is where anything
+resource-specific goes — a second call, a waiter, a log line, a check the API
+cannot make.
+
+What `resource.go` should *not* re-invent is the handful of things that must
+read the same everywhere. `core/lifecycle.go` has them:
+
+| Helper | Why it is shared |
+| --- | --- |
+| `core.HTTPClient` | the Configure type assertion and its error |
+| `core.Failed` | one wording for a failed call |
+| `core.OrphanedAfterCreate` | the create succeeded and the read-back did not — the message has to stop someone deleting the state file |
+| `core.StaleAfterUpdate` | same for update, where the advice is refresh, not import |
+| `core.DropFromState` | a resource deleted out of band, with the log line |
+| `core.SetState` | writes state, then fails loudly if any attribute is still unknown |
+
+`internal/resources/signinrule/resource.go` is the reference; `pbgen` writes the
+same shape.
 
 ### The three types, and why they cannot be merged
 
@@ -167,9 +176,9 @@ whatever Terraform already holds for the resource, which is the plan on create
 and update and the prior state on read — so an attribute the API never returns
 keeps its configured value.
 
-Both are declared once, as methods on the definition, in the file named after
-them: `BodyFromPlan` in `body.go`, `StateFromAPI` in `state.go`. `resource.go`
-holds no conversion logic.
+Each is declared once, in the file named after it: `BodyFromPlan` in `body.go`,
+`StateFromAPI` in `state.go`. `resource.go` calls them and holds no conversion
+logic of its own.
 
 ## Adding an attribute
 

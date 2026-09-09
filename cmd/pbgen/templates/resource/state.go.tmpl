@@ -25,7 +25,7 @@ import (
 //
 //	m.Name = types.StringValue(api.Name)
 //	m.Description = core.StringOrNull(api.Description)  // "" reads back as null
-func (definition) StateFromAPI(ctx context.Context, api Response, current gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
+func StateFromAPI(ctx context.Context, api Response, current gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
 	m := current
 
 	m.Id = types.StringValue(api.Id)
@@ -33,12 +33,12 @@ func (definition) StateFromAPI(ctx context.Context, api Response, current gen.{{
 	return m
 }
 {{if .DataSource}}
-// StateFromAPI on itemDefinition builds the data source's state. Separate from
-// the resource's because the generated model is a different type, and there is
+// DataSourceStateFromAPI builds the data source's state. Separate from the
+// resource's because the generated model is a different type, and there is
 // nothing to fold into.
 //
 // TODO: mirror the resource's StateFromAPI in this package's types.
-func (itemDefinition) StateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.{{.Prefix}}Model {
+func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.{{.Prefix}}Model {
 	return dsgen.{{.Prefix}}Model{
 		Id: types.StringValue(api.Id),
 	}

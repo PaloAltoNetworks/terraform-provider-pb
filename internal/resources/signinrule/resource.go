@@ -5,54 +5,170 @@ package signinrule
 
 import (
 	"context"
+	"errors"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_rule"
 )
 
-// NewResource is what the provider registry references.
-func NewResource() resource.Resource {
-	return core.NewResource[gen.SignInRuleModel](definition{})()
+// Label names the rule in diagnostics.
+const Label = "Sign-In Rule"
+
+var (
+	_ resource.Resource                = (*Resource)(nil)
+	_ resource.ResourceWithConfigure   = (*Resource)(nil)
+	_ resource.ResourceWithImportState = (*Resource)(nil)
+)
+
+func NewResource() resource.Resource { return &Resource{} }
+
+// Resource owns the lifecycle: it reads the plan, sequences the calls, and
+// writes state. The HTTP is in client.go and the conversions are in body.go and
+// state.go, so what is left here is the sequencing — which is where anything
+// specific to this rule belongs.
+type Resource struct {
+	client API
 }
 
-// definition wires the pieces together. There is no logic here on purpose: CRUD
-// lives in core/resource.go, conversion in body.go and state.go, transport in
-// client.go. If something needs to happen only for this resource, it belongs in
-// one of those, not here.
-type definition struct{}
-
-var _ core.Definition[gen.SignInRuleModel, Body, Response] = definition{}
-
-func (definition) Meta() core.Meta {
-	return core.Meta{Name: "sign_in_rule", Label: "Sign-In Rule"}
+func (r *Resource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_sign_in_rule"
 }
 
-func (definition) Schema(ctx context.Context) schema.Schema {
-	return Schema(ctx)
+func (r *Resource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	resp.Schema = Schema(ctx)
 }
 
-func (definition) API(c *client.Client) core.API[Body, Response] {
-	return API{http: c}
+func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+	c, ok := core.HTTPClient(req.ProviderData, &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	r.client = API{http: c}
 }
 
-func (definition) ID(m gen.SignInRuleModel) string {
-	return m.Id.ValueString()
+func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var plan gen.SignInRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	body := BodyFromPlan(ctx, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	id, err := r.client.Create(ctx, body)
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "creating", Label, plan.Name.ValueString(), err)
+		return
+	}
+
+	// The create response carries only {id}; re-read for the full object.
+	api, err := r.client.Read(ctx, id)
+	if err != nil {
+		core.OrphanedAfterCreate(&resp.Diagnostics, Label, id, err)
+		return
+	}
+
+	// Fold into the plan, not a zero model: positioning is write-only and
+	// survives only by being carried over.
+	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	core.SetState(ctx, &resp.State, &state, Label, "create", &resp.Diagnostics)
 }
 
-// BodyFromPlan is in body.go and StateFromAPI in state.go: each is declared once,
-// as the method, in the file named after it.
+func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	var current gen.SignInRuleModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
-// ImportIgnores lists what an import cannot recover.
+	id := current.Id.ValueString()
+	api, err := r.client.Read(ctx, id)
+	if errors.Is(err, client.ErrNotFound) {
+		core.DropFromState(ctx, &resp.State, Label, id)
+		return
+	}
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "reading", Label, id, err)
+		return
+	}
+
+	state := StateFromAPI(ctx, api, current, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var plan, current gen.SignInRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	body := BodyFromPlan(ctx, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// The id comes from prior state: it is Computed, so the plan may carry it as
+	// unknown, and an update cannot change it.
+	id := current.Id.ValueString()
+	if err := r.client.Update(ctx, id, body); err != nil {
+		core.Failed(&resp.Diagnostics, "updating", Label, id, err)
+		return
+	}
+
+	api, err := r.client.Read(ctx, id)
+	if err != nil {
+		core.StaleAfterUpdate(&resp.Diagnostics, Label, id, err)
+		return
+	}
+
+	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	core.SetState(ctx, &resp.State, &state, Label, "update", &resp.Diagnostics)
+}
+
+func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var current gen.SignInRuleModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	id := current.Id.ValueString()
+	err := r.client.Delete(ctx, id)
+	if errors.Is(err, client.ErrNotFound) {
+		return // already gone: the desired end state
+	}
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "deleting", Label, id, err)
+	}
+}
+
+func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+}
+
+// ImportIgnores lists what an import cannot recover; the acceptance matrix reads
+// it.
 //
 // positioning is a write-only placement directive: the API accepts it and never
 // returns it. A managed rule keeps it because StateFromAPI folds into the plan,
-// but an import has no plan to fold into, so an imported rule has a null
-// positioning while the configuration names one. What the import *does* recover
-// is priority, which is the observable result of the positioning.
-func (definition) ImportIgnores() []string {
-	return []string{"positioning"}
-}
+// but an import has no plan to fold into. What the import does recover is
+// priority, the observable result of the positioning.
+func ImportIgnores() []string { return []string{"positioning"} }

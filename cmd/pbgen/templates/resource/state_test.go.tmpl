@@ -45,7 +45,7 @@ func TestStateFromAPI(t *testing.T) {
 	t.Fatal("TODO: assert the state StateFromAPI produces, then delete this line")
 
 	var diags diag.Diagnostics
-	got := definition{}.StateFromAPI(context.Background(), decodeResponse(t), gen.{{.Prefix}}Model{}, &diags)
+	got := StateFromAPI(context.Background(), decodeResponse(t), gen.{{.Prefix}}Model{}, &diags)
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}

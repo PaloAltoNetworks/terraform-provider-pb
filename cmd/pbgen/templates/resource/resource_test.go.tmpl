@@ -37,9 +37,7 @@ func TestAcc{{.Prefix}}(t *testing.T) {
 		// TODO: assert the interesting attributes after each configuration,
 		// with statecheck.ExpectKnownValue.
 
-		// TODO: list attributes an import cannot recover, each with a comment
-		// saying why. Usually the ones the API accepts and never returns.
-		ImportIgnores: nil,
+		ImportIgnores: {{.Package}}.ImportIgnores(),
 
 		Exists: exists,
 		Delete: deleteOne,

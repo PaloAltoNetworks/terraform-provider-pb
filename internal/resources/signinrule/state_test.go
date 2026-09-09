@@ -48,7 +48,7 @@ func TestStateFromAPI(t *testing.T) {
 	ctx := context.Background()
 
 	var diags diag.Diagnostics
-	got := definition{}.StateFromAPI(ctx, decodeResponse(t), planWithPositioning(ctx, t), &diags)
+	got := StateFromAPI(ctx, decodeResponse(t), planWithPositioning(ctx, t), &diags)
 	fatalOn(t, diags)
 
 	if got.Id.ValueString() != "0RL01ABCDEF" {
@@ -91,7 +91,7 @@ func TestStateFromAPIOverwritesDrift(t *testing.T) {
 	current.Description = types.StringValue("stale description")
 
 	var diags diag.Diagnostics
-	got := definition{}.StateFromAPI(ctx, decodeResponse(t), current, &diags)
+	got := StateFromAPI(ctx, decodeResponse(t), current, &diags)
 	fatalOn(t, diags)
 
 	if got.Name.ValueString() != "example" {
@@ -114,7 +114,7 @@ func TestStateFromAPIScope(t *testing.T) {
 	ctx := context.Background()
 
 	var diags diag.Diagnostics
-	got := definition{}.StateFromAPI(ctx, decodeResponse(t), planWithPositioning(ctx, t), &diags)
+	got := StateFromAPI(ctx, decodeResponse(t), planWithPositioning(ctx, t), &diags)
 	fatalOn(t, diags)
 
 	scope, d := got.Scope.ToObjectValue(ctx)
@@ -143,7 +143,7 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 	ctx := context.Background()
 
 	var diags diag.Diagnostics
-	got := itemDefinition{}.StateFromAPI(ctx, decodeResponse(t), &diags)
+	got := DataSourceStateFromAPI(ctx, decodeResponse(t), &diags)
 	fatalOn(t, diags)
 
 	if got.Id.ValueString() != "0RL01ABCDEF" {

@@ -56,10 +56,9 @@ func TestAccSignInRule(t *testing.T) {
 			check("description", knownvalue.Null()),
 		},
 
-		// positioning is write-only — the API accepts it and never returns it,
-		// so an import has nothing to recover it from. priority, which is what
-		// the positioning produced, does import correctly.
-		ImportIgnores: []string{"positioning"},
+		// Declared next to the resource, so the reason lives with the code that
+		// causes it.
+		ImportIgnores: signinrule.ImportIgnores(),
 
 		Exists: exists,
 		Delete: deleteRule,
