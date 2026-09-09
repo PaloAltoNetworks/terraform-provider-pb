@@ -9,11 +9,33 @@ install: build
 lint:
 	golangci-lint run
 
+fmt:
+	gofmt -s -w -e .
+
 generate:
 	cd tools; go generate ./...
 
 generate-schemas:
 	./scripts/codegen/generate.sh
+
+# Unit tests: no credentials, no tenant. This is what runs on every pull request.
+# Every TestAcc* skips without TF_ACC.
+#
+# One package: go test ./internal/resources/signinrule/
+# One test:    go test ./internal/resources/signinrule/ -run TestBodyFromPlan -v
+test:
+	go test -cover -timeout=120s -parallel=10 ./...
+
+# Acceptance tests: these create real objects in the configured tenant.
+#
+# Needs PB_CLIENT_ID, PB_CLIENT_SECRET and PB_TSG_ID; every TestAcc* skips
+# without them, and the job still exits 0, so a green run proves nothing unless
+# they are set. -count=1 because a cached `ok` would report success without
+# contacting the API at all.
+#
+# One resource: TF_ACC=1 go test ./internal/resources/signinrule/ -run TestAcc -v -count=1
+testacc:
+	TF_ACC=1 go test -v -cover -timeout 120m -count=1 ./...
 
 # Scaffold a resource or data source package: pick from what generator_config.yml
 # declares and the filesystem says is not yet implemented. Run generate-schemas
