@@ -21,7 +21,7 @@ type spec struct {
 	Name         string // snake_case, e.g. sign_in_rule
 	Label        string // "Sign-In Rule"
 	Path         string // /v1/policy/sign-in/rules
-	Dir          string // internal/resources
+	Dir          string // internal/provider/resources
 	Force        bool
 	NoDataSource bool
 }
@@ -38,7 +38,7 @@ type data struct {
 	GenPackage string // resource_sign_in_rule
 	DSPackage  string // datasource_sign_in_rule
 	DataSource bool
-	PackageDir string // internal/resources/signinrule
+	PackageDir string // internal/provider/resources/signinrule
 }
 
 const module = "github.com/PaloAltoNetworks/terraform-provider-pb"
@@ -79,7 +79,7 @@ func generateResource(o spec) error {
 	}
 
 	added, err := register(".", registration{
-		Import:     module + "/internal/resources/" + d.Package,
+		Import:     module + "/internal/provider/resources/" + d.Package,
 		Package:    d.Package,
 		Resource:   true,
 		DataSource: d.DataSource,
@@ -100,7 +100,6 @@ Next:
          %s/state.go     response -> state
   2. Fill in the tests. They fail until you do, on purpose.
   3. Add examples/resources/%s/resource.tf, then: make generate
-  4. changie new
 
 CONTRIBUTING.md has the reasoning behind each step.
 `, d.PackageDir, d.PackageDir, d.PackageDir, d.PackageDir, d.PackageDir, d.TypeName)
@@ -132,7 +131,7 @@ func generateListDataSource(o spec) error {
 	}
 
 	added, err := register(".", registration{
-		Import:     module + "/internal/datasources/" + d.Package,
+		Import:     module + "/internal/provider/datasources/" + d.Package,
 		Package:    d.Package,
 		DataSource: true,
 	})

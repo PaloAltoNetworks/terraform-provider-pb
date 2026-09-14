@@ -13,8 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 )
 
 type fakeModel struct {
@@ -145,14 +143,14 @@ func TestHTTPClient(t *testing.T) {
 	// The framework calls Configure before the provider is configured. That is
 	// not an error, it just means there is nothing to do yet.
 	var diags diag.Diagnostics
-	if _, ok := HTTPClient(nil, &diags); ok {
+	if _, ok := HTTPClient[*fakeClient](nil, &diags); ok {
 		t.Error("nil ProviderData reported a client")
 	}
 	if diags.HasError() {
 		t.Errorf("nil ProviderData must not be an error: %v", diags)
 	}
 
-	if _, ok := HTTPClient("not a client", &diags); ok {
+	if _, ok := HTTPClient[*fakeClient]("not a client", &diags); ok {
 		t.Error("a wrong-typed ProviderData reported a client")
 	}
 	if !diags.HasError() {
@@ -160,8 +158,8 @@ func TestHTTPClient(t *testing.T) {
 	}
 
 	diags = nil
-	want := &client.Client{}
-	got, ok := HTTPClient(want, &diags)
+	want := &fakeClient{}
+	got, ok := HTTPClient[*fakeClient](want, &diags)
 	if !ok || got != want {
 		t.Errorf("HTTPClient returned (%v, %v), want the client", got, ok)
 	}
@@ -169,6 +167,10 @@ func TestHTTPClient(t *testing.T) {
 		t.Errorf("unexpected diagnostics: %v", diags)
 	}
 }
+
+// fakeClient stands in for the provider's HTTP client. core does not know what
+// that type is, which is the point of HTTPClient being generic.
+type fakeClient struct{}
 
 type errBoom struct{}
 

@@ -8,8 +8,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
 	// pbgen:begin imports
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/datasources/signinrules"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/signinrule"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/signinrule"
 	// pbgen:end imports
 )
 

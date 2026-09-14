@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Package acctest holds the acceptance-test scaffolding every resource shares:
-// credentials, an out-of-band API client, and the standard matrix in matrix.go.
+// credentials, the provider factories, and an out-of-band API client. The tests
+// themselves are written out in each resource package, not run from here.
 //
 // It is separate from internal/core/testkit because it imports the provider
 // registry, which imports every resource package. Acceptance tests therefore
@@ -19,8 +20,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
 // Environment variables the acceptance tests require beyond TF_ACC.

@@ -13,8 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
-
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 )
 
 // Helpers for the CRUD methods in a resource package.
@@ -27,7 +25,7 @@ import (
 
 // HTTPClient extracts the configured client in Configure.
 //
-//	c, ok := core.HTTPClient(req.ProviderData, &resp.Diagnostics)
+//	c, ok := core.HTTPClient[*client.Client](req.ProviderData, &resp.Diagnostics)
 //	if !ok {
 //	    return
 //	}
@@ -35,17 +33,22 @@ import (
 //
 // A nil ProviderData is not an error: the framework calls Configure before the
 // provider is configured, and again afterwards.
-func HTTPClient(providerData any, diags *diag.Diagnostics) (*client.Client, bool) {
+//
+// The client type is a parameter rather than a named one so that core does not
+// import the client package. core is a library about the plugin framework; what
+// this provider talks HTTP to is not its business.
+func HTTPClient[T any](providerData any, diags *diag.Diagnostics) (T, bool) {
+	var zero T
 	if providerData == nil {
-		return nil, false
+		return zero, false
 	}
-	c, ok := providerData.(*client.Client)
+	c, ok := providerData.(T)
 	if !ok {
 		diags.AddError(
 			"Unexpected Configure Type",
-			fmt.Sprintf("Expected *client.Client, got: %T. This is a provider bug.", providerData),
+			fmt.Sprintf("Expected %T, got: %T. This is a provider bug.", zero, providerData),
 		)
-		return nil, false
+		return zero, false
 	}
 	return c, true
 }

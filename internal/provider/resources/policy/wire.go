@@ -5,7 +5,7 @@
 // customization, access-and-data) genuinely share: the scope selector, the
 // section reference, the placement directive, and the listing endpoint.
 //
-// It sits under internal/resources rather than internal/core because none of it
+// It sits under internal/provider/resources rather than internal/core because none of it
 // is framework — it is this API's domain model. Anything here is used by at
 // least two resource packages; a shape used by one belongs in that package.
 package policy

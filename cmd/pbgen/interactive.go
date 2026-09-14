@@ -136,7 +136,7 @@ func newResourceInteractive(s survey) error {
 		Name:         chosen.Name,
 		Label:        label,
 		Path:         chosen.Endpoint,
-		Dir:          "internal/resources",
+		Dir:          "internal/provider/resources",
 		NoDataSource: !withDataSource,
 	})
 }
@@ -170,7 +170,7 @@ func newListInteractive(s survey) error {
 		Name:  chosen.Name,
 		Label: label,
 		Path:  chosen.Endpoint,
-		Dir:   "internal/datasources",
+		Dir:   "internal/provider/datasources",
 	})
 }
 

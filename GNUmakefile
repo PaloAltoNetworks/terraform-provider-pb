@@ -21,8 +21,8 @@ generate-schemas:
 # Unit tests: no credentials, no tenant. This is what runs on every pull request.
 # Every TestAcc* skips without TF_ACC.
 #
-# One package: go test ./internal/resources/signinrule/
-# One test:    go test ./internal/resources/signinrule/ -run TestBodyFromPlan -v
+# One package: go test ./internal/provider/resources/signinrule/
+# One test:    go test ./internal/provider/resources/signinrule/ -run TestBodyFromPlan -v
 test:
 	go test -cover -timeout=120s -parallel=10 ./...
 
@@ -33,7 +33,7 @@ test:
 # they are set. -count=1 because a cached `ok` would report success without
 # contacting the API at all.
 #
-# One resource: TF_ACC=1 go test ./internal/resources/signinrule/ -run TestAcc -v -count=1
+# One resource: TF_ACC=1 go test ./internal/provider/resources/signinrule/ -run TestAcc -v -count=1
 testacc:
 	TF_ACC=1 go test -v -cover -timeout 120m -count=1 ./...
 

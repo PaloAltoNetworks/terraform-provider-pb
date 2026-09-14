@@ -13,8 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
 // Base paths, one per policy family. A GET on these returns the whole ordered

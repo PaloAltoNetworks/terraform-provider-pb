@@ -67,7 +67,7 @@ scaffolded, so there is nothing to type but the label. Use the flag form in
 scripts and CI, where there is no terminal.
 
   <name> is the Terraform type without the pb_ prefix, in snake_case:
-  sign_in_rule gives pb_sign_in_rule in internal/resources/signinrule.
+  sign_in_rule gives pb_sign_in_rule in internal/provider/resources/signinrule.
 
 Run 'pbgen resource -h' for the flags.
 `)
@@ -77,7 +77,7 @@ func runResource(args []string) error {
 	fs := flag.NewFlagSet("resource", flag.ContinueOnError)
 	path := fs.String("path", "", "API endpoint for the collection, e.g. /v1/policy/sign-in/rules (required)")
 	label := fs.String("label", "", "human name used in diagnostics, e.g. \"Sign-In Rule\" (default: derived from <name>)")
-	dir := fs.String("dir", "internal/resources", "directory to create the package in")
+	dir := fs.String("dir", "internal/provider/resources", "directory to create the package in")
 	force := fs.Bool("force", false, "overwrite an existing package")
 	noDataSource := fs.Bool("no-datasource", false, "skip the singular data source")
 
@@ -103,7 +103,7 @@ func runListDataSource(args []string) error {
 	fs := flag.NewFlagSet("list-datasource", flag.ContinueOnError)
 	base := fs.String("base", "", "API endpoint the listing reads, e.g. /v1/policy/sign-in (required)")
 	label := fs.String("label", "", "human name used in diagnostics (default: derived from <name>)")
-	dir := fs.String("dir", "internal/datasources", "directory to create the package in")
+	dir := fs.String("dir", "internal/provider/datasources", "directory to create the package in")
 	force := fs.Bool("force", false, "overwrite an existing package")
 
 	name, err := parseWithName(fs, args)

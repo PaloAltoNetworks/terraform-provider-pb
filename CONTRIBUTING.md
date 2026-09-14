@@ -11,7 +11,6 @@ Read this before adding a resource or an attribute.
 ```
 cmd/pbgen/                 the scaffolding CLI, and its templates
 internal/
-  client/                  HTTP transport: Do(), Decode(), draft-version handling
   core/                    shared machinery — a library, not a framework
     lifecycle.go           helpers the CRUD methods call: Configure, diagnostics,
                            state writing with an unknown-value check
@@ -20,19 +19,22 @@ internal/
     object.go              building state values from schema-declared types
     match.go               pairing a response list against the request that made it
     testkit/               unit assertions (no credentials)
-    acctest/               acceptance scaffolding and the standard matrix
   generated/               tfplugingen output — never edited by hand
-  resources/
-    policy/                shared by the four policy-rule families
-    signinrule/            resource + singular data source
-  datasources/
-    signinrules/           plural data source — a different endpoint
   provider/                provider schema, credentials, and the registry
+    client/                HTTP transport: Do(), Decode(), draft-version handling
+    acctest/               acceptance scaffolding (credentials, out-of-band client)
+    resources/
+      policy/              shared by the four policy-rule families
+      signinrule/          resource + singular data source
+    datasources/
+      signinrules/         plural data source — a different endpoint
 ```
 
-`internal/core` knows nothing about Prisma Browser. `internal/resources/policy`
-holds what more than one resource family shares. Everything else lives in the
-resource package that uses it.
+`internal/core` knows nothing about Prisma Browser, and imports nothing under
+`internal/provider` — that is why `core.HTTPClient` takes the client type as a
+parameter rather than naming it. `internal/provider/resources/policy` holds what
+more than one resource family shares. Everything else lives in the resource
+package that uses it.
 
 ### One package per endpoint, not per entity
 
@@ -45,7 +47,7 @@ returns paginated summary rows carrying `position`, `evaluation_order` and
 `type_`, and carrying neither `scope` nor `action`; `GET
 /v1/policy/sign-in/rules/{id}` returns one full rule. Sharing a package would
 mean one package holding two unrelated wire models, so the listing gets its own
-package under `internal/datasources`.
+package under `internal/provider/datasources`.
 
 ## Adding a resource
 
@@ -57,7 +59,7 @@ make new                   # then pick from the list
 ```
 
 `make new` reads `generator_config.yml` for the endpoints and scans
-`internal/generated` and `internal/resources` to work out what has a schema but
+`internal/generated` and `internal/provider/resources` to work out what has a schema but
 no package yet, so the only thing to type is the label:
 
 ```
@@ -149,14 +151,14 @@ read the same everywhere. `core/lifecycle.go` has them:
 
 | Helper | Why it is shared |
 | --- | --- |
-| `core.HTTPClient` | the Configure type assertion and its error |
+| `core.HTTPClient[*client.Client]` | the Configure type assertion and its error |
 | `core.Failed` | one wording for a failed call |
 | `core.OrphanedAfterCreate` | the create succeeded and the read-back did not — the message has to stop someone deleting the state file |
 | `core.StaleAfterUpdate` | same for update, where the advice is refresh, not import |
 | `core.DropFromState` | a resource deleted out of band, with the log line |
 | `core.SetState` | writes state, then fails loudly if any attribute is still unknown |
 
-`internal/resources/signinrule/resource.go` is the reference; `pbgen` writes the
+`internal/provider/resources/signinrule/resource.go` is the reference; `pbgen` writes the
 same shape.
 
 ### The three types, and why they cannot be merged
@@ -208,25 +210,34 @@ real staging tenant and run nightly.
 Acceptance tests are in the **external** test package (`package foo_test`),
 because `core/acctest` imports the provider registry, which imports the resource.
 
-### The standard matrix
+### The four standard tests
 
-`acctest.Resource{...}.Run(t)` runs five cases. They are not a generic
-checklist — each is a bug this provider has shipped, recorded in
+`pbgen` writes four acceptance tests into every new resource package. They are
+not a generic checklist — each is a bug this provider has shipped, recorded in
 `KNOWN_ISSUES.md`:
 
-| Case | Catches |
+| Test | Catches |
 | --- | --- |
-| Lifecycle | a plan that never empties (Optional+Computed going unknown every run), and an update that silently replaces |
-| Import | a field the API accepts and never echoes, which import cannot recover |
-| Removal | an attribute that cannot be cleared, and `""`-versus-null drift |
-| Drift | a `Read` that folds into prior state so generously it reports no drift |
-| Disappears | a deleted object that errors instead of planning a recreate |
+| `TestAcc..._CRUD` | a plan that never empties (Optional+Computed going unknown every run), and an update that silently replaces |
+| `TestAcc..._import` | a field the API accepts and never echoes, which import cannot recover |
+| `TestAcc..._drift` | a `Read` that folds into prior state so generously it reports no drift |
+| `TestAcc..._disappears` | a deleted object that errors instead of planning a recreate |
 
-Fill in `Basic`, `Updated`, `Minimal`, `Exists`, `Delete` and optionally `Drift`.
-Add resource-specific cases alongside it, not inside it.
+`_CRUD` covers create, read, update, read, delete, read. Only create and update
+are steps in the ordinary sense: each read is the refresh Terraform runs after an
+apply, asserted as an empty plan, and the delete and the read after it are the
+framework's teardown and `CheckDestroy`, which asks the API directly whether the
+object survived.
 
-Leave `Concurrent` false for policy rules: creating them in parallel in one
-tenant makes the API fail with `INTERNAL_ERROR` (`KNOWN_ISSUES.md` #1).
+Generation always writes all four; nothing enforces them afterwards. They are
+ordinary Go, so adapt or delete one when the resource needs it rather than
+working around it. Fill in the configurations and state checks, then delete the
+`todo(t)` calls that keep the scaffold failing.
+
+The generated tests use `resource.Test`, so they run one after another.
+Switching one to `resource.ParallelTest` is a per-resource decision: policy rules
+cannot, because creating them concurrently in one tenant makes the API fail with
+`INTERNAL_ERROR` (`KNOWN_ISSUES.md` #1).
 
 ### The schema lint
 
@@ -247,7 +258,7 @@ make generate                     # render docs/ from schemas + examples/
 
 # acceptance tests, against a real tenant
 TF_ACC=1 PB_CLIENT_ID=... PB_CLIENT_SECRET=... PB_TSG_ID=... \
-  go test ./internal/resources/signinrule/ -run TestAcc -v -count=1
+  go test ./internal/provider/resources/signinrule/ -run TestAcc -v -count=1
 ```
 
 `-count=1` matters: `go test` caches a passing package result, so a re-run can

@@ -10,9 +10,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
-	"{{.Module}}/internal/client"
 	"{{.Module}}/internal/core"
 	gen "{{.Module}}/internal/generated/{{.GenPackage}}"
+	"{{.Module}}/internal/provider/client"
 )
 
 // Label names the resource in diagnostics.
@@ -43,7 +43,7 @@ func (r *Resource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *r
 }
 
 func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	c, ok := core.HTTPClient(req.ProviderData, &resp.Diagnostics)
+	c, ok := core.HTTPClient[*client.Client](req.ProviderData, &resp.Diagnostics)
 	if !ok {
 		return
 	}
@@ -163,7 +163,7 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 }
 
 // ImportIgnores lists attributes an import cannot recover — the ones the API
-// accepts and never returns. The acceptance matrix reads it.
+// accepts and never returns. The import acceptance test reads it.
 //
 // TODO: list them with a reason each, or return nil if there are none.
 func ImportIgnores() []string { return nil }

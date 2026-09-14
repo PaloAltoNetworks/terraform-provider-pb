@@ -3,7 +3,11 @@
 
 package main
 
-import "testing"
+import (
+	"go/format"
+	"strings"
+	"testing"
+)
 
 // The naming derivations are the part of pbgen that silently produces something
 // that does not compile if it is wrong: a package name, a Go type prefix and a
@@ -32,7 +36,7 @@ func TestBuildNaming(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			d, err := build(spec{Name: tc.in, Dir: "internal/resources"}, "resource_"+tc.in, "datasource_"+tc.in)
+			d, err := build(spec{Name: tc.in, Dir: "internal/provider/resources"}, "resource_"+tc.in, "datasource_"+tc.in)
 			if err != nil {
 				t.Fatalf("build: %v", err)
 			}
@@ -61,6 +65,47 @@ func TestBuildLabelOverride(t *testing.T) {
 	}
 	if d.Label != "Sign-In Rule" {
 		t.Errorf("label = %q, want Sign-In Rule", d.Label)
+	}
+}
+
+// writeAll writes a template's output even when it does not parse, on the
+// grounds that seeing the broken file is how the template gets fixed. That makes
+// this the only thing standing between a bad template and a scaffold that does
+// not compile.
+func TestTemplatesParse(t *testing.T) {
+	t.Parallel()
+
+	for _, dir := range []string{"templates/resource", "templates/listdatasource"} {
+		entries, err := templates.ReadDir(dir)
+		if err != nil {
+			t.Fatalf("reading %s: %v", dir, err)
+		}
+		for _, e := range entries {
+			name := e.Name()
+			if !strings.HasSuffix(name, ".go.tmpl") {
+				continue
+			}
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+
+				d, err := build(spec{
+					Name: "sign_in_rule",
+					Dir:  "internal/provider/resources",
+				}, "resource_sign_in_rule", "datasource_sign_in_rule")
+				if err != nil {
+					t.Fatalf("build: %v", err)
+				}
+				d.DataSource = true
+
+				rendered, err := render(dir+"/"+name, d)
+				if err != nil {
+					t.Fatalf("rendering %s: %v", name, err)
+				}
+				if _, err := format.Source(rendered); err != nil {
+					t.Errorf("%s does not parse: %v\n\n%s", name, err, rendered)
+				}
+			})
+		}
 	}
 }
 

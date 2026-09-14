@@ -5,7 +5,7 @@
 // registry of resources and data sources.
 //
 // It holds no resource logic. A resource lives in its own package under
-// internal/resources and is built on internal/core; this package only names it.
+// internal/provider/resources and is built on internal/core; this package only names it.
 package provider
 
 import (
@@ -21,7 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
 var _ provider.Provider = (*PBProvider)(nil)

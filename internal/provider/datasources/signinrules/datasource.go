@@ -19,7 +19,8 @@ import (
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_sign_in_rules"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
 )
 
 const label = "Sign-In Rules"
@@ -44,7 +45,7 @@ func (d *DataSource) Schema(ctx context.Context, _ datasource.SchemaRequest, res
 }
 
 func (d *DataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
-	c, ok := core.HTTPClient(req.ProviderData, &resp.Diagnostics)
+	c, ok := core.HTTPClient[*client.Client](req.ProviderData, &resp.Diagnostics)
 	if !ok {
 		return
 	}

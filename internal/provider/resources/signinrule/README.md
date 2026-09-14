@@ -8,7 +8,7 @@ they do.
 | Endpoint | `/v1/policy/sign-in/rules` |
 | Resource | `pb_sign_in_rule` |
 | Data source | `pb_sign_in_rule` (same endpoint, so it lives here) |
-| Plural data source | `pb_sign_in_rules` — different endpoint, so it lives in `internal/datasources/signinrules` |
+| Plural data source | `pb_sign_in_rules` — different endpoint, so it lives in `internal/provider/datasources/signinrules` |
 
 ## Files
 
@@ -23,7 +23,7 @@ they do.
 | `datasource.go` | the singular data source |
 
 Tests: `schema_test.go`, `body_test.go` and `state_test.go` need no credentials;
-`resource_test.go` is the acceptance matrix and is in `package signinrule_test`.
+`resource_test.go` holds the acceptance tests and is in `package signinrule_test`.
 
 The general guide to adding a resource or an attribute is in the repository's
 `CONTRIBUTING.md`. What follows is only what is specific to this rule.

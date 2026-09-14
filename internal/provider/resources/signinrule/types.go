@@ -4,7 +4,7 @@
 package signinrule
 
 import (
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
 )
 
 // Body is the POST/PUT payload. Both endpoints take the same shape.

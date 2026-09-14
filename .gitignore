@@ -4,6 +4,10 @@
 example.tf
 terraform.tfplan
 terraform.tfstate
+
+# Local credentials and CLI overrides for running the examples by hand.
+terraform.tfvars
+.terraformrc
 bin/
 dist/
 modules-dev/

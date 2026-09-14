@@ -15,8 +15,8 @@ import (
 )
 
 // The assertions here need no credentials, so they run on every pull request
-// (test.yml deliberately does not set TF_ACC). They are the half of the matrix
-// that catches a regression before anyone touches a tenant.
+// (test.yml deliberately does not set TF_ACC). They are the half of the test
+// suite that catches a regression before anyone touches a tenant.
 
 // AssertSchema runs the schema lint. Every resource's unit tests call it.
 func AssertSchema(t *testing.T, s schema.Schema) {

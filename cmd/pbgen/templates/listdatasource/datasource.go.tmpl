@@ -14,9 +14,9 @@ import (
 	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 
-	"{{.Module}}/internal/client"
 	"{{.Module}}/internal/core"
 	gen "{{.Module}}/internal/generated/{{.GenPackage}}"
+	"{{.Module}}/internal/provider/client"
 )
 
 // NewDataSource is what the provider registry references.
@@ -40,7 +40,7 @@ func (definition) Schema(ctx context.Context) dsschema.Schema {
 //
 // Filter server-side, not in HCL, and walk pagination here: a data source
 // returning only the first page silently omits the rest, and HCL cannot ask for
-// the next one. internal/datasources/signinrules is the worked example.
+// the next one. internal/provider/datasources/signinrules is the worked example.
 //
 // TODO: build the query from the schema's filters, call the endpoint, map each
 // row with gen.NewDataValue, and set config.Data and config.PageInfo.

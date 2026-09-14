@@ -6,8 +6,8 @@ package signinrule
 import (
 	"context"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
 )
 
 // endpoint is this resource's collection. policy.SignInPath is the family base;

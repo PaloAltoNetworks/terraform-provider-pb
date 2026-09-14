@@ -10,9 +10,9 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/client"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_sign_in_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
 // This data source lives here, with the resource, because it is the same
@@ -23,7 +23,7 @@ import (
 // The plural data source does not live here. It reads GET /v1/policy/sign-in —
 // the whole ordered policy — which returns paginated summary rows carrying
 // position and evaluation_order, and carrying neither scope nor action. It is
-// internal/datasources/signinrules.
+// internal/provider/datasources/signinrules.
 
 var (
 	_ datasource.DataSource              = (*DataSource)(nil)
@@ -47,7 +47,7 @@ func (d *DataSource) Schema(ctx context.Context, _ datasource.SchemaRequest, res
 }
 
 func (d *DataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
-	c, ok := core.HTTPClient(req.ProviderData, &resp.Diagnostics)
+	c, ok := core.HTTPClient[*client.Client](req.ProviderData, &resp.Diagnostics)
 	if !ok {
 		return
 	}

@@ -60,8 +60,8 @@ func fakeTree(t *testing.T, generated, resources, datasources []string) string {
 		names []string
 	}{
 		{filepath.Join("internal", "generated"), generated},
-		{filepath.Join("internal", "resources"), resources},
-		{filepath.Join("internal", "datasources"), datasources},
+		{filepath.Join("internal", "provider", "resources"), resources},
+		{filepath.Join("internal", "provider", "datasources"), datasources},
 	} {
 		for _, name := range group.names {
 			if err := os.MkdirAll(filepath.Join(root, group.under, name), 0o755); err != nil {

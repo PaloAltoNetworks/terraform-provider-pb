@@ -25,8 +25,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
 	// pbgen:begin imports
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/datasources/signinrules"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/resources/signinrule"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/signinrule"
 	// pbgen:end imports
 )
 
@@ -80,7 +80,7 @@ func TestRegisterSortsIntoPlace(t *testing.T) {
 	root := fakeRegistry(t)
 
 	added, err := register(root, registration{
-		Import:     module + "/internal/resources/accessanddatarule",
+		Import:     module + "/internal/provider/resources/accessanddatarule",
 		Package:    "accessanddatarule",
 		Resource:   true,
 		DataSource: true,
@@ -98,9 +98,9 @@ func TestRegisterSortsIntoPlace(t *testing.T) {
 		"accessanddatarule.NewDataSource", "signinrule.NewDataSource", "signinrules.NewDataSource",
 	})
 	assertOrder(t, src, "import (", []string{
-		"internal/datasources/signinrules",
-		"internal/resources/accessanddatarule",
-		"internal/resources/signinrule",
+		"internal/provider/datasources/signinrules",
+		"internal/provider/resources/accessanddatarule",
+		"internal/provider/resources/signinrule",
 	})
 
 	if !strings.Contains(src, "// A comment that must survive the edit.") {
@@ -132,7 +132,7 @@ func TestRegisterWithoutMarkers(t *testing.T) {
 	}
 
 	_, err := register(root, registration{
-		Import:   module + "/internal/resources/usergroup",
+		Import:   module + "/internal/provider/resources/usergroup",
 		Package:  "usergroup",
 		Resource: true,
 	})
@@ -150,7 +150,7 @@ func TestRegisterAppendsLast(t *testing.T) {
 	root := fakeRegistry(t)
 
 	if _, err := register(root, registration{
-		Import:   module + "/internal/resources/usergroup",
+		Import:   module + "/internal/provider/resources/usergroup",
 		Package:  "usergroup",
 		Resource: true,
 	}); err != nil {
@@ -167,7 +167,7 @@ func TestRegisterIsIdempotent(t *testing.T) {
 	root := fakeRegistry(t)
 
 	r := registration{
-		Import:     module + "/internal/resources/usergroup",
+		Import:     module + "/internal/provider/resources/usergroup",
 		Package:    "usergroup",
 		Resource:   true,
 		DataSource: true,
@@ -187,7 +187,7 @@ func TestRegisterIsIdempotent(t *testing.T) {
 	if got := strings.Count(src, "usergroup.NewResource"); got != 1 {
 		t.Errorf("usergroup.NewResource appears %d times, want 1", got)
 	}
-	if got := strings.Count(src, "internal/resources/usergroup"); got != 1 {
+	if got := strings.Count(src, "internal/provider/resources/usergroup"); got != 1 {
 		t.Errorf("the import appears %d times, want 1", got)
 	}
 }
@@ -198,7 +198,7 @@ func TestRegisterDataSourceOnly(t *testing.T) {
 	root := fakeRegistry(t)
 
 	if _, err := register(root, registration{
-		Import:     module + "/internal/datasources/usergroups",
+		Import:     module + "/internal/provider/datasources/usergroups",
 		Package:    "usergroups",
 		DataSource: true,
 	}); err != nil {

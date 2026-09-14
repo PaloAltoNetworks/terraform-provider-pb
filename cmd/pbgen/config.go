@@ -90,7 +90,7 @@ func takeSurvey(root string, cfg generatorConfig) survey {
 			s.Missing = append(s.Missing, "resource_"+name)
 			continue
 		}
-		if dirExists(filepath.Join(root, "internal", "resources", pkg)) {
+		if dirExists(filepath.Join(root, "internal", "provider", "resources", pkg)) {
 			s.Done = append(s.Done, name)
 			continue
 		}
@@ -122,7 +122,7 @@ func takeSurvey(root string, cfg generatorConfig) survey {
 			s.Missing = append(s.Missing, "datasource_"+name)
 			continue
 		}
-		if dirExists(filepath.Join(root, "internal", "datasources", pkg)) {
+		if dirExists(filepath.Join(root, "internal", "provider", "datasources", pkg)) {
 			s.Done = append(s.Done, name)
 			continue
 		}
