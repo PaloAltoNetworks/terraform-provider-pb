@@ -3,6 +3,13 @@
 
 package core
 
+import (
+	"context"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+)
+
 // MatchSent pairs a response list against the request list that produced it, so
 // a conversion can recover per-element fields the response does not echo. It
 // returns one entry per got element: the sent element it corresponds to, or nil
@@ -76,4 +83,51 @@ func MatchSent[T any](sent, got []T, id func(*T) string) []*T {
 		paired[i] = &sent[unmatchedSent[n]]
 	}
 	return paired
+}
+
+// PreserveOrder keeps the planned list when the response holds the same members
+// in a different order.
+//
+// A Terraform list is ordered and the API's is not: membership written as
+// ["b", "a"] reads back as ["a", "b"]. Writing the response order straight to
+// state fails the apply with "inconsistent result after apply", and on a plain
+// read it is a diff that never converges.
+//
+// The substitution is all-or-nothing, deliberately. Reordering the response to
+// follow the plan where the two overlap would also blur which members actually
+// changed; when membership genuinely differs, the API's answer is reported as
+// it came.
+//
+// planned is null on a data source read and on import, where there is no
+// request to compare against. The response is then used as-is, which is right:
+// there is no configured order to preserve.
+func PreserveOrder(ctx context.Context, planned types.List, got []string, diags *diag.Diagnostics) types.List {
+	if planned.IsNull() || planned.IsUnknown() {
+		return StringList(got)
+	}
+	var want []string
+	diags.Append(planned.ElementsAs(ctx, &want, false)...)
+	if diags.HasError() || !sameSet(want, got) {
+		return StringList(got)
+	}
+	return planned
+}
+
+// sameSet reports whether a and b hold the same members with the same
+// multiplicities, in any order.
+func sameSet(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	seen := make(map[string]int, len(a))
+	for _, v := range a {
+		seen[v]++
+	}
+	for _, v := range b {
+		seen[v]--
+		if seen[v] < 0 {
+			return false
+		}
+	}
+	return true
 }

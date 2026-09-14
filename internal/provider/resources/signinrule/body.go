@@ -10,7 +10,7 @@ import (
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 // BodyFromPlan converts the planned rule into the request payload.
@@ -33,14 +33,14 @@ func BodyFromPlan(ctx context.Context, plan gen.SignInRuleModel, diags *diag.Dia
 	if diags.HasError() {
 		return body
 	}
-	body.Scope = policy.ScopeToBody(ctx, scope, diags)
+	body.Scope = shared.ScopeToBody(ctx, scope, diags)
 
 	positioning, d := plan.Positioning.ToObjectValue(ctx)
 	diags.Append(d...)
 	if diags.HasError() {
 		return body
 	}
-	body.Positioning = policy.PositioningToBody(ctx, positioning, diags)
+	body.Positioning = shared.PositioningToBody(ctx, positioning, diags)
 
 	return body
 }

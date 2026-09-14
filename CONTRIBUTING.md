@@ -23,8 +23,8 @@ internal/
   provider/                provider schema, credentials, and the registry
     client/                HTTP transport: Do(), Decode(), draft-version handling
     acctest/               acceptance scaffolding (credentials, out-of-band client)
+    shared/                shared by the four policy-rule families
     resources/
-      policy/              shared by the four policy-rule families
       signinrule/          resource + singular data source
     datasources/
       signinrules/         plural data source — a different endpoint
@@ -32,7 +32,7 @@ internal/
 
 `internal/core` knows nothing about Prisma Browser, and imports nothing under
 `internal/provider` — that is why `core.HTTPClient` takes the client type as a
-parameter rather than naming it. `internal/provider/resources/policy` holds what
+parameter rather than naming it. `internal/provider/shared` holds what
 more than one resource family shares. Everything else lives in the resource
 package that uses it.
 

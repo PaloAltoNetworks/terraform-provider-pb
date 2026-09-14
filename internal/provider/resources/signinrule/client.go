@@ -7,12 +7,12 @@ import (
 	"context"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// endpoint is this resource's collection. policy.SignInPath is the family base;
+// endpoint is this resource's collection. shared.SignInPath is the family base;
 // the rules collection hangs off it.
-const endpoint = policy.SignInPath + "/rules"
+const endpoint = shared.SignInPath + "/rules"
 
 // API is the HTTP layer: four calls, each a request and a decode, and nothing
 // else. Sequencing lives in resource.go; conversion in body.go and state.go.

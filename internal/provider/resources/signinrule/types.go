@@ -4,7 +4,7 @@
 package signinrule
 
 import (
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 // Body is the POST/PUT payload. Both endpoints take the same shape.
@@ -23,8 +23,8 @@ type Body struct {
 	Mode        string                  `json:"mode"`
 	Action      string                  `json:"action"`
 	Description *string                 `json:"description,omitempty"`
-	Scope       *policy.ScopeBody       `json:"scope,omitempty"`
-	Positioning *policy.PositioningBody `json:"positioning,omitempty"`
+	Scope       *shared.ScopeBody       `json:"scope,omitempty"`
+	Positioning *shared.PositioningBody `json:"positioning,omitempty"`
 }
 
 // Response is the GET body.
@@ -39,7 +39,7 @@ type Response struct {
 	Mode        string             `json:"mode"`
 	Action      string             `json:"action"`
 	Description *string            `json:"description"`
-	Scope       policy.ScopeAPI    `json:"scope"`
+	Scope       shared.ScopeAPI    `json:"scope"`
 	Priority    int64              `json:"priority"`
-	Section     *policy.SectionRef `json:"section"`
+	Section     *shared.SectionRef `json:"section"`
 }
