@@ -20,7 +20,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_sign_in_rules"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 const label = "Sign-In Rules"
@@ -33,7 +33,7 @@ var (
 func NewDataSource() datasource.DataSource { return &DataSource{} }
 
 type DataSource struct {
-	client policy.ListClient
+	client shared.ListClient
 }
 
 func (d *DataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -49,11 +49,11 @@ func (d *DataSource) Configure(_ context.Context, req datasource.ConfigureReques
 	if !ok {
 		return
 	}
-	d.client = policy.ListClient{HTTP: c, Base: policy.SignInPath}
+	d.client = shared.ListClient{HTTP: c, Base: shared.SignInPath}
 }
 
 // Read filters server-side rather than in HCL, which keeps a large policy cheap
-// to query. Pagination is walked inside policy.ListClient: returning only the
+// to query. Pagination is walked inside shared.ListClient: returning only the
 // first page would silently omit the rest, and HCL cannot ask for the next one.
 func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
 	var config gen.SignInRulesModel
@@ -62,7 +62,7 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 		return
 	}
 
-	filters := policy.Filters{
+	filters := shared.Filters{
 		Name:                    config.Name.ValueString(),
 		Ids:                     core.StringsFrom(ctx, config.Id, &resp.Diagnostics),
 		Modes:                   core.StringsFrom(ctx, config.Mode, &resp.Diagnostics),
@@ -80,7 +80,7 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 
 	query := filters.Query()
 	// action is this family's own filter; the shared set does not carry it.
-	policy.AddListParam(ctx, query, "action", config.Action, &resp.Diagnostics)
+	shared.AddListParam(ctx, query, "action", config.Action, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -94,7 +94,7 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 	rowTypes := gen.DataValue{}.AttributeTypes(ctx)
 	rows := make([]attr.Value, 0, len(rules))
 	for _, r := range rules {
-		row, d := gen.NewDataValue(rowTypes, policy.RowToState(r, rowTypes, &resp.Diagnostics))
+		row, d := gen.NewDataValue(rowTypes, shared.RowToState(r, rowTypes, &resp.Diagnostics))
 		resp.Diagnostics.Append(d...)
 		rows = append(rows, row)
 	}

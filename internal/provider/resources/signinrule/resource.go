@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_rule"
@@ -179,98 +178,23 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
 		return
 	}
-
-	merged, err := deepMerge(req.State.Raw, req.Plan.Raw)
-	if err != nil {
-		resp.Diagnostics.AddError("Merging plan with prior state", err.Error())
+	var plan, state gen.SignInRuleModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Plan.Raw = merged
-}
-
-// deepMerge returns the plan with every unknown replaced by whatever prior
-// state holds at the same position, at any depth.
-//
-// It walks the raw values rather than the model because the generated value
-// types cannot be reassembled from outside their package, and because the raw
-// values are the one representation that is uniform all the way down.
-//
-// Null is not unknown and is left alone: null means the configuration cleared
-// the attribute, and substituting state would make it impossible to unset
-// anything.
-func deepMerge(state, plan tftypes.Value) (tftypes.Value, error) {
-	if !plan.IsKnown() {
-		return state, nil
-	}
-	if plan.IsNull() || state.IsNull() || !state.IsKnown() {
-		return plan, nil
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
 	}
 
-	typ := plan.Type()
+	plan.Positioning = getPositioningPlan(plan.Positioning, state.Positioning)
+	plan.Priority = getPriorityPlan(plan.Priority, state.Priority)
+	plan.Scope = getScopePlan(ctx, plan.Scope, state.Scope, &resp.Diagnostics)
+	plan.Section = getSectionPlan(plan.Section, state.Section)
 
-	switch {
-	// Keyed collections: recurse where both sides carry the same key, and take
-	// the plan's own for a key state does not have.
-	case typ.Is(tftypes.Object{}), typ.Is(tftypes.Map{}):
-		var planAttrs, stateAttrs map[string]tftypes.Value
-		if err := plan.As(&planAttrs); err != nil {
-			return plan, err
-		}
-		if err := state.As(&stateAttrs); err != nil {
-			return plan, err
-		}
-
-		merged := make(map[string]tftypes.Value, len(planAttrs))
-		for name, planAttr := range planAttrs {
-			stateAttr, ok := stateAttrs[name]
-			if !ok {
-				merged[name] = planAttr
-				continue
-			}
-			m, err := deepMerge(stateAttr, planAttr)
-			if err != nil {
-				return plan, err
-			}
-			merged[name] = m
-		}
-		return newValue(typ, merged)
-
-	// Ordered collections: position is the only correspondence there is, so a
-	// plan longer than state keeps its surplus elements as they are.
-	case typ.Is(tftypes.List{}), typ.Is(tftypes.Tuple{}):
-		var planEls, stateEls []tftypes.Value
-		if err := plan.As(&planEls); err != nil {
-			return plan, err
-		}
-		if err := state.As(&stateEls); err != nil {
-			return plan, err
-		}
-
-		merged := make([]tftypes.Value, 0, len(planEls))
-		for i, planEl := range planEls {
-			if i >= len(stateEls) {
-				merged = append(merged, planEl)
-				continue
-			}
-			m, err := deepMerge(stateEls[i], planEl)
-			if err != nil {
-				return plan, err
-			}
-			merged = append(merged, m)
-		}
-		return newValue(typ, merged)
-
-	// Primitives have nothing below them, and a set's elements have no position
-	// to match on — an unknown element there stays unknown.
-	default:
-		return plan, nil
+	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
 	}
-}
-
-// newValue is tftypes.NewValue with its panic turned into an error.
-func newValue(typ tftypes.Type, val any) (tftypes.Value, error) {
-	if err := tftypes.ValidateValue(typ, val); err != nil {
-		return tftypes.Value{}, err
-	}
-	return tftypes.NewValue(typ, val), nil
 }

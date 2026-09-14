@@ -12,7 +12,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_sign_in_rule"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policy"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 // StateFromAPI folds a response into current — whatever Terraform already holds
@@ -42,13 +42,15 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 	m.Description = core.StringOrNull(api.Description)
 
 	scopeTypes := gen.ScopeValue{}.AttributeTypes(ctx)
+	planned, d := current.Scope.ToObjectValue(ctx)
+	diags.Append(d...)
 	scope, d := gen.NewScopeValue(scopeTypes,
-		policy.ScopeToState(ctx, api.Scope, scopeTypes, diags).Attributes())
+		shared.ScopeToState(ctx, api.Scope, planned, scopeTypes, diags).Attributes())
 	diags.Append(d...)
 	m.Scope = scope
 
 	sectionTypes := gen.SectionValue{}.AttributeTypes(ctx)
-	plain := policy.SectionToState(api.Section, sectionTypes, diags)
+	plain := shared.SectionToState(api.Section, sectionTypes, diags)
 	if plain.IsNull() {
 		// A rule at top level, in no section. Null and an object of nulls are
 		// different values; returning the wrong one plans a diff forever.
@@ -70,7 +72,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 // It is separate from the resource's, and not a wrapper around it, because the
 // generator emits a distinct package per data source: dsgen.ScopeValue and
 // gen.ScopeValue are unrelated Go types. What they *do* share is the conversion
-// underneath — policy.ScopeToState takes its attribute types from whichever
+// underneath — shared.ScopeToState takes its attribute types from whichever
 // schema is passed in, so the mapping itself is written once.
 //
 // There is nothing to fold into here. A data source has no plan and no prior
@@ -88,12 +90,13 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 
 	scopeTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
 	scope, d := dsgen.NewScopeValue(scopeTypes,
-		policy.ScopeToState(ctx, api.Scope, scopeTypes, diags).Attributes())
+		// No plan to compare against, so the response's list order stands.
+		shared.ScopeToState(ctx, api.Scope, types.ObjectNull(scopeTypes), scopeTypes, diags).Attributes())
 	diags.Append(d...)
 	m.Scope = scope
 
 	sectionTypes := dsgen.SectionValue{}.AttributeTypes(ctx)
-	plain := policy.SectionToState(api.Section, sectionTypes, diags)
+	plain := shared.SectionToState(api.Section, sectionTypes, diags)
 	if plain.IsNull() {
 		m.Section = dsgen.NewSectionValueNull()
 	} else {
