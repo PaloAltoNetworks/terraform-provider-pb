@@ -1,0 +1,4 @@
+{
+  "go.testEnvVars": { "TF_ACC": "1" },
+  "go.testEnvFile": "${workspaceFolder}/.env.test"
+}
