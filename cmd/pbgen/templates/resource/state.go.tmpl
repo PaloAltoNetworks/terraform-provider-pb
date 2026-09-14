@@ -1,0 +1,46 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package {{.Package}}
+
+import (
+	"context"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	gen "{{.Module}}/internal/generated/{{.GenPackage}}"
+{{- if .DataSource}}
+	dsgen "{{.Module}}/internal/generated/{{.DSPackage}}"
+{{- end}}
+)
+
+// StateFromAPI folds a response into current — whatever Terraform already holds
+// for this resource, which is the plan on create and update and the prior state
+// on read. An attribute the response does not carry survives by not being
+// assigned; one the API owns must be assigned unconditionally, or drift goes
+// unnoticed.
+//
+// TODO:
+//
+//	m.Name = types.StringValue(api.Name)
+//	m.Description = core.StringOrNull(api.Description)  // "" reads back as null
+func StateFromAPI(ctx context.Context, api Response, current gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
+	m := current
+
+	m.Id = types.StringValue(api.Id)
+
+	return m
+}
+{{if .DataSource}}
+// DataSourceStateFromAPI builds the data source's state. Separate from the
+// resource's because the generated model is a different type, and there is
+// nothing to fold into.
+//
+// TODO: mirror the resource's StateFromAPI in this package's types.
+func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.{{.Prefix}}Model {
+	return dsgen.{{.Prefix}}Model{
+		Id: types.StringValue(api.Id),
+	}
+}
+{{end}}

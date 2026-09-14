@@ -1,0 +1,265 @@
+# Contributing
+
+This provider is built on a small framework in `internal/core`, so that every
+resource has the same shape and adding one is a matter of filling in a known set
+of files rather than inventing a structure.
+
+Read this before adding a resource or an attribute.
+
+## Layout
+
+```
+cmd/pbgen/                 the scaffolding CLI, and its templates
+internal/
+  core/                    shared machinery — a library, not a framework
+    lifecycle.go           helpers the CRUD methods call: Configure, diagnostics,
+                           state writing with an unknown-value check
+    schema.go              schema override helpers (Optional, OptionalTree, UseStateForUnknown)
+    lint.go                schema shapes that produce non-converging plans
+    object.go              building state values from schema-declared types
+    match.go               pairing a response list against the request that made it
+    testkit/               unit assertions (no credentials)
+  generated/               tfplugingen output — never edited by hand
+  provider/                provider schema, credentials, and the registry
+    client/                HTTP transport: Do(), Decode(), draft-version handling
+    acctest/               acceptance scaffolding (credentials, out-of-band client)
+    resources/
+      policy/              shared by the four policy-rule families
+      signinrule/          resource + singular data source
+    datasources/
+      signinrules/         plural data source — a different endpoint
+```
+
+`internal/core` knows nothing about Prisma Browser, and imports nothing under
+`internal/provider` — that is why `core.HTTPClient` takes the client type as a
+parameter rather than naming it. `internal/provider/resources/policy` holds what
+more than one resource family shares. Everything else lives in the resource
+package that uses it.
+
+### One package per endpoint, not per entity
+
+A resource and its **singular** data source read the same endpoint and return
+the same object, so they share a package: `Response` and the conversions are
+written once, and only the generated model type differs.
+
+A **plural** data source reads a different endpoint. `GET /v1/policy/sign-in`
+returns paginated summary rows carrying `position`, `evaluation_order` and
+`type_`, and carrying neither `scope` nor `action`; `GET
+/v1/policy/sign-in/rules/{id}` returns one full rule. Sharing a package would
+mean one package holding two unrelated wire models, so the listing gets its own
+package under `internal/provider/datasources`.
+
+## Adding a resource
+
+Do not copy an existing package by hand. Scaffold it:
+
+```sh
+make generate-schemas      # first: the schema comes from the OpenAPI spec
+make new                   # then pick from the list
+```
+
+`make new` reads `generator_config.yml` for the endpoints and scans
+`internal/generated` and `internal/provider/resources` to work out what has a schema but
+no package yet, so the only thing to type is the label:
+
+```
+  Which resource?
+  Has a generated schema, has no package yet.
+
+  > device_group             /v1/device-groups
+    security_rule            /v1/policy/security/rules
+    user_group               /v1/user-groups
+```
+
+`go run ./cmd/pbgen list` prints the same survey without prompting — it is the
+migration to-do list, and it shrinks as you work.
+
+It writes the whole package (already compiling, with a `TODO` at each point that
+needs a decision, and a singular data source if the generated one exists) **and
+registers it** in `internal/provider/registry.go`, inserting the import and the
+constructors in order. The regions it owns are marked in that file:
+
+```go
+var resources = []func() resource.Resource{
+	// pbgen:begin resources
+	signinrule.NewResource,
+	// pbgen:end resources
+}
+```
+
+Everything outside a marked region is left alone, and hand-editing inside one is
+fine — pbgen sorts whatever it finds and will not duplicate on `--force`.
+
+In a script or on CI there is no terminal, so call the CLI directly:
+
+```sh
+go run ./cmd/pbgen resource sign_in_rule --path /v1/policy/sign-in/rules --label "Sign-In Rule"
+go run ./cmd/pbgen list-datasource sign_in_rules --base /v1/policy/sign-in
+```
+
+A singular data source with no matching resource — `device`, `user` — has no
+template. `pbgen` reports those rather than hiding them, but they are written by
+hand.
+
+`pbgen` refuses to scaffold a resource whose `internal/generated/resource_<name>`
+package does not exist, because the schema is derived from the spec and must
+never be hand-written. If it is missing after `make generate-schemas`, a
+transform dropped the resource — the generator skips the *entire resource* when
+it meets a `oneOf` or an untyped property, and says so only in a `WARN` line.
+
+**The generated tests fail until you write them.** That is deliberate: a
+scaffold that passes CI while empty is how a half-finished resource gets merged.
+
+### The files it writes
+
+Each depends only on the ones above it, which is the order to fill them in.
+
+| File | What goes in it |
+| --- | --- |
+| `types.go` | `Body` (request) and `Response` (GET). Plain Go types and json tags only. |
+| `client.go` | The four HTTP calls, implementing `core.API`. No logic. |
+| `schema.go` | The generated schema plus overrides, each with a comment saying why. |
+| `body.go` | `BodyFromPlan`: planned model → request payload. |
+| `state.go` | `StateFromAPI`: response → state, folded into what Terraform holds. |
+| `resource.go` | The resource itself: Metadata, Schema, Configure, Create, Read, Update, Delete, ImportState. |
+| `datasource.go` | The singular data source. |
+| `README.md` | What the resource is and anything surprising about it. |
+
+Then:
+
+1. **Write the tests** (below).
+2. **Document it**: `examples/resources/pb_<name>/resource.tf`, then
+   `make generate` to render `docs/`.
+3. **Add a changelog entry**: `changie new`.
+
+### Two layers of CRUD, and why
+
+`client.go` and `resource.go` both have Create/Read/Update/Delete. They are not
+duplicates.
+
+`client.go` is the HTTP: build a request, send it, decode the response. No
+conditionals, no diagnostics, no knowledge of Terraform. That is what makes it
+readable and what makes `body.go` and `state.go` unit-testable without a tenant.
+
+`resource.go` is the lifecycle: read the plan, convert it, call the client,
+decide what the result means, write state. This is where anything
+resource-specific goes — a second call, a waiter, a log line, a check the API
+cannot make.
+
+What `resource.go` should *not* re-invent is the handful of things that must
+read the same everywhere. `core/lifecycle.go` has them:
+
+| Helper | Why it is shared |
+| --- | --- |
+| `core.HTTPClient[*client.Client]` | the Configure type assertion and its error |
+| `core.Failed` | one wording for a failed call |
+| `core.OrphanedAfterCreate` | the create succeeded and the read-back did not — the message has to stop someone deleting the state file |
+| `core.StaleAfterUpdate` | same for update, where the advice is refresh, not import |
+| `core.DropFromState` | a resource deleted out of band, with the log line |
+| `core.SetState` | writes state, then fails loudly if any attribute is still unknown |
+
+`internal/provider/resources/signinrule/resource.go` is the reference; `pbgen` writes the
+same shape.
+
+### The three types, and why they cannot be merged
+
+- `Model` is the generated Terraform model. Framework types, so it can hold
+  *unknown*.
+- `Body` is the request. Plain Go types, json tags.
+- `Response` is the GET. Plain Go types, tolerant of read-expanded refs.
+
+An unconfigured Optional+Computed attribute is unknown in the plan, and unknown
+does not fit in a `*string`. One struct with both `tfsdk` and `json` tags forces
+exactly that collision.
+
+`BodyFromPlan` reads the **plan**, not the config: the plan carries schema
+defaults and plan-modifier results. `StateFromAPI` folds into **current** —
+whatever Terraform already holds for the resource, which is the plan on create
+and update and the prior state on read — so an attribute the API never returns
+keeps its configured value.
+
+Each is declared once, in the file named after it: `BodyFromPlan` in `body.go`,
+`StateFromAPI` in `state.go`. `resource.go` calls them and holds no conversion
+logic of its own.
+
+## Adding an attribute
+
+1. `make generate-schemas`. The attribute must appear in `internal/generated/`.
+   Never hand-write a generated schema.
+2. `schema.go` — the generator marks everything optional as Optional+Computed.
+   That is usually wrong; see the comments there.
+3. `types.go` — add it to `Body`, `Response`, or both. Accepted but never
+   returned means `Body` only, plus an entry in `ImportIgnores`.
+4. `body.go` and `state.go` — map it.
+5. `body_test.go`, `state_test.go`, `resource_test.go` — assert it in both
+   directions, set it in `Basic`, change it in `Updated`, and leave it out of
+   `Minimal` if it is clearable.
+
+## Tests
+
+Unit tests run on every pull request with no credentials. Acceptance tests hit a
+real staging tenant and run nightly.
+
+| File | Package | Needs credentials |
+| --- | --- | --- |
+| `schema_test.go` | `signinrule` | no |
+| `body_test.go` | `signinrule` | no |
+| `state_test.go` | `signinrule` | no |
+| `resource_test.go` | `signinrule_test` | yes |
+
+Acceptance tests are in the **external** test package (`package foo_test`),
+because `core/acctest` imports the provider registry, which imports the resource.
+
+### The four standard tests
+
+`pbgen` writes four acceptance tests into every new resource package. They are
+not a generic checklist — each is a bug this provider has shipped, recorded in
+`KNOWN_ISSUES.md`:
+
+| Test | Catches |
+| --- | --- |
+| `TestAcc..._CRUD` | a plan that never empties (Optional+Computed going unknown every run), and an update that silently replaces |
+| `TestAcc..._import` | a field the API accepts and never echoes, which import cannot recover |
+| `TestAcc..._drift` | a `Read` that folds into prior state so generously it reports no drift |
+| `TestAcc..._disappears` | a deleted object that errors instead of planning a recreate |
+
+`_CRUD` covers create, read, update, read, delete, read. Only create and update
+are steps in the ordinary sense: each read is the refresh Terraform runs after an
+apply, asserted as an empty plan, and the delete and the read after it are the
+framework's teardown and `CheckDestroy`, which asks the API directly whether the
+object survived.
+
+Generation always writes all four; nothing enforces them afterwards. They are
+ordinary Go, so adapt or delete one when the resource needs it rather than
+working around it. Fill in the configurations and state checks, then delete the
+`todo(t)` calls that keep the scaffold failing.
+
+The generated tests use `resource.Test`, so they run one after another.
+Switching one to `resource.ParallelTest` is a per-resource decision: policy rules
+cannot, because creating them concurrently in one tenant makes the API fail with
+`INTERNAL_ERROR` (`KNOWN_ISSUES.md` #1).
+
+### The schema lint
+
+`testkit.AssertSchema` rejects shapes that plan badly — chiefly a `Required`
+attribute inside an `Optional` object, which makes the object impossible to plan
+as absent because Terraform's deep merge always has to produce a value for the
+required child. The fix belongs in the spec transforms
+(`scripts/codegen/transforms/soften_conditionally_required.py`), not in Go.
+
+## Running things
+
+```sh
+make build                        # compile
+make lint                         # golangci-lint
+go test ./internal/...            # unit tests, no credentials
+make generate-schemas             # regenerate internal/generated from the OpenAPI spec
+make generate                     # render docs/ from schemas + examples/
+
+# acceptance tests, against a real tenant
+TF_ACC=1 PB_CLIENT_ID=... PB_CLIENT_SECRET=... PB_TSG_ID=... \
+  go test ./internal/provider/resources/signinrule/ -run TestAcc -v -count=1
+```
+
+`-count=1` matters: `go test` caches a passing package result, so a re-run can
+report `ok (cached)` without contacting the API.

@@ -321,7 +321,7 @@ sources, where it looked like a legitimate filter.
 
 It is not one. Reads must be draft-scoped or the provider cannot read back what
 it just wrote, so the version is now chosen in one place — `withDraftVersion` in
-`internal/client` — and applied to every GET on a versioned endpoint. Choosing it
+`internal/provider/client` — and applied to every GET on a versioned endpoint. Choosing it
 is not the practitioner's decision, so the attribute is ignored everywhere and no
 longer appears in any generated schema.
 

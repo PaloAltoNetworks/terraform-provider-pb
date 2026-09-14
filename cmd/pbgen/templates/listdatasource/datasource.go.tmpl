@@ -1,0 +1,49 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+// Package {{.Package}} implements {{.TypeName}}, a plural data source.
+//
+// It is its own package because it reads a different endpoint from the
+// resource: a listing returns paginated summary rows, not full objects.
+package {{.Package}}
+
+import (
+	"context"
+
+	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	dsschema "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+
+	"{{.Module}}/internal/core"
+	gen "{{.Module}}/internal/generated/{{.GenPackage}}"
+	"{{.Module}}/internal/provider/client"
+)
+
+// NewDataSource is what the provider registry references.
+func NewDataSource() datasource.DataSource {
+	return core.NewListDataSource[gen.{{.Prefix}}Model](definition{})()
+}
+
+type definition struct{}
+
+var _ core.ListDefinition[gen.{{.Prefix}}Model] = definition{}
+
+func (definition) Meta() core.Meta {
+	return core.Meta{Name: "{{.Name}}", Label: "{{.Label}}"}
+}
+
+func (definition) Schema(ctx context.Context) dsschema.Schema {
+	return gen.{{.Prefix}}DataSourceSchema(ctx)
+}
+
+// List queries "{{.Path}}" and maps the rows.
+//
+// Filter server-side, not in HCL, and walk pagination here: a data source
+// returning only the first page silently omits the rest, and HCL cannot ask for
+// the next one. internal/provider/datasources/signinrules is the worked example.
+//
+// TODO: build the query from the schema's filters, call the endpoint, map each
+// row with gen.NewDataValue, and set config.Data and config.PageInfo.
+func (definition) List(ctx context.Context, c *client.Client, config gen.{{.Prefix}}Model, diags *diag.Diagnostics) gen.{{.Prefix}}Model {
+	return config
+}
