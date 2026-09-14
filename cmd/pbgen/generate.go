@@ -39,6 +39,13 @@ type data struct {
 	DSPackage  string // datasource_sign_in_rule
 	DataSource bool
 	PackageDir string // internal/provider/resources/signinrule
+
+	// PlanAttrs are the attributes ModifyPlan can settle; see schema.go. Empty
+	// means no plan.go and no ModifyPlan — a resource with nothing
+	// Optional+Computed has nothing to predict.
+	PlanAttrs           []attribute
+	NeedsGen            bool
+	NeedsFrameworkTypes bool
 }
 
 const module = "github.com/PaloAltoNetworks/terraform-provider-pb"
@@ -66,9 +73,25 @@ func generateResource(o spec) error {
 		fmt.Printf("note: internal/generated/%s does not exist, skipping the singular data source\n", d.DSPackage)
 	}
 
+	attrs, err := planAttributes(filepath.Join("internal", "generated", d.GenPackage), d.Prefix)
+	if err != nil {
+		return err
+	}
+	d.PlanAttrs = attrs
+	for _, a := range attrs {
+		if strings.HasPrefix(a.Type, "gen.") {
+			d.NeedsGen = true
+		} else {
+			d.NeedsFrameworkTypes = true
+		}
+	}
+
 	files := []string{
 		"README.md", "types.go", "client.go", "schema.go", "body.go", "state.go",
 		"resource.go", "schema_test.go", "body_test.go", "state_test.go", "resource_test.go",
+	}
+	if len(d.PlanAttrs) > 0 {
+		files = append(files, "plan.go")
 	}
 	if d.DataSource {
 		files = append(files, "datasource.go")
@@ -89,20 +112,32 @@ func generateResource(o spec) error {
 	}
 	reportRegistration(added)
 
+	// plan.go comes after schema.go: whether an attribute keeps Computed is
+	// what decides whether its helper should exist at all.
+	todo := []string{
+		"types.go     the wire shapes",
+		"schema.go    what the generator got wrong",
+		"body.go      plan -> request",
+		"state.go     response -> state",
+	}
+	if len(d.PlanAttrs) > 0 {
+		todo = append(todo, "plan.go      what the provider can predict")
+	}
+	var steps strings.Builder
+	for _, t := range todo {
+		fmt.Fprintf(&steps, "         %s/%s\n", d.PackageDir, t)
+	}
+
 	fmt.Printf(`
 Scaffolded %s
 
 Next:
   1. Work through the TODOs, in this order:
-         %s/types.go     the wire shapes
-         %s/schema.go    what the generator got wrong
-         %s/body.go      plan -> request
-         %s/state.go     response -> state
-  2. Fill in the tests. They fail until you do, on purpose.
+%s  2. Fill in the tests. They fail until you do, on purpose.
   3. Add examples/resources/%s/resource.tf, then: make generate
 
 CONTRIBUTING.md has the reasoning behind each step.
-`, d.PackageDir, d.PackageDir, d.PackageDir, d.PackageDir, d.PackageDir, d.TypeName)
+`, d.PackageDir, steps.String(), d.TypeName)
 
 	return nil
 }
