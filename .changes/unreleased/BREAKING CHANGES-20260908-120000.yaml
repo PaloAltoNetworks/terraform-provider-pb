@@ -1,7 +1,0 @@
-kind: BREAKING CHANGES
-body: 'Rebuilt the provider on a resource framework (`internal/core`). Every resource
-  now lives in its own package under `internal/resources` and implements a six-method
-  interface; CRUD, import and configure are supplied by the engine. Only `pb_sign_in_rule`
-  is registered on this branch — the remaining resources are being migrated onto the
-  framework one at a time.'
-time: 2026-09-08T12:00:00.000000000+03:00

@@ -263,3 +263,6 @@ TF_ACC=1 PB_CLIENT_ID=... PB_CLIENT_SECRET=... PB_TSG_ID=... \
 
 `-count=1` matters: `go test` caches a passing package result, so a re-run can
 report `ok (cached)` without contacting the API.
+
+## Skills
+- use `.agents/skills/provider-resources/SKILL.md` for resources
