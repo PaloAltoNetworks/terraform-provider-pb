@@ -34,18 +34,11 @@ func TestSchemaOverrides(t *testing.T) {
 		t.Error("description is Computed: removing it from configuration would be ignored")
 	}
 
-	// positioning is write-only and must not be Computed at any level, or an
-	// unset one stays unknown after apply.
-	for _, path := range []string{
-		"positioning",
-		"positioning.target",
-		"positioning.target.anchor",
-		"positioning.target.section_id",
-		"positioning.target.position",
-	} {
-		if testkit.Attribute(t, s, path).IsComputed() {
-			t.Errorf("%s is Computed: an unset write-only attribute stays unknown after apply", path)
-		}
+	// Ordering belongs to pb_policy_positions, so positioning is ignored in
+	// generator_config.yml. If it comes back, a rule's own apply can move it
+	// again and priority stops being safe to reason about.
+	if _, ok := s.Attributes["positioning"]; ok {
+		t.Error("positioning is back in the schema: it must stay ignored in generator_config.yml")
 	}
 
 	// priority must stay unpinned: the server recomputes it whenever the rule

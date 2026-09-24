@@ -36,7 +36,6 @@ resource "pb_sign_in_rule" "example" {
 ### Optional
 
 - `description` (String) The detailed description of the rule.
-- `positioning` (Attributes) Optional placement directive for the entity. On create, when omitted, the entity is placed at the top of the stack. On update, when omitted, the entity's current position is preserved. (see [below for nested schema](#nestedatt--positioning))
 - `scope` (Attributes) Provide scope to describe this rule (see [below for nested schema](#nestedatt--scope))
 
 ### Read-Only
@@ -44,33 +43,6 @@ resource "pb_sign_in_rule" "example" {
 - `id` (String) The unique identifier of the created resource (PULID, 29 chars).
 - `priority` (Number) Order position of the rule in the list
 - `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
-
-<a id="nestedatt--positioning"></a>
-### Nested Schema for `positioning`
-
-Optional:
-
-- `target` (Attributes) (see [below for nested schema](#nestedatt--positioning--target))
-
-<a id="nestedatt--positioning--target"></a>
-### Nested Schema for `positioning.target`
-
-Optional:
-
-- `anchor` (Attributes) (see [below for nested schema](#nestedatt--positioning--target--anchor))
-- `position` (String) Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field — providing an anchor with top or bottom is a validation error.
-- `section_id` (String) The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.
-
-<a id="nestedatt--positioning--target--anchor"></a>
-### Nested Schema for `positioning.target.anchor`
-
-Optional:
-
-- `id` (String) The entity ID of the anchor item.
-- `type_` (String)
-
-
-
 
 <a id="nestedatt--scope"></a>
 ### Nested Schema for `scope`

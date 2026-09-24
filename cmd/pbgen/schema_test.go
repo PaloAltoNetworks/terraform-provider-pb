@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-// The sign-in rule is the reference: it has all three shapes at the top level —
-// Required, Optional+Computed, and Computed alone — so it pins down what gets a
-// helper and what does not.
+// The sign-in rule is the reference: it has Required, Optional+Computed and
+// Computed-alone attributes at the top level, so it pins down what gets a helper
+// and what does not.
 func TestPlanAttributes(t *testing.T) {
 	got, err := planAttributes("../../internal/generated/resource_sign_in_rule", "SignInRule")
 	if err != nil {
@@ -18,7 +18,6 @@ func TestPlanAttributes(t *testing.T) {
 
 	want := []attribute{
 		{Name: "description", Field: "Description", Type: "types.String"},
-		{Name: "positioning", Field: "Positioning", Type: "gen.PositioningValue"},
 		{Name: "scope", Field: "Scope", Type: "gen.ScopeValue"},
 	}
 
