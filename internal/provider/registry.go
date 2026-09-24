@@ -9,6 +9,7 @@ import (
 
 	// pbgen:begin imports
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/signinrule"
 	// pbgen:end imports
 )
@@ -24,6 +25,7 @@ import (
 
 var resources = []func() resource.Resource{
 	// pbgen:begin resources
+	policypositions.NewResource,
 	signinrule.NewResource,
 	// pbgen:end resources
 }

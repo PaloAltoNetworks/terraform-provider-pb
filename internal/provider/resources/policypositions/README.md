@@ -1,0 +1,85 @@
+# pb_policy_positions
+
+Pins the relative order of a **declared subset** of a policy's rules and
+sections. One resource per policy.
+
+```hcl
+resource "pb_policy_positions" "sign_in" {
+  policy_type = "sign-in"
+
+  positions = [
+    { type = "Rule", id = pb_sign_in_rule.deny_contractors.id },
+    { type = "Section", id = pb_sign_in_section.corp.id },
+    { type = "Rule", id = pb_sign_in_rule.allow_corp.id, section_id = pb_sign_in_section.corp.id },
+  ]
+}
+```
+
+## Why a separate resource
+
+A rule used to carry its own `positioning`, which meant a rule's own apply could
+move it. That made `priority` unpinnable — the server reassigns it whenever
+anything moves, so anchoring it to prior state planned a stale value the apply
+then contradicted. Taking ordering out of the rule removes that whole class of
+bug: a rule's apply can no longer change its own position. See
+`wiki/decisions/` for the longer version.
+
+## The subset model
+
+Only the ids listed in `positions` are managed. `Read` filters the live policy
+down to those ids, so a rule the configuration does not mention is left where it
+is and never appears as drift. That is what lets a policy be adopted
+incrementally rather than all at once.
+
+Order only — **not** section membership. A rule's `section_id` must match the
+section it actually lives in; a mismatch is rejected at apply with the two values
+named. Moving a rule between sections is a change to the rule, so it belongs on
+the rule resource.
+
+## Things worth knowing
+
+**The first item in each container is never moved.** Moves chain: the second
+declared item is placed after the first, the third after the second. Hoisting
+the first to `top` would drag the managed block above any unmanaged rules sharing
+the container, which is exactly the interference the subset model avoids.
+
+**No `items_updated` attribute.** How many items an apply moved is an outcome of
+that apply, not a property of the policy, and no API field can re-read it — so
+it would sit in state asserting something about an event in the arbitrary past.
+It goes to `tflog.Debug` instead.
+
+**A no-op apply issues no moves.** `Converged` checks the declared ids against
+the live order first. Without it every apply would write an audit event per rule.
+
+**A reorder rebuilds the whole chain.** When something has moved, every declared
+item after the first gets a move, not just the ones out of place. Computing a
+minimal edit is possible — longest increasing subsequence over the live order —
+and is deliberately left for later. The practical limit is the API's cap of 100
+moves per atomic request; past that the resource errors rather than splitting
+across calls, because two calls are two transactions and a failure between them
+would leave the policy half-reordered.
+
+**Sections carry their rules.** Moving a section moves its whole block, which is
+why a section's rules must be listed as one unbroken run immediately after it.
+Any other layout describes an arrangement the API cannot produce.
+
+**Do not run this in parallel with rule writes.** The API rejects concurrent
+policy writes (`KNOWN_ISSUES.md` #1). Referencing rule ids from `positions`
+gives Terraform the dependency edge it needs to order them, which the example
+above does deliberately — a hardcoded id string would not. Use
+`-parallelism=1` when in doubt.
+
+**No import.** The managed subset is a Terraform-side idea; the API has no object
+recording which ids someone chose to manage, so there is nothing to import.
+Write the list and apply — if the policy already matches, nothing moves.
+
+**Delete is a no-op.** Removing the resource stops Terraform managing the order.
+The rules keep the positions they have; there is no earlier arrangement to
+restore.
+
+## Not yet implemented
+
+A warning listing live rules that Terraform does not manage, as a migration aid.
+It needs a way to recognise the baseline rules the server pins at the bottom —
+they can never be managed, so they would be named on every plan forever. The
+response schema has no `isDefault` field to filter on. Tracked separately.
