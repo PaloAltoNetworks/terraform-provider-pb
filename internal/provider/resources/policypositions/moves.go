@@ -53,35 +53,52 @@ func Validate(declared []Item) error {
 			return fmt.Errorf("section %q must not set section_id: a section is always top level", d.Id)
 		}
 	}
-	return contiguousSections(declared)
+	return validateCorrectSectionChildren(declared)
 }
 
-// contiguousSections enforces that a declared section's rules immediately follow
-// it, as one unbroken run.
+// validateCorrectSectionChildren enforces that a declared section's rules form
+// one unbroken run immediately after it.
 //
 // The API keeps each section as a single block and only ever reorders within one
 // container, so any other layout describes an arrangement the policy cannot
 // reach. Rejecting it here gives a clear message instead of an apply that
 // reports success and leaves the order looking wrong.
-func contiguousSections(declared []Item) error {
-	for i, d := range declared {
-		if d.Type != TypeSection {
+//
+// One pass, tracking the container the walk is currently inside. A section
+// header opens its container; a top-level rule closes whatever was open. A rule
+// naming any other container is misplaced — which covers a rule listed before
+// its header just as much as one listed after the block.
+func validateCorrectSectionChildren(declared []Item) error {
+	declaredSections := make(map[string]struct{})
+	for _, d := range declared {
+		if d.Type == TypeSection {
+			declaredSections[d.Id] = struct{}{}
+		}
+	}
+
+	current := "" // "" is top level
+	for _, d := range declared {
+		if d.Type == TypeSection {
+			current = d.Id
 			continue
 		}
-		// Walk the run of this section's rules.
-		j := i + 1
-		for j < len(declared) && declared[j].SectionId == d.Id {
-			j++
+		if d.SectionId == "" {
+			current = "" // a top-level rule closes the section block
+			continue
 		}
-		// Anything further down claiming this section breaks the block.
-		for k := j; k < len(declared); k++ {
-			if declared[k].SectionId == d.Id {
-				return fmt.Errorf(
-					"rule %q belongs to section %q but is separated from it by %q: "+
-						"a section's rules must be listed as one unbroken block immediately after the section",
-					declared[k].Id, d.Id, declared[j].Id)
-			}
+		if d.SectionId == current {
+			continue
 		}
+		if _, ok := declaredSections[d.SectionId]; !ok {
+			return fmt.Errorf(
+				"rule %q declares section %q, which is not listed in positions: "+
+					"list the section itself before its rules",
+				d.Id, d.SectionId)
+		}
+		return fmt.Errorf(
+			"rule %q declares section %q but does not immediately follow that section: "+
+				"a section's rules must be listed as one unbroken block right after it",
+			d.Id, d.SectionId)
 	}
 	return nil
 }

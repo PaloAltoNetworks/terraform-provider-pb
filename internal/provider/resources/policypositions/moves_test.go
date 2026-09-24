@@ -38,6 +38,25 @@ func TestValidate(t *testing.T) {
 	}{
 		{"top level", []pp.Item{rule("a", ""), rule("b", "")}, ""},
 		{"section then its rules", []pp.Item{section("s"), rule("a", "s"), rule("b", "s")}, ""},
+		{
+			// Two sections, each with its own block. Contiguity is per section, so
+			// one section's rules ending is not what closes the other's.
+			"two sections back to back",
+			[]pp.Item{section("s1"), rule("a", "s1"), section("s2"), rule("b", "s2")},
+			"",
+		},
+		{
+			// A rule naming a section nobody listed. Distinct message, because the
+			// fix is different: add the section, not move the rule.
+			"rule in an undeclared section",
+			[]pp.Item{rule("a", "ghost-section")},
+			"not listed in positions",
+		},
+		{
+			"second section's rule strays into the first block",
+			[]pp.Item{section("s1"), rule("a", "s1"), rule("stray", "s2"), section("s2"), rule("b", "s2")},
+			"unbroken block",
+		},
 		{"empty", nil, "must not be empty"},
 		{"duplicate", []pp.Item{rule("a", ""), rule("a", "")}, "listed more than once"},
 		{"bad type", []pp.Item{{Type: "Widget", Id: "a"}}, "expected"},
