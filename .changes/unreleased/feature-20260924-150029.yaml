@@ -1,3 +1,0 @@
-kind: feature
-body: 'New resource `pb_policy_positions`: pins the relative order of a declared subset of a policy''s rules and sections. Rules the configuration does not mention keep their place and are never reported as drift, so a policy can be adopted incrementally.'
-time: 2026-09-24T15:00:29.307291+03:00
