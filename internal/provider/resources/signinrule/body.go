@@ -35,12 +35,5 @@ func BodyFromPlan(ctx context.Context, plan gen.SignInRuleModel, diags *diag.Dia
 	}
 	body.Scope = shared.ScopeToBody(ctx, scope, diags)
 
-	positioning, d := plan.Positioning.ToObjectValue(ctx)
-	diags.Append(d...)
-	if diags.HasError() {
-		return body
-	}
-	body.Positioning = shared.PositioningToBody(ctx, positioning, diags)
-
 	return body
 }

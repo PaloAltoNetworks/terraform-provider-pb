@@ -1,0 +1,3 @@
+kind: breaking
+body: '`pb_sign_in_rule` no longer has a `positioning` attribute. Ordering moved to the new `pb_policy_positions` resource, so a rule''s own apply can no longer move it. Remove `positioning` blocks from your configuration and express the order in `pb_policy_positions` instead.'
+time: 2026-09-24T15:00:29.318995+03:00

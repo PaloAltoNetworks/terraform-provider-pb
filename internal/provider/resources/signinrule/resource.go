@@ -75,8 +75,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 
-	// Fold into the plan, not a zero model: positioning is write-only and
-	// survives only by being carried over.
+	// Fold into the plan, not a zero model.
 	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
@@ -164,14 +163,9 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-// ImportIgnores lists what an import cannot recover; the import acceptance test
-// reads it.
-//
-// positioning is a write-only placement directive: the API accepts it and never
-// returns it. A managed rule keeps it because StateFromAPI folds into the plan,
-// but an import has no plan to fold into. What the import does recover is
-// priority, the observable result of the positioning.
-func ImportIgnores() []string { return []string{"positioning"} }
+// Nothing to ignore: positioning is no longer in the schema, and the API returns
+// every attribute that remains.
+func ImportIgnores() []string { return nil }
 
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	// Nothing to merge against on create, and nothing to merge into on destroy.
@@ -188,7 +182,6 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 		return
 	}
 
-	plan.Positioning = getPositioningPlan(plan.Positioning, state.Positioning)
 	plan.Priority = getPriorityPlan(plan.Priority, state.Priority)
 	plan.Scope = getScopePlan(ctx, plan.Scope, state.Scope, &resp.Diagnostics)
 	plan.Section = getSectionPlan(plan.Section, state.Section)

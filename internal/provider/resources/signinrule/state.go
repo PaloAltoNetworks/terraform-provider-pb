@@ -19,14 +19,8 @@ import (
 // for this rule, which is the plan on create and update and the prior state on
 // read.
 //
-// Starting from it rather than from a zero model is what lets an attribute the
-// response does not carry keep its value: positioning is write-only, so the
-// assignments below never touch it and the configured value survives.
-//
-// The mirror of that is the risk: an attribute that current holds and the API
-// *does* own must be assigned unconditionally, or genuine drift is invisible.
-// Every field the response carries is written below without an "only if empty"
-// guard, deliberately.
+// An attribute the API owns is assigned unconditionally, with no "only if empty"
+// guard, or genuine drift is invisible.
 func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel, diags *diag.Diagnostics) gen.SignInRuleModel {
 	m := current
 
@@ -60,9 +54,6 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 		diags.Append(d...)
 		m.Section = section
 	}
-
-	// positioning is deliberately not assigned: the API never returns it, so
-	// state keeps whatever current carried.
 
 	return m
 }

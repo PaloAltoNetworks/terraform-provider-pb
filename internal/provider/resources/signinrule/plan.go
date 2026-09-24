@@ -12,13 +12,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-func getPositioningPlan(plan, state gen.PositioningValue) gen.PositioningValue {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
-	}
-	return plan
-}
-
 func getPriorityPlan(plan, state types.Int64) types.Int64 {
 	if plan.IsUnknown() || plan.IsNull() {
 		return state

@@ -26,12 +26,6 @@ func Schema(ctx context.Context) schema.Schema {
 	// StateFromAPI already normalises the API's "" back to null.
 	core.Optional(&s, "description")
 
-	// positioning is a placement directive the API accepts on write and never
-	// returns. Left Optional+Computed, an unset one stays unknown after apply and
-	// Terraform rejects the result — so Computed comes off the whole subtree,
-	// not just the root.
-	core.OptionalTree(&s, "positioning")
-
 	// id only, and deliberately not priority. The server reassigns priority
 	// whenever the rule moves, so anchoring it to prior state plans a stale
 	// value that the apply then contradicts ("inconsistent result after

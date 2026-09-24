@@ -324,6 +324,7 @@ resources:
         - metadata
         - provider
         - configurationVersion
+        - positioning
     terraform:
       read_only_attrs: [id]
 

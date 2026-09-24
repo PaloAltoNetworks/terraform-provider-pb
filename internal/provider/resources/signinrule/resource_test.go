@@ -60,11 +60,8 @@ func TestAccSignInRule_CRUD(t *testing.T) {
 					check("mode", knownvalue.StringExact("active")),
 					check("action", knownvalue.StringExact("block")),
 					check("description", knownvalue.StringExact("first")),
-					// Server-assigned, and the observable result of positioning.
+					// Server-assigned. Ordering is pb_policy_positions's job now.
 					check("priority", knownvalue.NotNull()),
-					// Not configured and never returned: it must be null, not unknown.
-					checkPath(tfjsonpath.New("positioning").AtMapKey("target").AtMapKey("anchor"),
-						knownvalue.Null()),
 					// A rule created at the top of the policy is in no section.
 					check("section", knownvalue.Null()),
 				},
@@ -308,10 +305,6 @@ resource "pb_sign_in_rule" "test" {
   scope = {
     users = { is_any = true }
   }
-
-  positioning = {
-    target = { position = "top" }
-  }
 }
 `, name)
 }
@@ -326,10 +319,6 @@ resource "pb_sign_in_rule" "test" {
 
   scope = {
     users = { is_any = true }
-  }
-
-  positioning = {
-    target = { position = "top" }
   }
 }
 `, name)

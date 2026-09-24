@@ -42,7 +42,6 @@ func TestBodyFromPlan(t *testing.T) {
 					Action:      types.StringValue("block"),
 					Description: types.StringNull(),
 					Scope:       gen.NewScopeValueNull(),
-					Positioning: gen.NewPositioningValueNull(),
 				}
 			},
 			want: `{"name":"rule","mode":"active","action":"block"}`,
@@ -59,7 +58,6 @@ func TestBodyFromPlan(t *testing.T) {
 					Action:      types.StringValue("block"),
 					Description: types.StringUnknown(),
 					Scope:       gen.NewScopeValueUnknown(),
-					Positioning: gen.NewPositioningValueUnknown(),
 				}
 			},
 			want: `{"name":"rule","mode":"active","action":"block"}`,
@@ -73,7 +71,6 @@ func TestBodyFromPlan(t *testing.T) {
 					Action:      types.StringValue("block"),
 					Description: types.StringValue("why"),
 					Scope:       gen.NewScopeValueNull(),
-					Positioning: gen.NewPositioningValueNull(),
 				}
 			},
 			want: `{"name":"rule","mode":"active","action":"block","description":"why"}`,
@@ -88,7 +85,6 @@ func TestBodyFromPlan(t *testing.T) {
 					Mode:        types.StringValue("active"),
 					Action:      types.StringValue("block"),
 					Description: types.StringNull(),
-					Positioning: gen.NewPositioningValueNull(),
 				}
 				m.Scope = scopeValue(ctx, t, map[string]attr.Value{
 					"users": nested(ctx, t, gen.ScopeValue{}.AttributeTypes(ctx), "users", map[string]attr.Value{
@@ -109,39 +105,6 @@ func TestBodyFromPlan(t *testing.T) {
 			want: `{"name":"rule","mode":"active","action":"block","scope":{` +
 				`"users":{"isAny":true},` +
 				`"privateIps":{"privateIps":["10.0.0.0/8"]}}}`,
-		},
-		{
-			// positioning is write-only, so this is the only place it is ever
-			// asserted against the wire.
-			name: "positioning",
-			plan: func() gen.SignInRuleModel {
-				m := gen.SignInRuleModel{
-					Name:        types.StringValue("rule"),
-					Mode:        types.StringValue("active"),
-					Action:      types.StringValue("block"),
-					Description: types.StringNull(),
-					Scope:       gen.NewScopeValueNull(),
-				}
-				// A generated NewXValue wants *plain* object values for its
-				// nested attributes, not the generated wrapper type: passing a
-				// TargetValue here fails with "Invalid PositioningValue
-				// Attribute Type". core.NewObject exists to get this right.
-				target, d := types.ObjectValue(gen.TargetValue{}.AttributeTypes(ctx), map[string]attr.Value{
-					"position":   types.StringValue("top"),
-					"section_id": types.StringNull(),
-					"anchor":     types.ObjectNull(gen.AnchorValue{}.AttributeTypes(ctx)),
-				})
-				fatalOn(t, d)
-				positioning, d := gen.NewPositioningValue(
-					gen.PositioningValue{}.AttributeTypes(ctx),
-					map[string]attr.Value{"target": target},
-				)
-				fatalOn(t, d)
-				m.Positioning = positioning
-				return m
-			},
-			want: `{"name":"rule","mode":"active","action":"block",` +
-				`"positioning":{"target":{"position":"top"}}}`,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
