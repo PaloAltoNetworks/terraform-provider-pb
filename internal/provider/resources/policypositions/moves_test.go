@@ -178,3 +178,35 @@ func TestComputeRejectsOversizedBatch(t *testing.T) {
 		t.Errorf("error should explain why the batch cannot be split: %q", err)
 	}
 }
+
+// Sections in the live policy. The declared side is covered by TestValidate and
+// TestComputeSeparatesContainers; this is the other half — a live list that
+// contains a section header alongside its rules.
+func TestSectionsInLivePolicy(t *testing.T) {
+	declared := []pp.Item{section("s"), rule("a", "s"), rule("b", "s")}
+	live := []pp.PolicyItem{liveSection("s"), liveRule("a", "s"), liveRule("b", "s")}
+
+	t.Run("section header counts as a managed item", func(t *testing.T) {
+		if got, want := pp.ManagedRelativeOrder(declared, live), []string{"s", "a", "b"}; !cmp.Equal(got, want) {
+			t.Errorf("relative order: got %v, want %v", got, want)
+		}
+		if !pp.Converged(declared, live) {
+			t.Error("expected converged")
+		}
+	})
+
+	t.Run("a section is never a membership mismatch", func(t *testing.T) {
+		// A section has no Section field of its own, so comparing it against a
+		// declared section_id of "" must not report it as misplaced.
+		if got := pp.MembershipMismatches(declared, live); len(got) > 0 {
+			t.Errorf("expected no mismatches, got %v", got)
+		}
+	})
+
+	t.Run("rules reordered inside the section", func(t *testing.T) {
+		swapped := []pp.PolicyItem{liveSection("s"), liveRule("b", "s"), liveRule("a", "s")}
+		if pp.Converged(declared, swapped) {
+			t.Error("expected not converged: b precedes a inside the section")
+		}
+	})
+}
