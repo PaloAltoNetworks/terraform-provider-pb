@@ -5,6 +5,7 @@ package policypositions
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/url"
 	"strconv"
@@ -61,9 +62,13 @@ func (a API) ListOrder(ctx context.Context, policyType string) ([]PolicyItem, er
 		if err != nil {
 			return nil, err
 		}
+		// json.Unmarshal, not client.Decode. Decode unwraps the {data: ...}
+		// envelope, and for this endpoint the envelope is the point: pageInfo
+		// sits beside data and carries the cursor. Unwrapping loses it and the
+		// loop would stop after one page.
 		var decoded listPage
-		if err := client.Decode(raw, &decoded); err != nil {
-			return nil, err
+		if err := json.Unmarshal(raw, &decoded); err != nil {
+			return nil, fmt.Errorf("decoding policy %s page %d: %w", policyType, page, err)
 		}
 		out = append(out, decoded.Data...)
 
