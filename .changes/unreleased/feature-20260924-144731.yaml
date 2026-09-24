@@ -1,0 +1,3 @@
+kind: feature
+body: 'New resource `pb_sign_in_section`: a named container for grouping sign-in rules. `name` is the only settable attribute; `id` and `priority` are server-assigned. Placement is not part of this resource — a section is created at the top of the policy and positioned with `pb_policy_positions`.'
+time: 2026-09-24T14:47:31.906796+03:00
