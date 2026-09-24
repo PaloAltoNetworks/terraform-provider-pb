@@ -3,3 +3,4 @@
 - Don't use unclear terms like "the three blockers", "the two artifacts", "that branch", "2,3 and 4 are non-blocking". Be clear.
 - Use practical examples when explaining concepts.
 - Don't reference other parts of the project without explaining them. Assume the user doesn't know anything about this project.
+- No multiline code comments.
