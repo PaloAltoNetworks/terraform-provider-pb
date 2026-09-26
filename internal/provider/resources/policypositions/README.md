@@ -31,17 +31,25 @@ down to those ids, so a rule the configuration does not mention is left where it
 is and never appears as drift. That is what lets a policy be adopted
 incrementally rather than all at once.
 
-Order only — **not** section membership. A rule's `section_id` must match the
-section it actually lives in; a mismatch is rejected at apply with the two values
-named. Moving a rule between sections is a change to the rule, so it belongs on
-the rule resource.
+Membership as well as order. Set a rule's `section_id` to move it into that
+section, omit it to move the rule back to top level. This is the only way to do
+it: `pb_sign_in_rule.section` is read-only and the rule has no positioning
+attribute, so without this the configuration would be unreachable.
 
 ## Things worth knowing
 
-**The first item in each container is never moved.** Moves chain: the second
-declared item is placed after the first, the third after the second. Hoisting
-the first to `top` would drag the managed block above any unmanaged rules sharing
-the container, which is exactly the interference the subset model avoids.
+**Membership and order are one pass, not two.** The API applies a batch
+sequentially, so by the time a move says "after `a` in section `S`", the move
+that put `a` in `S` has already been applied. Every transition — into a section,
+between sections, back to top level — is the same move with a different
+`sectionId`.
+
+**The first item in each container is only moved when its container is wrong.**
+Otherwise moves chain: the second declared item goes after the first, the third
+after the second. Hoisting the first to `top` would drag the managed block above
+any unmanaged rules sharing the container, which is the interference the subset
+model avoids — so that happens only when the item has to change container and
+there is no declared sibling to anchor on yet.
 
 **No `items_updated` attribute.** How many items an apply moved is an outcome of
 that apply, not a property of the policy, and no API field can re-read it — so

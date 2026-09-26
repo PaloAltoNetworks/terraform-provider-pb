@@ -135,6 +135,68 @@ func TestAccPolicyPositions_UnmanagedRuleDisplacement(t *testing.T) {
 	})
 }
 
+// SectionMembership is the round trip this resource exists to make possible:
+// a rule at top level moves into a section, then back out, both through
+// configuration alone. Until the move carried sectionId this was unreachable —
+// the rule resource has no settable section, so there was no other path.
+func TestAccPolicyPositions_SectionMembership(t *testing.T) {
+	a, b := acctest.RandName(), acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			// Both rules at top level, alongside the section.
+			{
+				Config: configWithSection(a, b, `
+    { type = "Section", id = pb_sign_in_section.sec.id },
+    { type = "Rule", id = pb_sign_in_rule.a.id },
+    { type = "Rule", id = pb_sign_in_rule.b.id },
+`),
+				Check: checkSections(t, map[string]bool{"a": false, "b": false}),
+			},
+			// a moves into the section.
+			{
+				Config: configWithSection(a, b, `
+    { type = "Section", id = pb_sign_in_section.sec.id },
+    { type = "Rule", id = pb_sign_in_rule.a.id, section_id = pb_sign_in_section.sec.id },
+    { type = "Rule", id = pb_sign_in_rule.b.id },
+`),
+				Check: checkSections(t, map[string]bool{"a": true, "b": false}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// b joins it, anchored on a — the move that depends on the batch
+			// applying in order.
+			{
+				Config: configWithSection(a, b, `
+    { type = "Section", id = pb_sign_in_section.sec.id },
+    { type = "Rule", id = pb_sign_in_rule.a.id, section_id = pb_sign_in_section.sec.id },
+    { type = "Rule", id = pb_sign_in_rule.b.id, section_id = pb_sign_in_section.sec.id },
+`),
+				Check: checkSections(t, map[string]bool{"a": true, "b": true}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// And back out again.
+			{
+				Config: configWithSection(a, b, `
+    { type = "Section", id = pb_sign_in_section.sec.id },
+    { type = "Rule", id = pb_sign_in_rule.a.id },
+    { type = "Rule", id = pb_sign_in_rule.b.id },
+`),
+				Check: checkSections(t, map[string]bool{"a": false, "b": false}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
 // MissingID covers the pre-flight check. A move naming an id that is not in the
 // policy fails the whole atomic batch with an opaque message, so the resource
 // looks first and names the id itself.
@@ -305,6 +367,47 @@ resource "pb_policy_positions" "test" {
   positions = [%[2]s  ]
 }
 `, policyType, positions)
+}
+
+// checkSections asserts, per rule label, whether the live policy has it inside
+// a section.
+func checkSections(t *testing.T, want map[string]bool) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		items, err := pp.NewAPI(acctest.APIClient(t)).ListOrder(context.Background(), policyType)
+		if err != nil {
+			return err
+		}
+		inSection := map[string]bool{}
+		for _, it := range items {
+			inSection[it.Id] = it.Section != nil
+		}
+		ids := ruleIDs(s)
+		for label, wantIn := range want {
+			id, ok := ids[label]
+			if !ok {
+				return fmt.Errorf("rule %q not found in state", label)
+			}
+			if inSection[id] != wantIn {
+				return fmt.Errorf("rule %q: in a section = %v, want %v", label, inSection[id], wantIn)
+			}
+		}
+		return nil
+	}
+}
+
+func configWithSection(a, b, positions string) string {
+	return ruleConfig("a", a, "") + ruleConfig("b", b, "a") + fmt.Sprintf(`
+resource "pb_sign_in_section" "sec" {
+  name       = "%[1]s-sec"
+  depends_on = [pb_sign_in_rule.b]
+}
+
+resource "pb_policy_positions" "test" {
+  policy_type = %[2]q
+
+  positions = [%[3]s  ]
+}
+`, a, policyType, positions)
 }
 
 // configWithUnmanaged adds a third rule, created between a and b and absent

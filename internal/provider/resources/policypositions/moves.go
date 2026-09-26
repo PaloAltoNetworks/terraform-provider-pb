@@ -3,10 +3,7 @@
 
 package policypositions
 
-import (
-	"fmt"
-	"strings"
-)
+import "fmt"
 
 // The ordering logic, with no framework types and no network. Everything here is
 // a pure function of the declared list and the live policy order, which is what
@@ -121,44 +118,6 @@ func MissingFromLive(declared []Item, live []PolicyItem) []string {
 	return missing
 }
 
-// MembershipMismatches returns declared items whose section_id disagrees with
-// the live policy, formatted for a diagnostic.
-//
-// This resource manages order, not membership: moving a rule between sections is
-// a change to the rule, so it belongs to the rule resource. Rejecting the
-// mismatch is better than silently moving the rule, and better than leaving a
-// diff that can never resolve.
-func MembershipMismatches(declared []Item, live []PolicyItem) []string {
-	liveByID := make(map[string]PolicyItem, len(live))
-	for _, l := range live {
-		liveByID[l.Id] = l
-	}
-
-	var out []string
-	for _, d := range declared {
-		l, ok := liveByID[d.Id]
-		if !ok || d.Type == TypeSection {
-			continue
-		}
-		liveSection := ""
-		if l.Section != nil {
-			liveSection = l.Section.Id
-		}
-		if liveSection != d.SectionId {
-			out = append(out, fmt.Sprintf("%s: declared in %s, live in %s",
-				d.Id, describeSection(d.SectionId), describeSection(liveSection)))
-		}
-	}
-	return out
-}
-
-func describeSection(id string) string {
-	if id == "" {
-		return "no section (top level)"
-	}
-	return "section " + id
-}
-
 // ManagedRelativeOrder returns the declared ids in the order they currently
 // appear live, skipping ids that are not live. `live` must already be in policy
 // order.
@@ -182,10 +141,17 @@ func ManagedRelativeOrder(declared []Item, live []PolicyItem) []string {
 	return out
 }
 
-// Converged reports whether the declared ids already appear live in exactly the
-// declared relative order. When true no moves are needed, which is what keeps a
-// no-op apply from producing an audit event per rule.
+// Converged reports whether the live policy already matches the declared list,
+// in both section membership and relative order. When true no moves are needed,
+// which is what keeps a no-op apply from producing an audit event per rule.
 func Converged(declared []Item, live []PolicyItem) bool {
+	container := LiveContainers(live)
+	for _, d := range declared {
+		if container[d.Id] != declaredContainer(d) {
+			return false
+		}
+	}
+
 	got := ManagedRelativeOrder(declared, live)
 	if len(got) != len(declared) {
 		return false
@@ -198,47 +164,78 @@ func Converged(declared []Item, live []PolicyItem) bool {
 	return true
 }
 
-// Compute builds the moves that pin the declared relative order.
+// LiveContainers maps each live item to the section holding it, "" for top
+// level.
+func LiveContainers(live []PolicyItem) map[string]string {
+	out := make(map[string]string, len(live))
+	for _, l := range live {
+		if l.Section != nil {
+			out[l.Id] = l.Section.Id
+		} else {
+			out[l.Id] = ""
+		}
+	}
+	return out
+}
+
+// declaredContainer is where the configuration says an item belongs. A section
+// is always top level: sections cannot nest.
+func declaredContainer(d Item) string {
+	if d.Type == TypeSection {
+		return ""
+	}
+	return d.SectionId
+}
+
+// Compute builds the moves that put the declared items in their declared
+// containers, in their declared order.
 //
-// Within each container the first declared item is left alone and every later
-// one is placed immediately after its predecessor. Leaving the first item where
-// it is matters: "top" would hoist the managed block above any unmanaged rules
-// sharing the container, which is exactly the interference the subset model
-// exists to avoid.
+// One pass, because the API applies a batch sequentially: by the time a move
+// says "after X in section S", the move that put X in S has already been
+// applied. So membership is fixed as a side effect of ordering rather than in a
+// separate phase, and every transition — into a section, between sections, back
+// to top level — is the same move with a different sectionId.
 //
-// Only relative order is expressed, so the result is a pure function of the
-// declared list. Callers must check Converged first — this rebuilds the whole
-// chain rather than computing a minimal edit, so running it on an already-sorted
-// policy would issue one pointless move per item. Minimising the move set is
-// deliberately left for later; see README.md.
-func Compute(declared []Item) ([]Move, error) {
-	prev := map[string]Item{} // container id ("" = top level) -> previous declared item
+// Within a container the first declared item is left alone if it is already
+// there. Moving it would need "top", which hoists the managed block above any
+// unmanaged rules sharing the container — the interference the subset model
+// exists to avoid. It is only moved when its container is wrong, where there is
+// no declared sibling to anchor on yet and no alternative.
+//
+// Callers must check Converged first: this rebuilds the whole chain rather than
+// computing a minimal edit.
+func Compute(declared []Item, live []PolicyItem) ([]Move, error) {
+	container := LiveContainers(live)
+	prev := map[string]Item{} // container -> previous declared item in it
 
 	var moves []Move
 	for _, d := range declared {
-		container := d.SectionId
-		if d.Type == TypeSection {
-			container = "" // sections are top level, and carry their rules with them
-		}
+		want := declaredContainer(d)
 
-		if p, ok := prev[container]; ok {
+		switch p, chained := prev[want]; {
+		case chained:
 			moves = append(moves, Move{
 				Subject: Ref{Type: d.Type, Id: d.Id},
 				Target: Target{
 					Position:  "after",
 					Anchor:    &Ref{Type: p.Type, Id: p.Id},
-					SectionId: sectionPtr(container),
+					SectionId: sectionPtr(want),
 				},
 			})
+		case container[d.Id] != want:
+			moves = append(moves, Move{
+				Subject: Ref{Type: d.Type, Id: d.Id},
+				Target:  Target{Position: "top", SectionId: sectionPtr(want)},
+			})
 		}
-		prev[container] = d
+		prev[want] = d
 	}
 
 	if len(moves) > MaxMoves {
 		return nil, fmt.Errorf(
 			"reordering needs %d moves but the API accepts at most %d in one atomic request; "+
-				"split the managed set across several %s resources, each covering fewer items",
-			len(moves), MaxMoves, strings.TrimSpace("pb_policy_positions"))
+				"split the managed set across several pb_policy_positions resources, each covering fewer items",
+			len(moves), MaxMoves)
 	}
 	return moves, nil
 }

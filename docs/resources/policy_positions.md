@@ -3,12 +3,12 @@
 page_title: "pb_policy_positions Resource - pb"
 subcategory: ""
 description: |-
-  Pins the relative order of a declared subset of a policy's rules and sections. A policy is an ordered list where position 1 is evaluated first. Only the ids listed in positions are managed: rules the configuration does not mention are left where they are and are never reported as drift, so a policy can be adopted incrementally. This resource manages order, not section membership — a rule's section_id must match its live section, and a mismatch is rejected at apply rather than left as a diff that cannot resolve. Destroying the resource stops Terraform managing the order; it does not change the live policy.
+  Pins the relative order of a declared subset of a policy's rules and sections. A policy is an ordered list where position 1 is evaluated first. Only the ids listed in positions are managed: rules the configuration does not mention are left where they are and are never reported as drift, so a policy can be adopted incrementally. Set a rule's section_id to move it into that section, or omit it to move the rule back to top level: membership and order are applied together in one atomic request. Destroying the resource stops Terraform managing the order; it does not change the live policy.
 ---
 
 # pb_policy_positions (Resource)
 
-Pins the relative order of a declared subset of a policy's rules and sections. A policy is an ordered list where position 1 is evaluated first. Only the ids listed in `positions` are managed: rules the configuration does not mention are left where they are and are never reported as drift, so a policy can be adopted incrementally. This resource manages order, not section membership — a rule's `section_id` must match its live section, and a mismatch is rejected at apply rather than left as a diff that cannot resolve. Destroying the resource stops Terraform managing the order; it does not change the live policy.
+Pins the relative order of a declared subset of a policy's rules and sections. A policy is an ordered list where position 1 is evaluated first. Only the ids listed in `positions` are managed: rules the configuration does not mention are left where they are and are never reported as drift, so a policy can be adopted incrementally. Set a rule's `section_id` to move it into that section, or omit it to move the rule back to top level: membership and order are applied together in one atomic request. Destroying the resource stops Terraform managing the order; it does not change the live policy.
 
 ## Example Usage
 
@@ -48,4 +48,4 @@ Required:
 
 Optional:
 
-- `section_id` (String) For a rule inside a section, that section's id. Omit for a top-level rule, and for a section.
+- `section_id` (String) The section this rule should belong to. Omit for a top-level rule, and for a section. Changing it moves the rule.

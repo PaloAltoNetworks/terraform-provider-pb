@@ -94,20 +94,6 @@ func TestMissingFromLive(t *testing.T) {
 	}
 }
 
-func TestMembershipMismatches(t *testing.T) {
-	// b is declared at top level but lives in section s.
-	declared := []pp.Item{rule("a", "s"), rule("b", "")}
-	live := []pp.PolicyItem{liveRule("a", "s"), liveRule("b", "s")}
-
-	got := pp.MembershipMismatches(declared, live)
-	if len(got) != 1 || !strings.Contains(got[0], "b:") {
-		t.Fatalf("expected one mismatch naming b, got %v", got)
-	}
-	if !strings.Contains(got[0], "top level") {
-		t.Errorf("mismatch should say the declared side is top level: %q", got[0])
-	}
-}
-
 func TestConverged(t *testing.T) {
 	declared := []pp.Item{rule("a", ""), rule("b", "")}
 
@@ -136,7 +122,8 @@ func TestConverged(t *testing.T) {
 }
 
 func TestComputeTopLevel(t *testing.T) {
-	moves, err := pp.Compute([]pp.Item{rule("a", ""), rule("b", ""), rule("c", "")})
+	moves, err := pp.Compute([]pp.Item{rule("a", ""), rule("b", ""), rule("c", "")},
+		[]pp.PolicyItem{liveRule("a", ""), liveRule("b", ""), liveRule("c", "")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +147,8 @@ func TestComputeTopLevel(t *testing.T) {
 func TestComputeSeparatesContainers(t *testing.T) {
 	// A section and its two rules. The rules chain to each other inside the
 	// section; the section itself chains at top level, independently.
-	moves, err := pp.Compute([]pp.Item{rule("top1", ""), section("s"), rule("a", "s"), rule("b", "s")})
+	moves, err := pp.Compute([]pp.Item{rule("top1", ""), section("s"), rule("a", "s"), rule("b", "s")},
+		[]pp.PolicyItem{liveRule("top1", ""), liveSection("s"), liveRule("a", "s"), liveRule("b", "s")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,7 +177,7 @@ func TestComputeRejectsOversizedBatch(t *testing.T) {
 		declared = append(declared, rule(string(rune('a'+i%26))+strings.Repeat("x", i), ""))
 	}
 
-	_, err := pp.Compute(declared)
+	_, err := pp.Compute(declared, nil)
 	if err == nil {
 		t.Fatal("expected an error above the move cap")
 	}
@@ -214,11 +202,37 @@ func TestSectionsInLivePolicy(t *testing.T) {
 		}
 	})
 
-	t.Run("a section is never a membership mismatch", func(t *testing.T) {
-		// A section has no Section field of its own, so comparing it against a
-		// declared section_id of "" must not report it as misplaced.
-		if got := pp.MembershipMismatches(declared, live); len(got) > 0 {
-			t.Errorf("expected no mismatches, got %v", got)
+	t.Run("a section is never treated as misplaced", func(t *testing.T) {
+		// A section has no Section field of its own, so it must compare equal to
+		// a declared container of "" rather than looking like it needs moving.
+		moves, err := pp.Compute(declared, live)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range moves {
+			if m.Subject.Id == "s" {
+				t.Errorf("section s was moved although it is already in place: %+v", m)
+			}
+		}
+	})
+
+	t.Run("two sections, each with its own container", func(t *testing.T) {
+		// Contiguity and chaining are per section: s2's rule must not anchor on
+		// s1's, and neither section should be reported as needing to move.
+		twoDeclared := []pp.Item{section("s1"), rule("x", "s1"), section("s2"), rule("y", "s2")}
+		twoLive := []pp.PolicyItem{liveSection("s1"), liveRule("x", "s1"), liveSection("s2"), liveRule("y", "s2")}
+
+		if !pp.Converged(twoDeclared, twoLive) {
+			t.Error("expected converged: both sections and their rules are in place")
+		}
+		moves, err := pp.Compute(twoDeclared, twoLive)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// s2 chains after s1 at top level; x and y are each first in their own
+		// section and already there, so neither moves.
+		if len(moves) != 1 || moves[0].Subject.Id != "s2" {
+			t.Errorf("expected only s2 to chain at top level, got %+v", moves)
 		}
 	})
 
@@ -228,4 +242,85 @@ func TestSectionsInLivePolicy(t *testing.T) {
 			t.Error("expected not converged: b precedes a inside the section")
 		}
 	})
+}
+
+// Membership is now expressed as a move rather than rejected, so these are the
+// three transitions a practitioner can ask for.
+func TestComputeChangesMembership(t *testing.T) {
+	t.Run("rule moves into a section", func(t *testing.T) {
+		// a is live at top level and declared inside s. It is the first item in
+		// that container, so there is no sibling to anchor on: it goes to the top
+		// of the section.
+		declared := []pp.Item{section("s"), rule("a", "s")}
+		live := []pp.PolicyItem{liveSection("s"), liveRule("a", "")}
+
+		moves, err := pp.Compute(declared, live)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(moves) != 1 {
+			t.Fatalf("expected 1 move, got %d: %+v", len(moves), moves)
+		}
+		m := moves[0]
+		if m.Subject.Id != "a" || m.Target.Position != "top" || m.Target.Anchor != nil {
+			t.Errorf("expected a to go to the top of its new container with no anchor, got %+v", m)
+		}
+		if m.Target.SectionId == nil || *m.Target.SectionId != "s" {
+			t.Errorf("move must carry the destination section, got %+v", m.Target.SectionId)
+		}
+	})
+
+	t.Run("rule moves out to top level", func(t *testing.T) {
+		// b is live inside s and declared at top level after a.
+		declared := []pp.Item{rule("a", ""), rule("b", "")}
+		live := []pp.PolicyItem{liveRule("a", ""), liveRule("b", "s")}
+
+		moves, err := pp.Compute(declared, live)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(moves) != 1 {
+			t.Fatalf("expected 1 move, got %d: %+v", len(moves), moves)
+		}
+		if got := moves[0]; got.Subject.Id != "b" || got.Target.SectionId != nil {
+			t.Errorf("b must move to a null container, got %+v", got)
+		}
+	})
+
+	t.Run("second item into a section anchors on the first", func(t *testing.T) {
+		// Both rules are live at top level and declared inside s. The batch
+		// applies in order, so by the time b anchors on a, a is already in s.
+		declared := []pp.Item{section("s"), rule("a", "s"), rule("b", "s")}
+		live := []pp.PolicyItem{liveSection("s"), liveRule("a", ""), liveRule("b", "")}
+
+		moves, err := pp.Compute(declared, live)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(moves) != 2 {
+			t.Fatalf("expected 2 moves, got %d: %+v", len(moves), moves)
+		}
+		if moves[1].Target.Anchor == nil || moves[1].Target.Anchor.Id != "a" {
+			t.Errorf("b must anchor on a, got %+v", moves[1])
+		}
+		if moves[1].Target.SectionId == nil || *moves[1].Target.SectionId != "s" {
+			t.Errorf("b must target container s, got %+v", moves[1].Target.SectionId)
+		}
+	})
+}
+
+// Membership alone is enough to be out of date, even when the order is right.
+func TestConvergedChecksMembership(t *testing.T) {
+	declared := []pp.Item{section("s"), rule("a", "s")}
+
+	inPlace := []pp.PolicyItem{liveSection("s"), liveRule("a", "s")}
+	if !pp.Converged(declared, inPlace) {
+		t.Error("expected converged: a is in s and in order")
+	}
+
+	// Same relative order, wrong container.
+	wrongContainer := []pp.PolicyItem{liveSection("s"), liveRule("a", "")}
+	if pp.Converged(declared, wrongContainer) {
+		t.Error("expected not converged: a is declared in s but lives at top level")
+	}
 }
