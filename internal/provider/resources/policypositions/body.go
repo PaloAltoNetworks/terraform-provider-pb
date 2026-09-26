@@ -9,18 +9,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 )
 
-// BodyFromPlan turns the planned order into the PATCH payload, validating
-// against the live policy first.
-//
-// It reads the plan rather than the config, like every other resource here, but
-// for this one they are the same: every attribute that reaches the payload is
-// Required, so there are no defaults or plan-modifier results to pick up.
-//
 // Returns ok=false with diagnostics already appended when the declared list
-// cannot be applied.
-//
-// A rule whose declared section differs from its live one is not an error: the
-// move carries sectionId, so the batch changes membership and order together.
+// cannot be applied. A declared section differing from the live one is not an
+// error: the move carries sectionId.
 func BodyFromPlan(_ context.Context, plan Model, live []PolicyItem, diags *diag.Diagnostics) (Body, bool) {
 	declared := Items(plan.Positions)
 

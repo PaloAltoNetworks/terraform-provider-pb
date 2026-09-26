@@ -5,21 +5,12 @@ package policypositions
 
 import "fmt"
 
-// The ordering logic, with no framework types and no network. Everything here is
-// a pure function of the declared list and the live policy order, which is what
-// makes it testable without a tenant — moves_test.go covers it.
-//
-// This resource pins the *relative* order of the declared subset only. Rules the
-// configuration does not mention are left where they are and are never reported
-// as drift, so a policy can be adopted incrementally.
+// Pure ordering logic: no framework types, no network.
 
-// MaxMoves is the API's cap on a single PATCH. Splitting across calls is not an
-// option: each call is atomic on its own, so two calls could leave the policy
-// half-reordered with no way to roll back.
+// MaxMoves is the API's cap on one PATCH. Splitting would break atomicity.
 const MaxMoves = 100
 
-// Item is one declared entry. SectionId is "" for a top-level rule and for a
-// section — sections always live at top level.
+// Item is one declared entry. SectionId is "" for top level.
 type Item struct {
 	Type      string
 	Id        string
@@ -53,18 +44,8 @@ func Validate(declared []Item) error {
 	return validateCorrectSectionChildren(declared)
 }
 
-// validateCorrectSectionChildren enforces that a declared section's rules form
-// one unbroken run immediately after it.
-//
-// The API keeps each section as a single block and only ever reorders within one
-// container, so any other layout describes an arrangement the policy cannot
-// reach. Rejecting it here gives a clear message instead of an apply that
-// reports success and leaves the order looking wrong.
-//
-// One pass, tracking the container the walk is currently inside. A section
-// header opens its container; a top-level rule closes whatever was open. A rule
-// naming any other container is misplaced — which covers a rule listed before
-// its header just as much as one listed after the block.
+// A declared section's rules must form one unbroken run immediately after it:
+// the API keeps each section as one block, so any other layout is unreachable.
 func validateCorrectSectionChildren(declared []Item) error {
 	declaredSections := make(map[string]struct{})
 	for _, d := range declared {
@@ -100,10 +81,8 @@ func validateCorrectSectionChildren(declared []Item) error {
 	return nil
 }
 
-// MissingFromLive returns declared ids absent from the live policy, in declared
-// order. Checked before any move is sent: a move naming an id that does not
-// exist fails the whole atomic batch with an opaque message, so the resource
-// says which id up front.
+// Checked before any move is sent: a missing id fails the whole batch with an
+// opaque message, so name it up front.
 func MissingFromLive(declared []Item, live []PolicyItem) []string {
 	present := make(map[string]struct{}, len(live))
 	for _, l := range live {
@@ -118,9 +97,7 @@ func MissingFromLive(declared []Item, live []PolicyItem) []string {
 	return missing
 }
 
-// ManagedRelativeOrder returns the declared ids in the order they currently
-// appear live, skipping ids that are not live. `live` must already be in policy
-// order.
+// Declared ids in the order they appear live. `live` must be in policy order.
 func ManagedRelativeOrder(declared []Item, live []PolicyItem) []string {
 	want := make(map[string]struct{}, len(declared))
 	for _, d := range declared {
@@ -141,9 +118,8 @@ func ManagedRelativeOrder(declared []Item, live []PolicyItem) []string {
 	return out
 }
 
-// Converged reports whether the live policy already matches the declared list,
-// in both section membership and relative order. When true no moves are needed,
-// which is what keeps a no-op apply from producing an audit event per rule.
+// Membership and relative order both. When true no moves are sent, which keeps a
+// no-op apply from writing an audit event per rule.
 func Converged(declared []Item, live []PolicyItem) bool {
 	container := LiveContainers(live)
 	for _, d := range declared {
@@ -164,8 +140,7 @@ func Converged(declared []Item, live []PolicyItem) bool {
 	return true
 }
 
-// LiveContainers maps each live item to the section holding it, "" for top
-// level.
+// Each live item to the section holding it, "" for top level.
 func LiveContainers(live []PolicyItem) map[string]string {
 	out := make(map[string]string, len(live))
 	for _, l := range live {
@@ -178,8 +153,7 @@ func LiveContainers(live []PolicyItem) map[string]string {
 	return out
 }
 
-// declaredContainer is where the configuration says an item belongs. A section
-// is always top level: sections cannot nest.
+// Sections cannot nest, so a section is always top level.
 func declaredContainer(d Item) string {
 	if d.Type == TypeSection {
 		return ""
@@ -187,23 +161,14 @@ func declaredContainer(d Item) string {
 	return d.SectionId
 }
 
-// Compute builds the moves that put the declared items in their declared
-// containers, in their declared order.
+// Compute puts the declared items in their declared containers and order.
 //
-// One pass, because the API applies a batch sequentially: by the time a move
-// says "after X in section S", the move that put X in S has already been
-// applied. So membership is fixed as a side effect of ordering rather than in a
-// separate phase, and every transition — into a section, between sections, back
-// to top level — is the same move with a different sectionId.
+// One pass: a batch applies sequentially, so "after X in section S" works even
+// when the move that put X in S is earlier in the same batch. An item first in
+// its container is moved only when that container is wrong — "top" would
+// otherwise hoist the managed block above unmanaged rules sharing it.
 //
-// Within a container the first declared item is left alone if it is already
-// there. Moving it would need "top", which hoists the managed block above any
-// unmanaged rules sharing the container — the interference the subset model
-// exists to avoid. It is only moved when its container is wrong, where there is
-// no declared sibling to anchor on yet and no alternative.
-//
-// Callers must check Converged first: this rebuilds the whole chain rather than
-// computing a minimal edit.
+// Callers must check Converged first: this rebuilds the whole chain.
 func Compute(declared []Item, live []PolicyItem) ([]Move, error) {
 	container := LiveContainers(live)
 	prev := map[string]Item{} // container -> previous declared item in it
@@ -240,8 +205,7 @@ func Compute(declared []Item, live []PolicyItem) ([]Move, error) {
 	return moves, nil
 }
 
-// sectionPtr renders the container for the wire: nil for top level, so the field
-// marshals as an explicit null.
+// nil for top level, so the field marshals as an explicit null.
 func sectionPtr(id string) *string {
 	if id == "" {
 		return nil

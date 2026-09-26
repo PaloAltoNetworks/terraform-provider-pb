@@ -14,14 +14,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
-// This schema is hand-written, and it is the only one in the repo that is.
-//
-// CONTRIBUTING's rule — never hand-write a generated schema — is about not
-// editing generator output, which the next regeneration would wipe. There is no
-// generator output here to edit: positions is not a spec entity with CRUD, so
-// `internal/generated/resource_policy_positions` does not and will not exist,
-// and pbgen refuses to scaffold a package without one. The shape below is
-// derived from the PATCH /v1/policy/{type}/positions request body by hand.
+// Hand-written, and the only one in the repo that is. CONTRIBUTING's rule is
+// about not editing generator output; there is none here, because positions is
+// not a spec entity with CRUD and pbgen will not scaffold it.
 
 // PolicyTypes are the policies that have a positions endpoint.
 var PolicyTypes = []string{"sign-in", "security", "access-and-data", "customization"}
@@ -44,9 +39,7 @@ func Schema(_ context.Context) schema.Schema {
 				},
 			},
 
-			// One positions resource per policy. Changing which policy is managed
-			// is not an edit to this resource, it is a different resource, so the
-			// old one has to be torn down first.
+			// Changing the policy is a different resource, not an edit.
 			"policy_type": schema.StringAttribute{
 				MarkdownDescription: "The policy whose ordering is managed. One of `sign-in`, " +
 					"`security`, `access-and-data`, `customization`.",
@@ -82,10 +75,7 @@ func Schema(_ context.Context) schema.Schema {
 							MarkdownDescription: "The rule or section id.",
 							Required:            true,
 						},
-						// Optional rather than Optional+Computed on purpose. A
-						// top-level rule has no section and the API returns null
-						// for it; making this Computed would let the server fill
-						// it in, and null would stop meaning "top level".
+						// Not Computed: null has to keep meaning "top level".
 						"section_id": schema.StringAttribute{
 							MarkdownDescription: "The section this rule should belong to. Omit for a " +
 								"top-level rule, and for a section. Changing it moves the rule.",

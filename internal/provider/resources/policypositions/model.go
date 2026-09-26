@@ -5,12 +5,8 @@ package policypositions
 
 import "github.com/hashicorp/terraform-plugin-framework/types"
 
-// The Terraform model.
-//
-// Every other resource in this repo gets its model from internal/generated,
-// derived from the OpenAPI spec. This one is hand-written for the same reason
-// schema.go is: positions is not a spec entity with CRUD, so there is nothing to
-// generate from. See the comment at the top of schema.go.
+// Hand-written for the same reason schema.go is: positions is not a spec entity
+// with CRUD, so there is nothing to generate from.
 
 type Model struct {
 	Id         types.String    `tfsdk:"id"`
@@ -18,10 +14,8 @@ type Model struct {
 	Positions  []PositionModel `tfsdk:"positions"`
 }
 
-// PositionModel is one declared entry. SectionId is null for a top-level rule
-// and for a section, and must never be normalised to "": the API returns null
-// for a top-level rule, and mapping the two onto each other would make every
-// plan show a diff on a list nobody edited.
+// SectionId must never be normalised to "": the API returns null for a
+// top-level rule, and conflating them shows a diff on a list nobody edited.
 type PositionModel struct {
 	Type      types.String `tfsdk:"type"`
 	Id        types.String `tfsdk:"id"`

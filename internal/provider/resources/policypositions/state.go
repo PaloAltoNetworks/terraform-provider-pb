@@ -10,16 +10,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// StateFromAPI folds the live policy into what Terraform already holds.
-//
-// The subset model lives here. The live policy is filtered down to the ids the
-// configuration already declares, and those are returned in the order the API
-// reports. Anything else in the policy is dropped on the floor, which is what
-// stops an unmanaged rule showing up as drift.
-//
-// A declared id that has disappeared live is dropped too, so the next plan shows
-// it being removed from the list rather than failing the refresh. The apply that
-// follows is where the missing id is reported, with a message that names it.
+// The subset model: the live policy is filtered to the declared ids, in the
+// order the API reports. Anything else is dropped, which is what stops an
+// unmanaged rule showing up as drift.
 func StateFromAPI(live []PolicyItem, current Model) Model {
 	declared := make(map[string]PositionModel, len(current.Positions))
 	for _, p := range current.Positions {
@@ -41,12 +34,8 @@ func StateFromAPI(live []PolicyItem, current Model) Model {
 	return out
 }
 
-// sectionValue maps the API's section reference to state.
-//
-// Null stays null. A top-level rule comes back with section: null, and the
-// configuration omits section_id, which Terraform also holds as null. Mapping
-// either onto "" would make state and configuration disagree on every rule at
-// top level, and the whole list would show a diff on every plan.
+// Null stays null: mapping it to "" would make state and configuration disagree
+// on every top-level rule.
 func sectionValue(s *SectionRef) types.String {
 	if s == nil || s.Id == "" {
 		return types.StringNull()
