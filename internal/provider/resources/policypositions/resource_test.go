@@ -49,8 +49,18 @@ func TestAccPolicyPositions_Reorder(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id },
+  position {
+    priority = 1
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
 `),
 				Check: checkLiveOrder(t, "a", "b"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -61,8 +71,18 @@ func TestAccPolicyPositions_Reorder(t *testing.T) {
 			// managed set out of the policy and put it back somewhere else.
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.b.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
+  position {
+    priority = 1
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
 `),
 				Check: checkLiveOrder(t, "b", "a"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -97,16 +117,36 @@ func TestAccPolicyPositions_UnmanagedRuleDisplacement(t *testing.T) {
 			// between them and is absent from positions.
 			{
 				Config: configWithUnmanaged(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id },
+  position {
+    priority = 1
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
 `),
 			},
 			// Swap the managed pair. If the chain compacts them, the unmanaged
 			// rule can no longer sit between them.
 			{
 				Config: configWithUnmanaged(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.b.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
+  position {
+    priority = 1
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
 `),
 				Check: func(s *terraform.State) error {
 					order, err := liveOrder(t)
@@ -150,18 +190,49 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 			// Both rules at top level, alongside the section.
 			{
 				Config: configWithSection(a, b, `
-    { type = "Section", id = pb_sign_in_section.sec.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id },
+  position {
+    priority = 1
+    type     = "Section"
+    id       = pb_sign_in_section.sec.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
+  position {
+    priority = 3
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
 `),
 				Check: checkSections(t, map[string]bool{"a": false, "b": false}),
 			},
 			// a moves into the section.
 			{
 				Config: configWithSection(a, b, `
-    { type = "Section", id = pb_sign_in_section.sec.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id, section_id = pb_sign_in_section.sec.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id },
+  position {
+    priority = 1
+    type     = "Section"
+    id       = pb_sign_in_section.sec.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+    section_id = pb_sign_in_section.sec.id
+  }
+
+  position {
+    priority = 3
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
 `),
 				Check: checkSections(t, map[string]bool{"a": true, "b": false}),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -172,9 +243,26 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 			// applying in order.
 			{
 				Config: configWithSection(a, b, `
-    { type = "Section", id = pb_sign_in_section.sec.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id, section_id = pb_sign_in_section.sec.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id, section_id = pb_sign_in_section.sec.id },
+  position {
+    priority = 1
+    type     = "Section"
+    id       = pb_sign_in_section.sec.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+    section_id = pb_sign_in_section.sec.id
+  }
+
+  position {
+    priority = 3
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+    section_id = pb_sign_in_section.sec.id
+  }
+
 `),
 				Check: checkSections(t, map[string]bool{"a": true, "b": true}),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -184,9 +272,24 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 			// And back out again.
 			{
 				Config: configWithSection(a, b, `
-    { type = "Section", id = pb_sign_in_section.sec.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id },
+  position {
+    priority = 1
+    type     = "Section"
+    id       = pb_sign_in_section.sec.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
+  position {
+    priority = 3
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
 `),
 				Check: checkSections(t, map[string]bool{"a": false, "b": false}),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -210,8 +313,18 @@ func TestAccPolicyPositions_MissingID(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = "0RU0000000000000000000000000" },
+  position {
+    priority = 1
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = "0RU0000000000000000000000000"
+  }
+
 `),
 				ExpectError: regexpContains("0RU0000000000000000000000000"),
 			},
@@ -232,8 +345,18 @@ func TestAccPolicyPositions_DeleteKeepsRules(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.b.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
+  position {
+    priority = 1
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
 `),
 				Check: checkLiveOrder(t, "b", "a"),
 			},
@@ -364,7 +487,7 @@ func configPositions(a, b, positions string) string {
 resource "pb_policy_positions" "test" {
   policy_type = %[1]q
 
-  positions = [%[2]s  ]
+  %[2]s
 }
 `, policyType, positions)
 }
@@ -405,7 +528,7 @@ resource "pb_sign_in_section" "sec" {
 resource "pb_policy_positions" "test" {
   policy_type = %[2]q
 
-  positions = [%[3]s  ]
+  %[3]s
 }
 `, a, policyType, positions)
 }
@@ -420,7 +543,7 @@ func configWithUnmanaged(a, b, positions string) string {
 resource "pb_policy_positions" "test" {
   policy_type = %[1]q
 
-  positions = [%[2]s  ]
+  %[2]s
 }
 `, policyType, positions)
 }

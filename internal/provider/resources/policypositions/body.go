@@ -13,7 +13,7 @@ import (
 // cannot be applied. A declared section differing from the live one is not an
 // error: the move carries sectionId.
 func BodyFromPlan(_ context.Context, plan Model, live []PolicyItem, diags *diag.Diagnostics) (Body, bool) {
-	declared := Items(plan.Positions)
+	declared := Items(plan.Position)
 
 	if err := Validate(declared); err != nil {
 		diags.AddAttributeError(positionsPath(), "Invalid positions list", err.Error())

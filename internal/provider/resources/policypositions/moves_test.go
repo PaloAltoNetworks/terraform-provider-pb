@@ -12,6 +12,15 @@ import (
 	pp "github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
 )
 
+// seq numbers a declared list, so fixtures do not have to spell priorities out.
+// Order in the literal is the intended order.
+func seq(items ...pp.Item) []pp.Item {
+	for i := range items {
+		items[i].Priority = int64(i + 1)
+	}
+	return items
+}
+
 func rule(id, section string) pp.Item {
 	return pp.Item{Type: pp.TypeRule, Id: id, SectionId: section}
 }
@@ -36,29 +45,34 @@ func TestValidate(t *testing.T) {
 		declared []pp.Item
 		wantErr  string
 	}{
-		{"top level", []pp.Item{rule("a", ""), rule("b", "")}, ""},
-		{"section then its rules", []pp.Item{section("s"), rule("a", "s"), rule("b", "s")}, ""},
+		{"top level", seq(rule("a", ""), rule("b", "")), ""},
+		{"section then its rules", seq(section("s"), rule("a", "s"), rule("b", "s")), ""},
 		{
 			// Two sections, each with its own block. Contiguity is per section, so
 			// one section's rules ending is not what closes the other's.
 			"two sections back to back",
-			[]pp.Item{section("s1"), rule("a", "s1"), section("s2"), rule("b", "s2")},
+			seq(section("s1"), rule("a", "s1"), section("s2"), rule("b", "s2")),
 			"",
 		},
 		{
 			// A rule naming a section nobody listed. Distinct message, because the
 			// fix is different: add the section, not move the rule.
 			"rule in an undeclared section",
-			[]pp.Item{rule("a", "ghost-section")},
+			seq(rule("a", "ghost-section")),
 			"not listed in positions",
 		},
 		{
 			"second section's rule strays into the first block",
-			[]pp.Item{section("s1"), rule("a", "s1"), rule("stray", "s2"), section("s2"), rule("b", "s2")},
+			seq(section("s1"), rule("a", "s1"), rule("stray", "s2"), section("s2"), rule("b", "s2")),
 			"unbroken block",
 		},
 		{"empty", nil, "must not be empty"},
-		{"duplicate", []pp.Item{rule("a", ""), rule("a", "")}, "listed more than once"},
+		{"duplicate id", seq(rule("a", ""), rule("a", "")), "listed more than once"},
+		{
+			"duplicate priority",
+			[]pp.Item{{Priority: 1, Type: pp.TypeRule, Id: "a"}, {Priority: 1, Type: pp.TypeRule, Id: "b"}},
+			"priorities must be unique",
+		},
 		{"bad type", []pp.Item{{Type: "Widget", Id: "a"}}, "expected"},
 		{
 			"section with a section_id",
@@ -67,7 +81,7 @@ func TestValidate(t *testing.T) {
 		},
 		{
 			"section rules split apart",
-			[]pp.Item{section("s"), rule("a", "s"), rule("top", ""), rule("b", "s")},
+			seq(section("s"), rule("a", "s"), rule("top", ""), rule("b", "s")),
 			"unbroken block",
 		},
 	} {
@@ -86,7 +100,7 @@ func TestValidate(t *testing.T) {
 }
 
 func TestMissingFromLive(t *testing.T) {
-	declared := []pp.Item{rule("a", ""), rule("ghost", ""), rule("c", "")}
+	declared := seq(rule("a", ""), rule("ghost", ""), rule("c", ""))
 	live := []pp.PolicyItem{liveRule("a", ""), liveRule("c", "")}
 
 	if diff := cmp.Diff([]string{"ghost"}, pp.MissingFromLive(declared, live)); diff != "" {
@@ -95,7 +109,7 @@ func TestMissingFromLive(t *testing.T) {
 }
 
 func TestConverged(t *testing.T) {
-	declared := []pp.Item{rule("a", ""), rule("b", "")}
+	declared := seq(rule("a", ""), rule("b", ""))
 
 	t.Run("already in order, unmanaged rules interleaved", func(t *testing.T) {
 		// x and y are not managed. They sit between the managed ids and must not
@@ -122,7 +136,7 @@ func TestConverged(t *testing.T) {
 }
 
 func TestComputeTopLevel(t *testing.T) {
-	moves, err := pp.Compute([]pp.Item{rule("a", ""), rule("b", ""), rule("c", "")},
+	moves, err := pp.Compute(seq(rule("a", ""), rule("b", ""), rule("c", "")),
 		[]pp.PolicyItem{liveRule("a", ""), liveRule("b", ""), liveRule("c", "")})
 	if err != nil {
 		t.Fatal(err)
@@ -147,7 +161,7 @@ func TestComputeTopLevel(t *testing.T) {
 func TestComputeSeparatesContainers(t *testing.T) {
 	// A section and its two rules. The rules chain to each other inside the
 	// section; the section itself chains at top level, independently.
-	moves, err := pp.Compute([]pp.Item{rule("top1", ""), section("s"), rule("a", "s"), rule("b", "s")},
+	moves, err := pp.Compute(seq(rule("top1", ""), section("s"), rule("a", "s"), rule("b", "s")),
 		[]pp.PolicyItem{liveRule("top1", ""), liveSection("s"), liveRule("a", "s"), liveRule("b", "s")})
 	if err != nil {
 		t.Fatal(err)
@@ -174,7 +188,7 @@ func TestComputeRejectsOversizedBatch(t *testing.T) {
 	// MaxMoves+2 items produce MaxMoves+1 moves, one past the API's atomic cap.
 	declared := make([]pp.Item, 0, pp.MaxMoves+2)
 	for i := 0; i < pp.MaxMoves+2; i++ {
-		declared = append(declared, rule(string(rune('a'+i%26))+strings.Repeat("x", i), ""))
+		declared = append(declared, pp.Item{Priority: int64(i + 1), Type: pp.TypeRule, Id: string(rune('a'+i%26)) + strings.Repeat("x", i)})
 	}
 
 	_, err := pp.Compute(declared, nil)
@@ -190,7 +204,7 @@ func TestComputeRejectsOversizedBatch(t *testing.T) {
 // TestComputeSeparatesContainers; this is the other half — a live list that
 // contains a section header alongside its rules.
 func TestSectionsInLivePolicy(t *testing.T) {
-	declared := []pp.Item{section("s"), rule("a", "s"), rule("b", "s")}
+	declared := seq(section("s"), rule("a", "s"), rule("b", "s"))
 	live := []pp.PolicyItem{liveSection("s"), liveRule("a", "s"), liveRule("b", "s")}
 
 	t.Run("section header counts as a managed item", func(t *testing.T) {
@@ -219,7 +233,7 @@ func TestSectionsInLivePolicy(t *testing.T) {
 	t.Run("two sections, each with its own container", func(t *testing.T) {
 		// Contiguity and chaining are per section: s2's rule must not anchor on
 		// s1's, and neither section should be reported as needing to move.
-		twoDeclared := []pp.Item{section("s1"), rule("x", "s1"), section("s2"), rule("y", "s2")}
+		twoDeclared := seq(section("s1"), rule("x", "s1"), section("s2"), rule("y", "s2"))
 		twoLive := []pp.PolicyItem{liveSection("s1"), liveRule("x", "s1"), liveSection("s2"), liveRule("y", "s2")}
 
 		if !pp.Converged(twoDeclared, twoLive) {
@@ -251,7 +265,7 @@ func TestComputeChangesMembership(t *testing.T) {
 		// a is live at top level and declared inside s. It is the first item in
 		// that container, so there is no sibling to anchor on: it goes to the top
 		// of the section.
-		declared := []pp.Item{section("s"), rule("a", "s")}
+		declared := seq(section("s"), rule("a", "s"))
 		live := []pp.PolicyItem{liveSection("s"), liveRule("a", "")}
 
 		moves, err := pp.Compute(declared, live)
@@ -272,7 +286,7 @@ func TestComputeChangesMembership(t *testing.T) {
 
 	t.Run("rule moves out to top level", func(t *testing.T) {
 		// b is live inside s and declared at top level after a.
-		declared := []pp.Item{rule("a", ""), rule("b", "")}
+		declared := seq(rule("a", ""), rule("b", ""))
 		live := []pp.PolicyItem{liveRule("a", ""), liveRule("b", "s")}
 
 		moves, err := pp.Compute(declared, live)
@@ -290,7 +304,7 @@ func TestComputeChangesMembership(t *testing.T) {
 	t.Run("second item into a section anchors on the first", func(t *testing.T) {
 		// Both rules are live at top level and declared inside s. The batch
 		// applies in order, so by the time b anchors on a, a is already in s.
-		declared := []pp.Item{section("s"), rule("a", "s"), rule("b", "s")}
+		declared := seq(section("s"), rule("a", "s"), rule("b", "s"))
 		live := []pp.PolicyItem{liveSection("s"), liveRule("a", ""), liveRule("b", "")}
 
 		moves, err := pp.Compute(declared, live)
@@ -311,7 +325,7 @@ func TestComputeChangesMembership(t *testing.T) {
 
 // Membership alone is enough to be out of date, even when the order is right.
 func TestConvergedChecksMembership(t *testing.T) {
-	declared := []pp.Item{section("s"), rule("a", "s")}
+	declared := seq(section("s"), rule("a", "s"))
 
 	inPlace := []pp.PolicyItem{liveSection("s"), liveRule("a", "s")}
 	if !pp.Converged(declared, inPlace) {

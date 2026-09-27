@@ -7,13 +7,47 @@ sections. One resource per policy.
 resource "pb_policy_positions" "sign_in" {
   policy_type = "sign-in"
 
-  positions = [
-    { type = "Rule", id = pb_sign_in_rule.deny_contractors.id },
-    { type = "Section", id = pb_sign_in_section.corp.id },
-    { type = "Rule", id = pb_sign_in_rule.allow_corp.id, section_id = pb_sign_in_section.corp.id },
-  ]
+  position {
+    priority = 10
+    type     = "Rule"
+    id       = pb_sign_in_rule.deny_contractors.id
+  }
+
+  position {
+    priority = 20
+    type     = "Section"
+    id       = pb_sign_in_section.corp.id
+  }
+
+  position {
+    priority   = 30
+    type       = "Rule"
+    id         = pb_sign_in_rule.allow_corp.id
+    section_id = pb_sign_in_section.corp.id
+  }
 }
 ```
+
+**Blocks, ordered by `priority`.** A repeated block rather than a list
+attribute, so each entry renders as its own stanza in a plan and `dynamic`
+works. Ordering is the `priority` number, lowest first — not the order the
+blocks are written in. A list of objects diffs by index, so swapping two rules
+showed as ids sliding between slots; with priorities the id stays put and the
+number changes:
+
+```
+~ position {
+      id       = "0RL…CV7"
+    ~ priority = 10 -> 60
+  }
+```
+
+Any unique numbers work. Gaps make inserting easier.
+
+**Priorities are slot labels in state.** The declared priorities are the slots;
+whichever id actually occupies a slot live gets that slot's number. A converged
+policy writes your own numbers back unchanged, and a rule reordered outside
+Terraform comes back carrying a different one, which is the diff.
 
 ## Why a separate resource
 
@@ -26,7 +60,7 @@ bug: a rule's apply can no longer change its own position. See
 
 ## The subset model
 
-Only the ids listed in `positions` are managed. `Read` filters the live policy
+Only the ids listed here are managed. `Read` filters the live policy
 down to those ids, so a rule the configuration does not mention is left where it
 is and never appears as drift. That is what lets a policy be adopted
 incrementally rather than all at once.

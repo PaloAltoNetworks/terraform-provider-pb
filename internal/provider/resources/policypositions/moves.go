@@ -10,8 +10,10 @@ import "fmt"
 // MaxMoves is the API's cap on one PATCH. Splitting would break atomicity.
 const MaxMoves = 100
 
-// Item is one declared entry. SectionId is "" for top level.
+// Item is one declared entry, already sorted by Priority. SectionId is "" for
+// top level.
 type Item struct {
+	Priority  int64
 	Type      string
 	Id        string
 	SectionId string
@@ -29,6 +31,7 @@ func Validate(declared []Item) error {
 	}
 
 	seen := make(map[string]struct{}, len(declared))
+	priorities := make(map[int64]string, len(declared))
 	for _, d := range declared {
 		if d.Type != TypeRule && d.Type != TypeSection {
 			return fmt.Errorf("item %q has type %q, expected %q or %q", d.Id, d.Type, TypeRule, TypeSection)
@@ -37,6 +40,11 @@ func Validate(declared []Item) error {
 			return fmt.Errorf("item %q is listed more than once", d.Id)
 		}
 		seen[d.Id] = struct{}{}
+		if other, dup := priorities[d.Priority]; dup {
+			return fmt.Errorf("items %q and %q both have priority %d; priorities must be unique",
+				other, d.Id, d.Priority)
+		}
+		priorities[d.Priority] = d.Id
 		if d.Type == TypeSection && d.SectionId != "" {
 			return fmt.Errorf("section %q must not set section_id: a section is always top level", d.Id)
 		}

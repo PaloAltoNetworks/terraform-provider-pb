@@ -1,7 +1,13 @@
 default: fmt lint install generate
 
+# Two steps, because they do different jobs. The first compiles every package,
+# including ones no binary reaches (cmd/pbgen, tools), and discards the output —
+# it is the whole-module type check. The second writes the binary that
+# dev/terraform/.terraformrc points dev_overrides at; without it `make build`
+# succeeds while dev/terraform keeps running whatever was there before.
 build:
 	go build -v ./...
+	go build -o bin/terraform-provider-pb ./
 
 install: build
 	go install -v ./...

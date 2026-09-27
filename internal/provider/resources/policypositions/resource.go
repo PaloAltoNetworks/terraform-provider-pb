@@ -94,7 +94,7 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 		return Model{}, false
 	}
 
-	if !Converged(Items(plan.Positions), live) {
+	if !Converged(Items(plan.Position), live) {
 		moved, err := r.client.Move(ctx, policyType, body)
 		if err != nil {
 			core.Failed(diags, "reordering", Label, policyType, err)

@@ -51,19 +51,28 @@ func Schema(_ context.Context) schema.Schema {
 					stringvalidator.OneOf(PolicyTypes...),
 				},
 			},
+		},
 
-			"positions": schema.ListNestedAttribute{
-				MarkdownDescription: "The rules and sections whose relative order is managed, in the " +
-					"order they should appear. Index 0 is evaluated first among them. Every id must " +
+		Blocks: map[string]schema.Block{
+			// A block, not a list attribute: each entry renders as its own
+			// stanza in a plan instead of an indexed element, and `dynamic`
+			// works. Ordering is `priority`, not the order the blocks are
+			// written in.
+			"position": schema.ListNestedBlock{
+				MarkdownDescription: "A rule or section whose position is managed. Every id must " +
 					"already exist in the live policy — this resource orders rules, it does not create " +
-					"them. A section's rules must be listed as one unbroken block immediately after the " +
-					"section itself.",
-				Required: true,
+					"them.",
 				Validators: []validator.List{
 					listvalidator.SizeAtLeast(1),
 				},
-				NestedObject: schema.NestedAttributeObject{
+				NestedObject: schema.NestedBlockObject{
 					Attributes: map[string]schema.Attribute{
+						"priority": schema.Int64Attribute{
+							MarkdownDescription: "Where this item sits among the managed ones. Lowest " +
+								"first. Any numbers will do as long as they are unique — gaps are fine, " +
+								"and leaving room between them makes inserting easier.",
+							Required: true,
+						},
 						"type": schema.StringAttribute{
 							MarkdownDescription: "`Rule` or `Section`.",
 							Required:            true,
