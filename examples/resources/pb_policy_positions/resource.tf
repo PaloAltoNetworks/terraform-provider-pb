@@ -5,15 +5,15 @@ resource "pb_policy_positions" "sign_in" {
   # place and is never reported as drift.
   #
   # Ordering is `priority`, lowest first — not the order the blocks appear in.
-  # Leave gaps so inserting later does not mean renumbering.
+  # Must run 1..N with no gaps: that is how the API numbers positions.
   position {
-    priority = 10
+    priority = 1
     type     = "Rule"
     id       = pb_sign_in_rule.deny_contractors.id
   }
 
   position {
-    priority = 20
+    priority = 2
     type     = "Section"
     id       = pb_sign_in_section.corp.id
   }
@@ -21,7 +21,7 @@ resource "pb_policy_positions" "sign_in" {
   # section_id is where the rule *should* be: set it to move the rule in, omit
   # it to move it back to top level.
   position {
-    priority   = 30
+    priority   = 3
     type       = "Rule"
     id         = pb_sign_in_rule.allow_corp.id
     section_id = pb_sign_in_section.corp.id
@@ -34,7 +34,7 @@ resource "pb_policy_positions" "sign_in" {
 #   policy_type = "sign-in"
 #
 #   dynamic "position" {
-#     for_each = { for i, r in var.ordered_rule_ids : r => (i + 1) * 10 }
+#     for_each = { for i, r in var.ordered_rule_ids : r => i + 1 }
 #     content {
 #       priority = position.value
 #       type     = "Rule"

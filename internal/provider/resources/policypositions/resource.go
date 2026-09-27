@@ -149,10 +149,6 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
 }
 
-// ImportPriorityStep is the gap between imported priorities. Any unique numbers
-// would do; tens leave room to insert without renumbering.
-const ImportPriorityStep = 10
-
 func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	policyType := req.ID
 	if !slices.Contains(PolicyTypes, policyType) {
@@ -182,7 +178,10 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 			continue
 		}
 		state.Position = append(state.Position, PositionModel{
-			Priority:  types.Int64Value(int64(len(state.Position)+1) * ImportPriorityStep),
+			// The server's own number, not a synthetic one: priority mirrors the
+			// API's position, and inventing a scale would show as a diff on a
+			// policy nobody touched.
+			Priority:  types.Int64Value(it.Position),
 			Type:      types.StringValue(it.Type),
 			Id:        types.StringValue(it.Id),
 			SectionId: sectionValue(it.Section),

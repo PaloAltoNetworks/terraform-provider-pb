@@ -8,19 +8,19 @@ resource "pb_policy_positions" "sign_in" {
   policy_type = "sign-in"
 
   position {
-    priority = 10
+    priority = 1
     type     = "Rule"
     id       = pb_sign_in_rule.deny_contractors.id
   }
 
   position {
-    priority = 20
+    priority = 2
     type     = "Section"
     id       = pb_sign_in_section.corp.id
   }
 
   position {
-    priority   = 30
+    priority   = 3
     type       = "Rule"
     id         = pb_sign_in_rule.allow_corp.id
     section_id = pb_sign_in_section.corp.id
@@ -31,18 +31,20 @@ resource "pb_policy_positions" "sign_in" {
 **Blocks, ordered by `priority`.** A repeated block rather than a list
 attribute, so each entry renders as its own stanza in a plan and `dynamic`
 works. Ordering is the `priority` number, lowest first — not the order the
-blocks are written in. A list of objects diffs by index, so swapping two rules
-showed as ids sliding between slots; with priorities the id stays put and the
-number changes:
+blocks are written in. It must run 1..N with no gaps, because that is how the
+API numbers positions; `Validate` rejects anything else before a request is
+sent. A list of objects diffs by index, so swapping two rules showed as ids
+sliding between slots; with priorities the id stays put and the number changes:
 
 ```
 ~ position {
       id       = "0RL…CV7"
-    ~ priority = 10 -> 60
+    ~ priority = 1 -> 6
   }
 ```
 
-Any unique numbers work. Gaps make inserting easier.
+Inserting means renumbering what follows, which is what the API's own numbering
+costs.
 
 **Priorities are slot labels in state.** The declared priorities are the slots;
 whichever id actually occupies a slot live gets that slot's number. A converged
@@ -115,8 +117,8 @@ above does deliberately — a hardcoded id string would not. Use
 
     terraform import pb_policy_positions.sign_in sign-in
 
-Every item comes back as a block, priorities in tens, section membership
-preserved. The baseline rule is excluded — the API refuses to move it, so
+Every item comes back as a block carrying the server's own position, section
+membership preserved. The baseline rule is excluded — the API refuses to move it, so
 importing it would produce a configuration that fails on the first apply.
 
 There is no way to import a *subset*, because nothing server-side records which

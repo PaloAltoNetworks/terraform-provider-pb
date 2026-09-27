@@ -347,8 +347,8 @@ func TestAccPolicyPositions_Import(t *testing.T) {
 						return fmt.Errorf("imported no position blocks (%q)", st.Attributes["position.#"])
 					}
 
-					// Priorities ascend in steps, and the baseline rule — which
-					// the API refuses to move — must not be among them.
+					// Priorities are the API's own 1..N, and the baseline rule —
+					// which it refuses to move — must not be among them.
 					baseline, err := baselineID(t)
 					if err != nil {
 						return err
@@ -358,7 +358,7 @@ func TestAccPolicyPositions_Import(t *testing.T) {
 						if id == baseline {
 							return fmt.Errorf("the baseline rule %s was imported; it cannot be moved", id)
 						}
-						want := strconv.Itoa((i + 1) * 10)
+						want := strconv.Itoa(i + 1)
 						if got := st.Attributes[fmt.Sprintf("position.%d.priority", i)]; got != want {
 							return fmt.Errorf("position %d: priority %q, want %q", i, got, want)
 						}

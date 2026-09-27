@@ -68,9 +68,9 @@ func Schema(_ context.Context) schema.Schema {
 				NestedObject: schema.NestedBlockObject{
 					Attributes: map[string]schema.Attribute{
 						"priority": schema.Int64Attribute{
-							MarkdownDescription: "Where this item sits among the managed ones. Lowest " +
-								"first. Any numbers will do as long as they are unique — gaps are fine, " +
-								"and leaving room between them makes inserting easier.",
+							MarkdownDescription: "Where this item sits, lowest first. Must run " +
+								"`1`..`N` across the blocks with no gaps and no duplicates — that is how " +
+								"the API numbers positions, so any other scale is a value it cannot hold.",
 							Required: true,
 						},
 						"type": schema.StringAttribute{

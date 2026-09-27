@@ -73,6 +73,18 @@ func TestValidate(t *testing.T) {
 			[]pp.Item{{Priority: 1, Type: pp.TypeRule, Id: "a"}, {Priority: 1, Type: pp.TypeRule, Id: "b"}},
 			"priorities must be unique",
 		},
+		{
+			// 1,3 is not a numbering the API can hold: positions are a 1-based
+			// flat list, so the value would come straight back changed.
+			"gap in the priorities",
+			[]pp.Item{{Priority: 1, Type: pp.TypeRule, Id: "a"}, {Priority: 3, Type: pp.TypeRule, Id: "b"}},
+			"no gaps",
+		},
+		{
+			"priorities do not start at 1",
+			[]pp.Item{{Priority: 10, Type: pp.TypeRule, Id: "a"}, {Priority: 20, Type: pp.TypeRule, Id: "b"}},
+			"expected 1",
+		},
 		{"bad type", []pp.Item{{Type: "Widget", Id: "a"}}, "expected"},
 		{
 			"section with a section_id",
