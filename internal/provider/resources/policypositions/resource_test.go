@@ -17,6 +17,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -49,8 +50,16 @@ func TestAccPolicyPositions_Reorder(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id },
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.a.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.b.id
+  }
+
 `),
 				Check: checkLiveOrder(t, "a", "b"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -61,8 +70,16 @@ func TestAccPolicyPositions_Reorder(t *testing.T) {
 			// managed set out of the policy and put it back somewhere else.
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.b.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.b.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.a.id
+  }
+
 `),
 				Check: checkLiveOrder(t, "b", "a"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -97,16 +114,32 @@ func TestAccPolicyPositions_UnmanagedRuleDisplacement(t *testing.T) {
 			// between them and is absent from positions.
 			{
 				Config: configWithUnmanaged(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = pb_sign_in_rule.b.id },
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.a.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.b.id
+  }
+
 `),
 			},
 			// Swap the managed pair. If the chain compacts them, the unmanaged
 			// rule can no longer sit between them.
 			{
 				Config: configWithUnmanaged(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.b.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.b.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.a.id
+  }
+
 `),
 				Check: func(s *terraform.State) error {
 					order, err := liveOrder(t)
@@ -135,6 +168,210 @@ func TestAccPolicyPositions_UnmanagedRuleDisplacement(t *testing.T) {
 	})
 }
 
+// SectionMembership is the round trip this resource exists to make possible:
+// a rule at top level moves into a section, then back out, both through
+// configuration alone. Until the move carried sectionId this was unreachable —
+// the rule resource has no settable section, so there was no other path.
+func TestAccPolicyPositions_SectionMembership(t *testing.T) {
+	a, b := acctest.RandName(), acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			// Both rules at top level, alongside the section.
+			{
+				Config: configWithSection(a, b, `
+  section {
+    priority = 1
+    id       = pb_sign_in_section.sec.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.a.id
+  }
+
+  rule {
+    priority = 3
+    id       = pb_sign_in_rule.b.id
+  }
+
+`),
+				Check: checkSections(t, map[string]bool{"a": false, "b": false}),
+			},
+			// a moves into the section.
+			{
+				Config: configWithSection(a, b, `
+  section {
+    priority = 1
+    id       = pb_sign_in_section.sec.id
+
+    rule {
+      priority = 2
+      id       = pb_sign_in_rule.a.id
+    }
+  }
+
+  rule {
+    priority = 3
+    id       = pb_sign_in_rule.b.id
+  }
+
+`),
+				Check: checkSections(t, map[string]bool{"a": true, "b": false}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// b joins it, anchored on a — the move that depends on the batch
+			// applying in order.
+			{
+				Config: configWithSection(a, b, `
+  section {
+    priority = 1
+    id       = pb_sign_in_section.sec.id
+
+    rule {
+      priority = 2
+      id       = pb_sign_in_rule.a.id
+    }
+
+    rule {
+      priority = 3
+      id       = pb_sign_in_rule.b.id
+    }
+  }
+
+`),
+				Check: checkSections(t, map[string]bool{"a": true, "b": true}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// And back out again.
+			{
+				Config: configWithSection(a, b, `
+  section {
+    priority = 1
+    id       = pb_sign_in_section.sec.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.a.id
+  }
+
+  rule {
+    priority = 3
+    id       = pb_sign_in_rule.b.id
+  }
+
+`),
+				Check: checkSections(t, map[string]bool{"a": false, "b": false}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
+// Import adopts the whole policy: the id is the policy type, and every item
+// except the baseline rule comes back as a block. ImportStateVerify is not
+// usable here — import deliberately brings in more than the configuration
+// declares — so the shape is checked directly.
+func TestAccPolicyPositions_Import(t *testing.T) {
+	a, b := acctest.RandName(), acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configPositions(a, b, `
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.a.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.b.id
+  }
+`),
+			},
+			{
+				ResourceName:  address,
+				ImportState:   true,
+				ImportStateId: policyType,
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					if len(states) != 1 {
+						return fmt.Errorf("expected 1 imported instance, got %d", len(states))
+					}
+					st := states[0]
+					if st.Attributes["id"] != policyType || st.Attributes["policy_type"] != policyType {
+						return fmt.Errorf("id and policy_type must both be %q, got %q and %q",
+							policyType, st.Attributes["id"], st.Attributes["policy_type"])
+					}
+
+					// Every imported block, top level and nested, keyed by the
+					// priority it came back with.
+					seen := map[string]string{} // priority -> id
+					collect := func(prefix string) error {
+						n, _ := strconv.Atoi(st.Attributes[prefix+"#"])
+						for i := 0; i < n; i++ {
+							p := fmt.Sprintf("%s%d.", prefix, i)
+							seen[st.Attributes[p+"priority"]] = st.Attributes[p+"id"]
+							if prefix == "section." {
+								if err := func() error {
+									m, _ := strconv.Atoi(st.Attributes[p+"rule.#"])
+									for j := 0; j < m; j++ {
+										q := fmt.Sprintf("%srule.%d.", p, j)
+										seen[st.Attributes[q+"priority"]] = st.Attributes[q+"id"]
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+						}
+						return nil
+					}
+					if err := collect("rule."); err != nil {
+						return err
+					}
+					if err := collect("section."); err != nil {
+						return err
+					}
+					if len(seen) == 0 {
+						return fmt.Errorf("imported no blocks at all")
+					}
+
+					// Priorities are the API's own 1..N with no gaps, and the
+					// baseline rule — which it refuses to move — is excluded.
+					baseline, err := baselineID(t)
+					if err != nil {
+						return err
+					}
+					for i := 1; i <= len(seen); i++ {
+						id, ok := seen[strconv.Itoa(i)]
+						if !ok {
+							return fmt.Errorf("no block imported with priority %d; got %v", i, seen)
+						}
+						if id == baseline {
+							return fmt.Errorf("the baseline rule %s was imported; it cannot be moved", id)
+						}
+					}
+					return nil
+				},
+			},
+		},
+	})
+}
+
 // MissingID covers the pre-flight check. A move naming an id that is not in the
 // policy fails the whole atomic batch with an opaque message, so the resource
 // looks first and names the id itself.
@@ -148,8 +385,16 @@ func TestAccPolicyPositions_MissingID(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.a.id },
-    { type = "Rule", id = "0RU0000000000000000000000000" },
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.a.id
+  }
+
+  rule {
+    priority = 2
+    id       = "0RU0000000000000000000000000"
+  }
+
 `),
 				ExpectError: regexpContains("0RU0000000000000000000000000"),
 			},
@@ -170,8 +415,16 @@ func TestAccPolicyPositions_DeleteKeepsRules(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-    { type = "Rule", id = pb_sign_in_rule.b.id },
-    { type = "Rule", id = pb_sign_in_rule.a.id },
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.b.id
+  }
+
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.a.id
+  }
+
 `),
 				Check: checkLiveOrder(t, "b", "a"),
 			},
@@ -188,6 +441,15 @@ func TestAccPolicyPositions_DeleteKeepsRules(t *testing.T) {
 }
 
 // --- helpers -------------------------------------------------------------
+
+// baselineID is the rule the API pins at the bottom and refuses to move.
+func baselineID(t *testing.T) (string, error) {
+	items, err := pp.NewAPI(acctest.APIClient(t)).ListOrder(context.Background(), policyType)
+	if err != nil {
+		return "", err
+	}
+	return pp.TrailingBaselineID(items), nil
+}
 
 // liveOrder reads the policy through the resource's own client, so a broken
 // client fails these tests rather than hiding behind a second implementation.
@@ -302,9 +564,50 @@ func configPositions(a, b, positions string) string {
 resource "pb_policy_positions" "test" {
   policy_type = %[1]q
 
-  positions = [%[2]s  ]
+  %[2]s
 }
 `, policyType, positions)
+}
+
+// checkSections asserts, per rule label, whether the live policy has it inside
+// a section.
+func checkSections(t *testing.T, want map[string]bool) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		items, err := pp.NewAPI(acctest.APIClient(t)).ListOrder(context.Background(), policyType)
+		if err != nil {
+			return err
+		}
+		inSection := map[string]bool{}
+		for _, it := range items {
+			inSection[it.Id] = it.Section != nil
+		}
+		ids := ruleIDs(s)
+		for label, wantIn := range want {
+			id, ok := ids[label]
+			if !ok {
+				return fmt.Errorf("rule %q not found in state", label)
+			}
+			if inSection[id] != wantIn {
+				return fmt.Errorf("rule %q: in a section = %v, want %v", label, inSection[id], wantIn)
+			}
+		}
+		return nil
+	}
+}
+
+func configWithSection(a, b, positions string) string {
+	return ruleConfig("a", a, "") + ruleConfig("b", b, "a") + fmt.Sprintf(`
+resource "pb_sign_in_section" "sec" {
+  name       = "%[1]s-sec"
+  depends_on = [pb_sign_in_rule.b]
+}
+
+resource "pb_policy_positions" "test" {
+  policy_type = %[2]q
+
+  %[3]s
+}
+`, a, policyType, positions)
 }
 
 // configWithUnmanaged adds a third rule, created between a and b and absent
@@ -317,7 +620,7 @@ func configWithUnmanaged(a, b, positions string) string {
 resource "pb_policy_positions" "test" {
   policy_type = %[1]q
 
-  positions = [%[2]s  ]
+  %[2]s
 }
 `, policyType, positions)
 }

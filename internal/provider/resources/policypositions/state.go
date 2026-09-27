@@ -4,57 +4,75 @@
 package policypositions
 
 import (
+	"sort"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// StateFromAPI folds the live policy into what Terraform already holds.
+// StateFromAPI rebuilds the blocks from the live policy.
 //
-// The subset model lives here. The live policy is filtered down to the ids the
-// configuration already declares, and those are returned in the order the API
-// reports. Anything else in the policy is dropped on the floor, which is what
-// stops an unmanaged rule showing up as drift.
+// The subset model: only the declared ids are kept, so an unmanaged rule never
+// shows as drift. Nesting comes from the live policy rather than the
+// configuration, so a rule someone moved into a section elsewhere comes back
+// nested — the block relocates, which is what that change is.
 //
-// A declared id that has disappeared live is dropped too, so the next plan shows
-// it being removed from the list rather than failing the refresh. The apply that
-// follows is where the missing id is reported, with a message that names it.
+// Priorities are slot labels, not the configured numbers echoed back. The
+// declared priorities are the slots; whichever id occupies a slot live gets that
+// slot's number. A converged policy writes the configured numbers back
+// unchanged, a reordered one comes back with them swapped.
 func StateFromAPI(live []PolicyItem, current Model) Model {
-	declared := make(map[string]PositionModel, len(current.Positions))
-	for _, p := range current.Positions {
-		declared[p.Id.ValueString()] = p
+	declared := make(map[string]struct{})
+	slots := make([]int64, 0)
+	for _, it := range Items(current) {
+		declared[it.Id] = struct{}{}
+		slots = append(slots, it.Priority)
+	}
+	sort.Slice(slots, func(i, j int) bool { return slots[i] < slots[j] })
+
+	// Hand out the slots in live order.
+	priority := make(map[string]int64, len(slots))
+	next := 0
+	for _, l := range live {
+		if _, ok := declared[l.Id]; !ok || next >= len(slots) {
+			continue
+		}
+		priority[l.Id] = slots[next]
+		next++
 	}
 
-	out := current
-	out.Positions = make([]PositionModel, 0, len(current.Positions))
+	out := Model{Id: current.Id, PolicyType: current.PolicyType}
+	sections := make(map[string]int) // section id -> index in out.Section
+
 	for _, l := range live {
 		if _, ok := declared[l.Id]; !ok {
 			continue
 		}
-		out.Positions = append(out.Positions, PositionModel{
-			Type:      types.StringValue(l.Type),
-			Id:        types.StringValue(l.Id),
-			SectionId: sectionValue(l.Section),
-		})
+		entry := RuleModel{
+			Priority: types.Int64Value(priority[l.Id]),
+			Id:       types.StringValue(l.Id),
+		}
+
+		switch {
+		case l.Type == TypeSection:
+			sections[l.Id] = len(out.Section)
+			out.Section = append(out.Section, SectionModel{Priority: entry.Priority, Id: entry.Id})
+		case l.Section != nil:
+			// If its section is not managed the rule has nowhere to nest, so it
+			// is dropped rather than silently promoted to top level.
+			if i, ok := sections[l.Section.Id]; ok {
+				out.Section[i].Rule = append(out.Section[i].Rule, entry)
+			}
+		default:
+			out.Rule = append(out.Rule, entry)
+		}
 	}
 	return out
 }
 
-// sectionValue maps the API's section reference to state.
-//
-// Null stays null. A top-level rule comes back with section: null, and the
-// configuration omits section_id, which Terraform also holds as null. Mapping
-// either onto "" would make state and configuration disagree on every rule at
-// top level, and the whole list would show a diff on every plan.
-func sectionValue(s *SectionRef) types.String {
-	if s == nil || s.Id == "" {
-		return types.StringNull()
-	}
-	return types.StringValue(s.Id)
-}
-
-// positionsPath is where the list-level diagnostics attach.
-func positionsPath() path.Path { return path.Root("positions") }
+// Diagnostics about the declared set attach here; rule is the block a
+// practitioner is most likely to be editing.
+func positionsPath() path.Path { return path.Root("rule") }
 
 func join(in []string) string { return strings.Join(in, "\n  ") }

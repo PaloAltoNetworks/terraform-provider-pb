@@ -5,6 +5,9 @@ package policypositions
 
 import (
 	"context"
+	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -19,23 +22,19 @@ import (
 const Label = "Policy Positions"
 
 var (
-	_ resource.Resource              = (*Resource)(nil)
-	_ resource.ResourceWithConfigure = (*Resource)(nil)
+	_ resource.Resource                = (*Resource)(nil)
+	_ resource.ResourceWithConfigure   = (*Resource)(nil)
+	_ resource.ResourceWithImportState = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
 
-// Resource owns the lifecycle. The HTTP is in client.go, the ordering logic in
-// moves.go, the conversions in body.go and state.go.
+// Create and Update both just apply the declared order: nothing is created.
 //
-// Create and Update do the same thing, because there is nothing to create: the
-// rules already exist and the resource only repositions them. Both are "apply
-// the declared order", so both call apply below.
-//
-// There is no ImportState. The managed subset is a Terraform-side concept — the
-// API has no object that says "these are the ids someone chose to manage" — so
-// there is nothing an import could read. Write the positions list and apply; the
-// first apply reorders nothing if the policy already matches.
+// ImportState takes the policy type as its id and adopts every item in the
+// policy. The managed subset is a Terraform-side idea, so there is nothing
+// recording which ids someone chose — importing everything and deleting the
+// blocks you do not want is the closest thing to it.
 type Resource struct {
 	client API
 }
@@ -84,13 +83,9 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	core.SetState(ctx, &resp.State, &positions, Label, "update", &resp.Diagnostics)
 }
 
-// apply reorders the policy to match the plan and returns the state to write.
-//
-// The live order is fetched first for three reasons: to report a declared id
-// that does not exist before the API rejects the batch opaquely, to catch a
-// section_id that disagrees with reality, and to skip the PATCH entirely when
-// the managed ids are already in the declared order — which is what keeps a
-// no-op apply from writing an audit event per rule.
+// The live order is fetched first to name a missing id before the API rejects
+// the batch opaquely, to know each item's current container, and to skip the
+// PATCH entirely when nothing has to move.
 func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostics) (Model, bool) {
 	policyType := plan.PolicyType.ValueString()
 
@@ -105,7 +100,7 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 		return Model{}, false
 	}
 
-	if !Converged(Items(plan.Positions), live) {
+	if !Converged(Items(plan), live) {
 		moved, err := r.client.Move(ctx, policyType, body)
 		if err != nil {
 			core.Failed(diags, "reordering", Label, policyType, err)
@@ -118,9 +113,7 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 			"affected_rules_or_sections": moved,
 		})
 
-		// Re-read: the state has to reflect where the items actually landed, not
-		// where they were asked to land. A move is relative to a sibling, so the
-		// resulting absolute order is the server's to decide.
+		// Where they landed, not where they were asked to land.
 		live, err = r.client.ListOrder(ctx, policyType)
 		if err != nil {
 			core.StaleAfterUpdate(diags, Label, policyType, err)
@@ -151,11 +144,63 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-// Delete is deliberately a no-op.
-//
-// There is nothing to delete. Removing the resource means Terraform stops
-// managing the ordering; the rules keep the positions they have. Reordering them
-// back to some earlier arrangement would be worse — there is no "before" to
-// return to, and the practitioner did not ask for the policy to change.
+// A no-op: removing the resource stops Terraform managing the order. There is no
+// earlier arrangement to restore.
 func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
+}
+
+func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	policyType := req.ID
+	if !slices.Contains(PolicyTypes, policyType) {
+		resp.Diagnostics.AddError(
+			"Unknown policy type",
+			fmt.Sprintf("Import the policy type, one of %s. Got %q.\n\n  terraform import %s.example sign-in",
+				strings.Join(PolicyTypes, ", "), policyType, "pb_policy_positions"))
+		return
+	}
+
+	live, err := r.client.ListOrder(ctx, policyType)
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "reading", Label, policyType, err)
+		return
+	}
+
+	// The baseline rule cannot be moved, so importing it would produce a
+	// configuration that fails on the first apply.
+	baseline := TrailingBaselineID(live)
+
+	state := Model{
+		Id:         types.StringValue(policyType),
+		PolicyType: types.StringValue(policyType),
+	}
+	sections := make(map[string]int) // section id -> index in state.Section
+
+	for _, it := range live {
+		if it.Id == baseline {
+			continue
+		}
+		// The server's own number, not a synthetic one: priority mirrors the
+		// API's position, and inventing a scale would show as a diff on a policy
+		// nobody touched.
+		entry := RuleModel{
+			Priority: types.Int64Value(it.Position),
+			Id:       types.StringValue(it.Id),
+		}
+
+		switch {
+		case it.Type == TypeSection:
+			sections[it.Id] = len(state.Section)
+			state.Section = append(state.Section, SectionModel{Priority: entry.Priority, Id: entry.Id})
+		case it.Section != nil:
+			// The policy is in position order, so a section always precedes its
+			// rules and the lookup cannot miss.
+			if i, ok := sections[it.Section.Id]; ok {
+				state.Section[i].Rule = append(state.Section[i].Rule, entry)
+			}
+		default:
+			state.Rule = append(state.Rule, entry)
+		}
+	}
+
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

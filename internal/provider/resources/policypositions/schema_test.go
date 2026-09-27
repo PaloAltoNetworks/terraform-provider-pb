@@ -7,6 +7,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 	pp "github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
 )
@@ -15,22 +17,53 @@ func TestSchemaLint(t *testing.T) {
 	testkit.AssertSchema(t, pp.Schema(context.Background()))
 }
 
-func TestSchemaFlags(t *testing.T) {
+// rule is a set so an insertion does not shift every later block; section is a
+// list so a nested change renders in place instead of as remove-and-re-add.
+func ruleSet(t *testing.T, b schema.Block, name string) schema.SetNestedBlock {
+	t.Helper()
+	nb, ok := b.(schema.SetNestedBlock)
+	if !ok {
+		t.Fatalf("%s is %T, expected SetNestedBlock", name, b)
+	}
+	return nb
+}
+
+func sectionList(t *testing.T, b schema.Block) schema.ListNestedBlock {
+	t.Helper()
+	nb, ok := b.(schema.ListNestedBlock)
+	if !ok {
+		t.Fatalf("section is %T, expected ListNestedBlock", b)
+	}
+	return nb
+}
+
+func TestSchemaShape(t *testing.T) {
 	s := pp.Schema(context.Background())
 
-	// section_id must stay Optional and never become Computed. A top-level rule
-	// has no section and the API returns null; Computed would let the server
-	// supply a value, and null would stop meaning "top level".
-	sectionID := testkit.Attribute(t, s, "positions.section_id")
-	if sectionID.IsComputed() {
-		t.Error("positions.section_id must not be Computed: null has to keep meaning top level")
-	}
-	if !sectionID.IsOptional() {
-		t.Error("positions.section_id must be Optional")
+	rule := ruleSet(t, s.Blocks["rule"], "rule")
+	section := sectionList(t, s.Blocks["section"])
+
+	// Membership is the nesting and the type is the block name, so neither can
+	// be stated — or got wrong.
+	for _, gone := range []string{"type", "section_id"} {
+		if _, ok := rule.NestedObject.Attributes[gone]; ok {
+			t.Errorf("rule block still has %q: it is implied by the block itself", gone)
+		}
 	}
 
-	// policy_type identifies the resource, so it cannot be edited in place.
-	if !testkit.Attribute(t, s, "policy_type").IsRequired() {
-		t.Error("policy_type must be Required")
+	// A section holds rules of exactly the same shape as a top-level one.
+	nested := ruleSet(t, section.NestedObject.Blocks["rule"], "section.rule")
+	for _, attr := range []string{"priority", "id"} {
+		if _, ok := nested.NestedObject.Attributes[attr]; !ok {
+			t.Errorf("nested rule block has no %q", attr)
+		}
+		if !rule.NestedObject.Attributes[attr].IsRequired() {
+			t.Errorf("rule.%s must be Required", attr)
+		}
+	}
+
+	// One numbering across both block types.
+	if !section.NestedObject.Attributes["priority"].IsRequired() {
+		t.Error("section.priority must be Required: sections take a slot in the same run as rules")
 	}
 }

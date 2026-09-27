@@ -3,10 +3,8 @@
 
 package policypositions
 
-// PolicyItem is one entry in the live policy order, from GET /v1/policy/{type}.
-// Only the fields this resource needs are decoded; the endpoint returns the full
-// rule summary and the rest is deliberately ignored, because anything decoded
-// here would invite a second owner for a field the rule resource already owns.
+// One entry in the live policy order. Only what this resource needs is decoded:
+// anything more would be a second owner for a field the rule resource owns.
 type PolicyItem struct {
 	Type     string      `json:"type"` // "Rule" or "Section"
 	Id       string      `json:"id"`
@@ -15,15 +13,13 @@ type PolicyItem struct {
 	Section  *SectionRef `json:"section"` // rules only; null for a top-level rule
 }
 
-// SectionRef is the section a rule belongs to. Null at top level, which is why
-// PolicyItem.Section is a pointer: "" and "no section" must stay distinguishable.
+// A pointer on PolicyItem: "" and "no section" must stay distinguishable.
 type SectionRef struct {
 	Id   string `json:"id"`
 	Name string `json:"name"`
 }
 
-// listPage is one page of GET /v1/policy/{type}. The endpoint is paginated, so
-// the client follows pageInfo.cursor until hasNextPage is false.
+// One page; the client follows pageInfo.cursor until hasNextPage is false.
 type listPage struct {
 	PageInfo struct {
 		HasNextPage bool    `json:"hasNextPage"`
@@ -32,36 +28,25 @@ type listPage struct {
 	Data []PolicyItem `json:"data"`
 }
 
-// Body is the PATCH /v1/policy/{type}/positions payload: an ordered list of
-// moves applied atomically. If any move fails none are applied, and the failing
-// move's index comes back in the error details.
+// An ordered list of moves, applied atomically.
 type Body struct {
 	Moves []Move `json:"moves"`
 }
 
-// Move repositions one rule or section. A Section subject carries its child
-// rules with it.
+// A Section subject carries its child rules with it.
 type Move struct {
 	Subject Ref    `json:"subject"`
 	Target  Target `json:"target"`
 }
 
-// Ref names a rule or section by id. Used for both the subject of a move and
-// the anchor it is placed against.
 type Ref struct {
 	Type string `json:"type"` // "Rule" or "Section"
 	Id   string `json:"id"`
 }
 
-// Target is where the subject goes.
-//
-// SectionId is the container: the id of the section the subject ends up in, or
-// null for top level. It has no omitempty — the API's own example sends an
-// explicit null for a top-level move, and an absent key would be relying on the
-// server treating the two the same.
-//
-// Anchor does have omitempty: it is required for "before"/"after" and forbidden
-// for "top"/"bottom", so an empty one has to disappear rather than serialise.
+// SectionId is the container the subject ends up in, null for top level. No
+// omitempty: the API's own example sends an explicit null. Anchor has omitempty
+// because it is forbidden for "top"/"bottom".
 type Target struct {
 	Position  string  `json:"position"` // top, bottom, before, after
 	Anchor    *Ref    `json:"anchor,omitempty"`
