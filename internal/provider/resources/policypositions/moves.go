@@ -97,15 +97,15 @@ func validateCorrectSectionChildren(declared []Item) error {
 			continue
 		}
 		if _, ok := declaredSections[d.SectionId]; !ok {
-			return fmt.Errorf(
-				"rule %q declares section %q, which is not listed in positions: "+
-					"list the section itself before its rules",
-				d.Id, d.SectionId)
+			// Unreachable through the schema — a nested rule's section is
+			// declared by construction — but Item is also built by tests and by
+			// any future non-nested path.
+			return fmt.Errorf("rule %q belongs to section %q, which is not managed", d.Id, d.SectionId)
 		}
 		return fmt.Errorf(
-			"rule %q declares section %q but does not immediately follow that section: "+
-				"a section's rules must be listed as one unbroken block right after it",
-			d.Id, d.SectionId)
+			"rule %q is in section %q but priority %d puts it outside that section's run: "+
+				"a section's rules must be consecutive immediately after it",
+			d.Id, d.SectionId, d.Priority)
 	}
 	return nil
 }

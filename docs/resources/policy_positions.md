@@ -19,41 +19,37 @@ resource "pb_policy_positions" "sign_in" {
   # Only the ids listed here are managed. Anything else in the policy keeps its
   # place and is never reported as drift.
   #
-  # Ordering is `priority`, lowest first — not the order the blocks appear in.
-  # Must run 1..N with no gaps: that is how the API numbers positions.
-  position {
+  # `priority` counts across rules and sections together, lowest first, and must
+  # run 1..N with no gaps — that is how the API numbers positions. The order the
+  # blocks appear in does not matter.
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.deny_contractors.id
   }
 
-  position {
+  # A rule written inside a section belongs to it. Moving it in or out is moving
+  # the block; there is no membership attribute to set.
+  section {
     priority = 2
-    type     = "Section"
     id       = pb_sign_in_section.corp.id
-  }
 
-  # section_id is where the rule *should* be: set it to move the rule in, omit
-  # it to move it back to top level.
-  position {
-    priority   = 3
-    type       = "Rule"
-    id         = pb_sign_in_rule.allow_corp.id
-    section_id = pb_sign_in_section.corp.id
+    rule {
+      priority = 3
+      id       = pb_sign_in_rule.allow_corp.id
+    }
   }
 }
 
-# Generated from a map, which is what the block form makes possible.
+# Generated from a list, which is what the block form makes possible.
 #
-# resource "pb_policy_positions" "from_map" {
+# resource "pb_policy_positions" "from_list" {
 #   policy_type = "sign-in"
 #
-#   dynamic "position" {
-#     for_each = { for i, r in var.ordered_rule_ids : r => i + 1 }
+#   dynamic "rule" {
+#     for_each = var.ordered_rule_ids
 #     content {
-#       priority = position.value
-#       type     = "Rule"
-#       id       = position.key
+#       priority = rule.key + 1
+#       id       = rule.value
 #     }
 #   }
 # }
@@ -68,21 +64,38 @@ resource "pb_policy_positions" "sign_in" {
 
 ### Optional
 
-- `position` (Block List) A rule or section whose position is managed. Every id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--position))
+- `rule` (Block List) A rule at the top level of the policy. The id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--rule))
+- `section` (Block List) A section whose position is managed, and the rules inside it. (see [below for nested schema](#nestedblock--section))
 
 ### Read-Only
 
 - `id` (String) The resource identifier, equal to `policy_type`.
 
-<a id="nestedblock--position"></a>
-### Nested Schema for `position`
+<a id="nestedblock--rule"></a>
+### Nested Schema for `rule`
 
 Required:
 
-- `id` (String) The rule or section id.
-- `priority` (Number) Where this item sits, lowest first. Must run `1`..`N` across the blocks with no gaps and no duplicates — that is how the API numbers positions, so any other scale is a value it cannot hold.
-- `type` (String) `Rule` or `Section`.
+- `id` (String) The rule id.
+- `priority` (Number) Where this item sits in the policy, lowest first. Counts across rules and sections together, and must run `1`..`N` with no gaps and no duplicates — that is how the API numbers positions, so any other scale is a value it cannot hold.
+
+
+<a id="nestedblock--section"></a>
+### Nested Schema for `section`
+
+Required:
+
+- `id` (String) The section id.
+- `priority` (Number) Where this item sits in the policy, lowest first. Counts across rules and sections together, and must run `1`..`N` with no gaps and no duplicates — that is how the API numbers positions, so any other scale is a value it cannot hold.
 
 Optional:
 
-- `section_id` (String) The section this rule should belong to. Omit for a top-level rule, and for a section. Changing it moves the rule.
+- `rule` (Block List) A rule inside this section. The id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--section--rule))
+
+<a id="nestedblock--section--rule"></a>
+### Nested Schema for `section.rule`
+
+Required:
+
+- `id` (String) The rule id.
+- `priority` (Number) Where this item sits in the policy, lowest first. Counts across rules and sections together, and must run `1`..`N` with no gaps and no duplicates — that is how the API numbers positions, so any other scale is a value it cannot hold.

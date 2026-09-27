@@ -59,12 +59,12 @@ func TestValidate(t *testing.T) {
 			// fix is different: add the section, not move the rule.
 			"rule in an undeclared section",
 			seq(rule("a", "ghost-section")),
-			"not listed in positions",
+			"is not managed",
 		},
 		{
 			"second section's rule strays into the first block",
 			seq(section("s1"), rule("a", "s1"), rule("stray", "s2"), section("s2"), rule("b", "s2")),
-			"unbroken block",
+			"consecutive immediately after",
 		},
 		{"empty", nil, "must not be empty"},
 		{"duplicate id", seq(rule("a", ""), rule("a", "")), "listed more than once"},
@@ -94,7 +94,7 @@ func TestValidate(t *testing.T) {
 		{
 			"section rules split apart",
 			seq(section("s"), rule("a", "s"), rule("top", ""), rule("b", "s")),
-			"unbroken block",
+			"consecutive immediately after",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

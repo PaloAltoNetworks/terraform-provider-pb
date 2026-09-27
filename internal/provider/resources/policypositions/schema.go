@@ -6,7 +6,6 @@ package policypositions
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -54,45 +53,58 @@ func Schema(_ context.Context) schema.Schema {
 		},
 
 		Blocks: map[string]schema.Block{
-			// A block, not a list attribute: each entry renders as its own
-			// stanza in a plan instead of an indexed element, and `dynamic`
-			// works. Ordering is `priority`, not the order the blocks are
-			// written in.
-			"position": schema.ListNestedBlock{
-				MarkdownDescription: "A rule or section whose position is managed. Every id must " +
-					"already exist in the live policy — this resource orders rules, it does not create " +
-					"them.",
-				Validators: []validator.List{
-					listvalidator.SizeAtLeast(1),
-				},
-				NestedObject: schema.NestedBlockObject{
-					Attributes: map[string]schema.Attribute{
-						"priority": schema.Int64Attribute{
-							MarkdownDescription: "Where this item sits, lowest first. Must run " +
-								"`1`..`N` across the blocks with no gaps and no duplicates — that is how " +
-								"the API numbers positions, so any other scale is a value it cannot hold.",
-							Required: true,
-						},
-						"type": schema.StringAttribute{
-							MarkdownDescription: "`Rule` or `Section`.",
-							Required:            true,
-							Validators: []validator.String{
-								stringvalidator.OneOf(TypeRule, TypeSection),
-							},
-						},
-						"id": schema.StringAttribute{
-							MarkdownDescription: "The rule or section id.",
-							Required:            true,
-						},
-						// Not Computed: null has to keep meaning "top level".
-						"section_id": schema.StringAttribute{
-							MarkdownDescription: "The section this rule should belong to. Omit for a " +
-								"top-level rule, and for a section. Changing it moves the rule.",
-							Optional: true,
-						},
-					},
+			// Blocks, not a list attribute: each entry renders as its own stanza
+			// in a plan and `dynamic` works. A rule written inside a section
+			// belongs to it — membership is the nesting, so there is no
+			// section_id to get wrong, and no type to state.
+			"rule":    ruleBlock("A rule at the top level of the policy."),
+			"section": sectionBlock(),
+		},
+	}
+}
+
+// Identical at both levels, so one definition serves the top level and the
+// inside of a section.
+func ruleBlock(description string) schema.ListNestedBlock {
+	return schema.ListNestedBlock{
+		MarkdownDescription: description + " The id must already exist in the live policy — this " +
+			"resource orders rules, it does not create them.",
+		NestedObject: schema.NestedBlockObject{
+			Attributes: map[string]schema.Attribute{
+				"priority": priorityAttribute(),
+				"id": schema.StringAttribute{
+					MarkdownDescription: "The rule id.",
+					Required:            true,
 				},
 			},
 		},
+	}
+}
+
+func sectionBlock() schema.ListNestedBlock {
+	return schema.ListNestedBlock{
+		MarkdownDescription: "A section whose position is managed, and the rules inside it.",
+		NestedObject: schema.NestedBlockObject{
+			Attributes: map[string]schema.Attribute{
+				"priority": priorityAttribute(),
+				"id": schema.StringAttribute{
+					MarkdownDescription: "The section id.",
+					Required:            true,
+				},
+			},
+			Blocks: map[string]schema.Block{
+				"rule": ruleBlock("A rule inside this section."),
+			},
+		},
+	}
+}
+
+// One number across every block, rule and section alike.
+func priorityAttribute() schema.Int64Attribute {
+	return schema.Int64Attribute{
+		MarkdownDescription: "Where this item sits in the policy, lowest first. Counts across rules " +
+			"and sections together, and must run `1`..`N` with no gaps and no duplicates — that is how " +
+			"the API numbers positions, so any other scale is a value it cannot hold.",
+		Required: true,
 	}
 }

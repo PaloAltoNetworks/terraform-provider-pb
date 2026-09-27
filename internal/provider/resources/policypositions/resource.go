@@ -100,7 +100,7 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 		return Model{}, false
 	}
 
-	if !Converged(Items(plan.Position), live) {
+	if !Converged(Items(plan), live) {
 		moved, err := r.client.Move(ctx, policyType, body)
 		if err != nil {
 			core.Failed(diags, "reordering", Label, policyType, err)
@@ -173,19 +173,33 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 		Id:         types.StringValue(policyType),
 		PolicyType: types.StringValue(policyType),
 	}
+	sections := make(map[string]int) // section id -> index in state.Section
+
 	for _, it := range live {
 		if it.Id == baseline {
 			continue
 		}
-		state.Position = append(state.Position, PositionModel{
-			// The server's own number, not a synthetic one: priority mirrors the
-			// API's position, and inventing a scale would show as a diff on a
-			// policy nobody touched.
-			Priority:  types.Int64Value(it.Position),
-			Type:      types.StringValue(it.Type),
-			Id:        types.StringValue(it.Id),
-			SectionId: sectionValue(it.Section),
-		})
+		// The server's own number, not a synthetic one: priority mirrors the
+		// API's position, and inventing a scale would show as a diff on a policy
+		// nobody touched.
+		entry := RuleModel{
+			Priority: types.Int64Value(it.Position),
+			Id:       types.StringValue(it.Id),
+		}
+
+		switch {
+		case it.Type == TypeSection:
+			sections[it.Id] = len(state.Section)
+			state.Section = append(state.Section, SectionModel{Priority: entry.Priority, Id: entry.Id})
+		case it.Section != nil:
+			// The policy is in position order, so a section always precedes its
+			// rules and the lookup cannot miss.
+			if i, ok := sections[it.Section.Id]; ok {
+				state.Section[i].Rule = append(state.Section[i].Rule, entry)
+			}
+		default:
+			state.Rule = append(state.Rule, entry)
+		}
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)

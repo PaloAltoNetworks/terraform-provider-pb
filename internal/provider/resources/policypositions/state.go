@@ -11,70 +11,68 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// The subset model: the live policy is filtered to the declared ids. Anything
-// else is dropped, which is what stops an unmanaged rule showing up as drift.
+// StateFromAPI rebuilds the blocks from the live policy.
 //
-// Priorities are slot labels, not the practitioner's numbers echoed back. The
-// declared priorities are the slots; whichever id actually occupies a slot live
-// gets that slot's number. A converged policy therefore writes the configured
-// numbers back unchanged, and a rule someone reordered elsewhere comes back
-// carrying a different one — which is the diff.
+// The subset model: only the declared ids are kept, so an unmanaged rule never
+// shows as drift. Nesting comes from the live policy rather than the
+// configuration, so a rule someone moved into a section elsewhere comes back
+// nested — the block relocates, which is what that change is.
 //
-// Block order is preserved from current, so only the priority values move in a
-// plan and the id stays put as an anchor.
+// Priorities are slot labels, not the configured numbers echoed back. The
+// declared priorities are the slots; whichever id occupies a slot live gets that
+// slot's number. A converged policy writes the configured numbers back
+// unchanged, a reordered one comes back with them swapped.
 func StateFromAPI(live []PolicyItem, current Model) Model {
-	declared := make(map[string]struct{}, len(current.Position))
-	slots := make([]int64, 0, len(current.Position))
-	for _, p := range current.Position {
-		declared[p.Id.ValueString()] = struct{}{}
-		slots = append(slots, p.Priority.ValueInt64())
+	declared := make(map[string]struct{})
+	slots := make([]int64, 0)
+	for _, it := range Items(current) {
+		declared[it.Id] = struct{}{}
+		slots = append(slots, it.Priority)
 	}
 	sort.Slice(slots, func(i, j int) bool { return slots[i] < slots[j] })
 
-	// Walk the live policy and hand out the slots in order.
-	assigned := make(map[string]int64, len(slots))
+	// Hand out the slots in live order.
+	priority := make(map[string]int64, len(slots))
 	next := 0
 	for _, l := range live {
 		if _, ok := declared[l.Id]; !ok || next >= len(slots) {
 			continue
 		}
-		assigned[l.Id] = slots[next]
+		priority[l.Id] = slots[next]
 		next++
 	}
 
-	section := make(map[string]types.String, len(live))
-	for _, l := range live {
-		section[l.Id] = sectionValue(l.Section)
-	}
+	out := Model{Id: current.Id, PolicyType: current.PolicyType}
+	sections := make(map[string]int) // section id -> index in out.Section
 
-	out := current
-	out.Position = make([]PositionModel, 0, len(current.Position))
-	for _, p := range current.Position {
-		id := p.Id.ValueString()
-		priority, live := assigned[id]
-		if !live { // gone from the policy: drop it, the apply reports it by name
+	for _, l := range live {
+		if _, ok := declared[l.Id]; !ok {
 			continue
 		}
-		out.Position = append(out.Position, PositionModel{
-			Priority:  types.Int64Value(priority),
-			Type:      p.Type,
-			Id:        p.Id,
-			SectionId: section[id],
-		})
+		entry := RuleModel{
+			Priority: types.Int64Value(priority[l.Id]),
+			Id:       types.StringValue(l.Id),
+		}
+
+		switch {
+		case l.Type == TypeSection:
+			sections[l.Id] = len(out.Section)
+			out.Section = append(out.Section, SectionModel{Priority: entry.Priority, Id: entry.Id})
+		case l.Section != nil:
+			// If its section is not managed the rule has nowhere to nest, so it
+			// is dropped rather than silently promoted to top level.
+			if i, ok := sections[l.Section.Id]; ok {
+				out.Section[i].Rule = append(out.Section[i].Rule, entry)
+			}
+		default:
+			out.Rule = append(out.Rule, entry)
+		}
 	}
 	return out
 }
 
-// Null stays null: mapping it to "" would make state and configuration disagree
-// on every top-level rule.
-func sectionValue(s *SectionRef) types.String {
-	if s == nil || s.Id == "" {
-		return types.StringNull()
-	}
-	return types.StringValue(s.Id)
-}
-
-// positionsPath is where the list-level diagnostics attach.
-func positionsPath() path.Path { return path.Root("positions") }
+// Diagnostics about the declared set attach here; rule is the block a
+// practitioner is most likely to be editing.
+func positionsPath() path.Path { return path.Root("rule") }
 
 func join(in []string) string { return strings.Join(in, "\n  ") }

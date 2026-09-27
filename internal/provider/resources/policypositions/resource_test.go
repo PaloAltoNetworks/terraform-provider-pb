@@ -50,15 +50,13 @@ func TestAccPolicyPositions_Reorder(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
@@ -72,15 +70,13 @@ func TestAccPolicyPositions_Reorder(t *testing.T) {
 			// managed set out of the policy and put it back somewhere else.
 			{
 				Config: configPositions(a, b, `
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
@@ -118,15 +114,13 @@ func TestAccPolicyPositions_UnmanagedRuleDisplacement(t *testing.T) {
 			// between them and is absent from positions.
 			{
 				Config: configWithUnmanaged(a, b, `
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
@@ -136,15 +130,13 @@ func TestAccPolicyPositions_UnmanagedRuleDisplacement(t *testing.T) {
 			// rule can no longer sit between them.
 			{
 				Config: configWithUnmanaged(a, b, `
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
@@ -191,21 +183,18 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 			// Both rules at top level, alongside the section.
 			{
 				Config: configWithSection(a, b, `
-  position {
+  section {
     priority = 1
-    type     = "Section"
     id       = pb_sign_in_section.sec.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
-  position {
+  rule {
     priority = 3
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
@@ -215,22 +204,18 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 			// a moves into the section.
 			{
 				Config: configWithSection(a, b, `
-  position {
+  section {
     priority = 1
-    type     = "Section"
     id       = pb_sign_in_section.sec.id
+
+    rule {
+      priority = 2
+      id       = pb_sign_in_rule.a.id
+    }
   }
 
-  position {
-    priority = 2
-    type     = "Rule"
-    id       = pb_sign_in_rule.a.id
-    section_id = pb_sign_in_section.sec.id
-  }
-
-  position {
+  rule {
     priority = 3
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
@@ -244,24 +229,19 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 			// applying in order.
 			{
 				Config: configWithSection(a, b, `
-  position {
+  section {
     priority = 1
-    type     = "Section"
     id       = pb_sign_in_section.sec.id
-  }
 
-  position {
-    priority = 2
-    type     = "Rule"
-    id       = pb_sign_in_rule.a.id
-    section_id = pb_sign_in_section.sec.id
-  }
+    rule {
+      priority = 2
+      id       = pb_sign_in_rule.a.id
+    }
 
-  position {
-    priority = 3
-    type     = "Rule"
-    id       = pb_sign_in_rule.b.id
-    section_id = pb_sign_in_section.sec.id
+    rule {
+      priority = 3
+      id       = pb_sign_in_rule.b.id
+    }
   }
 
 `),
@@ -273,21 +253,18 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 			// And back out again.
 			{
 				Config: configWithSection(a, b, `
-  position {
+  section {
     priority = 1
-    type     = "Section"
     id       = pb_sign_in_section.sec.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
-  position {
+  rule {
     priority = 3
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
@@ -315,15 +292,13 @@ func TestAccPolicyPositions_Import(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 `),
@@ -342,25 +317,52 @@ func TestAccPolicyPositions_Import(t *testing.T) {
 							policyType, st.Attributes["id"], st.Attributes["policy_type"])
 					}
 
-					n, err := strconv.Atoi(st.Attributes["position.#"])
-					if err != nil || n == 0 {
-						return fmt.Errorf("imported no position blocks (%q)", st.Attributes["position.#"])
+					// Every imported block, top level and nested, keyed by the
+					// priority it came back with.
+					seen := map[string]string{} // priority -> id
+					collect := func(prefix string) error {
+						n, _ := strconv.Atoi(st.Attributes[prefix+"#"])
+						for i := 0; i < n; i++ {
+							p := fmt.Sprintf("%s%d.", prefix, i)
+							seen[st.Attributes[p+"priority"]] = st.Attributes[p+"id"]
+							if prefix == "section." {
+								if err := func() error {
+									m, _ := strconv.Atoi(st.Attributes[p+"rule.#"])
+									for j := 0; j < m; j++ {
+										q := fmt.Sprintf("%srule.%d.", p, j)
+										seen[st.Attributes[q+"priority"]] = st.Attributes[q+"id"]
+									}
+									return nil
+								}(); err != nil {
+									return err
+								}
+							}
+						}
+						return nil
+					}
+					if err := collect("rule."); err != nil {
+						return err
+					}
+					if err := collect("section."); err != nil {
+						return err
+					}
+					if len(seen) == 0 {
+						return fmt.Errorf("imported no blocks at all")
 					}
 
-					// Priorities are the API's own 1..N, and the baseline rule —
-					// which it refuses to move — must not be among them.
+					// Priorities are the API's own 1..N with no gaps, and the
+					// baseline rule — which it refuses to move — is excluded.
 					baseline, err := baselineID(t)
 					if err != nil {
 						return err
 					}
-					for i := 0; i < n; i++ {
-						id := st.Attributes[fmt.Sprintf("position.%d.id", i)]
+					for i := 1; i <= len(seen); i++ {
+						id, ok := seen[strconv.Itoa(i)]
+						if !ok {
+							return fmt.Errorf("no block imported with priority %d; got %v", i, seen)
+						}
 						if id == baseline {
 							return fmt.Errorf("the baseline rule %s was imported; it cannot be moved", id)
-						}
-						want := strconv.Itoa(i + 1)
-						if got := st.Attributes[fmt.Sprintf("position.%d.priority", i)]; got != want {
-							return fmt.Errorf("position %d: priority %q, want %q", i, got, want)
 						}
 					}
 					return nil
@@ -383,15 +385,13 @@ func TestAccPolicyPositions_MissingID(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = "0RU0000000000000000000000000"
   }
 
@@ -415,15 +415,13 @@ func TestAccPolicyPositions_DeleteKeepsRules(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configPositions(a, b, `
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.b.id
   }
 
-  position {
+  rule {
     priority = 2
-    type     = "Rule"
     id       = pb_sign_in_rule.a.id
   }
 

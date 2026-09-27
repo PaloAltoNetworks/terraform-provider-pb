@@ -17,44 +17,42 @@ func TestSchemaLint(t *testing.T) {
 	testkit.AssertSchema(t, pp.Schema(context.Background()))
 }
 
-// blockAttr resolves an attribute inside the repeated position block. testkit's
-// helper walks attributes only, and this one is a block.
-func blockAttr(t *testing.T, s schema.Schema, name string) schema.Attribute {
+func block(t *testing.T, b schema.Block, name string) schema.ListNestedBlock {
 	t.Helper()
-	b, ok := s.Blocks["position"].(schema.ListNestedBlock)
+	nb, ok := b.(schema.ListNestedBlock)
 	if !ok {
-		t.Fatalf("position is %T, expected ListNestedBlock", s.Blocks["position"])
+		t.Fatalf("%s is %T, expected ListNestedBlock", name, b)
 	}
-	a, ok := b.NestedObject.Attributes[name]
-	if !ok {
-		t.Fatalf("position block has no attribute %q", name)
-	}
-	return a
+	return nb
 }
 
-func TestSchemaFlags(t *testing.T) {
+func TestSchemaShape(t *testing.T) {
 	s := pp.Schema(context.Background())
 
-	if _, ok := s.Attributes["positions"]; ok {
-		t.Error("positions is still an attribute: it must be a repeated position block")
-	}
-	if !blockAttr(t, s, "priority").IsRequired() {
-		t.Error("priority must be Required: it is what orders the managed set")
+	rule := block(t, s.Blocks["rule"], "rule")
+	section := block(t, s.Blocks["section"], "section")
+
+	// Membership is the nesting and the type is the block name, so neither can
+	// be stated — or got wrong.
+	for _, gone := range []string{"type", "section_id"} {
+		if _, ok := rule.NestedObject.Attributes[gone]; ok {
+			t.Errorf("rule block still has %q: it is implied by the block itself", gone)
+		}
 	}
 
-	// section_id must stay Optional and never become Computed. A top-level rule
-	// has no section and the API returns null; Computed would let the server
-	// supply a value, and null would stop meaning "top level".
-	sectionID := blockAttr(t, s, "section_id")
-	if sectionID.IsComputed() {
-		t.Error("positions.section_id must not be Computed: null has to keep meaning top level")
-	}
-	if !sectionID.IsOptional() {
-		t.Error("positions.section_id must be Optional")
+	// A section holds rules of exactly the same shape as a top-level one.
+	nested := block(t, section.NestedObject.Blocks["rule"], "section.rule")
+	for _, attr := range []string{"priority", "id"} {
+		if _, ok := nested.NestedObject.Attributes[attr]; !ok {
+			t.Errorf("nested rule block has no %q", attr)
+		}
+		if !rule.NestedObject.Attributes[attr].IsRequired() {
+			t.Errorf("rule.%s must be Required", attr)
+		}
 	}
 
-	// policy_type identifies the resource, so it cannot be edited in place.
-	if !testkit.Attribute(t, s, "policy_type").IsRequired() {
-		t.Error("policy_type must be Required")
+	// One numbering across both block types.
+	if !section.NestedObject.Attributes["priority"].IsRequired() {
+		t.Error("section.priority must be Required: sections take a slot in the same run as rules")
 	}
 }

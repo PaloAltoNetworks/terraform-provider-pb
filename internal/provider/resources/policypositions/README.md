@@ -7,58 +7,59 @@ sections. One resource per policy.
 resource "pb_policy_positions" "sign_in" {
   policy_type = "sign-in"
 
-  position {
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.deny_contractors.id
   }
 
-  position {
+  section {
     priority = 2
-    type     = "Section"
     id       = pb_sign_in_section.corp.id
-  }
 
-  position {
-    priority   = 3
-    type       = "Rule"
-    id         = pb_sign_in_rule.allow_corp.id
-    section_id = pb_sign_in_section.corp.id
+    rule {
+      priority = 3
+      id       = pb_sign_in_rule.allow_corp.id
+    }
   }
 }
 ```
 
-**Blocks, ordered by `priority`.** A repeated block rather than a list
-attribute, so each entry renders as its own stanza in a plan and `dynamic`
-works. Ordering is the `priority` number, lowest first — not the order the
-blocks are written in. It must run 1..N with no gaps, because that is how the
-API numbers positions; `Validate` rejects anything else before a request is
-sent. A list of objects diffs by index, so swapping two rules showed as ids
-sliding between slots; with priorities the id stays put and the number changes:
+**Blocks, ordered by `priority`.** Blocks rather than a list attribute, so each
+entry renders as its own stanza in a plan and `dynamic` works. A list of objects
+diffs by index, so swapping two rules showed as ids sliding between slots; with
+priorities the id stays put and the number changes.
+
+`priority` counts across rules and sections together, lowest first, and must run
+1..N with no gaps — that is how the API numbers positions, so any other scale is
+a value it cannot hold. `Validate` rejects anything else before a request is
+sent. The order the blocks appear in does not matter.
+
+**Membership is the nesting.** A rule written inside a section belongs to it.
+There is no `section_id` to set and no `type` to state — both are implied, so
+neither can be wrong. Moving a rule in or out is moving the block:
 
 ```
-~ position {
-      id       = "0RL…CV7"
-    ~ priority = 1 -> 6
+- rule {
+    - id       = "0RL…SX0"
+    - priority = 6
+  }
+~ section {
+      id = "0SR…SSX"
+    + rule {
+        + id       = "0RL…SX0"
+        + priority = 6
+      }
   }
 ```
 
-Inserting means renumbering what follows, which is what the API's own numbering
-costs.
+What nesting does *not* remove is the ordering constraint: a section's rules
+must be consecutive in priority immediately after it, because the API keeps each
+section as one block. `validateCorrectSectionChildren` still enforces that.
 
 **Priorities are slot labels in state.** The declared priorities are the slots;
 whichever id actually occupies a slot live gets that slot's number. A converged
 policy writes your own numbers back unchanged, and a rule reordered outside
 Terraform comes back carrying a different one, which is the diff.
-
-## Why a separate resource
-
-A rule used to carry its own `positioning`, which meant a rule's own apply could
-move it. That made `priority` unpinnable — the server reassigns it whenever
-anything moves, so anchoring it to prior state planned a stale value the apply
-then contradicted. Taking ordering out of the rule removes that whole class of
-bug: a rule's apply can no longer change its own position. See
-`wiki/decisions/` for the longer version.
 
 ## The subset model
 

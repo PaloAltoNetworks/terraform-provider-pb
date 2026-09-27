@@ -4,41 +4,37 @@ resource "pb_policy_positions" "sign_in" {
   # Only the ids listed here are managed. Anything else in the policy keeps its
   # place and is never reported as drift.
   #
-  # Ordering is `priority`, lowest first — not the order the blocks appear in.
-  # Must run 1..N with no gaps: that is how the API numbers positions.
-  position {
+  # `priority` counts across rules and sections together, lowest first, and must
+  # run 1..N with no gaps — that is how the API numbers positions. The order the
+  # blocks appear in does not matter.
+  rule {
     priority = 1
-    type     = "Rule"
     id       = pb_sign_in_rule.deny_contractors.id
   }
 
-  position {
+  # A rule written inside a section belongs to it. Moving it in or out is moving
+  # the block; there is no membership attribute to set.
+  section {
     priority = 2
-    type     = "Section"
     id       = pb_sign_in_section.corp.id
-  }
 
-  # section_id is where the rule *should* be: set it to move the rule in, omit
-  # it to move it back to top level.
-  position {
-    priority   = 3
-    type       = "Rule"
-    id         = pb_sign_in_rule.allow_corp.id
-    section_id = pb_sign_in_section.corp.id
+    rule {
+      priority = 3
+      id       = pb_sign_in_rule.allow_corp.id
+    }
   }
 }
 
-# Generated from a map, which is what the block form makes possible.
+# Generated from a list, which is what the block form makes possible.
 #
-# resource "pb_policy_positions" "from_map" {
+# resource "pb_policy_positions" "from_list" {
 #   policy_type = "sign-in"
 #
-#   dynamic "position" {
-#     for_each = { for i, r in var.ordered_rule_ids : r => i + 1 }
+#   dynamic "rule" {
+#     for_each = var.ordered_rule_ids
 #     content {
-#       priority = position.value
-#       type     = "Rule"
-#       id       = position.key
+#       priority = rule.key + 1
+#       id       = rule.value
 #     }
 #   }
 # }
