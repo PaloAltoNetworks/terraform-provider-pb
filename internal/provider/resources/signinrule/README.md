@@ -47,9 +47,6 @@ not send one. Two resources writing position would be two owners for one value.
 `UseStateForUnknown`: pinning it plans a stale value that the apply contradicts.
 It came back `1 -> 35` the first time that was tried on `security_rule`.
 
-It is also not to be trusted — the by-id endpoint computes it differently from
-the policy list and returns a value that contradicts it (TW-53367). Read the
-order from `pb_policy_positions`.
 
 **`description` reads back as `""` when unset.** `core.StringOrNull` normalises
 it, or an unconfigured description plans a change to `""` on every run.

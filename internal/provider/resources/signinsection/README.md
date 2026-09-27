@@ -37,6 +37,12 @@ comes back.
 and `tfplugingen-openapi` turns query parameters into attributes — see
 `KNOWN_ISSUES.md` #11.
 
+**`priority` is wrong — do not rely on it.** The by-id endpoint computes it
+separately from the policy list and returns `1` for every section regardless of
+where it sits (TW-53367). Measured across a policy with three sections: all
+three came back `1`, while the list reported positions 2, 4 and 10. Rules are
+unaffected. Read a section's position from `pb_policy_positions`.
+
 **`priority` is Computed only, and must stay that way.** The server reassigns it
 whenever anything above the section moves, so a `UseStateForUnknown` on it would
 plan a stale number the apply then contradicts. It showing as
