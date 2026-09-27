@@ -77,9 +77,9 @@ down to those ids, so a rule the configuration does not mention is left where it
 is and never appears as drift. That is what lets a policy be adopted
 incrementally rather than all at once.
 
-Membership as well as order. Set a rule's `section_id` to move it into that
-section, omit it to move the rule back to top level. This is the only way to do
-it: `pb_sign_in_rule.section` is read-only and the rule has no positioning
+Membership as well as order. Write a rule inside a `section` block to move it
+there, move the block out to bring it back to top level. This is the only way to
+do it: `pb_sign_in_rule.section` is read-only and the rule has no positioning
 attribute, so without this the configuration would be unreachable.
 
 ## Things worth knowing
@@ -105,8 +105,8 @@ It goes to `tflog.Debug` instead.
 **A no-op apply issues no moves.** `Converged` checks the declared ids against
 the live order first. Without it every apply would write an audit event per rule.
 
-**A reorder rebuilds the whole chain.** When something has moved, every declared
-item after the first gets a move, not just the ones out of place. Computing a
+**A reorder rebuilds the whole chain.** When something has moved, every item
+after the first in its container gets a move, not just the ones out of place. Computing a
 minimal edit is possible — longest increasing subsequence over the live order —
 and is deliberately left for later. The practical limit is the API's cap of 100
 moves per atomic request; past that the resource errors rather than splitting
@@ -114,14 +114,15 @@ across calls, because two calls are two transactions and a failure between them
 would leave the policy half-reordered.
 
 **Sections carry their rules.** Moving a section moves its whole block, which is
-why a section's rules must be listed as one unbroken run immediately after it.
-Any other layout describes an arrangement the API cannot produce.
+why a section's rules must be *consecutive in priority* immediately after it.
+Nesting fixes membership but not numbering: a section at priority 2 whose rule
+is at 5, with other rules at 3 and 4, splits the section. `Validate` rejects it.
 
 **Do not run this in parallel with rule writes.** The API rejects concurrent
-policy writes (`KNOWN_ISSUES.md` #1). Referencing rule ids from `positions`
-gives Terraform the dependency edge it needs to order them, which the example
-above does deliberately — a hardcoded id string would not. Use
-`-parallelism=1` when in doubt.
+policy writes (`KNOWN_ISSUES.md` #1). Referencing rule ids from the blocks gives
+Terraform the dependency edge it needs to order them, which the example above
+does deliberately — a hardcoded id string would not. Use `-parallelism=1` when
+in doubt.
 
 **Import adopts the whole policy.** The id is the policy type:
 
@@ -142,6 +143,10 @@ restore.
 ## Not yet implemented
 
 A warning listing live rules that Terraform does not manage, as a migration aid.
-It needs a way to recognise the baseline rules the server pins at the bottom —
-they can never be managed, so they would be named on every plan forever. The
-response schema has no `isDefault` field to filter on. Tracked separately.
+It was blocked on recognising the baseline rule, which can never be managed and
+would otherwise be named on every plan forever; `TrailingBaselineID` now does
+that, so the blocker is gone. Tracked separately.
+
+A minimal edit rather than a full chain rebuild — longest increasing subsequence
+over the live order — which would also stop unmanaged rules being displaced by
+moves that were already satisfied.

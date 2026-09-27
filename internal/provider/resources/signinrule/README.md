@@ -36,18 +36,20 @@ rule families and the reference implementation for the framework.
 
 **`action` is required.** On the other families it is optional.
 
-**`positioning` is write-only.** The API accepts it on POST and PUT and never
-returns it. Three consequences, all load-bearing:
+**There is no `positioning`.** Ordering lives in `pb_policy_positions`, so it is
+ignored in `generator_config.yml` and never reaches the schema. The API still
+accepts a placement directive on POST and PUT; this resource deliberately does
+not send one. Two resources writing position would be two owners for one value.
 
-- `schema.go` strips `Computed` from the whole subtree (`core.OptionalTree`).
-  Left Optional+Computed, an unset `positioning` stays unknown after apply and
-  Terraform rejects the result.
-- `state.go` never assigns it, so it survives by being folded in from the plan.
-- `resource.go` lists it in `ImportIgnores`: an import has no plan to fold into.
+`ImportIgnores` is therefore `nil`: the API returns every attribute it accepts.
 
 **`priority` is server-assigned and recomputed on every move.** It must not get
 `UseStateForUnknown`: pinning it plans a stale value that the apply contradicts.
 It came back `1 -> 35` the first time that was tried on `security_rule`.
+
+It is also not to be trusted — the by-id endpoint computes it differently from
+the policy list and returns a value that contradicts it (TW-53367). Read the
+order from `pb_policy_positions`.
 
 **`description` reads back as `""` when unset.** `core.StringOrNull` normalises
 it, or an unconfigured description plans a change to `""` on every run.
