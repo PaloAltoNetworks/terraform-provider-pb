@@ -53,10 +53,22 @@ func Schema(_ context.Context) schema.Schema {
 		},
 
 		Blocks: map[string]schema.Block{
-			// Blocks, not a list attribute: each entry renders as its own stanza
-			// in a plan and `dynamic` works. A rule written inside a section
-			// belongs to it — membership is the nesting, so there is no
-			// section_id to get wrong, and no type to state.
+			// rule is a set, section is a list, and the difference matters in a
+			// plan. Ordering is `priority`, so block order carries no meaning;
+			// a list of rules would be matched by index, and inserting one would
+			// render as every later rule changing identity. A set matches by
+			// content, so an inserted rule is an addition and nothing else moves.
+			//
+			// A section cannot be a set for the same reason: the hash covers its
+			// nested rules, so adding or removing one makes it a different
+			// element and the whole section renders as removed and re-added. A
+			// list matches it by position and shows the nested change in place.
+			// Sections are few and rarely reordered, so index matching costs
+			// little here.
+			//
+			// A rule written inside a section belongs to it: membership is the
+			// nesting, so there is no section_id to get wrong and no type to
+			// state.
 			"rule":    ruleBlock("A rule at the top level of the policy."),
 			"section": sectionBlock(),
 		},
@@ -65,8 +77,8 @@ func Schema(_ context.Context) schema.Schema {
 
 // Identical at both levels, so one definition serves the top level and the
 // inside of a section.
-func ruleBlock(description string) schema.ListNestedBlock {
-	return schema.ListNestedBlock{
+func ruleBlock(description string) schema.SetNestedBlock {
+	return schema.SetNestedBlock{
 		MarkdownDescription: description + " The id must already exist in the live policy — this " +
 			"resource orders rules, it does not create them.",
 		NestedObject: schema.NestedBlockObject{

@@ -17,11 +17,22 @@ func TestSchemaLint(t *testing.T) {
 	testkit.AssertSchema(t, pp.Schema(context.Background()))
 }
 
-func block(t *testing.T, b schema.Block, name string) schema.ListNestedBlock {
+// rule is a set so an insertion does not shift every later block; section is a
+// list so a nested change renders in place instead of as remove-and-re-add.
+func ruleSet(t *testing.T, b schema.Block, name string) schema.SetNestedBlock {
+	t.Helper()
+	nb, ok := b.(schema.SetNestedBlock)
+	if !ok {
+		t.Fatalf("%s is %T, expected SetNestedBlock", name, b)
+	}
+	return nb
+}
+
+func sectionList(t *testing.T, b schema.Block) schema.ListNestedBlock {
 	t.Helper()
 	nb, ok := b.(schema.ListNestedBlock)
 	if !ok {
-		t.Fatalf("%s is %T, expected ListNestedBlock", name, b)
+		t.Fatalf("section is %T, expected ListNestedBlock", b)
 	}
 	return nb
 }
@@ -29,8 +40,8 @@ func block(t *testing.T, b schema.Block, name string) schema.ListNestedBlock {
 func TestSchemaShape(t *testing.T) {
 	s := pp.Schema(context.Background())
 
-	rule := block(t, s.Blocks["rule"], "rule")
-	section := block(t, s.Blocks["section"], "section")
+	rule := ruleSet(t, s.Blocks["rule"], "rule")
+	section := sectionList(t, s.Blocks["section"])
 
 	// Membership is the nesting and the type is the block name, so neither can
 	// be stated — or got wrong.
@@ -41,7 +52,7 @@ func TestSchemaShape(t *testing.T) {
 	}
 
 	// A section holds rules of exactly the same shape as a top-level one.
-	nested := block(t, section.NestedObject.Blocks["rule"], "section.rule")
+	nested := ruleSet(t, section.NestedObject.Blocks["rule"], "section.rule")
 	for _, attr := range []string{"priority", "id"} {
 		if _, ok := nested.NestedObject.Attributes[attr]; !ok {
 			t.Errorf("nested rule block has no %q", attr)

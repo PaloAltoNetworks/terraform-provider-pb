@@ -25,9 +25,16 @@ resource "pb_policy_positions" "sign_in" {
 ```
 
 **Blocks, ordered by `priority`.** Blocks rather than a list attribute, so each
-entry renders as its own stanza in a plan and `dynamic` works. A list of objects
-diffs by index, so swapping two rules showed as ids sliding between slots; with
-priorities the id stays put and the number changes.
+entry renders as its own stanza in a plan and `dynamic` works.
+
+`rule` is a **set** and `section` is a **list**, and the difference is visible
+in every plan. Block order carries no meaning, so a list of rules would be
+matched by index and inserting one would render as every later rule changing
+identity. A set matches by content: an inserted rule is an addition and nothing
+else moves. A section cannot be a set for the opposite reason — the hash covers
+its nested rules, so removing one would make it a different element and the
+whole section would render as removed and re-added. Sections are few and rarely
+reordered, so index matching costs little there.
 
 `priority` counts across rules and sections together, lowest first, and must run
 1..N with no gaps — that is how the API numbers positions, so any other scale is
@@ -36,20 +43,22 @@ sent. The order the blocks appear in does not matter.
 
 **Membership is the nesting.** A rule written inside a section belongs to it.
 There is no `section_id` to set and no `type` to state — both are implied, so
-neither can be wrong. Moving a rule in or out is moving the block:
+neither can be wrong. Moving a rule in or out is moving the block, and nothing else in the plan
+stirs:
 
 ```
-- rule {
-    - id       = "0RL…SX0"
-    - priority = 6
++ rule {
+    + id       = "0RL…Q3Z"
+    + priority = 5
   }
 ~ section {
       id = "0SR…SSX"
-    + rule {
-        + id       = "0RL…SX0"
-        + priority = 6
+    - rule {
+        - id       = "0RL…Q3Z" -> null
+        - priority = 5 -> null
       }
   }
+  # (3 unchanged blocks hidden)
 ```
 
 What nesting does *not* remove is the ordering constraint: a section's rules

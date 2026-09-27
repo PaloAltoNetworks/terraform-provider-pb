@@ -64,7 +64,7 @@ resource "pb_policy_positions" "sign_in" {
 
 ### Optional
 
-- `rule` (Block List) A rule at the top level of the policy. The id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--rule))
+- `rule` (Block Set) A rule at the top level of the policy. The id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--rule))
 - `section` (Block List) A section whose position is managed, and the rules inside it. (see [below for nested schema](#nestedblock--section))
 
 ### Read-Only
@@ -90,7 +90,7 @@ Required:
 
 Optional:
 
-- `rule` (Block List) A rule inside this section. The id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--section--rule))
+- `rule` (Block Set) A rule inside this section. The id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--section--rule))
 
 <a id="nestedblock--section--rule"></a>
 ### Nested Schema for `section.rule`
