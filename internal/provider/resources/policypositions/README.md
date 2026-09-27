@@ -111,9 +111,17 @@ gives Terraform the dependency edge it needs to order them, which the example
 above does deliberately — a hardcoded id string would not. Use
 `-parallelism=1` when in doubt.
 
-**No import.** The managed subset is a Terraform-side idea; the API has no object
-recording which ids someone chose to manage, so there is nothing to import.
-Write the list and apply — if the policy already matches, nothing moves.
+**Import adopts the whole policy.** The id is the policy type:
+
+    terraform import pb_policy_positions.sign_in sign-in
+
+Every item comes back as a block, priorities in tens, section membership
+preserved. The baseline rule is excluded — the API refuses to move it, so
+importing it would produce a configuration that fails on the first apply.
+
+There is no way to import a *subset*, because nothing server-side records which
+ids someone chose to manage. Delete the blocks you do not want; the next plan
+shows exactly which items stop being managed, and nothing moves as a result.
 
 **Delete is a no-op.** Removing the resource stops Terraform managing the order.
 The rules keep the positions they have; there is no earlier arrangement to

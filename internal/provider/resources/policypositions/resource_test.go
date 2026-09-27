@@ -17,6 +17,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -300,6 +301,75 @@ func TestAccPolicyPositions_SectionMembership(t *testing.T) {
 	})
 }
 
+// Import adopts the whole policy: the id is the policy type, and every item
+// except the baseline rule comes back as a block. ImportStateVerify is not
+// usable here — import deliberately brings in more than the configuration
+// declares — so the shape is checked directly.
+func TestAccPolicyPositions_Import(t *testing.T) {
+	a, b := acctest.RandName(), acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configPositions(a, b, `
+  position {
+    priority = 1
+    type     = "Rule"
+    id       = pb_sign_in_rule.a.id
+  }
+
+  position {
+    priority = 2
+    type     = "Rule"
+    id       = pb_sign_in_rule.b.id
+  }
+`),
+			},
+			{
+				ResourceName:  address,
+				ImportState:   true,
+				ImportStateId: policyType,
+				ImportStateCheck: func(states []*terraform.InstanceState) error {
+					if len(states) != 1 {
+						return fmt.Errorf("expected 1 imported instance, got %d", len(states))
+					}
+					st := states[0]
+					if st.Attributes["id"] != policyType || st.Attributes["policy_type"] != policyType {
+						return fmt.Errorf("id and policy_type must both be %q, got %q and %q",
+							policyType, st.Attributes["id"], st.Attributes["policy_type"])
+					}
+
+					n, err := strconv.Atoi(st.Attributes["position.#"])
+					if err != nil || n == 0 {
+						return fmt.Errorf("imported no position blocks (%q)", st.Attributes["position.#"])
+					}
+
+					// Priorities ascend in steps, and the baseline rule — which
+					// the API refuses to move — must not be among them.
+					baseline, err := baselineID(t)
+					if err != nil {
+						return err
+					}
+					for i := 0; i < n; i++ {
+						id := st.Attributes[fmt.Sprintf("position.%d.id", i)]
+						if id == baseline {
+							return fmt.Errorf("the baseline rule %s was imported; it cannot be moved", id)
+						}
+						want := strconv.Itoa((i + 1) * 10)
+						if got := st.Attributes[fmt.Sprintf("position.%d.priority", i)]; got != want {
+							return fmt.Errorf("position %d: priority %q, want %q", i, got, want)
+						}
+					}
+					return nil
+				},
+			},
+		},
+	})
+}
+
 // MissingID covers the pre-flight check. A move naming an id that is not in the
 // policy fails the whole atomic batch with an opaque message, so the resource
 // looks first and names the id itself.
@@ -373,6 +443,15 @@ func TestAccPolicyPositions_DeleteKeepsRules(t *testing.T) {
 }
 
 // --- helpers -------------------------------------------------------------
+
+// baselineID is the rule the API pins at the bottom and refuses to move.
+func baselineID(t *testing.T) (string, error) {
+	items, err := pp.NewAPI(acctest.APIClient(t)).ListOrder(context.Background(), policyType)
+	if err != nil {
+		return "", err
+	}
+	return pp.TrailingBaselineID(items), nil
+}
 
 // liveOrder reads the policy through the resource's own client, so a broken
 // client fails these tests rather than hiding behind a second implementation.

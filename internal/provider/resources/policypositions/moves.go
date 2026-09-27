@@ -89,6 +89,18 @@ func validateCorrectSectionChildren(declared []Item) error {
 	return nil
 }
 
+// TrailingBaselineID is the tenant's default rule, which the API pins at the
+// bottom and refuses to move or anchor on. The policy comes back in position
+// order, so it is the last Rule-type item. Returns "" if the policy has none.
+func TrailingBaselineID(live []PolicyItem) string {
+	for i := len(live) - 1; i >= 0; i-- {
+		if live[i].Type == TypeRule {
+			return live[i].Id
+		}
+	}
+	return ""
+}
+
 // Checked before any move is sent: a missing id fails the whole batch with an
 // opaque message, so name it up front.
 func MissingFromLive(declared []Item, live []PolicyItem) []string {

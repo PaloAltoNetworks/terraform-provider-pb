@@ -5,6 +5,9 @@ package policypositions
 
 import (
 	"context"
+	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -19,16 +22,19 @@ import (
 const Label = "Policy Positions"
 
 var (
-	_ resource.Resource              = (*Resource)(nil)
-	_ resource.ResourceWithConfigure = (*Resource)(nil)
+	_ resource.Resource                = (*Resource)(nil)
+	_ resource.ResourceWithConfigure   = (*Resource)(nil)
+	_ resource.ResourceWithImportState = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
 
 // Create and Update both just apply the declared order: nothing is created.
 //
-// No ImportState — the managed subset is a Terraform-side concept with no object
-// behind it.
+// ImportState takes the policy type as its id and adopts every item in the
+// policy. The managed subset is a Terraform-side idea, so there is nothing
+// recording which ids someone chose — importing everything and deleting the
+// blocks you do not want is the closest thing to it.
 type Resource struct {
 	client API
 }
@@ -141,4 +147,47 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 // A no-op: removing the resource stops Terraform managing the order. There is no
 // earlier arrangement to restore.
 func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
+}
+
+// ImportPriorityStep is the gap between imported priorities. Any unique numbers
+// would do; tens leave room to insert without renumbering.
+const ImportPriorityStep = 10
+
+func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	policyType := req.ID
+	if !slices.Contains(PolicyTypes, policyType) {
+		resp.Diagnostics.AddError(
+			"Unknown policy type",
+			fmt.Sprintf("Import the policy type, one of %s. Got %q.\n\n  terraform import %s.example sign-in",
+				strings.Join(PolicyTypes, ", "), policyType, "pb_policy_positions"))
+		return
+	}
+
+	live, err := r.client.ListOrder(ctx, policyType)
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "reading", Label, policyType, err)
+		return
+	}
+
+	// The baseline rule cannot be moved, so importing it would produce a
+	// configuration that fails on the first apply.
+	baseline := TrailingBaselineID(live)
+
+	state := Model{
+		Id:         types.StringValue(policyType),
+		PolicyType: types.StringValue(policyType),
+	}
+	for _, it := range live {
+		if it.Id == baseline {
+			continue
+		}
+		state.Position = append(state.Position, PositionModel{
+			Priority:  types.Int64Value(int64(len(state.Position)+1) * ImportPriorityStep),
+			Type:      types.StringValue(it.Type),
+			Id:        types.StringValue(it.Id),
+			SectionId: sectionValue(it.Section),
+		})
+	}
+
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
