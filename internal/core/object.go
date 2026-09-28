@@ -190,3 +190,11 @@ func StringOrNull(s *string) types.String {
 	}
 	return types.StringValue(*s)
 }
+
+// Int64OrNull maps an absent number to null rather than 0.
+func Int64OrNull(v *int64) types.Int64 {
+	if v == nil {
+		return types.Int64Null()
+	}
+	return types.Int64Value(*v)
+}

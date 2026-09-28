@@ -115,6 +115,7 @@ type page struct {
 	PageInfo struct {
 		HasNextPage bool   `json:"hasNextPage"`
 		Cursor      string `json:"cursor"`
+		TotalCount  *int64 `json:"totalCount"`
 	} `json:"pageInfo"`
 }
 
@@ -122,6 +123,9 @@ type page struct {
 type Page struct {
 	HasNextPage bool
 	Cursor      string
+	// Total across every page. The API populates it on the first page only, so
+	// ListRules keeps the first one it sees. Nil when the API omitted it.
+	TotalCount *int64
 }
 
 // ListRules returns every rule in the policy, discarding the section entries.
@@ -156,7 +160,11 @@ func (c ListClient) ListRules(ctx context.Context, query url.Values) ([]Item, Pa
 			}
 		}
 
-		p = Page{HasNextPage: got.PageInfo.HasNextPage, Cursor: got.PageInfo.Cursor}
+		total := p.TotalCount
+		if total == nil {
+			total = got.PageInfo.TotalCount
+		}
+		p = Page{HasNextPage: got.PageInfo.HasNextPage, Cursor: got.PageInfo.Cursor, TotalCount: total}
 		if !p.HasNextPage || p.Cursor == "" {
 			return rules, p, nil
 		}

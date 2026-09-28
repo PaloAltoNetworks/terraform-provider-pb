@@ -15172,7 +15172,7 @@ func (v MobileDeviceManagementValue) ToObjectValue(ctx context.Context) (basetyp
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"enabled": v.Enabled,
+			"enabled":  v.Enabled,
 			"systems": systems_,
 		})
 
@@ -18169,7 +18169,7 @@ func (v IosValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, dia
 		attributeTypes,
 		map[string]attr.Value{
 			"any": v.Any,
-			"os":  os_,
+			"os": os_,
 		})
 
 	return objVal, diags
@@ -21184,7 +21184,7 @@ func (v OsVersionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		map[string]attr.Value{
 			"enabled": v.Enabled,
 			"linux":   linux,
-			"mac_os":  macOs_,
+			"mac_os": macOs_,
 			"negate":  v.Negate,
 			"windows": windows,
 		})
@@ -22466,7 +22466,7 @@ func (v MacOs_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"any":      v.Any,
+			"any":       v.Any,
 			"versions": versions_,
 		})
 
@@ -23314,7 +23314,7 @@ func (v WindowsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue,
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"any":      v.Any,
+			"any":        v.Any,
 			"versions": versions__,
 		})
 
@@ -26452,9 +26452,9 @@ func (v RunningProcessesValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"enabled": v.Enabled,
-			"mac_os":  macOs__,
-			"negate":  v.Negate,
+			"enabled":  v.Enabled,
+			"mac_os": macOs__,
+			"negate":   v.Negate,
 			"win":     win_,
 		})
 

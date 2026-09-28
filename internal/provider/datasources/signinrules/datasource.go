@@ -104,6 +104,8 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 	pageInfo, d3 := gen.NewPageInfoValue(gen.PageInfoValue{}.AttributeTypes(ctx), map[string]attr.Value{
 		"cursor":        types.StringValue(page.Cursor),
 		"has_next_page": types.BoolValue(page.HasNextPage),
+		// Counts policy items, so it includes sections and will exceed len(data).
+		"total_count": core.Int64OrNull(page.TotalCount),
 	})
 	resp.Diagnostics.Append(d3...)
 	if resp.Diagnostics.HasError() {
