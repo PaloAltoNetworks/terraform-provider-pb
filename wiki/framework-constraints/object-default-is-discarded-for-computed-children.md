@@ -1,8 +1,12 @@
 # Framework constraint: an object `Default` is discarded for computed children
 
 ## Background
-`MarkComputedNilsAsUnknown` marks an attribute as `"(known after apply)"` when it is unconfigured, `Computed`, and has no schema `Default` (see `wiki/framework-constraints/mark-computed-nils-as-unknown.md`).
-The documented escape is to give the attribute a `Default`. For a nested object that means `objectdefault.StaticValue`, which is what the [Default](https://developer.hashicorp.com/terraform/plugin/framework/resources/default) page and the behavior table in [framework#726](https://github.com/hashicorp/terraform-plugin-framework/issues/726) describe.
+`MarkComputedNilsAsUnknown` marks an attribute as `"(known after apply)"` when it is:
+- unconfigured
+- `Computed`
+- has no schema `Default` (see `wiki/framework-constraints/mark-computed-nils-as-unknown.md`). 
+
+The documented escape is to give the attribute a `Default`. For a nested object that means `objectdefault.StaticValue`, which the [Default](https://developer.hashicorp.com/terraform/plugin/framework/resources/default) page presents as an ordinary thing to do.
 
 `pb_sign_in_rule` has a `scope` attribute — five dimensions (`users`, `locations`, `public_ips`, `private_ips`, `device_groups`), each an object of an `is_any` bool and one or two id lists. Every level is `Optional+Computed`, so an unconfigured `scope` is `(known after apply)` on every plan.
 
