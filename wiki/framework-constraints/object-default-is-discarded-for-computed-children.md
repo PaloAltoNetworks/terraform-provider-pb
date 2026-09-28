@@ -10,7 +10,8 @@ The documented solution is to give the attribute a `Default`. <br/>
 For a nested object that means `objectdefault.StaticValue`, which the [docs](https://developer.hashicorp.com/terraform/plugin/framework/resources/default) page presents as an ordinary thing to do. **It doesn't work.**
 
 ## Constraint/Behavior
-A `Default` only suppresses `"(known after apply)"` for the attribute carrying it. `MarkComputedNilsAsUnknown` visits each attribute independently, so it keeps the object the default populated, then re-marks every computed child unknown.
+A `Default` only suppresses `"(known after apply)"` for the attribute carrying it. <br/>
+Child-attributes of an object are treated as completely different attributes, so unless they have their own `Default`, they are also marked as `"(known after apply)"`.
 
 Measured on `pb_sign_in_rule`, with no `scope` configured:
 
@@ -28,5 +29,5 @@ Only the last row plans. Defaulting the leaves is not a substitute for defaultin
 Minimal reproduction: https://github.com/nirkahana8/terraform-provider-hashicups-defaultbug-repro/tree/defaultbug-repro/defaultbug-repro
 
 ## Impact
-There's no way to define an object default in the schema.
-Attaching a default value to an object should be done using a resource-level plan-modifier
+1. There's no way to define an object default in the schema.
+2. Attaching a default value to an object should be done using a resource-level plan-modifier
