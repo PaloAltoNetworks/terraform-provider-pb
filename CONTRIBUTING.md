@@ -245,7 +245,7 @@ cannot, because creating them concurrently in one tenant makes the API fail with
 attribute inside an `Optional` object, which makes the object impossible to plan
 as absent because Terraform's deep merge always has to produce a value for the
 required child. The fix belongs in the spec transforms
-(`scripts/codegen/transforms/soften_conditionally_required.py`), not in Go.
+(`scripts/transforms/soften_conditionally_required.py`), not in Go.
 
 ## Running things
 

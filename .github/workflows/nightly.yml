@@ -1,7 +1,7 @@
 # Nightly regeneration and acceptance run against the staging tenant.
 #
-# Separate from test.yml because both halves need things a pull request cannot
-# have: the upstream OpenAPI spec, and credentials for a real tenant. Pull
+# Separate from test.yml because the acceptance half needs something a pull
+# request cannot have: credentials for a real tenant. Pull
 # requests from forks get neither, which is why the acceptance job here fails
 # loudly when credentials are absent rather than skipping — a suite where every
 # TestAcc* skips still exits 0, and that is indistinguishable from a green run.
@@ -29,11 +29,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Regenerate from the live spec and report drift. This is the job that notices
-  # the API changing underneath us — a new field, a changed enum, a resource the
-  # generator starts or stops emitting.
-  schema-drift:
-    name: Schema drift
+  # Regenerate from the committed apispec.yml and fail if the result differs from
+  # what is committed. This does not watch the API — apispec.yml only changes when
+  # someone replaces it — it catches a spec or generator_config edit that was
+  # pushed without the regenerated output.
+  regenerated-output:
+    name: Generated code matches the spec
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,21 +49,18 @@ jobs:
         run: |
           go install github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@latest
           go install github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@latest
-          python3 -m pip install --quiet httpie
 
-      - name: Regenerate from the live spec
-        env:
-          PB_SPEC_URL: ${{ vars.PB_SPEC_URL || 'https://idm.staging.talon-sec.com/oas-mtls-federated' }}
+      - name: Regenerate from the committed spec
         run: make generate-schemas
 
       - name: Report drift
         run: |
-          if git diff --quiet -- internal/generated generator_config.yml; then
-            echo "No drift: generated code matches the live spec."
+          if git diff --quiet -- internal/generated provider_code_spec.json; then
+            echo "Generated code matches apispec.yml."
             exit 0
           fi
-          echo "::warning::The live spec no longer matches the committed generated code."
-          git diff --compact-summary -- internal/generated
+          echo "::warning::internal/generated or provider_code_spec.json is not what apispec.yml produces."
+          git diff --compact-summary -- internal/generated provider_code_spec.json
           echo
           echo "Run 'make generate-schemas' locally, review, and commit."
           exit 1
@@ -72,7 +70,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: regenerated-schemas
-          path: internal/generated/
+          path: |
+            internal/generated/
+            provider_code_spec.json
           retention-days: 7
 
   # The real acceptance suite, against staging. test.yml cannot do this: it runs

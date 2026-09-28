@@ -82,7 +82,7 @@ diff artifact; git renders it inside the API MR.
 
 ## Pipeline split
 
-`scripts/codegen/generate.sh` steps 1–14 split across the two repos:
+`scripts/generate.sh` steps 1–13 split across the two repos:
 
 - **cloud-apps, steps 1–12** — fetch spec, 4 pre-IR transforms,
   `tfplugingen-openapi`, then `escape_go_keywords`, `honor_write_only`,
