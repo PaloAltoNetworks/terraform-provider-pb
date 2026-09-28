@@ -6,46 +6,27 @@
 - `Computed`
 - has no schema `Default` (see `wiki/framework-constraints/mark-computed-nils-as-unknown.md`). 
 
-The documented escape is to give the attribute a `Default`. For a nested object that means `objectdefault.StaticValue`, which the [Default](https://developer.hashicorp.com/terraform/plugin/framework/resources/default) page presents as an ordinary thing to do.
-
-`pb_sign_in_rule` has a `scope` attribute — five dimensions (`users`, `locations`, `public_ips`, `private_ips`, `device_groups`), each an object of an `is_any` bool and one or two id lists. Every level is `Optional+Computed`, so an unconfigured `scope` is `(known after apply)` on every plan.
+The documented solution is to give the attribute a `Default`. <br/>
+For a nested object that means `objectdefault.StaticValue`, which the [docs](https://developer.hashicorp.com/terraform/plugin/framework/resources/default) page presents as an ordinary thing to do. **It doesn't work.**
 
 ## Constraint/Behavior
-A `Default` only suppresses `"(known after apply)"` for the exact attribute carrying it. `MarkComputedNilsAsUnknown` visits every attribute independently, so it keeps the object the default just populated and then re-marks each computed child unknown, discarding the child values the default supplied.
+A `Default` only suppresses `"(known after apply)"` for the attribute carrying it. `MarkComputedNilsAsUnknown` visits each attribute independently, so it keeps the object the default populated, then re-marks every computed child unknown.
 
-Measured against the staging tenant, on a rule with no `scope` in the configuration:
+Measured on `pb_sign_in_rule`, with no `scope` configured:
 
 | `Default` attached to | planned `scope` |
 |---|---|
 | nothing | `scope = (known after apply)` |
 | `scope` | `scope = { users = (known after apply), … }` |
-| `scope` + the five dimensions | `scope = { users = { is_any = (known after apply), users = (known after apply) }, … }` |
-| `scope` + dimensions + all 11 leaves | fully concrete: `is_any = true`, every list `[]` |
+| `scope` + the five dimensions | `scope = { users = { is_any = (known after apply), … }, … }` |
+| `scope` + dimensions + all 11 leaves | concrete: `is_any = true`, every list `[]` |
 
-**Object-level defaults are not supported.** Only the last row produces a usable plan, and it does not get there with an object default — it gets there because every leaf carries one of its own.
+Only the last row plans. Defaulting the leaves is not a substitute for defaulting the object:
+- An **object** default fires only when the whole object is null, so it can never contradict configuration.
+- A **leaf** default fires whenever that leaf is null, including beside configured siblings. It is correct only where the leaf has one unconditional value — `scope.users.is_any` does not, and a static `true` plans an empty list over a configured one.
 
-Defaulting the leaves is not the same thing as defaulting the object, and is not a substitute for it:
-
-- An **object** default fires only when the entire object is null in configuration. Its contents can never contradict the practitioner, because if they wrote any part of the object the default does not run. Attaching one is safe even when the leaves inside it vary.
-- A **leaf** default fires whenever that leaf is null, including when its siblings *are* configured. It is only correct when the leaf has exactly one default value, unconditionally, regardless of what the practitioner wrote next to it.
-
-Written up with a minimal `hashicups` reproduction here: https://github.com/nirkahana8/terraform-provider-hashicups-defaultbug-repro/tree/defaultbug-repro/defaultbug-repro
+Minimal reproduction: https://github.com/nirkahana8/terraform-provider-hashicups-defaultbug-repro/tree/defaultbug-repro/defaultbug-repro
 
 ## Impact
-`scope` is exactly the case where defaulting the leaves is wrong. `is_any` has no unconditional default: the API sets it to `false` when a list is given, and `ScopeToPlan` in `internal/provider/shared/scope.go` encodes the same rule — if `is_any` is true the dimension is rewritten with an empty list.
-
-Attaching `booldefault.StaticBool(true)` to `scope.users.is_any` therefore corrupts any rule that configures a list. A rule with `scope = { users = { users = [...] } }` fails its plan:
-
-```
-Error: Provider produced invalid plan
-
-Provider ... planned an invalid value for pb_sign_in_rule.allow_corp.scope.users.users:
-planned value cty.ListValEmpty(cty.String) does not match config value
-cty.ListVal([]cty.Value{cty.StringVal("0UR..."), cty.StringVal("0UR...")}).
-```
-
-A leaf `Default` is a constant, so it cannot express "true only when no list was configured" — which is what `is_any` means. An object default on `scope` *could* express it, since it would only ever fire on a fully absent `scope`, but the framework discards it.
-
-So `scope` gets no default at all. An unconfigured `scope` stays `(known after apply)` on create. On update it does not appear, because `getScopePlan` in `internal/provider/resources/signinrule/plan.go` returns the prior scope when nothing is configured — resource-level plan modification, per `wiki/decisions/use-resource-level-plan-modifiers.md`.
-
-Use a leaf `Default` only where that leaf's value is constant and independent of its siblings. Do not reach for one to work around a discarded object default.
+There's no way to define an object default in the schema.
+Attaching a default value to an object should be done using a resource-level plan-modifier
