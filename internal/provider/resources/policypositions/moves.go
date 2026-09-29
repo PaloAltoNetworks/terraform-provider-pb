@@ -25,6 +25,11 @@ const (
 )
 
 // Validate checks the declared list on its own, before anything is fetched.
+//
+// Only what needs resolved ids lives here. Priorities are literals and are
+// checked at plan time by ValidateConfig; an id is usually a reference to
+// another resource and is unknown until apply, so a duplicate or a misplaced
+// section child cannot be seen any earlier.
 func Validate(declared []Item) error {
 	if len(declared) == 0 {
 		return fmt.Errorf("positions must not be empty")
@@ -32,45 +37,12 @@ func Validate(declared []Item) error {
 
 	seen := make(map[string]struct{}, len(declared))
 	for _, d := range declared {
-		if d.Type != TypeRule && d.Type != TypeSection {
-			return fmt.Errorf("item %q has type %q, expected %q or %q", d.Id, d.Type, TypeRule, TypeSection)
-		}
 		if _, dup := seen[d.Id]; dup {
 			return fmt.Errorf("item %q is listed more than once", d.Id)
 		}
 		seen[d.Id] = struct{}{}
-		if d.Type == TypeSection && d.SectionId != "" {
-			return fmt.Errorf("section %q must not set section_id: a section is always top level", d.Id)
-		}
-	}
-	if err := validateContiguousPriorities(declared); err != nil {
-		return err
 	}
 	return validateCorrectSectionChildren(declared)
-}
-
-// Priorities must be exactly 1..N. The API numbers positions that way — a
-// policy's items are a 1-based flat list — so anything else is a numbering the
-// server cannot hold, and the value would come straight back changed.
-//
-// `declared` is already sorted by priority, so this only has to check that the
-// nth item is n.
-func validateContiguousPriorities(declared []Item) error {
-	for i, d := range declared {
-		want := int64(i + 1)
-		if d.Priority == want {
-			continue
-		}
-		if i > 0 && d.Priority == declared[i-1].Priority {
-			return fmt.Errorf("items %q and %q both have priority %d; priorities must be unique",
-				declared[i-1].Id, d.Id, d.Priority)
-		}
-		return fmt.Errorf(
-			"item %q has priority %d, expected %d: priorities must run 1..%d with no gaps, "+
-				"because that is how the API numbers positions",
-			d.Id, d.Priority, want, len(declared))
-	}
-	return nil
 }
 
 // A declared section's rules must form one unbroken run immediately after it:

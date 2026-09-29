@@ -22,9 +22,10 @@ import (
 const Label = "Policy Positions"
 
 var (
-	_ resource.Resource                = (*Resource)(nil)
-	_ resource.ResourceWithConfigure   = (*Resource)(nil)
-	_ resource.ResourceWithImportState = (*Resource)(nil)
+	_ resource.Resource                   = (*Resource)(nil)
+	_ resource.ResourceWithConfigure      = (*Resource)(nil)
+	_ resource.ResourceWithImportState    = (*Resource)(nil)
+	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -203,4 +204,61 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+func (r Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var data Model
+
+	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
+
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	rulesAndSections := CombineRulesAndSections(data.Rule, data.Section)
+	err := ValidateSequentialPriority(rulesAndSections)
+	if err != nil {
+		resp.Diagnostics.AddError(
+			"Invalid priority",
+			err.Error(),
+		)
+	}
+
+}
+
+func CombineRulesAndSections(rules []RuleModel, sections []SectionModel) []PolicyItem {
+	rulesAndSections := make([]PolicyItem, 0, len(rules)+len(sections))
+	for _, rule := range rules {
+		rulesAndSections = append(rulesAndSections, PolicyItem{Type: "Rule", Position: rule.Priority.ValueInt64()})
+	}
+	for _, section := range sections {
+		rulesAndSections = append(rulesAndSections, PolicyItem{Type: "Section", Position: section.Priority.ValueInt64()})
+		for _, rule := range section.Rule {
+			rulesAndSections = append(rulesAndSections, PolicyItem{Type: "Rule", Position: rule.Priority.ValueInt64()})
+		}
+	}
+	return rulesAndSections
+}
+
+// ValidateSequentialPriority checks that priorities strictly range from 1 to N without gaps or duplicates.
+func ValidateSequentialPriority(items []PolicyItem) error {
+	n := int64(len(items))
+	if n == 0 {
+		return nil
+	}
+
+	seen := make([]bool, n+1) // 1-indexed slice to track seen priorities
+	for _, item := range items {
+		p := item.Position
+
+		if p < 1 || p > n {
+			return fmt.Errorf("invalid priority %d for item: must be between 1 and %d", p, n)
+		}
+		if seen[p] {
+			return fmt.Errorf("duplicate priority %d found on %s", p, item.Type)
+		}
+
+		seen[p] = true
+	}
+
+	return nil
 }
