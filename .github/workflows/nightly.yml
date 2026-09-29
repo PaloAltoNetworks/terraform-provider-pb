@@ -29,10 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Regenerate from the committed apispec.yml and fail if the result differs from
-  # what is committed. This does not watch the API — apispec.yml only changes when
-  # someone replaces it — it catches a spec or generator_config edit that was
-  # pushed without the regenerated output.
+  # Fails when internal/generated is not what apispec.yml produces, i.e. a spec
+  # or generator_config edit pushed without the regenerated output.
   regenerated-output:
     name: Generated code matches the spec
     runs-on: ubuntu-latest

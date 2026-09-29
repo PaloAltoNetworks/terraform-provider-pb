@@ -46,7 +46,7 @@ Read-Only:
 - `name` (String) The name or title of the rule or section.
 - `position` (Number)
 - `section` (Attributes) The section this rule belongs to. Null if it's a top-level rule. (see [below for nested schema](#nestedatt--data--section))
-- `type_` (String) Selects which of the following is set: id, name, position, description, evaluationOrder, mode, section.
+- `type` (String) Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.
 
 <a id="nestedatt--data--section"></a>
 ### Nested Schema for `data.section`
@@ -65,3 +65,4 @@ Read-Only:
 
 - `cursor` (String) When paginating forwards, the cursor to continue.
 - `has_next_page` (Boolean) When paginating forwards, are there more items?
+- `total_count` (Number) Total number of items across all pages. Populated on the first page by default; set includeTotalCount to override.

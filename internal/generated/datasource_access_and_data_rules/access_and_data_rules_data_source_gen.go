@@ -124,7 +124,7 @@ func AccessAndDataRulesDataSourceSchema(ctx context.Context) schema.Schema {
 							Description:         "The section this rule belongs to. Null if it's a top-level rule.",
 							MarkdownDescription: "The section this rule belongs to. Null if it's a top-level rule.",
 						},
-						"type_": schema.StringAttribute{
+						"type": schema.StringAttribute{
 							Computed:            true,
 							Description:         "Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.",
 							MarkdownDescription: "Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.",
@@ -501,7 +501,7 @@ func (t DataType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue)
 			fmt.Sprintf(`section expected to be basetypes.ObjectValue, was: %T`, sectionAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -725,7 +725,7 @@ func NewDataValue(attributeTypes map[string]attr.Type, attributes map[string]att
 			fmt.Sprintf(`section expected to be basetypes.ObjectValue, was: %T`, sectionAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -835,7 +835,7 @@ type DataValue struct {
 	Name            basetypes.StringValue `tfsdk:"name"`
 	Position        basetypes.Int64Value  `tfsdk:"position"`
 	Section         basetypes.ObjectValue `tfsdk:"section"`
-	Type_           basetypes.StringValue `tfsdk:"type_"`
+	Type_           basetypes.StringValue `tfsdk:"type"`
 	state           attr.ValueState
 }
 
@@ -854,7 +854,7 @@ func (v DataValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 	attrTypes["section"] = basetypes.ObjectType{
 		AttrTypes: SectionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["type_"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["type"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
@@ -924,7 +924,7 @@ func (v DataValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["type_"] = val
+		vals["type"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -986,7 +986,7 @@ func (v DataValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 		"section": basetypes.ObjectType{
 			AttrTypes: SectionValue{}.AttributeTypes(ctx),
 		},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -1007,7 +1007,7 @@ func (v DataValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 			"name":             v.Name,
 			"position":         v.Position,
 			"section":          section,
-			"type_":            v.Type_,
+			"type":            v.Type_,
 		})
 
 	return objVal, diags
@@ -1082,7 +1082,7 @@ func (v DataValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		"section": basetypes.ObjectType{
 			AttrTypes: SectionValue{}.AttributeTypes(ctx),
 		},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 }
 

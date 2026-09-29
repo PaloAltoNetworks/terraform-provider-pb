@@ -337,12 +337,6 @@ skipped by prefix.
 registered resource now has both. The template's `pb_example` scaffolding is
 gone — it documented a resource that never existed.
 
-`type_` and `import_` appear in the docs as attribute names. They are the
-Go-keyword escapes from `escape_go_keywords.py` pass 1, not the dedup suffixes
-that issue 11 removed, and they are load-bearing: the generator cannot emit a Go
-field called `type`. They are the one place the implementation still shows
-through to practitioners.
-
 CI is split by what it can reach:
 
 - `test.yml` runs on pull requests: build, lint, docs-drift, and **unit tests

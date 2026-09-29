@@ -1073,7 +1073,7 @@ func CustomizationRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Popup extensions & Notifications step configuration.",
 										MarkdownDescription: "Popup extensions & Notifications step configuration.",
 									},
-									"import_": schema.SingleNestedAttribute{
+									"import": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"enabled": schema.BoolAttribute{
 												Computed:            true,
@@ -23681,7 +23681,7 @@ func (t StepsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue
 			fmt.Sprintf(`extension expected to be basetypes.ObjectValue, was: %T`, extensionAttribute))
 	}
 
-	import_Attribute, ok := attributes["import_"]
+	import_Attribute, ok := attributes["import"]
 
 	if !ok {
 		diags.AddError(
@@ -23905,7 +23905,7 @@ func NewStepsValue(attributeTypes map[string]attr.Type, attributes map[string]at
 			fmt.Sprintf(`extension expected to be basetypes.ObjectValue, was: %T`, extensionAttribute))
 	}
 
-	import_Attribute, ok := attributes["import_"]
+	import_Attribute, ok := attributes["import"]
 
 	if !ok {
 		diags.AddError(
@@ -24100,7 +24100,7 @@ var _ basetypes.ObjectValuable = StepsValue{}
 type StepsValue struct {
 	Customize       basetypes.ObjectValue `tfsdk:"customize"`
 	Extension       basetypes.ObjectValue `tfsdk:"extension"`
-	Import_         basetypes.ObjectValue `tfsdk:"import_"`
+	Import_         basetypes.ObjectValue `tfsdk:"import"`
 	Mobile          basetypes.ObjectValue `tfsdk:"mobile"`
 	PasswordManager basetypes.ObjectValue `tfsdk:"password_manager"`
 	Policy          basetypes.ObjectValue `tfsdk:"policy"`
@@ -24121,7 +24121,7 @@ func (v StepsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 	attrTypes["extension"] = basetypes.ObjectType{
 		AttrTypes: ExtensionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["import_"] = basetypes.ObjectType{
+	attrTypes["import"] = basetypes.ObjectType{
 		AttrTypes: Import_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["mobile"] = basetypes.ObjectType{
@@ -24168,7 +24168,7 @@ func (v StepsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["import_"] = val
+		vals["import"] = val
 
 		val, err = v.Mobile.ToTerraformValue(ctx)
 
@@ -24414,7 +24414,7 @@ func (v StepsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 		"extension": basetypes.ObjectType{
 			AttrTypes: ExtensionValue{}.AttributeTypes(ctx),
 		},
-		"import_": basetypes.ObjectType{
+		"import": basetypes.ObjectType{
 			AttrTypes: Import_Value{}.AttributeTypes(ctx),
 		},
 		"mobile": basetypes.ObjectType{
@@ -24447,7 +24447,7 @@ func (v StepsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 		map[string]attr.Value{
 			"customize":        customize,
 			"extension":        extension,
-			"import_":          import_,
+			"import":          import_,
 			"mobile":           mobile,
 			"password_manager": passwordManager,
 			"policy":           policy,
@@ -24524,7 +24524,7 @@ func (v StepsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		"extension": basetypes.ObjectType{
 			AttrTypes: ExtensionValue{}.AttributeTypes(ctx),
 		},
-		"import_": basetypes.ObjectType{
+		"import": basetypes.ObjectType{
 			AttrTypes: Import_Value{}.AttributeTypes(ctx),
 		},
 		"mobile": basetypes.ObjectType{

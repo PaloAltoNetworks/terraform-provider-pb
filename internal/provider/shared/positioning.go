@@ -56,11 +56,8 @@ type targetPlan struct {
 }
 
 type anchorPlan struct {
-	Id types.String `tfsdk:"id"`
-	// type_ carries the trailing underscore the code generator adds to escape a
-	// Go keyword. It is one of the few places the implementation shows through
-	// to practitioners; see KNOWN_ISSUES.md #12.
-	Type types.String `tfsdk:"type_"`
+	Id   types.String `tfsdk:"id"`
+	Type types.String `tfsdk:"type"`
 }
 
 // PositioningToBody converts a planned positioning into the request payload,

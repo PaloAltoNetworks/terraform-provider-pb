@@ -1192,7 +1192,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 														Optional: true,
 														Computed: true,
 													},
-													"type_": schema.StringAttribute{
+													"type": schema.StringAttribute{
 														Optional:            true,
 														Computed:            true,
 														Description:         "Registry value type",
@@ -25205,7 +25205,7 @@ func (t ValuesType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -25334,7 +25334,7 @@ func NewValuesValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -25434,7 +25434,7 @@ var _ basetypes.ObjectValuable = ValuesValue{}
 type ValuesValue struct {
 	Data  basetypes.StringValue `tfsdk:"data"`
 	Name  basetypes.StringValue `tfsdk:"name"`
-	Type_ basetypes.StringValue `tfsdk:"type_"`
+	Type_ basetypes.StringValue `tfsdk:"type"`
 	state attr.ValueState
 }
 
@@ -25446,7 +25446,7 @@ func (v ValuesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 
 	attrTypes["data"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["type_"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["type"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
@@ -25476,7 +25476,7 @@ func (v ValuesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["type_"] = val
+		vals["type"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -25510,7 +25510,7 @@ func (v ValuesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 	attributeTypes := map[string]attr.Type{
 		"data":  basetypes.StringType{},
 		"name":  basetypes.StringType{},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -25526,7 +25526,7 @@ func (v ValuesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		map[string]attr.Value{
 			"data":  v.Data,
 			"name":  v.Name,
-			"type_": v.Type_,
+			"type": v.Type_,
 		})
 
 	return objVal, diags
@@ -25574,7 +25574,7 @@ func (v ValuesValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"data":  basetypes.StringType{},
 		"name":  basetypes.StringType{},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 }
 

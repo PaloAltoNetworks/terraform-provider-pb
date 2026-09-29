@@ -185,7 +185,7 @@ func RowToState(item Item, attrTypes map[string]attr.Type, diags *diag.Diagnosti
 		"name":        types.StringValue(item.Name),
 		"mode":        core.StringOrNull(item.Mode),
 		"description": core.StringOrNull(item.Description),
-		"type_":       types.StringValue(item.Type),
+		"type":        types.StringValue(item.Type),
 		// Both orderings are exposed: position counts sections too and so has
 		// gaps once the listing is filtered to rules, while evaluation_order is
 		// the contiguous order rules are applied in.

@@ -6,12 +6,8 @@
 # Produces internal/generated/ (per-resource packages with generated Schema and
 # Model types). The hand-written CRUD under internal/provider is untouched.
 #
-# Two committed files belong to this pipeline:
-#   apispec.yml              production's spec, exactly as published. Never written to.
-#   provider_code_spec.json  the IR: written by tfplugingen-openapi, then edited
-#                            in place by the IR transforms. Review its diff.
-#
-# Nothing is fetched. To move to a newer spec, replace apispec.yml and re-run.
+# Reads the committed apispec.yml and writes the committed provider_code_spec.json.
+# Nothing is fetched: to move to a newer spec, replace apispec.yml and re-run.
 #
 # Requires: python3 and tfplugingen-openapi / tfplugingen-framework:
 #   go install github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@latest
@@ -40,8 +36,7 @@ echo "[1/13] yaml → json…"
 PY="$TMP/v/bin/python"
 "$PY" -c "import yaml,json; json.dump(yaml.safe_load(open('$SPEC')), open('$TMP/spec.json','w'))"
 
-# Steps 2-5 rewrite the spec. Each writes a throwaway clone under $TMP, so
-# apispec.yml stays as published and its diff only ever shows a real API change.
+# Steps 2-5 clone the spec into $TMP; apispec.yml itself is never written to.
 
 echo "[2/13] flatten allOf (codegen-prep)…"
 "$PY" "$TRANSFORMS/flatten_allof.py" "$TMP/spec.json" "$TMP/spec-flat.json"
@@ -64,8 +59,7 @@ echo "[5/13] give untyped properties a concrete type…"
 echo "[6/13] tfplugingen-openapi → ${IR}…"
 tfplugingen-openapi generate --config generator_config.yml --output "$IR" "$TMP/spec-ready.json"
 
-# Steps 7-11 edit $IR in place. Step 6 rewrites it from scratch on every run, so
-# re-running cannot compound their edits.
+# Steps 7-11 edit $IR in place; step 6 rewrites it from scratch each run.
 
 echo "[7/13] sanitize IR: escape Go keywords + de-dup nested type names…"
 # Works around tfplugingen-framework #76/#77 (reserved-keyword crash) and

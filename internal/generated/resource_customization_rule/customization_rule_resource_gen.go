@@ -1628,7 +1628,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Popup extensions & Notifications step configuration.",
 										MarkdownDescription: "Popup extensions & Notifications step configuration.",
 									},
-									"import_": schema.SingleNestedAttribute{
+									"import": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"enabled": schema.BoolAttribute{
 												Optional:            true,
@@ -2338,7 +2338,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											stringvalidator.RegexMatches(regexp.MustCompile("^0[A-Z]{2}[0-9A-Z]{26}$"), ""),
 										},
 									},
-									"type_": schema.StringAttribute{
+									"type": schema.StringAttribute{
 										Optional: true,
 										Computed: true,
 										Validators: []validator.String{
@@ -24524,7 +24524,7 @@ func (t StepsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue
 			fmt.Sprintf(`extension expected to be basetypes.ObjectValue, was: %T`, extensionAttribute))
 	}
 
-	import_Attribute, ok := attributes["import_"]
+	import_Attribute, ok := attributes["import"]
 
 	if !ok {
 		diags.AddError(
@@ -24748,7 +24748,7 @@ func NewStepsValue(attributeTypes map[string]attr.Type, attributes map[string]at
 			fmt.Sprintf(`extension expected to be basetypes.ObjectValue, was: %T`, extensionAttribute))
 	}
 
-	import_Attribute, ok := attributes["import_"]
+	import_Attribute, ok := attributes["import"]
 
 	if !ok {
 		diags.AddError(
@@ -24943,7 +24943,7 @@ var _ basetypes.ObjectValuable = StepsValue{}
 type StepsValue struct {
 	Customize       basetypes.ObjectValue `tfsdk:"customize"`
 	Extension       basetypes.ObjectValue `tfsdk:"extension"`
-	Import_         basetypes.ObjectValue `tfsdk:"import_"`
+	Import_         basetypes.ObjectValue `tfsdk:"import"`
 	Mobile          basetypes.ObjectValue `tfsdk:"mobile"`
 	PasswordManager basetypes.ObjectValue `tfsdk:"password_manager"`
 	Policy          basetypes.ObjectValue `tfsdk:"policy"`
@@ -24964,7 +24964,7 @@ func (v StepsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 	attrTypes["extension"] = basetypes.ObjectType{
 		AttrTypes: ExtensionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["import_"] = basetypes.ObjectType{
+	attrTypes["import"] = basetypes.ObjectType{
 		AttrTypes: Import_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["mobile"] = basetypes.ObjectType{
@@ -25011,7 +25011,7 @@ func (v StepsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["import_"] = val
+		vals["import"] = val
 
 		val, err = v.Mobile.ToTerraformValue(ctx)
 
@@ -25257,7 +25257,7 @@ func (v StepsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 		"extension": basetypes.ObjectType{
 			AttrTypes: ExtensionValue{}.AttributeTypes(ctx),
 		},
-		"import_": basetypes.ObjectType{
+		"import": basetypes.ObjectType{
 			AttrTypes: Import_Value{}.AttributeTypes(ctx),
 		},
 		"mobile": basetypes.ObjectType{
@@ -25290,7 +25290,7 @@ func (v StepsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 		map[string]attr.Value{
 			"customize":        customize,
 			"extension":        extension,
-			"import_":          import_,
+			"import":          import_,
 			"mobile":           mobile,
 			"password_manager": passwordManager,
 			"policy":           policy,
@@ -25367,7 +25367,7 @@ func (v StepsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 		"extension": basetypes.ObjectType{
 			AttrTypes: ExtensionValue{}.AttributeTypes(ctx),
 		},
-		"import_": basetypes.ObjectType{
+		"import": basetypes.ObjectType{
 			AttrTypes: Import_Value{}.AttributeTypes(ctx),
 		},
 		"mobile": basetypes.ObjectType{
@@ -35328,7 +35328,7 @@ func (t AnchorType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -35438,7 +35438,7 @@ func NewAnchorValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -35536,7 +35536,7 @@ var _ basetypes.ObjectValuable = AnchorValue{}
 
 type AnchorValue struct {
 	Id    basetypes.StringValue `tfsdk:"id"`
-	Type_ basetypes.StringValue `tfsdk:"type_"`
+	Type_ basetypes.StringValue `tfsdk:"type"`
 	state attr.ValueState
 }
 
@@ -35547,7 +35547,7 @@ func (v AnchorValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 	var err error
 
 	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["type_"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["type"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
@@ -35569,7 +35569,7 @@ func (v AnchorValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["type_"] = val
+		vals["type"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -35602,7 +35602,7 @@ func (v AnchorValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 
 	attributeTypes := map[string]attr.Type{
 		"id":    basetypes.StringType{},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -35617,7 +35617,7 @@ func (v AnchorValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		attributeTypes,
 		map[string]attr.Value{
 			"id":    v.Id,
-			"type_": v.Type_,
+			"type": v.Type_,
 		})
 
 	return objVal, diags
@@ -35660,7 +35660,7 @@ func (v AnchorValue) Type(ctx context.Context) attr.Type {
 func (v AnchorValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"id":    basetypes.StringType{},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 }
 
