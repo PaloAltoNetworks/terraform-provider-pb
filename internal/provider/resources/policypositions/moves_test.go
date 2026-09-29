@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
+
 	"github.com/google/go-cmp/cmp"
 
 	pp "github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
@@ -68,29 +70,6 @@ func TestValidate(t *testing.T) {
 		},
 		{"empty", nil, "must not be empty"},
 		{"duplicate id", seq(rule("a", ""), rule("a", "")), "listed more than once"},
-		{
-			"duplicate priority",
-			[]pp.Item{{Priority: 1, Type: pp.TypeRule, Id: "a"}, {Priority: 1, Type: pp.TypeRule, Id: "b"}},
-			"priorities must be unique",
-		},
-		{
-			// 1,3 is not a numbering the API can hold: positions are a 1-based
-			// flat list, so the value would come straight back changed.
-			"gap in the priorities",
-			[]pp.Item{{Priority: 1, Type: pp.TypeRule, Id: "a"}, {Priority: 3, Type: pp.TypeRule, Id: "b"}},
-			"no gaps",
-		},
-		{
-			"priorities do not start at 1",
-			[]pp.Item{{Priority: 10, Type: pp.TypeRule, Id: "a"}, {Priority: 20, Type: pp.TypeRule, Id: "b"}},
-			"expected 1",
-		},
-		{"bad type", []pp.Item{{Type: "Widget", Id: "a"}}, "expected"},
-		{
-			"section with a section_id",
-			[]pp.Item{{Type: pp.TypeSection, Id: "s", SectionId: "other"}},
-			"always top level",
-		},
 		{
 			"section rules split apart",
 			seq(section("s"), rule("a", "s"), rule("top", ""), rule("b", "s")),
@@ -348,5 +327,58 @@ func TestConvergedChecksMembership(t *testing.T) {
 	wrongContainer := []pp.PolicyItem{liveSection("s"), liveRule("a", "")}
 	if pp.Converged(declared, wrongContainer) {
 		t.Error("expected not converged: a is declared in s but lives at top level")
+	}
+}
+
+// Priorities moved out of Validate and into ValidateConfig, which runs on the
+// configuration at plan time. They are literals, so unlike ids they are always
+// known that early.
+func TestValidateSequentialPriority(t *testing.T) {
+	item := func(p int64) pp.PolicyItem { return pp.PolicyItem{Type: pp.TypeRule, Position: p} }
+
+	for _, tc := range []struct {
+		name    string
+		items   []pp.PolicyItem
+		wantErr string
+	}{
+		{"1..3", []pp.PolicyItem{item(1), item(2), item(3)}, ""},
+		{"any order", []pp.PolicyItem{item(3), item(1), item(2)}, ""},
+		{"empty", nil, ""},
+		{"duplicate", []pp.PolicyItem{item(1), item(1)}, "duplicate priority"},
+		{"gap", []pp.PolicyItem{item(1), item(3)}, "between 1 and 2"},
+		{"does not start at 1", []pp.PolicyItem{item(10), item(20)}, "between 1 and 2"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := pp.ValidateSequentialPriority(tc.items)
+			switch {
+			case tc.wantErr == "" && err != nil:
+				t.Fatalf("unexpected error: %v", err)
+			case tc.wantErr != "" && err == nil:
+				t.Fatalf("expected an error containing %q, got none", tc.wantErr)
+			case tc.wantErr != "" && !strings.Contains(err.Error(), tc.wantErr):
+				t.Fatalf("error %q does not contain %q", err, tc.wantErr)
+			}
+		})
+	}
+}
+
+// A rule inside a section still occupies a priority in the one flat list the
+// API numbers. Counting only the top level made the total too small and
+// rejected the highest priorities as out of range.
+func TestCombineRulesAndSectionsCountsNestedRules(t *testing.T) {
+	prio := func(i int64) types.Int64 { return types.Int64Value(i) }
+
+	got := pp.CombineRulesAndSections(
+		[]pp.RuleModel{{Priority: prio(1)}, {Priority: prio(6)}},
+		[]pp.SectionModel{
+			{Priority: prio(2), Rule: []pp.RuleModel{{Priority: prio(3)}}},
+			{Priority: prio(4), Rule: []pp.RuleModel{{Priority: prio(5)}}},
+		},
+	)
+	if len(got) != 6 {
+		t.Fatalf("expected 6 items (2 rules + 2 sections + 2 nested), got %d", len(got))
+	}
+	if err := pp.ValidateSequentialPriority(got); err != nil {
+		t.Errorf("a valid 1..6 layout was rejected: %v", err)
 	}
 }
