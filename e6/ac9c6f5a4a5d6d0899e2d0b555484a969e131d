@@ -1,0 +1,55 @@
+internal/generated/resource_device_group/device_group_resource_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 1195,25208,25337,25437,25449,25479,25513,25529,25577
+internal/generated/datasource_customization_rules/customization_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 87,381,605,715,734,804,866,887,962
+scripts/codegen/transforms/restore_attr_names.py
+  s_0b12620c7f1d07::t_57f346a14329ad 5,7-9,13,17-18
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 2334,36144,36254,36352,36363,36385,36418,36433,36476
+internal/provider/shared/positioning.go
+  s_0b12620c7f1d07::t_57f346a14329ad 59-60
+internal/generated/resource_security_section/security_section_resource_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 54,988,1098,1196,1207,1229,1262,1277,1320
+internal/generated/datasource_device_groups/device_groups_data_source_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 961,25801,25930,26030,26042,26072,26106,26122,26170
+internal/provider/shared/list.go
+  s_0b12620c7f1d07::t_57f346a14329ad 180
+scripts/codegen/transforms/escape_go_keywords.py
+  s_0b12620c7f1d07::t_57f346a14329ad 31-44,46,51,54,57,59,62,64,68,70,73,78,80,82,84,104-105,126-127,182,184,189-196
+internal/generated/datasource_access_and_data_rules/access_and_data_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 127,499,723,833,852,922,984,1005,1080
+internal/generated/resource_customization_section/customization_section_resource_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 54,988,1098,1196,1207,1229,1262,1277,1320
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 4041,59657,59767,59865,59876,59898,59931,59946,59989
+internal/generated/resource_access_and_data_section/access_and_data_section_resource_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 54,988,1098,1196,1207,1229,1262,1277,1320
+internal/generated/datasource_customization_rule/customization_rule_data_source_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 1334,29719,29943,30138,30159,30206,30452,30485,30562
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 2024,3067,30772,30996,31191,31212,31259,31505,31538,31615,46912,47022,47120,47131,47153,47186,47201,47244
+internal/generated/datasource_security_rules/security_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 87,381,605,715,734,804,866,887,962
+internal/generated/datasource_sign_in_rules/sign_in_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 87,381,605,715,734,804,866,887,962
+internal/generated/datasource_device_group/device_group_data_source_gen.go
+  s_0b12620c7f1d07::t_57f346a14329ad 958,24942,25071,25171,25183,25213,25247,25263,25311
+docs/data-sources/sign_in_rules.md
+  s_0b12620c7f1d07::t_57f346a14329ad 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e6ac9c6f5a4a5d6d0899e2d0b555484a969e131d",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
