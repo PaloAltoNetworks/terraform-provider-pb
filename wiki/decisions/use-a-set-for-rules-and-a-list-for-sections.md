@@ -48,11 +48,13 @@ Keep `rule` a `SetNestedBlock` and `section` a `ListNestedBlock`.
 ## What was rejected
 **A `MapNestedAttribute` keyed by id.** This is the only shape where identity is the id itself, so both editing a number and moving a block would render correctly. It fails on a hard requirement: creating rules and ordering them in one `terraform apply`. A map key must be known at plan time, and an id referencing a rule created in the same run is not. Terraform does not error — it marks the **whole attribute** unknown:
 ```
-  + resource "pb_policy_positions" "probe" {
-      + probe       = (known after apply)
+  + resource "pb_policy_positions" "sign_in" {
+      + rule        = (known after apply)
     }
 ```
 That happens whenever *any* one key is unknown, so adding a single rule to an established policy would blank the entire ordering in the plan, and `ValidateConfig` could not check priorities on that run.
+
+<br/>Measured, not assumed: a `MapNestedAttribute` was added to the resource in a throwaway worktree and planned against a rule being created in the same run. The output above is that plan, with the scratch attribute renamed to `rule` to match the design being described. Note Terraform raises no error for the unknown key — the model field has to be a `types.Map` to hold it at all, and a plain `map[string]T` fails with `"Received unknown value, however the target type cannot handle unknown values"`.
 
 **Making both a List, or both a Set.** Each swaps one bad rendering for another. Both-List regresses sections on the edit they actually get. Both-Set does not fix the rule rendering that prompted the question in the first place.
 
