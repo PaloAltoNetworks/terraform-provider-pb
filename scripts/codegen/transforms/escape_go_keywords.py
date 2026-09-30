@@ -28,47 +28,60 @@ def esc(name):
     return name + "_" if name in GO_KEYWORDS else name
 
 
-def walk_attr(attr):
+def record(name, escapes):
+    """Escape a keyword and note it, so restore_attr_names.py can undo it.
+
+    Only the generated Go identifier has to avoid the keyword. The attribute a
+    practitioner writes does not, and `type_` in HCL is an artefact of this
+    workaround rather than anything the API calls its field.
+    """
+    escaped = esc(name)
+    if escaped != name:
+        escapes[escaped] = name
+    return escaped
+
+
+def walk_attr(attr, escapes):
     """A schema attribute: {name, <kind>: {...}}. Rename + recurse into nesting."""
-    attr["name"] = esc(attr["name"])
+    attr["name"] = record(attr["name"], escapes)
     kind = next(k for k in attr if k != "name")
     body = attr[kind]
     if kind == "single_nested":
         for a in body.get("attributes", []):
-            walk_attr(a)
+            walk_attr(a, escapes)
     elif kind in ("list_nested", "set_nested", "map_nested"):
         for a in body.get("nested_object", {}).get("attributes", []):
-            walk_attr(a)
+            walk_attr(a, escapes)
     elif kind == "object":
         for a in body.get("attribute_types", []):
-            walk_typedesc(a)
+            walk_typedesc(a, escapes)
     elif kind in ("list", "set", "map"):
-        walk_elem(body.get("element_type", {}))
+        walk_elem(body.get("element_type", {}), escapes)
 
 
-def walk_typedesc(t):
+def walk_typedesc(t, escapes):
     """An object attribute_type entry: {name, <typedesc>}."""
-    t["name"] = esc(t["name"])
+    t["name"] = record(t["name"], escapes)
     kind = next(k for k in t if k != "name")
     if kind == "object":
         for a in t["object"].get("attribute_types", []):
-            walk_typedesc(a)
+            walk_typedesc(a, escapes)
     elif kind in ("list", "set", "map"):
-        walk_elem(t[kind].get("element_type", {}))
+        walk_elem(t[kind].get("element_type", {}), escapes)
 
 
-def walk_elem(et):
+def walk_elem(et, escapes):
     if not isinstance(et, dict):
         return
     if "object" in et:
         for a in et["object"].get("attribute_types", []):
-            walk_typedesc(a)
+            walk_typedesc(a, escapes)
     elif "list" in et:
-        walk_elem(et["list"].get("element_type", {}))
+        walk_elem(et["list"].get("element_type", {}), escapes)
     elif "set" in et:
-        walk_elem(et["set"].get("element_type", {}))
+        walk_elem(et["set"].get("element_type", {}), escapes)
     elif "map" in et:
-        walk_elem(et["map"].get("element_type", {}))
+        walk_elem(et["map"].get("element_type", {}), escapes)
 
 
 # ---------------------------------------------------------------------------
@@ -88,7 +101,8 @@ def walk_elem(et):
 # produces names like custom_dialog_text_______________. Every rename is
 # therefore recorded and undone on the generated Go afterwards by
 # restore_attr_names.py, which puts the attribute names back and leaves the type
-# names suffixed.
+# names suffixed. Pass 1's keyword escapes are recorded the same way, for the
+# same reason: only the Go identifier has to dodge the keyword.
 # ---------------------------------------------------------------------------
 
 NESTED_KINDS = {"single_nested", "list_nested", "set_nested", "map_nested"}
@@ -109,8 +123,8 @@ def pascal(name):
 def uniquify_attr(attr, used, renames):
     kind = next(k for k in attr if k != "name")
     if kind in NESTED_KINDS:
-        # base is the name as pass 1 left it, so a keyword escape (import_) is
-        # preserved and only the dedup suffix is recorded for removal.
+        # base is the name as pass 1 left it, so only the dedup suffix is
+        # recorded here; the caller composes it with pass 1's escape map.
         base = attr["name"]
         while pascal(attr["name"]) in used:
             attr["name"] += "_"
@@ -165,14 +179,21 @@ all_renames = {}
 for coll, prefix in (("resources", "resource"), ("datasources", "datasource")):
     for r in ir.get(coll, []):
         # Pass 1: escape Go keywords
+        escapes = {}
         for a in r["schema"]["attributes"]:
-            walk_attr(a)
+            walk_attr(a, escapes)
         # Pass 2: de-duplicate nested type names (per resource)
         used, renames = set(), {}
         for a in r["schema"]["attributes"]:
             uniquify_attr(a, used, renames)
-        if renames:
-            all_renames[f"{prefix}_{r['name']}"] = renames
+        # A dedup suffix can sit on top of a keyword escape (type -> type_ ->
+        # type__), so resolve each base through the escape map. The restore pass
+        # then gets one hop from the final name back to the spec's own.
+        merged = dict(escapes)
+        for final, base in renames.items():
+            merged[final] = escapes.get(base, base)
+        if merged:
+            all_renames[f"{prefix}_{r['name']}"] = merged
 # Pass 3: drop RE2-incompatible regex validators (whole IR)
 strip_bad_regex(ir)
 json.dump(ir, open(sys.argv[2], "w"))

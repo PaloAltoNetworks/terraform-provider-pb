@@ -2,18 +2,20 @@
 # Copyright (c) Palo Alto Networks, Inc.
 # SPDX-License-Identifier: MPL-2.0
 
-"""Undo the dedup suffixes on generated Terraform attribute names.
+"""Undo the '_' suffixes on generated Terraform attribute names.
 
-escape_go_keywords.py pass 2 appends '_' to an IR attribute name so that
-tfplugingen-framework emits a unique Go type for it. The generator derives both
+escape_go_keywords.py appends '_' to an IR attribute name for two reasons: to
+dodge a Go reserved word (type -> type_), and so tfplugingen-framework emits a
+unique Go type for a nested attribute. The generator derives both
 the Go type name and the Terraform attribute name from that one field, so the
 suffix leaks into the schema a practitioner writes against:
 
+    type_ = "Rule"
     custom_dialog_text_______________ = "..."     # 15 underscores
     running_processes = { win_ = [...], mac_os__ = [...] }
 
-Only the *type* name needs to be unique. This pass reads the rename map that
-pass 2 recorded and rewrites the attribute names back in the generated Go —
+Only the generated Go identifier needs either suffix. This pass reads the
+rename map and rewrites the attribute names back in the generated Go —
 schema keys, tfsdk tags, AttributeTypes keys and the paths in generated
 diagnostics — while leaving Win_Value, MacOs__Value and friends alone.
 
