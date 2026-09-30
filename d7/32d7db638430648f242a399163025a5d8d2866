@@ -1,0 +1,43 @@
+scripts/generate.sh
+  s_0b12620c7f1d07::t_98e35b0b6fd367 9-10,39,62
+.github/workflows/nightly.yml
+  s_0b12620c7f1d07::t_58d7c26cfc1dec 32-33
+.copywrite.hcl
+  s_0b12620c7f1d07::t_4b526dbd9630f8 24-25
+docs/data-sources/sign_in_rules.md
+  s_0b12620c7f1d07::t_e9ece497688339 49,68
+scripts/codegen/.cache/spec.yaml
+  s_0b12620c7f1d07::t_41c41901b59dfc 1-20049
+scripts/codegen/.cache/dedup_renames.json
+  s_0b12620c7f1d07::t_7d83a675ca893c 1-200
+scripts/codegen/.cache/provider_code_spec.json
+  s_0b12620c7f1d07::t_7adaa05c9abe73 1-32282
+scripts/codegen/.cache/provider_code_spec.san.json
+  s_0b12620c7f1d07::t_b796714cd0a188 1
+scripts/codegen/.cache/spec-flat.json
+  s_0b12620c7f1d07::t_d78430a53e48fe 1-30468
+scripts/codegen/.cache/spec-oneof.json
+  s_0b12620c7f1d07::t_76607f96bdc924 1-30922
+scripts/codegen/.cache/spec-ready.json
+  s_0b12620c7f1d07::t_58b35eed839f06 1-30928
+scripts/codegen/.cache/spec-scoped.json
+  s_0b12620c7f1d07::t_c079dac4af502c 1
+scripts/codegen/.cache/spec.json
+  s_0b12620c7f1d07::t_cc4e3d2ed1bd98 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "d732d7db638430648f242a399163025a5d8d2866",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
