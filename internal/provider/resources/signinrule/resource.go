@@ -13,15 +13,17 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 // Label names the rule in diagnostics.
 const Label = "Sign-In Rule"
 
 var (
-	_ resource.Resource                = (*Resource)(nil)
-	_ resource.ResourceWithConfigure   = (*Resource)(nil)
-	_ resource.ResourceWithImportState = (*Resource)(nil)
+	_ resource.Resource                   = (*Resource)(nil)
+	_ resource.ResourceWithConfigure      = (*Resource)(nil)
+	_ resource.ResourceWithImportState    = (*Resource)(nil)
+	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -32,6 +34,23 @@ func NewResource() resource.Resource { return &Resource{} }
 // specific to this rule belongs.
 type Resource struct {
 	client API
+}
+
+// ValidateConfig rejects a configuration the API would silently reinterpret.
+// It reads the configuration only and leaves the plan alone.
+func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var config gen.SignInRuleModel
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	scope, d := config.Scope.ToObjectValue(ctx)
+	resp.Diagnostics.Append(d...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	shared.ValidateScope(ctx, scope, &resp.Diagnostics)
 }
 
 func (r *Resource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
