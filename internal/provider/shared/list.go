@@ -7,7 +7,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
-	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -53,17 +52,14 @@ type Item struct {
 //
 // Filtering server-side rather than in HCL keeps a large policy cheap to query.
 type Filters struct {
-	Name                    string
-	Ids                     []string
-	Modes                   []string
-	Controls                []string
-	Users                   []string
-	UserEmails              []string
-	UserGroups              []string
-	DeviceGroups            []string
-	UserExplicitOnly        *bool
-	DeviceGroupExplicitOnly *bool
-	IncludeTotalCount       *bool
+	Name         string
+	Ids          []string
+	Modes        []string
+	Controls     []string
+	Users        []string
+	UserEmails   []string
+	UserGroups   []string
+	DeviceGroups []string
 }
 
 func (f Filters) Query() url.Values {
@@ -84,16 +80,7 @@ func (f Filters) Query() url.Values {
 			q.Add(name, v)
 		}
 	}
-	setBool(q, "userExplicitOnly", f.UserExplicitOnly)
-	setBool(q, "deviceGroupExplicitOnly", f.DeviceGroupExplicitOnly)
-	setBool(q, "includeTotalCount", f.IncludeTotalCount)
 	return q
-}
-
-func setBool(q url.Values, name string, v *bool) {
-	if v != nil {
-		q.Set(name, strconv.FormatBool(*v))
-	}
 }
 
 // AddListParam appends a repeated query parameter from an optional list filter.
@@ -115,7 +102,6 @@ type page struct {
 	PageInfo struct {
 		HasNextPage bool   `json:"hasNextPage"`
 		Cursor      string `json:"cursor"`
-		TotalCount  *int64 `json:"totalCount"`
 	} `json:"pageInfo"`
 }
 
@@ -123,9 +109,6 @@ type page struct {
 type Page struct {
 	HasNextPage bool
 	Cursor      string
-	// Total across every page. The API populates it on the first page only, so
-	// ListRules keeps the first one it sees. Nil when the API omitted it.
-	TotalCount *int64
 }
 
 // ListRules returns every rule in the policy, discarding the section entries.
@@ -160,11 +143,7 @@ func (c ListClient) ListRules(ctx context.Context, query url.Values) ([]Item, Pa
 			}
 		}
 
-		total := p.TotalCount
-		if total == nil {
-			total = got.PageInfo.TotalCount
-		}
-		p = Page{HasNextPage: got.PageInfo.HasNextPage, Cursor: got.PageInfo.Cursor, TotalCount: total}
+		p = Page{HasNextPage: got.PageInfo.HasNextPage, Cursor: got.PageInfo.Cursor}
 		if !p.HasNextPage || p.Cursor == "" {
 			return rules, p, nil
 		}

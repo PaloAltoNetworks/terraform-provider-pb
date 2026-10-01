@@ -141,6 +141,11 @@ data_sources:
         # these would advertise control the practitioner does not have.
         - cursor
         - limit
+        - pageInfo
+        - includeTotalCount
+        - userExplicitOnly
+        - deviceGroupExplicitOnly
+        - data.evaluationOrder
 
   sign_in_rules:
     read:
@@ -155,6 +160,11 @@ data_sources:
         # these would advertise control the practitioner does not have.
         - cursor
         - limit
+        - pageInfo
+        - includeTotalCount
+        - userExplicitOnly
+        - deviceGroupExplicitOnly
+        - data.evaluationOrder
 
   customization_rules:
     read:
@@ -169,6 +179,11 @@ data_sources:
         # these would advertise control the practitioner does not have.
         - cursor
         - limit
+        - pageInfo
+        - includeTotalCount
+        - userExplicitOnly
+        - deviceGroupExplicitOnly
+        - data.evaluationOrder
 
   access_and_data_rules:
     read:
@@ -183,6 +198,11 @@ data_sources:
         # these would advertise control the practitioner does not have.
         - cursor
         - limit
+        - pageInfo
+        - includeTotalCount
+        - userExplicitOnly
+        - deviceGroupExplicitOnly
+        - data.evaluationOrder
 
   sign_in_rule:
     read:

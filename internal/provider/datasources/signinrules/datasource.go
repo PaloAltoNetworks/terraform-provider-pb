@@ -63,16 +63,13 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 	}
 
 	filters := shared.Filters{
-		Name:                    config.Name.ValueString(),
-		Ids:                     core.StringsFrom(ctx, config.Id, &resp.Diagnostics),
-		Modes:                   core.StringsFrom(ctx, config.Mode, &resp.Diagnostics),
-		Users:                   core.StringsFrom(ctx, config.User, &resp.Diagnostics),
-		UserEmails:              core.StringsFrom(ctx, config.UserEmail, &resp.Diagnostics),
-		UserGroups:              core.StringsFrom(ctx, config.UserGroup, &resp.Diagnostics),
-		DeviceGroups:            core.StringsFrom(ctx, config.DeviceGroup, &resp.Diagnostics),
-		UserExplicitOnly:        core.OptionalBool(config.UserExplicitOnly),
-		DeviceGroupExplicitOnly: core.OptionalBool(config.DeviceGroupExplicitOnly),
-		IncludeTotalCount:       core.OptionalBool(config.IncludeTotalCount),
+		Name:         config.Name.ValueString(),
+		Ids:          core.StringsFrom(ctx, config.Id, &resp.Diagnostics),
+		Modes:        core.StringsFrom(ctx, config.Mode, &resp.Diagnostics),
+		Users:        core.StringsFrom(ctx, config.User, &resp.Diagnostics),
+		UserEmails:   core.StringsFrom(ctx, config.UserEmail, &resp.Diagnostics),
+		UserGroups:   core.StringsFrom(ctx, config.UserGroup, &resp.Diagnostics),
+		DeviceGroups: core.StringsFrom(ctx, config.DeviceGroup, &resp.Diagnostics),
 	}
 	if resp.Diagnostics.HasError() {
 		return
@@ -85,7 +82,7 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 		return
 	}
 
-	rules, page, err := d.client.ListRules(ctx, query)
+	rules, _, err := d.client.ListRules(ctx, query)
 	if err != nil {
 		core.Failed(&resp.Diagnostics, "listing", label, "", err)
 		return
@@ -101,18 +98,10 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 	list, d2 := types.ListValue(gen.DataValue{}.Type(ctx), rows)
 	resp.Diagnostics.Append(d2...)
 
-	pageInfo, d3 := gen.NewPageInfoValue(gen.PageInfoValue{}.AttributeTypes(ctx), map[string]attr.Value{
-		"cursor":        types.StringValue(page.Cursor),
-		"has_next_page": types.BoolValue(page.HasNextPage),
-		// Counts policy items, so it includes sections and will exceed len(data).
-		"total_count": core.Int64OrNull(page.TotalCount),
-	})
-	resp.Diagnostics.Append(d3...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
 	config.Data = list
-	config.PageInfo = pageInfo
 	resp.Diagnostics.Append(resp.State.Set(ctx, &config)...)
 }
