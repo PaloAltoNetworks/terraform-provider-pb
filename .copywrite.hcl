@@ -21,5 +21,7 @@ project {
     # changie tooling configuration and its changelog entries
     ".changie.yaml",
     ".changes/**",
+
+    "apispec.yml",
   ]
 }

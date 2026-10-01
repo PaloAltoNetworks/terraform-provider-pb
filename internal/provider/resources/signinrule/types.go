@@ -19,12 +19,11 @@ import (
 // `decode field "name": unexpected byte 123 '{'` — see KNOWN_ISSUES.md #10.
 // body_test.go asserts the produced JSON for exactly this reason.
 type Body struct {
-	Name        string                  `json:"name"`
-	Mode        string                  `json:"mode"`
-	Action      string                  `json:"action"`
-	Description *string                 `json:"description,omitempty"`
-	Scope       *shared.ScopeBody       `json:"scope,omitempty"`
-	Positioning *shared.PositioningBody `json:"positioning,omitempty"`
+	Name        string            `json:"name"`
+	Mode        string            `json:"mode"`
+	Action      string            `json:"action"`
+	Description *string           `json:"description,omitempty"`
+	Scope       *shared.ScopeBody `json:"scope,omitempty"`
 }
 
 // Response is the GET body.

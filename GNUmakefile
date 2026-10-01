@@ -21,8 +21,11 @@ fmt:
 generate:
 	cd tools; go generate ./...
 
+# Regenerate internal/generated from the committed apispec.yml. Nothing is
+# fetched: to move to a newer spec, replace apispec.yml and run this. Review the
+# diff of provider_code_spec.json alongside internal/generated.
 generate-schemas:
-	./scripts/codegen/generate.sh
+	./scripts/generate.sh
 
 # Unit tests: no credentials, no tenant. This is what runs on every pull request.
 # Every TestAcc* skips without TF_ACC.

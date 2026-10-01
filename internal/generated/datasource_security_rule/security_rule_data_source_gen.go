@@ -39,11 +39,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 					"allowed_or_blocked_extensions": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
-							"block_unknown_risk": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Whether block extensions with unknown risk is enabled.",
-								MarkdownDescription: "Whether block extensions with unknown risk is enabled.",
-							},
 							"extensions": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
@@ -486,25 +481,10 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Whether DNS-over-HTTPS is enabled.",
 								MarkdownDescription: "Whether DNS-over-HTTPS is enabled.",
 							},
-							"adns_enabled": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.",
-								MarkdownDescription: "Use the default ADNS resolver. Applies when action is 'enable' and the ADNS UI feature flag is enabled; newly enabling ADNS requires the Advanced Security feature. Must not be true when resolverUrl is set.",
-							},
-							"disable_built_in_dns_client": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Disable Chromium built-in DNS client. Applies when action is 'disable'.",
-								MarkdownDescription: "Disable Chromium built-in DNS client. Applies when action is 'disable'.",
-							},
 							"failure_mode": schema.StringAttribute{
 								Computed:            true,
 								Description:         "Upon DNS-over-HTTPS resolve failure. Required when action is 'enable'.",
 								MarkdownDescription: "Upon DNS-over-HTTPS resolve failure. Required when action is 'enable'.",
-							},
-							"hosts_file_protection": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.",
-								MarkdownDescription: "Enable hosts file protection. Applies when action is 'enable' and adnsEnabled is true.",
 							},
 							"resolver_url": schema.StringAttribute{
 								Computed:            true,
@@ -618,11 +598,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Whether Force HTTPS is enabled.",
 								MarkdownDescription: "Whether Force HTTPS is enabled.",
 							},
-							"block_bypass": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "When true, users cannot bypass the HTTPS enforcement warning page. Requires feature enablement per tenant.",
-								MarkdownDescription: "When true, users cannot bypass the HTTPS enforcement warning page. Requires feature enablement per tenant.",
-							},
 							"excluded_domains": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
@@ -655,23 +630,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Control the use of the Google Cloud Print, which might be exploited.",
 						MarkdownDescription: "Control the use of the Google Cloud Print, which might be exploited.",
-					},
-					"hardware_backed_keys_protection": schema.SingleNestedAttribute{
-						Attributes: map[string]schema.Attribute{
-							"action": schema.StringAttribute{
-								Computed:            true,
-								Description:         "The action for this control.",
-								MarkdownDescription: "The action for this control.",
-							},
-						},
-						CustomType: HardwareBackedKeysProtectionType{
-							ObjectType: types.ObjectType{
-								AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
-							},
-						},
-						Computed:            true,
-						Description:         "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
-						MarkdownDescription: "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
 					},
 					"hide_sensitive_data_from_extensions": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -796,11 +754,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Whether Keylogging Protection is enabled.",
 								MarkdownDescription: "Whether Keylogging Protection is enabled.",
 							},
-							"prevent_simulated_input": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Block simulated text injection, allowing input only from physical keyboards. Applies when action is 'enable'.",
-								MarkdownDescription: "Block simulated text injection, allowing input only from physical keyboards. Applies when action is 'enable'.",
-							},
 						},
 						CustomType: KeyloggingProtectionType{
 							ObjectType: types.ObjectType{
@@ -873,21 +826,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Whether MFA is required before accessing stored passwords.",
 								MarkdownDescription: "Whether MFA is required before accessing stored passwords.",
-							},
-							"use_personal_store": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Whether users can use their personal password store.",
-								MarkdownDescription: "Whether users can use their personal password store.",
-							},
-							"use_vault_store": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Whether users can use the shared vault store.",
-								MarkdownDescription: "Whether users can use the shared vault store.",
-							},
-							"vault_permissions": schema.StringAttribute{
-								Computed:            true,
-								Description:         "Permissions granted for the shared vault store.",
-								MarkdownDescription: "Permissions granted for the shared vault store.",
 							},
 						},
 						CustomType: LegacyPasswordManagerType{
@@ -1065,38 +1003,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Block \"Proceed to [FQDN] (unsafe)\" option when getting an SSL error. Such errors might appear during SSL MitM attack.",
 						MarkdownDescription: "Block \"Proceed to [FQDN] (unsafe)\" option when getting an SSL error. Such errors might appear during SSL MitM attack.",
 					},
-					"password_manager": schema.SingleNestedAttribute{
-						Attributes: map[string]schema.Attribute{
-							"action": schema.StringAttribute{
-								Computed:            true,
-								Description:         "Whether Password Manager is enabled.",
-								MarkdownDescription: "Whether Password Manager is enabled.",
-							},
-							"mfa_prompt_frequency_minutes": schema.Int64Attribute{
-								Computed:            true,
-								Description:         "How many minutes before the user must complete MFA again. Use 0 to require MFA every time.",
-								MarkdownDescription: "How many minutes before the user must complete MFA again. Use 0 to require MFA every time.",
-							},
-							"mfa_required": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Whether MFA is required before accessing stored passwords.",
-								MarkdownDescription: "Whether MFA is required before accessing stored passwords.",
-							},
-							"sharing_enabled": schema.BoolAttribute{
-								Computed:            true,
-								Description:         "Whether users can share credentials via the extension or user portal.",
-								MarkdownDescription: "Whether users can share credentials via the extension or user portal.",
-							},
-						},
-						CustomType: PasswordManagerType{
-							ObjectType: types.ObjectType{
-								AttrTypes: PasswordManagerValue{}.AttributeTypes(ctx),
-							},
-						},
-						Computed:            true,
-						Description:         "Enable enterprise password management powered by Idira.",
-						MarkdownDescription: "Enable enterprise password management powered by Idira.",
-					},
 					"pdfium": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
@@ -1268,11 +1174,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Whether Session Refresh is enabled.",
 								MarkdownDescription: "Whether Session Refresh is enabled.",
-							},
-							"inactivity_timeout": schema.StringAttribute{
-								Computed:            true,
-								Description:         "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.",
-								MarkdownDescription: "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.",
 							},
 							"max_session_duration": schema.StringAttribute{
 								Computed:            true,
@@ -1541,28 +1442,6 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "User-friendly name for the rule",
 				MarkdownDescription: "User-friendly name for the rule",
 			},
-			"policy_profile": schema.SingleNestedAttribute{
-				Attributes: map[string]schema.Attribute{
-					"id": schema.StringAttribute{
-						Computed:            true,
-						Description:         "Policy profile identifier",
-						MarkdownDescription: "Policy profile identifier",
-					},
-					"name": schema.StringAttribute{
-						Computed:            true,
-						Description:         "Policy profile name",
-						MarkdownDescription: "Policy profile name",
-					},
-				},
-				CustomType: PolicyProfileType{
-					ObjectType: types.ObjectType{
-						AttrTypes: PolicyProfileValue{}.AttributeTypes(ctx),
-					},
-				},
-				Computed:            true,
-				Description:         "The linked policy profile",
-				MarkdownDescription: "The linked policy profile",
-			},
 			"priority": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "Order position of the rule in the list",
@@ -1716,15 +1595,14 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type SecurityRuleModel struct {
-	Controls      ControlsValue      `tfsdk:"controls"`
-	Description   types.String       `tfsdk:"description"`
-	Id            types.String       `tfsdk:"id"`
-	Mode          types.String       `tfsdk:"mode"`
-	Name          types.String       `tfsdk:"name"`
-	PolicyProfile PolicyProfileValue `tfsdk:"policy_profile"`
-	Priority      types.Int64        `tfsdk:"priority"`
-	Scope         ScopeValue         `tfsdk:"scope"`
-	Section       SectionValue       `tfsdk:"section"`
+	Controls    ControlsValue `tfsdk:"controls"`
+	Description types.String  `tfsdk:"description"`
+	Id          types.String  `tfsdk:"id"`
+	Mode        types.String  `tfsdk:"mode"`
+	Name        types.String  `tfsdk:"name"`
+	Priority    types.Int64   `tfsdk:"priority"`
+	Scope       ScopeValue    `tfsdk:"scope"`
+	Section     SectionValue  `tfsdk:"section"`
 }
 
 var _ basetypes.ObjectTypable = ControlsType{}
@@ -2184,24 +2062,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`google_cloud_print expected to be basetypes.ObjectValue, was: %T`, googleCloudPrintAttribute))
 	}
 
-	hardwareBackedKeysProtectionAttribute, ok := attributes["hardware_backed_keys_protection"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`hardware_backed_keys_protection is missing from object`)
-
-		return nil, diags
-	}
-
-	hardwareBackedKeysProtectionVal, ok := hardwareBackedKeysProtectionAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`hardware_backed_keys_protection expected to be basetypes.ObjectValue, was: %T`, hardwareBackedKeysProtectionAttribute))
-	}
-
 	hideSensitiveDataFromExtensionsAttribute, ok := attributes["hide_sensitive_data_from_extensions"]
 
 	if !ok {
@@ -2488,24 +2348,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`pages_with_ssl_errors expected to be basetypes.ObjectValue, was: %T`, pagesWithSslErrorsAttribute))
-	}
-
-	passwordManagerAttribute, ok := attributes["password_manager"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`password_manager is missing from object`)
-
-		return nil, diags
-	}
-
-	passwordManagerVal, ok := passwordManagerAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`password_manager expected to be basetypes.ObjectValue, was: %T`, passwordManagerAttribute))
 	}
 
 	pdfiumAttribute, ok := attributes["pdfium"]
@@ -2915,7 +2757,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		FlushBrowserData:                  flushBrowserDataVal,
 		ForceHttps:                        forceHttpsVal,
 		GoogleCloudPrint:                  googleCloudPrintVal,
-		HardwareBackedKeysProtection:      hardwareBackedKeysProtectionVal,
 		HideSensitiveDataFromExtensions:   hideSensitiveDataFromExtensionsVal,
 		InternetExplorerCompatibilityMode: internetExplorerCompatibilityModeVal,
 		JavaScriptRunningFromOmnibox:      javaScriptRunningFromOmniboxVal,
@@ -2932,7 +2773,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		OpenLinksInExternalApps:           openLinksInExternalAppsVal,
 		PagesWithInsecureContent:          pagesWithInsecureContentVal,
 		PagesWithSslErrors:                pagesWithSslErrorsVal,
-		PasswordManager:                   passwordManagerVal,
 		Pdfium:                            pdfiumVal,
 		Popups:                            popupsVal,
 		PostQuantumKeySecurity:            postQuantumKeySecurityVal,
@@ -3453,24 +3293,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`google_cloud_print expected to be basetypes.ObjectValue, was: %T`, googleCloudPrintAttribute))
 	}
 
-	hardwareBackedKeysProtectionAttribute, ok := attributes["hardware_backed_keys_protection"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`hardware_backed_keys_protection is missing from object`)
-
-		return NewControlsValueUnknown(), diags
-	}
-
-	hardwareBackedKeysProtectionVal, ok := hardwareBackedKeysProtectionAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`hardware_backed_keys_protection expected to be basetypes.ObjectValue, was: %T`, hardwareBackedKeysProtectionAttribute))
-	}
-
 	hideSensitiveDataFromExtensionsAttribute, ok := attributes["hide_sensitive_data_from_extensions"]
 
 	if !ok {
@@ -3757,24 +3579,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`pages_with_ssl_errors expected to be basetypes.ObjectValue, was: %T`, pagesWithSslErrorsAttribute))
-	}
-
-	passwordManagerAttribute, ok := attributes["password_manager"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`password_manager is missing from object`)
-
-		return NewControlsValueUnknown(), diags
-	}
-
-	passwordManagerVal, ok := passwordManagerAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`password_manager expected to be basetypes.ObjectValue, was: %T`, passwordManagerAttribute))
 	}
 
 	pdfiumAttribute, ok := attributes["pdfium"]
@@ -4184,7 +3988,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		FlushBrowserData:                  flushBrowserDataVal,
 		ForceHttps:                        forceHttpsVal,
 		GoogleCloudPrint:                  googleCloudPrintVal,
-		HardwareBackedKeysProtection:      hardwareBackedKeysProtectionVal,
 		HideSensitiveDataFromExtensions:   hideSensitiveDataFromExtensionsVal,
 		InternetExplorerCompatibilityMode: internetExplorerCompatibilityModeVal,
 		JavaScriptRunningFromOmnibox:      javaScriptRunningFromOmniboxVal,
@@ -4201,7 +4004,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		OpenLinksInExternalApps:           openLinksInExternalAppsVal,
 		PagesWithInsecureContent:          pagesWithInsecureContentVal,
 		PagesWithSslErrors:                pagesWithSslErrorsVal,
-		PasswordManager:                   passwordManagerVal,
 		Pdfium:                            pdfiumVal,
 		Popups:                            popupsVal,
 		PostQuantumKeySecurity:            postQuantumKeySecurityVal,
@@ -4319,7 +4121,6 @@ type ControlsValue struct {
 	FlushBrowserData                  basetypes.ObjectValue `tfsdk:"flush_browser_data"`
 	ForceHttps                        basetypes.ObjectValue `tfsdk:"force_https"`
 	GoogleCloudPrint                  basetypes.ObjectValue `tfsdk:"google_cloud_print"`
-	HardwareBackedKeysProtection      basetypes.ObjectValue `tfsdk:"hardware_backed_keys_protection"`
 	HideSensitiveDataFromExtensions   basetypes.ObjectValue `tfsdk:"hide_sensitive_data_from_extensions"`
 	InternetExplorerCompatibilityMode basetypes.ObjectValue `tfsdk:"internet_explorer_compatibility_mode"`
 	JavaScriptRunningFromOmnibox      basetypes.ObjectValue `tfsdk:"java_script_running_from_omnibox"`
@@ -4336,7 +4137,6 @@ type ControlsValue struct {
 	OpenLinksInExternalApps           basetypes.ObjectValue `tfsdk:"open_links_in_external_apps"`
 	PagesWithInsecureContent          basetypes.ObjectValue `tfsdk:"pages_with_insecure_content"`
 	PagesWithSslErrors                basetypes.ObjectValue `tfsdk:"pages_with_ssl_errors"`
-	PasswordManager                   basetypes.ObjectValue `tfsdk:"password_manager"`
 	Pdfium                            basetypes.ObjectValue `tfsdk:"pdfium"`
 	Popups                            basetypes.ObjectValue `tfsdk:"popups"`
 	PostQuantumKeySecurity            basetypes.ObjectValue `tfsdk:"post_quantum_key_security"`
@@ -4362,7 +4162,7 @@ type ControlsValue struct {
 }
 
 func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 63)
+	attrTypes := make(map[string]tftypes.Type, 61)
 
 	var val tftypes.Value
 	var err error
@@ -4439,9 +4239,6 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	attrTypes["google_cloud_print"] = basetypes.ObjectType{
 		AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["hardware_backed_keys_protection"] = basetypes.ObjectType{
-		AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
 	attrTypes["hide_sensitive_data_from_extensions"] = basetypes.ObjectType{
 		AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -4489,9 +4286,6 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["pages_with_ssl_errors"] = basetypes.ObjectType{
 		AttrTypes: PagesWithSslErrorsValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["password_manager"] = basetypes.ObjectType{
-		AttrTypes: PasswordManagerValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["pdfium"] = basetypes.ObjectType{
 		AttrTypes: PdfiumValue{}.AttributeTypes(ctx),
@@ -4561,7 +4355,7 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 63)
+		vals := make(map[string]tftypes.Value, 61)
 
 		val, err = v.AdvancedBrowserProtection.ToTerraformValue(ctx)
 
@@ -4755,14 +4549,6 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 		vals["google_cloud_print"] = val
 
-		val, err = v.HardwareBackedKeysProtection.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["hardware_backed_keys_protection"] = val
-
 		val, err = v.HideSensitiveDataFromExtensions.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -4890,14 +4676,6 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["pages_with_ssl_errors"] = val
-
-		val, err = v.PasswordManager.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["password_manager"] = val
 
 		val, err = v.Pdfium.ToTerraformValue(ctx)
 
@@ -5600,27 +5378,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		)
 	}
 
-	var hardwareBackedKeysProtection basetypes.ObjectValue
-
-	if v.HardwareBackedKeysProtection.IsNull() {
-		hardwareBackedKeysProtection = types.ObjectNull(
-			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.HardwareBackedKeysProtection.IsUnknown() {
-		hardwareBackedKeysProtection = types.ObjectUnknown(
-			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.HardwareBackedKeysProtection.IsNull() && !v.HardwareBackedKeysProtection.IsUnknown() {
-		hardwareBackedKeysProtection = types.ObjectValueMust(
-			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
-			v.HardwareBackedKeysProtection.Attributes(),
-		)
-	}
-
 	var hideSensitiveDataFromExtensions basetypes.ObjectValue
 
 	if v.HideSensitiveDataFromExtensions.IsNull() {
@@ -5954,27 +5711,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		pagesWithSslErrors = types.ObjectValueMust(
 			PagesWithSslErrorsValue{}.AttributeTypes(ctx),
 			v.PagesWithSslErrors.Attributes(),
-		)
-	}
-
-	var passwordManager basetypes.ObjectValue
-
-	if v.PasswordManager.IsNull() {
-		passwordManager = types.ObjectNull(
-			PasswordManagerValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.PasswordManager.IsUnknown() {
-		passwordManager = types.ObjectUnknown(
-			PasswordManagerValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.PasswordManager.IsNull() && !v.PasswordManager.IsUnknown() {
-		passwordManager = types.ObjectValueMust(
-			PasswordManagerValue{}.AttributeTypes(ctx),
-			v.PasswordManager.Attributes(),
 		)
 	}
 
@@ -6492,9 +6228,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"google_cloud_print": basetypes.ObjectType{
 			AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
 		},
-		"hardware_backed_keys_protection": basetypes.ObjectType{
-			AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
-		},
 		"hide_sensitive_data_from_extensions": basetypes.ObjectType{
 			AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
 		},
@@ -6542,9 +6275,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		},
 		"pages_with_ssl_errors": basetypes.ObjectType{
 			AttrTypes: PagesWithSslErrorsValue{}.AttributeTypes(ctx),
-		},
-		"password_manager": basetypes.ObjectType{
-			AttrTypes: PasswordManagerValue{}.AttributeTypes(ctx),
 		},
 		"pdfium": basetypes.ObjectType{
 			AttrTypes: PdfiumValue{}.AttributeTypes(ctx),
@@ -6646,7 +6376,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"flush_browser_data":                   flushBrowserData,
 			"force_https":                          forceHttps,
 			"google_cloud_print":                   googleCloudPrint,
-			"hardware_backed_keys_protection":      hardwareBackedKeysProtection,
 			"hide_sensitive_data_from_extensions":  hideSensitiveDataFromExtensions,
 			"internet_explorer_compatibility_mode": internetExplorerCompatibilityMode,
 			"java_script_running_from_omnibox":     javaScriptRunningFromOmnibox,
@@ -6663,7 +6392,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"open_links_in_external_apps":          openLinksInExternalApps,
 			"pages_with_insecure_content":          pagesWithInsecureContent,
 			"pages_with_ssl_errors":                pagesWithSslErrors,
-			"password_manager":                     passwordManager,
 			"pdfium":                               pdfium,
 			"popups":                               popups,
 			"post_quantum_key_security":            postQuantumKeySecurity,
@@ -6801,10 +6529,6 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.HardwareBackedKeysProtection.Equal(other.HardwareBackedKeysProtection) {
-		return false
-	}
-
 	if !v.HideSensitiveDataFromExtensions.Equal(other.HideSensitiveDataFromExtensions) {
 		return false
 	}
@@ -6866,10 +6590,6 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.PagesWithSslErrors.Equal(other.PagesWithSslErrors) {
-		return false
-	}
-
-	if !v.PasswordManager.Equal(other.PasswordManager) {
 		return false
 	}
 
@@ -7042,9 +6762,6 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		"google_cloud_print": basetypes.ObjectType{
 			AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
 		},
-		"hardware_backed_keys_protection": basetypes.ObjectType{
-			AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
-		},
 		"hide_sensitive_data_from_extensions": basetypes.ObjectType{
 			AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
 		},
@@ -7092,9 +6809,6 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"pages_with_ssl_errors": basetypes.ObjectType{
 			AttrTypes: PagesWithSslErrorsValue{}.AttributeTypes(ctx),
-		},
-		"password_manager": basetypes.ObjectType{
-			AttrTypes: PasswordManagerValue{}.AttributeTypes(ctx),
 		},
 		"pdfium": basetypes.ObjectType{
 			AttrTypes: PdfiumValue{}.AttributeTypes(ctx),
@@ -7511,24 +7225,6 @@ func (t AllowedOrBlockedExtensionsType) ValueFromObject(ctx context.Context, in 
 
 	attributes := in.Attributes()
 
-	blockUnknownRiskAttribute, ok := attributes["block_unknown_risk"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`block_unknown_risk is missing from object`)
-
-		return nil, diags
-	}
-
-	blockUnknownRiskVal, ok := blockUnknownRiskAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`block_unknown_risk expected to be basetypes.BoolValue, was: %T`, blockUnknownRiskAttribute))
-	}
-
 	extensionsAttribute, ok := attributes["extensions"]
 
 	if !ok {
@@ -7588,11 +7284,10 @@ func (t AllowedOrBlockedExtensionsType) ValueFromObject(ctx context.Context, in 
 	}
 
 	return AllowedOrBlockedExtensionsValue{
-		BlockUnknownRisk: blockUnknownRiskVal,
-		Extensions:       extensionsVal,
-		Mode:             modeVal,
-		RiskLevel:        riskLevelVal,
-		state:            attr.ValueStateKnown,
+		Extensions: extensionsVal,
+		Mode:       modeVal,
+		RiskLevel:  riskLevelVal,
+		state:      attr.ValueStateKnown,
 	}, diags
 }
 
@@ -7659,24 +7354,6 @@ func NewAllowedOrBlockedExtensionsValue(attributeTypes map[string]attr.Type, att
 		return NewAllowedOrBlockedExtensionsValueUnknown(), diags
 	}
 
-	blockUnknownRiskAttribute, ok := attributes["block_unknown_risk"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`block_unknown_risk is missing from object`)
-
-		return NewAllowedOrBlockedExtensionsValueUnknown(), diags
-	}
-
-	blockUnknownRiskVal, ok := blockUnknownRiskAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`block_unknown_risk expected to be basetypes.BoolValue, was: %T`, blockUnknownRiskAttribute))
-	}
-
 	extensionsAttribute, ok := attributes["extensions"]
 
 	if !ok {
@@ -7736,11 +7413,10 @@ func NewAllowedOrBlockedExtensionsValue(attributeTypes map[string]attr.Type, att
 	}
 
 	return AllowedOrBlockedExtensionsValue{
-		BlockUnknownRisk: blockUnknownRiskVal,
-		Extensions:       extensionsVal,
-		Mode:             modeVal,
-		RiskLevel:        riskLevelVal,
-		state:            attr.ValueStateKnown,
+		Extensions: extensionsVal,
+		Mode:       modeVal,
+		RiskLevel:  riskLevelVal,
+		state:      attr.ValueStateKnown,
 	}, diags
 }
 
@@ -7812,20 +7488,18 @@ func (t AllowedOrBlockedExtensionsType) ValueType(ctx context.Context) attr.Valu
 var _ basetypes.ObjectValuable = AllowedOrBlockedExtensionsValue{}
 
 type AllowedOrBlockedExtensionsValue struct {
-	BlockUnknownRisk basetypes.BoolValue   `tfsdk:"block_unknown_risk"`
-	Extensions       basetypes.ListValue   `tfsdk:"extensions"`
-	Mode             basetypes.StringValue `tfsdk:"mode"`
-	RiskLevel        basetypes.StringValue `tfsdk:"risk_level"`
-	state            attr.ValueState
+	Extensions basetypes.ListValue   `tfsdk:"extensions"`
+	Mode       basetypes.StringValue `tfsdk:"mode"`
+	RiskLevel  basetypes.StringValue `tfsdk:"risk_level"`
+	state      attr.ValueState
 }
 
 func (v AllowedOrBlockedExtensionsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
-	attrTypes["block_unknown_risk"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["extensions"] = basetypes.ListType{
 		ElemType: ExtensionsValue{}.Type(ctx),
 	}.TerraformType(ctx)
@@ -7836,15 +7510,7 @@ func (v AllowedOrBlockedExtensionsValue) ToTerraformValue(ctx context.Context) (
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
-
-		val, err = v.BlockUnknownRisk.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["block_unknown_risk"] = val
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.Extensions.ToTerraformValue(ctx)
 
@@ -7929,7 +7595,6 @@ func (v AllowedOrBlockedExtensionsValue) ToObjectValue(ctx context.Context) (bas
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"block_unknown_risk": basetypes.BoolType{},
 		"extensions": basetypes.ListType{
 			ElemType: ExtensionsValue{}.Type(ctx),
 		},
@@ -7948,10 +7613,9 @@ func (v AllowedOrBlockedExtensionsValue) ToObjectValue(ctx context.Context) (bas
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"block_unknown_risk": v.BlockUnknownRisk,
-			"extensions":         extensions,
-			"mode":               v.Mode,
-			"risk_level":         v.RiskLevel,
+			"extensions": extensions,
+			"mode":       v.Mode,
+			"risk_level": v.RiskLevel,
 		})
 
 	return objVal, diags
@@ -7970,10 +7634,6 @@ func (v AllowedOrBlockedExtensionsValue) Equal(o attr.Value) bool {
 
 	if v.state != attr.ValueStateKnown {
 		return true
-	}
-
-	if !v.BlockUnknownRisk.Equal(other.BlockUnknownRisk) {
-		return false
 	}
 
 	if !v.Extensions.Equal(other.Extensions) {
@@ -8001,7 +7661,6 @@ func (v AllowedOrBlockedExtensionsValue) Type(ctx context.Context) attr.Type {
 
 func (v AllowedOrBlockedExtensionsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"block_unknown_risk": basetypes.BoolType{},
 		"extensions": basetypes.ListType{
 			ElemType: ExtensionsValue{}.Type(ctx),
 		},
@@ -15532,42 +15191,6 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	adnsEnabledAttribute, ok := attributes["adns_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`adns_enabled is missing from object`)
-
-		return nil, diags
-	}
-
-	adnsEnabledVal, ok := adnsEnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`adns_enabled expected to be basetypes.BoolValue, was: %T`, adnsEnabledAttribute))
-	}
-
-	disableBuiltInDnsClientAttribute, ok := attributes["disable_built_in_dns_client"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`disable_built_in_dns_client is missing from object`)
-
-		return nil, diags
-	}
-
-	disableBuiltInDnsClientVal, ok := disableBuiltInDnsClientAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`disable_built_in_dns_client expected to be basetypes.BoolValue, was: %T`, disableBuiltInDnsClientAttribute))
-	}
-
 	failureModeAttribute, ok := attributes["failure_mode"]
 
 	if !ok {
@@ -15584,24 +15207,6 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`failure_mode expected to be basetypes.StringValue, was: %T`, failureModeAttribute))
-	}
-
-	hostsFileProtectionAttribute, ok := attributes["hosts_file_protection"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`hosts_file_protection is missing from object`)
-
-		return nil, diags
-	}
-
-	hostsFileProtectionVal, ok := hostsFileProtectionAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`hosts_file_protection expected to be basetypes.BoolValue, was: %T`, hostsFileProtectionAttribute))
 	}
 
 	resolverUrlAttribute, ok := attributes["resolver_url"]
@@ -15627,13 +15232,10 @@ func (t DnsOverHttpsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 	}
 
 	return DnsOverHttpsValue{
-		Action:                  actionVal,
-		AdnsEnabled:             adnsEnabledVal,
-		DisableBuiltInDnsClient: disableBuiltInDnsClientVal,
-		FailureMode:             failureModeVal,
-		HostsFileProtection:     hostsFileProtectionVal,
-		ResolverUrl:             resolverUrlVal,
-		state:                   attr.ValueStateKnown,
+		Action:      actionVal,
+		FailureMode: failureModeVal,
+		ResolverUrl: resolverUrlVal,
+		state:       attr.ValueStateKnown,
 	}, diags
 }
 
@@ -15718,42 +15320,6 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	adnsEnabledAttribute, ok := attributes["adns_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`adns_enabled is missing from object`)
-
-		return NewDnsOverHttpsValueUnknown(), diags
-	}
-
-	adnsEnabledVal, ok := adnsEnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`adns_enabled expected to be basetypes.BoolValue, was: %T`, adnsEnabledAttribute))
-	}
-
-	disableBuiltInDnsClientAttribute, ok := attributes["disable_built_in_dns_client"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`disable_built_in_dns_client is missing from object`)
-
-		return NewDnsOverHttpsValueUnknown(), diags
-	}
-
-	disableBuiltInDnsClientVal, ok := disableBuiltInDnsClientAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`disable_built_in_dns_client expected to be basetypes.BoolValue, was: %T`, disableBuiltInDnsClientAttribute))
-	}
-
 	failureModeAttribute, ok := attributes["failure_mode"]
 
 	if !ok {
@@ -15770,24 +15336,6 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`failure_mode expected to be basetypes.StringValue, was: %T`, failureModeAttribute))
-	}
-
-	hostsFileProtectionAttribute, ok := attributes["hosts_file_protection"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`hosts_file_protection is missing from object`)
-
-		return NewDnsOverHttpsValueUnknown(), diags
-	}
-
-	hostsFileProtectionVal, ok := hostsFileProtectionAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`hosts_file_protection expected to be basetypes.BoolValue, was: %T`, hostsFileProtectionAttribute))
 	}
 
 	resolverUrlAttribute, ok := attributes["resolver_url"]
@@ -15813,13 +15361,10 @@ func NewDnsOverHttpsValue(attributeTypes map[string]attr.Type, attributes map[st
 	}
 
 	return DnsOverHttpsValue{
-		Action:                  actionVal,
-		AdnsEnabled:             adnsEnabledVal,
-		DisableBuiltInDnsClient: disableBuiltInDnsClientVal,
-		FailureMode:             failureModeVal,
-		HostsFileProtection:     hostsFileProtectionVal,
-		ResolverUrl:             resolverUrlVal,
-		state:                   attr.ValueStateKnown,
+		Action:      actionVal,
+		FailureMode: failureModeVal,
+		ResolverUrl: resolverUrlVal,
+		state:       attr.ValueStateKnown,
 	}, diags
 }
 
@@ -15891,33 +15436,27 @@ func (t DnsOverHttpsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = DnsOverHttpsValue{}
 
 type DnsOverHttpsValue struct {
-	Action                  basetypes.StringValue `tfsdk:"action"`
-	AdnsEnabled             basetypes.BoolValue   `tfsdk:"adns_enabled"`
-	DisableBuiltInDnsClient basetypes.BoolValue   `tfsdk:"disable_built_in_dns_client"`
-	FailureMode             basetypes.StringValue `tfsdk:"failure_mode"`
-	HostsFileProtection     basetypes.BoolValue   `tfsdk:"hosts_file_protection"`
-	ResolverUrl             basetypes.StringValue `tfsdk:"resolver_url"`
-	state                   attr.ValueState
+	Action      basetypes.StringValue `tfsdk:"action"`
+	FailureMode basetypes.StringValue `tfsdk:"failure_mode"`
+	ResolverUrl basetypes.StringValue `tfsdk:"resolver_url"`
+	state       attr.ValueState
 }
 
 func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 6)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["adns_enabled"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["disable_built_in_dns_client"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["failure_mode"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["hosts_file_protection"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["resolver_url"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 6)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -15927,22 +15466,6 @@ func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 		vals["action"] = val
 
-		val, err = v.AdnsEnabled.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["adns_enabled"] = val
-
-		val, err = v.DisableBuiltInDnsClient.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["disable_built_in_dns_client"] = val
-
 		val, err = v.FailureMode.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -15950,14 +15473,6 @@ func (v DnsOverHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["failure_mode"] = val
-
-		val, err = v.HostsFileProtection.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["hosts_file_protection"] = val
 
 		val, err = v.ResolverUrl.ToTerraformValue(ctx)
 
@@ -15997,12 +15512,9 @@ func (v DnsOverHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"action":                      basetypes.StringType{},
-		"adns_enabled":                basetypes.BoolType{},
-		"disable_built_in_dns_client": basetypes.BoolType{},
-		"failure_mode":                basetypes.StringType{},
-		"hosts_file_protection":       basetypes.BoolType{},
-		"resolver_url":                basetypes.StringType{},
+		"action":       basetypes.StringType{},
+		"failure_mode": basetypes.StringType{},
+		"resolver_url": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -16016,12 +15528,9 @@ func (v DnsOverHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"action":                      v.Action,
-			"adns_enabled":                v.AdnsEnabled,
-			"disable_built_in_dns_client": v.DisableBuiltInDnsClient,
-			"failure_mode":                v.FailureMode,
-			"hosts_file_protection":       v.HostsFileProtection,
-			"resolver_url":                v.ResolverUrl,
+			"action":       v.Action,
+			"failure_mode": v.FailureMode,
+			"resolver_url": v.ResolverUrl,
 		})
 
 	return objVal, diags
@@ -16046,19 +15555,7 @@ func (v DnsOverHttpsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.AdnsEnabled.Equal(other.AdnsEnabled) {
-		return false
-	}
-
-	if !v.DisableBuiltInDnsClient.Equal(other.DisableBuiltInDnsClient) {
-		return false
-	}
-
 	if !v.FailureMode.Equal(other.FailureMode) {
-		return false
-	}
-
-	if !v.HostsFileProtection.Equal(other.HostsFileProtection) {
 		return false
 	}
 
@@ -16079,12 +15576,9 @@ func (v DnsOverHttpsValue) Type(ctx context.Context) attr.Type {
 
 func (v DnsOverHttpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":                      basetypes.StringType{},
-		"adns_enabled":                basetypes.BoolType{},
-		"disable_built_in_dns_client": basetypes.BoolType{},
-		"failure_mode":                basetypes.StringType{},
-		"hosts_file_protection":       basetypes.BoolType{},
-		"resolver_url":                basetypes.StringType{},
+		"action":       basetypes.StringType{},
+		"failure_mode": basetypes.StringType{},
+		"resolver_url": basetypes.StringType{},
 	}
 }
 
@@ -17703,24 +17197,6 @@ func (t ForceHttpsType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	blockBypassAttribute, ok := attributes["block_bypass"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`block_bypass is missing from object`)
-
-		return nil, diags
-	}
-
-	blockBypassVal, ok := blockBypassAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`block_bypass expected to be basetypes.BoolValue, was: %T`, blockBypassAttribute))
-	}
-
 	excludedDomainsAttribute, ok := attributes["excluded_domains"]
 
 	if !ok {
@@ -17745,7 +17221,6 @@ func (t ForceHttpsType) ValueFromObject(ctx context.Context, in basetypes.Object
 
 	return ForceHttpsValue{
 		Action:          actionVal,
-		BlockBypass:     blockBypassVal,
 		ExcludedDomains: excludedDomainsVal,
 		state:           attr.ValueStateKnown,
 	}, diags
@@ -17832,24 +17307,6 @@ func NewForceHttpsValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	blockBypassAttribute, ok := attributes["block_bypass"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`block_bypass is missing from object`)
-
-		return NewForceHttpsValueUnknown(), diags
-	}
-
-	blockBypassVal, ok := blockBypassAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`block_bypass expected to be basetypes.BoolValue, was: %T`, blockBypassAttribute))
-	}
-
 	excludedDomainsAttribute, ok := attributes["excluded_domains"]
 
 	if !ok {
@@ -17874,7 +17331,6 @@ func NewForceHttpsValue(attributeTypes map[string]attr.Type, attributes map[stri
 
 	return ForceHttpsValue{
 		Action:          actionVal,
-		BlockBypass:     blockBypassVal,
 		ExcludedDomains: excludedDomainsVal,
 		state:           attr.ValueStateKnown,
 	}, diags
@@ -17949,19 +17405,17 @@ var _ basetypes.ObjectValuable = ForceHttpsValue{}
 
 type ForceHttpsValue struct {
 	Action          basetypes.StringValue `tfsdk:"action"`
-	BlockBypass     basetypes.BoolValue   `tfsdk:"block_bypass"`
 	ExcludedDomains basetypes.ListValue   `tfsdk:"excluded_domains"`
 	state           attr.ValueState
 }
 
 func (v ForceHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
+	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["block_bypass"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["excluded_domains"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
@@ -17970,7 +17424,7 @@ func (v ForceHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
+		vals := make(map[string]tftypes.Value, 2)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -17979,14 +17433,6 @@ func (v ForceHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["action"] = val
-
-		val, err = v.BlockBypass.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["block_bypass"] = val
 
 		val, err = v.ExcludedDomains.ToTerraformValue(ctx)
 
@@ -18039,8 +17485,7 @@ func (v ForceHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"action":       basetypes.StringType{},
-			"block_bypass": basetypes.BoolType{},
+			"action": basetypes.StringType{},
 			"excluded_domains": basetypes.ListType{
 				ElemType: types.StringType,
 			},
@@ -18048,8 +17493,7 @@ func (v ForceHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"action":       basetypes.StringType{},
-		"block_bypass": basetypes.BoolType{},
+		"action": basetypes.StringType{},
 		"excluded_domains": basetypes.ListType{
 			ElemType: types.StringType,
 		},
@@ -18067,7 +17511,6 @@ func (v ForceHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		attributeTypes,
 		map[string]attr.Value{
 			"action":           v.Action,
-			"block_bypass":     v.BlockBypass,
 			"excluded_domains": excludedDomainsVal,
 		})
 
@@ -18093,10 +17536,6 @@ func (v ForceHttpsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.BlockBypass.Equal(other.BlockBypass) {
-		return false
-	}
-
 	if !v.ExcludedDomains.Equal(other.ExcludedDomains) {
 		return false
 	}
@@ -18114,8 +17553,7 @@ func (v ForceHttpsValue) Type(ctx context.Context) attr.Type {
 
 func (v ForceHttpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":       basetypes.StringType{},
-		"block_bypass": basetypes.BoolType{},
+		"action": basetypes.StringType{},
 		"excluded_domains": basetypes.ListType{
 			ElemType: types.StringType,
 		},
@@ -18441,330 +17879,6 @@ func (v GoogleCloudPrintValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v GoogleCloudPrintValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"action": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = HardwareBackedKeysProtectionType{}
-
-type HardwareBackedKeysProtectionType struct {
-	basetypes.ObjectType
-}
-
-func (t HardwareBackedKeysProtectionType) Equal(o attr.Type) bool {
-	other, ok := o.(HardwareBackedKeysProtectionType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t HardwareBackedKeysProtectionType) String() string {
-	return "HardwareBackedKeysProtectionType"
-}
-
-func (t HardwareBackedKeysProtectionType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	actionAttribute, ok := attributes["action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`action is missing from object`)
-
-		return nil, diags
-	}
-
-	actionVal, ok := actionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return HardwareBackedKeysProtectionValue{
-		Action: actionVal,
-		state:  attr.ValueStateKnown,
-	}, diags
-}
-
-func NewHardwareBackedKeysProtectionValueNull() HardwareBackedKeysProtectionValue {
-	return HardwareBackedKeysProtectionValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewHardwareBackedKeysProtectionValueUnknown() HardwareBackedKeysProtectionValue {
-	return HardwareBackedKeysProtectionValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewHardwareBackedKeysProtectionValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (HardwareBackedKeysProtectionValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing HardwareBackedKeysProtectionValue Attribute Value",
-				"While creating a HardwareBackedKeysProtectionValue value, a missing attribute value was detected. "+
-					"A HardwareBackedKeysProtectionValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid HardwareBackedKeysProtectionValue Attribute Type",
-				"While creating a HardwareBackedKeysProtectionValue value, an invalid attribute value was detected. "+
-					"A HardwareBackedKeysProtectionValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra HardwareBackedKeysProtectionValue Attribute Value",
-				"While creating a HardwareBackedKeysProtectionValue value, an extra attribute value was detected. "+
-					"A HardwareBackedKeysProtectionValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra HardwareBackedKeysProtectionValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewHardwareBackedKeysProtectionValueUnknown(), diags
-	}
-
-	actionAttribute, ok := attributes["action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`action is missing from object`)
-
-		return NewHardwareBackedKeysProtectionValueUnknown(), diags
-	}
-
-	actionVal, ok := actionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
-	}
-
-	if diags.HasError() {
-		return NewHardwareBackedKeysProtectionValueUnknown(), diags
-	}
-
-	return HardwareBackedKeysProtectionValue{
-		Action: actionVal,
-		state:  attr.ValueStateKnown,
-	}, diags
-}
-
-func NewHardwareBackedKeysProtectionValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) HardwareBackedKeysProtectionValue {
-	object, diags := NewHardwareBackedKeysProtectionValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewHardwareBackedKeysProtectionValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t HardwareBackedKeysProtectionType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewHardwareBackedKeysProtectionValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewHardwareBackedKeysProtectionValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewHardwareBackedKeysProtectionValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewHardwareBackedKeysProtectionValueMust(HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t HardwareBackedKeysProtectionType) ValueType(ctx context.Context) attr.Value {
-	return HardwareBackedKeysProtectionValue{}
-}
-
-var _ basetypes.ObjectValuable = HardwareBackedKeysProtectionValue{}
-
-type HardwareBackedKeysProtectionValue struct {
-	Action basetypes.StringValue `tfsdk:"action"`
-	state  attr.ValueState
-}
-
-func (v HardwareBackedKeysProtectionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 1)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 1)
-
-		val, err = v.Action.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["action"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v HardwareBackedKeysProtectionValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v HardwareBackedKeysProtectionValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v HardwareBackedKeysProtectionValue) String() string {
-	return "HardwareBackedKeysProtectionValue"
-}
-
-func (v HardwareBackedKeysProtectionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"action": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"action": v.Action,
-		})
-
-	return objVal, diags
-}
-
-func (v HardwareBackedKeysProtectionValue) Equal(o attr.Value) bool {
-	other, ok := o.(HardwareBackedKeysProtectionValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Action.Equal(other.Action) {
-		return false
-	}
-
-	return true
-}
-
-func (v HardwareBackedKeysProtectionValue) Type(ctx context.Context) attr.Type {
-	return HardwareBackedKeysProtectionType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v HardwareBackedKeysProtectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 	}
@@ -21011,32 +20125,13 @@ func (t KeyloggingProtectionType) ValueFromObject(ctx context.Context, in basety
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	preventSimulatedInputAttribute, ok := attributes["prevent_simulated_input"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`prevent_simulated_input is missing from object`)
-
-		return nil, diags
-	}
-
-	preventSimulatedInputVal, ok := preventSimulatedInputAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`prevent_simulated_input expected to be basetypes.BoolValue, was: %T`, preventSimulatedInputAttribute))
-	}
-
 	if diags.HasError() {
 		return nil, diags
 	}
 
 	return KeyloggingProtectionValue{
-		Action:                actionVal,
-		PreventSimulatedInput: preventSimulatedInputVal,
-		state:                 attr.ValueStateKnown,
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
 	}, diags
 }
 
@@ -21121,32 +20216,13 @@ func NewKeyloggingProtectionValue(attributeTypes map[string]attr.Type, attribute
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	preventSimulatedInputAttribute, ok := attributes["prevent_simulated_input"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`prevent_simulated_input is missing from object`)
-
-		return NewKeyloggingProtectionValueUnknown(), diags
-	}
-
-	preventSimulatedInputVal, ok := preventSimulatedInputAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`prevent_simulated_input expected to be basetypes.BoolValue, was: %T`, preventSimulatedInputAttribute))
-	}
-
 	if diags.HasError() {
 		return NewKeyloggingProtectionValueUnknown(), diags
 	}
 
 	return KeyloggingProtectionValue{
-		Action:                actionVal,
-		PreventSimulatedInput: preventSimulatedInputVal,
-		state:                 attr.ValueStateKnown,
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
 	}, diags
 }
 
@@ -21218,25 +20294,23 @@ func (t KeyloggingProtectionType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = KeyloggingProtectionValue{}
 
 type KeyloggingProtectionValue struct {
-	Action                basetypes.StringValue `tfsdk:"action"`
-	PreventSimulatedInput basetypes.BoolValue   `tfsdk:"prevent_simulated_input"`
-	state                 attr.ValueState
+	Action basetypes.StringValue `tfsdk:"action"`
+	state  attr.ValueState
 }
 
 func (v KeyloggingProtectionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 1)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["prevent_simulated_input"] = basetypes.BoolType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 1)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -21245,14 +20319,6 @@ func (v KeyloggingProtectionValue) ToTerraformValue(ctx context.Context) (tftype
 		}
 
 		vals["action"] = val
-
-		val, err = v.PreventSimulatedInput.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["prevent_simulated_input"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -21284,8 +20350,7 @@ func (v KeyloggingProtectionValue) ToObjectValue(ctx context.Context) (basetypes
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"action":                  basetypes.StringType{},
-		"prevent_simulated_input": basetypes.BoolType{},
+		"action": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -21299,8 +20364,7 @@ func (v KeyloggingProtectionValue) ToObjectValue(ctx context.Context) (basetypes
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"action":                  v.Action,
-			"prevent_simulated_input": v.PreventSimulatedInput,
+			"action": v.Action,
 		})
 
 	return objVal, diags
@@ -21325,10 +20389,6 @@ func (v KeyloggingProtectionValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.PreventSimulatedInput.Equal(other.PreventSimulatedInput) {
-		return false
-	}
-
 	return true
 }
 
@@ -21342,8 +20402,7 @@ func (v KeyloggingProtectionValue) Type(ctx context.Context) attr.Type {
 
 func (v KeyloggingProtectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":                  basetypes.StringType{},
-		"prevent_simulated_input": basetypes.BoolType{},
+		"action": basetypes.StringType{},
 	}
 }
 
@@ -22320,60 +21379,6 @@ func (t LegacyPasswordManagerType) ValueFromObject(ctx context.Context, in baset
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	usePersonalStoreAttribute, ok := attributes["use_personal_store"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`use_personal_store is missing from object`)
-
-		return nil, diags
-	}
-
-	usePersonalStoreVal, ok := usePersonalStoreAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`use_personal_store expected to be basetypes.BoolValue, was: %T`, usePersonalStoreAttribute))
-	}
-
-	useVaultStoreAttribute, ok := attributes["use_vault_store"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`use_vault_store is missing from object`)
-
-		return nil, diags
-	}
-
-	useVaultStoreVal, ok := useVaultStoreAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`use_vault_store expected to be basetypes.BoolValue, was: %T`, useVaultStoreAttribute))
-	}
-
-	vaultPermissionsAttribute, ok := attributes["vault_permissions"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`vault_permissions is missing from object`)
-
-		return nil, diags
-	}
-
-	vaultPermissionsVal, ok := vaultPermissionsAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`vault_permissions expected to be basetypes.StringValue, was: %T`, vaultPermissionsAttribute))
-	}
-
 	if diags.HasError() {
 		return nil, diags
 	}
@@ -22383,9 +21388,6 @@ func (t LegacyPasswordManagerType) ValueFromObject(ctx context.Context, in baset
 		DisablePasswordExport:     disablePasswordExportVal,
 		MfaPromptFrequencyMinutes: mfaPromptFrequencyMinutesVal,
 		MfaRequired:               mfaRequiredVal,
-		UsePersonalStore:          usePersonalStoreVal,
-		UseVaultStore:             useVaultStoreVal,
-		VaultPermissions:          vaultPermissionsVal,
 		state:                     attr.ValueStateKnown,
 	}, diags
 }
@@ -22525,60 +21527,6 @@ func NewLegacyPasswordManagerValue(attributeTypes map[string]attr.Type, attribut
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	usePersonalStoreAttribute, ok := attributes["use_personal_store"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`use_personal_store is missing from object`)
-
-		return NewLegacyPasswordManagerValueUnknown(), diags
-	}
-
-	usePersonalStoreVal, ok := usePersonalStoreAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`use_personal_store expected to be basetypes.BoolValue, was: %T`, usePersonalStoreAttribute))
-	}
-
-	useVaultStoreAttribute, ok := attributes["use_vault_store"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`use_vault_store is missing from object`)
-
-		return NewLegacyPasswordManagerValueUnknown(), diags
-	}
-
-	useVaultStoreVal, ok := useVaultStoreAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`use_vault_store expected to be basetypes.BoolValue, was: %T`, useVaultStoreAttribute))
-	}
-
-	vaultPermissionsAttribute, ok := attributes["vault_permissions"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`vault_permissions is missing from object`)
-
-		return NewLegacyPasswordManagerValueUnknown(), diags
-	}
-
-	vaultPermissionsVal, ok := vaultPermissionsAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`vault_permissions expected to be basetypes.StringValue, was: %T`, vaultPermissionsAttribute))
-	}
-
 	if diags.HasError() {
 		return NewLegacyPasswordManagerValueUnknown(), diags
 	}
@@ -22588,9 +21536,6 @@ func NewLegacyPasswordManagerValue(attributeTypes map[string]attr.Type, attribut
 		DisablePasswordExport:     disablePasswordExportVal,
 		MfaPromptFrequencyMinutes: mfaPromptFrequencyMinutesVal,
 		MfaRequired:               mfaRequiredVal,
-		UsePersonalStore:          usePersonalStoreVal,
-		UseVaultStore:             useVaultStoreVal,
-		VaultPermissions:          vaultPermissionsVal,
 		state:                     attr.ValueStateKnown,
 	}, diags
 }
@@ -22667,14 +21612,11 @@ type LegacyPasswordManagerValue struct {
 	DisablePasswordExport     basetypes.BoolValue   `tfsdk:"disable_password_export"`
 	MfaPromptFrequencyMinutes basetypes.Int64Value  `tfsdk:"mfa_prompt_frequency_minutes"`
 	MfaRequired               basetypes.BoolValue   `tfsdk:"mfa_required"`
-	UsePersonalStore          basetypes.BoolValue   `tfsdk:"use_personal_store"`
-	UseVaultStore             basetypes.BoolValue   `tfsdk:"use_vault_store"`
-	VaultPermissions          basetypes.StringValue `tfsdk:"vault_permissions"`
 	state                     attr.ValueState
 }
 
 func (v LegacyPasswordManagerValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 7)
+	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
 	var err error
@@ -22683,15 +21625,12 @@ func (v LegacyPasswordManagerValue) ToTerraformValue(ctx context.Context) (tftyp
 	attrTypes["disable_password_export"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["mfa_prompt_frequency_minutes"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["use_personal_store"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["use_vault_store"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["vault_permissions"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 7)
+		vals := make(map[string]tftypes.Value, 4)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -22724,30 +21663,6 @@ func (v LegacyPasswordManagerValue) ToTerraformValue(ctx context.Context) (tftyp
 		}
 
 		vals["mfa_required"] = val
-
-		val, err = v.UsePersonalStore.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["use_personal_store"] = val
-
-		val, err = v.UseVaultStore.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["use_vault_store"] = val
-
-		val, err = v.VaultPermissions.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["vault_permissions"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -22783,9 +21698,6 @@ func (v LegacyPasswordManagerValue) ToObjectValue(ctx context.Context) (basetype
 		"disable_password_export":      basetypes.BoolType{},
 		"mfa_prompt_frequency_minutes": basetypes.Int64Type{},
 		"mfa_required":                 basetypes.BoolType{},
-		"use_personal_store":           basetypes.BoolType{},
-		"use_vault_store":              basetypes.BoolType{},
-		"vault_permissions":            basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -22803,9 +21715,6 @@ func (v LegacyPasswordManagerValue) ToObjectValue(ctx context.Context) (basetype
 			"disable_password_export":      v.DisablePasswordExport,
 			"mfa_prompt_frequency_minutes": v.MfaPromptFrequencyMinutes,
 			"mfa_required":                 v.MfaRequired,
-			"use_personal_store":           v.UsePersonalStore,
-			"use_vault_store":              v.UseVaultStore,
-			"vault_permissions":            v.VaultPermissions,
 		})
 
 	return objVal, diags
@@ -22842,18 +21751,6 @@ func (v LegacyPasswordManagerValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.UsePersonalStore.Equal(other.UsePersonalStore) {
-		return false
-	}
-
-	if !v.UseVaultStore.Equal(other.UseVaultStore) {
-		return false
-	}
-
-	if !v.VaultPermissions.Equal(other.VaultPermissions) {
-		return false
-	}
-
 	return true
 }
 
@@ -22871,9 +21768,6 @@ func (v LegacyPasswordManagerValue) AttributeTypes(ctx context.Context) map[stri
 		"disable_password_export":      basetypes.BoolType{},
 		"mfa_prompt_frequency_minutes": basetypes.Int64Type{},
 		"mfa_required":                 basetypes.BoolType{},
-		"use_personal_store":           basetypes.BoolType{},
-		"use_vault_store":              basetypes.BoolType{},
-		"vault_permissions":            basetypes.StringType{},
 	}
 }
 
@@ -25882,495 +24776,6 @@ func (v PagesWithSslErrorsValue) Type(ctx context.Context) attr.Type {
 func (v PagesWithSslErrorsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = PasswordManagerType{}
-
-type PasswordManagerType struct {
-	basetypes.ObjectType
-}
-
-func (t PasswordManagerType) Equal(o attr.Type) bool {
-	other, ok := o.(PasswordManagerType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t PasswordManagerType) String() string {
-	return "PasswordManagerType"
-}
-
-func (t PasswordManagerType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	actionAttribute, ok := attributes["action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`action is missing from object`)
-
-		return nil, diags
-	}
-
-	actionVal, ok := actionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
-	}
-
-	mfaPromptFrequencyMinutesAttribute, ok := attributes["mfa_prompt_frequency_minutes"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mfa_prompt_frequency_minutes is missing from object`)
-
-		return nil, diags
-	}
-
-	mfaPromptFrequencyMinutesVal, ok := mfaPromptFrequencyMinutesAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mfa_prompt_frequency_minutes expected to be basetypes.Int64Value, was: %T`, mfaPromptFrequencyMinutesAttribute))
-	}
-
-	mfaRequiredAttribute, ok := attributes["mfa_required"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mfa_required is missing from object`)
-
-		return nil, diags
-	}
-
-	mfaRequiredVal, ok := mfaRequiredAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
-	}
-
-	sharingEnabledAttribute, ok := attributes["sharing_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`sharing_enabled is missing from object`)
-
-		return nil, diags
-	}
-
-	sharingEnabledVal, ok := sharingEnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`sharing_enabled expected to be basetypes.BoolValue, was: %T`, sharingEnabledAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return PasswordManagerValue{
-		Action:                    actionVal,
-		MfaPromptFrequencyMinutes: mfaPromptFrequencyMinutesVal,
-		MfaRequired:               mfaRequiredVal,
-		SharingEnabled:            sharingEnabledVal,
-		state:                     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPasswordManagerValueNull() PasswordManagerValue {
-	return PasswordManagerValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewPasswordManagerValueUnknown() PasswordManagerValue {
-	return PasswordManagerValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewPasswordManagerValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PasswordManagerValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing PasswordManagerValue Attribute Value",
-				"While creating a PasswordManagerValue value, a missing attribute value was detected. "+
-					"A PasswordManagerValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PasswordManagerValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid PasswordManagerValue Attribute Type",
-				"While creating a PasswordManagerValue value, an invalid attribute value was detected. "+
-					"A PasswordManagerValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PasswordManagerValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PasswordManagerValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra PasswordManagerValue Attribute Value",
-				"While creating a PasswordManagerValue value, an extra attribute value was detected. "+
-					"A PasswordManagerValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PasswordManagerValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewPasswordManagerValueUnknown(), diags
-	}
-
-	actionAttribute, ok := attributes["action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`action is missing from object`)
-
-		return NewPasswordManagerValueUnknown(), diags
-	}
-
-	actionVal, ok := actionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
-	}
-
-	mfaPromptFrequencyMinutesAttribute, ok := attributes["mfa_prompt_frequency_minutes"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mfa_prompt_frequency_minutes is missing from object`)
-
-		return NewPasswordManagerValueUnknown(), diags
-	}
-
-	mfaPromptFrequencyMinutesVal, ok := mfaPromptFrequencyMinutesAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mfa_prompt_frequency_minutes expected to be basetypes.Int64Value, was: %T`, mfaPromptFrequencyMinutesAttribute))
-	}
-
-	mfaRequiredAttribute, ok := attributes["mfa_required"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mfa_required is missing from object`)
-
-		return NewPasswordManagerValueUnknown(), diags
-	}
-
-	mfaRequiredVal, ok := mfaRequiredAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
-	}
-
-	sharingEnabledAttribute, ok := attributes["sharing_enabled"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`sharing_enabled is missing from object`)
-
-		return NewPasswordManagerValueUnknown(), diags
-	}
-
-	sharingEnabledVal, ok := sharingEnabledAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`sharing_enabled expected to be basetypes.BoolValue, was: %T`, sharingEnabledAttribute))
-	}
-
-	if diags.HasError() {
-		return NewPasswordManagerValueUnknown(), diags
-	}
-
-	return PasswordManagerValue{
-		Action:                    actionVal,
-		MfaPromptFrequencyMinutes: mfaPromptFrequencyMinutesVal,
-		MfaRequired:               mfaRequiredVal,
-		SharingEnabled:            sharingEnabledVal,
-		state:                     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPasswordManagerValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PasswordManagerValue {
-	object, diags := NewPasswordManagerValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewPasswordManagerValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t PasswordManagerType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewPasswordManagerValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewPasswordManagerValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewPasswordManagerValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewPasswordManagerValueMust(PasswordManagerValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t PasswordManagerType) ValueType(ctx context.Context) attr.Value {
-	return PasswordManagerValue{}
-}
-
-var _ basetypes.ObjectValuable = PasswordManagerValue{}
-
-type PasswordManagerValue struct {
-	Action                    basetypes.StringValue `tfsdk:"action"`
-	MfaPromptFrequencyMinutes basetypes.Int64Value  `tfsdk:"mfa_prompt_frequency_minutes"`
-	MfaRequired               basetypes.BoolValue   `tfsdk:"mfa_required"`
-	SharingEnabled            basetypes.BoolValue   `tfsdk:"sharing_enabled"`
-	state                     attr.ValueState
-}
-
-func (v PasswordManagerValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["mfa_prompt_frequency_minutes"] = basetypes.Int64Type{}.TerraformType(ctx)
-	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["sharing_enabled"] = basetypes.BoolType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
-
-		val, err = v.Action.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["action"] = val
-
-		val, err = v.MfaPromptFrequencyMinutes.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["mfa_prompt_frequency_minutes"] = val
-
-		val, err = v.MfaRequired.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["mfa_required"] = val
-
-		val, err = v.SharingEnabled.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["sharing_enabled"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v PasswordManagerValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v PasswordManagerValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v PasswordManagerValue) String() string {
-	return "PasswordManagerValue"
-}
-
-func (v PasswordManagerValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"action":                       basetypes.StringType{},
-		"mfa_prompt_frequency_minutes": basetypes.Int64Type{},
-		"mfa_required":                 basetypes.BoolType{},
-		"sharing_enabled":              basetypes.BoolType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"action":                       v.Action,
-			"mfa_prompt_frequency_minutes": v.MfaPromptFrequencyMinutes,
-			"mfa_required":                 v.MfaRequired,
-			"sharing_enabled":              v.SharingEnabled,
-		})
-
-	return objVal, diags
-}
-
-func (v PasswordManagerValue) Equal(o attr.Value) bool {
-	other, ok := o.(PasswordManagerValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Action.Equal(other.Action) {
-		return false
-	}
-
-	if !v.MfaPromptFrequencyMinutes.Equal(other.MfaPromptFrequencyMinutes) {
-		return false
-	}
-
-	if !v.MfaRequired.Equal(other.MfaRequired) {
-		return false
-	}
-
-	if !v.SharingEnabled.Equal(other.SharingEnabled) {
-		return false
-	}
-
-	return true
-}
-
-func (v PasswordManagerValue) Type(ctx context.Context) attr.Type {
-	return PasswordManagerType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v PasswordManagerValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"action":                       basetypes.StringType{},
-		"mfa_prompt_frequency_minutes": basetypes.Int64Type{},
-		"mfa_required":                 basetypes.BoolType{},
-		"sharing_enabled":              basetypes.BoolType{},
 	}
 }
 
@@ -29497,24 +27902,6 @@ func (t SessionRefreshType) ValueFromObject(ctx context.Context, in basetypes.Ob
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	inactivityTimeoutAttribute, ok := attributes["inactivity_timeout"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`inactivity_timeout is missing from object`)
-
-		return nil, diags
-	}
-
-	inactivityTimeoutVal, ok := inactivityTimeoutAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`inactivity_timeout expected to be basetypes.StringValue, was: %T`, inactivityTimeoutAttribute))
-	}
-
 	maxSessionDurationAttribute, ok := attributes["max_session_duration"]
 
 	if !ok {
@@ -29557,7 +27944,6 @@ func (t SessionRefreshType) ValueFromObject(ctx context.Context, in basetypes.Ob
 
 	return SessionRefreshValue{
 		Action:             actionVal,
-		InactivityTimeout:  inactivityTimeoutVal,
 		MaxSessionDuration: maxSessionDurationVal,
 		OnBrowserClosed:    onBrowserClosedVal,
 		state:              attr.ValueStateKnown,
@@ -29645,24 +28031,6 @@ func NewSessionRefreshValue(attributeTypes map[string]attr.Type, attributes map[
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	inactivityTimeoutAttribute, ok := attributes["inactivity_timeout"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`inactivity_timeout is missing from object`)
-
-		return NewSessionRefreshValueUnknown(), diags
-	}
-
-	inactivityTimeoutVal, ok := inactivityTimeoutAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`inactivity_timeout expected to be basetypes.StringValue, was: %T`, inactivityTimeoutAttribute))
-	}
-
 	maxSessionDurationAttribute, ok := attributes["max_session_duration"]
 
 	if !ok {
@@ -29705,7 +28073,6 @@ func NewSessionRefreshValue(attributeTypes map[string]attr.Type, attributes map[
 
 	return SessionRefreshValue{
 		Action:             actionVal,
-		InactivityTimeout:  inactivityTimeoutVal,
 		MaxSessionDuration: maxSessionDurationVal,
 		OnBrowserClosed:    onBrowserClosedVal,
 		state:              attr.ValueStateKnown,
@@ -29781,20 +28148,18 @@ var _ basetypes.ObjectValuable = SessionRefreshValue{}
 
 type SessionRefreshValue struct {
 	Action             basetypes.StringValue `tfsdk:"action"`
-	InactivityTimeout  basetypes.StringValue `tfsdk:"inactivity_timeout"`
 	MaxSessionDuration basetypes.StringValue `tfsdk:"max_session_duration"`
 	OnBrowserClosed    basetypes.BoolValue   `tfsdk:"on_browser_closed"`
 	state              attr.ValueState
 }
 
 func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["inactivity_timeout"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["max_session_duration"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["on_browser_closed"] = basetypes.BoolType{}.TerraformType(ctx)
 
@@ -29802,7 +28167,7 @@ func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -29811,14 +28176,6 @@ func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 		}
 
 		vals["action"] = val
-
-		val, err = v.InactivityTimeout.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["inactivity_timeout"] = val
 
 		val, err = v.MaxSessionDuration.ToTerraformValue(ctx)
 
@@ -29867,7 +28224,6 @@ func (v SessionRefreshValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	attributeTypes := map[string]attr.Type{
 		"action":               basetypes.StringType{},
-		"inactivity_timeout":   basetypes.StringType{},
 		"max_session_duration": basetypes.StringType{},
 		"on_browser_closed":    basetypes.BoolType{},
 	}
@@ -29884,7 +28240,6 @@ func (v SessionRefreshValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 		attributeTypes,
 		map[string]attr.Value{
 			"action":               v.Action,
-			"inactivity_timeout":   v.InactivityTimeout,
 			"max_session_duration": v.MaxSessionDuration,
 			"on_browser_closed":    v.OnBrowserClosed,
 		})
@@ -29911,10 +28266,6 @@ func (v SessionRefreshValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.InactivityTimeout.Equal(other.InactivityTimeout) {
-		return false
-	}
-
 	if !v.MaxSessionDuration.Equal(other.MaxSessionDuration) {
 		return false
 	}
@@ -29937,7 +28288,6 @@ func (v SessionRefreshValue) Type(ctx context.Context) attr.Type {
 func (v SessionRefreshValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action":               basetypes.StringType{},
-		"inactivity_timeout":   basetypes.StringType{},
 		"max_session_duration": basetypes.StringType{},
 		"on_browser_closed":    basetypes.BoolType{},
 	}
@@ -34055,385 +32405,6 @@ func (v WebUsbApiValue) Type(ctx context.Context) attr.Type {
 func (v WebUsbApiValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = PolicyProfileType{}
-
-type PolicyProfileType struct {
-	basetypes.ObjectType
-}
-
-func (t PolicyProfileType) Equal(o attr.Type) bool {
-	other, ok := o.(PolicyProfileType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t PolicyProfileType) String() string {
-	return "PolicyProfileType"
-}
-
-func (t PolicyProfileType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	idAttribute, ok := attributes["id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`id is missing from object`)
-
-		return nil, diags
-	}
-
-	idVal, ok := idAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
-	}
-
-	nameAttribute, ok := attributes["name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`name is missing from object`)
-
-		return nil, diags
-	}
-
-	nameVal, ok := nameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return PolicyProfileValue{
-		Id:    idVal,
-		Name:  nameVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicyProfileValueNull() PolicyProfileValue {
-	return PolicyProfileValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewPolicyProfileValueUnknown() PolicyProfileValue {
-	return PolicyProfileValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewPolicyProfileValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PolicyProfileValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing PolicyProfileValue Attribute Value",
-				"While creating a PolicyProfileValue value, a missing attribute value was detected. "+
-					"A PolicyProfileValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyProfileValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid PolicyProfileValue Attribute Type",
-				"While creating a PolicyProfileValue value, an invalid attribute value was detected. "+
-					"A PolicyProfileValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PolicyProfileValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PolicyProfileValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra PolicyProfileValue Attribute Value",
-				"While creating a PolicyProfileValue value, an extra attribute value was detected. "+
-					"A PolicyProfileValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PolicyProfileValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewPolicyProfileValueUnknown(), diags
-	}
-
-	idAttribute, ok := attributes["id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`id is missing from object`)
-
-		return NewPolicyProfileValueUnknown(), diags
-	}
-
-	idVal, ok := idAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
-	}
-
-	nameAttribute, ok := attributes["name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`name is missing from object`)
-
-		return NewPolicyProfileValueUnknown(), diags
-	}
-
-	nameVal, ok := nameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
-	}
-
-	if diags.HasError() {
-		return NewPolicyProfileValueUnknown(), diags
-	}
-
-	return PolicyProfileValue{
-		Id:    idVal,
-		Name:  nameVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPolicyProfileValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PolicyProfileValue {
-	object, diags := NewPolicyProfileValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewPolicyProfileValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t PolicyProfileType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewPolicyProfileValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewPolicyProfileValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewPolicyProfileValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewPolicyProfileValueMust(PolicyProfileValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t PolicyProfileType) ValueType(ctx context.Context) attr.Value {
-	return PolicyProfileValue{}
-}
-
-var _ basetypes.ObjectValuable = PolicyProfileValue{}
-
-type PolicyProfileValue struct {
-	Id    basetypes.StringValue `tfsdk:"id"`
-	Name  basetypes.StringValue `tfsdk:"name"`
-	state attr.ValueState
-}
-
-func (v PolicyProfileValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["name"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Id.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["id"] = val
-
-		val, err = v.Name.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["name"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v PolicyProfileValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v PolicyProfileValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v PolicyProfileValue) String() string {
-	return "PolicyProfileValue"
-}
-
-func (v PolicyProfileValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"id":   basetypes.StringType{},
-		"name": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"id":   v.Id,
-			"name": v.Name,
-		})
-
-	return objVal, diags
-}
-
-func (v PolicyProfileValue) Equal(o attr.Value) bool {
-	other, ok := o.(PolicyProfileValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Id.Equal(other.Id) {
-		return false
-	}
-
-	if !v.Name.Equal(other.Name) {
-		return false
-	}
-
-	return true
-}
-
-func (v PolicyProfileValue) Type(ctx context.Context) attr.Type {
-	return PolicyProfileType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v PolicyProfileValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"id":   basetypes.StringType{},
-		"name": basetypes.StringType{},
 	}
 }
 

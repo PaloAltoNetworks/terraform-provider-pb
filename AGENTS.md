@@ -4,3 +4,4 @@
 - Use practical examples when explaining concepts.
 - Don't reference other parts of the project without explaining them. Assume the user doesn't know anything about this project.
 - No multiline code comments.
+- When the prompt is a question, only answer it. Don't code anything.

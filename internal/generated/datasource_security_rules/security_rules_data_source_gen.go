@@ -39,11 +39,6 @@ func SecurityRulesDataSourceSchema(ctx context.Context) schema.Schema {
 							Description:         "The detailed description of the rule.",
 							MarkdownDescription: "The detailed description of the rule.",
 						},
-						"evaluation_order": schema.Int64Attribute{
-							Computed:            true,
-							Description:         "1-based rank of this rule counting only rules (not sections). Defines the order in which rules are evaluated in the policy.",
-							MarkdownDescription: "1-based rank of this rule counting only rules (not sections). Defines the order in which rules are evaluated in the policy.",
-						},
 						"id": schema.StringAttribute{
 							Computed:            true,
 							Description:         "The unique identifier for the policy item.",
@@ -84,10 +79,10 @@ func SecurityRulesDataSourceSchema(ctx context.Context) schema.Schema {
 							Description:         "The section this rule belongs to. Null if it's a top-level rule.",
 							MarkdownDescription: "The section this rule belongs to. Null if it's a top-level rule.",
 						},
-						"type_": schema.StringAttribute{
+						"type": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Selects which of the following is set: id, name, position, description, evaluationOrder, mode, section.",
-							MarkdownDescription: "Selects which of the following is set: id, name, position, description, evaluationOrder, mode, section.",
+							Description:         "Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.",
+							MarkdownDescription: "Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.",
 						},
 					},
 					CustomType: DataType{
@@ -110,12 +105,6 @@ func SecurityRulesDataSourceSchema(ctx context.Context) schema.Schema {
 					listvalidator.SizeAtMost(100),
 				},
 			},
-			"device_group_explicit_only": schema.BoolAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "When true, the deviceGroup filter matches only rules that explicitly list the selected device groups, excluding default rules.",
-				MarkdownDescription: "When true, the deviceGroup filter matches only rules that explicitly list the selected device groups, excluding default rules.",
-			},
 			"id": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
@@ -125,12 +114,6 @@ func SecurityRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				Validators: []validator.List{
 					listvalidator.SizeAtMost(100),
 				},
-			},
-			"include_total_count": schema.BoolAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "Populate pageInfo.totalCount with the total number of items matching the query across all pages. Defaults to true on the first page (no cursor) and false on subsequent pages; set explicitly to override.",
-				MarkdownDescription: "Populate pageInfo.totalCount with the total number of items matching the query across all pages. Defaults to true on the first page (no cursor) and false on subsequent pages; set explicitly to override.",
 			},
 			"mode": schema.ListAttribute{
 				ElementType:         types.StringType,
@@ -150,26 +133,6 @@ func SecurityRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.LengthAtMost(255),
 				},
-			},
-			"page_info": schema.SingleNestedAttribute{
-				Attributes: map[string]schema.Attribute{
-					"cursor": schema.StringAttribute{
-						Computed:            true,
-						Description:         "When paginating forwards, the cursor to continue.",
-						MarkdownDescription: "When paginating forwards, the cursor to continue.",
-					},
-					"has_next_page": schema.BoolAttribute{
-						Computed:            true,
-						Description:         "When paginating forwards, are there more items?",
-						MarkdownDescription: "When paginating forwards, are there more items?",
-					},
-				},
-				CustomType: PageInfoType{
-					ObjectType: types.ObjectType{
-						AttrTypes: PageInfoValue{}.AttributeTypes(ctx),
-					},
-				},
-				Computed: true,
 			},
 			"user": schema.ListAttribute{
 				ElementType:         types.StringType,
@@ -191,12 +154,6 @@ func SecurityRulesDataSourceSchema(ctx context.Context) schema.Schema {
 					listvalidator.SizeAtMost(100),
 				},
 			},
-			"user_explicit_only": schema.BoolAttribute{
-				Optional:            true,
-				Computed:            true,
-				Description:         "When true, the user/userGroup filter matches only rules that explicitly list the selected users or user groups, excluding any-scope rules and user-group membership expansion.",
-				MarkdownDescription: "When true, the user/userGroup filter matches only rules that explicitly list the selected users or user groups, excluding any-scope rules and user-group membership expansion.",
-			},
 			"user_group": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
@@ -212,19 +169,15 @@ func SecurityRulesDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type SecurityRulesModel struct {
-	Control                 types.List    `tfsdk:"control"`
-	Data                    types.List    `tfsdk:"data"`
-	DeviceGroup             types.List    `tfsdk:"device_group"`
-	DeviceGroupExplicitOnly types.Bool    `tfsdk:"device_group_explicit_only"`
-	Id                      types.List    `tfsdk:"id"`
-	IncludeTotalCount       types.Bool    `tfsdk:"include_total_count"`
-	Mode                    types.List    `tfsdk:"mode"`
-	Name                    types.String  `tfsdk:"name"`
-	PageInfo                PageInfoValue `tfsdk:"page_info"`
-	User                    types.List    `tfsdk:"user"`
-	UserEmail               types.List    `tfsdk:"user_email"`
-	UserExplicitOnly        types.Bool    `tfsdk:"user_explicit_only"`
-	UserGroup               types.List    `tfsdk:"user_group"`
+	Control     types.List   `tfsdk:"control"`
+	Data        types.List   `tfsdk:"data"`
+	DeviceGroup types.List   `tfsdk:"device_group"`
+	Id          types.List   `tfsdk:"id"`
+	Mode        types.List   `tfsdk:"mode"`
+	Name        types.String `tfsdk:"name"`
+	User        types.List   `tfsdk:"user"`
+	UserEmail   types.List   `tfsdk:"user_email"`
+	UserGroup   types.List   `tfsdk:"user_group"`
 }
 
 var _ basetypes.ObjectTypable = DataType{}
@@ -268,24 +221,6 @@ func (t DataType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue)
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
-	}
-
-	evaluationOrderAttribute, ok := attributes["evaluation_order"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`evaluation_order is missing from object`)
-
-		return nil, diags
-	}
-
-	evaluationOrderVal, ok := evaluationOrderAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`evaluation_order expected to be basetypes.Int64Value, was: %T`, evaluationOrderAttribute))
 	}
 
 	idAttribute, ok := attributes["id"]
@@ -378,7 +313,7 @@ func (t DataType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue)
 			fmt.Sprintf(`section expected to be basetypes.ObjectValue, was: %T`, sectionAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -401,15 +336,14 @@ func (t DataType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue)
 	}
 
 	return DataValue{
-		Description:     descriptionVal,
-		EvaluationOrder: evaluationOrderVal,
-		Id:              idVal,
-		Mode:            modeVal,
-		Name:            nameVal,
-		Position:        positionVal,
-		Section:         sectionVal,
-		Type_:           type_Val,
-		state:           attr.ValueStateKnown,
+		Description: descriptionVal,
+		Id:          idVal,
+		Mode:        modeVal,
+		Name:        nameVal,
+		Position:    positionVal,
+		Section:     sectionVal,
+		Type_:       type_Val,
+		state:       attr.ValueStateKnown,
 	}, diags
 }
 
@@ -494,24 +428,6 @@ func NewDataValue(attributeTypes map[string]attr.Type, attributes map[string]att
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	evaluationOrderAttribute, ok := attributes["evaluation_order"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`evaluation_order is missing from object`)
-
-		return NewDataValueUnknown(), diags
-	}
-
-	evaluationOrderVal, ok := evaluationOrderAttribute.(basetypes.Int64Value)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`evaluation_order expected to be basetypes.Int64Value, was: %T`, evaluationOrderAttribute))
-	}
-
 	idAttribute, ok := attributes["id"]
 
 	if !ok {
@@ -602,7 +518,7 @@ func NewDataValue(attributeTypes map[string]attr.Type, attributes map[string]att
 			fmt.Sprintf(`section expected to be basetypes.ObjectValue, was: %T`, sectionAttribute))
 	}
 
-	type_Attribute, ok := attributes["type_"]
+	type_Attribute, ok := attributes["type"]
 
 	if !ok {
 		diags.AddError(
@@ -625,15 +541,14 @@ func NewDataValue(attributeTypes map[string]attr.Type, attributes map[string]att
 	}
 
 	return DataValue{
-		Description:     descriptionVal,
-		EvaluationOrder: evaluationOrderVal,
-		Id:              idVal,
-		Mode:            modeVal,
-		Name:            nameVal,
-		Position:        positionVal,
-		Section:         sectionVal,
-		Type_:           type_Val,
-		state:           attr.ValueStateKnown,
+		Description: descriptionVal,
+		Id:          idVal,
+		Mode:        modeVal,
+		Name:        nameVal,
+		Position:    positionVal,
+		Section:     sectionVal,
+		Type_:       type_Val,
+		state:       attr.ValueStateKnown,
 	}, diags
 }
 
@@ -705,25 +620,23 @@ func (t DataType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = DataValue{}
 
 type DataValue struct {
-	Description     basetypes.StringValue `tfsdk:"description"`
-	EvaluationOrder basetypes.Int64Value  `tfsdk:"evaluation_order"`
-	Id              basetypes.StringValue `tfsdk:"id"`
-	Mode            basetypes.StringValue `tfsdk:"mode"`
-	Name            basetypes.StringValue `tfsdk:"name"`
-	Position        basetypes.Int64Value  `tfsdk:"position"`
-	Section         basetypes.ObjectValue `tfsdk:"section"`
-	Type_           basetypes.StringValue `tfsdk:"type_"`
-	state           attr.ValueState
+	Description basetypes.StringValue `tfsdk:"description"`
+	Id          basetypes.StringValue `tfsdk:"id"`
+	Mode        basetypes.StringValue `tfsdk:"mode"`
+	Name        basetypes.StringValue `tfsdk:"name"`
+	Position    basetypes.Int64Value  `tfsdk:"position"`
+	Section     basetypes.ObjectValue `tfsdk:"section"`
+	Type_       basetypes.StringValue `tfsdk:"type"`
+	state       attr.ValueState
 }
 
 func (v DataValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 8)
+	attrTypes := make(map[string]tftypes.Type, 7)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["evaluation_order"] = basetypes.Int64Type{}.TerraformType(ctx)
 	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["name"] = basetypes.StringType{}.TerraformType(ctx)
@@ -731,13 +644,13 @@ func (v DataValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 	attrTypes["section"] = basetypes.ObjectType{
 		AttrTypes: SectionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["type_"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["type"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 8)
+		vals := make(map[string]tftypes.Value, 7)
 
 		val, err = v.Description.ToTerraformValue(ctx)
 
@@ -746,14 +659,6 @@ func (v DataValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 		}
 
 		vals["description"] = val
-
-		val, err = v.EvaluationOrder.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["evaluation_order"] = val
 
 		val, err = v.Id.ToTerraformValue(ctx)
 
@@ -801,7 +706,7 @@ func (v DataValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) 
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["type_"] = val
+		vals["type"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -854,16 +759,15 @@ func (v DataValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"description":      basetypes.StringType{},
-		"evaluation_order": basetypes.Int64Type{},
-		"id":               basetypes.StringType{},
-		"mode":             basetypes.StringType{},
-		"name":             basetypes.StringType{},
-		"position":         basetypes.Int64Type{},
+		"description": basetypes.StringType{},
+		"id":          basetypes.StringType{},
+		"mode":        basetypes.StringType{},
+		"name":        basetypes.StringType{},
+		"position":    basetypes.Int64Type{},
 		"section": basetypes.ObjectType{
 			AttrTypes: SectionValue{}.AttributeTypes(ctx),
 		},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -877,14 +781,13 @@ func (v DataValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, di
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"description":      v.Description,
-			"evaluation_order": v.EvaluationOrder,
-			"id":               v.Id,
-			"mode":             v.Mode,
-			"name":             v.Name,
-			"position":         v.Position,
-			"section":          section,
-			"type_":            v.Type_,
+			"description": v.Description,
+			"id":          v.Id,
+			"mode":        v.Mode,
+			"name":        v.Name,
+			"position":    v.Position,
+			"section":     section,
+			"type":       v.Type_,
 		})
 
 	return objVal, diags
@@ -906,10 +809,6 @@ func (v DataValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.Description.Equal(other.Description) {
-		return false
-	}
-
-	if !v.EvaluationOrder.Equal(other.EvaluationOrder) {
 		return false
 	}
 
@@ -950,16 +849,15 @@ func (v DataValue) Type(ctx context.Context) attr.Type {
 
 func (v DataValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"description":      basetypes.StringType{},
-		"evaluation_order": basetypes.Int64Type{},
-		"id":               basetypes.StringType{},
-		"mode":             basetypes.StringType{},
-		"name":             basetypes.StringType{},
-		"position":         basetypes.Int64Type{},
+		"description": basetypes.StringType{},
+		"id":          basetypes.StringType{},
+		"mode":        basetypes.StringType{},
+		"name":        basetypes.StringType{},
+		"position":    basetypes.Int64Type{},
 		"section": basetypes.ObjectType{
 			AttrTypes: SectionValue{}.AttributeTypes(ctx),
 		},
-		"type_": basetypes.StringType{},
+		"type": basetypes.StringType{},
 	}
 }
 
@@ -1339,384 +1237,5 @@ func (v SectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"id":   basetypes.StringType{},
 		"name": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = PageInfoType{}
-
-type PageInfoType struct {
-	basetypes.ObjectType
-}
-
-func (t PageInfoType) Equal(o attr.Type) bool {
-	other, ok := o.(PageInfoType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t PageInfoType) String() string {
-	return "PageInfoType"
-}
-
-func (t PageInfoType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	cursorAttribute, ok := attributes["cursor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`cursor is missing from object`)
-
-		return nil, diags
-	}
-
-	cursorVal, ok := cursorAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`cursor expected to be basetypes.StringValue, was: %T`, cursorAttribute))
-	}
-
-	hasNextPageAttribute, ok := attributes["has_next_page"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`has_next_page is missing from object`)
-
-		return nil, diags
-	}
-
-	hasNextPageVal, ok := hasNextPageAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`has_next_page expected to be basetypes.BoolValue, was: %T`, hasNextPageAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return PageInfoValue{
-		Cursor:      cursorVal,
-		HasNextPage: hasNextPageVal,
-		state:       attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPageInfoValueNull() PageInfoValue {
-	return PageInfoValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewPageInfoValueUnknown() PageInfoValue {
-	return PageInfoValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewPageInfoValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PageInfoValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing PageInfoValue Attribute Value",
-				"While creating a PageInfoValue value, a missing attribute value was detected. "+
-					"A PageInfoValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PageInfoValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid PageInfoValue Attribute Type",
-				"While creating a PageInfoValue value, an invalid attribute value was detected. "+
-					"A PageInfoValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PageInfoValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PageInfoValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra PageInfoValue Attribute Value",
-				"While creating a PageInfoValue value, an extra attribute value was detected. "+
-					"A PageInfoValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PageInfoValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewPageInfoValueUnknown(), diags
-	}
-
-	cursorAttribute, ok := attributes["cursor"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`cursor is missing from object`)
-
-		return NewPageInfoValueUnknown(), diags
-	}
-
-	cursorVal, ok := cursorAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`cursor expected to be basetypes.StringValue, was: %T`, cursorAttribute))
-	}
-
-	hasNextPageAttribute, ok := attributes["has_next_page"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`has_next_page is missing from object`)
-
-		return NewPageInfoValueUnknown(), diags
-	}
-
-	hasNextPageVal, ok := hasNextPageAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`has_next_page expected to be basetypes.BoolValue, was: %T`, hasNextPageAttribute))
-	}
-
-	if diags.HasError() {
-		return NewPageInfoValueUnknown(), diags
-	}
-
-	return PageInfoValue{
-		Cursor:      cursorVal,
-		HasNextPage: hasNextPageVal,
-		state:       attr.ValueStateKnown,
-	}, diags
-}
-
-func NewPageInfoValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PageInfoValue {
-	object, diags := NewPageInfoValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewPageInfoValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t PageInfoType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewPageInfoValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewPageInfoValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewPageInfoValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewPageInfoValueMust(PageInfoValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t PageInfoType) ValueType(ctx context.Context) attr.Value {
-	return PageInfoValue{}
-}
-
-var _ basetypes.ObjectValuable = PageInfoValue{}
-
-type PageInfoValue struct {
-	Cursor      basetypes.StringValue `tfsdk:"cursor"`
-	HasNextPage basetypes.BoolValue   `tfsdk:"has_next_page"`
-	state       attr.ValueState
-}
-
-func (v PageInfoValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["cursor"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["has_next_page"] = basetypes.BoolType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Cursor.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["cursor"] = val
-
-		val, err = v.HasNextPage.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["has_next_page"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v PageInfoValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v PageInfoValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v PageInfoValue) String() string {
-	return "PageInfoValue"
-}
-
-func (v PageInfoValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"cursor":        basetypes.StringType{},
-		"has_next_page": basetypes.BoolType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"cursor":        v.Cursor,
-			"has_next_page": v.HasNextPage,
-		})
-
-	return objVal, diags
-}
-
-func (v PageInfoValue) Equal(o attr.Value) bool {
-	other, ok := o.(PageInfoValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Cursor.Equal(other.Cursor) {
-		return false
-	}
-
-	if !v.HasNextPage.Equal(other.HasNextPage) {
-		return false
-	}
-
-	return true
-}
-
-func (v PageInfoValue) Type(ctx context.Context) attr.Type {
-	return PageInfoType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v PageInfoValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"cursor":        basetypes.StringType{},
-		"has_next_page": basetypes.BoolType{},
 	}
 }

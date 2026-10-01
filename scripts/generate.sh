@@ -2,103 +2,105 @@
 # Copyright (c) Palo Alto Networks, Inc.
 # SPDX-License-Identifier: MPL-2.0
 
-# Regenerate the schema/model layer from the live OpenAPI spec.
+# Regenerate the schema/model layer from the committed OpenAPI spec.
 # Produces internal/generated/ (per-resource packages with generated Schema and
 # Model types). The hand-written CRUD under internal/provider is untouched.
 #
-# Requires: httpie, python3, and tfplugingen-openapi / tfplugingen-framework:
+# Reads the committed apispec.yml and writes the committed provider_code_spec.json.
+# Nothing is fetched: to move to a newer spec, replace apispec.yml and re-run.
+#
+# Requires: python3 and tfplugingen-openapi / tfplugingen-framework:
 #   go install github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@latest
 #   go install github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@latest
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
-ROOT="$(cd ../.. && pwd)"
-TMP=".cache"
-TRANSFORMS="transforms"
+SPEC="apispec.yml"
+IR="provider_code_spec.json"
+TMP="scripts/.tmp"
+TRANSFORMS="scripts/transforms"
 mkdir -p "$TMP"
 export PATH="$HOME/go/bin:$PATH"
 
-# The federated spec is published on staging only. Override for a local copy:
-#   PB_SPEC_URL=file:///path/to/spec.yaml make generate-schemas
-SPEC_URL="${PB_SPEC_URL:-https://idm.staging.talon-sec.com/oas-mtls-federated}"
-
-echo "[1/14] fetch OpenAPI spec…"
-if [[ "$SPEC_URL" == file://* ]]; then
-  cp "${SPEC_URL#file://}" "$TMP/spec.yaml"
-else
-  https --ignore-stdin -b GET "$SPEC_URL" > "$TMP/spec.yaml"
+if [ ! -f "$SPEC" ]; then
+  echo "error: $SPEC not found in the repo root." >&2
+  echo "It is the production OpenAPI spec and is committed; restore it from git." >&2
+  exit 1
 fi
 
-echo "[2/14] yaml → json…"
+echo "[1/13] yaml → json…"
 # The transforms need pyyaml, which the system python usually lacks; keep a venv
 # under $TMP so the pip install is paid once rather than on every run.
 [ -d "$TMP/v" ] || python3 -m venv "$TMP/v"
 "$TMP/v/bin/pip" -q install pyyaml >/dev/null 2>&1 || true
 PY="$TMP/v/bin/python"
-"$PY" -c "import yaml,json; json.dump(yaml.safe_load(open('$TMP/spec.yaml')), open('$TMP/spec.json','w'))"
+"$PY" -c "import yaml,json; json.dump(yaml.safe_load(open('$SPEC')), open('$TMP/spec.json','w'))"
 
-echo "[3/14] flatten allOf (codegen-prep)…"
+# Steps 2-5 clone the spec into $TMP; apispec.yml itself is never written to.
+
+echo "[2/13] flatten allOf (codegen-prep)…"
 "$PY" "$TRANSFORMS/flatten_allof.py" "$TMP/spec.json" "$TMP/spec-flat.json"
 
-echo "[4/14] collapse discriminated oneOf → single object…"
+echo "[3/13] collapse discriminated oneOf → single object…"
 # Must precede the IR step: tfplugingen-openapi drops the ENTIRE resource when it
 # meets a oneOf, so one union under security_rule/customization_rule deletes them.
 "$PY" "$TRANSFORMS/collapse_discriminated_oneof.py" "$TMP/spec-flat.json" "$TMP/spec-oneof.json"
 
-echo "[5/14] align rule read schemas with the write shapes…"
+echo "[4/13] align rule read schemas with the write shapes…"
 # The API describes scope twice: PostScope (id arrays) on write, GetScope
 # ({id,name} objects) on read. Left alone, a data source's scope could not be fed
 # back into a resource. shared.EntityRefs already decodes both at runtime.
 "$PY" "$TRANSFORMS/align_read_shapes.py" "$TMP/spec-oneof.json" "$TMP/spec-scoped.json"
 
-echo "[6/14] give untyped properties a concrete type…"
+echo "[5/13] give untyped properties a concrete type…"
 # Same failure mode for a property with no `type` (Chromium policy values).
 "$PY" "$TRANSFORMS/type_untyped.py" "$TMP/spec-scoped.json" "$TMP/spec-ready.json"
 
-echo "[7/14] tfplugingen-openapi → provider_code_spec.json (the IR)…"
-tfplugingen-openapi generate --config "$ROOT/generator_config.yml" \
-  --output "$TMP/provider_code_spec.json" "$TMP/spec-ready.json"
+echo "[6/13] tfplugingen-openapi → ${IR}…"
+tfplugingen-openapi generate --config generator_config.yml --output "$IR" "$TMP/spec-ready.json"
 
-echo "[8/14] sanitize IR: escape Go keywords + de-dup nested type names…"
+# Steps 7-11 edit $IR in place; step 6 rewrites it from scratch each run.
+
+echo "[7/13] sanitize IR: escape Go keywords + de-dup nested type names…"
 # Works around tfplugingen-framework #76/#77 (reserved-keyword crash) and
 # #152/#156/#216 (duplicate nested type names) by appending '_' to offending
 # attribute names. The trailing '_' is collapsed by convert.snakeToCamel, so the
 # API wire key is unchanged.
-"$PY" "$TRANSFORMS/escape_go_keywords.py" "$TMP/provider_code_spec.json" \
-  "$TMP/provider_code_spec.san.json" "$TMP/dedup_renames.json"
+"$PY" "$TRANSFORMS/escape_go_keywords.py" "$IR" "$IR" "$TMP/dedup_renames.json"
 
-echo "[9/14] honor writeOnly: force write-only attributes to plain Optional…"
+echo "[8/13] honor writeOnly: force write-only attributes to plain Optional…"
 # tfplugingen-openapi drops the spec's `writeOnly` flag, so a write-only field is
 # emitted computed_optional (sometimes with a Default) — irreconcilable with its
 # absent read-back ("inconsistent result after apply" once configured). Re-read the
 # flag from the pre-IR spec and strip computed+default.
-"$PY" "$TRANSFORMS/honor_write_only.py" "$TMP/spec-ready.json" "$TMP/provider_code_spec.san.json" "$TMP/provider_code_spec.san.json"
+"$PY" "$TRANSFORMS/honor_write_only.py" "$TMP/spec-ready.json" "$IR" "$IR"
 
-echo "[10/14] make each individual control plain Optional…"
+echo "[9/13] make each individual control plain Optional…"
 # A control the practitioner omits is not returned by the API, so Computed is a
 # claim the server never honours. Left computed_optional, every unconfigured
 # control plans unknown and the plan never settles.
-"$PY" "$TRANSFORMS/optionalize_controls.py" "$TMP/provider_code_spec.san.json" "$TMP/provider_code_spec.san.json"
+"$PY" "$TRANSFORMS/optionalize_controls.py" "$IR" "$IR"
 
-echo "[11/14] soften conditionally-required attributes…"
+echo "[10/13] soften conditionally-required attributes…"
 # OpenAPI required means "required if the object is present"; Terraform Required
 # means "always". Inside an optional parent the two differ, and the mismatch makes
 # objchange treat a server-populated object as one the practitioner deleted, which
 # triggers MarkComputedNilsAsUnknown across the whole resource.
-"$PY" "$TRANSFORMS/soften_conditionally_required.py" "$TMP/provider_code_spec.san.json" "$TMP/provider_code_spec.san.json"
+"$PY" "$TRANSFORMS/soften_conditionally_required.py" "$IR" "$IR"
 
-echo "[12/14] flatten multi-line descriptions for docs rendering…"
-"$PY" "$TRANSFORMS/fix_descriptions.py" "$TMP/provider_code_spec.san.json" "$TMP/provider_code_spec.san.json"
+echo "[11/13] flatten multi-line descriptions for docs rendering…"
+"$PY" "$TRANSFORMS/fix_descriptions.py" "$IR" "$IR"
 
-echo "[13/14] tfplugingen-framework → Go (no --package → per-resource pkgs)…"
-rm -rf "$ROOT/internal/generated" && mkdir -p "$ROOT/internal/generated"
-tfplugingen-framework generate all --input "$TMP/provider_code_spec.san.json" --output "$ROOT/internal/generated"
+echo "[12/13] tfplugingen-framework → Go (no --package → per-resource pkgs)…"
+rm -rf internal/generated && mkdir -p internal/generated
+tfplugingen-framework generate all --input "$IR" --output internal/generated
 
-echo "[14/14] restore attribute names the dedup pass suffixed…"
+echo "[13/13] restore attribute names the dedup pass suffixed…"
 # Step 7 renames the IR attribute to force a unique Go type, but the generator
 # derives the Terraform attribute name from the same field — so without this the
 # schema exposes win_, mac_os__ and custom_dialog_text_______________ to
 # practitioners. Puts the names back; leaves the Go type names suffixed.
-"$PY" "$TRANSFORMS/restore_attr_names.py" "$TMP/dedup_renames.json" "$ROOT/internal/generated"
+"$PY" "$TRANSFORMS/restore_attr_names.py" "$TMP/dedup_renames.json" internal/generated
 
 echo "✅ Generated schemas and models in internal/generated/"
+echo "   Review the diff of $IR alongside it."

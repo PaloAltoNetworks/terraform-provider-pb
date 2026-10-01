@@ -7,7 +7,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
-	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -53,17 +52,14 @@ type Item struct {
 //
 // Filtering server-side rather than in HCL keeps a large policy cheap to query.
 type Filters struct {
-	Name                    string
-	Ids                     []string
-	Modes                   []string
-	Controls                []string
-	Users                   []string
-	UserEmails              []string
-	UserGroups              []string
-	DeviceGroups            []string
-	UserExplicitOnly        *bool
-	DeviceGroupExplicitOnly *bool
-	IncludeTotalCount       *bool
+	Name         string
+	Ids          []string
+	Modes        []string
+	Controls     []string
+	Users        []string
+	UserEmails   []string
+	UserGroups   []string
+	DeviceGroups []string
 }
 
 func (f Filters) Query() url.Values {
@@ -84,16 +80,7 @@ func (f Filters) Query() url.Values {
 			q.Add(name, v)
 		}
 	}
-	setBool(q, "userExplicitOnly", f.UserExplicitOnly)
-	setBool(q, "deviceGroupExplicitOnly", f.DeviceGroupExplicitOnly)
-	setBool(q, "includeTotalCount", f.IncludeTotalCount)
 	return q
-}
-
-func setBool(q url.Values, name string, v *bool) {
-	if v != nil {
-		q.Set(name, strconv.FormatBool(*v))
-	}
 }
 
 // AddListParam appends a repeated query parameter from an optional list filter.
@@ -177,7 +164,7 @@ func RowToState(item Item, attrTypes map[string]attr.Type, diags *diag.Diagnosti
 		"name":        types.StringValue(item.Name),
 		"mode":        core.StringOrNull(item.Mode),
 		"description": core.StringOrNull(item.Description),
-		"type_":       types.StringValue(item.Type),
+		"type":        types.StringValue(item.Type),
 		// Both orderings are exposed: position counts sections too and so has
 		// gaps once the listing is filtered to rules, while evaluation_order is
 		// the contiguous order rules are applied in.

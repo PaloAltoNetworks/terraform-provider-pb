@@ -43,7 +43,7 @@ func lintAttributes(attrs map[string]schema.Attribute, prefix string, insideOpti
 			// every run.
 			//
 			// The fix is in the spec, not here — see the soften_conditionally_
-			// required transform in scripts/codegen. An attribute that is only
+			// required transform in scripts/transforms. An attribute that is only
 			// required *when its parent is present* is not `required` in the
 			// OpenAPI sense.
 			*problems = append(*problems, fmt.Sprintf(

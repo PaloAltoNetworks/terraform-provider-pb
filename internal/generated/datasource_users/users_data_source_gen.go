@@ -143,6 +143,11 @@ func UsersDataSourceSchema(ctx context.Context) schema.Schema {
 						Description:         "When paginating forwards, are there more items?",
 						MarkdownDescription: "When paginating forwards, are there more items?",
 					},
+					"total_count": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "Total number of items across all pages. Populated on the first page by default; set includeTotalCount to override.",
+						MarkdownDescription: "Total number of items across all pages. Populated on the first page by default; set includeTotalCount to override.",
+					},
 				},
 				CustomType: PageInfoType{
 					ObjectType: types.ObjectType{
@@ -1769,6 +1774,24 @@ func (t PageInfoType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`has_next_page expected to be basetypes.BoolValue, was: %T`, hasNextPageAttribute))
 	}
 
+	totalCountAttribute, ok := attributes["total_count"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`total_count is missing from object`)
+
+		return nil, diags
+	}
+
+	totalCountVal, ok := totalCountAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`total_count expected to be basetypes.Int64Value, was: %T`, totalCountAttribute))
+	}
+
 	if diags.HasError() {
 		return nil, diags
 	}
@@ -1776,6 +1799,7 @@ func (t PageInfoType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 	return PageInfoValue{
 		Cursor:      cursorVal,
 		HasNextPage: hasNextPageVal,
+		TotalCount:  totalCountVal,
 		state:       attr.ValueStateKnown,
 	}, diags
 }
@@ -1879,6 +1903,24 @@ func NewPageInfoValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`has_next_page expected to be basetypes.BoolValue, was: %T`, hasNextPageAttribute))
 	}
 
+	totalCountAttribute, ok := attributes["total_count"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`total_count is missing from object`)
+
+		return NewPageInfoValueUnknown(), diags
+	}
+
+	totalCountVal, ok := totalCountAttribute.(basetypes.Int64Value)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`total_count expected to be basetypes.Int64Value, was: %T`, totalCountAttribute))
+	}
+
 	if diags.HasError() {
 		return NewPageInfoValueUnknown(), diags
 	}
@@ -1886,6 +1928,7 @@ func NewPageInfoValue(attributeTypes map[string]attr.Type, attributes map[string
 	return PageInfoValue{
 		Cursor:      cursorVal,
 		HasNextPage: hasNextPageVal,
+		TotalCount:  totalCountVal,
 		state:       attr.ValueStateKnown,
 	}, diags
 }
@@ -1960,23 +2003,25 @@ var _ basetypes.ObjectValuable = PageInfoValue{}
 type PageInfoValue struct {
 	Cursor      basetypes.StringValue `tfsdk:"cursor"`
 	HasNextPage basetypes.BoolValue   `tfsdk:"has_next_page"`
+	TotalCount  basetypes.Int64Value  `tfsdk:"total_count"`
 	state       attr.ValueState
 }
 
 func (v PageInfoValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["cursor"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["has_next_page"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["total_count"] = basetypes.Int64Type{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.Cursor.ToTerraformValue(ctx)
 
@@ -1993,6 +2038,14 @@ func (v PageInfoValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["has_next_page"] = val
+
+		val, err = v.TotalCount.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["total_count"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -2026,6 +2079,7 @@ func (v PageInfoValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 	attributeTypes := map[string]attr.Type{
 		"cursor":        basetypes.StringType{},
 		"has_next_page": basetypes.BoolType{},
+		"total_count":   basetypes.Int64Type{},
 	}
 
 	if v.IsNull() {
@@ -2041,6 +2095,7 @@ func (v PageInfoValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		map[string]attr.Value{
 			"cursor":        v.Cursor,
 			"has_next_page": v.HasNextPage,
+			"total_count":   v.TotalCount,
 		})
 
 	return objVal, diags
@@ -2069,6 +2124,10 @@ func (v PageInfoValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.TotalCount.Equal(other.TotalCount) {
+		return false
+	}
+
 	return true
 }
 
@@ -2084,5 +2143,6 @@ func (v PageInfoValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 	return map[string]attr.Type{
 		"cursor":        basetypes.StringType{},
 		"has_next_page": basetypes.BoolType{},
+		"total_count":   basetypes.Int64Type{},
 	}
 }
