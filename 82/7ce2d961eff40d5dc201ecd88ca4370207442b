@@ -1,0 +1,23 @@
+internal/core/validate_test.go
+  s_0b12620c7f1d07::t_dd8c1e80a5274d 1-64
+internal/provider/resources/signinrule/resource.go
+  s_0b12620c7f1d07::t_ce41f4a095f2ca 48-50
+internal/core/validate.go
+  s_0b12620c7f1d07::t_dd1d66e18cb314 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "827ce2d961eff40d5dc201ecd88ca4370207442b",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
