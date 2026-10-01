@@ -1,0 +1,57 @@
+internal/provider/resources/accessanddatarule/schema.go
+  s_2f06ff3faa0def::t_be546f78d24f90 23-35
+  s_2f06ff3faa0def::t_506df81ee9938f 21-22
+  s_2f06ff3faa0def::t_8dc15c849315b2 18-20
+  s_2f06ff3faa0def::t_2299ecc51be9e4 36-38
+  s_2f06ff3faa0def::t_ea4ff6533734c0 1-17,39-42
+internal/provider/resources/accessanddatarule/schema_test.go
+  s_2f06ff3faa0def::t_fd60554fb114cc 57-61
+  s_2f06ff3faa0def::t_7ab58bf318a36a 55-56
+  s_2f06ff3faa0def::t_8d038ba5c8e417 8-11
+  s_2f06ff3faa0def::t_8a3f8b78e4bc26 22,24,26-54,62-95
+  s_2f06ff3faa0def::t_a6bd86c0d3b5a7 5-7
+  s_2f06ff3faa0def::t_4835d3bf434de9 12-14,19-21
+  s_2f06ff3faa0def::t_120a2b2e3ae296 23
+  s_2f06ff3faa0def::t_b276cc6deae071 25
+  s_2f06ff3faa0def::t_d2ca25ae6a0824 1-4,15-18
+internal/provider/resources/accessanddatarule/types.go
+  s_2f06ff3faa0def::t_0fe223f9f81317 1-554
+internal/provider/resources/accessanddatarule/plan.go
+  s_2f06ff3faa0def::t_2496b5c6a57ff2 1-47
+internal/provider/resources/accessanddatarule/resource.go
+  s_2f06ff3faa0def::t_9fadc780f83ad4 1-199
+internal/provider/resources/accessanddatarule/state.go
+  s_2f06ff3faa0def::t_1ca5ea165f7be5 1-43
+internal/provider/registry.go
+  s_2f06ff3faa0def::t_6132967e4259a2 12,30,39
+internal/provider/resources/accessanddatarule/README.md
+  s_2f06ff3faa0def::t_0a0d9a7ca9faf3 1-34
+internal/provider/resources/accessanddatarule/body.go
+  s_2f06ff3faa0def::t_0975935babcaed 1-28
+internal/provider/resources/accessanddatarule/body_test.go
+  s_2f06ff3faa0def::t_eb690b5271c8ae 1-68
+internal/provider/resources/accessanddatarule/client.go
+  s_2f06ff3faa0def::t_248d353adef2bc 1-51
+internal/provider/resources/accessanddatarule/datasource.go
+  s_2f06ff3faa0def::t_f4c3abadd4a8ec 1-76
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_2f06ff3faa0def::t_cd19395acfbe93 1-284
+internal/provider/resources/accessanddatarule/state_test.go
+  s_2f06ff3faa0def::t_b7077952a2552f 1-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "80f10d053c6c06029fd7a032d1fc74d0d2c2f392",
+  "prompts": {},
+  "sessions": {
+    "s_2f06ff3faa0def": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ac3bd3b2-6a97-49b8-8dfd-ef9f66fefa4c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
