@@ -24,9 +24,9 @@ func Lint(s schema.Schema) []string {
 	return problems
 }
 
-// lintAttributes walks the schema. insideOptional says whether some ancestor is
-// optional — i.e. whether this subtree can legitimately be absent.
-func lintAttributes(attrs map[string]schema.Attribute, prefix string, insideOptional bool, problems *[]string) {
+// lintAttributes walks the schema. insideComputedOptional says whether some
+// ancestor is Optional *and* Computed — the only shape the trap below needs.
+func lintAttributes(attrs map[string]schema.Attribute, prefix string, insideComputedOptional bool, problems *[]string) {
 	for name, a := range attrs {
 		path := name
 		if prefix != "" {
@@ -34,32 +34,36 @@ func lintAttributes(attrs map[string]schema.Attribute, prefix string, insideOpti
 		}
 
 		switch {
-		case a.IsRequired() && insideOptional:
-			// Terraform builds the proposed new state by deep-merging config
-			// over prior state. A required attribute inside an optional object
-			// means the object can never be proposed as absent or empty: the
-			// merge always has to produce something for the required child, so
-			// the parent is never null and the resource plans a change on
-			// every run.
+		case a.IsRequired() && insideComputedOptional:
+			// The ancestor is Optional+Computed, so the practitioner may leave it
+			// null and the server fills it in. On the next plan objchange sees a
+			// prior value holding a non-null attribute that is not Computed —
+			// this one — and concludes the practitioner deleted a configured
+			// object, so it proposes null. That differs from prior, which is what
+			// triggers MarkComputedNilsAsUnknown across the whole resource.
+			// See wiki/framework-constraints/optional-value-not-computable.md.
+			//
+			// A plain Optional ancestor is not affected: left null it stays null,
+			// so there is no server-written prior value to misread.
 			//
 			// The fix is in the spec, not here — see the soften_conditionally_
 			// required transform in scripts/transforms. An attribute that is only
 			// required *when its parent is present* is not `required` in the
 			// OpenAPI sense.
 			*problems = append(*problems, fmt.Sprintf(
-				"%s is Required inside an Optional ancestor: the ancestor can then never "+
-					"plan as absent. Make it Optional (and validate the combination at "+
-					"apply) or make the ancestor Required.", path))
+				"%s is Required inside an Optional+Computed ancestor: once the server "+
+					"fills the ancestor in, every plan proposes it as deleted. Make it "+
+					"Optional, or make the ancestor Required.", path))
 		case !a.IsRequired() && !a.IsOptional() && !a.IsComputed():
 			*problems = append(*problems, fmt.Sprintf(
 				"%s is neither Required, Optional nor Computed", path))
 		}
 
 		if nested := NestedAttributes(a); nested != nil {
-			// A Computed-only ancestor is server-owned, so a Required child
-			// beneath it is not a practitioner-facing contradiction.
-			branchOptional := insideOptional || (a.IsOptional() && !a.IsRequired())
-			lintAttributes(nested, path, branchOptional, problems)
+			// Only Optional+Computed matters. Computed-only is server-owned, and
+			// plain Optional never gets a server-written prior value.
+			branch := insideComputedOptional || (a.IsOptional() && a.IsComputed())
+			lintAttributes(nested, path, branch, problems)
 		}
 	}
 }

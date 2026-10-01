@@ -32,10 +32,25 @@ func TestLint(t *testing.T) {
 			}},
 		},
 		{
-			// The case this lint exists for: the object can never plan as
-			// absent, because the deep merge always has to produce a value for
-			// the required child.
-			name: "required inside optional object",
+			// The case this lint exists for. The server fills the ancestor in,
+			// and on the next plan objchange reads the non-Computed child in
+			// prior state as an object the practitioner deleted.
+			name: "required inside optional+computed object",
+			schema: schema.Schema{Attributes: map[string]schema.Attribute{
+				"opt": schema.SingleNestedAttribute{
+					Optional: true,
+					Computed: true,
+					Attributes: map[string]schema.Attribute{
+						"inner": schema.StringAttribute{Required: true},
+					},
+				},
+			}},
+			want: "opt.inner is Required inside an Optional+Computed ancestor",
+		},
+		{
+			// Plain Optional is fine: left null it stays null, so there is no
+			// server-written prior value for objchange to misread.
+			name: "required inside plain optional object",
 			schema: schema.Schema{Attributes: map[string]schema.Attribute{
 				"opt": schema.SingleNestedAttribute{
 					Optional: true,
@@ -44,13 +59,13 @@ func TestLint(t *testing.T) {
 					},
 				},
 			}},
-			want: "opt.inner is Required inside an Optional ancestor",
 		},
 		{
-			name: "required inside optional list element",
+			name: "required inside optional+computed list element",
 			schema: schema.Schema{Attributes: map[string]schema.Attribute{
 				"rows": schema.ListNestedAttribute{
 					Optional: true,
+					Computed: true,
 					NestedObject: schema.NestedAttributeObject{
 						Attributes: map[string]schema.Attribute{
 							"mode": schema.StringAttribute{Required: true},
@@ -58,14 +73,15 @@ func TestLint(t *testing.T) {
 					},
 				},
 			}},
-			want: "rows.mode is Required inside an Optional ancestor",
+			want: "rows.mode is Required inside an Optional+Computed ancestor",
 		},
 		{
 			// Nested two deep: the flag has to survive the recursion.
-			name: "required two levels under an optional",
+			name: "required two levels under an optional+computed",
 			schema: schema.Schema{Attributes: map[string]schema.Attribute{
 				"a": schema.SingleNestedAttribute{
 					Optional: true,
+					Computed: true,
 					Attributes: map[string]schema.Attribute{
 						"b": schema.SingleNestedAttribute{
 							Required: true,
@@ -76,7 +92,7 @@ func TestLint(t *testing.T) {
 					},
 				},
 			}},
-			want: "a.b.c is Required inside an Optional ancestor",
+			want: "a.b.c is Required inside an Optional+Computed ancestor",
 		},
 		{
 			// A required child of a *required* object is fine: the parent is

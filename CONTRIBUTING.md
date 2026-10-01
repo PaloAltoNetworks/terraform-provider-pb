@@ -14,7 +14,7 @@ internal/
   core/                    shared machinery — a library, not a framework
     lifecycle.go           helpers the CRUD methods call: Configure, diagnostics,
                            state writing with an unknown-value check
-    schema.go              schema override helpers (Optional, OptionalTree, UseStateForUnknown)
+    schema.go              schema override helpers (Optional, UseStateForUnknown)
     lint.go                schema shapes that produce non-converging plans
     object.go              building state values from schema-declared types
     match.go               pairing a response list against the request that made it
