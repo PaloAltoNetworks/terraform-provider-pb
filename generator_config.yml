@@ -403,6 +403,17 @@ resources:
         # both on every move, so the rule can neither predict nor own them.
         - priority
         - section
+        # Ordering lives in pb_policy_positions.
+        - positioning
+        # readOnly, but in a shared request/response schema so it came out optional.
+        - dataControls.fileProtection.fileDownload.cloudStorageProviderName
+        # readOnly expansion of the writeOnly dlpProfileId. StateFromAPI reads
+        # dlpProfile.id back into dlp_profile_id.
+        - dataControls.dlpProfile
+        # Request-time validation flag the service never persists.
+        - dataControls.bypassDlpProfileValidation
+        # readOnly, and nothing in this API writes it.
+        - controlSet
     terraform:
       read_only_attrs: [id]
 
@@ -495,5 +506,7 @@ resources:
         - metadata
         - provider
         - configurationVersion
+        # Ordering lives in pb_policy_positions.
+        - positioning
     terraform:
       read_only_attrs: [id]
