@@ -5,22 +5,13 @@ package shared
 
 import (
 	"context"
-	"fmt"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 )
-
-// scopeDimensions maps each dimension to the id lists it carries. Every rule
-// family shares this shape, so one table serves all four.
-var scopeDimensions = map[string][]string{
-	"device_groups": {"device_groups"},
-	"locations":     {"locations"},
-	"private_ips":   {"private_ips"},
-	"public_ips":    {"public_ips"},
-	"users":         {"users", "user_groups"},
-}
 
 // ValidateScope rejects a dimension that says "any" while also naming ids.
 //
@@ -28,46 +19,85 @@ var scopeDimensions = map[string][]string{
 // configuration holding both is a mistake worth reporting rather than
 // resolving. Call it from the resource's ValidateConfig; it reads the
 // configuration and never alters the plan.
+//
+// One block per dimension, like the rest of this file. A table driving a loop
+// would be shorter, but it would restate which lists each dimension carries —
+// something the plan structs above already say — and nothing would keep the two
+// in step.
 func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if scope.IsNull() || scope.IsUnknown() {
 		return
 	}
+	attrs := scope.Attributes()
 
-	for name, lists := range scopeDimensions {
-		dimension, ok := scope.Attributes()[name].(basetypes.ObjectValue)
-		if !ok || dimension.IsNull() || dimension.IsUnknown() {
-			continue
+	if d, ok := dimension(attrs, "device_groups"); ok {
+		var p deviceGroupsPlan
+		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+		if isAny(p.IsAny) {
+			rejectIds(p.DeviceGroups, "device_groups", "device_groups", diags)
 		}
+	}
 
-		isAny, _ := dimension.Attributes()["is_any"].(basetypes.BoolValue)
-		if isAny.IsNull() || isAny.IsUnknown() || !isAny.ValueBool() {
-			continue
+	if d, ok := dimension(attrs, "locations"); ok {
+		var p locationsPlan
+		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+		if isAny(p.IsAny) {
+			rejectIds(p.Locations, "locations", "locations", diags)
 		}
+	}
 
-		for _, list := range lists {
-			if configuredLength(dimension, list) == 0 {
-				continue
-			}
-			diags.AddAttributeError(
-				path.Root("scope").AtName(name),
-				"Conflicting scope dimension",
-				fmt.Sprintf(
-					"scope.%s sets is_any = true and also lists %s. A dimension is either "+
-						"every entity or the ones named, not both.\n\n"+
-						"Remove is_any to scope to the listed ids, or remove %s to apply to all.",
-					name, list, list),
-			)
+	if d, ok := dimension(attrs, "private_ips"); ok {
+		var p privateIpsPlan
+		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+		if isAny(p.IsAny) {
+			rejectIds(p.PrivateIps, "private_ips", "private_ips", diags)
+		}
+	}
+
+	if d, ok := dimension(attrs, "public_ips"); ok {
+		var p publicIpsPlan
+		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+		if isAny(p.IsAny) {
+			rejectIds(p.PublicIps, "public_ips", "public_ips", diags)
+		}
+	}
+
+	if d, ok := dimension(attrs, "users"); ok {
+		var p usersPlan
+		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+		if isAny(p.IsAny) {
+			rejectIds(p.Users, "users", "users", diags)
+			rejectIds(p.UserGroups, "users", "user_groups", diags)
 		}
 	}
 }
 
-// configuredLength is the number of ids the practitioner wrote. Null and
-// unknown both count as none: unknown means it came from a resource that does
-// not exist yet, which says nothing about whether it conflicts.
-func configuredLength(dimension basetypes.ObjectValue, list string) int {
-	v, ok := dimension.Attributes()[list].(basetypes.ListValue)
-	if !ok || v.IsNull() || v.IsUnknown() {
-		return 0
+// dimension returns the named dimension when the practitioner configured it.
+func dimension(attrs map[string]attr.Value, name string) (basetypes.ObjectValue, bool) {
+	o, ok := attrs[name].(basetypes.ObjectValue)
+	if !ok || o.IsNull() || o.IsUnknown() {
+		return basetypes.ObjectValue{}, false
 	}
-	return len(v.Elements())
+	return o, true
+}
+
+// isAny is true only when the practitioner wrote it. Unknown says nothing yet.
+func isAny(v types.Bool) bool {
+	return !v.IsNull() && !v.IsUnknown() && v.ValueBool()
+}
+
+// rejectIds reports the conflict when the list actually holds ids. Null and
+// unknown both count as none: unknown means the list came from a resource that
+// does not exist yet, which says nothing about whether it conflicts.
+func rejectIds(list types.List, dimension, attribute string, diags *diag.Diagnostics) {
+	if list.IsNull() || list.IsUnknown() || len(list.Elements()) == 0 {
+		return
+	}
+	diags.AddAttributeError(
+		path.Root("scope").AtName(dimension),
+		"Conflicting scope dimension",
+		"scope."+dimension+" sets is_any = true and also lists "+attribute+
+			". A dimension is either every entity or the ones named, not both.\n\n"+
+			"Remove is_any to scope to the listed ids, or remove "+attribute+" to apply to all.",
+	)
 }
