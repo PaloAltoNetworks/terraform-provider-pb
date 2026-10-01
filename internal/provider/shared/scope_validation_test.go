@@ -5,6 +5,7 @@ package shared_test
 
 import (
 	"context"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -146,5 +147,107 @@ func TestValidateScope(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestValidateScopeRequiresIds(t *testing.T) {
+	ctx := context.Background()
+
+	for _, tc := range []struct {
+		name    string
+		scope   basetypes.ObjectValue
+		wantErr string
+	}{
+		{
+			"is_any false with nothing named",
+			scopeWith(t, "users", map[string]attr.Value{"is_any": types.BoolValue(false)}),
+			"Empty scope dimension",
+		},
+		{
+			"is_any false with an empty list",
+			scopeWith(t, "locations", map[string]attr.Value{
+				"is_any": types.BoolValue(false), "locations": strList()}),
+			"Empty scope dimension",
+		},
+		{
+			// users is satisfied by either list
+			"is_any false with only user_groups",
+			scopeWith(t, "users", map[string]attr.Value{
+				"is_any": types.BoolValue(false), "user_groups": strList("g1")}),
+			"",
+		},
+		{
+			// an unknown list may yet hold entries
+			"is_any false with an unknown list",
+			scopeWith(t, "users", map[string]attr.Value{
+				"is_any": types.BoolValue(false), "users": types.ListUnknown(types.StringType)}),
+			"",
+		},
+		{
+			"is_any unset with nothing named",
+			scopeWith(t, "users", map[string]attr.Value{}),
+			"",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) { expectDiag(t, ctx, tc.scope, tc.wantErr) })
+	}
+}
+
+func TestValidateScopeLimitsIds(t *testing.T) {
+	ctx := context.Background()
+	ids := func(n int) types.List {
+		v := make([]attr.Value, 0, n)
+		for i := range n {
+			v = append(v, types.StringValue(strconv.Itoa(i)))
+		}
+		return types.ListValueMust(types.StringType, v)
+	}
+
+	expectDiag(t, ctx, scopeWith(t, "users", map[string]attr.Value{"users": ids(1000)}), "")
+	expectDiag(t, ctx, scopeWith(t, "users", map[string]attr.Value{"users": ids(1001)}), "Too many scope entries")
+}
+
+func TestValidateScopeIPs(t *testing.T) {
+	ctx := context.Background()
+
+	for _, tc := range []struct {
+		name      string
+		dimension string
+		ips       types.List
+		wantErr   string
+	}{
+		{"public address", "public_ips", strList("8.8.8.8"), ""},
+		{"public cidr", "public_ips", strList("8.8.8.0/24"), ""},
+		{"private address", "private_ips", strList("10.0.0.1"), ""},
+		{"private cidr", "private_ips", strList("192.168.0.0/16"), ""},
+		{"lowest allowed prefix", "private_ips", strList("10.0.0.0/8"), ""},
+
+		{"not an address", "public_ips", strList("nope"), "Invalid IP address"},
+		{"ipv6", "public_ips", strList("2001:db8::1"), "Invalid IP address"},
+		{"ipv6 cidr", "public_ips", strList("2001:db8::/32"), "Invalid IP address"},
+		{"prefix too wide", "private_ips", strList("10.0.0.0/4"), "Invalid IP address"},
+		{"prefix too narrow", "public_ips", strList("8.8.8.8/33"), "Invalid IP address"},
+		{"private in public list", "public_ips", strList("10.0.0.1"), "Invalid IP address"},
+		{"public in private list", "private_ips", strList("8.8.8.8"), "Invalid IP address"},
+		{"duplicate", "public_ips", strList("8.8.8.8", "8.8.8.8"), "Invalid IP address"},
+		{"duplicate across prefixes", "private_ips", strList("10.0.0.0/8", "10.0.0.0/16"), "Invalid IP address"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			expectDiag(t, ctx, scopeWith(t, tc.dimension, map[string]attr.Value{tc.dimension: tc.ips}), tc.wantErr)
+		})
+	}
+}
+
+func expectDiag(t *testing.T, ctx context.Context, scope basetypes.ObjectValue, wantErr string) {
+	t.Helper()
+	var diags diag.Diagnostics
+	shared.ValidateScope(ctx, scope, &diags)
+	switch {
+	case wantErr == "" && diags.HasError():
+		t.Fatalf("unexpected error: %v", diags.Errors())
+	case wantErr != "" && !diags.HasError():
+		t.Fatalf("expected an error containing %q, got none", wantErr)
+	case wantErr != "" && !strings.Contains(diags.Errors()[0].Summary(), wantErr):
+		t.Fatalf("error %q does not contain %q", diags.Errors()[0].Summary(), wantErr)
 	}
 }
