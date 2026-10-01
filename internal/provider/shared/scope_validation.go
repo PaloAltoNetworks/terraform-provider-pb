@@ -34,6 +34,7 @@ func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag
 		return
 	}
 	attrs := scope.Attributes()
+	requireDimension(attrs, diags)
 
 	if d, ok := dimension(attrs, "device_groups"); ok {
 		var p deviceGroupsPlan
@@ -88,6 +89,26 @@ func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag
 		limitIds(p.Users, "users", "users", diags)
 		limitIds(p.UserGroups, "users", "user_groups", diags)
 	}
+}
+
+// requireDimension reports a scope that names no dimension at all. The spec
+// marks scope minProperties: 1, which the generator does not translate, so
+// nothing else catches it. An unknown dimension may yet be configured, so a
+// scope holding one is left alone.
+func requireDimension(attrs map[string]attr.Value, diags *diag.Diagnostics) {
+	for _, v := range attrs {
+		o, ok := v.(basetypes.ObjectValue)
+		if !ok || !o.IsNull() {
+			return
+		}
+	}
+	diags.AddAttributeError(
+		path.Root("scope"),
+		"Empty scope",
+		"scope is set but configures no dimension. Remove it to apply the rule "+
+			"everywhere, or configure at least one of users, device_groups, "+
+			"locations, public_ips or private_ips.",
+	)
 }
 
 // dimension returns the named dimension when the practitioner configured it.

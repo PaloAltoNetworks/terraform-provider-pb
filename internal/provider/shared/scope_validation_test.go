@@ -251,3 +251,31 @@ func expectDiag(t *testing.T, ctx context.Context, scope basetypes.ObjectValue, 
 		t.Fatalf("error %q does not contain %q", diags.Errors()[0].Summary(), wantErr)
 	}
 }
+
+// scope minProperties: 1 in the spec, which the generator does not translate.
+func TestValidateScopeRequiresADimension(t *testing.T) {
+	ctx := context.Background()
+
+	allNull := types.ObjectValueMust(scopeTypes(), func() map[string]attr.Value {
+		m := map[string]attr.Value{}
+		for dim := range dimensionAttrs {
+			m[dim] = types.ObjectNull(dimensionAttrs[dim])
+		}
+		return m
+	}())
+	expectDiag(t, ctx, allNull, "Empty scope")
+
+	// one dimension configured is enough, even empty
+	expectDiag(t, ctx, scopeWith(t, "users", map[string]attr.Value{}), "")
+
+	// an unknown dimension may yet be configured
+	oneUnknown := types.ObjectValueMust(scopeTypes(), func() map[string]attr.Value {
+		m := map[string]attr.Value{}
+		for dim := range dimensionAttrs {
+			m[dim] = types.ObjectNull(dimensionAttrs[dim])
+		}
+		m["users"] = types.ObjectUnknown(dimensionAttrs["users"])
+		return m
+	}())
+	expectDiag(t, ctx, oneUnknown, "")
+}
