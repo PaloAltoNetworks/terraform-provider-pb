@@ -45,17 +45,6 @@ func Optional(s *schema.Schema, paths ...string) {
 	}
 }
 
-// OptionalTree drops Computed from each named attribute and every attribute
-// beneath it. Use for a write-only subtree, where null must mean null at every
-// level or the unset descendants stay unknown after apply.
-func OptionalTree(s *schema.Schema, paths ...string) {
-	for _, p := range paths {
-		edit(s, p, func(a schema.Attribute) schema.Attribute {
-			return walkAttribute(uncompute(a), uncompute)
-		})
-	}
-}
-
 // UseStateForUnknown attaches the stock type-appropriate UseStateForUnknown plan
 // modifier, so a computed attribute keeps its prior value instead of going
 // unknown on every plan.
@@ -147,32 +136,6 @@ func useStateForUnknown(a schema.Attribute) schema.Attribute {
 		panic(fmt.Sprintf("core.UseStateForUnknown: %T is not a scalar or collection attribute. "+
 			"Object-level UseStateForUnknown panics on generated nested types; pin the "+
 			"scalars inside it instead", a))
-	}
-}
-
-// walkAttribute applies fn to every attribute nested beneath a, returning a.
-func walkAttribute(a schema.Attribute, fn func(schema.Attribute) schema.Attribute) schema.Attribute {
-	switch v := a.(type) {
-	case schema.SingleNestedAttribute:
-		walkMap(v.Attributes, fn)
-		return v
-	case schema.ListNestedAttribute:
-		walkMap(v.NestedObject.Attributes, fn)
-		return v
-	case schema.SetNestedAttribute:
-		walkMap(v.NestedObject.Attributes, fn)
-		return v
-	case schema.MapNestedAttribute:
-		walkMap(v.NestedObject.Attributes, fn)
-		return v
-	default:
-		return a
-	}
-}
-
-func walkMap(attrs map[string]schema.Attribute, fn func(schema.Attribute) schema.Attribute) {
-	for name, a := range attrs {
-		attrs[name] = walkAttribute(fn(a), fn)
 	}
 }
 

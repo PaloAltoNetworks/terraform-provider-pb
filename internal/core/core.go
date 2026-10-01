@@ -9,8 +9,7 @@
 //
 //	lifecycle.go  helpers for the CRUD methods — Configure, diagnostics with
 //	              consistent wording, state writing with an unknown-value check
-//	schema.go     overrides for a generated schema (Optional, OptionalTree,
-//	              UseStateForUnknown)
+//	schema.go     overrides for a generated schema (Optional, UseStateForUnknown)
 //	lint.go       schema shapes that produce plans which never converge
 //	object.go     building state values from schema-declared attribute types
 //	match.go      pairing a response list against the request that produced it
