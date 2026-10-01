@@ -41,8 +41,6 @@ resource "pb_sign_in_rule" "example" {
 ### Read-Only
 
 - `id` (String) The unique identifier of the created resource (PULID, 29 chars).
-- `priority` (Number) Order position of the rule in the list
-- `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
 
 <a id="nestedatt--scope"></a>
 ### Nested Schema for `scope`
@@ -99,16 +97,6 @@ Optional:
 - `is_any` (Boolean) Flag indicating if any users or user groups are included in the scope. If isAny is set to true, no other fields should be present, and all users and user groups will be included in the scope. If isAny is set to false, the final scope must contain at least one user or user group.
 - `user_groups` (List of String)
 - `users` (List of String)
-
-
-
-<a id="nestedatt--section"></a>
-### Nested Schema for `section`
-
-Read-Only:
-
-- `id` (String) ID of the section
-- `name` (String) Name of the section
 
 ## Import
 
