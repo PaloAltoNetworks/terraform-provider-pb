@@ -10,6 +10,7 @@ import (
 	// pbgen:begin imports
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatarule"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/signinrule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/signinsection"
@@ -28,6 +29,7 @@ import (
 var resources = []func() resource.Resource{
 	// pbgen:begin resources
 	accessanddatarule.NewResource,
+	accessanddatasection.NewResource,
 	policypositions.NewResource,
 	signinrule.NewResource,
 	signinsection.NewResource,
