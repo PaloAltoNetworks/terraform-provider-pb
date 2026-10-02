@@ -53,20 +53,11 @@ func TestStateFromAPI(t *testing.T) {
 	if got.Id.ValueString() != "0RL01ABCDEF" {
 		t.Errorf("id = %q, want 0RL01ABCDEF", got.Id.ValueString())
 	}
-	if got.Priority.ValueInt64() != 7 {
-		t.Errorf("priority = %d, want 7", got.Priority.ValueInt64())
-	}
-
 	// The API returns an unset description as "". Left as "", an unconfigured
 	// description plans a change to "" on every run.
 	if !got.Description.IsNull() {
 		t.Errorf("description = %v, want null: the API's \"\" must normalise to null",
 			got.Description)
-	}
-
-	// A rule in no section must be a null object, not an object of nulls.
-	if !got.Section.IsNull() {
-		t.Errorf("section = %v, want null", got.Section)
 	}
 }
 

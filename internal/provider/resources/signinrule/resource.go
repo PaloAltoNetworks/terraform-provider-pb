@@ -201,9 +201,7 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 		return
 	}
 
-	plan.Priority = getPriorityPlan(plan.Priority, state.Priority)
 	plan.Scope = getScopePlan(ctx, plan.Scope, state.Scope, &resp.Diagnostics)
-	plan.Section = getSectionPlan(plan.Section, state.Section)
 
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {

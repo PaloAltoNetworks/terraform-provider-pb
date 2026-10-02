@@ -9,15 +9,7 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
-
-func getPriorityPlan(plan, state types.Int64) types.Int64 {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
-	}
-	return plan
-}
 
 // getScopePlan keeps the prior scope when nothing is configured, and otherwise
 // hands the planned one to shared.ScopeToPlan.
@@ -40,11 +32,4 @@ func getScopePlan(ctx context.Context, plan, state gen.ScopeValue, diags *diag.D
 	scope, d := gen.NewScopeValue(attrTypes, shared.ScopeToPlan(obj, attrTypes, diags).Attributes())
 	diags.Append(d...)
 	return scope
-}
-
-func getSectionPlan(plan, state gen.SectionValue) gen.SectionValue {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
-	}
-	return plan
 }

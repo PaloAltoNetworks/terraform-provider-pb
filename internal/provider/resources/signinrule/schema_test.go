@@ -41,14 +41,15 @@ func TestSchemaOverrides(t *testing.T) {
 		t.Error("positioning is back in the schema: it must stay ignored in generator_config.yml")
 	}
 
-	// priority must stay unpinned: the server recomputes it whenever the rule
-	// moves, so a pinned value is contradicted by the apply.
-	priority, ok := s.Attributes["priority"].(schema.Int64Attribute)
-	if !ok {
-		t.Fatalf("priority is %T, expected Int64Attribute", s.Attributes["priority"])
+	// priority and section are ignored for the same reason as positioning: the
+	// server recomputes both on every move, and a move can come from a
+	// pb_policy_positions change in the same apply, so this resource can
+	// neither predict nor own them. The data source still reports both.
+	if _, ok := s.Attributes["priority"]; ok {
+		t.Error("priority is back in the schema: it must stay ignored in generator_config.yml")
 	}
-	if len(priority.PlanModifiers) != 0 {
-		t.Error("priority carries a plan modifier: it is recomputed whenever the rule moves and must not be pinned to state")
+	if _, ok := s.Attributes["section"]; ok {
+		t.Error("section is back in the schema: it must stay ignored in generator_config.yml")
 	}
 
 	// id, by contrast, must be pinned, or every plan shows it going unknown.

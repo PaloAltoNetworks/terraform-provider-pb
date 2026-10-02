@@ -28,7 +28,6 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 	m.Name = types.StringValue(api.Name)
 	m.Mode = types.StringValue(api.Mode)
 	m.Action = types.StringValue(api.Action)
-	m.Priority = types.Int64Value(api.Priority)
 
 	// The API returns an unset description as "" rather than omitting it.
 	// Mapped straight through, an unconfigured (null) description would plan as
@@ -43,17 +42,8 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 	diags.Append(d...)
 	m.Scope = scope
 
-	sectionTypes := gen.SectionValue{}.AttributeTypes(ctx)
-	plain := shared.SectionToState(api.Section, sectionTypes, diags)
-	if plain.IsNull() {
-		// A rule at top level, in no section. Null and an object of nulls are
-		// different values; returning the wrong one plans a diff forever.
-		m.Section = gen.NewSectionValueNull()
-	} else {
-		section, d := gen.NewSectionValue(sectionTypes, plain.Attributes())
-		diags.Append(d...)
-		m.Section = section
-	}
+	// priority and section are not in the resource schema: ordering belongs to
+	// pb_policy_positions. The data source below still reports both.
 
 	return m
 }

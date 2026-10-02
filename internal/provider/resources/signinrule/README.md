@@ -36,20 +36,27 @@ rule families and the reference implementation for the framework.
 
 **`action` is required.** On the other families it is optional.
 
-**There is no `positioning`.** Ordering lives in `pb_policy_positions`, so it is
-ignored in `generator_config.yml` and never reaches the schema. The API still
-accepts a placement directive on POST and PUT; this resource deliberately does
-not send one. Two resources writing position would be two owners for one value.
+**There is no `positioning`, `priority` or `section`.** Ordering lives in
+`pb_policy_positions`, and all three are ignored in `generator_config.yml`.
+`positioning` is the write side: the API accepts a placement directive on POST
+and PUT and this resource deliberately does not send one, because two resources
+writing position would be two owners for one value.
+
+`priority` and `section` are the read side of that same value, and they are
+ignored for a stronger reason than noise. The server recomputes both whenever a
+rule moves, and a move can come from a `pb_policy_positions` change in the same
+apply, with no ordering guarantee that this rule's plan is built after it. So
+the resource can neither predict them nor own them. Pinning them to prior state
+is what `ModifyPlan` used to do, and it is what TW-53777 removed: a pinned
+`priority` came back `1 -> 35` the first time it was tried on `security_rule`.
+`priority` was not trustworthy to read either — the by-id endpoint computes it
+differently from the policy list and contradicts it (TW-53367).
+
+Read the order from `pb_policy_positions`. The `pb_sign_in_rule` *data source*
+still reports `priority` and `section`: it is read-only, so neither problem
+applies.
 
 `ImportIgnores` is therefore `nil`: the API returns every attribute it accepts.
-
-**`priority` is server-assigned and recomputed on every move.** It must not get
-`UseStateForUnknown`: pinning it plans a stale value that the apply contradicts.
-It came back `1 -> 35` the first time that was tried on `security_rule`.
-
-It is also not to be trusted — the by-id endpoint computes it differently from
-the policy list and returns a value that contradicts it (TW-53367). Read the
-order from `pb_policy_positions`.
 
 **`description` reads back as `""` when unset.** `core.StringOrNull` normalises
 it, or an unconfigured description plans a change to `""` on every run.
