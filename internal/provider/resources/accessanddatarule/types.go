@@ -18,37 +18,44 @@ import (
 //
 // Pointers are the optional fields: the pointer distinguishes "not configured"
 // from "set to the zero value".
+//
+// Two tags per field. json is the API's name, tfsdk is the schema's: the
+// framework reflects a struct into an object value by matching tfsdk tags
+// against the attribute names, so a subtree whose field set matches its
+// schema block converts with one types.ObjectValueFrom call and no hand
+// mapping. The match must be exact in both directions — a field with no
+// attribute, or an attribute with no field, is a conversion error.
 
 // Body is the POST/PUT payload. Both endpoints take the same shape.
 type Body struct {
-	Name                string            `json:"name"`
-	Mode                string            `json:"mode"`
-	Description         *string           `json:"description,omitempty"`
-	AuthenticationState *string           `json:"authenticationState,omitempty"`
-	Scope               *shared.ScopeBody `json:"scope,omitempty"`
-	Applications        ApplicationsBody  `json:"applications"`
-	Access              Access            `json:"access"`
-	DataControls        *DataControls     `json:"dataControls,omitempty"`
-	LoginControls       *LoginControls    `json:"loginControls,omitempty"`
-	Tracking            Tracking          `json:"tracking"`
+	Name                string            `json:"name" tfsdk:"name"`
+	Mode                string            `json:"mode" tfsdk:"mode"`
+	Description         *string           `json:"description,omitempty" tfsdk:"description"`
+	AuthenticationState *string           `json:"authenticationState,omitempty" tfsdk:"authentication_state"`
+	Scope               *shared.ScopeBody `json:"scope,omitempty" tfsdk:"scope"`
+	Applications        ApplicationsBody  `json:"applications" tfsdk:"applications"`
+	Access              Access            `json:"access" tfsdk:"access"`
+	DataControls        *DataControls     `json:"dataControls,omitempty" tfsdk:"data_controls"`
+	LoginControls       *LoginControls    `json:"loginControls,omitempty" tfsdk:"login_controls"`
+	Tracking            Tracking          `json:"tracking" tfsdk:"tracking"`
 }
 
 // Response is the GET body. Almost everything is a pointer because the by-id
 // read marks all of it optional.
 type Response struct {
-	Id                  string             `json:"id"`
-	Name                string             `json:"name"`
-	Mode                string             `json:"mode"`
-	Priority            int64              `json:"priority"`
-	Description         *string            `json:"description"`
-	AuthenticationState *string            `json:"authenticationState"`
-	Scope               shared.ScopeAPI    `json:"scope"`
-	Section             *shared.SectionRef `json:"section"`
-	Applications        *ApplicationsAPI   `json:"applications"`
-	Access              *Access            `json:"access"`
-	DataControls        *DataControls      `json:"dataControls"`
-	LoginControls       *LoginControls     `json:"loginControls"`
-	Tracking            *Tracking          `json:"tracking"`
+	Id                  string             `json:"id" tfsdk:"id"`
+	Name                string             `json:"name" tfsdk:"name"`
+	Mode                string             `json:"mode" tfsdk:"mode"`
+	Priority            int64              `json:"priority" tfsdk:"priority"`
+	Description         *string            `json:"description" tfsdk:"description"`
+	AuthenticationState *string            `json:"authenticationState" tfsdk:"authentication_state"`
+	Scope               shared.ScopeAPI    `json:"scope" tfsdk:"scope"`
+	Section             *shared.SectionRef `json:"section" tfsdk:"section"`
+	Applications        *ApplicationsAPI   `json:"applications" tfsdk:"applications"`
+	Access              *Access            `json:"access" tfsdk:"access"`
+	DataControls        *DataControls      `json:"dataControls" tfsdk:"data_controls"`
+	LoginControls       *LoginControls     `json:"loginControls" tfsdk:"login_controls"`
+	Tracking            *Tracking          `json:"tracking" tfsdk:"tracking"`
 }
 
 // applications is the one subtree whose read shape differs from its write
@@ -58,497 +65,497 @@ type Response struct {
 // each serves both directions.
 
 type ApplicationsBody struct {
-	Saas              *SaasBody              `json:"saas,omitempty"`
-	Private           *PrivateBody           `json:"private,omitempty"`
-	NonWeb            *NonWebBody            `json:"nonWeb,omitempty"`
-	LocalDesktop      *LocalDesktopBody      `json:"localDesktop,omitempty"`
-	ApplicationGroups *ApplicationGroupsBody `json:"applicationGroups,omitempty"`
-	TenantConditions  *TenantConditionsBody  `json:"tenantConditions,omitempty"`
+	Saas              *SaasBody              `json:"saas,omitempty" tfsdk:"saas"`
+	Private           *PrivateBody           `json:"private,omitempty" tfsdk:"private"`
+	NonWeb            *NonWebBody            `json:"nonWeb,omitempty" tfsdk:"non_web"`
+	LocalDesktop      *LocalDesktopBody      `json:"localDesktop,omitempty" tfsdk:"local_desktop"`
+	ApplicationGroups *ApplicationGroupsBody `json:"applicationGroups,omitempty" tfsdk:"application_groups"`
+	TenantConditions  *TenantConditionsBody  `json:"tenantConditions,omitempty" tfsdk:"tenant_conditions"`
 }
 
 type SaasBody struct {
-	AccessMode string            `json:"accessMode"`
-	Specific   *SaasSpecificBody `json:"specific,omitempty"`
+	AccessMode string            `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *SaasSpecificBody `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type SaasSpecificBody struct {
-	ApplicationIds     []string       `json:"applicationIds,omitempty"`
-	Urls               []UrlInputBody `json:"urls,omitempty"`
-	WebClassifications []string       `json:"webClassifications,omitempty"`
+	ApplicationIds     []string       `json:"applicationIds,omitempty" tfsdk:"application_ids"`
+	Urls               []UrlInputBody `json:"urls,omitempty" tfsdk:"urls"`
+	WebClassifications []string       `json:"webClassifications,omitempty" tfsdk:"web_classifications"`
 }
 
 type UrlInputBody struct {
-	URL        string `json:"url"`
-	StrictMode *bool  `json:"strict_mode,omitempty"`
+	URL        string `json:"url" tfsdk:"url"`
+	StrictMode *bool  `json:"strict_mode,omitempty" tfsdk:"strict_mode"`
 }
 
 type PrivateBody struct {
-	AccessMode string               `json:"accessMode"`
-	Specific   *PrivateSpecificBody `json:"specific,omitempty"`
+	AccessMode string               `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *PrivateSpecificBody `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type PrivateSpecificBody struct {
-	ApplicationIds []string `json:"applicationIds,omitempty"`
+	ApplicationIds []string `json:"applicationIds,omitempty" tfsdk:"application_ids"`
 }
 
 type NonWebBody struct {
-	AccessMode            string              `json:"accessMode"`
-	AllowManualConnection *bool               `json:"allowManualConnection,omitempty"`
-	Specific              *NonWebSpecificBody `json:"specific,omitempty"`
+	AccessMode            string              `json:"accessMode" tfsdk:"access_mode"`
+	AllowManualConnection *bool               `json:"allowManualConnection,omitempty" tfsdk:"allow_manual_connection"`
+	Specific              *NonWebSpecificBody `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type NonWebSpecificBody struct {
-	ApplicationIds []string `json:"applicationIds,omitempty"`
+	ApplicationIds []string `json:"applicationIds,omitempty" tfsdk:"application_ids"`
 }
 
 type LocalDesktopBody struct {
-	AccessMode string                    `json:"accessMode"`
-	Specific   *LocalDesktopSpecificBody `json:"specific,omitempty"`
+	AccessMode string                    `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *LocalDesktopSpecificBody `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type LocalDesktopSpecificBody struct {
-	ApplicationIds []string `json:"applicationIds,omitempty"`
+	ApplicationIds []string `json:"applicationIds,omitempty" tfsdk:"application_ids"`
 }
 
 type ApplicationGroupsBody struct {
-	AccessMode string                         `json:"accessMode"`
-	Specific   *ApplicationGroupsSpecificBody `json:"specific,omitempty"`
+	AccessMode string                         `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *ApplicationGroupsSpecificBody `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type ApplicationGroupsSpecificBody struct {
-	ApplicationGroupIds []string `json:"applicationGroupIds,omitempty"`
+	ApplicationGroupIds []string `json:"applicationGroupIds,omitempty" tfsdk:"application_group_ids"`
 }
 
 type TenantConditionsBody struct {
-	Google             *GoogleTenantConditionBody             `json:"google,omitempty"`
-	GoogleCloudConsole *GoogleCloudConsoleTenantConditionBody `json:"googleCloudConsole,omitempty"`
-	AWS                *AwsTenantConditionBody                `json:"aws,omitempty"`
-	Microsoft365       *Microsoft365TenantConditionBody       `json:"microsoft365,omitempty"`
-	Slack              *SlackTenantConditionBody              `json:"slack,omitempty"`
-	Openai             *OpenAITenantConditionBody             `json:"openai,omitempty"`
-	Github             *GitHubTenantConditionBody             `json:"github,omitempty"`
-	Claudeai           *ClaudeAITenantConditionBody           `json:"claudeai,omitempty"`
+	Google             *GoogleTenantConditionBody             `json:"google,omitempty" tfsdk:"google"`
+	GoogleCloudConsole *GoogleCloudConsoleTenantConditionBody `json:"googleCloudConsole,omitempty" tfsdk:"google_cloud_console"`
+	AWS                *AwsTenantConditionBody                `json:"aws,omitempty" tfsdk:"aws"`
+	Microsoft365       *Microsoft365TenantConditionBody       `json:"microsoft365,omitempty" tfsdk:"microsoft365"`
+	Slack              *SlackTenantConditionBody              `json:"slack,omitempty" tfsdk:"slack"`
+	Openai             *OpenAITenantConditionBody             `json:"openai,omitempty" tfsdk:"openai"`
+	Github             *GitHubTenantConditionBody             `json:"github,omitempty" tfsdk:"github"`
+	Claudeai           *ClaudeAITenantConditionBody           `json:"claudeai,omitempty" tfsdk:"claudeai"`
 }
 
 type GoogleTenantConditionBody struct {
-	Domains []string `json:"domains,omitempty"`
+	Domains []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type GoogleCloudConsoleTenantConditionBody struct {
-	Domains []string `json:"domains,omitempty"`
+	Domains []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type AwsTenantConditionBody struct {
-	AccountIds []string `json:"accountIds,omitempty"`
-	Regions    []string `json:"regions,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
+	Regions    []string `json:"regions,omitempty" tfsdk:"regions"`
 }
 
 type Microsoft365TenantConditionBody struct {
-	Domains       []string `json:"domains,omitempty"`
-	ResourceHosts []string `json:"resourceHosts,omitempty"`
+	Domains       []string `json:"domains,omitempty" tfsdk:"domains"`
+	ResourceHosts []string `json:"resourceHosts,omitempty" tfsdk:"resource_hosts"`
 }
 
 type SlackTenantConditionBody struct {
-	WorkspaceNames []string `json:"workspaceNames,omitempty"`
+	WorkspaceNames []string `json:"workspaceNames,omitempty" tfsdk:"workspace_names"`
 }
 
 type OpenAITenantConditionBody struct {
-	AccountIds []string `json:"accountIds,omitempty"`
-	Domains    []string `json:"domains,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
+	Domains    []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type GitHubTenantConditionBody struct {
-	AccountIds []string `json:"accountIds,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
 }
 
 type ClaudeAITenantConditionBody struct {
-	AccountIds []string `json:"accountIds,omitempty"`
-	Domains    []string `json:"domains,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
+	Domains    []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type ApplicationsAPI struct {
-	Saas              *SaasAPI              `json:"saas,omitempty"`
-	Private           *PrivateAPI           `json:"private,omitempty"`
-	NonWeb            *NonWebAPI            `json:"nonWeb,omitempty"`
-	LocalDesktop      *LocalDesktopAPI      `json:"localDesktop,omitempty"`
-	ApplicationGroups *ApplicationGroupsAPI `json:"applicationGroups,omitempty"`
-	TenantConditions  *TenantConditionsAPI  `json:"tenantConditions,omitempty"`
+	Saas              *SaasAPI              `json:"saas,omitempty" tfsdk:"saas"`
+	Private           *PrivateAPI           `json:"private,omitempty" tfsdk:"private"`
+	NonWeb            *NonWebAPI            `json:"nonWeb,omitempty" tfsdk:"non_web"`
+	LocalDesktop      *LocalDesktopAPI      `json:"localDesktop,omitempty" tfsdk:"local_desktop"`
+	ApplicationGroups *ApplicationGroupsAPI `json:"applicationGroups,omitempty" tfsdk:"application_groups"`
+	TenantConditions  *TenantConditionsAPI  `json:"tenantConditions,omitempty" tfsdk:"tenant_conditions"`
 }
 
 type SaasAPI struct {
-	AccessMode string           `json:"accessMode"`
-	Specific   *SaasSpecificAPI `json:"specific,omitempty"`
+	AccessMode string           `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *SaasSpecificAPI `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type SaasSpecificAPI struct {
-	ApplicationIds     shared.EntityRefs `json:"applicationIds,omitempty"`
-	Urls               []string          `json:"urls,omitempty"`
-	WebClassifications []string          `json:"webClassifications,omitempty"`
+	ApplicationIds     shared.EntityRefs `json:"applicationIds,omitempty" tfsdk:"application_ids"`
+	Urls               []string          `json:"urls,omitempty" tfsdk:"urls"`
+	WebClassifications []string          `json:"webClassifications,omitempty" tfsdk:"web_classifications"`
 }
 
 type PrivateAPI struct {
-	AccessMode string              `json:"accessMode"`
-	Specific   *PrivateSpecificAPI `json:"specific,omitempty"`
+	AccessMode string              `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *PrivateSpecificAPI `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type PrivateSpecificAPI struct {
-	ApplicationIds shared.EntityRefs `json:"applicationIds,omitempty"`
+	ApplicationIds shared.EntityRefs `json:"applicationIds,omitempty" tfsdk:"application_ids"`
 }
 
 type NonWebAPI struct {
-	AccessMode            string             `json:"accessMode"`
-	AllowManualConnection *bool              `json:"allowManualConnection,omitempty"`
-	Specific              *NonWebSpecificAPI `json:"specific,omitempty"`
+	AccessMode            string             `json:"accessMode" tfsdk:"access_mode"`
+	AllowManualConnection *bool              `json:"allowManualConnection,omitempty" tfsdk:"allow_manual_connection"`
+	Specific              *NonWebSpecificAPI `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type NonWebSpecificAPI struct {
-	ApplicationIds shared.EntityRefs `json:"applicationIds,omitempty"`
+	ApplicationIds shared.EntityRefs `json:"applicationIds,omitempty" tfsdk:"application_ids"`
 }
 
 type LocalDesktopAPI struct {
-	AccessMode string                   `json:"accessMode"`
-	Specific   *LocalDesktopSpecificAPI `json:"specific,omitempty"`
+	AccessMode string                   `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *LocalDesktopSpecificAPI `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type LocalDesktopSpecificAPI struct {
-	ApplicationIds shared.EntityRefs `json:"applicationIds,omitempty"`
+	ApplicationIds shared.EntityRefs `json:"applicationIds,omitempty" tfsdk:"application_ids"`
 }
 
 type ApplicationGroupsAPI struct {
-	AccessMode string                        `json:"accessMode"`
-	Specific   *ApplicationGroupsSpecificAPI `json:"specific,omitempty"`
+	AccessMode string                        `json:"accessMode" tfsdk:"access_mode"`
+	Specific   *ApplicationGroupsSpecificAPI `json:"specific,omitempty" tfsdk:"specific"`
 }
 
 type ApplicationGroupsSpecificAPI struct {
-	ApplicationGroupIds shared.EntityRefs `json:"applicationGroupIds,omitempty"`
+	ApplicationGroupIds shared.EntityRefs `json:"applicationGroupIds,omitempty" tfsdk:"application_group_ids"`
 }
 
 type TenantConditionsAPI struct {
-	Google             *GoogleTenantConditionAPI             `json:"google,omitempty"`
-	GoogleCloudConsole *GoogleCloudConsoleTenantConditionAPI `json:"googleCloudConsole,omitempty"`
-	AWS                *AwsTenantConditionAPI                `json:"aws,omitempty"`
-	Microsoft365       *Microsoft365TenantConditionAPI       `json:"microsoft365,omitempty"`
-	Slack              *SlackTenantConditionAPI              `json:"slack,omitempty"`
-	Openai             *OpenAITenantConditionAPI             `json:"openai,omitempty"`
-	Github             *GitHubTenantConditionAPI             `json:"github,omitempty"`
-	Claudeai           *ClaudeAITenantConditionAPI           `json:"claudeai,omitempty"`
+	Google             *GoogleTenantConditionAPI             `json:"google,omitempty" tfsdk:"google"`
+	GoogleCloudConsole *GoogleCloudConsoleTenantConditionAPI `json:"googleCloudConsole,omitempty" tfsdk:"google_cloud_console"`
+	AWS                *AwsTenantConditionAPI                `json:"aws,omitempty" tfsdk:"aws"`
+	Microsoft365       *Microsoft365TenantConditionAPI       `json:"microsoft365,omitempty" tfsdk:"microsoft365"`
+	Slack              *SlackTenantConditionAPI              `json:"slack,omitempty" tfsdk:"slack"`
+	Openai             *OpenAITenantConditionAPI             `json:"openai,omitempty" tfsdk:"openai"`
+	Github             *GitHubTenantConditionAPI             `json:"github,omitempty" tfsdk:"github"`
+	Claudeai           *ClaudeAITenantConditionAPI           `json:"claudeai,omitempty" tfsdk:"claudeai"`
 }
 
 type GoogleTenantConditionAPI struct {
-	Domains []string `json:"domains,omitempty"`
+	Domains []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type GoogleCloudConsoleTenantConditionAPI struct {
-	Domains []string `json:"domains,omitempty"`
+	Domains []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type AwsTenantConditionAPI struct {
-	AccountIds []string `json:"accountIds,omitempty"`
-	Regions    []string `json:"regions,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
+	Regions    []string `json:"regions,omitempty" tfsdk:"regions"`
 }
 
 type Microsoft365TenantConditionAPI struct {
-	Domains       []string `json:"domains,omitempty"`
-	ResourceHosts []string `json:"resourceHosts,omitempty"`
+	Domains       []string `json:"domains,omitempty" tfsdk:"domains"`
+	ResourceHosts []string `json:"resourceHosts,omitempty" tfsdk:"resource_hosts"`
 }
 
 type SlackTenantConditionAPI struct {
-	WorkspaceNames []string `json:"workspaceNames,omitempty"`
+	WorkspaceNames []string `json:"workspaceNames,omitempty" tfsdk:"workspace_names"`
 }
 
 type OpenAITenantConditionAPI struct {
-	AccountIds []string `json:"accountIds,omitempty"`
-	Domains    []string `json:"domains,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
+	Domains    []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type GitHubTenantConditionAPI struct {
-	AccountIds []string `json:"accountIds,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
 }
 
 type ClaudeAITenantConditionAPI struct {
-	AccountIds []string `json:"accountIds,omitempty"`
-	Domains    []string `json:"domains,omitempty"`
+	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
+	Domains    []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type Access struct {
-	Action                        string               `json:"action"`
-	UserPrompt                    *AccessUserPrompt    `json:"userPrompt,omitempty"`
-	CustomDialogText              *AccessDialogText    `json:"customDialogText,omitempty"`
-	EnforceRedirect               *EnforceRedirect     `json:"enforceRedirect,omitempty"`
-	EnforceRedirectDialogText     *AccessDialogText    `json:"enforceRedirectDialogText,omitempty"`
-	MfaRequired                   *bool                `json:"mfaRequired,omitempty"`
-	AuthenticationDurationMinutes *string              `json:"authenticationDurationMinutes,omitempty"`
-	OpenInPrismaBrowser           *OpenInPrismaBrowser `json:"openInPrismaBrowser,omitempty"`
-	AddressBarLabel               *string              `json:"addressBarLabel,omitempty"`
-	CustomLabel                   *CustomLabel         `json:"customLabel,omitempty"`
-	WebpageFrame                  *WebpageFrame        `json:"webpageFrame,omitempty"`
+	Action                        string               `json:"action" tfsdk:"action"`
+	UserPrompt                    *AccessUserPrompt    `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	CustomDialogText              *AccessDialogText    `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
+	EnforceRedirect               *EnforceRedirect     `json:"enforceRedirect,omitempty" tfsdk:"enforce_redirect"`
+	EnforceRedirectDialogText     *AccessDialogText    `json:"enforceRedirectDialogText,omitempty" tfsdk:"enforce_redirect_dialog_text"`
+	MfaRequired                   *bool                `json:"mfaRequired,omitempty" tfsdk:"mfa_required"`
+	AuthenticationDurationMinutes *string              `json:"authenticationDurationMinutes,omitempty" tfsdk:"authentication_duration_minutes"`
+	OpenInPrismaBrowser           *OpenInPrismaBrowser `json:"openInPrismaBrowser,omitempty" tfsdk:"open_in_prisma_browser"`
+	AddressBarLabel               *string              `json:"addressBarLabel,omitempty" tfsdk:"address_bar_label"`
+	CustomLabel                   *CustomLabel         `json:"customLabel,omitempty" tfsdk:"custom_label"`
+	WebpageFrame                  *WebpageFrame        `json:"webpageFrame,omitempty" tfsdk:"webpage_frame"`
 }
 
 type AccessUserPrompt struct {
-	Mode            string  `json:"mode"`
-	DurationMinutes *string `json:"durationMinutes,omitempty"`
+	Mode            string  `json:"mode" tfsdk:"mode"`
+	DurationMinutes *string `json:"durationMinutes,omitempty" tfsdk:"duration_minutes"`
 }
 
 type AccessDialogText struct {
-	Title        string                        `json:"title"`
-	Description  *string                       `json:"description,omitempty"`
-	ExternalLink *AccessDialogTextExternalLink `json:"externalLink,omitempty"`
+	Title        string                        `json:"title" tfsdk:"title"`
+	Description  *string                       `json:"description,omitempty" tfsdk:"description"`
+	ExternalLink *AccessDialogTextExternalLink `json:"externalLink,omitempty" tfsdk:"external_link"`
 }
 
 type AccessDialogTextExternalLink struct {
-	Label string `json:"label"`
-	URL   string `json:"url"`
+	Label string `json:"label" tfsdk:"label"`
+	URL   string `json:"url" tfsdk:"url"`
 }
 
 type EnforceRedirect struct {
-	URL          string `json:"url"`
-	AutoRedirect *bool  `json:"autoRedirect,omitempty"`
+	URL          string `json:"url" tfsdk:"url"`
+	AutoRedirect *bool  `json:"autoRedirect,omitempty" tfsdk:"auto_redirect"`
 }
 
 type OpenInPrismaBrowser struct {
-	RedirectToPrismaBrowser     *bool             `json:"redirectToPrismaBrowser"`
-	AutoRedirectToPrismaBrowser *bool             `json:"autoRedirectToPrismaBrowser,omitempty"`
-	CustomDialogText            *AccessDialogText `json:"customDialogText,omitempty"`
+	RedirectToPrismaBrowser     *bool             `json:"redirectToPrismaBrowser" tfsdk:"redirect_to_prisma_browser"`
+	AutoRedirectToPrismaBrowser *bool             `json:"autoRedirectToPrismaBrowser,omitempty" tfsdk:"auto_redirect_to_prisma_browser"`
+	CustomDialogText            *AccessDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type CustomLabel struct {
-	Name  *string `json:"name,omitempty"`
-	Color string  `json:"color"`
-	Icon  string  `json:"icon"`
+	Name  *string `json:"name,omitempty" tfsdk:"name"`
+	Color string  `json:"color" tfsdk:"color"`
+	Icon  string  `json:"icon" tfsdk:"icon"`
 }
 
 type WebpageFrame struct {
-	Color string  `json:"color"`
-	Text  *string `json:"text,omitempty"`
+	Color string  `json:"color" tfsdk:"color"`
+	Text  *string `json:"text,omitempty" tfsdk:"text"`
 }
 
 type DataControls struct {
-	DeveloperToolsOnWebPages *AllowBlockControl              `json:"developerToolsOnWebPages,omitempty"`
-	Camera                   *AllowBlockControl              `json:"camera,omitempty"`
-	Microphone               *AllowBlockControl              `json:"microphone,omitempty"`
-	Screenshot               *ScreenshotControl              `json:"screenshot,omitempty"`
-	WebUserInteraction       *WebUserInteractionControl      `json:"webUserInteraction,omitempty"`
-	ReadOnlyWebpage          *FormSubmissionControl          `json:"readOnlyWebpage,omitempty"`
-	LivePageScanning         *LivePageScanningControl        `json:"livePageScanning,omitempty"`
-	WebpageWatermarking      *WatermarkControl               `json:"webpageWatermarking,omitempty"`
-	Clipboard                *ClipboardControl               `json:"clipboard,omitempty"`
-	TypingGuard              *SanitizingContentControl       `json:"typingGuard,omitempty"`
-	MaliciousFileProtection  *MaliciousFileProtectionControl `json:"maliciousFileProtection,omitempty"`
-	WebpageDataMasking       *WebpageDataMaskingControl      `json:"webpageDataMasking,omitempty"`
-	GenAIPrompt              *GenAIPromptControl             `json:"genAIPrompt,omitempty"`
-	Print                    *PrintControl                   `json:"print,omitempty"`
-	DlpProfileId             *string                         `json:"dlpProfileId,omitempty"`
-	FileProtection           *FileProtectionControl          `json:"fileProtection,omitempty"`
+	DeveloperToolsOnWebPages *AllowBlockControl              `json:"developerToolsOnWebPages,omitempty" tfsdk:"developer_tools_on_web_pages"`
+	Camera                   *AllowBlockControl              `json:"camera,omitempty" tfsdk:"camera"`
+	Microphone               *AllowBlockControl              `json:"microphone,omitempty" tfsdk:"microphone"`
+	Screenshot               *ScreenshotControl              `json:"screenshot,omitempty" tfsdk:"screenshot"`
+	WebUserInteraction       *WebUserInteractionControl      `json:"webUserInteraction,omitempty" tfsdk:"web_user_interaction"`
+	ReadOnlyWebpage          *FormSubmissionControl          `json:"readOnlyWebpage,omitempty" tfsdk:"read_only_webpage"`
+	LivePageScanning         *LivePageScanningControl        `json:"livePageScanning,omitempty" tfsdk:"live_page_scanning"`
+	WebpageWatermarking      *WatermarkControl               `json:"webpageWatermarking,omitempty" tfsdk:"webpage_watermarking"`
+	Clipboard                *ClipboardControl               `json:"clipboard,omitempty" tfsdk:"clipboard"`
+	TypingGuard              *SanitizingContentControl       `json:"typingGuard,omitempty" tfsdk:"typing_guard"`
+	MaliciousFileProtection  *MaliciousFileProtectionControl `json:"maliciousFileProtection,omitempty" tfsdk:"malicious_file_protection"`
+	WebpageDataMasking       *WebpageDataMaskingControl      `json:"webpageDataMasking,omitempty" tfsdk:"webpage_data_masking"`
+	GenAIPrompt              *GenAIPromptControl             `json:"genAIPrompt,omitempty" tfsdk:"gen_aiprompt"`
+	Print                    *PrintControl                   `json:"print,omitempty" tfsdk:"print"`
+	DlpProfileId             *string                         `json:"dlpProfileId,omitempty" tfsdk:"dlp_profile_id"`
+	FileProtection           *FileProtectionControl          `json:"fileProtection,omitempty" tfsdk:"file_protection"`
 }
 
 type AllowBlockControl struct {
-	Action string `json:"action"`
+	Action string `json:"action" tfsdk:"action"`
 }
 
 type ScreenshotControl struct {
-	Action                       string      `json:"action"`
-	UserPrompt                   *UserPrompt `json:"userPrompt,omitempty"`
-	AllowBrowserSnippingTool     *bool       `json:"allowBrowserSnippingTool,omitempty"`
-	AllowSpecificScreenShareApps *bool       `json:"allowSpecificScreenShareApps,omitempty"`
-	AllowedApplicationIds        []string    `json:"allowedApplicationIds,omitempty"`
+	Action                       string      `json:"action" tfsdk:"action"`
+	UserPrompt                   *UserPrompt `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	AllowBrowserSnippingTool     *bool       `json:"allowBrowserSnippingTool,omitempty" tfsdk:"allow_browser_snipping_tool"`
+	AllowSpecificScreenShareApps *bool       `json:"allowSpecificScreenShareApps,omitempty" tfsdk:"allow_specific_screen_share_apps"`
+	AllowedApplicationIds        []string    `json:"allowedApplicationIds,omitempty" tfsdk:"allowed_application_ids"`
 }
 
 type UserPrompt struct {
-	Mode            string  `json:"mode"`
-	DurationMinutes *string `json:"durationMinutes,omitempty"`
+	Mode            string  `json:"mode" tfsdk:"mode"`
+	DurationMinutes *string `json:"durationMinutes,omitempty" tfsdk:"duration_minutes"`
 }
 
 type WebUserInteractionControl struct {
-	Action    string                                   `json:"action"`
-	Selectors []WebUserInteractionControlSelectorsItem `json:"selectors,omitempty"`
+	Action    string                                   `json:"action" tfsdk:"action"`
+	Selectors []WebUserInteractionControlSelectorsItem `json:"selectors,omitempty" tfsdk:"selectors"`
 }
 
 type WebUserInteractionControlSelectorsItem struct {
-	Name     string `json:"name"`
-	Selector string `json:"selector"`
+	Name     string `json:"name" tfsdk:"name"`
+	Selector string `json:"selector" tfsdk:"selector"`
 }
 
 type FormSubmissionControl struct {
-	Action           string            `json:"action"`
-	AllowLoginForms  *bool             `json:"allowLoginForms,omitempty"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	AllowLoginForms  *bool             `json:"allowLoginForms,omitempty" tfsdk:"allow_login_forms"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type CustomDialogText struct {
-	Title        string                        `json:"title"`
-	Description  *string                       `json:"description,omitempty"`
-	ExternalLink *CustomDialogTextExternalLink `json:"externalLink,omitempty"`
+	Title        string                        `json:"title" tfsdk:"title"`
+	Description  *string                       `json:"description,omitempty" tfsdk:"description"`
+	ExternalLink *CustomDialogTextExternalLink `json:"externalLink,omitempty" tfsdk:"external_link"`
 }
 
 type CustomDialogTextExternalLink struct {
-	Label string `json:"label"`
-	URL   string `json:"url"`
+	Label string `json:"label" tfsdk:"label"`
+	URL   string `json:"url" tfsdk:"url"`
 }
 
 type LivePageScanningControl struct {
-	Action           string            `json:"action"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type WatermarkControl struct {
-	Action   string                    `json:"action"`
-	Settings *WatermarkControlSettings `json:"settings,omitempty"`
+	Action   string                    `json:"action" tfsdk:"action"`
+	Settings *WatermarkControlSettings `json:"settings,omitempty" tfsdk:"settings"`
 }
 
 type WatermarkControlSettings struct {
-	OpacityPercentage *int64  `json:"opacityPercentage,omitempty"`
-	RotationDegrees   *string `json:"rotationDegrees,omitempty"`
-	DensityLevel      *string `json:"densityLevel,omitempty"`
-	LogoColor         *string `json:"logoColor,omitempty"`
-	ShowCompanyLogo   *bool   `json:"showCompanyLogo,omitempty"`
-	ShowTextDetails   *bool   `json:"showTextDetails,omitempty"`
-	ShowQrCode        *bool   `json:"showQrCode,omitempty"`
+	OpacityPercentage *int64  `json:"opacityPercentage,omitempty" tfsdk:"opacity_percentage"`
+	RotationDegrees   *string `json:"rotationDegrees,omitempty" tfsdk:"rotation_degrees"`
+	DensityLevel      *string `json:"densityLevel,omitempty" tfsdk:"density_level"`
+	LogoColor         *string `json:"logoColor,omitempty" tfsdk:"logo_color"`
+	ShowCompanyLogo   *bool   `json:"showCompanyLogo,omitempty" tfsdk:"show_company_logo"`
+	ShowTextDetails   *bool   `json:"showTextDetails,omitempty" tfsdk:"show_text_details"`
+	ShowQrCode        *bool   `json:"showQrCode,omitempty" tfsdk:"show_qr_code"`
 }
 
 type ClipboardControl struct {
-	DataIn  *ClipboardControlOptions `json:"dataIn,omitempty"`
-	DataOut *ClipboardControlOptions `json:"dataOut,omitempty"`
+	DataIn  *ClipboardControlOptions `json:"dataIn,omitempty" tfsdk:"data_in"`
+	DataOut *ClipboardControlOptions `json:"dataOut,omitempty" tfsdk:"data_out"`
 }
 
 type ClipboardControlOptions struct {
-	Active           string            `json:"active"`
-	Action           *string           `json:"action,omitempty"`
-	ExcludeOmnibox   *bool             `json:"excludeOmnibox,omitempty"`
-	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Active           string            `json:"active" tfsdk:"active"`
+	Action           *string           `json:"action,omitempty" tfsdk:"action"`
+	ExcludeOmnibox   *bool             `json:"excludeOmnibox,omitempty" tfsdk:"exclude_omnibox"`
+	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type SanitizingContentControl struct {
-	Action           string            `json:"action"`
-	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type MaliciousFileProtectionControl struct {
-	Action                    string            `json:"action"`
-	DetectionAction           *string           `json:"detectionAction,omitempty"`
-	Provider                  *string           `json:"provider,omitempty"`
-	ScanConfigurationId       *string           `json:"scanConfigurationId,omitempty"`
-	ScanDownloads             *bool             `json:"scanDownloads,omitempty"`
-	ScanUploads               *bool             `json:"scanUploads,omitempty"`
-	BlockOnScanError          *bool             `json:"blockOnScanError,omitempty"`
-	BlockOversizedFiles       *bool             `json:"blockOversizedFiles,omitempty"`
-	BlockUnsupportedFileTypes *bool             `json:"blockUnsupportedFileTypes,omitempty"`
-	CustomDialogText          *CustomDialogText `json:"customDialogText,omitempty"`
+	Action                    string            `json:"action" tfsdk:"action"`
+	DetectionAction           *string           `json:"detectionAction,omitempty" tfsdk:"detection_action"`
+	Provider                  *string           `json:"provider,omitempty" tfsdk:"provider"`
+	ScanConfigurationId       *string           `json:"scanConfigurationId,omitempty" tfsdk:"scan_configuration_id"`
+	ScanDownloads             *bool             `json:"scanDownloads,omitempty" tfsdk:"scan_downloads"`
+	ScanUploads               *bool             `json:"scanUploads,omitempty" tfsdk:"scan_uploads"`
+	BlockOnScanError          *bool             `json:"blockOnScanError,omitempty" tfsdk:"block_on_scan_error"`
+	BlockOversizedFiles       *bool             `json:"blockOversizedFiles,omitempty" tfsdk:"block_oversized_files"`
+	BlockUnsupportedFileTypes *bool             `json:"blockUnsupportedFileTypes,omitempty" tfsdk:"block_unsupported_file_types"`
+	CustomDialogText          *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type WebpageDataMaskingControl struct {
-	Action                string      `json:"action"`
-	MaskType              *string     `json:"maskType,omitempty"`
-	VisibleCharacterCount *string     `json:"visibleCharacterCount,omitempty"`
-	UserPrompt            *UserPrompt `json:"userPrompt,omitempty"`
+	Action                string      `json:"action" tfsdk:"action"`
+	MaskType              *string     `json:"maskType,omitempty" tfsdk:"mask_type"`
+	VisibleCharacterCount *string     `json:"visibleCharacterCount,omitempty" tfsdk:"visible_character_count"`
+	UserPrompt            *UserPrompt `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
 }
 
 type GenAIPromptControl struct {
-	Action           string            `json:"action"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type PrintControl struct {
-	Action           string            `json:"action"`
-	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type FileProtectionControl struct {
-	FileDownload *FileDownloadControl `json:"fileDownload,omitempty"`
-	FileUpload   *FileUploadControl   `json:"fileUpload,omitempty"`
+	FileDownload *FileDownloadControl `json:"fileDownload,omitempty" tfsdk:"file_download"`
+	FileUpload   *FileUploadControl   `json:"fileUpload,omitempty" tfsdk:"file_upload"`
 }
 
 type FileDownloadControl struct {
-	Action               string            `json:"action"`
-	CloudStorageProvider *string           `json:"cloudStorageProvider,omitempty"`
-	ApplyOn              *string           `json:"applyOn,omitempty"`
-	FileTypeFilter       *FileTypeFilter   `json:"fileTypeFilter,omitempty"`
-	FileSizeLimit        *FileSizeLimit    `json:"fileSizeLimit,omitempty"`
-	FileSha256Filter     *FileSha256Filter `json:"fileSha256Filter,omitempty"`
-	BeforeDownload       *BeforeFileAction `json:"beforeDownload,omitempty"`
-	CustomDialogText     *CustomDialogText `json:"customDialogText,omitempty"`
+	Action               string            `json:"action" tfsdk:"action"`
+	CloudStorageProvider *string           `json:"cloudStorageProvider,omitempty" tfsdk:"cloud_storage_provider"`
+	ApplyOn              *string           `json:"applyOn,omitempty" tfsdk:"apply_on"`
+	FileTypeFilter       *FileTypeFilter   `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
+	FileSizeLimit        *FileSizeLimit    `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
+	FileSha256Filter     *FileSha256Filter `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
+	BeforeDownload       *BeforeFileAction `json:"beforeDownload,omitempty" tfsdk:"before_download"`
+	CustomDialogText     *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type FileTypeFilter struct {
-	Operator         string   `json:"operator"`
-	PredefinedTypes  []string `json:"predefinedTypes,omitempty"`
-	CustomExtensions []string `json:"customExtensions,omitempty"`
+	Operator         string   `json:"operator" tfsdk:"operator"`
+	PredefinedTypes  []string `json:"predefinedTypes,omitempty" tfsdk:"predefined_types"`
+	CustomExtensions []string `json:"customExtensions,omitempty" tfsdk:"custom_extensions"`
 }
 
 type FileSizeLimit struct {
-	Operator string `json:"operator"`
-	Value    string `json:"value"`
-	Unit     string `json:"unit"`
+	Operator string `json:"operator" tfsdk:"operator"`
+	Value    int64  `json:"value" tfsdk:"value"`
+	Unit     string `json:"unit" tfsdk:"unit"`
 }
 
 type FileSha256Filter struct {
-	Operator string   `json:"operator"`
-	Hashes   []string `json:"hashes,omitempty"`
+	Operator string   `json:"operator" tfsdk:"operator"`
+	Hashes   []string `json:"hashes,omitempty" tfsdk:"hashes"`
 }
 
 type BeforeFileAction struct {
-	UserPrompt  *UserPrompt `json:"userPrompt,omitempty"`
-	MfaRequired *string     `json:"mfaRequired,omitempty"`
+	UserPrompt  *UserPrompt `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	MfaRequired *bool       `json:"mfaRequired,omitempty" tfsdk:"mfa_required"`
 }
 
 type FileUploadControl struct {
-	Action           string            `json:"action"`
-	ApplyOn          *string           `json:"applyOn,omitempty"`
-	FileTypeFilter   *FileTypeFilter   `json:"fileTypeFilter,omitempty"`
-	FileSizeLimit    *FileSizeLimit    `json:"fileSizeLimit,omitempty"`
-	FileSha256Filter *FileSha256Filter `json:"fileSha256Filter,omitempty"`
-	BeforeUpload     *BeforeFileAction `json:"beforeUpload,omitempty"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	ApplyOn          *string           `json:"applyOn,omitempty" tfsdk:"apply_on"`
+	FileTypeFilter   *FileTypeFilter   `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
+	FileSizeLimit    *FileSizeLimit    `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
+	FileSha256Filter *FileSha256Filter `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
+	BeforeUpload     *BeforeFileAction `json:"beforeUpload,omitempty" tfsdk:"before_upload"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type LoginControls struct {
-	FormLogin    *FormLoginControl    `json:"formLogin,omitempty"`
-	PasskeyLogin *PasskeyLoginControl `json:"passkeyLogin,omitempty"`
-	IdpLogin     *IdpLoginControl     `json:"idpLogin,omitempty"`
-	SocialLogin  *SocialLoginControl  `json:"socialLogin,omitempty"`
+	FormLogin    *FormLoginControl    `json:"formLogin,omitempty" tfsdk:"form_login"`
+	PasskeyLogin *PasskeyLoginControl `json:"passkeyLogin,omitempty" tfsdk:"passkey_login"`
+	IdpLogin     *IdpLoginControl     `json:"idpLogin,omitempty" tfsdk:"idp_login"`
+	SocialLogin  *SocialLoginControl  `json:"socialLogin,omitempty" tfsdk:"social_login"`
 }
 
 type FormLoginControl struct {
-	Action                  string            `json:"action"`
-	Domains                 []string          `json:"domains,omitempty"`
-	UserPrompt              *UserPrompt       `json:"userPrompt,omitempty"`
-	MfaRequired             *bool             `json:"mfaRequired,omitempty"`
-	AccountProtection       *bool             `json:"accountProtection,omitempty"`
-	SharedAccountProtection *bool             `json:"sharedAccountProtection,omitempty"`
-	CustomDialogText        *CustomDialogText `json:"customDialogText,omitempty"`
+	Action                  string            `json:"action" tfsdk:"action"`
+	Domains                 []string          `json:"domains,omitempty" tfsdk:"domains"`
+	UserPrompt              *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	MfaRequired             *bool             `json:"mfaRequired,omitempty" tfsdk:"mfa_required"`
+	AccountProtection       *bool             `json:"accountProtection,omitempty" tfsdk:"account_protection"`
+	SharedAccountProtection *bool             `json:"sharedAccountProtection,omitempty" tfsdk:"shared_account_protection"`
+	CustomDialogText        *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type PasskeyLoginControl struct {
-	Action           string            `json:"action"`
-	MfaRequired      *bool             `json:"mfaRequired,omitempty"`
-	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	MfaRequired      *bool             `json:"mfaRequired,omitempty" tfsdk:"mfa_required"`
+	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type IdpLoginControl struct {
-	Action           string            `json:"action"`
-	Providers        []string          `json:"providers,omitempty"`
-	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty"`
+	Action           string            `json:"action" tfsdk:"action"`
+	Providers        []string          `json:"providers,omitempty" tfsdk:"providers"`
+	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type SocialLoginControl struct {
-	Action               string            `json:"action"`
-	Providers            []string          `json:"providers,omitempty"`
-	GoogleAllowedDomains []string          `json:"googleAllowedDomains,omitempty"`
-	UserPrompt           *UserPrompt       `json:"userPrompt,omitempty"`
-	MfaRequired          *bool             `json:"mfaRequired,omitempty"`
-	CustomDialogText     *CustomDialogText `json:"customDialogText,omitempty"`
+	Action               string            `json:"action" tfsdk:"action"`
+	Providers            []string          `json:"providers,omitempty" tfsdk:"providers"`
+	GoogleAllowedDomains []string          `json:"googleAllowedDomains,omitempty" tfsdk:"google_allowed_domains"`
+	UserPrompt           *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
+	MfaRequired          *bool             `json:"mfaRequired,omitempty" tfsdk:"mfa_required"`
+	CustomDialogText     *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type Tracking struct {
-	LogLevel             string  `json:"logLevel"`
-	ShouldLogQueryParams *bool   `json:"shouldLogQueryParams,omitempty"`
-	EvidenceType         *string `json:"evidenceType,omitempty"`
-	SessionRecording     *bool   `json:"sessionRecording,omitempty"`
-	ShouldLogGenAiPrompt *bool   `json:"shouldLogGenAiPrompt,omitempty"`
-	DataSnippet          *bool   `json:"dataSnippet,omitempty"`
-	EvidenceStorage      *bool   `json:"evidenceStorage,omitempty"`
+	LogLevel             string  `json:"logLevel" tfsdk:"log_level"`
+	ShouldLogQueryParams *bool   `json:"shouldLogQueryParams,omitempty" tfsdk:"should_log_query_params"`
+	EvidenceType         *string `json:"evidenceType,omitempty" tfsdk:"evidence_type"`
+	SessionRecording     *bool   `json:"sessionRecording,omitempty" tfsdk:"session_recording"`
+	ShouldLogGenAiPrompt *bool   `json:"shouldLogGenAiPrompt,omitempty" tfsdk:"should_log_gen_ai_prompt"`
+	DataSnippet          *bool   `json:"dataSnippet,omitempty" tfsdk:"data_snippet"`
+	EvidenceStorage      *bool   `json:"evidenceStorage,omitempty" tfsdk:"evidence_storage"`
 }
