@@ -84,14 +84,14 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var current gen.AccessAndDataRuleModel
-	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	var data gen.AccessAndDataRuleModel
+	id := data.Id.ValueString()
+	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	id := current.Id.ValueString()
-	api, err := r.client.Read(ctx, id)
+	output, err := r.client.Read(ctx, id)
 	if errors.Is(err, client.ErrNotFound) {
 		core.DropFromState(ctx, &resp.State, Label, id)
 		return
@@ -101,7 +101,7 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
-	state := StateFromAPI(ctx, api, current, &resp.Diagnostics)
+	state := StateFromAPI(ctx, output, data, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}

@@ -276,7 +276,7 @@ type Access struct {
 	CustomDialogText              *AccessDialogText    `json:"customDialogText,omitempty"`
 	EnforceRedirect               *EnforceRedirect     `json:"enforceRedirect,omitempty"`
 	EnforceRedirectDialogText     *AccessDialogText    `json:"enforceRedirectDialogText,omitempty"`
-	MfaRequired                   *string              `json:"mfaRequired,omitempty"`
+	MfaRequired                   *bool                `json:"mfaRequired,omitempty"`
 	AuthenticationDurationMinutes *string              `json:"authenticationDurationMinutes,omitempty"`
 	OpenInPrismaBrowser           *OpenInPrismaBrowser `json:"openInPrismaBrowser,omitempty"`
 	AddressBarLabel               *string              `json:"addressBarLabel,omitempty"`
@@ -306,7 +306,7 @@ type EnforceRedirect struct {
 }
 
 type OpenInPrismaBrowser struct {
-	RedirectToPrismaBrowser     string            `json:"redirectToPrismaBrowser"`
+	RedirectToPrismaBrowser     *bool             `json:"redirectToPrismaBrowser"`
 	AutoRedirectToPrismaBrowser *bool             `json:"autoRedirectToPrismaBrowser,omitempty"`
 	CustomDialogText            *AccessDialogText `json:"customDialogText,omitempty"`
 }
