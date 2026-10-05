@@ -34,8 +34,6 @@ description: |-
 ### Read-Only
 
 - `id` (String) Unique identifier of the rule (PULID, 29 chars). In draft mode this is the entity ID.
-- `priority` (Number) Order position of the rule in the list
-- `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
 
 <a id="nestedatt--access"></a>
 ### Nested Schema for `access`
@@ -257,17 +255,8 @@ Optional:
 Optional:
 
 - `application_ids` (List of String)
-- `urls` (Attributes List) URL patterns for the application. The per-application limit is configurable per tenant (default: 100, maximum: 15000). (see [below for nested schema](#nestedatt--applications--saas--specific--urls))
+- `urls` (List of String) URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).
 - `web_classifications` (List of String) Array of web classifications (URL categories) for content filtering
-
-<a id="nestedatt--applications--saas--specific--urls"></a>
-### Nested Schema for `applications.saas.specific.urls`
-
-Optional:
-
-- `strict_mode` (Boolean) If `true`, the URL is saved exactly as entered. If `false` (default), the system automatically normalizes the URL based on the App Type:<br><br>**Custom Apps:**<br>• **Protocol:** Defaults to `*://` if omitted.<br>• **Subdomain:** Defaults to `www` logic (hidden).<br>• **Path:** Appends `/*` if no path is specified.<br><br>**Private Apps:**<br>• **Protocol:** Defaults to `https://`. Wildcards (`*`) are **NOT** allowed.<br>• **Subdomain:** No automatic `www` handling; `www` is treated as a unique prefix.<br>• **Domain:** Supports IPv4 and Port numbers (e.g., `:8080`).<br>• **Path:** Automatically adds a trailing `*` to all paths.
-- `url` (String) URL pattern expression
-
 
 
 
@@ -1226,13 +1215,3 @@ Optional:
 - `is_any` (Boolean) Flag indicating if any users or user groups are included in the scope. If isAny is set to true, no other fields should be present, and all users and user groups will be included in the scope. If isAny is set to false, the final scope must contain at least one user or user group.
 - `user_groups` (List of String)
 - `users` (List of String)
-
-
-
-<a id="nestedatt--section"></a>
-### Nested Schema for `section`
-
-Read-Only:
-
-- `id` (String) ID of the section
-- `name` (String) Name of the section

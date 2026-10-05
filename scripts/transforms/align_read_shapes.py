@@ -32,9 +32,10 @@ goes is the name, which was never available to the resource either and can be
 looked up through pb_device_group or pb_user_group.
 
 applications carries one extra wrinkle. Its saas.specific.urls holds objects on
-write and bare strings on read, so under the write shape a data source reports
-url with strict_mode null. That matches what the API actually returns -- it never
-echoes strict_mode -- and accessDataUrlsBody already decodes both forms.
+write and bare strings on read, so pointing the read schema at the write shape
+would claim a shape the API never sends. flatten_saas_urls.py runs next and
+rewrites that property to a plain list of strings, which both directions agree
+on; see its docstring for why strict_mode cannot be exposed.
 
 Applied to the spec rather than the generated Go so it survives regeneration, and
 scoped to the rule read schemas rather than replacing the read shapes everywhere.

@@ -252,17 +252,8 @@ Read-Only:
 Read-Only:
 
 - `application_ids` (List of String)
-- `urls` (Attributes List) URL patterns for the application. The per-application limit is configurable per tenant (default: 100, maximum: 15000). (see [below for nested schema](#nestedatt--applications--saas--specific--urls))
+- `urls` (List of String) URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).
 - `web_classifications` (List of String) Array of web classifications (URL categories) for content filtering
-
-<a id="nestedatt--applications--saas--specific--urls"></a>
-### Nested Schema for `applications.saas.specific.urls`
-
-Read-Only:
-
-- `strict_mode` (Boolean) If `true`, the URL is saved exactly as entered. If `false` (default), the system automatically normalizes the URL based on the App Type:<br><br>**Custom Apps:**<br>• **Protocol:** Defaults to `*://` if omitted.<br>• **Subdomain:** Defaults to `www` logic (hidden).<br>• **Path:** Appends `/*` if no path is specified.<br><br>**Private Apps:**<br>• **Protocol:** Defaults to `https://`. Wildcards (`*`) are **NOT** allowed.<br>• **Subdomain:** No automatic `www` handling; `www` is treated as a unique prefix.<br>• **Domain:** Supports IPv4 and Port numbers (e.g., `:8080`).<br>• **Path:** Automatically adds a trailing `*` to all paths.
-- `url` (String) URL pattern expression
-
 
 
 

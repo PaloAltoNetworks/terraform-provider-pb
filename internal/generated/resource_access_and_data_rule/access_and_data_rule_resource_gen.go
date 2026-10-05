@@ -717,35 +717,15 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Optional:    true,
 										Computed:    true,
 									},
-									"urls": schema.ListNestedAttribute{
-										NestedObject: schema.NestedAttributeObject{
-											Attributes: map[string]schema.Attribute{
-												"strict_mode": schema.BoolAttribute{
-													Optional:            true,
-													Computed:            true,
-													Description:         "If `true`, the URL is saved exactly as entered. If `false` (default), the system automatically normalizes the URL based on the App Type:<br><br>**Custom Apps:**<br>• **Protocol:** Defaults to `*://` if omitted.<br>• **Subdomain:** Defaults to `www` logic (hidden).<br>• **Path:** Appends `/*` if no path is specified.<br><br>**Private Apps:**<br>• **Protocol:** Defaults to `https://`. Wildcards (`*`) are **NOT** allowed.<br>• **Subdomain:** No automatic `www` handling; `www` is treated as a unique prefix.<br>• **Domain:** Supports IPv4 and Port numbers (e.g., `:8080`).<br>• **Path:** Automatically adds a trailing `*` to all paths.",
-													MarkdownDescription: "If `true`, the URL is saved exactly as entered. If `false` (default), the system automatically normalizes the URL based on the App Type:<br><br>**Custom Apps:**<br>• **Protocol:** Defaults to `*://` if omitted.<br>• **Subdomain:** Defaults to `www` logic (hidden).<br>• **Path:** Appends `/*` if no path is specified.<br><br>**Private Apps:**<br>• **Protocol:** Defaults to `https://`. Wildcards (`*`) are **NOT** allowed.<br>• **Subdomain:** No automatic `www` handling; `www` is treated as a unique prefix.<br>• **Domain:** Supports IPv4 and Port numbers (e.g., `:8080`).<br>• **Path:** Automatically adds a trailing `*` to all paths.",
-													Default:             booldefault.StaticBool(false),
-												},
-												"url": schema.StringAttribute{
-													Optional:            true,
-													Computed:            true,
-													Description:         "URL pattern expression",
-													MarkdownDescription: "URL pattern expression",
-												},
-											},
-											CustomType: UrlsType{
-												ObjectType: types.ObjectType{
-													AttrTypes: UrlsValue{}.AttributeTypes(ctx),
-												},
-											},
-										},
+									"urls": schema.ListAttribute{
+										ElementType:         types.StringType,
 										Optional:            true,
 										Computed:            true,
-										Description:         "URL patterns for the application. The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
-										MarkdownDescription: "URL patterns for the application. The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
+										Description:         "URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
+										MarkdownDescription: "URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
 										Validators: []validator.List{
 											listvalidator.SizeBetween(1, 15000),
+											listvalidator.UniqueValues(),
 										},
 									},
 									"web_classifications": schema.ListAttribute{
@@ -14112,7 +14092,7 @@ func (v Specific____Value) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 	attrTypes["urls"] = basetypes.ListType{
-		ElemType: UrlsValue{}.Type(ctx),
+		ElemType: types.StringType,
 	}.TerraformType(ctx)
 	attrTypes["web_classifications"] = basetypes.ListType{
 		ElemType: types.StringType,
@@ -14177,35 +14157,6 @@ func (v Specific____Value) String() string {
 func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	urls := types.ListValueMust(
-		UrlsType{
-			basetypes.ObjectType{
-				AttrTypes: UrlsValue{}.AttributeTypes(ctx),
-			},
-		},
-		v.Urls.Elements(),
-	)
-
-	if v.Urls.IsNull() {
-		urls = types.ListNull(
-			UrlsType{
-				basetypes.ObjectType{
-					AttrTypes: UrlsValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
-	if v.Urls.IsUnknown() {
-		urls = types.ListUnknown(
-			UrlsType{
-				basetypes.ObjectType{
-					AttrTypes: UrlsValue{}.AttributeTypes(ctx),
-				},
-			},
-		)
-	}
-
 	var applicationIdsVal basetypes.ListValue
 	switch {
 	case v.ApplicationIds.IsUnknown():
@@ -14224,7 +14175,33 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 				ElemType: types.StringType,
 			},
 			"urls": basetypes.ListType{
-				ElemType: UrlsValue{}.Type(ctx),
+				ElemType: types.StringType,
+			},
+			"web_classifications": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+		}), diags
+	}
+
+	var urlsVal basetypes.ListValue
+	switch {
+	case v.Urls.IsUnknown():
+		urlsVal = types.ListUnknown(types.StringType)
+	case v.Urls.IsNull():
+		urlsVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		urlsVal, d = types.ListValue(types.StringType, v.Urls.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"application_ids": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"urls": basetypes.ListType{
+				ElemType: types.StringType,
 			},
 			"web_classifications": basetypes.ListType{
 				ElemType: types.StringType,
@@ -14250,7 +14227,7 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 				ElemType: types.StringType,
 			},
 			"urls": basetypes.ListType{
-				ElemType: UrlsValue{}.Type(ctx),
+				ElemType: types.StringType,
 			},
 			"web_classifications": basetypes.ListType{
 				ElemType: types.StringType,
@@ -14263,7 +14240,7 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			ElemType: types.StringType,
 		},
 		"urls": basetypes.ListType{
-			ElemType: UrlsValue{}.Type(ctx),
+			ElemType: types.StringType,
 		},
 		"web_classifications": basetypes.ListType{
 			ElemType: types.StringType,
@@ -14282,7 +14259,7 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		attributeTypes,
 		map[string]attr.Value{
 			"application_ids":     applicationIdsVal,
-			"urls":                urls,
+			"urls":                urlsVal,
 			"web_classifications": webClassificationsVal,
 		})
 
@@ -14333,390 +14310,11 @@ func (v Specific____Value) AttributeTypes(ctx context.Context) map[string]attr.T
 			ElemType: types.StringType,
 		},
 		"urls": basetypes.ListType{
-			ElemType: UrlsValue{}.Type(ctx),
+			ElemType: types.StringType,
 		},
 		"web_classifications": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-	}
-}
-
-var _ basetypes.ObjectTypable = UrlsType{}
-
-type UrlsType struct {
-	basetypes.ObjectType
-}
-
-func (t UrlsType) Equal(o attr.Type) bool {
-	other, ok := o.(UrlsType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t UrlsType) String() string {
-	return "UrlsType"
-}
-
-func (t UrlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	strictModeAttribute, ok := attributes["strict_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`strict_mode is missing from object`)
-
-		return nil, diags
-	}
-
-	strictModeVal, ok := strictModeAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`strict_mode expected to be basetypes.BoolValue, was: %T`, strictModeAttribute))
-	}
-
-	urlAttribute, ok := attributes["url"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`url is missing from object`)
-
-		return nil, diags
-	}
-
-	urlVal, ok := urlAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return UrlsValue{
-		StrictMode: strictModeVal,
-		Url:        urlVal,
-		state:      attr.ValueStateKnown,
-	}, diags
-}
-
-func NewUrlsValueNull() UrlsValue {
-	return UrlsValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewUrlsValueUnknown() UrlsValue {
-	return UrlsValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewUrlsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UrlsValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing UrlsValue Attribute Value",
-				"While creating a UrlsValue value, a missing attribute value was detected. "+
-					"A UrlsValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UrlsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid UrlsValue Attribute Type",
-				"While creating a UrlsValue value, an invalid attribute value was detected. "+
-					"A UrlsValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UrlsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("UrlsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra UrlsValue Attribute Value",
-				"While creating a UrlsValue value, an extra attribute value was detected. "+
-					"A UrlsValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra UrlsValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewUrlsValueUnknown(), diags
-	}
-
-	strictModeAttribute, ok := attributes["strict_mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`strict_mode is missing from object`)
-
-		return NewUrlsValueUnknown(), diags
-	}
-
-	strictModeVal, ok := strictModeAttribute.(basetypes.BoolValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`strict_mode expected to be basetypes.BoolValue, was: %T`, strictModeAttribute))
-	}
-
-	urlAttribute, ok := attributes["url"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`url is missing from object`)
-
-		return NewUrlsValueUnknown(), diags
-	}
-
-	urlVal, ok := urlAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
-	}
-
-	if diags.HasError() {
-		return NewUrlsValueUnknown(), diags
-	}
-
-	return UrlsValue{
-		StrictMode: strictModeVal,
-		Url:        urlVal,
-		state:      attr.ValueStateKnown,
-	}, diags
-}
-
-func NewUrlsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UrlsValue {
-	object, diags := NewUrlsValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewUrlsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t UrlsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewUrlsValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewUrlsValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewUrlsValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewUrlsValueMust(UrlsValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t UrlsType) ValueType(ctx context.Context) attr.Value {
-	return UrlsValue{}
-}
-
-var _ basetypes.ObjectValuable = UrlsValue{}
-
-type UrlsValue struct {
-	StrictMode basetypes.BoolValue   `tfsdk:"strict_mode"`
-	Url        basetypes.StringValue `tfsdk:"url"`
-	state      attr.ValueState
-}
-
-func (v UrlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["strict_mode"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["url"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.StrictMode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["strict_mode"] = val
-
-		val, err = v.Url.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["url"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v UrlsValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v UrlsValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v UrlsValue) String() string {
-	return "UrlsValue"
-}
-
-func (v UrlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"strict_mode": basetypes.BoolType{},
-		"url":         basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"strict_mode": v.StrictMode,
-			"url":         v.Url,
-		})
-
-	return objVal, diags
-}
-
-func (v UrlsValue) Equal(o attr.Value) bool {
-	other, ok := o.(UrlsValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.StrictMode.Equal(other.StrictMode) {
-		return false
-	}
-
-	if !v.Url.Equal(other.Url) {
-		return false
-	}
-
-	return true
-}
-
-func (v UrlsValue) Type(ctx context.Context) attr.Type {
-	return UrlsType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v UrlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"strict_mode": basetypes.BoolType{},
-		"url":         basetypes.StringType{},
 	}
 }
 
