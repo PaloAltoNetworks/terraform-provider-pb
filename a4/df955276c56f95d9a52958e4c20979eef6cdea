@@ -1,0 +1,30 @@
+internal/provider/resources/accessanddatarule/types.go
+  s_52475c65e75587::t_b1919ffe0a377c 424
+  s_52475c65e75587::t_75a18e3bad2d49 350-351
+  s_52475c65e75587::t_47d9520148d643 348-349
+internal/provider/resources/accessanddatarule/state_test.go
+  s_52475c65e75587::t_af9594be2c6d8a 613-630
+  s_52475c65e75587::t_d4de1bc5657fd2 561-612,631-773
+internal/provider/resources/accessanddatarule/dlpprofile.go
+  s_52475c65e75587::t_4dc7ba4edbf3d9 1-48
+internal/provider/resources/accessanddatarule/state.go
+  s_52475c65e75587::t_05f690fd5a39d9 34,109-124
+internal/provider/resources/accessanddatarule/dlpprofile_test.go
+  s_52475c65e75587::t_06cdda95975a9d 1-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a4df955276c56f95d9a52958e4c20979eef6cdea",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
