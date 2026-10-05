@@ -558,6 +558,219 @@ func TestStateFromAPIApplicationsAbsent(t *testing.T) {
 	}
 }
 
+func TestStateFromAPIDataControls(t *testing.T) {
+	t.Parallel()
+
+	dialog := &CustomDialogText{Title: "Not permitted", Description: ptr("Blocked by policy."),
+		ExternalLink: &CustomDialogTextExternalLink{Label: "Policy", URL: "https://example.com/policy"}}
+
+	response := &DataControls{
+		Camera:                   &AllowBlockControl{Action: "block"},
+		Microphone:               &AllowBlockControl{Action: "allow"},
+		DeveloperToolsOnWebPages: &AllowBlockControl{Action: "block"},
+		// allow_browser_snipping_tool is only accepted at allowSpecific.
+		Screenshot: &ScreenshotControl{Action: "allowSpecific",
+			AllowBrowserSnippingTool: ptr(true), AllowSpecificScreenShareApps: ptr(false)},
+		WebUserInteraction: &WebUserInteractionControl{Action: "enable",
+			Selectors: []WebUserInteractionControlSelectorsItem{{Name: "hide-banner", Selector: ".banner"}}},
+		ReadOnlyWebpage: &FormSubmissionControl{Action: "enable", AllowLoginForms: ptr(true), CustomDialogText: dialog},
+		WebpageWatermarking: &WatermarkControl{Action: "enable", Settings: &WatermarkControlSettings{
+			OpacityPercentage: ptr(int64(40)), RotationDegrees: ptr("45"), DensityLevel: ptr("high"),
+			LogoColor: ptr("standard"), ShowCompanyLogo: ptr(true), ShowTextDetails: ptr(true), ShowQrCode: ptr(false)}},
+		Clipboard: &ClipboardControl{
+			DataIn:  &ClipboardControlOptions{Active: true, Action: ptr("block"), ExcludeOmnibox: ptr(true), CustomDialogText: dialog},
+			DataOut: &ClipboardControlOptions{Active: true, Action: ptr("block"), ExcludeOmnibox: ptr(false)},
+		},
+	}
+
+	var diags diag.Diagnostics
+	controls := dataControlsState(context.Background(), response, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	if controls.IsNull() {
+		t.Fatalf("data_controls is null, want the object the API returned")
+	}
+
+	if !controls.Camera.Attributes()["action"].Equal(types.StringValue("block")) {
+		t.Errorf("data_controls.camera.action = %v, want block", controls.Camera.Attributes()["action"])
+	}
+
+	screenshot := controls.Screenshot.Attributes()
+	if !screenshot["allow_browser_snipping_tool"].Equal(types.BoolValue(true)) {
+		t.Errorf("data_controls.screenshot.allow_browser_snipping_tool = %v, want true",
+			screenshot["allow_browser_snipping_tool"])
+	}
+
+	// allowed_application_ids was not sent, so it must be a null list rather
+	// than an empty one.
+	if !screenshot["allowed_application_ids"].IsNull() {
+		t.Errorf("data_controls.screenshot.allowed_application_ids = %v, want null",
+			screenshot["allowed_application_ids"])
+	}
+
+	// The only list of objects in this subtree. Its elements are the generated
+	// SelectorsValue, not plain objects.
+	selectors := controls.WebUserInteraction.Attributes()["selectors"].(types.List).Elements()
+	if len(selectors) != 1 {
+		t.Fatalf("data_controls.web_user_interaction.selectors has %d elements, want 1", len(selectors))
+	}
+
+	selector, ok := selectors[0].(gen.SelectorsValue)
+	if !ok {
+		t.Fatalf("selectors[0] is %T, want gen.SelectorsValue", selectors[0])
+	}
+
+	if selector.Name.ValueString() != "hide-banner" {
+		t.Errorf("selectors[0].name = %q, want hide-banner", selector.Name.ValueString())
+	}
+
+	if selector.Selector.ValueString() != ".banner" {
+		t.Errorf("selectors[0].selector = %q, want .banner", selector.Selector.ValueString())
+	}
+
+	// opacity_percentage is the subtree's only integer.
+	settings := controls.WebpageWatermarking.Attributes()["settings"].(types.Object)
+	if settings.IsNull() {
+		t.Fatalf("data_controls.webpage_watermarking.settings is null, want the object the API returned")
+	}
+
+	if !settings.Attributes()["opacity_percentage"].Equal(types.Int64Value(40)) {
+		t.Errorf("data_controls.webpage_watermarking.settings.opacity_percentage = %v, want 40",
+			settings.Attributes()["opacity_percentage"])
+	}
+
+	if !settings.Attributes()["density_level"].Equal(types.StringValue("high")) {
+		t.Errorf("data_controls.webpage_watermarking.settings.density_level = %v, want high",
+			settings.Attributes()["density_level"])
+	}
+
+	dataIn := controls.Clipboard.Attributes()["data_in"].(types.Object)
+	if dataIn.IsNull() {
+		t.Fatalf("data_controls.clipboard.data_in is null, want the object the API returned")
+	}
+
+	// active is a bool: the wire type said string until the schema disagreed.
+	if !dataIn.Attributes()["active"].Equal(types.BoolValue(true)) {
+		t.Errorf("data_controls.clipboard.data_in.active = %v, want true", dataIn.Attributes()["active"])
+	}
+
+	if !dataIn.Attributes()["exclude_omnibox"].Equal(types.BoolValue(true)) {
+		t.Errorf("data_controls.clipboard.data_in.exclude_omnibox = %v, want true",
+			dataIn.Attributes()["exclude_omnibox"])
+	}
+
+	dataOut := controls.Clipboard.Attributes()["data_out"].(types.Object)
+	if !dataOut.Attributes()["custom_dialog_text"].IsNull() {
+		t.Errorf("data_controls.clipboard.data_out.custom_dialog_text = %v, want null",
+			dataOut.Attributes()["custom_dialog_text"])
+	}
+
+	// Controls the response omits are null, not zero-valued objects.
+	if !controls.MaliciousFileProtection.IsNull() {
+		t.Errorf("data_controls.malicious_file_protection = %v, want null", controls.MaliciousFileProtection)
+	}
+
+	if !controls.FileProtection.IsNull() {
+		t.Errorf("data_controls.file_protection = %v, want null", controls.FileProtection)
+	}
+
+	if !controls.DlpProfileId.IsNull() {
+		t.Errorf("data_controls.dlp_profile_id = %v, want null", controls.DlpProfileId)
+	}
+}
+
+func TestStateFromAPIDataControlsFileProtection(t *testing.T) {
+	t.Parallel()
+
+	// File filters require apply_on specific; the API rejects them otherwise.
+	response := &DataControls{
+		FileProtection: &FileProtectionControl{
+			FileDownload: &FileDownloadControl{Action: "block", ApplyOn: ptr("specific"),
+				FileTypeFilter:   &FileTypeFilter{Operator: "in", PredefinedTypes: []string{"archives"}, CustomExtensions: []string{"iso"}},
+				FileSizeLimit:    &FileSizeLimit{Operator: "greaterThan", Value: 10, Unit: "MB"},
+				FileSha256Filter: &FileSha256Filter{Operator: "in", Hashes: []string{"2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"}}},
+			FileUpload: &FileUploadControl{Action: "block", ApplyOn: ptr("specific"),
+				FileTypeFilter: &FileTypeFilter{Operator: "notIn", PredefinedTypes: []string{"documents"}, CustomExtensions: []string{}}},
+		},
+	}
+
+	var diags diag.Diagnostics
+	controls := dataControlsState(context.Background(), response, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	if controls.FileProtection.IsNull() {
+		t.Fatalf("data_controls.file_protection is null, want the object the API returned")
+	}
+
+	download := controls.FileProtection.Attributes()["file_download"].(types.Object)
+	if download.IsNull() {
+		t.Fatalf("data_controls.file_protection.file_download is null, want the object the API returned")
+	}
+
+	// file_size_limit.value is an integer; the wire type said string until the
+	// spec settled it.
+	sizeLimit := download.Attributes()["file_size_limit"].(types.Object)
+	if !sizeLimit.Attributes()["value"].Equal(types.Int64Value(10)) {
+		t.Errorf("file_download.file_size_limit.value = %v, want 10", sizeLimit.Attributes()["value"])
+	}
+
+	if !sizeLimit.Attributes()["unit"].Equal(types.StringValue("MB")) {
+		t.Errorf("file_download.file_size_limit.unit = %v, want MB", sizeLimit.Attributes()["unit"])
+	}
+
+	// The generator spells this file_sha256filter, not file_sha256_filter.
+	sha := download.Attributes()["file_sha256filter"].(types.Object)
+	if sha.IsNull() {
+		t.Fatalf("file_download.file_sha256filter is null, want the object the API returned")
+	}
+
+	wantHashes := types.ListValueMust(types.StringType, []attr.Value{
+		types.StringValue("2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881")})
+	if !sha.Attributes()["hashes"].Equal(wantHashes) {
+		t.Errorf("file_download.file_sha256filter.hashes = %v, want %v", sha.Attributes()["hashes"], wantHashes)
+	}
+
+	typeFilter := download.Attributes()["file_type_filter"].(types.Object)
+	wantTypes := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("archives")})
+	if !typeFilter.Attributes()["predefined_types"].Equal(wantTypes) {
+		t.Errorf("file_download.file_type_filter.predefined_types = %v, want %v",
+			typeFilter.Attributes()["predefined_types"], wantTypes)
+	}
+
+	// before_download was not sent and must stay null.
+	if !download.Attributes()["before_download"].IsNull() {
+		t.Errorf("file_download.before_download = %v, want null", download.Attributes()["before_download"])
+	}
+
+	upload := controls.FileProtection.Attributes()["file_upload"].(types.Object)
+
+	// The API echoes customExtensions as [] here, which is an empty list, not
+	// a null one.
+	uploadFilter := upload.Attributes()["file_type_filter"].(types.Object)
+	if !uploadFilter.Attributes()["custom_extensions"].Equal(types.ListValueMust(types.StringType, []attr.Value{})) {
+		t.Errorf("file_upload.file_type_filter.custom_extensions = %v, want an empty list",
+			uploadFilter.Attributes()["custom_extensions"])
+	}
+}
+
+func TestStateFromAPIDataControlsAbsent(t *testing.T) {
+	t.Parallel()
+
+	var diags diag.Diagnostics
+	controls := dataControlsState(context.Background(), nil, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	if !controls.IsNull() {
+		t.Errorf("data_controls = %v, want null when the response omits it", controls)
+	}
+}
+
 func testApplications(t *testing.T, applications gen.ApplicationsValue) {
 	t.Helper()
 

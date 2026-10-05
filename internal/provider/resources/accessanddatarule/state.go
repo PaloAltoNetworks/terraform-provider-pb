@@ -31,7 +31,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	m.Tracking = trackingState(ctx, api.Tracking, diags)
 	m.Scope = scopeState(ctx, api.Scope, current.Scope, diags)
 	m.LoginControls = loginControlsState(ctx, api.LoginControls, diags)
-	// Still to do: data_controls.
+	m.DataControls = dataControlsState(ctx, api.DataControls, diags)
 
 	return m
 }
@@ -106,6 +106,22 @@ func trackingState(ctx context.Context, apiValue *Tracking, diags *diag.Diagnost
 	diags.Append(d...)
 	return stateValue
 }
+func dataControlsState(ctx context.Context, apiValue *DataControls, diags *diag.Diagnostics) gen.DataControlsValue {
+	attrTypes := gen.DataControlsValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return gen.NewDataControlsValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return gen.NewDataControlsValueNull()
+	}
+	stateValue, d := gen.NewDataControlsValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
 func loginControlsState(ctx context.Context, apiValue *LoginControls, diags *diag.Diagnostics) gen.LoginControlsValue {
 	attrTypes := gen.LoginControlsValue{}.AttributeTypes(ctx)
 	if apiValue == nil {

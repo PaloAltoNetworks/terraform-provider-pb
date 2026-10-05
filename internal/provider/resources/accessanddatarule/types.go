@@ -345,7 +345,10 @@ type DataControls struct {
 	GenAIPrompt              *GenAIPromptControl             `json:"genAIPrompt,omitempty" tfsdk:"gen_aiprompt"`
 	Print                    *PrintControl                   `json:"print,omitempty" tfsdk:"print"`
 	DlpProfileId             *string                         `json:"dlpProfileId,omitempty" tfsdk:"dlp_profile_id"`
-	FileProtection           *FileProtectionControl          `json:"fileProtection,omitempty" tfsdk:"file_protection"`
+	// Read-only counterpart of DlpProfileId, folded into it by the decoding in
+	// dlpprofile.go. Not a schema attribute, hence tfsdk:"-".
+	DlpProfile     *DlpProfileRef         `json:"dlpProfile,omitempty" tfsdk:"-"`
+	FileProtection *FileProtectionControl `json:"fileProtection,omitempty" tfsdk:"file_protection"`
 }
 
 type AllowBlockControl struct {
@@ -418,7 +421,7 @@ type ClipboardControl struct {
 }
 
 type ClipboardControlOptions struct {
-	Active           string            `json:"active" tfsdk:"active"`
+	Active           bool              `json:"active" tfsdk:"active"`
 	Action           *string           `json:"action,omitempty" tfsdk:"action"`
 	ExcludeOmnibox   *bool             `json:"excludeOmnibox,omitempty" tfsdk:"exclude_omnibox"`
 	UserPrompt       *UserPrompt       `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
