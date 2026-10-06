@@ -62,13 +62,17 @@ func applicationsState(ctx context.Context, apiValue *ApplicationsAPI, diags *di
 	return stateValue
 }
 
+// authenticateStateTerraformState reconstructs the state the API reports only
+// for pre-login rules: absence is how it encodes "authenticated".
+//
+// This only works while the attribute stays Computed — the plan holds unknown
+// on create, which the provider may then fill — and while it always returns a
+// value, so no later plan sees a computed nil.
 func authenticateStateTerraformState(apiValue *string) basetypes.StringValue {
-	authenticationState := types.StringPointerValue(apiValue)
-	if authenticationState.IsNull() { // null means "authenticated"
-		return types.StringValue("authenticated")
-	} else {
+	if authenticationState := core.StringOrNull(apiValue); !authenticationState.IsNull() {
 		return authenticationState
 	}
+	return types.StringValue("authenticated")
 }
 
 // accessState maps the access subtree. The tfsdk tags in types.go carry the
@@ -144,8 +148,6 @@ func loginControlsState(ctx context.Context, apiValue *LoginControls, diags *dia
 // resource and per data source, so dsgen.AccessValue and gen.AccessValue are
 // unrelated Go types. The schemas are identical, so every conversion below is
 // the resource's with dsgen's attribute types substituted.
-//
-// There is nothing to fold into: a data source has no plan and no prior state.
 func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.AccessAndDataRuleModel {
 	m := dsgen.AccessAndDataRuleModel{
 		Id:                  types.StringValue(api.Id),
@@ -247,7 +249,7 @@ func dataSourceTrackingState(ctx context.Context, apiValue *Tracking, diags *dia
 
 func dataSourceScopeState(ctx context.Context, apiScope shared.ScopeAPI, diags *diag.Diagnostics) dsgen.ScopeValue {
 	scopeAttrTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
-	// No plan to compare against, so the response's list order stands.
+	// Null plan: no order to preserve, so the response's stands.
 	scopeObj := shared.ScopeToState(ctx, apiScope, types.ObjectNull(scopeAttrTypes), scopeAttrTypes, diags)
 	scopeValue, d := dsgen.NewScopeValue(scopeAttrTypes, scopeObj.Attributes())
 	diags.Append(d...)

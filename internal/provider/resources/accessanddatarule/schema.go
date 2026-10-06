@@ -22,7 +22,6 @@ func Schema(ctx context.Context) schema.Schema {
 	// cleared. What it does fill in keeps Computed — see schema_test.go.
 	core.Optional(&s,
 		"description",
-		"authentication_state",
 		"applications.tenant_conditions",
 		"access.address_bar_label",
 		"access.authentication_duration_minutes",
