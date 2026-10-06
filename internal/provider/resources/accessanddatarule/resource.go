@@ -166,7 +166,9 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // ImportIgnores lists attributes an import cannot recover — the ones the API
 // accepts and never returns. The import acceptance test reads it.
 //
-// TODO: list them with a reason each, or return nil if there are none.
+// There are none. Everything the API drops from the read is reconstructed at
+// decode: dlp_profile_id out of the expanded dlpProfile, authentication_state
+// out of an absent field, and the mfaRequired booleans out of their absence.
 func ImportIgnores() []string { return nil }
 
 // ModifyPlan settles what the provider can predict before Terraform prints the

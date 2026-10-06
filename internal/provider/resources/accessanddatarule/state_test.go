@@ -219,6 +219,81 @@ func TestStateFromAPITrackingEnhanced(t *testing.T) {
 // testTracking asserts what holds at every log level: the subtree is present,
 // and the three attributes the API never returns for these rules are null
 // rather than false (API_REQUESTS.md #1).
+// The data source shares the conversions with the resource but not the types,
+// so a field added to one and forgotten in the other shows up here.
+func TestDataSourceStateFromAPI(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	var diags diag.Diagnostics
+	state := DataSourceStateFromAPI(ctx, exampleResponse(), &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	for _, c := range []struct {
+		name string
+		got  string
+		want string
+	}{
+		{"id", state.Id.ValueString(), "0RL01M43NC2EJENMY9H1RT7ZKEPQ2"},
+		{"name", state.Name.ValueString(), "tf-dev-access-state-test"},
+		{"mode", state.Mode.ValueString(), "active"},
+		{"description", state.Description.ValueString(), "Hand-created to exercise StateFromAPI access mapping"},
+		{"authentication_state", state.AuthenticationState.ValueString(), "authenticated"},
+		{"access.action", state.Access.Action.ValueString(), "allow"},
+		{"tracking.log_level", state.Tracking.LogLevel.ValueString(), "off"},
+	} {
+		if c.got != c.want {
+			t.Errorf("%s = %q, want %q", c.name, c.got, c.want)
+		}
+	}
+
+	// Every subtree must be present, not just the scalars.
+	for name, v := range map[string]interface{ IsNull() bool }{
+		"access":       state.Access,
+		"applications": state.Applications,
+		"scope":        state.Scope,
+		"tracking":     state.Tracking,
+	} {
+		if v.IsNull() {
+			t.Errorf("%s is null, want the object the API returned", name)
+		}
+	}
+
+	// The response carries neither, and the data source has no plan to fold.
+	if !state.DataControls.IsNull() {
+		t.Errorf("data_controls = %v, want null", state.DataControls)
+	}
+
+	if !state.LoginControls.IsNull() {
+		t.Errorf("login_controls = %v, want null", state.LoginControls)
+	}
+
+	if state.Scope.Users.IsNull() {
+		t.Error("scope.users is null, want the dimension the API returned")
+	}
+}
+
+// dlp_profile_id is folded out of the read-only dlpProfile for the data source
+// too, since both go through the same wire types.
+func TestDataSourceStateFromAPIDlpProfile(t *testing.T) {
+	t.Parallel()
+
+	api := exampleResponse()
+	api.DataControls = &DataControls{DlpProfileId: ptr("11995009")}
+
+	var diags diag.Diagnostics
+	state := DataSourceStateFromAPI(context.Background(), api, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	if state.DataControls.DlpProfileId.ValueString() != "11995009" {
+		t.Errorf("data_controls.dlp_profile_id = %v, want 11995009", state.DataControls.DlpProfileId)
+	}
+}
+
 func testTracking(t *testing.T, tracking gen.TrackingValue) {
 	t.Helper()
 
