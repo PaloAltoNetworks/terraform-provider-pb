@@ -1,0 +1,20 @@
+internal/provider/resources/accessanddatarule/mfarequired.go
+  s_52475c65e75587::t_4381273677591e 8-12
+  s_52475c65e75587::t_0740cf8fb64ef2 1-7,13-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b41de5314bd4528c7a5be44e159e5e64f3a2a82b",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
