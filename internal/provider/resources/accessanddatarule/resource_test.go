@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -39,14 +40,6 @@ const (
 	typeName = "pb_access_and_data_rule"
 )
 
-// todo fails every test until this file is filled in. A scaffold that passes CI
-// while empty is how a half-finished resource gets merged. Work through the
-// TODOs, then delete this function and its four calls.
-func todo(t *testing.T) {
-	t.Helper()
-	t.Fatal("TODO: fill in the configurations and checks in this file, then delete todo()")
-}
-
 // CRUD walks the full cycle: create, read, update, read, delete, read.
 //
 // Only create and update are steps in the ordinary sense. Each read is the
@@ -55,7 +48,6 @@ func todo(t *testing.T) {
 // (KNOWN_ISSUES #2). Delete and the read after it are the framework's teardown
 // and checkDestroy, which asks the API directly whether the object survived.
 func TestAccAccessAndDataRule_CRUD(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -68,8 +60,19 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 				Config: configBasic(name),
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("id", knownvalue.NotNull()),
-					// TODO: every attribute configBasic sets, plus the
-					// server-assigned ones worth pinning.
+					check("name", knownvalue.StringExact(name)),
+					check("mode", knownvalue.StringExact("active")),
+					check("description", knownvalue.StringExact("first")),
+					// Never configured; reconstructed from an absent field.
+					check("authentication_state", knownvalue.StringExact("authenticated")),
+					// Verbatim, not normalised: the provider sends strict_mode.
+					check("applications.saas.specific.urls",
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("*://example.com/*")})),
+					check("data_controls.camera.action", knownvalue.StringExact("block")),
+					// Never configured. The API returns mfaRequired only when
+					// true, and the schema default makes the plan hold false.
+					check("data_controls.file_protection.file_download.before_download.mfa_required",
+						knownvalue.Bool(false)),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
@@ -80,9 +83,15 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 			},
 			// update, read. An update and not a replacement.
 			{
-				Config:            configUpdated(name),
+				Config: configUpdated(name),
 				ConfigStateChecks: []statecheck.StateCheck{
-					// TODO: the changed values.
+					check("mode", knownvalue.StringExact("disabled")),
+					check("description", knownvalue.StringExact("second")),
+					check("applications.saas.specific.urls",
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("*://updated.example.com/*")})),
+					// Dropped from the configuration: PUT is a full replacement,
+					// so it must clear rather than linger.
+					check("data_controls.camera", knownvalue.Null()),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
@@ -98,7 +107,6 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 // ignore list is declared next to the resource, so the reason lives with the
 // code that causes it.
 func TestAccAccessAndDataRule_import(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -123,7 +131,6 @@ func TestAccAccessAndDataRule_import(t *testing.T) {
 // than a non-empty plan: if Read missed the change the plan is empty, and this
 // says so.
 func TestAccAccessAndDataRule_drift(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 	var id string
 
@@ -158,7 +165,6 @@ func TestAccAccessAndDataRule_drift(t *testing.T) {
 // Disappears deletes the object out of band; the next plan must propose
 // recreating it rather than erroring.
 func TestAccAccessAndDataRule_disappears(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -177,8 +183,100 @@ func TestAccAccessAndDataRule_disappears(t *testing.T) {
 	})
 }
 
+// check asserts a state value. The attribute is dot-separated, so a nested one
+// reads as it does in the configuration.
+// Each action makes a different set of siblings valid. Walking the four asserts
+// both that the new subtree arrives and that the previous one clears.
+func TestAccAccessAndDataRule_accessActions(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configRule(name, body),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			// The MFA pair the other actions cannot carry.
+			step(`
+  access = {
+    action                          = "allow"
+    mfa_required                    = true
+    authentication_duration_minutes = "60"
+  }
+`,
+				check("access.action", knownvalue.StringExact("allow")),
+				check("access.mfa_required", knownvalue.Bool(true)),
+				check("access.authentication_duration_minutes", knownvalue.StringExact("60")),
+				check("access.custom_dialog_text", knownvalue.Null()),
+				check("access.enforce_redirect", knownvalue.Null()),
+				check("access.user_prompt", knownvalue.Null()),
+			),
+			// custom_dialog_text is valid only here.
+			step(`
+  access = {
+    action = "block"
+    custom_dialog_text = {
+      title         = "Blocked"
+      description   = "Not allowed here."
+      external_link = { label = "Policy", url = "https://example.com/policy" }
+    }
+  }
+`,
+				check("access.action", knownvalue.StringExact("block")),
+				check("access.custom_dialog_text.title", knownvalue.StringExact("Blocked")),
+				check("access.custom_dialog_text.external_link.url",
+					knownvalue.StringExact("https://example.com/policy")),
+				check("access.authentication_duration_minutes", knownvalue.Null()),
+				check("access.enforce_redirect", knownvalue.Null()),
+			),
+			// user_prompt is valid only here.
+			step(`
+  access = {
+    action      = "prompt"
+    user_prompt = { mode = "warnAndAllow", duration_minutes = "240" }
+  }
+`,
+				check("access.action", knownvalue.StringExact("prompt")),
+				check("access.user_prompt.mode", knownvalue.StringExact("warnAndAllow")),
+				check("access.user_prompt.duration_minutes", knownvalue.StringExact("240")),
+				check("access.custom_dialog_text", knownvalue.Null()),
+			),
+			// enforce_redirect is required here and rejected elsewhere.
+			step(`
+  access = {
+    action           = "redirect"
+    enforce_redirect = { url = "https://example.com/go", auto_redirect = true }
+    enforce_redirect_dialog_text = {
+      title = "Redirecting"
+    }
+  }
+`,
+				check("access.action", knownvalue.StringExact("redirect")),
+				check("access.enforce_redirect.url", knownvalue.StringExact("https://example.com/go")),
+				check("access.enforce_redirect.auto_redirect", knownvalue.Bool(true)),
+				check("access.enforce_redirect_dialog_text.title", knownvalue.StringExact("Redirecting")),
+				check("access.user_prompt", knownvalue.Null()),
+			),
+		},
+	})
+}
+
 func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
-	return statecheck.ExpectKnownValue(address, tfjsonpath.New(attribute), want)
+	parts := strings.Split(attribute, ".")
+	path := tfjsonpath.New(parts[0])
+	for _, part := range parts[1:] {
+		path = path.AtMapKey(part)
+	}
+	return statecheck.ExpectKnownValue(address, path, want)
 }
 
 // captureID records the id from state so a later step can reach the object
@@ -259,26 +357,490 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 	if err != nil {
 		return fmt.Errorf("reading before drift: %w", err)
 	}
-	// TODO: alter something the configuration pins, so the plan must put it back.
-	return api.Update(ctx, id, accessanddatarule.Body{Name: got.Name})
+	// PUT is a full replacement, so this resends a minimal valid rule with a
+	// different description. Everything the configuration pins moves, and the
+	// plan must propose putting all of it back.
+	drifted := "drifted out of band"
+	return api.Update(ctx, id, accessanddatarule.Body{
+		Name:        got.Name,
+		Mode:        got.Mode,
+		Description: &drifted,
+		Applications: accessanddatarule.ApplicationsBody{
+			Saas:              &accessanddatarule.SaasBody{AccessMode: "any"},
+			Private:           &accessanddatarule.PrivateBody{AccessMode: "none"},
+			NonWeb:            &accessanddatarule.NonWebBody{AccessMode: "none"},
+			LocalDesktop:      &accessanddatarule.LocalDesktopBody{AccessMode: "none"},
+			ApplicationGroups: &accessanddatarule.ApplicationGroupsBody{AccessMode: "none"},
+		},
+		Access:   accessanddatarule.Access{Action: "allow"},
+		Tracking: accessanddatarule.Tracking{LogLevel: "off"},
+	})
 }
 
-func configBasic(name string) string {
+// The server normalises a url unless strict_mode is true, and a rewritten url
+// would never match the configuration again.
+func TestAccAccessAndDataRule_applications(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configRule(name, body),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			step(`
+  applications = {
+    saas = {
+      access_mode = "specific"
+      specific = {
+        urls                = ["*://example.com/*", "https://b.test/path/*"]
+        web_classifications = ["Abortion"]
+      }
+    }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+  }
+`,
+				check("applications.saas.access_mode", knownvalue.StringExact("specific")),
+				check("applications.saas.specific.urls", knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.StringExact("*://example.com/*"),
+					knownvalue.StringExact("https://b.test/path/*"),
+				})),
+				check("applications.saas.specific.web_classifications",
+					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("Abortion")})),
+				check("applications.tenant_conditions", knownvalue.Null()),
+			),
+			// Back to any: the specific selection must clear, not linger.
+			step(`
+  applications = {
+    saas               = { access_mode = "any" }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+  }
+`,
+				check("applications.saas.access_mode", knownvalue.StringExact("any")),
+				check("applications.saas.specific", knownvalue.Null()),
+			),
+			// Providers left out must stay null, not empty objects.
+			step(`
+  applications = {
+    saas               = { access_mode = "any" }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+    tenant_conditions = {
+      google = { domains = ["corp.example"] }
+      aws    = { account_ids = ["123456789012"], regions = ["us-east-1"] }
+    }
+  }
+`,
+				check("applications.tenant_conditions.google.domains",
+					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("corp.example")})),
+				check("applications.tenant_conditions.aws.regions",
+					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("us-east-1")})),
+				check("applications.tenant_conditions.slack", knownvalue.Null()),
+				check("applications.tenant_conditions.github", knownvalue.Null()),
+			),
+		},
+	})
+}
+
+// The field set per log level is not additive: should_log_query_params comes
+// back at "on" and is dropped at "enhanced", which assigns an evidence_type.
+func TestAccAccessAndDataRule_tracking(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configRule(name, body),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			// off: the API rejects session recording at this level.
+			step("\n  tracking = { log_level = \"off\" }\n",
+				check("tracking.log_level", knownvalue.StringExact("off")),
+				check("tracking.should_log_query_params", knownvalue.Null()),
+				check("tracking.evidence_type", knownvalue.Null()),
+			),
+			step("\n  tracking = { log_level = \"anonymized\", session_recording = true }\n",
+				check("tracking.log_level", knownvalue.StringExact("anonymized")),
+				check("tracking.session_recording", knownvalue.Bool(true)),
+				check("tracking.should_log_query_params", knownvalue.Null()),
+			),
+			// should_log_query_params is accepted at this level only.
+			step("\n  tracking = { log_level = \"on\", should_log_query_params = true }\n",
+				check("tracking.log_level", knownvalue.StringExact("on")),
+				check("tracking.should_log_query_params", knownvalue.Bool(true)),
+				check("tracking.evidence_type", knownvalue.Null()),
+			),
+			// enhanced drops should_log_query_params and assigns evidence_type.
+			step("\n  tracking = { log_level = \"enhanced\" }\n",
+				check("tracking.log_level", knownvalue.StringExact("enhanced")),
+				check("tracking.evidence_type", knownvalue.StringExact("eventRecording")),
+				check("tracking.should_log_query_params", knownvalue.Null()),
+			),
+		},
+	})
+}
+
+// The update drops controls, which is the only way to test that PUT's full
+// replacement clears them.
+func TestAccAccessAndDataRule_dataControls(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configRule(name, body),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			step(`
+  data_controls = {
+    camera     = { action = "block" }
+    microphone = { action = "allow" }
+    clipboard = {
+      data_in = { active = true, action = "block", exclude_omnibox = true }
+    }
+    webpage_watermarking = {
+      action   = "enable"
+      settings = { opacity_percentage = 40, density_level = "high" }
+    }
+    web_user_interaction = {
+      action    = "enable"
+      selectors = [{ name = "hide-banner", selector = ".banner" }]
+    }
+    file_protection = {
+      file_download = {
+        action           = "block"
+        file_type_filter = { operator = "in", predefined_types = ["archives"] }
+        file_size_limit  = { operator = "greaterThan", value = 10, unit = "MB" }
+      }
+    }
+  }
+`,
+				check("data_controls.camera.action", knownvalue.StringExact("block")),
+				check("data_controls.microphone.action", knownvalue.StringExact("allow")),
+				check("data_controls.clipboard.data_in.active", knownvalue.Bool(true)),
+				check("data_controls.clipboard.data_in.exclude_omnibox", knownvalue.Bool(true)),
+				check("data_controls.clipboard.data_out", knownvalue.Null()),
+				// The rest are server defaults.
+				check("data_controls.webpage_watermarking.settings.opacity_percentage", knownvalue.Int64Exact(40)),
+				check("data_controls.webpage_watermarking.settings.density_level", knownvalue.StringExact("high")),
+				check("data_controls.webpage_watermarking.settings.logo_color", knownvalue.StringExact("white")),
+				check("data_controls.web_user_interaction.selectors", knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"name":     knownvalue.StringExact("hide-banner"),
+						"selector": knownvalue.StringExact(".banner"),
+					}),
+				})),
+				check("data_controls.file_protection.file_download.file_size_limit.value", knownvalue.Int64Exact(10)),
+				check("data_controls.file_protection.file_download.file_size_limit.unit", knownvalue.StringExact("MB")),
+				check("data_controls.file_protection.file_upload", knownvalue.Null()),
+			),
+			step(`
+  data_controls = {
+    microphone = { action = "allow" }
+    file_protection = {
+      file_download = {
+        action          = "allow"
+        before_download = { user_prompt = { mode = "adminApproval", duration_minutes = "240" } }
+      }
+    }
+  }
+`,
+				check("data_controls.camera", knownvalue.Null()),
+				check("data_controls.clipboard", knownvalue.Null()),
+				check("data_controls.webpage_watermarking", knownvalue.Null()),
+				check("data_controls.file_protection.file_download.file_type_filter", knownvalue.Null()),
+				check("data_controls.file_protection.file_download.file_size_limit", knownvalue.Null()),
+				// Never configured: absent from the read, false in the plan.
+				check("data_controls.file_protection.file_download.before_download.mfa_required",
+					knownvalue.Bool(false)),
+				check("data_controls.file_protection.file_download.before_download.user_prompt.mode",
+					knownvalue.StringExact("adminApproval")),
+			),
+		},
+	})
+}
+
+// All four controls; the update drops three.
+func TestAccAccessAndDataRule_loginControls(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configRule(name, body),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			step(`
+  login_controls = {
+    form_login = {
+      action             = "blockSpecificDomains"
+      domains            = ["@corp.example"]
+      mfa_required       = true
+      account_protection = false
+      custom_dialog_text = {
+        title         = "No form login"
+        external_link = { label = "Why", url = "https://example.com/why" }
+      }
+    }
+    passkey_login = { action = "allow", mfa_required = false }
+    idp_login = {
+      action      = "allowSpecific"
+      providers   = ["okta.com"]
+      user_prompt = { mode = "adminApproval", duration_minutes = "240" }
+    }
+    social_login = {
+      action                 = "blockSpecific"
+      providers              = ["google"]
+      google_allowed_domains = ["@corp.example"]
+    }
+  }
+`,
+				// domains must be @-prefixed; the API rejects a bare host.
+				check("login_controls.form_login.domains",
+					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("@corp.example")})),
+				check("login_controls.form_login.mfa_required", knownvalue.Bool(true)),
+				check("login_controls.form_login.custom_dialog_text.external_link.label",
+					knownvalue.StringExact("Why")),
+				check("login_controls.passkey_login.action", knownvalue.StringExact("allow")),
+				check("login_controls.idp_login.user_prompt.mode", knownvalue.StringExact("adminApproval")),
+				// Like form_login domains, these must be @-prefixed.
+				check("login_controls.social_login.google_allowed_domains",
+					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("@corp.example")})),
+			),
+			step(`
+  login_controls = {
+    passkey_login = { action = "allow" }
+  }
+`,
+				check("login_controls.form_login", knownvalue.Null()),
+				check("login_controls.idp_login", knownvalue.Null()),
+				check("login_controls.social_login", knownvalue.Null()),
+				check("login_controls.passkey_login.action", knownvalue.StringExact("allow")),
+			),
+		},
+	})
+}
+
+// An unconfigured dimension reads back as "any".
+func TestAccAccessAndDataRule_scope(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  scope = {
+    private_ips = { private_ips = ["10.0.0.0/8"] }
+    public_ips  = { public_ips = ["203.0.113.0/24"] }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("scope.private_ips.private_ips",
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("10.0.0.0/8")})),
+					check("scope.public_ips.public_ips",
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("203.0.113.0/24")})),
+					check("scope.users.is_any", knownvalue.Bool(true)),
+					check("scope.device_groups.is_any", knownvalue.Bool(true)),
+					check("scope.locations.is_any", knownvalue.Bool(true)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
+// The API reports authentication_state only for pre-login rules, so a standard
+// rule has it reconstructed and this one has it echoed.
+func TestAccAccessAndDataRule_preLogin(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				// Constraints are strict: no scope, no controls, log level off.
+				Config: configRule(name, `
+  authentication_state = "unauthenticated"
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("authentication_state", knownvalue.StringExact("unauthenticated")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Switching back: the API stops reporting it.
+			{
+				Config: configRule(name, `
+  authentication_state = "authenticated"
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("authentication_state", knownvalue.StringExact("authenticated")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
+// A rule needs applications, access and tracking whatever a test is about.
+const (
+	defaultApplications = `
+  applications = {
+    saas               = { access_mode = "any" }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+  }
+`
+	defaultAccess   = "\n  access = { action = \"allow\" }\n"
+	defaultTracking = "\n  tracking = { log_level = \"off\" }\n"
+)
+
+// configRule fills in whichever required blocks a test left out, so each test
+// writes only its own subtree.
+func configRule(name string, blocks ...string) string {
+	body := strings.Join(blocks, "")
+	for _, required := range []struct{ attribute, block string }{
+		{"applications", defaultApplications},
+		{"access", defaultAccess},
+		{"tracking", defaultTracking},
+	} {
+		if !strings.Contains(body, required.attribute+" =") {
+			body += required.block
+		}
+	}
+
 	return fmt.Sprintf(`
 resource "pb_access_and_data_rule" "test" {
   name = %[1]q
-  # TODO: every optional attribute these tests exercise, set to a value.
+  mode = "active"
+%[2]s}
+`, name, body)
+}
+
+// configBasic exercises the three attributes whose round-trip had to be fixed:
+// authentication_state, before_download.mfa_required and the url.
+func configBasic(name string) string {
+	return fmt.Sprintf(`
+resource "pb_access_and_data_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  description = "first"
+
+  applications = {
+    saas = {
+      access_mode = "specific"
+      specific    = { urls = ["*://example.com/*"] }
+    }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+  }
+
+  access   = { action = "allow" }
+  tracking = { log_level = "off" }
+
+  data_controls = {
+    camera = { action = "block" }
+    file_protection = {
+      file_download = {
+        action          = "allow"
+        before_download = { user_prompt = { mode = "adminApproval", duration_minutes = "240" } }
+      }
+    }
+  }
 }
 `, name)
 }
 
-// configUpdated changes every mutable attribute of configBasic in place. It must
-// not change anything that forces replacement.
+// configUpdated changes every mutable attribute of configBasic in place, and
+// drops camera: PUT is a full replacement, so removal must clear it.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_access_and_data_rule" "test" {
-  name = %[1]q
-  # TODO: changed values.
+  name        = %[1]q
+  mode        = "disabled"
+  description = "second"
+
+  applications = {
+    saas = {
+      access_mode = "specific"
+      specific    = { urls = ["*://updated.example.com/*"] }
+    }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+  }
+
+  access   = { action = "allow" }
+  tracking = { log_level = "off" }
+
+  data_controls = {
+    file_protection = {
+      file_download = {
+        action          = "allow"
+        before_download = { user_prompt = { mode = "adminApproval", duration_minutes = "240" } }
+      }
+    }
+  }
 }
 `, name)
 }
