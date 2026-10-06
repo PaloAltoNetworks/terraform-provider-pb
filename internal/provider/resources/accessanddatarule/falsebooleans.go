@@ -5,16 +5,16 @@ package accessanddatarule
 
 import "encoding/json"
 
-// mfaRequired is returned only when true, so absence means false. Without
-// restoring it the apply fails with "was cty.False, but now null".
+// These booleans are returned only when true, so absence means false. Without
+// restoring them the apply fails with "was cty.False, but now null".
 //
-// access is the odd one: a standard rule echoes it, a pre-login rule drops it,
-// because those cannot carry access controls at all.
+// access is the odd one: a standard rule echoes mfaRequired, a pre-login rule
+// drops it, because those cannot carry access controls at all.
 
-func restoreMfaRequired(value **bool) {
+func restoreFalse(value **bool) {
 	if *value == nil {
-		mfaRequired := false
-		*value = &mfaRequired
+		falseValue := false
+		*value = &falseValue
 	}
 }
 
@@ -25,7 +25,7 @@ func (a *Access) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*a = Access(v)
-	restoreMfaRequired(&a.MfaRequired)
+	restoreFalse(&a.MfaRequired)
 	return nil
 }
 
@@ -36,7 +36,7 @@ func (b *BeforeFileAction) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*b = BeforeFileAction(v)
-	restoreMfaRequired(&b.MfaRequired)
+	restoreFalse(&b.MfaRequired)
 	return nil
 }
 
@@ -47,7 +47,9 @@ func (f *FormLoginControl) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*f = FormLoginControl(v)
-	restoreMfaRequired(&f.MfaRequired)
+	restoreFalse(&f.MfaRequired)
+	restoreFalse(&f.AccountProtection)
+	restoreFalse(&f.SharedAccountProtection)
 	return nil
 }
 
@@ -58,7 +60,7 @@ func (p *PasskeyLoginControl) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*p = PasskeyLoginControl(v)
-	restoreMfaRequired(&p.MfaRequired)
+	restoreFalse(&p.MfaRequired)
 	return nil
 }
 
@@ -69,6 +71,6 @@ func (s *SocialLoginControl) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*s = SocialLoginControl(v)
-	restoreMfaRequired(&s.MfaRequired)
+	restoreFalse(&s.MfaRequired)
 	return nil
 }
