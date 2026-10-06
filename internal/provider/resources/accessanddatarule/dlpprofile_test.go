@@ -8,13 +8,12 @@ import (
 	"testing"
 )
 
-// These go through json.Unmarshal on purpose: the fold lives in UnmarshalJSON,
-// so a DataControls built as a Go literal never exercises it.
+// These go through json.Unmarshal: the fold lives in UnmarshalJSON, which a Go
+// literal never calls.
 
 func TestDataControlsFoldsDlpProfileIntoId(t *testing.T) {
 	t.Parallel()
 
-	// A real GET body: the write field is absent and the profile is expanded.
 	const body = `{
 	  "dlpProfile": {"id": "11995009", "name": "Healthcare"},
 	  "camera": {"action": "block"}
@@ -42,7 +41,6 @@ func TestDataControlsFoldsDlpProfileIntoId(t *testing.T) {
 func TestDataControlsKeepsExplicitDlpProfileId(t *testing.T) {
 	t.Parallel()
 
-	// Both forms present: the field the schema maps wins.
 	const body = `{
 	  "dlpProfileId": "22000000",
 	  "dlpProfile": {"id": "11995009", "name": "Healthcare"}
@@ -68,5 +66,41 @@ func TestDataControlsWithoutDlpProfile(t *testing.T) {
 
 	if got.DlpProfileId != nil {
 		t.Errorf("dlpProfileId = %v, want nil: the response linked no profile", *got.DlpProfileId)
+	}
+}
+
+// mfaRequired is returned only when true, so an absent field means false.
+
+func TestBeforeFileActionRestoresAbsentMfaRequired(t *testing.T) {
+	t.Parallel()
+
+	var got BeforeFileAction
+	if err := json.Unmarshal([]byte(`{"userPrompt":{"mode":"adminApproval"}}`), &got); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
+
+	if got.MfaRequired == nil {
+		t.Fatalf("mfaRequired = nil, want false: the plan holds the schema default")
+	}
+
+	if *got.MfaRequired {
+		t.Errorf("mfaRequired = true, want false")
+	}
+
+	if got.UserPrompt == nil || got.UserPrompt.Mode != "adminApproval" {
+		t.Errorf("userPrompt = %v, want mode adminApproval", got.UserPrompt)
+	}
+}
+
+func TestBeforeFileActionKeepsTrueMfaRequired(t *testing.T) {
+	t.Parallel()
+
+	var got BeforeFileAction
+	if err := json.Unmarshal([]byte(`{"mfaRequired":true}`), &got); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
+
+	if got.MfaRequired == nil || !*got.MfaRequired {
+		t.Errorf("mfaRequired = %v, want true", got.MfaRequired)
 	}
 }
