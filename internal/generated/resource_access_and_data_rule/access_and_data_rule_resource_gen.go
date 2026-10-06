@@ -1398,19 +1398,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											),
 										},
 									},
-									"apply_on": schema.StringAttribute{
-										Optional:            true,
-										Computed:            true,
-										Description:         "Whether the download rule applies to every file (any) or only to files that match the filters below (specific).",
-										MarkdownDescription: "Whether the download rule applies to every file (any) or only to files that match the filters below (specific).",
-										Validators: []validator.String{
-											stringvalidator.OneOf(
-												"any",
-												"specific",
-											),
-										},
-										Default: stringdefault.StaticString("any"),
-									},
 									"before_download": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"mfa_required": schema.BoolAttribute{
@@ -1706,19 +1693,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												"block",
 											),
 										},
-									},
-									"apply_on": schema.StringAttribute{
-										Optional:            true,
-										Computed:            true,
-										Description:         "Whether the upload rule applies to every file (any) or only to files that match the filters below (specific).",
-										MarkdownDescription: "Whether the upload rule applies to every file (any) or only to files that match the filters below (specific).",
-										Validators: []validator.String{
-											stringvalidator.OneOf(
-												"any",
-												"specific",
-											),
-										},
-										Default: stringdefault.StaticString("any"),
 									},
 									"before_upload": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
@@ -25136,24 +25110,6 @@ func (t FileDownloadType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	applyOnAttribute, ok := attributes["apply_on"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`apply_on is missing from object`)
-
-		return nil, diags
-	}
-
-	applyOnVal, ok := applyOnAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`apply_on expected to be basetypes.StringValue, was: %T`, applyOnAttribute))
-	}
-
 	beforeDownloadAttribute, ok := attributes["before_download"]
 
 	if !ok {
@@ -25268,7 +25224,6 @@ func (t FileDownloadType) ValueFromObject(ctx context.Context, in basetypes.Obje
 
 	return FileDownloadValue{
 		Action:               actionVal,
-		ApplyOn:              applyOnVal,
 		BeforeDownload:       beforeDownloadVal,
 		CloudStorageProvider: cloudStorageProviderVal,
 		CustomDialogText____: customDialogText____Val,
@@ -25360,24 +25315,6 @@ func NewFileDownloadValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	applyOnAttribute, ok := attributes["apply_on"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`apply_on is missing from object`)
-
-		return NewFileDownloadValueUnknown(), diags
-	}
-
-	applyOnVal, ok := applyOnAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`apply_on expected to be basetypes.StringValue, was: %T`, applyOnAttribute))
-	}
-
 	beforeDownloadAttribute, ok := attributes["before_download"]
 
 	if !ok {
@@ -25492,7 +25429,6 @@ func NewFileDownloadValue(attributeTypes map[string]attr.Type, attributes map[st
 
 	return FileDownloadValue{
 		Action:               actionVal,
-		ApplyOn:              applyOnVal,
 		BeforeDownload:       beforeDownloadVal,
 		CloudStorageProvider: cloudStorageProviderVal,
 		CustomDialogText____: customDialogText____Val,
@@ -25572,7 +25508,6 @@ var _ basetypes.ObjectValuable = FileDownloadValue{}
 
 type FileDownloadValue struct {
 	Action               basetypes.StringValue `tfsdk:"action"`
-	ApplyOn              basetypes.StringValue `tfsdk:"apply_on"`
 	BeforeDownload       basetypes.ObjectValue `tfsdk:"before_download"`
 	CloudStorageProvider basetypes.StringValue `tfsdk:"cloud_storage_provider"`
 	CustomDialogText____ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
@@ -25583,13 +25518,12 @@ type FileDownloadValue struct {
 }
 
 func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 8)
+	attrTypes := make(map[string]tftypes.Type, 7)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["apply_on"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["before_download"] = basetypes.ObjectType{
 		AttrTypes: BeforeDownloadValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -25611,7 +25545,7 @@ func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 8)
+		vals := make(map[string]tftypes.Value, 7)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -25620,14 +25554,6 @@ func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["action"] = val
-
-		val, err = v.ApplyOn.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["apply_on"] = val
 
 		val, err = v.BeforeDownload.ToTerraformValue(ctx)
 
@@ -25812,8 +25738,7 @@ func (v FileDownloadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"action":   basetypes.StringType{},
-		"apply_on": basetypes.StringType{},
+		"action": basetypes.StringType{},
 		"before_download": basetypes.ObjectType{
 			AttrTypes: BeforeDownloadValue{}.AttributeTypes(ctx),
 		},
@@ -25844,7 +25769,6 @@ func (v FileDownloadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                 v.Action,
-			"apply_on":               v.ApplyOn,
 			"before_download":        beforeDownload,
 			"cloud_storage_provider": v.CloudStorageProvider,
 			"custom_dialog_text": customDialogText____,
@@ -25872,10 +25796,6 @@ func (v FileDownloadValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.Action.Equal(other.Action) {
-		return false
-	}
-
-	if !v.ApplyOn.Equal(other.ApplyOn) {
 		return false
 	}
 
@@ -25916,8 +25836,7 @@ func (v FileDownloadValue) Type(ctx context.Context) attr.Type {
 
 func (v FileDownloadValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":   basetypes.StringType{},
-		"apply_on": basetypes.StringType{},
+		"action": basetypes.StringType{},
 		"before_download": basetypes.ObjectType{
 			AttrTypes: BeforeDownloadValue{}.AttributeTypes(ctx),
 		},
@@ -28939,24 +28858,6 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	applyOnAttribute, ok := attributes["apply_on"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`apply_on is missing from object`)
-
-		return nil, diags
-	}
-
-	applyOnVal, ok := applyOnAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`apply_on expected to be basetypes.StringValue, was: %T`, applyOnAttribute))
-	}
-
 	beforeUploadAttribute, ok := attributes["before_upload"]
 
 	if !ok {
@@ -29053,7 +28954,6 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 
 	return FileUploadValue{
 		Action:                actionVal,
-		ApplyOn:               applyOnVal,
 		BeforeUpload:          beforeUploadVal,
 		CustomDialogText_____: customDialogText_____Val,
 		FileSha256filter_:     fileSha256filter_Val,
@@ -29144,24 +29044,6 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	applyOnAttribute, ok := attributes["apply_on"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`apply_on is missing from object`)
-
-		return NewFileUploadValueUnknown(), diags
-	}
-
-	applyOnVal, ok := applyOnAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`apply_on expected to be basetypes.StringValue, was: %T`, applyOnAttribute))
-	}
-
 	beforeUploadAttribute, ok := attributes["before_upload"]
 
 	if !ok {
@@ -29258,7 +29140,6 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 
 	return FileUploadValue{
 		Action:                actionVal,
-		ApplyOn:               applyOnVal,
 		BeforeUpload:          beforeUploadVal,
 		CustomDialogText_____: customDialogText_____Val,
 		FileSha256filter_:     fileSha256filter_Val,
@@ -29337,7 +29218,6 @@ var _ basetypes.ObjectValuable = FileUploadValue{}
 
 type FileUploadValue struct {
 	Action                basetypes.StringValue `tfsdk:"action"`
-	ApplyOn               basetypes.StringValue `tfsdk:"apply_on"`
 	BeforeUpload          basetypes.ObjectValue `tfsdk:"before_upload"`
 	CustomDialogText_____ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	FileSha256filter_     basetypes.ObjectValue `tfsdk:"file_sha256filter"`
@@ -29347,13 +29227,12 @@ type FileUploadValue struct {
 }
 
 func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 7)
+	attrTypes := make(map[string]tftypes.Type, 6)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["apply_on"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["before_upload"] = basetypes.ObjectType{
 		AttrTypes: BeforeUploadValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -29374,7 +29253,7 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 7)
+		vals := make(map[string]tftypes.Value, 6)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -29383,14 +29262,6 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["action"] = val
-
-		val, err = v.ApplyOn.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["apply_on"] = val
 
 		val, err = v.BeforeUpload.ToTerraformValue(ctx)
 
@@ -29567,8 +29438,7 @@ func (v FileUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"action":   basetypes.StringType{},
-		"apply_on": basetypes.StringType{},
+		"action": basetypes.StringType{},
 		"before_upload": basetypes.ObjectType{
 			AttrTypes: BeforeUploadValue{}.AttributeTypes(ctx),
 		},
@@ -29598,7 +29468,6 @@ func (v FileUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                  v.Action,
-			"apply_on":                v.ApplyOn,
 			"before_upload":           beforeUpload,
 			"custom_dialog_text": customDialogText_____,
 			"file_sha256filter":      fileSha256filter_,
@@ -29625,10 +29494,6 @@ func (v FileUploadValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.Action.Equal(other.Action) {
-		return false
-	}
-
-	if !v.ApplyOn.Equal(other.ApplyOn) {
 		return false
 	}
 
@@ -29665,8 +29530,7 @@ func (v FileUploadValue) Type(ctx context.Context) attr.Type {
 
 func (v FileUploadValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":   basetypes.StringType{},
-		"apply_on": basetypes.StringType{},
+		"action": basetypes.StringType{},
 		"before_upload": basetypes.ObjectType{
 			AttrTypes: BeforeUploadValue{}.AttributeTypes(ctx),
 		},

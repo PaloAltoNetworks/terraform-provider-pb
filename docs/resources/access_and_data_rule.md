@@ -502,7 +502,6 @@ Optional:
 Optional:
 
 - `action` (String) How downloads are handled. allow saves the file to the user's local disk normally. useInPrismaBrowserOnly saves the file encrypted so it can only be opened inside Prisma Browser. saveToOrganizationStorage routes the download to an organization-managed cloud storage location instead of the local disk. block prevents the download.
-- `apply_on` (String) Whether the download rule applies to every file (any) or only to files that match the filters below (specific).
 - `before_download` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--before_download))
 - `cloud_storage_provider` (String) The cloud-storage integration (OneDrive, Google Drive, Box, etc.) that downloads are routed to. Required when action is saveToOrganizationStorage; rejected for other actions. POST/PUT send only the ID; GET responses include both the ID and a sibling cloudStorageProviderName with the resolved display name.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--custom_dialog_text))
@@ -583,7 +582,6 @@ Optional:
 Optional:
 
 - `action` (String) How uploads are handled. allow lets any file be uploaded to the rule's apps. allowProtectedBetweenRuleApps lets a user upload only Prisma-protected files that were previously downloaded from one of this rule's web applications — keeping protected content moving only between apps that share the same scope. Requires fileDownload.action=useInPrismaBrowserOnly on a matching rule. blockOnlyProtected is the inverse — ordinary files upload normally but protected files are blocked. block prevents all uploads.
-- `apply_on` (String) Whether the upload rule applies to every file (any) or only to files that match the filters below (specific).
 - `before_upload` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--before_upload))
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--custom_dialog_text))
 - `file_sha256filter` (Attributes) Filter by SHA-256 file hashes. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--file_sha256filter))

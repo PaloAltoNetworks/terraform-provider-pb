@@ -24,15 +24,12 @@ description: |-
 - `access` (Attributes) Access control configuration for an access-and-data rule.<br><br>Note: on PATCH, the `access` block uses replace semantics — clients must re-send the full object on every update. Any field omitted is cleared (with the exception of fields that are not part of this schema, such as `authMethod`, which is preserved from the existing rule). (see [below for nested schema](#nestedatt--access))
 - `applications` (Attributes) Applications scope for creating an access-and-data rule, categorized by application type. (see [below for nested schema](#nestedatt--applications))
 - `authentication_state` (String) Present and set to `unauthenticated` for pre-login rules. Omitted for standard (authenticated) rules.
-- `control_set` (Attributes) Reference to the shared control set (policy profile) this rule's controls are inherited from. Present only when the rule links a shared control set. (see [below for nested schema](#nestedatt--control_set))
 - `data_controls` (Attributes) Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled. (see [below for nested schema](#nestedatt--data_controls))
 - `description` (String) Detailed explanation of the rule's purpose
 - `login_controls` (Attributes) Login controls for access-and-data rules. (see [below for nested schema](#nestedatt--login_controls))
 - `mode` (String) The mode of the rule.
 - `name` (String) User-friendly name for the rule
-- `priority` (Number) Order position of the rule in the list
 - `scope` (Attributes) Provide scope to describe this rule (see [below for nested schema](#nestedatt--scope))
-- `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
 - `tracking` (Attributes) Tracking and logging configuration for the rule (see [below for nested schema](#nestedatt--tracking))
 
 <a id="nestedatt--access"></a>
@@ -341,21 +338,11 @@ Read-Only:
 
 
 
-<a id="nestedatt--control_set"></a>
-### Nested Schema for `control_set`
-
-Read-Only:
-
-- `id` (String) Control set (policy profile) identifier.
-- `name` (String) Control set (policy profile) display name.
-
-
 <a id="nestedatt--data_controls"></a>
 ### Nested Schema for `data_controls`
 
 Optional:
 
-- `bypass_dlp_profile_validation` (Boolean) Bypass the content-agnostic data-profile compatibility check for controls in this object. When false (default), controls incompatible with the configured dlpProfileId are rejected with HTTP 400. When true, the rule saves and content-agnostic incompatible controls become runtime no-ops. Controls entirely unsupported for the resulting content type are always rejected, even when this is true.
 - `dlp_profile_id` (String) Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PATCH; reads return dlpProfile instead. Send null on PATCH to unlink the rule from any EDLP profile.
 
 Read-Only:
@@ -363,7 +350,6 @@ Read-Only:
 - `camera` (Attributes) Control the ability to use camera in web pages. (see [below for nested schema](#nestedatt--data_controls--camera))
 - `clipboard` (Attributes) Control cut, copy and paste. At least one direction must be active: either dataIn.active or dataOut.active must be true. (see [below for nested schema](#nestedatt--data_controls--clipboard))
 - `developer_tools_on_web_pages` (Attributes) Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console. (see [below for nested schema](#nestedatt--data_controls--developer_tools_on_web_pages))
-- `dlp_profile` (Attributes) Expanded reference to an Enterprise DLP (EDLP) data profile. (see [below for nested schema](#nestedatt--data_controls--dlp_profile))
 - `file_protection` (Attributes) Control how files enter and leave the rule's applications. Configure fileDownload and fileUpload independently — each direction owns its action, filters, prompt, MFA setting, and custom dialog text. Replaces the legacy fileDownload and fileUpload top-level controls. (see [below for nested schema](#nestedatt--data_controls--file_protection))
 - `gen_aiprompt` (Attributes) Control submission of data to Generative AI via forms. (see [below for nested schema](#nestedatt--data_controls--gen_aiprompt))
 - `live_page_scanning` (Attributes) Prevent Exposure to malicious pages using real-time page scanning, powered by Prisma Browser's Advanced Web Protection. (see [below for nested schema](#nestedatt--data_controls--live_page_scanning))
@@ -482,15 +468,6 @@ Read-Only:
 - `action` (String) The action for this control.
 
 
-<a id="nestedatt--data_controls--dlp_profile"></a>
-### Nested Schema for `data_controls.dlp_profile`
-
-Read-Only:
-
-- `id` (String) EDLP data profile id (the external id from the Enterprise DLP API). Unlike other reference ids in this API, which are internal Prisma identifiers, this value comes from the Enterprise DLP system, so it is not interchangeable with ids returned for the same profile on other Prisma surfaces. Discover and validate profile ids via the EDLP Data Profiles API: list all with GET /v2/api/data-profiles, or fetch one with GET /v2/api/data-profiles/{resourceId}. Use this id as dlpProfileId when creating or updating a rule.
-- `name` (String) EDLP data profile display name.
-
-
 <a id="nestedatt--data_controls--file_protection"></a>
 ### Nested Schema for `data_controls.file_protection`
 
@@ -505,10 +482,8 @@ Read-Only:
 Read-Only:
 
 - `action` (String) How downloads are handled. allow saves the file to the user's local disk normally. useInPrismaBrowserOnly saves the file encrypted so it can only be opened inside Prisma Browser. saveToOrganizationStorage routes the download to an organization-managed cloud storage location instead of the local disk. block prevents the download.
-- `apply_on` (String) Whether the download rule applies to every file (any) or only to files that match the filters below (specific).
 - `before_download` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--before_download))
 - `cloud_storage_provider` (String) The cloud-storage integration (OneDrive, Google Drive, Box, etc.) that downloads are routed to. Required when action is saveToOrganizationStorage; rejected for other actions. POST/PUT send only the ID; GET responses include both the ID and a sibling cloudStorageProviderName with the resolved display name.
-- `cloud_storage_provider_name` (String) Response-only. The resolved display name of the cloud-storage integration referenced by cloudStorageProvider. Omitted when the integration has been deleted or cannot be resolved.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--custom_dialog_text))
 - `file_sha256filter` (Attributes) Filter by SHA-256 file hashes. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--file_sha256filter))
 - `file_size_limit` (Attributes) Filter by file size threshold. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--file_size_limit))
@@ -587,7 +562,6 @@ Read-Only:
 Read-Only:
 
 - `action` (String) How uploads are handled. allow lets any file be uploaded to the rule's apps. allowProtectedBetweenRuleApps lets a user upload only Prisma-protected files that were previously downloaded from one of this rule's web applications — keeping protected content moving only between apps that share the same scope. Requires fileDownload.action=useInPrismaBrowserOnly on a matching rule. blockOnlyProtected is the inverse — ordinary files upload normally but protected files are blocked. block prevents all uploads.
-- `apply_on` (String) Whether the upload rule applies to every file (any) or only to files that match the filters below (specific).
 - `before_upload` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--before_upload))
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--custom_dialog_text))
 - `file_sha256filter` (Attributes) Filter by SHA-256 file hashes. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--file_sha256filter))
@@ -1178,15 +1152,6 @@ Read-Only:
 - `user_groups` (List of String)
 - `users` (List of String)
 
-
-
-<a id="nestedatt--section"></a>
-### Nested Schema for `section`
-
-Read-Only:
-
-- `id` (String) ID of the section
-- `name` (String) Name of the section
 
 
 <a id="nestedatt--tracking"></a>

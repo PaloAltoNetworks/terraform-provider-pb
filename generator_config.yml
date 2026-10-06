@@ -243,6 +243,15 @@ data_sources:
         - metadata
         - provider
         - configurationVersion
+        - priority
+        - section
+        - positioning
+        - controlSet
+        - dataControls.fileProtection.fileDownload.cloudStorageProviderName
+        - dataControls.fileProtection.fileDownload.applyOn
+        - dataControls.fileProtection.fileUpload.applyOn
+        - dataControls.dlpProfile
+        - dataControls.bypassDlpProfileValidation
 
 resources:
   user_group:
@@ -407,6 +416,8 @@ resources:
         - positioning
         # readOnly, but in a shared request/response schema so it came out optional.
         - dataControls.fileProtection.fileDownload.cloudStorageProviderName
+        - dataControls.fileProtection.fileDownload.applyOn
+        - dataControls.fileProtection.fileUpload.applyOn
         # readOnly expansion of the writeOnly dlpProfileId. StateFromAPI reads
         # dlpProfile.id back into dlp_profile_id.
         - dataControls.dlpProfile
