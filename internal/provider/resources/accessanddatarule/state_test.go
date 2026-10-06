@@ -356,7 +356,7 @@ func TestStateFromAPIAccessBlock(t *testing.T) {
 		t.Errorf("access.custom_dialog_text.description = %v, want Not allowed here.", dialog["description"])
 	}
 
-	link := dialog["external_link"].(types.Object)
+	link, _ := dialog["external_link"].(types.Object)
 	if link.IsNull() {
 		t.Fatalf("access.custom_dialog_text.external_link is null, want the object the API returned")
 	}
@@ -522,7 +522,8 @@ func TestStateFromAPIApplicationsSpecific(t *testing.T) {
 	if saas["specific"].IsNull() {
 		t.Fatalf("applications.saas.specific is null, want the object the API returned")
 	}
-	specific := saas["specific"].(types.Object).Attributes()
+	saasSpecific, _ := saas["specific"].(types.Object)
+	specific := saasSpecific.Attributes()
 
 	// A plain list of strings, not objects: scripts/transforms/flatten_saas_urls.py
 	// drops strict_mode, which the read never returns anyway.
@@ -559,7 +560,7 @@ func TestStateFromAPIApplicationsSpecific(t *testing.T) {
 		t.Errorf("applications.non_web.specific = %v, want null", nonWeb["specific"])
 	}
 
-	groups := applications.ApplicationGroups.Attributes()["specific"].(types.Object)
+	groups, _ := applications.ApplicationGroups.Attributes()["specific"].(types.Object)
 	if groups.IsNull() {
 		t.Fatalf("applications.application_groups.specific is null, want the object the API returned")
 	}
@@ -593,7 +594,7 @@ func TestStateFromAPIApplicationsTenantConditions(t *testing.T) {
 	}
 	conditions := applications.TenantConditions.Attributes()
 
-	google := conditions["google"].(types.Object)
+	google, _ := conditions["google"].(types.Object)
 	if google.IsNull() {
 		t.Fatalf("applications.tenant_conditions.google is null, want the object the API returned")
 	}
@@ -604,7 +605,7 @@ func TestStateFromAPIApplicationsTenantConditions(t *testing.T) {
 			google.Attributes()["domains"], wantDomains)
 	}
 
-	aws := conditions["aws"].(types.Object)
+	aws, _ := conditions["aws"].(types.Object)
 	wantRegions := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("us-east-1")})
 	if !aws.Attributes()["regions"].Equal(wantRegions) {
 		t.Errorf("applications.tenant_conditions.aws.regions = %v, want %v",
@@ -687,7 +688,8 @@ func TestStateFromAPIDataControls(t *testing.T) {
 
 	// The only list of objects in this subtree. Its elements are the generated
 	// SelectorsValue, not plain objects.
-	selectors := controls.WebUserInteraction.Attributes()["selectors"].(types.List).Elements()
+	selectorList, _ := controls.WebUserInteraction.Attributes()["selectors"].(types.List)
+	selectors := selectorList.Elements()
 	if len(selectors) != 1 {
 		t.Fatalf("data_controls.web_user_interaction.selectors has %d elements, want 1", len(selectors))
 	}
@@ -706,7 +708,7 @@ func TestStateFromAPIDataControls(t *testing.T) {
 	}
 
 	// opacity_percentage is the subtree's only integer.
-	settings := controls.WebpageWatermarking.Attributes()["settings"].(types.Object)
+	settings, _ := controls.WebpageWatermarking.Attributes()["settings"].(types.Object)
 	if settings.IsNull() {
 		t.Fatalf("data_controls.webpage_watermarking.settings is null, want the object the API returned")
 	}
@@ -721,7 +723,7 @@ func TestStateFromAPIDataControls(t *testing.T) {
 			settings.Attributes()["density_level"])
 	}
 
-	dataIn := controls.Clipboard.Attributes()["data_in"].(types.Object)
+	dataIn, _ := controls.Clipboard.Attributes()["data_in"].(types.Object)
 	if dataIn.IsNull() {
 		t.Fatalf("data_controls.clipboard.data_in is null, want the object the API returned")
 	}
@@ -736,7 +738,7 @@ func TestStateFromAPIDataControls(t *testing.T) {
 			dataIn.Attributes()["exclude_omnibox"])
 	}
 
-	dataOut := controls.Clipboard.Attributes()["data_out"].(types.Object)
+	dataOut, _ := controls.Clipboard.Attributes()["data_out"].(types.Object)
 	if !dataOut.Attributes()["custom_dialog_text"].IsNull() {
 		t.Errorf("data_controls.clipboard.data_out.custom_dialog_text = %v, want null",
 			dataOut.Attributes()["custom_dialog_text"])
@@ -781,14 +783,14 @@ func TestStateFromAPIDataControlsFileProtection(t *testing.T) {
 		t.Fatalf("data_controls.file_protection is null, want the object the API returned")
 	}
 
-	download := controls.FileProtection.Attributes()["file_download"].(types.Object)
+	download, _ := controls.FileProtection.Attributes()["file_download"].(types.Object)
 	if download.IsNull() {
 		t.Fatalf("data_controls.file_protection.file_download is null, want the object the API returned")
 	}
 
 	// file_size_limit.value is an integer; the wire type said string until the
 	// spec settled it.
-	sizeLimit := download.Attributes()["file_size_limit"].(types.Object)
+	sizeLimit, _ := download.Attributes()["file_size_limit"].(types.Object)
 	if !sizeLimit.Attributes()["value"].Equal(types.Int64Value(10)) {
 		t.Errorf("file_download.file_size_limit.value = %v, want 10", sizeLimit.Attributes()["value"])
 	}
@@ -798,7 +800,7 @@ func TestStateFromAPIDataControlsFileProtection(t *testing.T) {
 	}
 
 	// The generator spells this file_sha256filter, not file_sha256_filter.
-	sha := download.Attributes()["file_sha256filter"].(types.Object)
+	sha, _ := download.Attributes()["file_sha256filter"].(types.Object)
 	if sha.IsNull() {
 		t.Fatalf("file_download.file_sha256filter is null, want the object the API returned")
 	}
@@ -809,7 +811,7 @@ func TestStateFromAPIDataControlsFileProtection(t *testing.T) {
 		t.Errorf("file_download.file_sha256filter.hashes = %v, want %v", sha.Attributes()["hashes"], wantHashes)
 	}
 
-	typeFilter := download.Attributes()["file_type_filter"].(types.Object)
+	typeFilter, _ := download.Attributes()["file_type_filter"].(types.Object)
 	wantTypes := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("archives")})
 	if !typeFilter.Attributes()["predefined_types"].Equal(wantTypes) {
 		t.Errorf("file_download.file_type_filter.predefined_types = %v, want %v",
@@ -821,11 +823,11 @@ func TestStateFromAPIDataControlsFileProtection(t *testing.T) {
 		t.Errorf("file_download.before_download = %v, want null", download.Attributes()["before_download"])
 	}
 
-	upload := controls.FileProtection.Attributes()["file_upload"].(types.Object)
+	upload, _ := controls.FileProtection.Attributes()["file_upload"].(types.Object)
 
 	// The API echoes customExtensions as [] here, which is an empty list, not
 	// a null one.
-	uploadFilter := upload.Attributes()["file_type_filter"].(types.Object)
+	uploadFilter, _ := upload.Attributes()["file_type_filter"].(types.Object)
 	if !uploadFilter.Attributes()["custom_extensions"].Equal(types.ListValueMust(types.StringType, []attr.Value{})) {
 		t.Errorf("file_upload.file_type_filter.custom_extensions = %v, want an empty list",
 			uploadFilter.Attributes()["custom_extensions"])
@@ -981,7 +983,7 @@ func testAccess(t *testing.T, access gen.AccessValue) {
 	}
 
 	// Two levels down, and the deepest the response goes.
-	prismaDialog := prisma["custom_dialog_text"].(types.Object)
+	prismaDialog, _ := prisma["custom_dialog_text"].(types.Object)
 	if prismaDialog.IsNull() {
 		t.Fatalf("access.open_in_prisma_browser.custom_dialog_text is null, want the object the API returned")
 	}
@@ -997,7 +999,7 @@ func testAccess(t *testing.T, access gen.AccessValue) {
 			dialog["description"])
 	}
 
-	dialogLink := dialog["external_link"].(types.Object)
+	dialogLink, _ := dialog["external_link"].(types.Object)
 	if dialogLink.IsNull() {
 		t.Fatalf("access.open_in_prisma_browser.custom_dialog_text.external_link is null, want the object the API returned")
 	}
