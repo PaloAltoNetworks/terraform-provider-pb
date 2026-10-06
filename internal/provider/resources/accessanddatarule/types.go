@@ -78,9 +78,13 @@ type SaasBody struct {
 	Specific   *SaasSpecificBody `json:"specific,omitempty" tfsdk:"specific"`
 }
 
+// urls is the one field whose schema shape differs from the wire shape, so it
+// is carried twice: UrlPatterns is what the plan holds and Urls is what the API
+// takes. urlsToBody fills the second from the first.
 type SaasSpecificBody struct {
 	ApplicationIds     []string       `json:"applicationIds,omitempty" tfsdk:"application_ids"`
-	Urls               []UrlInputBody `json:"urls,omitempty" tfsdk:"urls"`
+	UrlPatterns        []string       `json:"-" tfsdk:"urls"`
+	Urls               []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
 	WebClassifications []string       `json:"webClassifications,omitempty" tfsdk:"web_classifications"`
 }
 
