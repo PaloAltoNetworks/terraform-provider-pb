@@ -138,12 +138,118 @@ func loginControlsState(ctx context.Context, apiValue *LoginControls, diags *dia
 	return stateValue
 }
 
-// DataSourceStateFromAPI builds the data source's state. Separate because the
-// generated model is a different type and there is nothing to fold into.
+// DataSourceStateFromAPI builds the data source's state.
 //
-// TODO: mirror the resource's StateFromAPI in this package's types.
+// Separate from StateFromAPI only because the generator emits a package per
+// resource and per data source, so dsgen.AccessValue and gen.AccessValue are
+// unrelated Go types. The schemas are identical, so every conversion below is
+// the resource's with dsgen's attribute types substituted.
+//
+// There is nothing to fold into: a data source has no plan and no prior state.
 func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.AccessAndDataRuleModel {
-	return dsgen.AccessAndDataRuleModel{
-		Id: types.StringValue(api.Id),
+	m := dsgen.AccessAndDataRuleModel{
+		Id:                  types.StringValue(api.Id),
+		Name:                types.StringValue(api.Name),
+		Mode:                types.StringValue(api.Mode),
+		Description:         core.StringOrNull(api.Description),
+		AuthenticationState: authenticateStateTerraformState(api.AuthenticationState),
 	}
+
+	m.Access = dataSourceAccessState(ctx, api.Access, diags)
+	m.Applications = dataSourceApplicationsState(ctx, api.Applications, diags)
+	m.DataControls = dataSourceDataControlsState(ctx, api.DataControls, diags)
+	m.LoginControls = dataSourceLoginControlsState(ctx, api.LoginControls, diags)
+	m.Tracking = dataSourceTrackingState(ctx, api.Tracking, diags)
+	m.Scope = dataSourceScopeState(ctx, api.Scope, diags)
+
+	return m
+}
+
+func dataSourceAccessState(ctx context.Context, apiValue *Access, diags *diag.Diagnostics) dsgen.AccessValue {
+	attrTypes := dsgen.AccessValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return dsgen.NewAccessValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return dsgen.NewAccessValueNull()
+	}
+	stateValue, d := dsgen.NewAccessValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceApplicationsState(ctx context.Context, apiValue *ApplicationsAPI, diags *diag.Diagnostics) dsgen.ApplicationsValue {
+	attrTypes := dsgen.ApplicationsValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return dsgen.NewApplicationsValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return dsgen.NewApplicationsValueNull()
+	}
+	stateValue, d := dsgen.NewApplicationsValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceDataControlsState(ctx context.Context, apiValue *DataControls, diags *diag.Diagnostics) dsgen.DataControlsValue {
+	attrTypes := dsgen.DataControlsValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return dsgen.NewDataControlsValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return dsgen.NewDataControlsValueNull()
+	}
+	stateValue, d := dsgen.NewDataControlsValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceLoginControlsState(ctx context.Context, apiValue *LoginControls, diags *diag.Diagnostics) dsgen.LoginControlsValue {
+	attrTypes := dsgen.LoginControlsValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return dsgen.NewLoginControlsValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return dsgen.NewLoginControlsValueNull()
+	}
+	stateValue, d := dsgen.NewLoginControlsValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceTrackingState(ctx context.Context, apiValue *Tracking, diags *diag.Diagnostics) dsgen.TrackingValue {
+	attrTypes := dsgen.TrackingValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return dsgen.NewTrackingValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return dsgen.NewTrackingValueNull()
+	}
+	stateValue, d := dsgen.NewTrackingValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceScopeState(ctx context.Context, apiScope shared.ScopeAPI, diags *diag.Diagnostics) dsgen.ScopeValue {
+	scopeAttrTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
+	// No plan to compare against, so the response's list order stands.
+	scopeObj := shared.ScopeToState(ctx, apiScope, types.ObjectNull(scopeAttrTypes), scopeAttrTypes, diags)
+	scopeValue, d := dsgen.NewScopeValue(scopeAttrTypes, scopeObj.Attributes())
+	diags.Append(d...)
+	return scopeValue
 }

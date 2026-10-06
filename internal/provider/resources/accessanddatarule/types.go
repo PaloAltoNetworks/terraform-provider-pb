@@ -470,10 +470,13 @@ type FileProtectionControl struct {
 	FileUpload   *FileUploadControl   `json:"fileUpload,omitempty" tfsdk:"file_upload"`
 }
 
+// applyOn is dropped from the schema: the service derives it from whether
+// filters are present and never returns "any". The field stays here because
+// the write path still sends it — see generator_config.yml.
 type FileDownloadControl struct {
 	Action               string            `json:"action" tfsdk:"action"`
 	CloudStorageProvider *string           `json:"cloudStorageProvider,omitempty" tfsdk:"cloud_storage_provider"`
-	ApplyOn              *string           `json:"applyOn,omitempty" tfsdk:"apply_on"`
+	ApplyOn              *string           `json:"applyOn,omitempty" tfsdk:"-"`
 	FileTypeFilter       *FileTypeFilter   `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
 	FileSizeLimit        *FileSizeLimit    `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
 	FileSha256Filter     *FileSha256Filter `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
@@ -505,7 +508,7 @@ type BeforeFileAction struct {
 
 type FileUploadControl struct {
 	Action           string            `json:"action" tfsdk:"action"`
-	ApplyOn          *string           `json:"applyOn,omitempty" tfsdk:"apply_on"`
+	ApplyOn          *string           `json:"applyOn,omitempty" tfsdk:"-"`
 	FileTypeFilter   *FileTypeFilter   `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
 	FileSizeLimit    *FileSizeLimit    `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
 	FileSha256Filter *FileSha256Filter `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
