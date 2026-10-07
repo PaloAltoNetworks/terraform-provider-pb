@@ -182,6 +182,72 @@ Each is declared once, in the file named after it: `BodyFromPlan` in `body.go`,
 `StateFromAPI` in `state.go`. `resource.go` calls them and holds no conversion
 logic of its own.
 
+## The checklist for a new resource
+
+In order. Each step has a skill that walks it; invoke it with the slash name.
+
+**1. Scaffold** — `make generate-schemas`, then `make new`.
+
+**2. Decide what Terraform manages** — `/inspect-schema`
+
+Ignore an attribute in `generator_config.yml` when it is derived from another
+and carries no logic of its own (`applyOn`), when it will never be referenced
+(`updated_at`), or when it exists only to shape the request rather than the
+configuration (`urls.strict_mode`). Anything the server owns outright goes too.
+
+**3. Types** — `/implement-crud-types`
+
+Take the input and output types from cloud-apps
+(`apps/services/device-service/internal/controllers/mtlsopenapi/generated/oas_schemas_gen.go`),
+not from `apispec.yml` — `align_read_shapes.py` rewrites the read schemas, so
+the spec hides where the two directions differ. Add `tfsdk` tags.
+
+**4. Correct the schema**
+
+An attribute is plain Optional only if omitting it from the configuration means
+it is *always* omitted from the response. If the API ever fills it in, it is
+Optional+Computed. Getting this backwards is what produces a plan that never
+converges.
+
+**5. Probe every `Default`** — `/inspect-schema`
+
+For each attribute the spec gives a `Default`, send a body without it and read
+it back. Three outcomes:
+
+- returns something other than the `Default` → remove the `Default` from the spec
+- honours it but sometimes returns nothing at all → fill it in from the provider
+- honoured consistently → leave it
+
+Then do the same sweep for optional attributes generally: any that accepts a
+value and only *sometimes* returns it will give `inconsistent result after
+apply`, and the provider has to populate it where the API omits it.
+
+**6. State writing** — `/implement-state-writing`
+
+`state.go` and `state_test.go`, driven by the `tfsdk` tags rather than
+per-attribute mapping.
+
+**7. CRUD** — `body.go`, `client.go`, `resource.go`. PUT for updates.
+
+**8. Configuration validation** — `/implement-resource-validations`
+
+Match what the API enforces so a practitioner almost never reaches an API
+validation error.
+
+**9. Attribute-level plan modification**
+
+Simple attributes only — string, int, bool.
+
+**10. Tests** — `/add-tests`
+
+Unit tests for internal functions and small logic; acceptance tests for a
+real-world use case; sweepers.
+
+**11. Resource-level plan modification — last**
+
+Handle complex nested attributes here. Read how cloud-apps actually fills in
+omitted attributes and mirror that logic, rather than guessing from the spec.
+
 ## Adding an attribute
 
 1. `make generate-schemas`. The attribute must appear in `internal/generated/`.
@@ -265,4 +331,19 @@ TF_ACC=1 PB_CLIENT_ID=... PB_CLIENT_SECRET=... PB_TSG_ID=... \
 report `ok (cached)` without contacting the API.
 
 ## Skills
-- use `.agents/skills/provider-resources/SKILL.md` for resources
+
+Written for this repo, one per stage of the checklist above:
+
+| Skill | Use it for |
+| --- | --- |
+| `/inspect-schema` | What Terraform can manage: spec vs cloud-apps vs the live API, and what to ignore |
+| `/implement-crud-types` | `types.go` — wire types with `json` and `tfsdk` tags |
+| `/implement-state-writing` | `state.go` — response into state by reflection |
+| `/implement-resource-validations` | `validations.go` — plan-time rules mined from the cloud-apps handler |
+| `/add-tests` | Unit, acceptance, sweepers, and checking the tests would actually fail |
+
+Vendored from `hashicorp/agent-skills` (see `skills-lock.json`):
+
+- `.agents/skills/provider-resources/SKILL.md` — resource design
+- `.agents/skills/provider-test-patterns/SKILL.md` — acceptance test patterns
+- `.agents/skills/run-acceptance-tests/SKILL.md` — running them

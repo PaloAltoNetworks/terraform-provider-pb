@@ -79,6 +79,10 @@ returns a value; a computed nil in a later plan is a bug.
 Prefer doing this at the decode boundary (`UnmarshalJSON`) when it is about the
 wire shape, and in `state.go` only when it is about Terraform semantics.
 
+Which attributes need it is a question for `/inspect-schema`: it is the output
+of probing every `Default` and every optional attribute the API returns only
+sometimes.
+
 ## Data sources
 
 The generator emits a package per resource *and* per data source, so
@@ -92,9 +96,14 @@ together.
 Unit tests are necessary but not sufficient. Two live checks catch what they
 miss:
 
-```bash
-terraform import pb_access_and_data_rule.example <id>
-terraform plan     # must be: 0 to add, 0 to change, 0 to destroy
+Point an import block at a live rule and plan. The only acceptable output is
+**1 to import, 0 to change** — any change means a round-trip is lossy:
+
+```hcl
+import {
+  to = pb_access_and_data_rule.example
+  id = "0RL01M4B0MR68Z32P1R2806RW7PT9"
+}
 ```
 
 ```bash
