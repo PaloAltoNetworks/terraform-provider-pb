@@ -18,17 +18,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 )
 
-// ValidateScope rejects a dimension that says "any" while also naming ids.
+// "any" and a list of ids mean opposite things and the API keeps only one, so a
+// configuration holding both is a mistake worth reporting rather than resolving.
 //
-// The two mean opposite things and the API keeps only one of them, so a
-// configuration holding both is a mistake worth reporting rather than
-// resolving. Call it from the resource's ValidateConfig; it reads the
-// configuration and never alters the plan.
-//
-// One block per dimension, like the rest of this file. A table driving a loop
-// would be shorter, but it would restate which lists each dimension carries —
-// something the plan structs above already say — and nothing would keep the two
-// in step.
+// One block per dimension: a loop would restate which lists each dimension
+// carries, which the plan structs above already say.
 func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if scope.IsNull() || scope.IsUnknown() {
 		return
@@ -91,10 +85,8 @@ func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag
 	}
 }
 
-// requireDimension reports a scope that names no dimension at all. The spec
-// marks scope minProperties: 1, which the generator does not translate, so
-// nothing else catches it. An unknown dimension may yet be configured, so a
-// scope holding one is left alone.
+// scope is minProperties: 1 in the spec, which the generator does not
+// translate, so nothing else catches an empty one.
 func requireDimension(attrs map[string]attr.Value, diags *diag.Diagnostics) {
 	for _, v := range attrs {
 		o, ok := v.(basetypes.ObjectValue)
@@ -111,7 +103,6 @@ func requireDimension(attrs map[string]attr.Value, diags *diag.Diagnostics) {
 	)
 }
 
-// dimension returns the named dimension when the practitioner configured it.
 func dimension(attrs map[string]attr.Value, name string) (basetypes.ObjectValue, bool) {
 	o, ok := attrs[name].(basetypes.ObjectValue)
 	if !ok || o.IsNull() || o.IsUnknown() {
@@ -120,14 +111,12 @@ func dimension(attrs map[string]attr.Value, name string) (basetypes.ObjectValue,
 	return o, true
 }
 
-// isAny is true only when the practitioner wrote it. Unknown says nothing yet.
 func isAny(v types.Bool) bool {
 	return !v.IsNull() && !v.IsUnknown() && v.ValueBool()
 }
 
-// rejectIds reports the conflict when the list actually holds ids. Null and
-// unknown both count as none: unknown means the list came from a resource that
-// does not exist yet, which says nothing about whether it conflicts.
+// Unknown counts as none: the list came from a resource that does not exist
+// yet, which says nothing about whether it conflicts.
 func rejectIds(list types.List, dimension, attribute string, diags *diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() || len(list.Elements()) == 0 {
 		return
@@ -141,7 +130,6 @@ func rejectIds(list types.List, dimension, attribute string, diags *diag.Diagnos
 	)
 }
 
-// maxScopeItems mirrors the server's cap on a single scope list.
 const maxScopeItems = 1000
 
 // Which half of the address space a list accepts.
@@ -150,9 +138,8 @@ const (
 	wantPrivate = true
 )
 
-// requireIds reports a dimension pinned to is_any = false that names nothing.
-// It would match no one, and the API rejects it. Skipped while any list is
-// still unknown, since its contents may yet turn out to be non-empty.
+// is_any = false naming nothing would match no one. Skipped while any list is
+// unknown, since it may yet turn out non-empty.
 func requireIds(isAnyValue types.Bool, dimension, noun string, diags *diag.Diagnostics, lists ...types.List) {
 	if isAnyValue.IsNull() || isAnyValue.IsUnknown() || isAnyValue.ValueBool() {
 		return
@@ -173,7 +160,6 @@ func requireIds(isAnyValue types.Bool, dimension, noun string, diags *diag.Diagn
 	)
 }
 
-// limitIds reports a list longer than the server accepts.
 func limitIds(list types.List, dimension, attribute string, diags *diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() || len(list.Elements()) <= maxScopeItems {
 		return
@@ -186,9 +172,8 @@ func limitIds(list types.List, dimension, attribute string, diags *diag.Diagnost
 	)
 }
 
-// validateIps reports addresses the API will not store: anything that is not
-// IPv4, a prefix outside /8../32, an address on the wrong side of the
-// public/private split, or a repeat of one already in the same list.
+// Rejects non-IPv4, a prefix outside /8../32, the wrong side of the
+// public/private split, and repeats within the list.
 func validateIps(list types.List, dimension string, private bool, diags *diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() {
 		return
@@ -233,8 +218,7 @@ const (
 	maxSubnet = 32
 )
 
-// parseIPv4 accepts a bare IPv4 address or IPv4 CIDR, returning the address and
-// its prefix length. A bare address is treated as /32, as the API does.
+// A bare address is treated as /32, as the API does.
 func parseIPv4(raw string) (netip.Addr, int, error) {
 	if strings.Contains(raw, "/") {
 		prefix, err := netip.ParsePrefix(raw)

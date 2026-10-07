@@ -20,14 +20,21 @@ def resolve(ref):
         t = t[seg]
     return t
 
-SCALAR_KEYS = ('enum','format','items','minimum','maximum','minLength','maxLength',
-               'pattern','additionalProperties','nullable','default','example')
+# Everything not listed here carries across. An allowlist dropped keywords
+# silently, which makes the provider more permissive than the API — maxItems
+# went missing that way and cost the cap on 47 references (TW-53749).
+STRUCTURAL_KEYS = ('allOf', 'oneOf', 'anyOf', 'not', 'discriminator',
+                   'properties', 'required', '$ref', 'type')
+
+# Prose belongs to the use, not the type: taking the $ref's would make every id
+# list read "A collection of up to 1000 unique Pulid strings".
+INLINE_ONLY = ('description', 'title')
 
 def merge_allof(node, depth, stack):
     base = {k: copy.deepcopy(v) for k, v in node.items() if k != 'allOf'}
     props, required, merged_type, extra = {}, [], None, {}
     for mem in node['allOf']:
-        m = mem
+        m, inline = mem, '$ref' not in mem if isinstance(mem, dict) else True
         if isinstance(m, dict) and '$ref' in m:
             ref = m['$ref']
             if ref in stack:        # cycle guard: leave merged as-is
@@ -42,9 +49,11 @@ def merge_allof(node, depth, stack):
                 required.append(r)
         if m.get('type') and m['type'] != 'object' and merged_type is None:
             merged_type = m['type']
-        for k in SCALAR_KEYS:
-            if k in m and k not in extra:
-                extra[k] = m[k]
+        for k, v in m.items():
+            if k in STRUCTURAL_KEYS or (k in INLINE_ONLY and not inline):
+                continue
+            if k not in extra or k in INLINE_ONLY:
+                extra[k] = v
     result = dict(base)                       # keep siblings (description, etc.)
     if props:                                  # object composition
         result['type'] = 'object'
