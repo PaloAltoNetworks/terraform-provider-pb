@@ -69,6 +69,8 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 					check("applications.saas.specific.urls",
 						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("*://example.com/*")})),
 					check("data_controls.camera.action", knownvalue.StringExact("block")),
+					// Unconfigured: the API fills every dimension with "any".
+					check("scope", emptyScope()),
 					// Never configured. The API returns mfaRequired only when
 					// true, and the schema default makes the plan hold false.
 					check("data_controls.file_protection.file_download.before_download.mfa_required",
@@ -78,6 +80,8 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 				// catches a Read reporting the server's value differently from
 				// the way the plan expressed it.
 				ConfigPlanChecks: resource.ConfigPlanChecks{
+					// Unconfigured scope is known only after apply.
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectUnknownValue(address, tfjsonpath.New("scope"))},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
@@ -94,7 +98,7 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 					check("data_controls.camera", knownvalue.Null()),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate), plancheck.ExpectKnownValue(address, tfjsonpath.New("scope"), emptyScope())},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
@@ -183,8 +187,30 @@ func TestAccAccessAndDataRule_disappears(t *testing.T) {
 	})
 }
 
-// check asserts a state value. The attribute is dot-separated, so a nested one
-// reads as it does in the configuration.
+// emptyScope is a scope with no conditions: every dimension matches anything.
+// It is what the API returns when the configuration omits scope, and what a
+// pre-login rule is required to have.
+func emptyScope() knownvalue.Check {
+	anyList := knownvalue.ListExact([]knownvalue.Check{})
+	return knownvalue.ObjectExact(map[string]knownvalue.Check{
+		"users": knownvalue.ObjectExact(map[string]knownvalue.Check{
+			"is_any": knownvalue.Bool(true), "users": anyList, "user_groups": anyList,
+		}),
+		"device_groups": knownvalue.ObjectExact(map[string]knownvalue.Check{
+			"is_any": knownvalue.Bool(true), "device_groups": anyList,
+		}),
+		"public_ips": knownvalue.ObjectExact(map[string]knownvalue.Check{
+			"is_any": knownvalue.Bool(true), "public_ips": anyList,
+		}),
+		"private_ips": knownvalue.ObjectExact(map[string]knownvalue.Check{
+			"is_any": knownvalue.Bool(true), "private_ips": anyList,
+		}),
+		"locations": knownvalue.ObjectExact(map[string]knownvalue.Check{
+			"is_any": knownvalue.Bool(true), "locations": anyList,
+		}),
+	})
+}
+
 // Each action makes a different set of siblings valid. Walking the four asserts
 // both that the new subtree arrives and that the previous one clears.
 func TestAccAccessAndDataRule_accessActions(t *testing.T) {
@@ -270,6 +296,8 @@ func TestAccAccessAndDataRule_accessActions(t *testing.T) {
 	})
 }
 
+// check asserts a state value. The attribute is dot-separated, so a nested one
+// reads as it does in the configuration.
 func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
 	parts := strings.Split(attribute, ".")
 	path := tfjsonpath.New(parts[0])
@@ -715,6 +743,7 @@ func TestAccAccessAndDataRule_preLogin(t *testing.T) {
 `),
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("authentication_state", knownvalue.StringExact("unauthenticated")),
+					check("scope", emptyScope()),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
