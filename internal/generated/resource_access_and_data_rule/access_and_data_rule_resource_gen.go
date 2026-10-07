@@ -534,6 +534,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										ElementType: types.StringType,
 										Optional:    true,
 										Computed:    true,
+										Validators: []validator.List{
+											listvalidator.SizeBetween(1, 1000),
+											listvalidator.UniqueValues(),
+										},
 									},
 								},
 								CustomType: SpecificType{
@@ -578,6 +582,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										ElementType: types.StringType,
 										Optional:    true,
 										Computed:    true,
+										Validators: []validator.List{
+											listvalidator.SizeBetween(1, 1000),
+											listvalidator.UniqueValues(),
+										},
 									},
 								},
 								CustomType: Specific_Type{
@@ -628,6 +636,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										ElementType: types.StringType,
 										Optional:    true,
 										Computed:    true,
+										Validators: []validator.List{
+											listvalidator.SizeBetween(1, 1000),
+											listvalidator.UniqueValues(),
+										},
 									},
 								},
 								CustomType: Specific__Type{
@@ -672,6 +684,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										ElementType: types.StringType,
 										Optional:    true,
 										Computed:    true,
+										Validators: []validator.List{
+											listvalidator.SizeBetween(1, 1000),
+											listvalidator.UniqueValues(),
+										},
 									},
 								},
 								CustomType: Specific___Type{
@@ -716,6 +732,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										ElementType: types.StringType,
 										Optional:    true,
 										Computed:    true,
+										Validators: []validator.List{
+											listvalidator.SizeBetween(1, 1000),
+											listvalidator.UniqueValues(),
+										},
 									},
 									"urls": schema.ListAttribute{
 										ElementType:         types.StringType,
@@ -3685,6 +3705,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 							"is_any": schema.BoolAttribute{
 								Optional:            true,
@@ -3715,6 +3739,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: LocationsType{
@@ -3739,6 +3767,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: PrivateIpsType{
@@ -3763,6 +3795,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: PublicIpsType{
@@ -3787,11 +3823,19 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 							"users": schema.ListAttribute{
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: UsersType{

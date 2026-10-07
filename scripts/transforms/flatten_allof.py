@@ -20,7 +20,17 @@ def resolve(ref):
         t = t[seg]
     return t
 
+# Keywords carried across when an allOf wraps a scalar or array $ref. Anything
+# missing here is silently dropped, so the generated schema stops enforcing a
+# constraint the API still does.
+#
+# The array keywords were absent until TW-53749: scope's lists are
+# `allOf:[{$ref: PulidArray}, {description}]`, and PulidArray is where
+# `maxItems: 1000` and `uniqueItems` live, so neither reached the provider.
+# Inline constraints were never affected, which is why some lists had a cap and
+# the shared ones did not.
 SCALAR_KEYS = ('enum','format','items','minimum','maximum','minLength','maxLength',
+               'maxItems','minItems','uniqueItems',
                'pattern','additionalProperties','nullable','default','example')
 
 def merge_allof(node, depth, stack):

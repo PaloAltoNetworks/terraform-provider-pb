@@ -5,6 +5,7 @@ package resource_sign_in_rule
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -75,6 +76,10 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 							"is_any": schema.BoolAttribute{
 								Optional:            true,
@@ -105,6 +110,10 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: LocationsType{
@@ -129,6 +138,10 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: PrivateIpsType{
@@ -153,6 +166,10 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: PublicIpsType{
@@ -177,11 +194,19 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 							"users": schema.ListAttribute{
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: UsersType{

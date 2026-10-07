@@ -89,7 +89,6 @@ no provider work at all:
 
 | Validation | Actually enforced by |
 |---|---|
-| max 1000 scope items | `maxItems: 1000` → `array: len 1001 greater than maximum 1000` |
 | location country codes | enum → `invalid value: ZZ` |
 | `saas.specific.webClassifications` values | enum |
 | `tracking.evidenceType` values | enum |
@@ -102,8 +101,21 @@ That last one is the subtle one. `loginControls: {}` is a spec rejection, but
 produces for an empty block**, so the `AtLeastOneOf` validators are still the right answer
 — they just map to the handler check, not the spec one. The six declarative rows stand.
 
-Consequence for `shared.ValidateScope`: its `limitIds` 1000-item check duplicates a schema
-constraint. Harmless, but it is not pulling weight.
+**Correction (later in the same session).** I first recorded the 1000-item cap here as
+schema-enforced, and concluded `limitIds` in `shared.ValidateScope` was redundant. That was
+wrong: the probe response I read it from is the *server's* validation, and the constraint
+had never reached the provider schema. The scope lists carried **no validators at all**.
+
+The cause was a codegen bug. Scope's lists are `allOf: [{$ref: PulidArray}, {description}]`,
+and `PulidArray` is where `maxItems: 1000` and `uniqueItems` live, but
+`scripts/transforms/flatten_allof.py` had no `maxItems`/`minItems`/`uniqueItems` in its
+`SCALAR_KEYS` allowlist, so both were dropped when the `allOf` was flattened. Inline
+constraints were unaffected, which is why some lists had a cap and the shared ones did not.
+47 references across the spec were affected, over four array schemas.
+
+Fixed by adding the three keywords and regenerating. The cap and the uniqueness rule are
+now in the schema, so `limitIds` *has* become redundant — but by changing the generator,
+not because it ever was.
 
 ### Handler ordering differs from source order
 

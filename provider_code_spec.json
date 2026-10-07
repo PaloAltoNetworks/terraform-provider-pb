@@ -13022,7 +13022,29 @@
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
+                                    }
+                                  },
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.UniqueValues()"
+                                    }
+                                  }
+                                ]
                               }
                             }
                           ],
@@ -13068,7 +13090,29 @@
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
+                                    }
+                                  },
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.UniqueValues()"
+                                    }
+                                  }
+                                ]
                               }
                             }
                           ],
@@ -13121,7 +13165,29 @@
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
+                                    }
+                                  },
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.UniqueValues()"
+                                    }
+                                  }
+                                ]
                               }
                             }
                           ],
@@ -13167,7 +13233,29 @@
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
+                                    }
+                                  },
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.UniqueValues()"
+                                    }
+                                  }
+                                ]
                               }
                             }
                           ],
@@ -13213,7 +13301,29 @@
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
+                                    }
+                                  },
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.UniqueValues()"
+                                    }
+                                  }
+                                ]
                               }
                             },
                             {
@@ -17895,7 +18005,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -17927,7 +18059,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -17952,7 +18106,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -17977,7 +18153,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -18002,7 +18200,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -18011,7 +18231,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -21898,7 +22140,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -21930,7 +22194,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -21955,7 +22241,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -21980,7 +22288,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -22005,7 +22335,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -22014,7 +22366,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27032,7 +27406,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -27064,7 +27460,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27089,7 +27507,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27114,7 +27554,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27139,7 +27601,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -27148,7 +27632,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27457,7 +27963,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -27489,7 +28017,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27514,7 +28064,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27539,7 +28111,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -27564,7 +28158,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -27573,7 +28189,29 @@
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.UniqueValues()"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],

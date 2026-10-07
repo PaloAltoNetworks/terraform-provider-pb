@@ -2227,6 +2227,10 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 							"is_any": schema.BoolAttribute{
 								Optional:            true,
@@ -2257,6 +2261,10 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: LocationsType{
@@ -2281,6 +2289,10 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: PrivateIpsType{
@@ -2305,6 +2317,10 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: PublicIpsType{
@@ -2329,11 +2345,19 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 							"users": schema.ListAttribute{
 								ElementType: types.StringType,
 								Optional:    true,
 								Computed:    true,
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(1000),
+									listvalidator.UniqueValues(),
+								},
 							},
 						},
 						CustomType: UsersType{
