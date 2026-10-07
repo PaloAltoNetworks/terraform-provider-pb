@@ -24,7 +24,40 @@ Source: `apps/services/device-service/internal/controllers/mtlsopenapi/handlers/
 
 Verification status is separate: `[ ]` means not yet confirmed against the live API.
 
-## Verification results (2026-10-07, staging)
+## Verification results — login and data controls (2026-10-07, staging)
+
+78 further probes, after the login and data-control rules were implemented. **76 behaved
+exactly as the implementation assumes.** Every probe that created a rule was deleted by id;
+the tenant is clean.
+
+Confirmed, among others:
+
+- The **clipboard prompt asymmetry** is real in both directions: `data_out` + `allow` +
+  prompt is rejected, `data_out` + `block` + prompt is accepted, and `data_in` is the
+  mirror image. This was the rule I was least sure of.
+- The **login `"0"` window** is rejected (`shortest supported window`) while the same
+  `durationMinutes: "0"` on a *data* control's prompt is accepted — the asymmetry is real.
+- The **malware provider split** behaves as coded: `votiro` without `scanConfigurationId`
+  is rejected, `advancedWildFire` *with* one is rejected.
+- `passkeyLogin` is **not** feature-gated on this tenant — the 403 path did not trigger.
+
+Two deviations, neither a validation bug:
+
+1. `socialLogin.googleAllowedDomains` `@`-prefix is enforced by the **spec**
+   (`pattern: ^@[^@]+$`), not the handler. But the generator **does not** translate
+   item-level patterns into element validators — the generated schema carries only
+   `listvalidator.UniqueValues()`. So the hand-written check is the only client-side
+   enforcement and stays. Worth knowing generally: `pattern` on a scalar string becomes a
+   `stringvalidator.RegexMatches`, `pattern` on an array *item* is dropped.
+2. `webpageDataMasking` with `maskType: "showFirst"` and no data profile is rejected by the
+   protected-content rule (`the selected data profile is not compatible ...`). That is
+   section 10 behaving as catalogued — it needs the profile's server-side classification,
+   so it stays impossible.
+
+Shape correction: `web_user_interaction.selectors` entries need **both** `name` and
+`selector`; neither alone decodes.
+
+## Verification results — scope, pre-login, applications, access, tracking (2026-10-07, staging)
 
 60 probes against `POST /v1/policy/access-and-data/rules`. Sections 2–8 are verified and
 their rows are ticked; sections 9–12 were not probed in this pass. Every probe that
