@@ -297,10 +297,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_group_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Computed:    true,
 									},
 								},
 								CustomType: SpecificType{
@@ -332,10 +330,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Computed:    true,
 									},
 								},
 								CustomType: Specific_Type{
@@ -372,10 +368,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Computed:    true,
 									},
 								},
 								CustomType: Specific__Type{
@@ -407,10 +401,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Computed:    true,
 									},
 								},
 								CustomType: Specific___Type{
@@ -442,10 +434,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Computed:    true,
 									},
 									"urls": schema.ListAttribute{
 										ElementType:         types.StringType,
@@ -2299,8 +2289,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"device_groups": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of device groups for replacement.",
+								MarkdownDescription: "Full list of device groups for replacement.",
 							},
 							"is_any": schema.BoolAttribute{
 								Computed:            true,
@@ -2396,14 +2386,14 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"user_groups": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of user groups for replacement.",
+								MarkdownDescription: "Full list of user groups for replacement.",
 							},
 							"users": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of users for replacement.",
+								MarkdownDescription: "Full list of users for replacement.",
 							},
 						},
 						CustomType: UsersType{

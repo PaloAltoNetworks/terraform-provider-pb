@@ -76,8 +76,8 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of device groups for replacement.",
+								MarkdownDescription: "Full list of device groups for replacement.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(1000),
 									listvalidator.UniqueValues(),
@@ -202,8 +202,8 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of user groups for replacement.",
+								MarkdownDescription: "Full list of user groups for replacement.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(1000),
 									listvalidator.UniqueValues(),
@@ -213,8 +213,8 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of users for replacement.",
+								MarkdownDescription: "Full list of users for replacement.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(1000),
 									listvalidator.UniqueValues(),

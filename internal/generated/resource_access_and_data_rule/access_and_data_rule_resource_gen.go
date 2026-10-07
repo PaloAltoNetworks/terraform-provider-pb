@@ -531,11 +531,9 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_group_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Optional:            true,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Optional:    true,
+										Computed:    true,
 										Validators: []validator.List{
 											listvalidator.SizeBetween(1, 1000),
 											listvalidator.UniqueValues(),
@@ -581,11 +579,9 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Optional:            true,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Optional:    true,
+										Computed:    true,
 										Validators: []validator.List{
 											listvalidator.SizeBetween(1, 1000),
 											listvalidator.UniqueValues(),
@@ -637,11 +633,9 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Optional:            true,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Optional:    true,
+										Computed:    true,
 										Validators: []validator.List{
 											listvalidator.SizeBetween(1, 1000),
 											listvalidator.UniqueValues(),
@@ -687,11 +681,9 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Optional:            true,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Optional:    true,
+										Computed:    true,
 										Validators: []validator.List{
 											listvalidator.SizeBetween(1, 1000),
 											listvalidator.UniqueValues(),
@@ -737,11 +729,9 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType:         types.StringType,
-										Optional:            true,
-										Computed:            true,
-										Description:         "A collection of up to 1000 unique Pulid strings.",
-										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+										ElementType: types.StringType,
+										Optional:    true,
+										Computed:    true,
 										Validators: []validator.List{
 											listvalidator.SizeBetween(1, 1000),
 											listvalidator.UniqueValues(),
@@ -3715,8 +3705,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of device groups for replacement.",
+								MarkdownDescription: "Full list of device groups for replacement.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(1000),
 									listvalidator.UniqueValues(),
@@ -3841,8 +3831,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of user groups for replacement.",
+								MarkdownDescription: "Full list of user groups for replacement.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(1000),
 									listvalidator.UniqueValues(),
@@ -3852,8 +3842,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of users for replacement.",
+								MarkdownDescription: "Full list of users for replacement.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(1000),
 									listvalidator.UniqueValues(),

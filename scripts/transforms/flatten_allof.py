@@ -20,24 +20,29 @@ def resolve(ref):
         t = t[seg]
     return t
 
-# Keywords carried across when an allOf wraps a scalar or array $ref. Anything
-# missing here is silently dropped, so the generated schema stops enforcing a
-# constraint the API still does.
-#
-# The array keywords were absent until TW-53749: scope's lists are
-# `allOf:[{$ref: PulidArray}, {description}]`, and PulidArray is where
-# `maxItems: 1000` and `uniqueItems` live, so neither reached the provider.
-# Inline constraints were never affected, which is why some lists had a cap and
-# the shared ones did not.
-SCALAR_KEYS = ('enum','format','items','minimum','maximum','minLength','maxLength',
-               'maxItems','minItems','uniqueItems',
-               'pattern','additionalProperties','nullable','default','example')
+# Keys that only mean something on the member being merged, so they never carry
+# to the result. Everything else does: dropping a keyword makes the provider
+# more permissive than the API, which is invisible until a practitioner hits a
+# 400 at apply. maxItems went missing that way long enough to lose the cap on 47
+# references (TW-53749).
+STRUCTURAL_KEYS = ('allOf', 'oneOf', 'anyOf', 'not', 'discriminator',
+                   'properties', 'required', '$ref', 'type')
+
+# Prose, unlike a constraint, does not belong to the type — it belongs to the
+# place the type is used. The common shape is
+# `allOf:[{$ref: Shared}, {description: "what this usage means"}]`, and only the
+# inline member knows that. Taking the $ref's would publish the shared type's
+# own wording and its internal vocabulary: every id list would read "A
+# collection of up to 1000 unique Pulid strings" instead of "Full list of users
+# for replacement", and an attribute with no inline description would gain one
+# that describes something else.
+INLINE_ONLY = ('description', 'title')
 
 def merge_allof(node, depth, stack):
     base = {k: copy.deepcopy(v) for k, v in node.items() if k != 'allOf'}
     props, required, merged_type, extra = {}, [], None, {}
     for mem in node['allOf']:
-        m = mem
+        m, inline = mem, '$ref' not in mem if isinstance(mem, dict) else True
         if isinstance(m, dict) and '$ref' in m:
             ref = m['$ref']
             if ref in stack:        # cycle guard: leave merged as-is
@@ -53,9 +58,9 @@ def merge_allof(node, depth, stack):
         if m.get('type') and m['type'] != 'object' and merged_type is None:
             merged_type = m['type']
         for k, v in m.items():
-            if k in ('allOf','oneOf','anyOf','not','discriminator','properties','required','$ref','type'):
+            if k in STRUCTURAL_KEYS or (k in INLINE_ONLY and not inline):
                 continue
-            if k not in extra:
+            if k not in extra or k in INLINE_ONLY:
                 extra[k] = v
     result = dict(base)                       # keep siblings (description, etc.)
     if props:                                  # object composition

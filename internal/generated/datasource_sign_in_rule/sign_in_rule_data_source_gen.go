@@ -55,8 +55,8 @@ func SignInRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"device_groups": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of device groups for replacement.",
+								MarkdownDescription: "Full list of device groups for replacement.",
 							},
 							"is_any": schema.BoolAttribute{
 								Computed:            true,
@@ -152,14 +152,14 @@ func SignInRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"user_groups": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of user groups for replacement.",
+								MarkdownDescription: "Full list of user groups for replacement.",
 							},
 							"users": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
-								Description:         "A collection of up to 1000 unique Pulid strings.",
-								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
+								Description:         "Full list of users for replacement.",
+								MarkdownDescription: "Full list of users for replacement.",
 							},
 						},
 						CustomType: UsersType{
