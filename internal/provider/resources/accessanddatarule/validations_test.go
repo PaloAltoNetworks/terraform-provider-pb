@@ -44,6 +44,18 @@ func unknownOf(t *testing.T, typ attr.Type) attr.Value {
 	return v
 }
 
+// knownObject builds a block that is definitely present, every attribute inside
+// it null. Presence is what the rules test, so the contents do not matter — and
+// unlike unknownOf, this is a value no rule may read as "cannot tell yet".
+func knownObject(t *testing.T, typ attr.Type) basetypes.ObjectValue {
+	t.Helper()
+	o, ok := typ.(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("%T is not an object type", typ)
+	}
+	return objectWith(t, o.AttrTypes, nil)
+}
+
 // objectWith builds an object of the given shape with every attribute null
 // except the ones named.
 func objectWith(t *testing.T, attrTypes map[string]attr.Type, set map[string]attr.Value) basetypes.ObjectValue {
@@ -488,4 +500,640 @@ func TestValidateConfig(t *testing.T) {
 			t.Errorf("summary = %q, want \"Conflicting scope dimension\"", got)
 		}
 	})
+}
+
+// --- applications segments -------------------------------------------------
+
+func TestValidateApplicationSegments(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	saasTypes := gen.SaasValue{}.AttributeTypes(ctx)
+
+	saas := func(set map[string]attr.Value) basetypes.ObjectValue {
+		return objectWith(t, appTypes, map[string]attr.Value{
+			"saas": objectWith(t, saasTypes, set),
+		})
+	}
+	specific := knownObject(t, saasTypes["specific"])
+
+	cases := map[string]struct {
+		applications basetypes.ObjectValue
+		wantErrors   int
+	}{
+		"specific with a selection": {
+			applications: saas(map[string]attr.Value{
+				"access_mode": types.StringValue("specific"), "specific": specific,
+			}),
+		},
+		"specific without a selection": {
+			applications: saas(map[string]attr.Value{"access_mode": types.StringValue("specific")}),
+			wantErrors:   1,
+		},
+		"any with a selection": {
+			applications: saas(map[string]attr.Value{
+				"access_mode": types.StringValue("any"), "specific": specific,
+			}),
+			wantErrors: 1,
+		},
+		"any without a selection": {
+			applications: saas(map[string]attr.Value{"access_mode": types.StringValue("any")}),
+		},
+		"unknown access_mode settles nothing": {
+			applications: saas(map[string]attr.Value{
+				"access_mode": types.StringUnknown(), "specific": specific,
+			}),
+		},
+		"unknown specific may yet be null": {
+			applications: saas(map[string]attr.Value{
+				"access_mode": types.StringValue("any"),
+				"specific":    unknownOf(t, saasTypes["specific"]),
+			}),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateApplicationSegments(tc.applications, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateApplicationSegmentsManualConnection(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	nonWebTypes := gen.NonWebValue{}.AttributeTypes(ctx)
+
+	nonWeb := func(mode string, manual attr.Value) basetypes.ObjectValue {
+		return objectWith(t, appTypes, map[string]attr.Value{
+			"non_web": objectWith(t, nonWebTypes, map[string]attr.Value{
+				"access_mode": types.StringValue(mode), "allow_manual_connection": manual,
+			}),
+		})
+	}
+
+	cases := map[string]struct {
+		applications basetypes.ObjectValue
+		wantErrors   int
+	}{
+		"manual connection with no access":  {applications: nonWeb("none", types.BoolValue(true)), wantErrors: 1},
+		"manual connection with any access": {applications: nonWeb("any", types.BoolValue(true))},
+		"no manual connection":              {applications: nonWeb("none", types.BoolValue(false))},
+		"unknown manual connection":         {applications: nonWeb("none", types.BoolUnknown())},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateApplicationSegments(tc.applications, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// --- access ----------------------------------------------------------------
+
+func accessWith(t *testing.T, set map[string]attr.Value) basetypes.ObjectValue {
+	t.Helper()
+	return objectWith(t, gen.AccessValue{}.AttributeTypes(context.Background()), set)
+}
+
+func TestValidateAccess(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	accessTypes := gen.AccessValue{}.AttributeTypes(ctx)
+	redirectTypes := gen.EnforceRedirectValue{}.AttributeTypes(ctx)
+
+	redirect := objectWith(t, redirectTypes, map[string]attr.Value{
+		"url": types.StringValue("https://example.com"),
+	})
+
+	cases := map[string]struct {
+		access     basetypes.ObjectValue
+		wantErrors int
+	}{
+		"allow on its own": {
+			access: accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")}),
+		},
+		"user_prompt without prompt": {
+			access: accessWith(t, map[string]attr.Value{
+				"action": types.StringValue("allow"), "user_prompt": knownObject(t, accessTypes["user_prompt"]),
+			}),
+			wantErrors: 1,
+		},
+		"custom_dialog_text without block": {
+			access: accessWith(t, map[string]attr.Value{
+				"action": types.StringValue("allow"), "custom_dialog_text": knownObject(t, accessTypes["custom_dialog_text"]),
+			}),
+			wantErrors: 1,
+		},
+		"redirect without a target": {
+			access:     accessWith(t, map[string]attr.Value{"action": types.StringValue("redirect")}),
+			wantErrors: 1,
+		},
+		"redirect with a target": {
+			access: accessWith(t, map[string]attr.Value{
+				"action": types.StringValue("redirect"), "enforce_redirect": redirect,
+			}),
+		},
+		"target without redirect": {
+			access: accessWith(t, map[string]attr.Value{
+				"action": types.StringValue("allow"), "enforce_redirect": redirect,
+			}),
+			wantErrors: 1,
+		},
+		"authentication window without mfa": {
+			access: accessWith(t, map[string]attr.Value{
+				"action":                          types.StringValue("allow"),
+				"authentication_duration_minutes": types.StringValue("60"),
+			}),
+			wantErrors: 1,
+		},
+		"authentication window with mfa": {
+			access: accessWith(t, map[string]attr.Value{
+				"action":                          types.StringValue("allow"),
+				"mfa_required":                    types.BoolValue(true),
+				"authentication_duration_minutes": types.StringValue("60"),
+			}),
+		},
+		"unknown action settles nothing": {
+			access: accessWith(t, map[string]attr.Value{
+				"action": types.StringUnknown(), "custom_dialog_text": knownObject(t, accessTypes["custom_dialog_text"]),
+			}),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateAccess(tc.access, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// custom_label is an object, not a string: it carries the label's text and
+// colour. Only its presence matters here.
+func TestValidateAccessCustomLabel(t *testing.T) {
+	t.Parallel()
+	labelType := gen.AccessValue{}.AttributeTypes(context.Background())["custom_label"]
+	set := knownObject(t, labelType)
+	absent := nullOf(t, labelType)
+
+	cases := map[string]struct {
+		label      attr.Value
+		customText attr.Value
+		wantErrors int
+	}{
+		"custom with a label":    {types.StringValue("custom"), set, 0},
+		"custom without a label": {types.StringValue("custom"), absent, 1},
+		"policy with a label":    {types.StringValue("policy"), set, 1},
+		"policy without a label": {types.StringValue("policy"), absent, 0},
+		"unknown label":          {types.StringUnknown(), set, 0},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateAccess(accessWith(t, map[string]attr.Value{
+				"action":            types.StringValue("allow"),
+				"address_bar_label": tc.label,
+				"custom_label":      tc.customText,
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateAccessAutoRedirectToPrismaBrowser(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	browserTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx)
+
+	access := func(redirect, auto attr.Value) basetypes.ObjectValue {
+		return accessWith(t, map[string]attr.Value{
+			"action": types.StringValue("allow"),
+			"open_in_prisma_browser": objectWith(t, browserTypes, map[string]attr.Value{
+				"redirect_to_prisma_browser":      redirect,
+				"auto_redirect_to_prisma_browser": auto,
+			}),
+		})
+	}
+
+	cases := map[string]struct {
+		access     basetypes.ObjectValue
+		wantErrors int
+	}{
+		"auto without redirect": {access(types.BoolValue(false), types.BoolValue(true)), 1},
+		"auto with redirect":    {access(types.BoolValue(true), types.BoolValue(true)), 0},
+		"neither":               {access(types.BoolValue(false), types.BoolValue(false)), 0},
+		"unknown redirect":      {access(types.BoolUnknown(), types.BoolValue(true)), 0},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateAccess(tc.access, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// --- tracking --------------------------------------------------------------
+
+func trackingWith(t *testing.T, set map[string]attr.Value) basetypes.ObjectValue {
+	t.Helper()
+	return objectWith(t, gen.TrackingValue{}.AttributeTypes(context.Background()), set)
+}
+
+func TestValidateTracking(t *testing.T) {
+	t.Parallel()
+	allow := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	noControls := types.ObjectNull(dataControlTypes())
+
+	cases := map[string]struct {
+		tracking   basetypes.ObjectValue
+		wantErrors int
+	}{
+		"logging off": {
+			tracking: trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")}),
+		},
+		"session recording while off": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "session_recording": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"query params while off": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"query params while on": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("on"), "should_log_query_params": types.BoolValue(true),
+			}),
+		},
+		"evidence type while on": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("on"), "evidence_type": types.StringValue("screenshot"),
+			}),
+			wantErrors: 1,
+		},
+		"evidence type while enhanced": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("enhanced"), "evidence_type": types.StringValue("screenshot"),
+			}),
+		},
+		// anonymized is a level of its own; the API counts it as neither on nor enhanced.
+		"query params while anonymized": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("anonymized"), "should_log_query_params": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"unknown log level settles nothing": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringUnknown(), "should_log_query_params": types.BoolValue(true),
+			}),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateTracking(tc.tracking, noControls, allow, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// should_log_gen_ai_prompt logs what the gen_aiprompt control inspects, so it
+// reaches outside the tracking block for its answer.
+func TestValidateTrackingNeedsGenAiPromptControl(t *testing.T) {
+	t.Parallel()
+	dcTypes := dataControlTypes()
+	allow := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	tracking := trackingWith(t, map[string]attr.Value{
+		"log_level": types.StringValue("on"), "should_log_gen_ai_prompt": types.BoolValue(true),
+	})
+
+	cases := map[string]struct {
+		dataControls basetypes.ObjectValue
+		wantErrors   int
+	}{
+		"no data controls at all":     {types.ObjectNull(dcTypes), 1},
+		"data controls without it":    {objectWith(t, dcTypes, map[string]attr.Value{"camera": knownObject(t, dcTypes["camera"])}), 1},
+		"gen_aiprompt configured":     {objectWith(t, dcTypes, map[string]attr.Value{"gen_aiprompt": knownObject(t, dcTypes["gen_aiprompt"])}), 0},
+		"data controls not yet known": {types.ObjectUnknown(dcTypes), 0},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateTracking(tracking, tc.dataControls, allow, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// anonymized is a log level of its own. The API counts it as neither on nor
+// enhanced, so a setting that needs one of those is still unused under it.
+func TestValidateTrackingAnonymizedIsNotOn(t *testing.T) {
+	t.Parallel()
+	dcTypes := dataControlTypes()
+	withControl := objectWith(t, dcTypes, map[string]attr.Value{
+		"gen_aiprompt": knownObject(t, dcTypes["gen_aiprompt"]),
+	})
+	allow := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+
+	for level, wantErrors := range map[string]int{
+		"on": 0, "enhanced": 0, "anonymized": 1, "off": 1,
+	} {
+		t.Run(level, func(t *testing.T) {
+			t.Parallel()
+			tracking := trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue(level), "should_log_gen_ai_prompt": types.BoolValue(true),
+			})
+
+			var diags diag.Diagnostics
+			validateTracking(tracking, withControl, allow, &diags)
+
+			if got := errorCount(diags); got != wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// data_snippet and evidence_storage record matched content, so they need
+// something scanning for it and a request that was not blocked outright.
+func TestValidateTrackingContentScanning(t *testing.T) {
+	t.Parallel()
+	dcTypes := dataControlTypes()
+	withProfile := objectWith(t, dcTypes, map[string]attr.Value{
+		"dlp_profile_id": types.StringValue("11995009"),
+	})
+	cases := map[string]struct {
+		dataControls basetypes.ObjectValue
+		action       string
+		logLevel     string
+		wantErrors   int
+	}{
+		"profile and allow":   {withProfile, "allow", "on", 0},
+		"profile but blocked": {withProfile, "block", "on", 1},
+		"no profile":          {objectWith(t, dcTypes, nil), "allow", "on", 1},
+		"no profile, blocked": {objectWith(t, dcTypes, nil), "block", "on", 2},
+		// Recording a snippet is a form of logging, so it needs a level that logs.
+		"profile and allow, but logging off":     {withProfile, "allow", "off", 1},
+		"profile and allow, but only anonymized": {withProfile, "allow", "anonymized", 1},
+		"profile and allow, enhanced":            {withProfile, "allow", "enhanced", 0},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			access := accessWith(t, map[string]attr.Value{"action": types.StringValue(tc.action)})
+			tracking := trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue(tc.logLevel), "data_snippet": types.BoolValue(true),
+			})
+			var diags diag.Diagnostics
+			validateTracking(tracking, tc.dataControls, access, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// --- pre-login -------------------------------------------------------------
+
+// preloginBase is the minimal rule the constraints accept: saas any, allow, no
+// logging. Each case below breaks exactly one thing.
+func preloginBase(t *testing.T) preloginRule {
+	t.Helper()
+	ctx := context.Background()
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	saasTypes := gen.SaasValue{}.AttributeTypes(ctx)
+
+	return preloginRule{
+		mode:  types.StringValue("active"),
+		scope: types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx)),
+		applications: objectWith(t, appTypes, map[string]attr.Value{
+			"saas": objectWith(t, saasTypes, map[string]attr.Value{
+				"access_mode": types.StringValue("any"),
+			}),
+		}),
+		access:        accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")}),
+		loginControls: types.ObjectNull(loginControlTypes()),
+		dataControls:  types.ObjectNull(dataControlTypes()),
+		tracking:      trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")}),
+	}
+}
+
+func TestValidatePrelogin(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	unauthenticated := types.StringValue("unauthenticated")
+
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	saasTypes := gen.SaasValue{}.AttributeTypes(ctx)
+	privateTypes := gen.PrivateValue{}.AttributeTypes(ctx)
+	scopeTypes := gen.ScopeValue{}.AttributeTypes(ctx)
+	usersTypes := gen.UsersValue{}.AttributeTypes(ctx)
+
+	cases := map[string]struct {
+		mutate     func(*preloginRule)
+		wantErrors int
+	}{
+		"the minimal rule": {mutate: func(*preloginRule) {}},
+		"with a scope": {
+			mutate: func(r *preloginRule) {
+				r.scope = objectWith(t, scopeTypes, map[string]attr.Value{
+					"users": objectWith(t, usersTypes, map[string]attr.Value{
+						"users": types.ListValueMust(types.StringType,
+							[]attr.Value{types.StringValue("0UR01KT760SEQG867237CP0YZEJYC")}),
+					}),
+				})
+			},
+			wantErrors: 1,
+		},
+		"an all-any scope is not a scope": {
+			mutate: func(r *preloginRule) {
+				r.scope = objectWith(t, scopeTypes, map[string]attr.Value{
+					"users": objectWith(t, usersTypes, map[string]attr.Value{
+						"is_any": types.BoolValue(true),
+						"users":  types.ListValueMust(types.StringType, nil),
+					}),
+				})
+			},
+		},
+		"monitor mode": {
+			mutate:     func(r *preloginRule) { r.mode = types.StringValue("monitor") },
+			wantErrors: 1,
+		},
+		"disabled mode is fine": {
+			mutate: func(r *preloginRule) { r.mode = types.StringValue("disabled") },
+		},
+		"a private application": {
+			mutate: func(r *preloginRule) {
+				r.applications = objectWith(t, appTypes, map[string]attr.Value{
+					"saas": objectWith(t, saasTypes, map[string]attr.Value{
+						"access_mode": types.StringValue("any"),
+					}),
+					"private": objectWith(t, privateTypes, map[string]attr.Value{
+						"access_mode": types.StringValue("any"),
+					}),
+				})
+			},
+			wantErrors: 1,
+		},
+		"no saas and no groups": {
+			mutate: func(r *preloginRule) {
+				r.applications = objectWith(t, appTypes, map[string]attr.Value{
+					"saas": objectWith(t, saasTypes, map[string]attr.Value{
+						"access_mode": types.StringValue("none"),
+					}),
+				})
+			},
+			wantErrors: 1,
+		},
+		"tenant conditions": {
+			mutate: func(r *preloginRule) {
+				r.applications = objectWith(t, appTypes, map[string]attr.Value{
+					"saas": objectWith(t, saasTypes, map[string]attr.Value{
+						"access_mode": types.StringValue("any"),
+					}),
+					"tenant_conditions": knownObject(t, appTypes["tenant_conditions"]),
+				})
+			},
+			wantErrors: 1,
+		},
+		"a prompt action": {
+			mutate: func(r *preloginRule) {
+				r.access = accessWith(t, map[string]attr.Value{"action": types.StringValue("prompt")})
+			},
+			wantErrors: 1,
+		},
+		"mfa required": {
+			mutate: func(r *preloginRule) {
+				r.access = accessWith(t, map[string]attr.Value{
+					"action": types.StringValue("allow"), "mfa_required": types.BoolValue(true),
+				})
+			},
+			wantErrors: 1,
+		},
+		"mfa_required false is the schema default, not a violation": {
+			mutate: func(r *preloginRule) {
+				r.access = accessWith(t, map[string]attr.Value{
+					"action": types.StringValue("allow"), "mfa_required": types.BoolValue(false),
+				})
+			},
+		},
+		"login controls": {
+			mutate: func(r *preloginRule) {
+				r.loginControls = objectWith(t, loginControlTypes(), nil)
+			},
+			wantErrors: 1,
+		},
+		"data controls": {
+			mutate: func(r *preloginRule) {
+				r.dataControls = objectWith(t, dataControlTypes(), nil)
+			},
+			wantErrors: 1,
+		},
+		"logging on": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("on")})
+			},
+			wantErrors: 1,
+		},
+		"session recording": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{
+					"log_level": types.StringValue("off"), "session_recording": types.BoolValue(true),
+				})
+			},
+			wantErrors: 1,
+		},
+		"a false session_recording round-trips from GET": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{
+					"log_level": types.StringValue("off"), "session_recording": types.BoolValue(false),
+				})
+			},
+		},
+		"another tracking field": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{
+					"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(false),
+				})
+			},
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			rule := preloginBase(t)
+			tc.mutate(&rule)
+			var diags diag.Diagnostics
+			validatePrelogin(unauthenticated, rule, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// Nothing in the matrix applies to an authenticated rule, which is every rule
+// that does not opt in.
+func TestValidatePreloginIgnoresAuthenticatedRules(t *testing.T) {
+	t.Parallel()
+
+	rule := preloginBase(t)
+	rule.mode = types.StringValue("monitor")
+	rule.loginControls = objectWith(t, loginControlTypes(), nil)
+	rule.tracking = trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("enhanced")})
+
+	for name, state := range map[string]basetypes.StringValue{
+		"authenticated": types.StringValue("authenticated"),
+		"omitted":       types.StringNull(),
+		"not yet known": types.StringUnknown(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePrelogin(state, rule, &diags)
+			if errorCount(diags) != 0 {
+				t.Fatalf("errors = %v, want none", diags.Errors())
+			}
+		})
+	}
 }

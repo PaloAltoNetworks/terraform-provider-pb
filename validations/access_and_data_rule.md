@@ -674,13 +674,22 @@ children would reject a configuration that simply omits the block. Those five ar
 parent-guarded checks in `ValidateConfig` instead. Revised tally: **1 declarative, 5
 imperative** where the catalogue said 6 declarative.
 
-**Remaining**, in the order I would take them:
+**Also done** — the pre-login matrix (12 rows), the `applications`
+`access_mode`/`specific` pairs (7 rows plus `allow_manual_connection`), `access` (11 rows)
+and `tracking` (8 rows), all in the same `validations.go`.
 
-1. The pre-login matrix (12 rows) — one attribute's value drives all of them, and the
-   failure today is a confusing server message late in the apply.
-2. `applications` `accessMode`/`specific` pairs, `access`, `tracking` (~32 rows).
-3. Login controls (~30 rows).
-4. Data controls (63 rows) — the long tail. Worth deciding whether to cover all of it or
+Two findings from implementing those:
+
+- `tracking.should_log_spa_navigation_events` is **not in the schema**, so that row is n/a
+  rather than imperative.
+- `tracking.log_level` has a fourth value the catalogue missed: `anonymized`. The API
+  counts it as neither `on` nor `enhanced`, so every "applicable when log_level is on"
+  rule rejects it.
+
+**Remaining**:
+
+1. Login controls (~30 rows).
+2. Data controls (63 rows) — the long tail. Worth deciding whether to cover all of it or
    only the controls the acceptance suite exercises.
 
 Everything marked impossible stays with the server, and the n/a rows need no work unless
