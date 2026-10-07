@@ -20,24 +20,11 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// Configuration validation runs offline, before the provider is configured, so
-// nothing here may call the API. Every rule below is one the API enforces too;
-// catching it at plan time turns a failed apply into a diff that never starts.
+// Runs offline, before Configure, so nothing here may call the API.
 //
-// Two entry points, because the framework offers two and they suit different
-// rules. ConfigValidators is declarative and reusable; ValidateConfig is for
-// anything that has to read a value rather than ask whether one is present.
-
-// ConfigValidators holds the rules expressible as "at least one of these paths
-// is configured".
-//
-// Only one qualifies. resourcevalidator.AtLeastOneOf reports an error whenever
-// every listed path is null, and it has no concept of the parent being absent —
-// so it is safe only under a Required parent. applications is the one such
-// parent on this resource; login_controls, data_controls, tenant_conditions and
-// file_protection are all Optional, and a validator over their children would
-// reject a configuration that simply leaves the block out. Those live in
-// ValidateConfig, guarded on the parent.
+// AtLeastOneOf reports whenever every listed path is null and has no concept of
+// an absent parent, so it is safe only under a Required one. applications is
+// the only such parent here; the rest are guarded in ValidateConfig.
 func (r *Resource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
 	return []resource.ConfigValidator{
 		resourcevalidator.AtLeastOneOf(
@@ -50,7 +37,6 @@ func (r *Resource) ConfigValidators(_ context.Context) []resource.ConfigValidato
 	}
 }
 
-// ValidateConfig reads the configuration only and never alters the plan.
 func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var config gen.AccessAndDataRuleModel
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
@@ -122,14 +108,10 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 	}, &resp.Diagnostics)
 }
 
-// loginControlNames are the controls that count towards login_controls being
-// configured. All four, since the block holds nothing else.
 var loginControlNames = []string{"form_login", "idp_login", "passkey_login", "social_login"}
 
-// dataControlNames are the controls that count towards data_controls being
-// configured. dlp_profile_id is deliberately absent: it names a profile rather
-// than being a control, and the API does not count it either — a block holding
-// only dlp_profile_id is rejected with its own message.
+// dlp_profile_id is deliberately absent: it names a profile rather than being a
+// control, and the API does not count it either.
 var dataControlNames = []string{
 	"camera", "clipboard", "developer_tools_on_web_pages", "file_protection",
 	"gen_aiprompt", "live_page_scanning", "malicious_file_protection", "microphone",
@@ -137,7 +119,6 @@ var dataControlNames = []string{
 	"web_user_interaction", "webpage_data_masking", "webpage_watermarking",
 }
 
-// tenantConditionProviders are the per-provider sections of tenant_conditions.
 var tenantConditionProviders = []string{
 	"aws", "claudeai", "github", "google", "google_cloud_console",
 	"microsoft365", "openai", "slack",
@@ -176,9 +157,6 @@ func validateDataControls(dataControls basetypes.ObjectValue, diags *diag.Diagno
 	validateFileDirection(fileProtection, "file_upload", "before_upload", diags)
 }
 
-// validateFileTypeFilter reports a file_type_filter that names neither list. The
-// filter means "apply only to these files", so an empty one would either match
-// everything or nothing depending on the operator, and the API rejects it.
 func validateFileTypeFilter(fileProtection basetypes.ObjectValue, direction string, diags *diag.Diagnostics) {
 	d, ok := nested(fileProtection, direction)
 	if !ok {
@@ -211,9 +189,8 @@ func validateTenantConditions(applications basetypes.ObjectValue, diags *diag.Di
 		diags)
 }
 
-// nested returns the named child when the practitioner configured it. A null or
-// unknown parent yields false, which is what keeps every caller from reporting
-// on a block that is not there yet.
+// A null or unknown parent yields false, which is what keeps callers from
+// reporting on a block that is not there yet.
 func nested(parent basetypes.ObjectValue, name string) (basetypes.ObjectValue, bool) {
 	if parent.IsNull() || parent.IsUnknown() {
 		return basetypes.ObjectValue{}, false
@@ -225,14 +202,8 @@ func nested(parent basetypes.ObjectValue, name string) (basetypes.ObjectValue, b
 	return o, true
 }
 
-// requireOneOf reports an object that is configured but sets none of the named
-// attributes. The API rejects the same shape, so reporting it here only moves
-// the error earlier.
-//
-// An unknown attribute counts as configured and silences the check: it may yet
-// resolve to a value, and rejecting it would fail a configuration that is valid.
-// Attributes outside names are ignored entirely, which is how data_controls
-// discounts dlp_profile_id.
+// Attributes outside names are ignored, which is how data_controls discounts
+// dlp_profile_id.
 func requireOneOf(obj basetypes.ObjectValue, at path.Path, names []string, summary, detail string, diags *diag.Diagnostics) {
 	if obj.IsNull() || obj.IsUnknown() {
 		return
@@ -251,9 +222,8 @@ func requireOneOf(obj basetypes.ObjectValue, at path.Path, names []string, summa
 	diags.AddAttributeError(at, summary, detail)
 }
 
-// Every name above has to be an attribute of the object it is listed under. A
-// typo would otherwise read as "not configured", and the check would pass on a
-// configuration it should reject. Failing at startup beats failing silently.
+// A typo in the lists above would read as "not configured" and let a bad
+// configuration through, so fail at startup instead.
 func init() {
 	ctx := context.Background()
 	assert := func(object string, attrTypes map[string]attr.Type, names []string) {
@@ -270,14 +240,10 @@ func init() {
 
 // --- applications ---------------------------------------------------------
 
-// applicationSegments are the segments carrying an access_mode/specific pair.
-// Each names its own error text so a practitioner reads the segment they wrote
-// rather than a generic one.
 var applicationSegments = []string{"saas", "private", "non_web", "local_desktop", "application_groups"}
 
-// validateApplicationSegments reports the two halves of the access_mode/specific
-// contract. Pairing them as RequiredTogether would be wrong: access_mode is
-// always set, so that would demand specific on every segment.
+// Not RequiredTogether: access_mode is always set, which would demand specific
+// on every segment.
 func validateApplicationSegments(applications basetypes.ObjectValue, diags *diag.Diagnostics) {
 	for _, name := range applicationSegments {
 		segment, ok := nested(applications, name)
@@ -318,9 +284,6 @@ func validateApplicationSegments(applications basetypes.ObjectValue, diags *diag
 
 // --- access ---------------------------------------------------------------
 
-// validateAccess reports the cross-field rules on the access block. Every one
-// turns on the value of action, mfa_required or address_bar_label, which is why
-// none of them is a path-expression validator.
 func validateAccess(access basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if access.IsNull() || access.IsUnknown() {
 		return
@@ -399,18 +362,14 @@ func validateAccess(access basetypes.ObjectValue, diags *diag.Diagnostics) {
 
 // --- tracking --------------------------------------------------------------
 
-// logLevelOff and the rest name the levels the rules below turn on. anonymized
-// is a level too, and deliberately absent from every "applicable when" list:
-// the API treats it as neither on nor enhanced.
+// anonymized is a level too, and deliberately absent below: the API treats it
+// as neither on nor enhanced.
 const (
 	logLevelOff      = "off"
 	logLevelOn       = "on"
 	logLevelEnhanced = "enhanced"
 )
 
-// validateTracking reports the tracking rules, including the two that reach
-// outside the block: should_log_gen_ai_prompt needs the matching data control,
-// and the content-scanning pair needs a data profile and a non-block action.
 func validateTracking(tracking, dataControls, access basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if tracking.IsNull() || tracking.IsUnknown() {
 		return
@@ -469,8 +428,6 @@ func validateTracking(tracking, dataControls, access basetypes.ObjectValue, diag
 
 // --- pre-login -------------------------------------------------------------
 
-// preloginRule gathers the blocks the pre-login constraints read. They are
-// already converted by the caller, so this only saves repeating the conversion.
 type preloginRule struct {
 	mode          basetypes.StringValue
 	scope         basetypes.ObjectValue
@@ -481,27 +438,22 @@ type preloginRule struct {
 	tracking      basetypes.ObjectValue
 }
 
-// preloginAccessExtras are every access attribute but action. A pre-login rule
-// may set action and nothing else.
+// A pre-login rule may set action and nothing else.
 var preloginAccessExtras = []string{
 	"address_bar_label", "authentication_duration_minutes", "custom_dialog_text",
 	"custom_label", "enforce_redirect", "enforce_redirect_dialog_text", "mfa_required",
 	"open_in_prisma_browser", "user_prompt", "webpage_frame",
 }
 
-// preloginTrackingExtras are every tracking attribute but log_level and
-// session_recording. A pre-login rule may set log_level = "off" and a false
-// session_recording, which is what GET reports back for one.
+// GET reports log_level "off" and a false session_recording for a pre-login
+// rule, so both have to round-trip.
 var preloginTrackingExtras = []string{
 	"data_snippet", "evidence_storage", "evidence_type",
 	"should_log_gen_ai_prompt", "should_log_query_params",
 }
 
-// validatePrelogin enforces the constraint matrix for a rule whose
-// authentication_state is "unauthenticated". Such a rule applies to anonymous
-// users before they sign in, so most of the model has nothing to act on: there
-// is no identity to scope by, no session to log, and no signed-in context for
-// the controls to inspect.
+// A pre-login rule applies to anonymous users, so most of the model has nothing
+// to act on: no identity to scope by, no session to log, no signed-in context.
 func validatePrelogin(state basetypes.StringValue, rule preloginRule, diags *diag.Diagnostics) {
 	if s, known := knownString(state); !known || s != "unauthenticated" {
 		return
@@ -640,9 +592,8 @@ func validatePreloginTracking(tracking basetypes.ObjectValue, diags *diag.Diagno
 	}
 }
 
-// scopeHasConditions reports whether scope names any concrete target. An
-// all-"any" scope reads as no scope and is allowed, which is what lets a GET
-// response be fed back into a pre-login configuration.
+// An all-"any" scope reads as no scope, which lets a GET response be fed back
+// into a pre-login configuration.
 func scopeHasConditions(scope basetypes.ObjectValue) bool {
 	if scope.IsNull() || scope.IsUnknown() {
 		return false
@@ -669,25 +620,17 @@ func scopeHasConditions(scope basetypes.ObjectValue) bool {
 
 // --- value helpers ---------------------------------------------------------
 //
-// Each one answers "did the practitioner write this, and what did they write".
-// Unknown is never a violation: it may yet resolve to a compliant value, and
-// reporting now would fail a configuration that is valid.
+// Unknown is never a violation: it may yet resolve to a compliant value.
 
-// isAbsent reports a value the practitioner did not write. An unknown counts as
-// absent so no rule fires on it.
+// For rules that fire on presence: an unknown counts as absent.
 func isAbsent(v attr.Value) bool { return v == nil || v.IsNull() || v.IsUnknown() }
 
-// isSet reports a value that is definitely there. Use it when the rule fires on
-// presence, so an unknown — which may yet resolve to null — does not trip it.
+// Definitely there.
 func isSet(v attr.Value) bool { return v != nil && !v.IsNull() && !v.IsUnknown() }
 
-// isNullFor reports a value that is definitely not there. Use it when the rule
-// fires on absence, so an unknown — which may yet resolve to a value — does not
-// trip it. Not the negation of isSet: an unknown is neither.
+// Definitely not there. Not the negation of isSet: an unknown is neither.
 func isNullFor(v attr.Value) bool { return v == nil || v.IsNull() }
 
-// knownString returns a string attribute's value, and false when it is missing
-// or not yet known.
 func knownString(v attr.Value) (string, bool) {
 	s, ok := v.(basetypes.StringValue)
 	if !ok || s.IsNull() || s.IsUnknown() {
@@ -696,14 +639,12 @@ func knownString(v attr.Value) (string, bool) {
 	return s.ValueString(), true
 }
 
-// isTrue reports a boolean written as true. Null and unknown are not true.
 func isTrue(v attr.Value) bool {
 	b, ok := v.(basetypes.BoolValue)
 	return ok && !b.IsNull() && !b.IsUnknown() && b.ValueBool()
 }
 
-// isFalse reports a boolean written as false, or left out. Unknown is neither
-// true nor false, so a rule reading it stays quiet.
+// False or left out. Unknown is neither, so a rule reading it stays quiet.
 func isFalse(v attr.Value) bool {
 	b, ok := v.(basetypes.BoolValue)
 	if !ok {
@@ -712,10 +653,8 @@ func isFalse(v attr.Value) bool {
 	return b.IsNull() || (!b.IsUnknown() && !b.ValueBool())
 }
 
-// listLength counts a list's entries whatever they hold, and reports false when
-// the list is not yet known. A null list is zero entries, which is known.
-// Separate from knownStrings because some lists hold objects: selectors does,
-// and reading it as strings would make a populated list look empty.
+// Separate from knownStrings because some lists hold objects — selectors does,
+// and reading it as strings makes a populated list look empty.
 func listLength(v attr.Value) (int, bool) {
 	l, ok := v.(basetypes.ListValue)
 	if !ok || l.IsUnknown() {
@@ -724,9 +663,7 @@ func listLength(v attr.Value) (int, bool) {
 	return len(l.Elements()), true
 }
 
-// knownStrings returns a string list's contents, and false when the list or any
-// entry in it is not yet known. Used by the rules that compare entries rather
-// than count them.
+// False when the list or any entry is unknown. For rules that compare entries.
 func knownStrings(v attr.Value) ([]string, bool) {
 	l, ok := v.(basetypes.ListValue)
 	if !ok || l.IsUnknown() {
@@ -743,10 +680,8 @@ func knownStrings(v attr.Value) ([]string, bool) {
 	return out, true
 }
 
-// isAbsentIn reports an attribute that is definitely not configured, on an
-// object that may itself be absent. Used by the rules that fire on absence, so
-// an unknown object or an unknown attribute reads as "cannot tell yet" rather
-// than "missing".
+// For rules that fire on absence: an unknown object or attribute reads as
+// "cannot tell yet" rather than "missing".
 func isAbsentIn(obj basetypes.ObjectValue, name string) bool {
 	if obj.IsNull() {
 		return true
@@ -759,22 +694,14 @@ func isAbsentIn(obj basetypes.ObjectValue, name string) bool {
 
 // --- login controls --------------------------------------------------------
 //
-// Each control is an action with a set of settings that only some actions use.
-// The shape repeats, but the actions differ per control and so does which
-// setting each one permits, so the four are written out rather than driven from
-// a table that would have to restate all of it anyway.
 
-// unusedUnder reports a setting the chosen action ignores.
 func unusedUnder(at path.Path, control, field, action, when string, diags *diag.Diagnostics) {
 	diags.AddAttributeError(at.AtName(field), "Unused "+control+" setting",
 		"login_controls."+control+"."+field+" "+when+", but action is "+
 			strconv.Quote(action)+", which ignores it.")
 }
 
-// validateLoginUserPrompt reports the two rules every login prompt shares. The
-// "0" window is the one that surprises: data controls accept it as "ask again
-// next time", but no console screen can show it on a login prompt, so the API
-// refuses to store it.
+// The "0" window surprises: data controls accept it, login prompts do not.
 func validateLoginUserPrompt(control basetypes.ObjectValue, at path.Path, name string, diags *diag.Diagnostics) {
 	prompt, ok := nested(control, "user_prompt")
 	if !ok {
@@ -991,9 +918,7 @@ func validatePasskeyLogin(loginControls basetypes.ObjectValue, diags *diag.Diagn
 
 // --- data controls ---------------------------------------------------------
 
-// dataPromptOnly reports a data control's user_prompt that its action ignores,
-// and the duration_minutes rules every data prompt shares. Unlike a login
-// prompt, "0" is a legal window here.
+// Unlike a login prompt, "0" is a legal window here.
 func dataPromptOnly(control basetypes.ObjectValue, at path.Path, name, allowedAction string, diags *diag.Diagnostics) {
 	prompt, ok := nested(control, "user_prompt")
 	if !ok {
@@ -1017,9 +942,6 @@ func dataPromptOnly(control basetypes.ObjectValue, at path.Path, name, allowedAc
 	}
 }
 
-// disabledTakesNothing reports settings configured alongside an action that
-// switches the control off. Shared by the enable/disable controls, which all
-// behave the same way.
 func disabledTakesNothing(control basetypes.ObjectValue, at path.Path, name string, fields []string, diags *diag.Diagnostics) {
 	action, known := knownString(control.Attributes()["action"])
 	if !known || action != "disable" {
@@ -1133,8 +1055,7 @@ func validateClipboardDirection(side basetypes.ObjectValue, at path.Path, name, 
 	}
 }
 
-// scanProfileProviders are the malware providers whose scan configuration lives
-// outside this product, so the rule has to name one. The rest carry their own.
+// Providers configured outside this product, so the rule has to name one.
 var scanProfileProviders = []string{"opswatMetaDefenderCore", "yazamtech", "votiro"}
 
 func validateMaliciousFileProtection(dataControls basetypes.ObjectValue, diags *diag.Diagnostics) {
@@ -1314,8 +1235,6 @@ func validateDataMasking(dataControls basetypes.ObjectValue, diags *diag.Diagnos
 	}
 }
 
-// simpleControls are the enable/disable and allow/block controls whose only
-// rule is that the off action takes no settings.
 var simpleControls = []struct {
 	name     string
 	disabled string
@@ -1373,9 +1292,7 @@ func validateSimpleControls(dataControls basetypes.ObjectValue, diags *diag.Diag
 	}
 }
 
-// validateFileDirection reports the rules on one direction of file_protection.
-// before is the name of the direction's pre-action block, which differs by
-// direction and carries the prompt.
+// before is the direction's pre-action block, which carries the prompt.
 func validateFileDirection(fileProtection basetypes.ObjectValue, direction, before string, diags *diag.Diagnostics) {
 	side, ok := nested(fileProtection, direction)
 	if !ok {

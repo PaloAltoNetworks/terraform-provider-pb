@@ -16,8 +16,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// StateFromAPI folds a response into current — the plan on create and update,
-// the prior state on read.
+// current is the plan on create and update, the prior state on read.
 func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) gen.AccessAndDataRuleModel {
 	m := current
 
@@ -62,12 +61,8 @@ func applicationsState(ctx context.Context, apiValue *ApplicationsAPI, diags *di
 	return stateValue
 }
 
-// authenticateStateTerraformState reconstructs the state the API reports only
-// for pre-login rules: absence is how it encodes "authenticated".
-//
-// This only works while the attribute stays Computed — the plan holds unknown
-// on create, which the provider may then fill — and while it always returns a
-// value, so no later plan sees a computed nil.
+// Absence is how the API encodes "authenticated". Works only while the
+// attribute stays Computed and this always returns a value.
 func authenticateStateTerraformState(apiValue *string) basetypes.StringValue {
 	if authenticationState := core.StringOrNull(apiValue); !authenticationState.IsNull() {
 		return authenticationState
@@ -75,9 +70,8 @@ func authenticateStateTerraformState(apiValue *string) basetypes.StringValue {
 	return types.StringValue("authenticated")
 }
 
-// accessState maps the access subtree. The tfsdk tags in types.go carry the
-// mapping; NewAccessValue puts the plain object back into the model's
-// generated type.
+// The tfsdk tags in types.go carry the mapping; NewAccessValue puts the plain
+// object back into the model's generated type.
 func accessState(ctx context.Context, apiValue *Access, diags *diag.Diagnostics) gen.AccessValue {
 	attrTypes := gen.AccessValue{}.AttributeTypes(ctx)
 	if apiValue == nil {
@@ -142,12 +136,9 @@ func loginControlsState(ctx context.Context, apiValue *LoginControls, diags *dia
 	return stateValue
 }
 
-// DataSourceStateFromAPI builds the data source's state.
-//
 // Separate from StateFromAPI only because the generator emits a package per
 // resource and per data source, so dsgen.AccessValue and gen.AccessValue are
-// unrelated Go types. The schemas are identical, so every conversion below is
-// the resource's with dsgen's attribute types substituted.
+// unrelated Go types. Same schema, same conversions, dsgen's types.
 func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.AccessAndDataRuleModel {
 	m := dsgen.AccessAndDataRuleModel{
 		Id:                  types.StringValue(api.Id),

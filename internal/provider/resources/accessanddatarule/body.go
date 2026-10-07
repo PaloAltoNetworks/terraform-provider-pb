@@ -14,19 +14,15 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// BodyFromPlan converts the planned rule into the request payload. The plan is
-// read rather than the config because it carries schema defaults and
-// plan-modifier results.
-//
-// Most of this is reflection, the mirror of state.go. Three things cannot be:
-// scope (the shared types carry no tfsdk tags), saas urls (strings in the
-// schema, objects on the wire) and applyOn (derived, not configured).
+// The plan, not the config: it carries schema defaults and plan-modifier
+// results. Reflection handles all but three — scope (shared types carry no
+// tfsdk tags), saas urls (strings here, objects on the wire) and applyOn.
 func BodyFromPlan(ctx context.Context, plan gen.AccessAndDataRuleModel, diags *diag.Diagnostics) Body {
 	body := Body{
-		// Required by the schema, so these are always known.
+
 		Name: plan.Name.ValueString(),
 		Mode: plan.Mode.ValueString(),
-		// core.Optional* omits an unknown rather than sending null.
+
 		Description:         core.OptionalString(plan.Description),
 		AuthenticationState: core.OptionalString(plan.AuthenticationState),
 	}
@@ -77,8 +73,7 @@ func dataControlsBody(ctx context.Context, plan gen.DataControlsValue, diags *di
 	var body DataControls
 	decodePlanned(ctx, plan, &body, diags)
 
-	// dlpProfile is tfsdk:"-", so reflection leaves it nil and never sends the
-	// read-only expansion back.
+	// dlpProfile is tfsdk:"-", so the read-only expansion is never sent back.
 	setFileProtectionApplyOn(body.FileProtection)
 
 	return &body
@@ -94,9 +89,8 @@ func applicationsBody(ctx context.Context, plan gen.ApplicationsValue, diags *di
 	return body
 }
 
-// urlsToBody wraps the schema's plain url strings into the objects the API
-// takes. strictMode is always true so the server stores the url verbatim;
-// with false it normalises, and state would never match the configuration.
+// strictMode is always true: with false the server normalises the url and state
+// would never match the configuration.
 func urlsToBody(patterns []string) []UrlInputBody {
 	if patterns == nil {
 		return nil
@@ -110,10 +104,8 @@ func urlsToBody(patterns []string) []UrlInputBody {
 	return urls
 }
 
-// setFileProtectionApplyOn fills in the applyOn the practitioner never sees.
-// Omitting it is not neutral: ogen applies the spec default "any", which the
-// API then rejects alongside filters. This is the derivation the service uses
-// to rebuild the value on read.
+// applyOn is not in the schema, but omitting it is not neutral: ogen applies
+// the spec default "any", which the API then rejects alongside filters.
 func setFileProtectionApplyOn(protection *FileProtectionControl) {
 	if protection == nil {
 		return
@@ -134,11 +126,8 @@ func setFileProtectionApplyOn(protection *FileProtectionControl) {
 	}
 }
 
-// decodePlanned reflects a planned object back onto its wire struct, matching
-// the tfsdk tags as state.go does in the other direction.
-//
-// UnhandledUnknownAsEmpty makes unknown mean "unconfigured": it lands as nil on
-// a pointer field and is omitted, which is core.Optional* for a whole subtree.
+// UnhandledUnknownAsEmpty makes unknown mean "unconfigured": nil on a pointer
+// field, so the subtree is omitted.
 func decodePlanned(ctx context.Context, plan basetypes.ObjectValuable, body any, diags *diag.Diagnostics) {
 	obj, d := plan.ToObjectValue(ctx)
 	diags.Append(d...)

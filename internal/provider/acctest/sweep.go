@@ -15,19 +15,11 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// Sweepers delete what a failed acceptance test left behind. A run that errors
-// between create and the framework's teardown leaves the object in the tenant
-// and nothing in state, so CheckDestroy never sees it — the usual cause is an
-// apply that failed its consistency check, or a run killed on timeout.
-//
-// Everything swept is matched on the RandName prefix, so a sweep can only
-// remove objects the suite itself created.
-
-// NamePrefix is what RandName puts in front of every generated name.
+// Sweepers delete what a run that died between create and teardown left behind:
+// the object is in the tenant but not in state, so CheckDestroy never sees it.
+// Matching on the prefix is what stops a sweep touching anything else.
 const NamePrefix = "tf-acc-test"
 
-// SweepClient builds the API client outside a *testing.T, which a sweeper has
-// no access to.
 func SweepClient() (*client.Client, error) {
 	for _, env := range []string{EnvClientID, EnvClientSecret, EnvTSGID} {
 		if os.Getenv(env) == "" {
@@ -37,21 +29,15 @@ func SweepClient() (*client.Client, error) {
 	return apiClient(context.Background())
 }
 
-// policyItem is one entry of a policy listing: rules and sections interleaved.
+// A policy listing interleaves rules and sections.
 type policyItem struct {
 	Id   string `json:"id"`
 	Name string `json:"name"`
 	Type string `json:"type"`
 }
 
-// SweepPolicy deletes every entry of kind ("Rule" or "Section") in the policy
-// at base whose name carries the test prefix.
-//
-// It lists rather than reusing shared.ListRules because that one discards
-// sections, and a section left behind is as much of a leak as a rule.
-//
-// A delete that fails is logged and the sweep continues: one undeletable
-// object should not strand the rest.
+// Lists directly rather than via shared.ListRules, which discards sections. A
+// failed delete is logged so one undeletable object does not strand the rest.
 func SweepPolicy(ctx context.Context, c *client.Client, base, kind string, remove func(string) error) error {
 	items, err := listPolicy(ctx, c, base)
 	if err != nil {

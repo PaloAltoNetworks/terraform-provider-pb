@@ -20,22 +20,14 @@ def resolve(ref):
         t = t[seg]
     return t
 
-# Keys that only mean something on the member being merged, so they never carry
-# to the result. Everything else does: dropping a keyword makes the provider
-# more permissive than the API, which is invisible until a practitioner hits a
-# 400 at apply. maxItems went missing that way long enough to lose the cap on 47
-# references (TW-53749).
+# Everything not listed here carries across. An allowlist dropped keywords
+# silently, which makes the provider more permissive than the API — maxItems
+# went missing that way and cost the cap on 47 references (TW-53749).
 STRUCTURAL_KEYS = ('allOf', 'oneOf', 'anyOf', 'not', 'discriminator',
                    'properties', 'required', '$ref', 'type')
 
-# Prose, unlike a constraint, does not belong to the type — it belongs to the
-# place the type is used. The common shape is
-# `allOf:[{$ref: Shared}, {description: "what this usage means"}]`, and only the
-# inline member knows that. Taking the $ref's would publish the shared type's
-# own wording and its internal vocabulary: every id list would read "A
-# collection of up to 1000 unique Pulid strings" instead of "Full list of users
-# for replacement", and an attribute with no inline description would gain one
-# that describes something else.
+# Prose belongs to the use, not the type: taking the $ref's would make every id
+# list read "A collection of up to 1000 unique Pulid strings".
 INLINE_ONLY = ('description', 'title')
 
 def merge_allof(node, depth, stack):
