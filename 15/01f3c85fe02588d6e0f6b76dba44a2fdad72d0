@@ -1,0 +1,31 @@
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  s_52475c65e75587::t_fe6d3f0ab6c932 537-540,585-588,639-642,687-690,735-738,3708-3711,3742-3745,3770-3773,3798-3801,3826-3829,3835-3838
+internal/generated/resource_sign_in_rule/sign_in_rule_resource_gen.go
+  s_52475c65e75587::t_fe6d3f0ab6c932 8,79-82,113-116,141-144,169-172,197-200,206-209
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_52475c65e75587::t_fe6d3f0ab6c932 2412-2415,2446-2449,2474-2477,2502-2505,2530-2533,2539-2542
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_52475c65e75587::t_fe6d3f0ab6c932 2230-2233,2264-2267,2292-2295,2320-2323,2348-2351,2357-2360
+scripts/transforms/flatten_allof.py
+  s_52475c65e75587::t_e604210cf10edf 23-31,33
+provider_code_spec.json
+  s_52475c65e75587::t_fe6d3f0ab6c932 13025-13047,13093-13115,13168-13190,13236-13258,13304-13326,18008-18030,18062-18084,18109-18131,18156-18178,18203-18225,18234-18276,22143-22165,22197-22219,22244-22266,22291-22313,22338-22360,22369-22391,27409-27431,27463-27485,27510-27532,27557-27579,27604-27626,27635-27657,27966-27988,28020-28042,28067-28089,28114-28136,28161-28183,28192-28214
+validations/access_and_data_rule.md
+  s_52475c65e75587::t_074cfea40c4f30 104-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1501f3c85fe02588d6e0f6b76dba44a2fdad72d0",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
