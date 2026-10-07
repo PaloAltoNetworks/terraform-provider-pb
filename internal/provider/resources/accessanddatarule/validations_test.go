@@ -1137,3 +1137,837 @@ func TestValidatePreloginIgnoresAuthenticatedRules(t *testing.T) {
 		})
 	}
 }
+
+// --- login controls --------------------------------------------------------
+
+// loginControlsWith builds a login_controls block holding one control.
+func loginControlsWith(t *testing.T, name string, set map[string]attr.Value) basetypes.ObjectValue {
+	t.Helper()
+	lcTypes := loginControlTypes()
+	control, ok := lcTypes[name].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("login_controls.%s is %T, want an object", name, lcTypes[name])
+	}
+	return objectWith(t, lcTypes, map[string]attr.Value{name: objectWith(t, control.AttrTypes, set)})
+}
+
+// loginControlTypesFor returns one login control's attribute types.
+func loginControlTypesFor(t *testing.T, name string) map[string]attr.Type {
+	t.Helper()
+	o, ok := loginControlTypes()[name].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("login_controls.%s is not an object", name)
+	}
+	return o.AttrTypes
+}
+
+func strings1(values ...string) basetypes.ListValue {
+	out := make([]attr.Value, 0, len(values))
+	for _, v := range values {
+		out = append(out, types.StringValue(v))
+	}
+	return types.ListValueMust(types.StringType, out)
+}
+
+func TestValidateFormLogin(t *testing.T) {
+	t.Parallel()
+	attrTypes := loginControlTypesFor(t, "form_login")
+	dialog := knownObject(t, attrTypes["custom_dialog_text"])
+	prompt := knownObject(t, attrTypes["user_prompt"])
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"allowAll on its own": {set: map[string]attr.Value{"action": types.StringValue("allowAll")}},
+		"specific with domains": {set: map[string]attr.Value{
+			"action": types.StringValue("allowSpecificDomains"), "domains": strings1("@company.com"),
+		}},
+		"specific without domains": {
+			set:        map[string]attr.Value{"action": types.StringValue("blockSpecificDomains")},
+			wantErrors: 1,
+		},
+		"allowAll with domains": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "domains": strings1("@company.com"),
+			},
+			wantErrors: 1,
+		},
+		"allowAll with a dialog": {
+			set:        map[string]attr.Value{"action": types.StringValue("allowAll"), "custom_dialog_text": dialog},
+			wantErrors: 1,
+		},
+		"allowAll with a prompt": {
+			set:        map[string]attr.Value{"action": types.StringValue("allowAll"), "user_prompt": prompt},
+			wantErrors: 1,
+		},
+		"blockAll with mfa": {
+			set:        map[string]attr.Value{"action": types.StringValue("blockAll"), "mfa_required": types.BoolValue(true)},
+			wantErrors: 1,
+		},
+		"blockAll with account protection": {
+			set:        map[string]attr.Value{"action": types.StringValue("blockAll"), "account_protection": types.BoolValue(true)},
+			wantErrors: 1,
+		},
+		"shared without account protection": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "shared_account_protection": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+		"shared with account protection": {
+			set: map[string]attr.Value{
+				"action":             types.StringValue("allowAll"),
+				"account_protection": types.BoolValue(true), "shared_account_protection": types.BoolValue(true),
+			},
+		},
+		"unknown action settles nothing": {
+			set: map[string]attr.Value{"action": types.StringUnknown(), "domains": strings1("@company.com")},
+		},
+		// The list may yet resolve to entries, so requiring them now would fail a
+		// configuration that is valid.
+		"unknown domains under a specific action": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowSpecificDomains"), "domains": types.ListUnknown(types.StringType),
+			},
+		},
+		"unknown domains under allowAll": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "domains": types.ListUnknown(types.StringType),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateFormLogin(loginControlsWith(t, "form_login", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateIdpLogin(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"allowSpecific with providers": {set: map[string]attr.Value{
+			"action": types.StringValue("allowSpecific"), "providers": strings1("okta.com"),
+		}},
+		"allowSpecific without providers": {
+			set:        map[string]attr.Value{"action": types.StringValue("allowSpecific")},
+			wantErrors: 1,
+		},
+		"allowAll with providers": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "providers": strings1("okta.com"),
+			},
+			wantErrors: 1,
+		},
+		// Compared after trimming and lowercasing, which uniqueItems would miss.
+		"duplicate after normalization": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowSpecific"), "providers": strings1("Okta.com", " okta.com "),
+			},
+			wantErrors: 1,
+		},
+		"distinct providers": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowSpecific"), "providers": strings1("okta.com", "auth0.com"),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateIdpLogin(loginControlsWith(t, "idp_login", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateSocialLogin(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"blockSpecific with providers": {set: map[string]attr.Value{
+			"action": types.StringValue("blockSpecific"), "providers": strings1("facebook"),
+		}},
+		"blockSpecific without providers": {
+			set:        map[string]attr.Value{"action": types.StringValue("blockSpecific")},
+			wantErrors: 1,
+		},
+		"allowAll with providers": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "providers": strings1("facebook"),
+			},
+			wantErrors: 1,
+		},
+		"google domains without google": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("blockSpecific"), "providers": strings1("facebook"),
+				"google_allowed_domains": strings1("@company.com"),
+			},
+			wantErrors: 1,
+		},
+		"google domains with google": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("blockSpecific"), "providers": strings1("google"),
+				"google_allowed_domains": strings1("@company.com"),
+			},
+		},
+		"google domain missing the @": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("blockSpecific"), "providers": strings1("google"),
+				"google_allowed_domains": strings1("company.com"),
+			},
+			wantErrors: 1,
+		},
+		"blockSpecific with mfa": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("blockSpecific"), "providers": strings1("facebook"),
+				"mfa_required": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateSocialLogin(loginControlsWith(t, "social_login", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidatePasskeyLogin(t *testing.T) {
+	t.Parallel()
+	attrTypes := loginControlTypesFor(t, "passkey_login")
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"allow on its own": {set: map[string]attr.Value{"action": types.StringValue("allow")}},
+		"block with mfa": {
+			set:        map[string]attr.Value{"action": types.StringValue("block"), "mfa_required": types.BoolValue(true)},
+			wantErrors: 1,
+		},
+		"allow with a prompt": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"), "user_prompt": knownObject(t, attrTypes["user_prompt"]),
+			},
+			wantErrors: 1,
+		},
+		"allow with a dialog": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"), "custom_dialog_text": knownObject(t, attrTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePasskeyLogin(loginControlsWith(t, "passkey_login", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// A login prompt cannot hold the "0" window a data control can. The two share
+// one enum, so nothing but this rule keeps them apart.
+func TestValidateLoginUserPromptRejectsZero(t *testing.T) {
+	t.Parallel()
+	attrTypes := loginControlTypesFor(t, "form_login")
+	promptType, ok := attrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("user_prompt is not an object")
+	}
+
+	prompt := func(mode, duration string) attr.Value {
+		set := map[string]attr.Value{"mode": types.StringValue(mode)}
+		if duration != "" {
+			set["duration_minutes"] = types.StringValue(duration)
+		}
+		return objectWith(t, promptType.AttrTypes, set)
+	}
+
+	cases := map[string]struct {
+		prompt     attr.Value
+		wantErrors int
+	}{
+		"ten minutes":         {prompt("adminApproval", "10"), 0},
+		"zero":                {prompt("adminApproval", "0"), 1},
+		"no duration":         {prompt("adminApproval", ""), 0},
+		"duration while none": {prompt("none", "60"), 1},
+		"zero while none":     {prompt("none", "0"), 2},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateFormLogin(loginControlsWith(t, "form_login", map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "user_prompt": tc.prompt,
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors+1 { // +1: a prompt under allowAll is itself unused
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors+1, diags.Errors())
+			}
+		})
+	}
+}
+
+// --- data controls ---------------------------------------------------------
+
+// dataControlsWith builds a data_controls block holding one control.
+func dataControlsWith(t *testing.T, name string, set map[string]attr.Value) basetypes.ObjectValue {
+	t.Helper()
+	dcTypes := dataControlTypes()
+	control, ok := dcTypes[name].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("data_controls.%s is %T, want an object", name, dcTypes[name])
+	}
+	return objectWith(t, dcTypes, map[string]attr.Value{name: objectWith(t, control.AttrTypes, set)})
+}
+
+func dataControlTypesFor(t *testing.T, name string) map[string]attr.Type {
+	t.Helper()
+	o, ok := dataControlTypes()[name].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("data_controls.%s is not an object", name)
+	}
+	return o.AttrTypes
+}
+
+func TestValidateClipboard(t *testing.T) {
+	t.Parallel()
+	clipTypes := dataControlTypesFor(t, "clipboard")
+	sideType, ok := clipTypes["data_out"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("data_out is not an object")
+	}
+
+	side := func(set map[string]attr.Value) attr.Value { return objectWith(t, sideType.AttrTypes, set) }
+	active := func(action string) attr.Value {
+		return side(map[string]attr.Value{"active": types.BoolValue(true), "action": types.StringValue(action)})
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"one direction active": {set: map[string]attr.Value{"data_out": active("block")}},
+		"both inactive": {
+			set: map[string]attr.Value{
+				"data_out": side(map[string]attr.Value{"active": types.BoolValue(false)}),
+				"data_in":  side(map[string]attr.Value{"active": types.BoolValue(false)}),
+			},
+			wantErrors: 1,
+		},
+		"inactive but configured": {
+			set: map[string]attr.Value{
+				"data_out": side(map[string]attr.Value{
+					"active": types.BoolValue(false), "action": types.StringValue("block"),
+				}),
+			},
+			wantErrors: 2, // the stray action, and nothing active
+		},
+		"active without an action": {
+			set:        map[string]attr.Value{"data_out": side(map[string]attr.Value{"active": types.BoolValue(true)})},
+			wantErrors: 1,
+		},
+		"exclude_omnibox under allow": {
+			set: map[string]attr.Value{"data_out": side(map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"),
+				"exclude_omnibox": types.BoolValue(true),
+			})},
+			wantErrors: 1,
+		},
+		"exclude_omnibox under block": {
+			set: map[string]attr.Value{"data_out": side(map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("block"),
+				"exclude_omnibox": types.BoolValue(true),
+			})},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateClipboard(dataControlsWith(t, "clipboard", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+// The prompt rule is direction-asymmetric: a blocked copy-out can be bypassed,
+// and an allowed paste-in can be warned about. Getting it backwards is the
+// mistake this catches.
+func TestValidateClipboardPromptDirection(t *testing.T) {
+	t.Parallel()
+	clipTypes := dataControlTypesFor(t, "clipboard")
+	sideType, ok := clipTypes["data_out"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("data_out is not an object")
+	}
+	promptType, ok := sideType.AttrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("user_prompt is not an object")
+	}
+	prompt := objectWith(t, promptType.AttrTypes, map[string]attr.Value{
+		"mode": types.StringValue("adminApproval"),
+	})
+
+	side := func(action string) attr.Value {
+		return objectWith(t, sideType.AttrTypes, map[string]attr.Value{
+			"active": types.BoolValue(true), "action": types.StringValue(action), "user_prompt": prompt,
+		})
+	}
+
+	cases := map[string]struct {
+		direction, action string
+		wantErrors        int
+	}{
+		"data_out block": {"data_out", "block", 0},
+		"data_out allow": {"data_out", "allow", 1},
+		"data_in allow":  {"data_in", "allow", 0},
+		"data_in block":  {"data_in", "block", 1},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateClipboard(dataControlsWith(t, "clipboard", map[string]attr.Value{
+				tc.direction: side(tc.action),
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateMaliciousFileProtection(t *testing.T) {
+	t.Parallel()
+	enabled := func(extra map[string]attr.Value) map[string]attr.Value {
+		set := map[string]attr.Value{
+			"action": types.StringValue("enable"), "detection_action": types.StringValue("prevent"),
+			"provider": types.StringValue("advancedWildFire"), "scan_downloads": types.BoolValue(true),
+		}
+		for k, v := range extra {
+			set[k] = v
+		}
+		return set
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"a working configuration": {set: enabled(nil)},
+		"disabled but configured": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "provider": types.StringValue("advancedWildFire"),
+			},
+			wantErrors: 1,
+		},
+		"enabled without a detection action": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "provider": types.StringValue("advancedWildFire"),
+				"scan_downloads": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+		"enabled without a provider": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "detection_action": types.StringValue("prevent"),
+				"scan_downloads": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+		"scanning nothing": {
+			set: enabled(map[string]attr.Value{
+				"scan_downloads": types.BoolValue(false), "scan_uploads": types.BoolValue(false),
+			}),
+			wantErrors: 1,
+		},
+		// opswat, yazamtech and votiro are configured outside this product.
+		"external provider without a configuration": {
+			set:        enabled(map[string]attr.Value{"provider": types.StringValue("votiro")}),
+			wantErrors: 1,
+		},
+		"external provider with a configuration": {
+			set: enabled(map[string]attr.Value{
+				"provider": types.StringValue("votiro"), "scan_configuration_id": types.StringValue("cfg-1"),
+			}),
+		},
+		"built-in provider with a configuration": {
+			set:        enabled(map[string]attr.Value{"scan_configuration_id": types.StringValue("cfg-1")}),
+			wantErrors: 1,
+		},
+		"detectOnly that blocks": {
+			set: enabled(map[string]attr.Value{
+				"detection_action": types.StringValue("detectOnly"), "block_on_scan_error": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"detectOnly that only reports": {
+			set: enabled(map[string]attr.Value{"detection_action": types.StringValue("detectOnly")}),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateMaliciousFileProtection(dataControlsWith(t, "malicious_file_protection", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateScreenshot(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"plain allow": {set: map[string]attr.Value{"action": types.StringValue("allow")}},
+		"allowSpecific with the snipping tool": {set: map[string]attr.Value{
+			"action": types.StringValue("allowSpecific"), "allow_browser_snipping_tool": types.BoolValue(true),
+		}},
+		"allowSpecific with no exception": {
+			set: map[string]attr.Value{
+				"action":                           types.StringValue("allowSpecific"),
+				"allow_browser_snipping_tool":      types.BoolValue(false),
+				"allow_specific_screen_share_apps": types.BoolValue(false),
+			},
+			wantErrors: 1,
+		},
+		"share apps without ids": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowSpecific"), "allow_specific_screen_share_apps": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+		"share apps with ids": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowSpecific"), "allow_specific_screen_share_apps": types.BoolValue(true),
+				"allowed_application_ids": strings1("0AP01HWD76QM5HVACMRCNBHFNCP78"),
+			},
+		},
+		"exception under block": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("block"), "allow_browser_snipping_tool": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+		"ids under block": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("block"), "allowed_application_ids": strings1("0AP01HWD76QM5HVACMRCNBHFNCP78"),
+			},
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateScreenshot(dataControlsWith(t, "screenshot", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateWatermarking(t *testing.T) {
+	t.Parallel()
+	wmTypes := dataControlTypesFor(t, "webpage_watermarking")
+	settingsType, ok := wmTypes["settings"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("settings is not an object")
+	}
+
+	settings := func(logo, text, qr bool) attr.Value {
+		return objectWith(t, settingsType.AttrTypes, map[string]attr.Value{
+			"show_company_logo": types.BoolValue(logo),
+			"show_text_details": types.BoolValue(text),
+			"show_qr_code":      types.BoolValue(qr),
+		})
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"enabled with a logo": {set: map[string]attr.Value{
+			"action": types.StringValue("enable"), "settings": settings(true, false, false),
+		}},
+		"enabled showing nothing": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "settings": settings(false, false, false),
+			},
+			wantErrors: 1,
+		},
+		"disabled with settings": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "settings": settings(true, false, false),
+			},
+			wantErrors: 1,
+		},
+		"disabled on its own": {set: map[string]attr.Value{"action": types.StringValue("disable")}},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateWatermarking(dataControlsWith(t, "webpage_watermarking", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateDataMasking(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"showFirst with a count": {set: map[string]attr.Value{
+			"action": types.StringValue("enable"), "mask_type": types.StringValue("showFirst"),
+			"visible_character_count": types.StringValue("4"),
+		}},
+		"maskAll with a count": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "mask_type": types.StringValue("maskAll"),
+				"visible_character_count": types.StringValue("4"),
+			},
+			wantErrors: 1,
+		},
+		"count without a mask type": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "visible_character_count": types.StringValue("4"),
+			},
+			wantErrors: 1,
+		},
+		"disabled with a mask type": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "mask_type": types.StringValue("maskAll"),
+			},
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateDataMasking(dataControlsWith(t, "webpage_data_masking", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateSimpleControls(t *testing.T) {
+	t.Parallel()
+	tgTypes := dataControlTypesFor(t, "typing_guard")
+	rowTypes := dataControlTypesFor(t, "read_only_webpage")
+	gaTypes := dataControlTypesFor(t, "gen_aiprompt")
+
+	cases := map[string]struct {
+		control    string
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"typing_guard disabled with a prompt": {
+			control: "typing_guard",
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "user_prompt": knownObject(t, tgTypes["user_prompt"]),
+			},
+			wantErrors: 2, // the stray prompt, and a prompt under a non-enable action
+		},
+		"typing_guard enabled with a prompt": {
+			control: "typing_guard",
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "user_prompt": knownObject(t, tgTypes["user_prompt"]),
+			},
+		},
+		"read_only_webpage disabled with login forms": {
+			control: "read_only_webpage",
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "allow_login_forms": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+		"read_only_webpage disabled with a dialog": {
+			control: "read_only_webpage",
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "custom_dialog_text": knownObject(t, rowTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1,
+		},
+		"gen_aiprompt allow with a dialog": {
+			control: "gen_aiprompt",
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"), "custom_dialog_text": knownObject(t, gaTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1,
+		},
+		"gen_aiprompt block with a dialog": {
+			control: "gen_aiprompt",
+			set: map[string]attr.Value{
+				"action": types.StringValue("block"), "custom_dialog_text": knownObject(t, gaTypes["custom_dialog_text"]),
+			},
+		},
+		"web_user_interaction enabled without selectors": {
+			control:    "web_user_interaction",
+			set:        map[string]attr.Value{"action": types.StringValue("enable")},
+			wantErrors: 1,
+		},
+		"web_user_interaction with selectors not yet known": {
+			control: "web_user_interaction",
+			set: map[string]attr.Value{
+				"action":    types.StringValue("enable"),
+				"selectors": unknownOf(t, dataControlTypesFor(t, "web_user_interaction")["selectors"]),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateSimpleControls(dataControlsWith(t, tc.control, tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateFileDirection(t *testing.T) {
+	t.Parallel()
+	fpTypes := gen.FileProtectionValue{}.AttributeTypes(context.Background())
+	dlType, ok := fpTypes["file_download"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("file_download is not an object")
+	}
+	beforeType, ok := dlType.AttrTypes["before_download"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("before_download is not an object")
+	}
+	promptType, ok := beforeType.AttrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("user_prompt is not an object")
+	}
+
+	withPrompt := func(mode string) attr.Value {
+		return objectWith(t, beforeType.AttrTypes, map[string]attr.Value{
+			"user_prompt": objectWith(t, promptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue(mode),
+			}),
+		})
+	}
+	download := func(set map[string]attr.Value) basetypes.ObjectValue {
+		return objectWith(t, fpTypes, map[string]attr.Value{
+			"file_download": objectWith(t, dlType.AttrTypes, set),
+		})
+	}
+
+	cases := map[string]struct {
+		fileProtection basetypes.ObjectValue
+		wantErrors     int
+	}{
+		"plain allow": {fileProtection: download(map[string]attr.Value{"action": types.StringValue("allow")})},
+		"save without a provider": {
+			fileProtection: download(map[string]attr.Value{
+				"action": types.StringValue("saveToOrganizationStorage"),
+			}),
+			wantErrors: 1,
+		},
+		"save with a provider": {
+			fileProtection: download(map[string]attr.Value{
+				"action":                 types.StringValue("saveToOrganizationStorage"),
+				"cloud_storage_provider": types.StringValue("googleDrive"),
+			}),
+		},
+		"provider without saving": {
+			fileProtection: download(map[string]attr.Value{
+				"action": types.StringValue("allow"), "cloud_storage_provider": types.StringValue("googleDrive"),
+			}),
+			wantErrors: 1,
+		},
+		"prompt on a block": {
+			fileProtection: download(map[string]attr.Value{
+				"action": types.StringValue("block"), "before_download": withPrompt("adminApproval"),
+			}),
+			wantErrors: 1,
+		},
+		"prompt on an allow": {
+			fileProtection: download(map[string]attr.Value{
+				"action": types.StringValue("allow"), "before_download": withPrompt("adminApproval"),
+			}),
+		},
+		"dialog without a block or prompt": {
+			fileProtection: download(map[string]attr.Value{
+				"action":             types.StringValue("allow"),
+				"custom_dialog_text": knownObject(t, dlType.AttrTypes["custom_dialog_text"]),
+			}),
+			wantErrors: 1,
+		},
+		"dialog with a block": {
+			fileProtection: download(map[string]attr.Value{
+				"action":             types.StringValue("block"),
+				"custom_dialog_text": knownObject(t, dlType.AttrTypes["custom_dialog_text"]),
+			}),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateFileDirection(tc.fileProtection, "file_download", "before_download", &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}

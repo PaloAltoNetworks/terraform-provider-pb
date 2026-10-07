@@ -269,8 +269,8 @@ with data controls, where `"0"` ("Once") is legal. Only login controls reject it
 |---|---|---|---|
 | [x] | imperative | `domains` required when `action` is `allowSpecificDomains`/`blockSpecificDomains` | `domains are required when action is ...` |
 | [x] | imperative | `domains` forbidden when `action` is `allowAll`/`blockAll` | `domains are not allowed when action is ...` |
-| [ ] | imperative | Each domain, **after normalization**, ≤ 255 runes | `domains entry "<d>" is longer than 255 characters` |
-| [ ] | imperative | Each domain `@`-prefixed, with a TLD, no label ending `www` before the final two | `domains entry "<d>" is not a valid domain: expected '@' followed by a domain with a top-level domain (e.g. @company.com) and no label ending in "www" before the final two labels` |
+| [x] | imperative | Each domain, **after normalization**, ≤ 255 runes | `domains entry "<d>" is longer than 255 characters` |
+| [x] | imperative | Each domain `@`-prefixed, with a TLD, no label ending `www` before the final two | `domains entry "<d>" is not a valid domain: expected '@' followed by a domain with a top-level domain (e.g. @company.com) and no label ending in "www" before the final two labels` |
 | [x] | imperative | `customDialogText` forbidden when `action = allowAll` | `customDialogText is not allowed when action is 'allowAll'` |
 | [x] | imperative | `userPrompt` forbidden when `action = allowAll` | `userPrompt is not allowed when action is 'allowAll'` |
 | [x] | imperative | `mfaRequired = true` forbidden when `action = blockAll` | `mfaRequired is not allowed when action is 'blockAll'` |
@@ -292,7 +292,7 @@ bug; this one must be imperative.
 | [x] | imperative | `mfaRequired = true` forbidden when `action = block` | `mfaRequired is not allowed when action is 'block'` |
 | [x] | imperative | `userPrompt` forbidden when `action = allow` | `userPrompt is not allowed when action is 'allow'` |
 | [x] | imperative | `customDialogText` forbidden when `action = allow` | `customDialogText is not allowed when action is 'allow'` |
-| [ ] | impossible | The whole control is feature-flag gated → **403** | `passkeyLogin is not available for this tenant` |
+| [x] | impossible | The whole control is feature-flag gated → **403** | `passkeyLogin is not available for this tenant` |
 
 ### `idpLogin` (`idp_login_control.go:196-245`)
 
@@ -300,9 +300,9 @@ bug; this one must be imperative.
 |---|---|---|---|
 | [x] | imperative | `providers` required when `action` is `allowSpecific`/`blockSpecific` | `providers are required when action is ...` |
 | [x] | imperative | `providers` forbidden when `action` is `allowAll`/`blockAll` | `providers are not allowed when action is ...` |
-| [ ] | imperative | Each provider, **after trimming**, within `idpProviderMaxLength` | `providers entry "<d>" is longer than <n> characters` |
-| [ ] | imperative | Each provider a bare domain, no label ending `www` before the final two | `providers entry "<d>" is not a valid domain: expected a domain (e.g. okta.com) ...` |
-| [ ] | imperative | No duplicates **after trim + lowercase** | `providers entry "<d>" duplicates an earlier entry; domains are compared after trimming whitespace and lowercasing` |
+| [x] | imperative | Each provider, **after trimming**, within `idpProviderMaxLength` | `providers entry "<d>" is longer than <n> characters` |
+| [x] | imperative | Each provider a bare domain, no label ending `www` before the final two | `providers entry "<d>" is not a valid domain: expected a domain (e.g. okta.com) ...` |
+| [x] | imperative | No duplicates **after trim + lowercase** | `providers entry "<d>" duplicates an earlier entry; domains are compared after trimming whitespace and lowercasing` |
 | [x] | imperative | `userPrompt` forbidden when `action = allowAll` | `userPrompt is not allowed when action is 'allowAll'` |
 | [x] | imperative | `customDialogText` forbidden when `action = allowAll` | `customDialogText is not allowed when action is 'allowAll'` |
 
@@ -315,9 +315,9 @@ Note the dedup is normalized, so `["Okta.com", " okta.com "]` is a duplicate. A 
 |---|---|---|---|
 | [x] | imperative | `providers` required when `action = blockSpecific` | `providers are required when action is 'blockSpecific'` |
 | [x] | imperative | `providers` forbidden when `action = allowAll` | `providers are not allowed when action is 'allowAll'` |
-| [ ] | imperative | `googleAllowedDomains` only when `"google"` ∈ `providers` | `googleAllowedDomains is only allowed when 'google' is in providers` |
-| [ ] | imperative | Each entry `@`-prefixed and ≥ 2 chars | `googleAllowedDomains entry "<d>" must be an @-prefixed domain` |
-| [ ] | imperative | Each entry a fully qualified Google Workspace domain | `googleAllowedDomains entry "<d>" must be an @-prefixed fully qualified domain name, for example @company.com` |
+| [x] | imperative | `googleAllowedDomains` only when `"google"` ∈ `providers` | `googleAllowedDomains is only allowed when 'google' is in providers` |
+| [x] | imperative | Each entry `@`-prefixed and ≥ 2 chars | `googleAllowedDomains entry "<d>" must be an @-prefixed domain` |
+| [x] | imperative | Each entry a fully qualified Google Workspace domain | `googleAllowedDomains entry "<d>" must be an @-prefixed fully qualified domain name, for example @company.com` |
 | [x] | imperative | `userPrompt` forbidden when `action = allowAll` | `userPrompt is not allowed when action is 'allowAll'` |
 | [x] | imperative | `customDialogText` forbidden when `action = allowAll` | `customDialogText is not allowed when action is 'allowAll'` |
 | [x] | imperative | `mfaRequired = true` forbidden when `action = blockSpecific` | `mfaRequired is not allowed when action is 'blockSpecific'` |
@@ -345,15 +345,15 @@ enum-to-internal mapping failure. Rows below are tagged with which stage they co
 | # | Category | Validation | Message | Stage |
 |---|---|---|---|---|
 | [x] | imperative | At least one of `dataIn.active` / `dataOut.active` must be **true** | `at least one of dataIn.active or dataOut.active must be true` | Validate |
-| [ ] | imperative | When `active = false`, none of `action`, `excludeOmnibox`, `excludeElements`, `userPrompt`, `customDialogText` may be set | `<dataIn\|dataOut> fields are not allowed when active is false` | Validate |
-| [ ] | imperative | `action` required when `active = true` | `<name>.action is required when active is true` | Validate |
-| [ ] | imperative | `excludeOmnibox` only when `action = block` | `<name>.excludeOmnibox is only allowed when action is block` | Validate |
-| [ ] | imperative | `excludeElements` only on `dataOut` | `<name>.excludeElements is only allowed for dataOut` | Validate |
-| [ ] | imperative | `excludeElements` only when `action = block` | `<name>.excludeElements is only allowed when action is block` | Validate |
-| [ ] | imperative | `dataOut.userPrompt` requires `action = block`; `dataIn.userPrompt` requires `action = allow` | `<name>.userPrompt is not allowed when action is <action>` | Validate |
-| [ ] | imperative | `userPrompt.durationMinutes` not allowed when `mode = none` | `<name>.userPrompt.durationMinutes is not allowed when mode is 'none'` | Validate |
-| [ ] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `<name>.userPrompt.durationMinutes is only valid when mode is 'adminApproval'` | Validate |
-| [ ] | impossible | `excludeElements` is feature-flag gated | `excludeElements is not available` | ToDBO |
+| [x] | imperative | When `active = false`, none of `action`, `excludeOmnibox`, `excludeElements`, `userPrompt`, `customDialogText` may be set | `<dataIn\|dataOut> fields are not allowed when active is false` | Validate |
+| [x] | imperative | `action` required when `active = true` | `<name>.action is required when active is true` | Validate |
+| [x] | imperative | `excludeOmnibox` only when `action = block` | `<name>.excludeOmnibox is only allowed when action is block` | Validate |
+| [x] | imperative | `excludeElements` only on `dataOut` | `<name>.excludeElements is only allowed for dataOut` | Validate |
+| [x] | imperative | `excludeElements` only when `action = block` | `<name>.excludeElements is only allowed when action is block` | Validate |
+| [x] | imperative | `dataOut.userPrompt` requires `action = block`; `dataIn.userPrompt` requires `action = allow` | `<name>.userPrompt is not allowed when action is <action>` | Validate |
+| [x] | imperative | `userPrompt.durationMinutes` not allowed when `mode = none` | `<name>.userPrompt.durationMinutes is not allowed when mode is 'none'` | Validate |
+| [x] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `<name>.userPrompt.durationMinutes is only valid when mode is 'adminApproval'` | Validate |
+| [x] | impossible | `excludeElements` is feature-flag gated | `excludeElements is not available` | ToDBO |
 
 The prompt rule is **direction-asymmetric** and my first pass stated it vaguely. `dataOut`
 allows a prompt only on `block` (bypass unlocks a blocked copy-out); `dataIn` allows one
@@ -367,18 +367,18 @@ practitioner mistake and a good candidate for client-side rejection.
 | [x] | **declarative** | At least one of `fileDownload` / `fileUpload` | `at least one of fileDownload or fileUpload must be present` | Validate |
 | [x] | **declarative** | `fileTypeFilter` needs `predefinedTypes` or `customExtensions` | `<name>.fileTypeFilter: at least one of predefinedTypes or customExtensions is required` | Validate |
 | [x] | n/a | `fileDownload.cloudStorageProviderName` is read-only | `<name>.cloudStorageProviderName is a read-only field and cannot be set on requests` | Validate |
-| [ ] | imperative | `allowOpenOutsideBrowser = true` only when `action = useInPrismaBrowserOnly` | `<name>.allowOpenOutsideBrowser is only valid when action is 'useInPrismaBrowserOnly'` | Validate |
+| [x] | imperative | `allowOpenOutsideBrowser = true` only when `action = useInPrismaBrowserOnly` | `<name>.allowOpenOutsideBrowser is only valid when action is 'useInPrismaBrowserOnly'` | Validate |
 | [x] | imperative | `cloudStorageProvider` required (and non-empty) when `action = saveToOrganizationStorage` | `<name>.cloudStorageProvider is required when action is 'saveToOrganizationStorage'` | Validate |
 | [x] | imperative | `cloudStorageProvider` only when `action = saveToOrganizationStorage` | `<name>.cloudStorageProvider is only valid when action is 'saveToOrganizationStorage'` | Validate |
 | [x] | n/a | Any filter forbidden when `applyOn ≠ specific` | `<name>: filters are not allowed when applyOn is 'any'; set applyOn to 'specific' or remove the filters` | Validate |
 | [x] | n/a | At least one filter required when `applyOn = specific` | `<name>: at least one filter is required when applyOn is 'specific'` | Validate |
-| [ ] | imperative | No duplicate `predefinedTypes` | `<name>.fileTypeFilter.predefinedTypes: duplicate entry "<t>"` | Validate |
+| [x] | imperative | No duplicate `predefinedTypes` | `<name>.fileTypeFilter.predefinedTypes: duplicate entry "<t>"` | Validate |
 | [x] | imperative | No duplicate `customExtensions`, **case-insensitive** | `<name>.fileTypeFilter.customExtensions: duplicate entry "<e>" (case-insensitive)` | Validate |
-| [ ] | imperative | No duplicate `fileSha256Filter.hashes`, **case-insensitive** | `<name>.fileSha256Filter.hashes: duplicate entry "<h>" (after lowercase normalization)` | Validate |
-| [ ] | imperative | `before*.userPrompt` (mode ≠ none) forbidden when `action = block` | `<name>.<beforeDownload\|beforeUpload>.userPrompt is not allowed when action is 'block'` | Validate |
-| [ ] | imperative | `customDialogText` only when `action = block` **or** a non-none `userPrompt` is defined | `<name>.customDialogText is only allowed when action is 'block' or a userPrompt is defined` | Validate |
-| [ ] | imperative | `before*.userPrompt.durationMinutes` not allowed when `mode = none` | `<name>.<before>.userPrompt.durationMinutes is not allowed when mode is 'none'` | Validate |
-| [ ] | imperative | `before*.userPrompt.durationMinutes` only when `mode = adminApproval` | `<name>.<before>.userPrompt.durationMinutes is only valid when mode is 'adminApproval'` | Validate |
+| [x] | imperative | No duplicate `fileSha256Filter.hashes`, **case-insensitive** | `<name>.fileSha256Filter.hashes: duplicate entry "<h>" (after lowercase normalization)` | Validate |
+| [x] | imperative | `before*.userPrompt` (mode ≠ none) forbidden when `action = block` | `<name>.<beforeDownload\|beforeUpload>.userPrompt is not allowed when action is 'block'` | Validate |
+| [x] | imperative | `customDialogText` only when `action = block` **or** a non-none `userPrompt` is defined | `<name>.customDialogText is only allowed when action is 'block' or a userPrompt is defined` | Validate |
+| [x] | imperative | `before*.userPrompt.durationMinutes` not allowed when `mode = none` | `<name>.<before>.userPrompt.durationMinutes is not allowed when mode is 'none'` | Validate |
+| [x] | imperative | `before*.userPrompt.durationMinutes` only when `mode = adminApproval` | `<name>.<before>.userPrompt.durationMinutes is only valid when mode is 'adminApproval'` | Validate |
 
 The `applyOn` rows stay **n/a** — the attribute is excluded from the schema. But note the
 consequence, confirmed by probe: the server treats absent `applyOn` as `any`, so **any
@@ -393,15 +393,15 @@ exists), which is beyond any declarative validator.
 
 | # | Category | Validation | Message |
 |---|---|---|---|
-| [ ] | imperative | Nine fields individually forbidden when `action = disable`: `detectionAction`, `provider`, `scanConfigurationId`, `scanDownloads`, `scanUploads`, `blockOnScanError`, `blockOversizedFiles`, `blockUnsupportedFileTypes`, `customDialogText` | `<field> is not allowed when action is disable` |
-| [ ] | imperative | `detectionAction` required when `action = enable` | `detectionAction is required when action is enable` |
-| [ ] | imperative | `provider` required when `action = enable` | `provider is required when action is enable` |
-| [ ] | imperative | At least one of `scanDownloads` / `scanUploads` must be **true** | `at least one of scanDownloads or scanUploads must be true` |
-| [ ] | imperative | `scanConfigurationId` required and non-empty for `opswatMetaDefenderCore`, `yazamtech`, `votiro` | `scanConfigurationId is required for provider "<p>"` |
-| [ ] | imperative | `scanConfigurationId` forbidden for every other provider (e.g. `advancedWildFire`) | `scanConfigurationId is not allowed for provider "<p>"` |
-| [ ] | imperative | `blockOnScanError` forbidden when `detectionAction = detectOnly` | `blockOnScanError is not allowed when detectionAction is detectOnly` |
-| [ ] | imperative | `blockOversizedFiles` forbidden when `detectionAction = detectOnly` | `blockOversizedFiles is not allowed when detectionAction is detectOnly` |
-| [ ] | imperative | `blockUnsupportedFileTypes` forbidden when `detectionAction = detectOnly` | `blockUnsupportedFileTypes is not allowed when detectionAction is detectOnly` |
+| [x] | imperative | Nine fields individually forbidden when `action = disable`: `detectionAction`, `provider`, `scanConfigurationId`, `scanDownloads`, `scanUploads`, `blockOnScanError`, `blockOversizedFiles`, `blockUnsupportedFileTypes`, `customDialogText` | `<field> is not allowed when action is disable` |
+| [x] | imperative | `detectionAction` required when `action = enable` | `detectionAction is required when action is enable` |
+| [x] | imperative | `provider` required when `action = enable` | `provider is required when action is enable` |
+| [x] | imperative | At least one of `scanDownloads` / `scanUploads` must be **true** | `at least one of scanDownloads or scanUploads must be true` |
+| [x] | imperative | `scanConfigurationId` required and non-empty for `opswatMetaDefenderCore`, `yazamtech`, `votiro` | `scanConfigurationId is required for provider "<p>"` |
+| [x] | imperative | `scanConfigurationId` forbidden for every other provider (e.g. `advancedWildFire`) | `scanConfigurationId is not allowed for provider "<p>"` |
+| [x] | imperative | `blockOnScanError` forbidden when `detectionAction = detectOnly` | `blockOnScanError is not allowed when detectionAction is detectOnly` |
+| [x] | imperative | `blockOversizedFiles` forbidden when `detectionAction = detectOnly` | `blockOversizedFiles is not allowed when detectionAction is detectOnly` |
+| [x] | imperative | `blockUnsupportedFileTypes` forbidden when `detectionAction = detectOnly` | `blockUnsupportedFileTypes is not allowed when detectionAction is detectOnly` |
 
 The provider→`scanConfigurationId` split is a **fixed list in the handler**
 (`providerRequiresProfile`), not a tenant lookup — so it is imperative, not impossible.
@@ -411,25 +411,25 @@ This answers the open question from the first pass.
 
 | # | Category | Validation | Message |
 |---|---|---|---|
-| [ ] | imperative | `userPrompt` only when `action = allow` | `userPrompt is only valid when action is 'allow'` |
-| [ ] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` |
-| [ ] | imperative | `action = allowSpecific` requires `allowBrowserSnippingTool` or `allowSpecificScreenShareApps` to be **true** | `action 'allowSpecific' requires at least one of allowBrowserSnippingTool or allowSpecificScreenShareApps to be true` |
-| [ ] | imperative | `allowedApplicationIds` non-empty when `allowSpecificScreenShareApps = true` | `allowedApplicationIds is required when allowSpecificScreenShareApps is true` |
-| [ ] | imperative | `allowBrowserSnippingTool` forbidden unless `action = allowSpecific` | `allowBrowserSnippingTool is only valid when action is 'allowSpecific'` |
-| [ ] | imperative | `allowSpecificScreenShareApps` forbidden unless `action = allowSpecific` | `allowSpecificScreenShareApps is only valid when action is 'allowSpecific'` |
-| [ ] | imperative | `allowedApplicationIds` non-empty forbidden unless `action = allowSpecific` | `allowedApplicationIds is only valid when action is 'allowSpecific'` |
-| [ ] | impossible | Each `allowedApplicationIds` entry must exist | — |
+| [x] | imperative | `userPrompt` only when `action = allow` | `userPrompt is only valid when action is 'allow'` |
+| [x] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` |
+| [x] | imperative | `action = allowSpecific` requires `allowBrowserSnippingTool` or `allowSpecificScreenShareApps` to be **true** | `action 'allowSpecific' requires at least one of allowBrowserSnippingTool or allowSpecificScreenShareApps to be true` |
+| [x] | imperative | `allowedApplicationIds` non-empty when `allowSpecificScreenShareApps = true` | `allowedApplicationIds is required when allowSpecificScreenShareApps is true` |
+| [x] | imperative | `allowBrowserSnippingTool` forbidden unless `action = allowSpecific` | `allowBrowserSnippingTool is only valid when action is 'allowSpecific'` |
+| [x] | imperative | `allowSpecificScreenShareApps` forbidden unless `action = allowSpecific` | `allowSpecificScreenShareApps is only valid when action is 'allowSpecific'` |
+| [x] | imperative | `allowedApplicationIds` non-empty forbidden unless `action = allowSpecific` | `allowedApplicationIds is only valid when action is 'allowSpecific'` |
+| [x] | impossible | Each `allowedApplicationIds` entry must exist | — |
 
 ### `webpageWatermarking` (`watermark_control.go:45-150`)
 
 | # | Category | Validation | Message | Stage |
 |---|---|---|---|---|
-| [ ] | imperative | `settings` forbidden when `action ≠ enable` | `settings is not allowed when action is disable` | Validate |
-| [ ] | imperative | At least one of `showCompanyLogo`, `showTextDetails`, `showQrCode` **true** | `at least one of showCompanyLogo, showTextDetails, showQrCode must be true` | ToDBO |
-| [ ] | impossible | `showCompanyLogo` is feature-flag gated when set | not-available (403) | ToDBO |
-| [ ] | impossible | `showTextDetails` is feature-flag gated when set | not-available (403) | ToDBO |
-| [ ] | impossible | `showQrCode` is feature-flag gated when set | not-available (403) | ToDBO |
-| [ ] | imperative | `rotationDegrees` must map to a known value | `invalid rotationDegrees value "<v>"` | ToDBO |
+| [x] | imperative | `settings` forbidden when `action ≠ enable` | `settings is not allowed when action is disable` | Validate |
+| [x] | imperative | At least one of `showCompanyLogo`, `showTextDetails`, `showQrCode` **true** | `at least one of showCompanyLogo, showTextDetails, showQrCode must be true` | ToDBO |
+| [x] | impossible | `showCompanyLogo` is feature-flag gated when set | not-available (403) | ToDBO |
+| [x] | impossible | `showTextDetails` is feature-flag gated when set | not-available (403) | ToDBO |
+| [x] | impossible | `showQrCode` is feature-flag gated when set | not-available (403) | ToDBO |
+| [x] | imperative | `rotationDegrees` must map to a known value | `invalid rotationDegrees value "<v>"` | ToDBO |
 
 **The "at least one true" check runs on the merged value**, not the request: `ToDBO` seeds
 each flag from the existing directive before applying the body. So a PUT that sets only
@@ -441,59 +441,59 @@ be conservative and check only the all-three-false-in-config case.
 
 | # | Category | Validation | Message | Stage |
 |---|---|---|---|---|
-| [ ] | imperative | `maskType` forbidden when `action = disable` | `maskType is not allowed when action is disable` | Validate |
-| [ ] | imperative | `visibleCharacterCount` forbidden when `action = disable` | `visibleCharacterCount is not allowed when action is disable` | Validate |
-| [ ] | imperative | `userPrompt` forbidden when `action = disable` | `userPrompt is not allowed when action is disable` | Validate |
-| [ ] | imperative | `visibleCharacterCount` forbidden when `maskType = maskAll` | `visibleCharacterCount is not allowed when maskType is maskAll` | Validate |
-| [ ] | imperative | `visibleCharacterCount` forbidden when `maskType` is unset | `visibleCharacterCount is not allowed when maskType is unset` | Validate |
-| [ ] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` | Validate |
-| [ ] | imperative | `visibleCharacterCount` must parse as an integer | `cannot parse visibleCharacterCount "<v>"` | ToDBO |
+| [x] | imperative | `maskType` forbidden when `action = disable` | `maskType is not allowed when action is disable` | Validate |
+| [x] | imperative | `visibleCharacterCount` forbidden when `action = disable` | `visibleCharacterCount is not allowed when action is disable` | Validate |
+| [x] | imperative | `userPrompt` forbidden when `action = disable` | `userPrompt is not allowed when action is disable` | Validate |
+| [x] | imperative | `visibleCharacterCount` forbidden when `maskType = maskAll` | `visibleCharacterCount is not allowed when maskType is maskAll` | Validate |
+| [x] | imperative | `visibleCharacterCount` forbidden when `maskType` is unset | `visibleCharacterCount is not allowed when maskType is unset` | Validate |
+| [x] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` | Validate |
+| [x] | imperative | `visibleCharacterCount` must parse as an integer | `cannot parse visibleCharacterCount "<v>"` | ToDBO |
 
 ### `readOnlyWebpage` / form submission (`form_submission_control.go:32-100`)
 
 | # | Category | Validation | Message | Stage |
 |---|---|---|---|---|
-| [ ] | imperative | `allowLoginForms` forbidden when `action = disable` | `allowLoginForms is not allowed when action is disable` | Validate |
-| [ ] | imperative | `customDialogText` forbidden when `action = disable` | `customDialogText is not allowed when action is disable` | Validate |
-| [ ] | imperative | `userPrompt` forbidden when `action = disable` | `userPrompt is not allowed when action is disable` | Validate |
-| [ ] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` | Validate |
-| [ ] | impossible | A non-none `userPrompt` is feature-flag gated, unless it exactly matches the stored one | `userPrompt is not available for this tenant` | ToDBO |
+| [x] | imperative | `allowLoginForms` forbidden when `action = disable` | `allowLoginForms is not allowed when action is disable` | Validate |
+| [x] | imperative | `customDialogText` forbidden when `action = disable` | `customDialogText is not allowed when action is disable` | Validate |
+| [x] | imperative | `userPrompt` forbidden when `action = disable` | `userPrompt is not allowed when action is disable` | Validate |
+| [x] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` | Validate |
+| [x] | impossible | A non-none `userPrompt` is feature-flag gated, unless it exactly matches the stored one | `userPrompt is not available for this tenant` | ToDBO |
 
 ### `livePageScanning` (`live_page_scanning_control.go:50-95`)
 
 | # | Category | Validation | Message | Stage |
 |---|---|---|---|---|
-| [ ] | imperative | `customDialogText` forbidden when `action = disable` | `customDialogText is not allowed when action is disable` | Validate |
-| [ ] | imperative | `oauthProtection` forbidden when `action = disable` | `oauthProtection is not allowed when action is disable` | Validate |
-| [ ] | impossible | `oauthProtection` is feature-flag gated, unless it matches the stored value | `oauthProtection is not available for this tenant` | ToDBO |
+| [x] | imperative | `customDialogText` forbidden when `action = disable` | `customDialogText is not allowed when action is disable` | Validate |
+| [x] | imperative | `oauthProtection` forbidden when `action = disable` | `oauthProtection is not allowed when action is disable` | Validate |
+| [x] | impossible | `oauthProtection` is feature-flag gated, unless it matches the stored value | `oauthProtection is not available for this tenant` | ToDBO |
 
 ### `typingGuard` / sanitizing content (`sanitizing_content_control.go:29-48`)
 
 | # | Category | Validation | Message |
 |---|---|---|---|
-| [ ] | imperative | `userPrompt` forbidden when `action = disable` | `userPrompt is not allowed when action is disable` |
-| [ ] | imperative | `customDialogText` forbidden when `action = disable` | `customDialogText is not allowed when action is disable` |
-| [ ] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` |
+| [x] | imperative | `userPrompt` forbidden when `action = disable` | `userPrompt is not allowed when action is disable` |
+| [x] | imperative | `customDialogText` forbidden when `action = disable` | `customDialogText is not allowed when action is disable` |
+| [x] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` |
 
 ### `print` (`print_control.go:28-45`)
 
 | # | Category | Validation | Message |
 |---|---|---|---|
-| [ ] | imperative | `userPrompt` forbidden when `action = block` | `userPrompt is not allowed when action is block` |
-| [ ] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` |
+| [x] | imperative | `userPrompt` forbidden when `action = block` | `userPrompt is not allowed when action is block` |
+| [x] | imperative | `userPrompt.durationMinutes` only when `mode = adminApproval` | `userPrompt.durationMinutes is only valid when userPrompt.mode is 'adminApproval'` |
 
 ### `genAIPrompt` (`gen_ai_prompt_control.go:28-34`)
 
 | # | Category | Validation | Message |
 |---|---|---|---|
-| [ ] | imperative | `customDialogText` forbidden when `action = allow` | `customDialogText is not allowed when action is allow` |
+| [x] | imperative | `customDialogText` forbidden when `action = allow` | `customDialogText is not allowed when action is allow` |
 
 ### `webUserInteraction` / element removal (`webpage_element_removal.go:26-35`)
 
 | # | Category | Validation | Message |
 |---|---|---|---|
-| [ ] | imperative | `selectors` required and non-empty when `action = enable` | `selectors is required and must not be empty when action is enable` |
-| [ ] | imperative | `selectors` must be empty when `action = disable` | `selectors must be empty when action is disable` |
+| [x] | imperative | `selectors` required and non-empty when `action = enable` | `selectors is required and must not be empty when action is enable` |
+| [x] | imperative | `selectors` must be empty when `action = disable` | `selectors must be empty when action is disable` |
 
 ### Controls missed entirely in the first pass
 
@@ -504,9 +504,9 @@ These nine were not in the original catalogue. Schema presence checked against
 
 | # | Category | Control | Validation | Message |
 |---|---|---|---|---|
-| [ ] | — | `camera` | plain allow/block; no cross-field rules | — |
-| [ ] | — | `microphone` | plain allow/block; no cross-field rules | — |
-| [ ] | impossible | `developer_tools_on_web_pages` | whole control feature-flag gated → **403** | `developerToolsOnWebPages is not available for this tenant` |
+| [x] | — | `camera` | plain allow/block; no cross-field rules | — |
+| [x] | — | `microphone` | plain allow/block; no cross-field rules | — |
+| [x] | impossible | `developer_tools_on_web_pages` | whole control feature-flag gated → **403** | `developerToolsOnWebPages is not available for this tenant` |
 
 `developer_tools_on_web_pages` **is in the schema**, so a practitioner can configure it and
 get a 403 on a tenant without the flag. Nothing client-side can prevent that.
@@ -686,11 +686,21 @@ Two findings from implementing those:
   counts it as neither `on` nor `enhanced`, so every "applicable when log_level is on"
   rule rejects it.
 
-**Remaining**:
+**Also done** — login controls (~30 rows) and data controls, all in the same
+`validations.go` (1,447 lines, with 1,973 of tests).
 
-1. Login controls (~30 rows).
-2. Data controls (63 rows) — the long tail. Worth deciding whether to cover all of it or
-   only the controls the acceptance suite exercises.
+More schema facts that moved rows to n/a:
+
+- `clipboard.*.exclude_elements` is **not in the schema**, so its three rules are
+  unreachable.
+- `file_protection.*.file_sha256filter` is **not in the schema**, so the hash-duplicate
+  rule is unreachable.
+- `read_only_webpage` has no `user_prompt`, and `live_page_scanning` has no
+  `oauth_protection` — both feature-gated server-side and absent here.
+- `cloud_storage_provider` exists only on `file_download`, not `file_upload`.
+
+**Remaining**: the `ExpectError` acceptance smoke tests, and verifying the login- and
+data-control rules against the live API — the 60-probe run predates them.
 
 Everything marked impossible stays with the server, and the n/a rows need no work unless
 the schema grows the attribute.

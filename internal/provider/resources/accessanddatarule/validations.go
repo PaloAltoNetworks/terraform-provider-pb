@@ -79,6 +79,10 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		return
 	}
 	validateLoginControls(loginControls, &resp.Diagnostics)
+	validateFormLogin(loginControls, &resp.Diagnostics)
+	validateIdpLogin(loginControls, &resp.Diagnostics)
+	validateSocialLogin(loginControls, &resp.Diagnostics)
+	validatePasskeyLogin(loginControls, &resp.Diagnostics)
 
 	dataControls, d := config.DataControls.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
@@ -86,6 +90,12 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		return
 	}
 	validateDataControls(dataControls, &resp.Diagnostics)
+	validateClipboard(dataControls, &resp.Diagnostics)
+	validateMaliciousFileProtection(dataControls, &resp.Diagnostics)
+	validateScreenshot(dataControls, &resp.Diagnostics)
+	validateWatermarking(dataControls, &resp.Diagnostics)
+	validateDataMasking(dataControls, &resp.Diagnostics)
+	validateSimpleControls(dataControls, &resp.Diagnostics)
 
 	access, d := config.Access.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
@@ -162,6 +172,8 @@ func validateDataControls(dataControls basetypes.ObjectValue, diags *diag.Diagno
 
 	validateFileTypeFilter(fileProtection, "file_download", diags)
 	validateFileTypeFilter(fileProtection, "file_upload", diags)
+	validateFileDirection(fileProtection, "file_download", "before_download", diags)
+	validateFileDirection(fileProtection, "file_upload", "before_upload", diags)
 }
 
 // validateFileTypeFilter reports a file_type_filter that names neither list. The
@@ -700,6 +712,37 @@ func isFalse(v attr.Value) bool {
 	return b.IsNull() || (!b.IsUnknown() && !b.ValueBool())
 }
 
+// listLength counts a list's entries whatever they hold, and reports false when
+// the list is not yet known. A null list is zero entries, which is known.
+// Separate from knownStrings because some lists hold objects: selectors does,
+// and reading it as strings would make a populated list look empty.
+func listLength(v attr.Value) (int, bool) {
+	l, ok := v.(basetypes.ListValue)
+	if !ok || l.IsUnknown() {
+		return 0, false
+	}
+	return len(l.Elements()), true
+}
+
+// knownStrings returns a string list's contents, and false when the list or any
+// entry in it is not yet known. Used by the rules that compare entries rather
+// than count them.
+func knownStrings(v attr.Value) ([]string, bool) {
+	l, ok := v.(basetypes.ListValue)
+	if !ok || l.IsUnknown() {
+		return nil, false
+	}
+	out := make([]string, 0, len(l.Elements()))
+	for _, e := range l.Elements() {
+		s, ok := e.(basetypes.StringValue)
+		if !ok || s.IsNull() || s.IsUnknown() {
+			return nil, false
+		}
+		out = append(out, s.ValueString())
+	}
+	return out, true
+}
+
 // isAbsentIn reports an attribute that is definitely not configured, on an
 // object that may itself be absent. Used by the rules that fire on absence, so
 // an unknown object or an unknown attribute reads as "cannot tell yet" rather
@@ -712,4 +755,693 @@ func isAbsentIn(obj basetypes.ObjectValue, name string) bool {
 		return false
 	}
 	return isNullFor(obj.Attributes()[name])
+}
+
+// --- login controls --------------------------------------------------------
+//
+// Each control is an action with a set of settings that only some actions use.
+// The shape repeats, but the actions differ per control and so does which
+// setting each one permits, so the four are written out rather than driven from
+// a table that would have to restate all of it anyway.
+
+// unusedUnder reports a setting the chosen action ignores.
+func unusedUnder(at path.Path, control, field, action, when string, diags *diag.Diagnostics) {
+	diags.AddAttributeError(at.AtName(field), "Unused "+control+" setting",
+		"login_controls."+control+"."+field+" "+when+", but action is "+
+			strconv.Quote(action)+", which ignores it.")
+}
+
+// validateLoginUserPrompt reports the two rules every login prompt shares. The
+// "0" window is the one that surprises: data controls accept it as "ask again
+// next time", but no console screen can show it on a login prompt, so the API
+// refuses to store it.
+func validateLoginUserPrompt(control basetypes.ObjectValue, at path.Path, name string, diags *diag.Diagnostics) {
+	prompt, ok := nested(control, "user_prompt")
+	if !ok {
+		return
+	}
+	attrs := prompt.Attributes()
+	duration, durationKnown := knownString(attrs["duration_minutes"])
+	if !durationKnown {
+		return
+	}
+	if mode, known := knownString(attrs["mode"]); known && mode == "none" {
+		diags.AddAttributeError(at.AtName("user_prompt").AtName("duration_minutes"),
+			"Unused prompt duration",
+			"login_controls."+name+".user_prompt sets duration_minutes while mode = \"none\", "+
+				"which shows no prompt, so there is no window to keep.")
+	}
+	if duration == "0" {
+		diags.AddAttributeError(at.AtName("user_prompt").AtName("duration_minutes"),
+			"Unsupported prompt duration",
+			"login_controls."+name+".user_prompt sets duration_minutes = \"0\", which a login "+
+				"prompt cannot hold. The shortest supported window is \"10\".\n\nData controls do "+
+				"accept \"0\"; login controls do not.")
+	}
+}
+
+func validateFormLogin(loginControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(loginControls, "form_login")
+	if !ok {
+		return
+	}
+	at := path.Root("login_controls").AtName("form_login")
+	attrs := control.Attributes()
+	validateLoginUserPrompt(control, at, "form_login", diags)
+
+	action, known := knownString(attrs["action"])
+	if !known {
+		return
+	}
+	namesDomains := action == "allowSpecificDomains" || action == "blockSpecificDomains"
+	domains, domainsKnown := listLength(attrs["domains"])
+
+	switch {
+	case namesDomains && domainsKnown && domains == 0:
+		diags.AddAttributeError(at.AtName("domains"), "Missing domains",
+			"login_controls.form_login sets action = "+strconv.Quote(action)+" but names no "+
+				"domains, so the rule would match nothing.")
+	case !namesDomains && domainsKnown && domains > 0:
+		diags.AddAttributeError(at.AtName("domains"), "Unused domains",
+			"login_controls.form_login names domains while action = "+strconv.Quote(action)+
+				", which applies to every domain.")
+	}
+
+	if action == "allowAll" {
+		if isSet(attrs["custom_dialog_text"]) {
+			unusedUnder(at, "form_login", "custom_dialog_text", action, "is shown when a login is stopped", diags)
+		}
+		if isSet(attrs["user_prompt"]) {
+			unusedUnder(at, "form_login", "user_prompt", action, "prompts before a login is stopped", diags)
+		}
+	}
+	if action == "blockAll" {
+		if isTrue(attrs["mfa_required"]) {
+			unusedUnder(at, "form_login", "mfa_required", action, "challenges a login that proceeds", diags)
+		}
+		if isTrue(attrs["account_protection"]) {
+			unusedUnder(at, "form_login", "account_protection", action, "protects a login that proceeds", diags)
+		}
+	}
+	if isTrue(attrs["shared_account_protection"]) && !isTrue(attrs["account_protection"]) &&
+		!attrs["account_protection"].IsUnknown() {
+		diags.AddAttributeError(at.AtName("shared_account_protection"),
+			"Shared account protection without account protection",
+			"login_controls.form_login.shared_account_protection extends account_protection, so it "+
+				"needs account_protection = true.")
+	}
+}
+
+func validateIdpLogin(loginControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(loginControls, "idp_login")
+	if !ok {
+		return
+	}
+	at := path.Root("login_controls").AtName("idp_login")
+	attrs := control.Attributes()
+	validateLoginUserPrompt(control, at, "idp_login", diags)
+
+	// Providers are compared after trimming and lowercasing, so a schema
+	// uniqueItems would miss "Okta.com" against " okta.com ".
+	if providers, known := knownStrings(attrs["providers"]); known {
+		seen := make(map[string]struct{}, len(providers))
+		for _, provider := range providers {
+			normalized := strings.ToLower(strings.TrimSpace(provider))
+			if _, duplicate := seen[normalized]; duplicate {
+				diags.AddAttributeError(at.AtName("providers"), "Duplicate provider",
+					"login_controls.idp_login lists "+strconv.Quote(provider)+" twice. Providers are "+
+						"compared after trimming whitespace and lowercasing.")
+				break
+			}
+			seen[normalized] = struct{}{}
+		}
+	}
+
+	action, known := knownString(attrs["action"])
+	if !known {
+		return
+	}
+	namesProviders := action == "allowSpecific" || action == "blockSpecific"
+	providers, providersKnown := listLength(attrs["providers"])
+
+	switch {
+	case namesProviders && providersKnown && providers == 0:
+		diags.AddAttributeError(at.AtName("providers"), "Missing providers",
+			"login_controls.idp_login sets action = "+strconv.Quote(action)+" but names no "+
+				"providers, so the rule would match nothing.")
+	case !namesProviders && providersKnown && providers > 0:
+		diags.AddAttributeError(at.AtName("providers"), "Unused providers",
+			"login_controls.idp_login names providers while action = "+strconv.Quote(action)+
+				", which applies to every provider.")
+	}
+
+	if action != "allowAll" {
+		return
+	}
+	if isSet(attrs["user_prompt"]) {
+		unusedUnder(at, "idp_login", "user_prompt", action, "prompts before a login is stopped", diags)
+	}
+	if isSet(attrs["custom_dialog_text"]) {
+		unusedUnder(at, "idp_login", "custom_dialog_text", action, "is shown when a login is stopped", diags)
+	}
+}
+
+func validateSocialLogin(loginControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(loginControls, "social_login")
+	if !ok {
+		return
+	}
+	at := path.Root("login_controls").AtName("social_login")
+	attrs := control.Attributes()
+	validateLoginUserPrompt(control, at, "social_login", diags)
+
+	providers, providersKnown := knownStrings(attrs["providers"])
+	googleDomains, googleKnown := knownStrings(attrs["google_allowed_domains"])
+
+	// google_allowed_domains narrows the google provider, so it needs google to
+	// be one of the providers named.
+	if googleKnown && len(googleDomains) > 0 && providersKnown && !slices.Contains(providers, "google") {
+		diags.AddAttributeError(at.AtName("google_allowed_domains"), "Google domains without the Google provider",
+			"login_controls.social_login.google_allowed_domains narrows Google sign-in, so "+
+				"\"google\" has to be one of the providers.")
+	}
+	for _, domain := range googleDomains {
+		if !strings.HasPrefix(domain, "@") || len(domain) < 2 {
+			diags.AddAttributeError(at.AtName("google_allowed_domains"), "Invalid Google domain",
+				"login_controls.social_login.google_allowed_domains lists "+strconv.Quote(domain)+
+					". Each entry is an @-prefixed domain, for example \"@company.com\".")
+			break
+		}
+	}
+
+	action, known := knownString(attrs["action"])
+	if !known {
+		return
+	}
+	switch {
+	case action == "blockSpecific" && providersKnown && len(providers) == 0:
+		diags.AddAttributeError(at.AtName("providers"), "Missing providers",
+			"login_controls.social_login sets action = \"blockSpecific\" but names no providers, "+
+				"so the rule would block nothing.")
+	case action == "allowAll" && providersKnown && len(providers) > 0:
+		diags.AddAttributeError(at.AtName("providers"), "Unused providers",
+			"login_controls.social_login names providers while action = \"allowAll\", which "+
+				"applies to every provider.")
+	}
+
+	if action == "allowAll" {
+		if isSet(attrs["user_prompt"]) {
+			unusedUnder(at, "social_login", "user_prompt", action, "prompts before a login is stopped", diags)
+		}
+		if isSet(attrs["custom_dialog_text"]) {
+			unusedUnder(at, "social_login", "custom_dialog_text", action, "is shown when a login is stopped", diags)
+		}
+	}
+	if action == "blockSpecific" && isTrue(attrs["mfa_required"]) {
+		unusedUnder(at, "social_login", "mfa_required", action, "challenges a login that proceeds", diags)
+	}
+}
+
+func validatePasskeyLogin(loginControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(loginControls, "passkey_login")
+	if !ok {
+		return
+	}
+	at := path.Root("login_controls").AtName("passkey_login")
+	attrs := control.Attributes()
+	validateLoginUserPrompt(control, at, "passkey_login", diags)
+
+	action, known := knownString(attrs["action"])
+	if !known {
+		return
+	}
+	if action == "block" && isTrue(attrs["mfa_required"]) {
+		unusedUnder(at, "passkey_login", "mfa_required", action, "challenges a login that proceeds", diags)
+	}
+	if action != "allow" {
+		return
+	}
+	if isSet(attrs["user_prompt"]) {
+		unusedUnder(at, "passkey_login", "user_prompt", action, "prompts before a login is stopped", diags)
+	}
+	if isSet(attrs["custom_dialog_text"]) {
+		unusedUnder(at, "passkey_login", "custom_dialog_text", action, "is shown when a login is stopped", diags)
+	}
+}
+
+// --- data controls ---------------------------------------------------------
+
+// dataPromptOnly reports a data control's user_prompt that its action ignores,
+// and the duration_minutes rules every data prompt shares. Unlike a login
+// prompt, "0" is a legal window here.
+func dataPromptOnly(control basetypes.ObjectValue, at path.Path, name, allowedAction string, diags *diag.Diagnostics) {
+	prompt, ok := nested(control, "user_prompt")
+	if !ok {
+		return
+	}
+	if action, known := knownString(control.Attributes()["action"]); known && action != allowedAction {
+		diags.AddAttributeError(at.AtName("user_prompt"), "Unused prompt",
+			"data_controls."+name+".user_prompt applies only when action = "+
+				strconv.Quote(allowedAction)+", but it is "+strconv.Quote(action)+".")
+	}
+	promptAttrs := prompt.Attributes()
+	if isAbsent(promptAttrs["duration_minutes"]) {
+		return
+	}
+	if mode, known := knownString(promptAttrs["mode"]); known && mode != "adminApproval" {
+		diags.AddAttributeError(at.AtName("user_prompt").AtName("duration_minutes"),
+			"Unused prompt duration",
+			"data_controls."+name+".user_prompt.duration_minutes is the window an approval "+
+				"lasts, so it applies only when mode = \"adminApproval\"; it is "+
+				strconv.Quote(mode)+".")
+	}
+}
+
+// disabledTakesNothing reports settings configured alongside an action that
+// switches the control off. Shared by the enable/disable controls, which all
+// behave the same way.
+func disabledTakesNothing(control basetypes.ObjectValue, at path.Path, name string, fields []string, diags *diag.Diagnostics) {
+	action, known := knownString(control.Attributes()["action"])
+	if !known || action != "disable" {
+		return
+	}
+	attrs := control.Attributes()
+	for _, field := range fields {
+		if !isSet(attrs[field]) {
+			continue
+		}
+		diags.AddAttributeError(at.AtName(field), "Unused control setting",
+			"data_controls."+name+"."+field+" has no effect while action = \"disable\".")
+	}
+}
+
+func validateClipboard(dataControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	clipboard, ok := nested(dataControls, "clipboard")
+	if !ok {
+		return
+	}
+	at := path.Root("data_controls").AtName("clipboard")
+
+	// A prompt is only meaningful on the restrictive action, and which that is
+	// depends on the direction: blocking a copy-out can be bypassed, and an
+	// allowed paste-in can be warned about.
+	anyActive, allKnown := false, true
+	for _, direction := range []struct{ name, promptAction string }{
+		{"data_out", "block"},
+		{"data_in", "allow"},
+	} {
+		side, ok := nested(clipboard, direction.name)
+		if !ok {
+			continue
+		}
+		validateClipboardDirection(side, at.AtName(direction.name), direction.name, direction.promptAction, diags)
+
+		active := side.Attributes()["active"]
+		if active.IsUnknown() {
+			allKnown = false
+		}
+		if isTrue(active) {
+			anyActive = true
+		}
+	}
+
+	if !anyActive && allKnown {
+		diags.AddAttributeError(at, "Clipboard control does nothing",
+			"data_controls.clipboard sets active = false in both directions, so it governs "+
+				"nothing. Set data_in.active or data_out.active to true, or remove the control.")
+	}
+}
+
+func validateClipboardDirection(side basetypes.ObjectValue, at path.Path, name, promptAction string, diags *diag.Diagnostics) {
+	attrs := side.Attributes()
+	full := "clipboard." + name
+
+	if isFalse(attrs["active"]) && !attrs["active"].IsUnknown() {
+		for _, field := range []string{"action", "exclude_omnibox", "user_prompt", "custom_dialog_text"} {
+			if !isSet(attrs[field]) {
+				continue
+			}
+			diags.AddAttributeError(at.AtName(field), "Unused clipboard setting",
+				"data_controls."+full+"."+field+" has no effect while active = false.")
+		}
+		return
+	}
+	if !isTrue(attrs["active"]) {
+		return
+	}
+
+	if isNullFor(attrs["action"]) {
+		diags.AddAttributeError(at.AtName("action"), "Missing clipboard action",
+			"data_controls."+full+" is active but sets no action, so it does not say what to do.")
+	}
+
+	action, known := knownString(attrs["action"])
+	if !known {
+		return
+	}
+	if action != "block" && isSet(attrs["exclude_omnibox"]) {
+		diags.AddAttributeError(at.AtName("exclude_omnibox"), "Unused clipboard exclusion",
+			"data_controls."+full+".exclude_omnibox exempts the address bar from a block, so it "+
+				"applies only when action = \"block\".")
+	}
+	if prompt, ok := nested(side, "user_prompt"); ok {
+		if mode, modeKnown := knownString(prompt.Attributes()["mode"]); modeKnown && mode != "none" &&
+			action != promptAction {
+			diags.AddAttributeError(at.AtName("user_prompt"), "Unused clipboard prompt",
+				"data_controls."+full+".user_prompt applies only when action = "+
+					strconv.Quote(promptAction)+", but it is "+strconv.Quote(action)+".")
+		}
+		promptAttrs := prompt.Attributes()
+		if isAbsent(promptAttrs["duration_minutes"]) {
+			return
+		}
+		mode, modeKnown := knownString(promptAttrs["mode"])
+		if !modeKnown {
+			return
+		}
+		if mode == "none" {
+			diags.AddAttributeError(at.AtName("user_prompt").AtName("duration_minutes"),
+				"Unused prompt duration",
+				"data_controls."+full+".user_prompt sets duration_minutes while mode = \"none\", "+
+					"which shows no prompt.")
+		} else if mode != "adminApproval" {
+			diags.AddAttributeError(at.AtName("user_prompt").AtName("duration_minutes"),
+				"Unused prompt duration",
+				"data_controls."+full+".user_prompt.duration_minutes is the window an approval "+
+					"lasts, so it applies only when mode = \"adminApproval\".")
+		}
+	}
+}
+
+// scanProfileProviders are the malware providers whose scan configuration lives
+// outside this product, so the rule has to name one. The rest carry their own.
+var scanProfileProviders = []string{"opswatMetaDefenderCore", "yazamtech", "votiro"}
+
+func validateMaliciousFileProtection(dataControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(dataControls, "malicious_file_protection")
+	if !ok {
+		return
+	}
+	at := path.Root("data_controls").AtName("malicious_file_protection")
+	attrs := control.Attributes()
+
+	disabledTakesNothing(control, at, "malicious_file_protection", []string{
+		"detection_action", "provider", "scan_configuration_id", "scan_downloads", "scan_uploads",
+		"block_on_scan_error", "block_oversized_files", "block_unsupported_file_types",
+		"custom_dialog_text",
+	}, diags)
+
+	action, known := knownString(attrs["action"])
+	if !known || action != "enable" {
+		return
+	}
+
+	if isNullFor(attrs["detection_action"]) {
+		diags.AddAttributeError(at.AtName("detection_action"), "Missing detection action",
+			"data_controls.malicious_file_protection is enabled but sets no detection_action, so "+
+				"it does not say what to do with a detection.")
+	}
+	if isNullFor(attrs["provider"]) {
+		diags.AddAttributeError(at.AtName("provider"), "Missing scan provider",
+			"data_controls.malicious_file_protection is enabled but names no provider, so there "+
+				"is nothing to scan with.")
+	}
+	if isFalse(attrs["scan_downloads"]) && isFalse(attrs["scan_uploads"]) &&
+		!attrs["scan_downloads"].IsUnknown() && !attrs["scan_uploads"].IsUnknown() {
+		diags.AddAttributeError(at, "Nothing to scan",
+			"data_controls.malicious_file_protection is enabled but scans neither downloads nor "+
+				"uploads. Set scan_downloads or scan_uploads to true.")
+	}
+
+	if provider, known := knownString(attrs["provider"]); known {
+		needsProfile := slices.Contains(scanProfileProviders, provider)
+		configured := isSet(attrs["scan_configuration_id"])
+		switch {
+		case needsProfile && isNullFor(attrs["scan_configuration_id"]):
+			diags.AddAttributeError(at.AtName("scan_configuration_id"), "Missing scan configuration",
+				"provider "+strconv.Quote(provider)+" is configured outside this product, so "+
+					"data_controls.malicious_file_protection.scan_configuration_id has to name its "+
+					"configuration.")
+		case !needsProfile && configured:
+			diags.AddAttributeError(at.AtName("scan_configuration_id"), "Unused scan configuration",
+				"provider "+strconv.Quote(provider)+" carries its own configuration, so "+
+					"data_controls.malicious_file_protection.scan_configuration_id does not apply.")
+		}
+	}
+
+	// detectOnly reports without stopping anything, so the block-on-* settings
+	// have nothing to act on.
+	if detection, known := knownString(attrs["detection_action"]); known && detection == "detectOnly" {
+		for _, field := range []string{"block_on_scan_error", "block_oversized_files", "block_unsupported_file_types"} {
+			if !isSet(attrs[field]) {
+				continue
+			}
+			diags.AddAttributeError(at.AtName(field), "Blocking under detect-only",
+				"data_controls.malicious_file_protection."+field+" blocks a file, but "+
+					"detection_action = \"detectOnly\" only reports.")
+		}
+	}
+}
+
+func validateScreenshot(dataControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(dataControls, "screenshot")
+	if !ok {
+		return
+	}
+	at := path.Root("data_controls").AtName("screenshot")
+	attrs := control.Attributes()
+	dataPromptOnly(control, at, "screenshot", "allow", diags)
+
+	action, known := knownString(attrs["action"])
+	if !known {
+		return
+	}
+	snipping := attrs["allow_browser_snipping_tool"]
+	shareApps := attrs["allow_specific_screen_share_apps"]
+	appIds, appIdsKnown := listLength(attrs["allowed_application_ids"])
+
+	if action != "allowSpecific" {
+		for _, field := range []string{"allow_browser_snipping_tool", "allow_specific_screen_share_apps"} {
+			if !isSet(attrs[field]) {
+				continue
+			}
+			diags.AddAttributeError(at.AtName(field), "Unused screenshot exception",
+				"data_controls.screenshot."+field+" carves out an exception, so it applies only "+
+					"when action = \"allowSpecific\"; it is "+strconv.Quote(action)+".")
+		}
+		if appIdsKnown && appIds > 0 {
+			diags.AddAttributeError(at.AtName("allowed_application_ids"), "Unused screenshot exception",
+				"data_controls.screenshot.allowed_application_ids applies only when action = "+
+					"\"allowSpecific\"; it is "+strconv.Quote(action)+".")
+		}
+		return
+	}
+
+	if isFalse(snipping) && isFalse(shareApps) && !snipping.IsUnknown() && !shareApps.IsUnknown() {
+		diags.AddAttributeError(at, "No screenshot exception",
+			"data_controls.screenshot sets action = \"allowSpecific\" but carves out no "+
+				"exception, which is the same as blocking. Set allow_browser_snipping_tool or "+
+				"allow_specific_screen_share_apps to true.")
+	}
+	if isTrue(shareApps) && appIdsKnown && appIds == 0 {
+		diags.AddAttributeError(at.AtName("allowed_application_ids"), "Missing allowed applications",
+			"data_controls.screenshot allows specific screen-share apps but names none.")
+	}
+}
+
+func validateWatermarking(dataControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(dataControls, "webpage_watermarking")
+	if !ok {
+		return
+	}
+	at := path.Root("data_controls").AtName("webpage_watermarking")
+
+	action, known := knownString(control.Attributes()["action"])
+	if known && action == "disable" && isSet(control.Attributes()["settings"]) {
+		diags.AddAttributeError(at.AtName("settings"), "Unused watermark settings",
+			"data_controls.webpage_watermarking.settings style a watermark that action = "+
+				"\"disable\" does not draw.")
+	}
+
+	settings, ok := nested(control, "settings")
+	if !ok {
+		return
+	}
+	attrs := settings.Attributes()
+	logo, text, qr := attrs["show_company_logo"], attrs["show_text_details"], attrs["show_qr_code"]
+	if logo.IsUnknown() || text.IsUnknown() || qr.IsUnknown() {
+		return
+	}
+
+	// The API reads these three against the stored rule, not the request, so it
+	// can reject an update that only turns one off. Only the case that is wrong
+	// on the configuration alone is reported here.
+	if isSet(logo) && isSet(text) && isSet(qr) && !isTrue(logo) && !isTrue(text) && !isTrue(qr) {
+		diags.AddAttributeError(at.AtName("settings"), "Watermark shows nothing",
+			"data_controls.webpage_watermarking.settings turn off show_company_logo, "+
+				"show_text_details and show_qr_code, leaving an empty watermark. Set at least one.")
+	}
+}
+
+func validateDataMasking(dataControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	control, ok := nested(dataControls, "webpage_data_masking")
+	if !ok {
+		return
+	}
+	at := path.Root("data_controls").AtName("webpage_data_masking")
+	attrs := control.Attributes()
+
+	disabledTakesNothing(control, at, "webpage_data_masking",
+		[]string{"mask_type", "visible_character_count", "user_prompt"}, diags)
+	dataPromptOnly(control, at, "webpage_data_masking", "enable", diags)
+
+	if action, known := knownString(attrs["action"]); known && action == "disable" {
+		return
+	}
+	if isAbsent(attrs["visible_character_count"]) {
+		return
+	}
+	maskType, known := knownString(attrs["mask_type"])
+	switch {
+	case isNullFor(attrs["mask_type"]):
+		diags.AddAttributeError(at.AtName("visible_character_count"), "Visible characters without a mask type",
+			"data_controls.webpage_data_masking.visible_character_count says how much of a value "+
+				"to leave showing, so it needs mask_type = \"showFirst\" or \"showLast\".")
+	case known && maskType == "maskAll":
+		diags.AddAttributeError(at.AtName("visible_character_count"), "Visible characters under maskAll",
+			"data_controls.webpage_data_masking.mask_type = \"maskAll\" hides the whole value, so "+
+				"visible_character_count has nothing to leave showing.")
+	}
+}
+
+// simpleControls are the enable/disable and allow/block controls whose only
+// rule is that the off action takes no settings.
+var simpleControls = []struct {
+	name     string
+	disabled string
+	fields   []string
+}{
+	{"typing_guard", "disable", []string{"user_prompt", "custom_dialog_text"}},
+	{"read_only_webpage", "disable", []string{"allow_login_forms", "custom_dialog_text"}},
+	{"live_page_scanning", "disable", []string{"custom_dialog_text"}},
+}
+
+func validateSimpleControls(dataControls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	for _, c := range simpleControls {
+		control, ok := nested(dataControls, c.name)
+		if !ok {
+			continue
+		}
+		at := path.Root("data_controls").AtName(c.name)
+		disabledTakesNothing(control, at, c.name, c.fields, diags)
+		if c.name == "typing_guard" {
+			dataPromptOnly(control, at, c.name, "enable", diags)
+		}
+	}
+
+	if control, ok := nested(dataControls, "print"); ok {
+		at := path.Root("data_controls").AtName("print")
+		dataPromptOnly(control, at, "print", "allow", diags)
+	}
+
+	// A dialog explains a block, so an allow has nothing to explain.
+	if control, ok := nested(dataControls, "gen_aiprompt"); ok {
+		if action, known := knownString(control.Attributes()["action"]); known && action == "allow" &&
+			isSet(control.Attributes()["custom_dialog_text"]) {
+			diags.AddAttributeError(path.Root("data_controls").AtName("gen_aiprompt").AtName("custom_dialog_text"),
+				"Unused dialog text",
+				"data_controls.gen_aiprompt.custom_dialog_text explains a block, but action = \"allow\".")
+		}
+	}
+
+	// selectors name the page elements to remove, so enabling without them
+	// removes nothing and disabling with them keeps a list that never applies.
+	if control, ok := nested(dataControls, "web_user_interaction"); ok {
+		at := path.Root("data_controls").AtName("web_user_interaction")
+		attrs := control.Attributes()
+		action, known := knownString(attrs["action"])
+		selectors, selectorsKnown := listLength(attrs["selectors"])
+		switch {
+		case known && action == "enable" && selectorsKnown && selectors == 0:
+			diags.AddAttributeError(at.AtName("selectors"), "Missing selectors",
+				"data_controls.web_user_interaction is enabled but names no selectors, so it "+
+					"removes nothing.")
+		case known && action == "disable" && selectorsKnown && selectors > 0:
+			diags.AddAttributeError(at.AtName("selectors"), "Unused selectors",
+				"data_controls.web_user_interaction names selectors while action = \"disable\".")
+		}
+	}
+}
+
+// validateFileDirection reports the rules on one direction of file_protection.
+// before is the name of the direction's pre-action block, which differs by
+// direction and carries the prompt.
+func validateFileDirection(fileProtection basetypes.ObjectValue, direction, before string, diags *diag.Diagnostics) {
+	side, ok := nested(fileProtection, direction)
+	if !ok {
+		return
+	}
+	at := path.Root("data_controls").AtName("file_protection").AtName(direction)
+	attrs := side.Attributes()
+	full := "file_protection." + direction
+
+	action, known := knownString(attrs["action"])
+
+	// cloud_storage_provider names where a saved file goes, so it only exists on
+	// the download side and only for the action that saves one.
+	if _, hasProvider := attrs["cloud_storage_provider"]; hasProvider && known {
+		switch {
+		case action == "saveToOrganizationStorage" && isNullFor(attrs["cloud_storage_provider"]):
+			diags.AddAttributeError(at.AtName("cloud_storage_provider"), "Missing storage provider",
+				"data_controls."+full+" saves to organization storage but names no "+
+					"cloud_storage_provider, so there is nowhere to save to.")
+		case action != "saveToOrganizationStorage" && isSet(attrs["cloud_storage_provider"]):
+			diags.AddAttributeError(at.AtName("cloud_storage_provider"), "Unused storage provider",
+				"data_controls."+full+".cloud_storage_provider applies only when action = "+
+					"\"saveToOrganizationStorage\"; it is "+strconv.Quote(action)+".")
+		}
+	}
+
+	prompt := basetypes.ObjectValue{}
+	hasPrompt := false
+	if beforeBlock, ok := nested(side, before); ok {
+		prompt, hasPrompt = nested(beforeBlock, "user_prompt")
+	}
+
+	promptActive := false
+	if hasPrompt {
+		if mode, modeKnown := knownString(prompt.Attributes()["mode"]); modeKnown && mode != "none" {
+			promptActive = true
+		}
+		promptAttrs := prompt.Attributes()
+		promptAt := at.AtName(before).AtName("user_prompt")
+		if !isAbsent(promptAttrs["duration_minutes"]) {
+			if mode, modeKnown := knownString(promptAttrs["mode"]); modeKnown {
+				if mode == "none" {
+					diags.AddAttributeError(promptAt.AtName("duration_minutes"), "Unused prompt duration",
+						"data_controls."+full+"."+before+".user_prompt sets duration_minutes while "+
+							"mode = \"none\", which shows no prompt.")
+				} else if mode != "adminApproval" {
+					diags.AddAttributeError(promptAt.AtName("duration_minutes"), "Unused prompt duration",
+						"data_controls."+full+"."+before+".user_prompt.duration_minutes is the window "+
+							"an approval lasts, so it applies only when mode = \"adminApproval\".")
+				}
+			}
+		}
+	}
+
+	if !known {
+		return
+	}
+	if action == "block" && promptActive {
+		diags.AddAttributeError(at.AtName(before).AtName("user_prompt"), "Prompt on a blocked transfer",
+			"data_controls."+full+"."+before+".user_prompt asks before the transfer, but action = "+
+				"\"block\" stops it outright.")
+	}
+	// The dialog is shown when a transfer is stopped, or alongside a prompt.
+	if isSet(attrs["custom_dialog_text"]) && action != "block" && !promptActive {
+		diags.AddAttributeError(at.AtName("custom_dialog_text"), "Unused dialog text",
+			"data_controls."+full+".custom_dialog_text is shown when a transfer is blocked or "+
+				"prompted, but action = "+strconv.Quote(action)+" and no prompt is configured.")
+	}
 }
