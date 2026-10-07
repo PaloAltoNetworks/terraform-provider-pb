@@ -1,0 +1,55 @@
+internal/generated/resource_sign_in_rule/sign_in_rule_resource_gen.go
+  s_52475c65e75587::t_ae31ba1151c0b4 79-80,205-206,216-217
+internal/generated/datasource_customization_rule/customization_rule_data_source_gen.go
+  s_52475c65e75587::t_ae31ba1151c0b4 1591-1592,1688-1689,1694-1695
+scripts/transforms/flatten_allof.py
+  s_52475c65e75587::t_e84b23cc31e3c4 23-29,45
+  s_52475c65e75587::t_52c012f92c9f20 31-39
+  s_52475c65e75587::t_8fd341aed832dc 61,63
+  s_52475c65e75587::t_2754254a790ed4 30
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  s_52475c65e75587::t_8fd341aed832dc 534-536,582-584,636-638,684-686,732-734
+  s_52475c65e75587::t_ae31ba1151c0b4 3708-3709,3834-3835,3845-3846
+provider_code_spec.json
+  s_52475c65e75587::t_ae31ba1151c0b4 2516,2627,2637,4831,4942,4952,10974,11085,11095,11450,11561,11571,18033,18232,18264,22174,22373,22405,27446,27645,27677,28009,28208,28240
+  s_52475c65e75587::t_8fd341aed832dc 333,367,408,442,476
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_52475c65e75587::t_ae31ba1151c0b4 2412-2413,2538-2539,2549-2550
+docs/resources/access_and_data_rule.md
+  s_52475c65e75587::t_437709a99afe4c 1231,1240,1249
+  s_52475c65e75587::t_ae31ba1151c0b4 1221,1258-1259
+internal/generated/datasource_access_and_data_rule/access_and_data_rule_data_source_gen.go
+  s_52475c65e75587::t_8fd341aed832dc 300-301,333-334,371-372,404-405,437-438
+  s_52475c65e75587::t_ae31ba1151c0b4 2292-2293,2389-2390,2395-2396
+docs/resources/sign_in_rule.md
+  s_52475c65e75587::t_ae31ba1151c0b4 61,98-99
+  s_52475c65e75587::t_437709a99afe4c 71,80,89
+docs/data-sources/access_and_data_rule.md
+  s_52475c65e75587::t_437709a99afe4c 1125,1134,1143
+  s_52475c65e75587::t_ae31ba1151c0b4 1115,1152-1153
+docs/data-sources/sign_in_rule.md
+  s_52475c65e75587::t_ae31ba1151c0b4 48,85-86
+  s_52475c65e75587::t_437709a99afe4c 58,67,76
+internal/generated/datasource_sign_in_rule/sign_in_rule_data_source_gen.go
+  s_52475c65e75587::t_ae31ba1151c0b4 58-59,155-156,161-162
+internal/generated/datasource_security_rule/security_rule_data_source_gen.go
+  s_52475c65e75587::t_ae31ba1151c0b4 1457-1458,1554-1555,1560-1561
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_52475c65e75587::t_ae31ba1151c0b4 2230-2231,2356-2357,2367-2368
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "73468d4c2de30a2aa4becbf0431db5a4d4cfea76",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
