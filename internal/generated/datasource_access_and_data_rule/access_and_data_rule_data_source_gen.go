@@ -297,8 +297,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_group_ids": schema.ListAttribute{
-										ElementType: types.StringType,
-										Computed:    true,
+										ElementType:         types.StringType,
+										Computed:            true,
+										Description:         "A collection of up to 1000 unique Pulid strings.",
+										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 									},
 								},
 								CustomType: SpecificType{
@@ -330,8 +332,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType: types.StringType,
-										Computed:    true,
+										ElementType:         types.StringType,
+										Computed:            true,
+										Description:         "A collection of up to 1000 unique Pulid strings.",
+										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 									},
 								},
 								CustomType: Specific_Type{
@@ -368,8 +372,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType: types.StringType,
-										Computed:    true,
+										ElementType:         types.StringType,
+										Computed:            true,
+										Description:         "A collection of up to 1000 unique Pulid strings.",
+										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 									},
 								},
 								CustomType: Specific__Type{
@@ -401,8 +407,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType: types.StringType,
-										Computed:    true,
+										ElementType:         types.StringType,
+										Computed:            true,
+										Description:         "A collection of up to 1000 unique Pulid strings.",
+										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 									},
 								},
 								CustomType: Specific___Type{
@@ -434,8 +442,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"application_ids": schema.ListAttribute{
-										ElementType: types.StringType,
-										Computed:    true,
+										ElementType:         types.StringType,
+										Computed:            true,
+										Description:         "A collection of up to 1000 unique Pulid strings.",
+										MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 									},
 									"urls": schema.ListAttribute{
 										ElementType:         types.StringType,
@@ -2287,8 +2297,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 					"device_groups": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"device_groups": schema.ListAttribute{
-								ElementType: types.StringType,
-								Computed:    true,
+								ElementType:         types.StringType,
+								Computed:            true,
+								Description:         "A collection of up to 1000 unique Pulid strings.",
+								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 							},
 							"is_any": schema.BoolAttribute{
 								Computed:            true,
@@ -2313,8 +2325,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any locations are included in the scope. If isAny is set to true, no other fields should be present, and all locations will be included in the scope. If isAny is set to false, the final scope must contain at least one location.",
 							},
 							"locations": schema.ListAttribute{
-								ElementType: types.StringType,
-								Computed:    true,
+								ElementType:         types.StringType,
+								Computed:            true,
+								Description:         "Full list of locations for replacement.",
+								MarkdownDescription: "Full list of locations for replacement.",
 							},
 						},
 						CustomType: LocationsType{
@@ -2334,8 +2348,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.",
 							},
 							"private_ips": schema.ListAttribute{
-								ElementType: types.StringType,
-								Computed:    true,
+								ElementType:         types.StringType,
+								Computed:            true,
+								Description:         "Full list of private IP addresses for replacement.",
+								MarkdownDescription: "Full list of private IP addresses for replacement.",
 							},
 						},
 						CustomType: PrivateIpsType{
@@ -2355,8 +2371,10 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.",
 							},
 							"public_ips": schema.ListAttribute{
-								ElementType: types.StringType,
-								Computed:    true,
+								ElementType:         types.StringType,
+								Computed:            true,
+								Description:         "Full list of public IP addresses for replacement.",
+								MarkdownDescription: "Full list of public IP addresses for replacement.",
 							},
 						},
 						CustomType: PublicIpsType{
@@ -2376,12 +2394,16 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any users or user groups are included in the scope. If isAny is set to true, no other fields should be present, and all users and user groups will be included in the scope. If isAny is set to false, the final scope must contain at least one user or user group.",
 							},
 							"user_groups": schema.ListAttribute{
-								ElementType: types.StringType,
-								Computed:    true,
+								ElementType:         types.StringType,
+								Computed:            true,
+								Description:         "A collection of up to 1000 unique Pulid strings.",
+								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 							},
 							"users": schema.ListAttribute{
-								ElementType: types.StringType,
-								Computed:    true,
+								ElementType:         types.StringType,
+								Computed:            true,
+								Description:         "A collection of up to 1000 unique Pulid strings.",
+								MarkdownDescription: "A collection of up to 1000 unique Pulid strings.",
 							},
 						},
 						CustomType: UsersType{

@@ -330,7 +330,8 @@
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "description": "A collection of up to 1000 unique Pulid strings."
                               }
                             }
                           ],
@@ -364,7 +365,8 @@
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "description": "A collection of up to 1000 unique Pulid strings."
                               }
                             }
                           ],
@@ -405,7 +407,8 @@
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "description": "A collection of up to 1000 unique Pulid strings."
                               }
                             }
                           ],
@@ -439,7 +442,8 @@
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "description": "A collection of up to 1000 unique Pulid strings."
                               }
                             }
                           ],
@@ -473,7 +477,8 @@
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
-                                }
+                                },
+                                "description": "A collection of up to 1000 unique Pulid strings."
                               }
                             },
                             {
@@ -2512,7 +2517,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -2544,7 +2550,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of locations for replacement."
                         }
                       }
                     ],
@@ -2569,7 +2576,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of private IP addresses for replacement."
                         }
                       }
                     ],
@@ -2594,7 +2602,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of public IP addresses for replacement."
                         }
                       }
                     ],
@@ -2619,7 +2628,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -2628,7 +2638,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       }
                     ],
@@ -4821,7 +4832,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -4853,7 +4865,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of locations for replacement."
                         }
                       }
                     ],
@@ -4878,7 +4891,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of private IP addresses for replacement."
                         }
                       }
                     ],
@@ -4903,7 +4917,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of public IP addresses for replacement."
                         }
                       }
                     ],
@@ -4928,7 +4943,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -4937,7 +4953,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       }
                     ],
@@ -10958,7 +10975,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -10990,7 +11008,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of locations for replacement."
                         }
                       }
                     ],
@@ -11015,7 +11034,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of private IP addresses for replacement."
                         }
                       }
                     ],
@@ -11040,7 +11060,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of public IP addresses for replacement."
                         }
                       }
                     ],
@@ -11065,7 +11086,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -11074,7 +11096,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       }
                     ],
@@ -11428,7 +11451,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -11460,7 +11484,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of locations for replacement."
                         }
                       }
                     ],
@@ -11485,7 +11510,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of private IP addresses for replacement."
                         }
                       }
                     ],
@@ -11510,7 +11536,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "Full list of public IP addresses for replacement."
                         }
                       }
                     ],
@@ -11535,7 +11562,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       },
                       {
@@ -11544,7 +11572,8 @@
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
-                          }
+                          },
+                          "description": "A collection of up to 1000 unique Pulid strings."
                         }
                       }
                     ],
@@ -13023,6 +13052,7 @@
                                 "element_type": {
                                   "string": {}
                                 },
+                                "description": "A collection of up to 1000 unique Pulid strings.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -13091,6 +13121,7 @@
                                 "element_type": {
                                   "string": {}
                                 },
+                                "description": "A collection of up to 1000 unique Pulid strings.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -13166,6 +13197,7 @@
                                 "element_type": {
                                   "string": {}
                                 },
+                                "description": "A collection of up to 1000 unique Pulid strings.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -13234,6 +13266,7 @@
                                 "element_type": {
                                   "string": {}
                                 },
+                                "description": "A collection of up to 1000 unique Pulid strings.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -13302,6 +13335,7 @@
                                 "element_type": {
                                   "string": {}
                                 },
+                                "description": "A collection of up to 1000 unique Pulid strings.",
                                 "validators": [
                                   {
                                     "custom": {
@@ -18006,6 +18040,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -18060,6 +18095,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of locations for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -18107,6 +18143,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of private IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -18154,6 +18191,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of public IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -18201,6 +18239,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -18232,6 +18271,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -22141,6 +22181,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -22195,6 +22236,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of locations for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -22242,6 +22284,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of private IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -22289,6 +22332,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of public IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -22336,6 +22380,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -22367,6 +22412,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -27407,6 +27453,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -27461,6 +27508,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of locations for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -27508,6 +27556,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of private IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -27555,6 +27604,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of public IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -27602,6 +27652,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -27633,6 +27684,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -27964,6 +28016,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -28018,6 +28071,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of locations for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -28065,6 +28119,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of private IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -28112,6 +28167,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "Full list of public IP addresses for replacement.",
                           "validators": [
                             {
                               "custom": {
@@ -28159,6 +28215,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {
@@ -28190,6 +28247,7 @@
                           "element_type": {
                             "string": {}
                           },
+                          "description": "A collection of up to 1000 unique Pulid strings.",
                           "validators": [
                             {
                               "custom": {

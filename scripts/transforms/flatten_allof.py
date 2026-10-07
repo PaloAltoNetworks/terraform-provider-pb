@@ -52,9 +52,11 @@ def merge_allof(node, depth, stack):
                 required.append(r)
         if m.get('type') and m['type'] != 'object' and merged_type is None:
             merged_type = m['type']
-        for k in SCALAR_KEYS:
-            if k in m and k not in extra:
-                extra[k] = m[k]
+        for k, v in m.items():
+            if k in ('allOf','oneOf','anyOf','not','discriminator','properties','required','$ref','type'):
+                continue
+            if k not in extra:
+                extra[k] = v
     result = dict(base)                       # keep siblings (description, etc.)
     if props:                                  # object composition
         result['type'] = 'object'
