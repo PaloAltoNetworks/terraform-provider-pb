@@ -1,0 +1,37 @@
+scripts/transforms/flatten_allof.py
+  s_52475c65e75587::t_be6c3704eb3215 55-59
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 2409-2413,2445-2449,2475-2479,2505-2509,2535-2539,2546-2550
+internal/generated/datasource_sign_in_rule/sign_in_rule_data_source_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 56-59,84-87,107-110,130-133,153-156,159-162
+internal/generated/resource_sign_in_rule/sign_in_rule_resource_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 76-80,112-116,142-146,172-176,202-206,213-217
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 534-538,584-588,640-644,690-694,740-744,3715-3719,3751-3755,3781-3785,3811-3815,3841-3845,3852-3856
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 2227-2231,2263-2267,2293-2297,2323-2327,2353-2357,2364-2368
+provider_code_spec.json
+  s_52475c65e75587::t_be6c3704eb3215 333-334,368-369,410-411,445-446,480-481,2520-2521,2553-2554,2579-2580,2605-2606,2631-2632,2641-2642,4835-4836,4868-4869,4894-4895,4920-4921,4946-4947,4956-4957,10978-10979,11011-11012,11037-11038,11063-11064,11089-11090,11099-11100,11454-11455,11487-11488,11513-11514,11539-11540,11565-11566,11575-11576,13055,13124,13200,13269,13338,18043,18098,18146,18194,18242,18274,22184,22239,22287,22335,22383,22415,27456,27511,27559,27607,27655,27687,28019,28074,28122,28170,28218,28250
+internal/generated/datasource_security_rule/security_rule_data_source_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 1455-1458,1483-1486,1506-1509,1529-1532,1552-1555,1558-1561
+internal/generated/datasource_access_and_data_rule/access_and_data_rule_data_source_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 300-303,335-338,375-378,410-413,445-448,2300-2303,2328-2331,2351-2354,2374-2377,2397-2400,2403-2406
+internal/generated/datasource_customization_rule/customization_rule_data_source_gen.go
+  s_52475c65e75587::t_be6c3704eb3215 1589-1592,1617-1620,1640-1643,1663-1666,1686-1689,1692-1695
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "330c5a9b7e33d3f0792b644a1a252c580fb5b9b4",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
