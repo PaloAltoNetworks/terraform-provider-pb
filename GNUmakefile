@@ -46,6 +46,18 @@ test:
 testacc:
 	TF_ACC=1 go test -v -cover -timeout 120m -count=1 ./...
 
+# Delete what a failed acceptance run left in the tenant. Only objects whose
+# name carries the acctest.NamePrefix are touched, so this cannot remove
+# anything the suite did not create. Needs the same credentials as testacc.
+# Only the two packages that register sweepers, and -p 1 so they do not run
+# concurrently: a sweep deleting rules while another package's acceptance tests
+# are using them fails those tests.
+sweep:
+	TF_ACC=1 go test -v -timeout 30m -p 1 \
+		./internal/provider/resources/accessanddatarule \
+		./internal/provider/resources/signinrule \
+		-sweep=all
+
 # Scaffold a resource or data source package: pick from what generator_config.yml
 # declares and the filesystem says is not yet implemented. Run generate-schemas
 # first — pbgen refuses to scaffold something with no generated schema.
@@ -55,4 +67,4 @@ testacc:
 new:
 	go run ./cmd/pbgen new
 
-.PHONY: fmt lint test testacc build install generate generate-schemas new
+.PHONY: fmt lint test testacc sweep build install generate generate-schemas new
