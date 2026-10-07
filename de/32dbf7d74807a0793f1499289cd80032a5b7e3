@@ -1,0 +1,33 @@
+internal/provider/resources/accessanddatarule/plan.go
+  s_52475c65e75587::t_24f916c29e7a38 12-14,16-18
+internal/provider/acctest/sweep.go
+  s_52475c65e75587::t_24f916c29e7a38 18-20,32,39-40
+internal/provider/resources/accessanddatarule/validations.go
+  s_52475c65e75587::t_4eb2f24882309f 23,25-27,113-114,192-193,205-206,225-226,245-246,365-366,441,448-449,455-456,595-596,623,625,628,631,647,656-657,666,683-684,704,921,1058,1295
+scripts/transforms/flatten_allof.py
+  s_52475c65e75587::t_76a025c778fd02 23-25,29-30
+internal/provider/resources/accessanddatarule/body.go
+  s_52475c65e75587::t_6732fc404be29e 17-19,22,25,76,92-93,107-108,129-130
+internal/provider/resources/accessanddatarule/dlpprofile.go
+  s_52475c65e75587::t_24f916c29e7a38 8-10,16,18
+internal/provider/shared/scope_validation.go
+  s_52475c65e75587::t_2ab91ba432e544 21-22,24-25,88-89,118-119,141-142,175-176,221
+internal/provider/resources/accessanddatarule/state.go
+  s_52475c65e75587::t_9071504deebfe4 19,64-65,73-74,141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "de32dbf7d74807a0793f1499289cd80032a5b7e3",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
