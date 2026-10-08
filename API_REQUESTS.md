@@ -78,8 +78,8 @@ Nothing legal today becomes illegal. Cost is `OptBool` -> `OptNilBool` in
 `AccessAndDataTracking.yaml`, an ogen regenerate, and a null-tolerance branch in the
 two validators.
 
-**Current status:** not requested. Worked around provider-side instead — see
-KNOWN_ISSUES.md #2. The workaround is a scoped resource-level plan modifier and it
+**Current status:** not requested. Worked around provider-side instead, with a
+scoped resource-level plan modifier. The workaround
 carries real costs (an attribute removed from configuration inside a pinned subtree
 does not take effect), so this ask is still worth doing.
 

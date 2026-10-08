@@ -16,7 +16,7 @@ import (
 //
 // Never put a framework type (types.String and friends) in here. It marshals as
 // the framework's internal struct and the API answers
-// `decode field "name": unexpected byte 123 '{'` — see KNOWN_ISSUES.md #10.
+// `decode field "name": unexpected byte 123 '{'` — a value left unknown after apply fails the apply.
 // body_test.go asserts the produced JSON for exactly this reason.
 type Body struct {
 	Name        string            `json:"name"`

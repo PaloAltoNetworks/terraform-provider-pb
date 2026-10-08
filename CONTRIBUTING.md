@@ -279,8 +279,7 @@ because `core/acctest` imports the provider registry, which imports the resource
 ### The four standard tests
 
 `pbgen` writes four acceptance tests into every new resource package. They are
-not a generic checklist — each is a bug this provider has shipped, recorded in
-`KNOWN_ISSUES.md`:
+not a generic checklist — each is a bug this provider has shipped:
 
 | Test | Catches |
 | --- | --- |
@@ -303,7 +302,7 @@ working around it. Fill in the configurations and state checks, then delete the
 The generated tests use `resource.Test`, so they run one after another.
 Switching one to `resource.ParallelTest` is a per-resource decision: policy rules
 cannot, because creating them concurrently in one tenant makes the API fail with
-`INTERNAL_ERROR` (`KNOWN_ISSUES.md` #1).
+`INTERNAL_ERROR` — the API fails some concurrent rule creates.
 
 ### The schema lint
 

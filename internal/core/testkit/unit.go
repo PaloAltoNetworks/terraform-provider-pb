@@ -60,7 +60,7 @@ func Attribute(t *testing.T, s schema.Schema, dotted string) schema.Attribute {
 // (`decode field "name": unexpected byte 123 '{'`), an attribute the
 // practitioner did not set is emitted as null instead of being omitted, and a
 // json tag that does not match the API's camelCase is silently dropped.
-// See KNOWN_ISSUES.md #10.
+// Leaving a value unknown after apply fails the apply.
 func AssertBodyJSON(t *testing.T, body any, wantJSON string) {
 	t.Helper()
 

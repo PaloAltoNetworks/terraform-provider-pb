@@ -119,7 +119,7 @@ Nesting fixes membership but not numbering: a section at priority 2 whose rule
 is at 5, with other rules at 3 and 4, splits the section. `Validate` rejects it.
 
 **Do not run this in parallel with rule writes.** The API rejects concurrent
-policy writes (`KNOWN_ISSUES.md` #1). Referencing rule ids from the blocks gives
+policy writes: the API fails some concurrent rule creates. Referencing rule ids from the blocks gives
 Terraform the dependency edge it needs to order them, which the example above
 does deliberately — a hardcoded id string would not. Use `-parallelism=1` when
 in doubt.

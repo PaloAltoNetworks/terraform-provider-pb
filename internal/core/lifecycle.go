@@ -74,7 +74,7 @@ func Failed(diags *diag.Diagnostics, verb, label, id string, err error) {
 // It has its own helper because the wording matters: the object exists and the
 // state entry does not, and a practitioner who reads a plain "error reading"
 // deletes the state file to start clean, which makes the orphan permanent.
-// See KNOWN_ISSUES.md #10.
+// Leaving a value unknown after apply fails the apply.
 func OrphanedAfterCreate(diags *diag.Diagnostics, label, id string, err error) {
 	diags.AddError(
 		"Created "+label+" but could not read it back",

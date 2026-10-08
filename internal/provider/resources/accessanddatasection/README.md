@@ -45,7 +45,7 @@ comes back.
 
 **`configurationVersion` is ignored too.** It is a query parameter on the GET,
 and `tfplugingen-openapi` turns query parameters into attributes — see
-`KNOWN_ISSUES.md` #11.
+it is a query parameter the generator turns into an attribute.
 
 **`priority` is Computed only, and must stay that way.** The server reassigns it
 whenever anything above the section moves, so a `UseStateForUnknown` on it would
