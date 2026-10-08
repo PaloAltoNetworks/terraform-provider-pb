@@ -1,0 +1,163 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package securitysection
+
+import (
+	"context"
+	"errors"
+
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
+	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_section"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+)
+
+const Label = "Security Section"
+
+var (
+	_ resource.Resource                = (*Resource)(nil)
+	_ resource.ResourceWithConfigure   = (*Resource)(nil)
+	_ resource.ResourceWithImportState = (*Resource)(nil)
+)
+
+func NewResource() resource.Resource { return &Resource{} }
+
+// Sequencing only: HTTP is in client.go, conversions in body.go and state.go.
+type Resource struct {
+	client API
+}
+
+func (r *Resource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
+	resp.TypeName = req.ProviderTypeName + "_security_section"
+}
+
+func (r *Resource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	resp.Schema = Schema(ctx)
+}
+
+func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
+	c, ok := core.HTTPClient[*client.Client](req.ProviderData, &resp.Diagnostics)
+	if !ok {
+		return
+	}
+	r.client = API{http: c}
+}
+
+func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var plan gen.SecuritySectionModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	body := BodyFromPlan(ctx, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	id, err := r.client.Create(ctx, body)
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "creating", Label, "", err)
+		return
+	}
+
+	api, err := r.client.Read(ctx, id)
+	if err != nil {
+		core.OrphanedAfterCreate(&resp.Diagnostics, Label, id, err)
+		return
+	}
+
+	// Fold into the plan, not a zero model, so write-only attributes survive.
+	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	core.SetState(ctx, &resp.State, &state, Label, "create", &resp.Diagnostics)
+}
+
+func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	var current gen.SecuritySectionModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	id := current.Id.ValueString()
+	api, err := r.client.Read(ctx, id)
+	if errors.Is(err, client.ErrNotFound) {
+		core.DropFromState(ctx, &resp.State, Label, id)
+		return
+	}
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "reading", Label, id, err)
+		return
+	}
+
+	state := StateFromAPI(ctx, api, current, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+}
+
+func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	var plan, current gen.SecuritySectionModel
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	body := BodyFromPlan(ctx, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// From prior state: Computed, so the plan may carry it as unknown.
+	id := current.Id.ValueString()
+	if err := r.client.Update(ctx, id, body); err != nil {
+		core.Failed(&resp.Diagnostics, "updating", Label, id, err)
+		return
+	}
+
+	api, err := r.client.Read(ctx, id)
+	if err != nil {
+		core.StaleAfterUpdate(&resp.Diagnostics, Label, id, err)
+		return
+	}
+
+	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	core.SetState(ctx, &resp.State, &state, Label, "update", &resp.Diagnostics)
+}
+
+func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var current gen.SecuritySectionModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	id := current.Id.ValueString()
+	err := r.client.Delete(ctx, id)
+	if errors.Is(err, client.ErrNotFound) {
+		return // already gone: the desired end state
+	}
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "deleting", Label, id, err)
+	}
+}
+
+func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+}
+
+// Nothing to ignore: the API returns every attribute it accepts.
+func ImportIgnores() []string { return nil }
+
+// No ModifyPlan: there are no Optional+Computed attributes to pin.

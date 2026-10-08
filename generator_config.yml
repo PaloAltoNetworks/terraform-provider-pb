@@ -454,6 +454,8 @@ resources:
         - metadata
         - provider
         - configurationVersion
+        - positioning
+        - priority
     terraform:
       read_only_attrs: [id]
 
