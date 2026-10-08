@@ -1,19 +1,12 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-// Acceptance tests live in the external test package so they can use
-// internal/provider/acctest, which imports the provider registry. Keeping them here
-// rather than in package securitysection is what avoids an import cycle.
+// External test package: internal/provider/acctest imports the provider
+// registry, so keeping these here avoids an import cycle.
 //
-// The four standard tests — CRUD, import, drift, disappears — are not a generic
-// checklist. Each is a bug this provider has shipped; the comment on each says
-// which. They are written out here rather than hidden behind a helper so that
-// adapting one is ordinary editing.
-//
-// They use resource.Test, so the cases run one after another. Switching to
-// resource.ParallelTest is a per-resource decision: policy rules cannot, because
-// creating them concurrently in one tenant makes the API fail with
-// INTERNAL_ERROR: the API fails some concurrent rule creates.
+// The four standard tests are each a bug this provider has shipped; the comment
+// on each says which. resource.Test, not ParallelTest — the API fails some
+// concurrent policy creates with INTERNAL_ERROR.
 package securitysection_test
 
 import (
@@ -39,14 +32,10 @@ const (
 	typeName = "pb_security_section"
 )
 
-// CRUD walks the full cycle: create, read, update, read, delete, read.
-//
-// Only create and update are steps in the ordinary sense. Each read is the
-// refresh Terraform runs after an apply, asserted as an empty plan — a resource
-// whose Optional+Computed attributes go unknown on every plan never converges
-// (the plan settles only via the plan modifier). Delete and the read after it
-// are the framework's teardown
-// and checkDestroy, which asks the API directly whether the object survived.
+// Create, read, update, read, delete, read. Each read is the refresh after an
+// apply, asserted as an empty plan: a resource whose Optional+Computed
+// attributes go unknown every plan never converges. Delete and the last read
+// are the framework's teardown and checkDestroy.
 func TestAccSecuritySection_CRUD(t *testing.T) {
 	name := acctest.RandName()
 
@@ -55,7 +44,6 @@ func TestAccSecuritySection_CRUD(t *testing.T) {
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
-			// create, read.
 			{
 				Config: configBasic(name),
 				ConfigStateChecks: []statecheck.StateCheck{
@@ -63,14 +51,13 @@ func TestAccSecuritySection_CRUD(t *testing.T) {
 					check("name", knownvalue.StringExact(name)),
 					// NotNull, not 1: other rules make the number unreproducible.
 				},
-				// PostApplyPostRefresh, not PostApply: the refresh half is what
-				// catches a Read reporting the server's value differently from
-				// the way the plan expressed it.
+				// PostApplyPostRefresh catches a Read that reports the value
+				// differently from the way the plan expressed it.
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
-			// update, read. An update and not a replacement.
+			// An update, not a replacement.
 			{
 				Config: configUpdated(name),
 				ConfigStateChecks: []statecheck.StateCheck{
@@ -85,10 +72,8 @@ func TestAccSecuritySection_CRUD(t *testing.T) {
 	})
 }
 
-// Import: whatever the API accepts and never echoes cannot be recovered without
-// prior state, so it must be declared rather than quietly diverging (#7). The
-// ignore list is declared next to the resource, so the reason lives with the
-// code that causes it.
+// Whatever the API accepts and never echoes cannot be recovered from an import,
+// so it is declared next to the resource rather than quietly diverging.
 func TestAccSecuritySection_import(t *testing.T) {
 	name := acctest.RandName()
 
@@ -108,11 +93,9 @@ func TestAccSecuritySection_import(t *testing.T) {
 	})
 }
 
-// Drift mutates the object out of band; the next plan must propose putting it
-// back. A Read that folds the response into prior state too generously reports
-// no drift at all (#4). The assertion is ExpectResourceAction(Update) rather
-// than a non-empty plan: if Read missed the change the plan is empty, and this
-// says so.
+// Mutates the object out of band; the next plan must propose putting it back.
+// ExpectResourceAction(Update) rather than a non-empty plan: if Read missed the
+// change the plan is empty, and this says so.
 func TestAccSecuritySection_drift(t *testing.T) {
 	name := acctest.RandName()
 	var id string
@@ -145,8 +128,8 @@ func TestAccSecuritySection_drift(t *testing.T) {
 	})
 }
 
-// Disappears deletes the object out of band; the next plan must propose
-// recreating it rather than erroring.
+// Deletes the object out of band; the next plan must propose recreating it
+// rather than erroring.
 func TestAccSecuritySection_disappears(t *testing.T) {
 	name := acctest.RandName()
 
@@ -156,10 +139,8 @@ func TestAccSecuritySection_disappears(t *testing.T) {
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: configBasic(name),
-				Check:  deleteOutOfBand(t),
-				// The object is gone by the time the plan runs, so Terraform
-				// proposes recreating it.
+				Config:             configBasic(name),
+				Check:              deleteOutOfBand(t),
 				ExpectNonEmptyPlan: true,
 			},
 		},
@@ -170,8 +151,7 @@ func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
 	return statecheck.ExpectKnownValue(address, tfjsonpath.New(attribute), want)
 }
 
-// captureID records the id from state so a later step can reach the object
-// directly. The id is not known when the steps are built.
+// The id is not known when the steps are built.
 func captureID(into *string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[address]
@@ -197,9 +177,8 @@ func deleteOutOfBand(t *testing.T) resource.TestCheckFunc {
 	}
 }
 
-// checkDestroy fails if any object of this type survived the test. It runs on
-// every case, so a leak fails the suite rather than the next run. The client is
-// built lazily: a test that skipped never asks for a token.
+// Runs on every case, so a leak fails the suite rather than the next run. The
+// client is built lazily: a test that skipped never asks for a token.
 func checkDestroy(t *testing.T) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		ctx := context.Background()
@@ -226,9 +205,8 @@ func checkDestroy(t *testing.T) resource.TestCheckFunc {
 	}
 }
 
-// Out-of-band operations. They go through the resource's own API client, so a
-// broken client fails these too rather than hiding behind a second
-// implementation.
+// Out-of-band operations, through the resource's own client so a broken one
+// fails these too.
 
 func exists(ctx context.Context, c *client.Client, id string) error {
 	_, err := securitysection.NewAPI(c).Read(ctx, id)
@@ -239,8 +217,6 @@ func deleteOne(ctx context.Context, c *client.Client, id string) error {
 	return securitysection.NewAPI(c).Delete(ctx, id)
 }
 
-// Renames the section behind Terraform's back so the next plan has something to
-// correct.
 func drift(ctx context.Context, c *client.Client, id string) error {
 	api := securitysection.NewAPI(c)
 	if _, err := api.Read(ctx, id); err != nil {
@@ -257,8 +233,8 @@ resource "pb_security_section" "test" {
 `, name)
 }
 
-// name is the only mutable attribute. Renaming must not force replacement: a
-// replaced section loses its place and takes its rules with it.
+// Renaming must not force replacement: a replaced section loses its place and
+// takes its rules with it.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_security_section" "test" {

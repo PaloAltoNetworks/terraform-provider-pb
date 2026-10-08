@@ -15,7 +15,6 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// Label names the resource in diagnostics.
 const Label = "Security Section"
 
 var (
@@ -26,10 +25,7 @@ var (
 
 func NewResource() resource.Resource { return &Resource{} }
 
-// Resource owns the lifecycle: it reads the plan, sequences the calls, and
-// writes state. The HTTP is in client.go and the conversions are in body.go and
-// state.go, so what is left here is the sequencing — which is where anything
-// specific to this resource belongs.
+// Sequencing only: HTTP is in client.go, conversions in body.go and state.go.
 type Resource struct {
 	client API
 }
@@ -120,8 +116,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
-	// The id comes from prior state: it is Computed, so the plan may carry it as
-	// unknown, and an update cannot change it.
+	// From prior state: Computed, so the plan may carry it as unknown.
 	id := current.Id.ValueString()
 	if err := r.client.Update(ctx, id, body); err != nil {
 		core.Failed(&resp.Diagnostics, "updating", Label, id, err)
@@ -165,5 +160,4 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // Nothing to ignore: the API returns every attribute it accepts.
 func ImportIgnores() []string { return nil }
 
-// No ModifyPlan: there are no Optional+Computed attributes to pin, and priority
-// must not be pinned because the server recomputes it.
+// No ModifyPlan: there are no Optional+Computed attributes to pin.

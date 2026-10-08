@@ -12,8 +12,8 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_section"
 )
 
-// Every attribute is assigned unconditionally. Preferring the value Terraform
-// already holds would hide a rename made in the dashboard.
+// Assigned unconditionally: preferring what Terraform holds would hide a
+// rename made in the dashboard.
 func StateFromAPI(_ context.Context, api Response, current gen.SecuritySectionModel, _ *diag.Diagnostics) gen.SecuritySectionModel {
 	m := current
 

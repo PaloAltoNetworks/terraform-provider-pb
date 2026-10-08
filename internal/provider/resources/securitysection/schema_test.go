@@ -10,14 +10,12 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
 
-// Runs the lint and the overrides: core.UseStateForUnknown panics on a path that
-// no longer resolves.
+// core.UseStateForUnknown panics on a path that no longer resolves.
 func TestSchema(t *testing.T) {
 	t.Parallel()
 	testkit.AssertSchema(t, Schema(context.Background()))
 }
 
-// Asserted so a regenerated schema that reverts one fails here, not on a tenant.
 func TestSchemaShape(t *testing.T) {
 	t.Parallel()
 	s := Schema(context.Background())
@@ -36,9 +34,7 @@ func TestSchemaShape(t *testing.T) {
 		t.Error("name must be Required: it is the only thing a practitioner sets")
 	}
 
-	// Must never gain a UseStateForUnknown: the server recomputes it.
-	// Ignored for the same reason as positioning: pb_policy_positions owns
-	// ordering, and priority is the number it produces.
+	// Also pb_policy_positions': the number positioning produces.
 	if _, ok := s.Attributes["priority"]; ok {
 		t.Error("priority is back in the schema: it must stay ignored in generator_config.yml")
 	}

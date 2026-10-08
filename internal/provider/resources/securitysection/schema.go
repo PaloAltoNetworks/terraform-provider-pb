@@ -12,14 +12,8 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_section"
 )
 
-// Schema is the generated schema plus overrides. Give each override a comment
-// saying what breaks without it — CONTRIBUTING.md explains the two the generator
-// gets wrong most often.
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.SecuritySectionResourceSchema(ctx)
-
-	// No core.Optional overrides: name is Required and id is Computed-only.
-	// There is no Optional+Computed attribute to correct.
 
 	// id is assigned once and never changes.
 	core.UseStateForUnknown(&s, "id")

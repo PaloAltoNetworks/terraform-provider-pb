@@ -454,10 +454,6 @@ resources:
         - metadata
         - provider
         - configurationVersion
-        # Ordering lives in pb_policy_positions — the directive that sets it and
-        # the number it produces. Exposing priority here would publish a value
-        # a sibling resource reassigns, which this one cannot predict and never
-        # reports as drift.
         - positioning
         - priority
     terraform:

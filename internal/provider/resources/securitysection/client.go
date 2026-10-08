@@ -11,14 +11,11 @@ import (
 
 const endpoint = "/v1/policy/security/sections"
 
-// API is the HTTP layer: four calls, each a request and a decode, and nothing
-// else. Sequencing lives in resource.go; conversion in body.go and state.go.
 type API struct{ http *client.Client }
 
-// NewAPI is exported for the acceptance tests, which reach the API directly.
+// Exported for the acceptance tests, which reach the API directly.
 func NewAPI(c *client.Client) API { return API{http: c} }
 
-// Create returns the new id; resource.go re-reads to build state.
 func (a API) Create(ctx context.Context, body Body) (string, error) {
 	raw, err := a.http.Do(ctx, "POST", endpoint, body)
 	if err != nil {
@@ -40,8 +37,7 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 	return out, client.Decode(raw, &out)
 }
 
-// PATCH, not PUT: generator_config.yml points update at PATCH, so an omitted
-// field keeps its current value.
+// PATCH, not PUT: an omitted field keeps its current value.
 func (a API) Update(ctx context.Context, id string, body Body) error {
 	_, err := a.http.Do(ctx, "PATCH", endpoint+"/"+id, body)
 	return err
