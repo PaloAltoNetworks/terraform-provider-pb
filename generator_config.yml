@@ -454,6 +454,8 @@ resources:
         - metadata
         - provider
         - configurationVersion
+        # Ordering lives in pb_policy_positions.
+        - positioning
     terraform:
       read_only_attrs: [id]
 
