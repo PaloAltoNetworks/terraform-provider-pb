@@ -13,7 +13,7 @@ import (
 // production's contract and a strict subset of what cloud-apps serves.
 //
 // Plain Go types only. A framework type here marshals as its internal struct
-// and the API answers `decode field "name": unexpected byte 123 '{'` — see
+// and the API answers `decode field "name": unexpected byte 123 '{'`.
 // body_test.go asserts the produced JSON.
 //
 // Pointers are the optional fields: the pointer distinguishes "not configured"
