@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -39,14 +40,6 @@ const (
 	typeName = "pb_security_rule"
 )
 
-// todo fails every test until this file is filled in. A scaffold that passes CI
-// while empty is how a half-finished resource gets merged. Work through the
-// TODOs, then delete this function and its four calls.
-func todo(t *testing.T) {
-	t.Helper()
-	t.Fatal("TODO: fill in the configurations and checks in this file, then delete todo()")
-}
-
 // CRUD walks the full cycle: create, read, update, read, delete, read.
 //
 // Only create and update are steps in the ordinary sense. Each read is the
@@ -56,7 +49,6 @@ func todo(t *testing.T) {
 // are the framework's teardown
 // and checkDestroy, which asks the API directly whether the object survived.
 func TestAccSecurityRule_CRUD(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -69,8 +61,17 @@ func TestAccSecurityRule_CRUD(t *testing.T) {
 				Config: configBasic(name),
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("id", knownvalue.NotNull()),
-					// TODO: every attribute configBasic sets, plus the
-					// server-assigned ones worth pinning.
+					check("name", knownvalue.StringExact(name)),
+					check("mode", knownvalue.StringExact("disabled")),
+					check("description", knownvalue.StringExact("managed by the acceptance suite")),
+					check("controls.cast.action", knownvalue.StringExact("block")),
+					check("controls.browser_lock.idle_timeout_minutes", knownvalue.Int64Exact(15)),
+					// Filled in by the API, never sent. If this is null the
+					// response was not folded into state.
+					check("controls.session_refresh.max_session_duration", knownvalue.NotNull()),
+					// Not configured, and the API does not return them.
+					check("controls.popups", knownvalue.Null()),
+					check("scope", knownvalue.NotNull()),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
@@ -81,9 +82,12 @@ func TestAccSecurityRule_CRUD(t *testing.T) {
 			},
 			// update, read. An update and not a replacement.
 			{
-				Config:            configUpdated(name),
+				Config: configUpdated(name),
 				ConfigStateChecks: []statecheck.StateCheck{
-					// TODO: the changed values.
+					check("mode", knownvalue.StringExact("active")),
+					check("description", knownvalue.StringExact("updated by the acceptance suite")),
+					check("controls.cast.action", knownvalue.StringExact("allow")),
+					check("controls.browser_lock.idle_timeout_minutes", knownvalue.Int64Exact(30)),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
@@ -99,7 +103,6 @@ func TestAccSecurityRule_CRUD(t *testing.T) {
 // ignore list is declared next to the resource, so the reason lives with the
 // code that causes it.
 func TestAccSecurityRule_import(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -124,7 +127,6 @@ func TestAccSecurityRule_import(t *testing.T) {
 // than a non-empty plan: if Read missed the change the plan is empty, and this
 // says so.
 func TestAccSecurityRule_drift(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 	var id string
 
@@ -159,7 +161,6 @@ func TestAccSecurityRule_drift(t *testing.T) {
 // Disappears deletes the object out of band; the next plan must propose
 // recreating it rather than erroring.
 func TestAccSecurityRule_disappears(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -178,8 +179,41 @@ func TestAccSecurityRule_disappears(t *testing.T) {
 	})
 }
 
+// Dotted paths, so a nested control reads as one string. tfjsonpath.New takes
+// a single key, not a path.
+// allow_save_as_pdf carries a spec default of true that the API honours only
+// under action=allowSpecific. strip_unreliable_defaults.py removes it; without
+// that this configuration plans true, reads back nothing, and the apply fails
+// with "was cty.True, but now null".
+func TestAccSecurityRule_allowAnyPrinters(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{{
+			Config: configAllowAnyPrinters(name),
+			ConfigStateChecks: []statecheck.StateCheck{
+				check("controls.allowed_printers.action", knownvalue.StringExact("allowAny")),
+				check("controls.allowed_printers.allow_save_as_pdf", knownvalue.Null()),
+			},
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}},
+	})
+}
+
+// Dotted paths, so a nested control reads as one string. tfjsonpath.New takes
+// a single key, not a path.
 func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
-	return statecheck.ExpectKnownValue(address, tfjsonpath.New(attribute), want)
+	parts := strings.Split(attribute, ".")
+	path := tfjsonpath.New(parts[0])
+	for _, part := range parts[1:] {
+		path = path.AtMapKey(part)
+	}
+	return statecheck.ExpectKnownValue(address, path, want)
 }
 
 // captureID records the id from state so a later step can reach the object
@@ -260,15 +294,36 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 	if err != nil {
 		return fmt.Errorf("reading before drift: %w", err)
 	}
-	// TODO: alter something the configuration pins, so the plan must put it back.
-	return api.Update(ctx, id, securityrule.Body{Name: got.Name})
+	// Flip a control the configuration pins. PUT is a full replacement, so the
+	// rest of the body has to go back as it was.
+	got.Controls.Cast.Action = "allow"
+	return api.Update(ctx, id, securityrule.Body{
+		Name:        got.Name,
+		Mode:        got.Mode,
+		Description: got.Description,
+		Controls:    got.Controls,
+	})
 }
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
 resource "pb_security_rule" "test" {
-  name = %[1]q
-  # TODO: every optional attribute these tests exercise, set to a value.
+  name        = %[1]q
+  mode        = "disabled"
+  description = "managed by the acceptance suite"
+
+  scope = {
+    users = { is_any = true }
+  }
+
+  controls = {
+    cast        = { action = "block" }
+    browser_lock = {
+      action               = "enable"
+      idle_timeout_minutes = 15
+    }
+    session_refresh = { action = "enable" }
+  }
 }
 `, name)
 }
@@ -278,8 +333,35 @@ resource "pb_security_rule" "test" {
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_security_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  description = "updated by the acceptance suite"
+
+  scope = {
+    users = { is_any = true }
+  }
+
+  controls = {
+    cast        = { action = "allow" }
+    browser_lock = {
+      action               = "enable"
+      idle_timeout_minutes = 30
+    }
+    session_refresh = { action = "enable" }
+  }
+}
+`, name)
+}
+
+func configAllowAnyPrinters(name string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
   name = %[1]q
-  # TODO: changed values.
+  mode = "disabled"
+
+  controls = {
+    allowed_printers = { action = "allowAny" }
+  }
 }
 `, name)
 }
