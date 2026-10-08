@@ -23991,9 +23991,6 @@
                         "name": "allow_save_as_pdf",
                         "bool": {
                           "computed_optional_required": "computed_optional",
-                          "default": {
-                            "static": true
-                          },
                           "description": "Whether to allow 'Save as PDF' as a print option."
                         }
                       },

@@ -135,7 +135,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Whether to allow 'Save as PDF' as a print option.",
 								MarkdownDescription: "Whether to allow 'Save as PDF' as a print option.",
-								Default:             booldefault.StaticBool(true),
 							},
 							"allowed_printers": schema.ListAttribute{
 								ElementType:         types.StringType,
