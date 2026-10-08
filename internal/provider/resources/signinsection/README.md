@@ -34,8 +34,7 @@ of the policy and moved from there. `schema_test.go` fails if the attribute ever
 comes back.
 
 **`configurationVersion` is ignored too.** It is a query parameter on the GET,
-and `tfplugingen-openapi` turns query parameters into attributes — see
-it is a query parameter the generator turns into an attribute.
+and `tfplugingen-openapi` turns query parameters into attributes.
 
 **`priority` is Computed only, and must stay that way.** The server reassigns it
 whenever anything above the section moves, so a `UseStateForUnknown` on it would
