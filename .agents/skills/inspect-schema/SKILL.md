@@ -75,9 +75,8 @@ schema and need no provider work. `minProperties: 1` on a control object,
 
 ## Writing it down
 
-Record findings in `API_REQUESTS.md` when the API is wrong and should change,
-and in the resource's `README.md` when the provider has to compensate. A
-measurement nobody wrote down gets re-measured.
+Record findings in the resource's `README.md`: what the API does, and what the
+provider does about it. A measurement nobody wrote down gets re-measured.
 
 ## Checklist
 
