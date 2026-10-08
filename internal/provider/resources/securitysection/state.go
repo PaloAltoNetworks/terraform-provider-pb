@@ -19,7 +19,6 @@ func StateFromAPI(_ context.Context, api Response, current gen.SecuritySectionMo
 
 	m.Id = types.StringValue(api.Id)
 	m.Name = types.StringValue(api.Name)
-	m.Priority = types.Int64Value(api.Priority)
 
 	return m
 }

@@ -18,11 +18,10 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.SecuritySectionResourceSchema(ctx)
 
-	// No core.Optional overrides: name is Required, and id and priority are
-	// Computed-only. There is no Optional+Computed attribute to correct.
+	// No core.Optional overrides: name is Required and id is Computed-only.
+	// There is no Optional+Computed attribute to correct.
 
-	// id is assigned once and never changes. Not priority: the server reassigns
-	// it whenever anything above the section moves.
+	// id is assigned once and never changes.
 	core.UseStateForUnknown(&s, "id")
 
 	return s

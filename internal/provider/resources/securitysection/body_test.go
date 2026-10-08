@@ -29,23 +29,21 @@ func TestBodyFromPlan(t *testing.T) {
 			want: `{"name":"engineering"}`,
 		},
 		{
-			// SectionPatchRequest is additionalProperties:false, so sending
-			// either is a 400.
+			// SectionPatchRequest is additionalProperties:false, so sending id
+			// is a 400.
 			name: "server-owned attributes are never sent",
 			plan: gen.SecuritySectionModel{
-				Name:     types.StringValue("engineering"),
-				Id:       types.StringValue("0SR01M39JXX5K01FQZ9KTW439EGMB"),
-				Priority: types.Int64Value(3),
+				Name: types.StringValue("engineering"),
+				Id:   types.StringValue("0SR01M39JXX5K01FQZ9KTW439EGMB"),
 			},
 			want: `{"name":"engineering"}`,
 		},
 		{
 			// Unknown must not reach the payload as the framework's own struct.
-			name: "unknown id and priority",
+			name: "unknown id",
 			plan: gen.SecuritySectionModel{
-				Name:     types.StringValue("engineering"),
-				Id:       types.StringUnknown(),
-				Priority: types.Int64Unknown(),
+				Name: types.StringValue("engineering"),
+				Id:   types.StringUnknown(),
 			},
 			want: `{"name":"engineering"}`,
 		},

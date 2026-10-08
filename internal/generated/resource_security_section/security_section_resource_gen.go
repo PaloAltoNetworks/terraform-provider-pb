@@ -29,17 +29,11 @@ func SecuritySectionResourceSchema(ctx context.Context) schema.Schema {
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 				},
 			},
-			"priority": schema.Int64Attribute{
-				Computed:            true,
-				Description:         "The ordinal priority of the section in the policy list.",
-				MarkdownDescription: "The ordinal priority of the section in the policy list.",
-			},
 		},
 	}
 }
 
 type SecuritySectionModel struct {
-	Id       types.String `tfsdk:"id"`
-	Name     types.String `tfsdk:"name"`
-	Priority types.Int64  `tfsdk:"priority"`
+	Id   types.String `tfsdk:"id"`
+	Name types.String `tfsdk:"name"`
 }

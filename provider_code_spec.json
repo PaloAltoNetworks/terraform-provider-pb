@@ -27619,13 +27619,6 @@
               "computed_optional_required": "computed",
               "description": "The unique identifier for the section"
             }
-          },
-          {
-            "name": "priority",
-            "int64": {
-              "computed_optional_required": "computed",
-              "description": "The ordinal priority of the section in the policy list."
-            }
           }
         ]
       }
