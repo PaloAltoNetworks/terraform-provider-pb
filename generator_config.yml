@@ -369,7 +369,7 @@ resources:
         - configurationVersion
         - positioning
         # Ordering is owned by pb_policy_positions. The server recomputes
-        # both on every move, so the rule can neither predict nor own them.
+        # them on every move, so the rule can neither predict nor own them.
         - priority
         - section
     terraform:
