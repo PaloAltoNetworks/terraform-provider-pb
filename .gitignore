@@ -49,7 +49,3 @@ scripts/.tmp/
 
 # Built by `go build ./cmd/...` from the repository root.
 /pbgen
-
-# Local task notes, not deliverables.
-TW-*_tasks.md
-TW-*-tasks.md
