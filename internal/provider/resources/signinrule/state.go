@@ -57,15 +57,13 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 // schema is passed in, so the mapping itself is written once.
 //
 // There is nothing to fold into here. A data source has no plan and no prior
-// state, so an attribute the response omits is genuinely absent — which is why
-// positioning has no counterpart in the data source schema at all.
+// state, so an attribute the response omits is genuinely absent.
 func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.SignInRuleModel {
 	m := dsgen.SignInRuleModel{
 		Id:          types.StringValue(api.Id),
 		Name:        types.StringValue(api.Name),
 		Mode:        types.StringValue(api.Mode),
 		Action:      types.StringValue(api.Action),
-		Priority:    types.Int64Value(api.Priority),
 		Description: core.StringOrNull(api.Description),
 	}
 
@@ -75,16 +73,6 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 		shared.ScopeToState(ctx, api.Scope, types.ObjectNull(scopeTypes), scopeTypes, diags).Attributes())
 	diags.Append(d...)
 	m.Scope = scope
-
-	sectionTypes := dsgen.SectionValue{}.AttributeTypes(ctx)
-	plain := shared.SectionToState(api.Section, sectionTypes, diags)
-	if plain.IsNull() {
-		m.Section = dsgen.NewSectionValueNull()
-	} else {
-		section, d := dsgen.NewSectionValue(sectionTypes, plain.Attributes())
-		diags.Append(d...)
-		m.Section = section
-	}
 
 	return m
 }

@@ -213,6 +213,9 @@ data_sources:
         - metadata
         - provider
         - configurationVersion
+        - priority
+        - section
+        - positioning
 
   security_rule:
     read:
@@ -223,6 +226,9 @@ data_sources:
         - metadata
         - provider
         - configurationVersion
+        - priority
+        - section
+        - positioning
 
   customization_rule:
     read:
@@ -233,6 +239,9 @@ data_sources:
         - metadata
         - provider
         - configurationVersion
+        - priority
+        - section
+        - positioning
 
   access_and_data_rule:
     read:
@@ -336,6 +345,7 @@ resources:
         # both on every move, so the rule can neither predict nor own them.
         - priority
         - section
+        - positioning
     terraform:
       read_only_attrs: [id]
 
@@ -387,6 +397,7 @@ resources:
         # both on every move, so the rule can neither predict nor own them.
         - priority
         - section
+        - positioning
     terraform:
       read_only_attrs: [id]
 
