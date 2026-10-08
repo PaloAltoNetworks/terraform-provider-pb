@@ -44,8 +44,7 @@ of the policy and moved from there. `schema_test.go` fails if the attribute ever
 comes back.
 
 **`configurationVersion` is ignored too.** It is a query parameter on the GET,
-and `tfplugingen-openapi` turns query parameters into attributes — see
-`KNOWN_ISSUES.md` #11.
+and `tfplugingen-openapi` turns query parameters into attributes.
 
 **`priority` is ignored too, for the same reason as `positioning`.** It is the
 number that directive produces. `pb_policy_positions` can move a section at any

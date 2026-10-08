@@ -27,7 +27,7 @@ func TestSchemaShape(t *testing.T) {
 		t.Error("positioning is back in the schema: it must stay ignored in generator_config.yml")
 	}
 
-	// A query parameter the generator turns into an attribute (KNOWN_ISSUES #11).
+	// A query parameter the generator turns into an attribute.
 	if _, ok := s.Attributes["configuration_version"]; ok {
 		t.Error("configuration_version is back in the schema: it must stay ignored in generator_config.yml")
 	}
