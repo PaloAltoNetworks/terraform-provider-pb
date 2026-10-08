@@ -218,7 +218,8 @@ func TestStateFromAPITrackingEnhanced(t *testing.T) {
 
 // testTracking asserts what holds at every log level: the subtree is present,
 // and the three attributes the API never returns for these rules are null
-// rather than false (API_REQUESTS.md #1).
+// rather than false. The GET varies its tracking fields by logLevel and omits
+// ones it holds values for.
 // The data source shares the conversions with the resource but not the types,
 // so a field added to one and forgotten in the other shows up here.
 func TestDataSourceStateFromAPI(t *testing.T) {
