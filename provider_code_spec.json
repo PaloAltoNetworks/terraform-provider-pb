@@ -18431,13 +18431,6 @@
               "computed_optional_required": "computed",
               "description": "The unique identifier for the section"
             }
-          },
-          {
-            "name": "priority",
-            "int64": {
-              "computed_optional_required": "computed",
-              "description": "The ordinal priority of the section in the policy list."
-            }
           }
         ]
       }
@@ -22482,143 +22475,10 @@
             }
           },
           {
-            "name": "positioning",
-            "single_nested": {
-              "computed_optional_required": "computed_optional",
-              "attributes": [
-                {
-                  "name": "target",
-                  "single_nested": {
-                    "computed_optional_required": "computed_optional",
-                    "attributes": [
-                      {
-                        "name": "anchor",
-                        "single_nested": {
-                          "computed_optional_required": "computed_optional",
-                          "attributes": [
-                            {
-                              "name": "id",
-                              "string": {
-                                "computed_optional_required": "computed_optional",
-                                "description": "The entity ID of the anchor item.",
-                                "validators": [
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "stringvalidator.LengthBetween(29, 29)"
-                                    }
-                                  },
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "regexp"
-                                        },
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^0[A-Z]{2}[0-9A-Z]{26}$\"), \"\")"
-                                    }
-                                  }
-                                ]
-                              }
-                            },
-                            {
-                              "name": "type_",
-                              "string": {
-                                "computed_optional_required": "computed_optional",
-                                "validators": [
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "stringvalidator.OneOf(\n\"Rule\",\n\"Section\",\n)"
-                                    }
-                                  }
-                                ]
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "name": "position",
-                        "string": {
-                          "computed_optional_required": "computed_optional",
-                          "description": "Where to place the entity: top (first), bottom (last), before (above anchor), after (below anchor). The before and after values require the anchor field. The top and bottom values must not include an anchor field \u2014 providing an anchor with top or bottom is a validation error.",
-                          "validators": [
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.OneOf(\n\"top\",\n\"bottom\",\n\"before\",\n\"after\",\n)"
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "name": "section_id",
-                        "string": {
-                          "computed_optional_required": "computed_optional",
-                          "description": "The section the rule should belong to. Only valid for rule POST and PATCH; must be null/omitted for section POST and PATCH (sections cannot be nested). The anchor (if any) must reside in this same container.",
-                          "validators": [
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.LengthBetween(29, 29)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "regexp"
-                                  },
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^0[A-Z]{2}[0-9A-Z]{26}$\"), \"\")"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                }
-              ],
-              "description": "Optional placement directive for the entity. On create, when omitted, the entity is placed at the top of the stack. On update, when omitted, the entity's current position is preserved."
-            }
-          },
-          {
             "name": "id",
             "string": {
               "computed_optional_required": "computed",
               "description": "The unique identifier for the section"
-            }
-          },
-          {
-            "name": "priority",
-            "int64": {
-              "computed_optional_required": "computed",
-              "description": "The ordinal priority of the section in the policy list."
             }
           }
         ]
@@ -28321,13 +28181,6 @@
             "string": {
               "computed_optional_required": "computed",
               "description": "The unique identifier for the section"
-            }
-          },
-          {
-            "name": "priority",
-            "int64": {
-              "computed_optional_required": "computed",
-              "description": "The ordinal priority of the section in the policy list."
             }
           }
         ]

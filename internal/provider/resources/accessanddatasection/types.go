@@ -8,7 +8,6 @@ type Body struct {
 }
 
 type Response struct {
-	Id       string `json:"id"`
-	Name     string `json:"name"`
-	Priority int64  `json:"priority"`
+	Id   string `json:"id"`
+	Name string `json:"name"`
 }
