@@ -131,14 +131,8 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 	if got.Id.ValueString() != "0RL01ABCDEF" {
 		t.Errorf("id = %q, want 0RL01ABCDEF", got.Id.ValueString())
 	}
-	if got.Priority.ValueInt64() != 7 {
-		t.Errorf("priority = %d, want 7", got.Priority.ValueInt64())
-	}
 	if !got.Description.IsNull() {
 		t.Errorf("description = %v, want null", got.Description)
-	}
-	if !got.Section.IsNull() {
-		t.Errorf("section = %v, want null", got.Section)
 	}
 	if got.Scope.IsNull() {
 		t.Error("scope is null, want the response scope")

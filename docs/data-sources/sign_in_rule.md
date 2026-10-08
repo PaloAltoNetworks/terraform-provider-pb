@@ -25,9 +25,7 @@ description: |-
 - `description` (String) Detailed explanation of the rule's purpose
 - `mode` (String) The mode of the rule. The 'monitor' mode is not supported for this rule type.
 - `name` (String) User-friendly name for the rule
-- `priority` (Number) Order position of the rule in the list
 - `scope` (Attributes) Provide scope to describe this rule (see [below for nested schema](#nestedatt--scope))
-- `section` (Attributes) Section this rule belongs to (null if standalone) (see [below for nested schema](#nestedatt--section))
 
 <a id="nestedatt--scope"></a>
 ### Nested Schema for `scope`
@@ -84,13 +82,3 @@ Read-Only:
 - `is_any` (Boolean) Flag indicating if any users or user groups are included in the scope. If isAny is set to true, no other fields should be present, and all users and user groups will be included in the scope. If isAny is set to false, the final scope must contain at least one user or user group.
 - `user_groups` (List of String) Full list of user groups for replacement.
 - `users` (List of String) Full list of users for replacement.
-
-
-
-<a id="nestedatt--section"></a>
-### Nested Schema for `section`
-
-Read-Only:
-
-- `id` (String) ID of the section
-- `name` (String) Name of the section
