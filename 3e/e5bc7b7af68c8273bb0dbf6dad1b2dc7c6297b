@@ -1,0 +1,21 @@
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_52475c65e75587::t_b5b7bd729c4a1b 2322-2327
+generator_config.yml
+  s_52475c65e75587::t_b5b7bd729c4a1b 336,339
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "3ee5bc7b7af68c8273bb0dbf6dad1b2dc7c6297b",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
