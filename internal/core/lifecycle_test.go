@@ -34,7 +34,7 @@ func emptyState(ctx context.Context) tfsdk.State {
 	return tfsdk.State{Schema: s, Raw: tftypes.NewValue(s.Type().TerraformType(ctx), nil)}
 }
 
-// SetState is the guard against KNOWN_ISSUES.md #10: a value left unknown after
+// SetState is the guard against the guard against a value left unknown after
 // apply is rejected by Terraform core with no clue which attribute is at fault,
 // and only after the write has succeeded.
 func TestSetStateReportsUnknowns(t *testing.T) {

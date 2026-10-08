@@ -8,7 +8,7 @@ Built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform
 (protocol 6).
 
 > **Status: pre-release.** No `v0.1.0` has been published; resource coverage and interfaces may
-> change. Known defects and gaps are tracked in [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
+> change.
 
 ## Requirements
 

@@ -57,7 +57,8 @@ func PreCheck(t *testing.T) {
 // returns "400 VALIDATION_ERROR: failed to create local group", which says
 // nothing about names, and it compounds with orphans left by a partially failed
 // apply: every retry then hits the same error and looks like a fresh validation
-// failure. See KNOWN_ISSUES.md #9.
+// failure. A duplicate name comes back as a bare VALIDATION_ERROR, so randomised names
+// avoid the collision rather than decoding it.
 func RandName() string {
 	return acctest.RandomWithPrefix("tf-acc-test")
 }

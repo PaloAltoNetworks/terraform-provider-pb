@@ -10,7 +10,8 @@
 //
 // resource.Test rather than resource.ParallelTest, and every rule chained with
 // depends_on: the API fails with INTERNAL_ERROR on concurrent policy writes
-// (KNOWN_ISSUES.md #1), and Terraform would otherwise create the rules at once.
+// the API fails some concurrent rule creates, and Terraform would otherwise
+// create the rules at once.
 package policypositions_test
 
 import (
@@ -536,7 +537,7 @@ func checkRulesDestroyed(t *testing.T) resource.TestCheckFunc {
 // --- configs -------------------------------------------------------------
 
 // ruleConfig renders one sign-in rule. dependsOn chains creation so Terraform does not
-// write two policy rules at once (KNOWN_ISSUES.md #1).
+// write two policy rules at once: the API fails some concurrent creates.
 func ruleConfig(label, name, dependsOn string) string {
 	dep := ""
 	if dependsOn != "" {

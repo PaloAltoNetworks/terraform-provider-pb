@@ -5,12 +5,11 @@
 // internal/provider/acctest, which imports the provider registry.
 //
 // The four standard tests — CRUD, import, drift, disappears — are not a generic
-// checklist. Each is a bug this provider has shipped, recorded in
-// KNOWN_ISSUES.md; the comment on each says which.
+// checklist. Each is a bug this provider has shipped; the comment on each says
+// which.
 //
 // They use resource.Test rather than resource.ParallelTest: creating policy
-// rules concurrently in one tenant makes the API fail with INTERNAL_ERROR
-// (KNOWN_ISSUES.md #1).
+// rules concurrently in one tenant makes the API fail with INTERNAL_ERROR.
 package signinrule_test
 
 import (
@@ -41,7 +40,8 @@ const (
 // Only create and update are steps in the ordinary sense. Each read is the
 // refresh Terraform runs after an apply, asserted as an empty plan — a resource
 // whose Optional+Computed attributes go unknown on every plan never converges
-// (KNOWN_ISSUES #2). Delete and the read after it are the framework's teardown
+// (the plan settles only via the plan modifier). Delete and the read after it
+// are the framework's teardown
 // and checkDestroy, which asks the API directly whether the rule survived.
 func TestAccSignInRule_CRUD(t *testing.T) {
 	name := acctest.RandName()

@@ -14,7 +14,7 @@ import (
 //
 // Plain Go types only. A framework type here marshals as its internal struct
 // and the API answers `decode field "name": unexpected byte 123 '{'` — see
-// KNOWN_ISSUES.md #10. body_test.go asserts the produced JSON.
+// body_test.go asserts the produced JSON.
 //
 // Pointers are the optional fields: the pointer distinguishes "not configured"
 // from "set to the zero value".
