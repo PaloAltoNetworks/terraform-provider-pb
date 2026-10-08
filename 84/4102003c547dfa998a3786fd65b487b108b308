@@ -1,0 +1,19 @@
+.changes/unreleased/feature-20261008-securityrule.yaml
+  s_52475c65e75587::t_496769b1d4af8f 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "844102003c547dfa998a3786fd65b487b108b308",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
