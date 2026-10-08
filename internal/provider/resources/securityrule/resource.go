@@ -166,7 +166,8 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // ImportIgnores lists attributes an import cannot recover — the ones the API
 // accepts and never returns. The import acceptance test reads it.
 //
-// TODO: list them with a reason each, or return nil if there are none.
+// There are none. Probing every control found nothing sent that the read does
+// not carry back.
 func ImportIgnores() []string { return nil }
 
 // ModifyPlan settles what the provider can predict before Terraform prints the

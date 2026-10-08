@@ -7,22 +7,56 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// BodyFromPlan converts the planned Security Rule into the request payload.
+// BodyFromPlan converts the planned rule into the request payload.
 //
-// Read the plan, not the config: it carries schema defaults and plan-modifier
-// results. An unconfigured attribute is unknown, not null, and must be omitted —
-// core.OptionalString and friends do that.
-//
-// TODO:
-//
-//	body.Name = plan.Name.ValueString()
-//	body.Description = core.OptionalString(plan.Description)
+// The plan, not the config: it carries schema defaults and plan-modifier
+// results. Reflection handles everything but scope, whose shared types carry
+// no tfsdk tags.
 func BodyFromPlan(ctx context.Context, plan gen.SecurityRuleModel, diags *diag.Diagnostics) Body {
-	var body Body
+	body := Body{
+		Name:        plan.Name.ValueString(),
+		Mode:        plan.Mode.ValueString(),
+		Description: core.OptionalString(plan.Description),
+	}
+
+	scope, d := plan.Scope.ToObjectValue(ctx)
+	diags.Append(d...)
+	if diags.HasError() {
+		return body
+	}
+	body.Scope = shared.ScopeToBody(ctx, scope, diags)
+
+	body.Controls = controlsBody(ctx, plan.Controls, diags)
 
 	return body
+}
+
+// A rule with no controls sends none, rather than an object of 61 nulls.
+func controlsBody(ctx context.Context, plan gen.ControlsValue, diags *diag.Diagnostics) *Controls {
+	if plan.IsNull() || plan.IsUnknown() {
+		return nil
+	}
+
+	var body Controls
+	decodePlanned(ctx, plan, &body, diags)
+	return &body
+}
+
+// UnhandledUnknownAsEmpty makes unknown mean "unconfigured": nil on a pointer
+// field, so the subtree is omitted rather than sent as null.
+func decodePlanned(ctx context.Context, plan basetypes.ObjectValuable, body any, diags *diag.Diagnostics) {
+	obj, d := plan.ToObjectValue(ctx)
+	diags.Append(d...)
+	if d.HasError() {
+		return
+	}
+
+	diags.Append(obj.As(ctx, body, basetypes.ObjectAsOptions{UnhandledUnknownAsEmpty: true})...)
 }

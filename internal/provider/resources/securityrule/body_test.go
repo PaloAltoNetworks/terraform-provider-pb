@@ -7,24 +7,75 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
 )
 
 // The payload is asserted as JSON rather than as a Go struct, because the
-// mistakes worth catching are mistakes in the encoding: a framework type left in
-// the body marshals as its internal struct, an unconfigured attribute emitted as
-// null instead of omitted clears the field server-side, and a json tag that does
-// not match the API's camelCase is silently dropped.
-//
-// internal/provider/resources/signinrule/body_test.go is the worked example.
+// mistakes worth catching are mistakes in the encoding: a framework type left
+// in the body marshals as its internal struct, an unconfigured attribute
+// emitted as null instead of omitted clears the field server-side, and a json
+// tag that does not match the API's camelCase is silently dropped.
+
+// controlsWith builds a controls value carrying only the named controls.
+func controlsWith(t *testing.T, set map[string]attr.Value) gen.ControlsValue {
+	t.Helper()
+	ctx := context.Background()
+	attrTypes := gen.ControlsValue{}.AttributeTypes(ctx)
+
+	attrs := make(map[string]attr.Value, len(attrTypes))
+	for name, typ := range attrTypes {
+		v, err := typ.ValueFromTerraform(ctx, tftypesNull(t, typ))
+		if err != nil {
+			t.Fatalf("null %s: %s", name, err)
+		}
+		attrs[name] = v
+	}
+	for name, v := range set {
+		if _, ok := attrTypes[name]; !ok {
+			t.Fatalf("%s is not a control", name)
+		}
+		attrs[name] = v
+	}
+
+	out, d := gen.NewControlsValue(attrTypes, attrs)
+	if d.HasError() {
+		t.Fatalf("building controls: %v", d.Errors())
+	}
+	return out
+}
+
+// control builds one control object of the named control's own shape.
+func control(t *testing.T, name string, set map[string]attr.Value) attr.Value {
+	t.Helper()
+	ctx := context.Background()
+	typ, ok := gen.ControlsValue{}.AttributeTypes(ctx)[name].(basetypes.ObjectType)
+	if !ok {
+		t.Fatalf("%s is not an object", name)
+	}
+
+	attrs := make(map[string]attr.Value, len(typ.AttrTypes))
+	for n, at := range typ.AttrTypes {
+		v, err := at.ValueFromTerraform(ctx, tftypesNull(t, at))
+		if err != nil {
+			t.Fatalf("null %s.%s: %s", name, n, err)
+		}
+		attrs[n] = v
+	}
+	for n, v := range set {
+		attrs[n] = v
+	}
+	return types.ObjectValueMust(typ.AttrTypes, attrs)
+}
+
 func TestBodyFromPlan(t *testing.T) {
 	t.Parallel()
-
-	t.Fatal("TODO: assert the payload BodyFromPlan produces, then delete this line")
 
 	for _, tc := range []struct {
 		name string
@@ -37,10 +88,13 @@ func TestBodyFromPlan(t *testing.T) {
 			name: "minimal",
 			plan: func() gen.SecurityRuleModel {
 				return gen.SecurityRuleModel{
-					Name: types.StringValue("example"),
+					Name:     types.StringValue("example"),
+					Mode:     types.StringValue("disabled"),
+					Controls: gen.NewControlsValueNull(),
+					Scope:    gen.NewScopeValueNull(),
 				}
 			},
-			want: `{"name":"example"}`,
+			want: `{"name":"example","mode":"disabled"}`,
 		},
 		{
 			// An unknown is an attribute the practitioner did not configure. It
@@ -48,10 +102,69 @@ func TestBodyFromPlan(t *testing.T) {
 			name: "unknown optionals are omitted",
 			plan: func() gen.SecurityRuleModel {
 				return gen.SecurityRuleModel{
-					Name: types.StringValue("example"),
+					Name:        types.StringValue("example"),
+					Mode:        types.StringValue("disabled"),
+					Description: types.StringUnknown(),
+					Controls:    gen.NewControlsValueUnknown(),
+					Scope:       gen.NewScopeValueUnknown(),
 				}
 			},
-			want: `{"name":"example"}`,
+			want: `{"name":"example","mode":"disabled"}`,
+		},
+		{
+			name: "description",
+			plan: func() gen.SecurityRuleModel {
+				return gen.SecurityRuleModel{
+					Name:        types.StringValue("example"),
+					Mode:        types.StringValue("active"),
+					Description: types.StringValue("blocks casting"),
+					Controls:    gen.NewControlsValueNull(),
+					Scope:       gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"active","description":"blocks casting"}`,
+		},
+		{
+			// One control, and only that control: the other 60 are null and
+			// must not appear.
+			name: "a single control",
+			plan: func() gen.SecurityRuleModel {
+				return gen.SecurityRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"cast": control(t, "cast", map[string]attr.Value{
+							"action": types.StringValue("block"),
+						}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{"cast":{"action":"block"}}}`,
+		},
+		{
+			// A control whose json tag differs from the attribute name, and one
+			// carrying a list. Both are where a bad tag shows up.
+			name: "camelCase tags and a list",
+			plan: func() gen.SecurityRuleModel {
+				return gen.SecurityRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"allowed_printers": control(t, "allowed_printers", map[string]attr.Value{
+							"action": types.StringValue("allowSpecific"),
+							"allowed_printers": types.ListValueMust(types.StringType,
+								[]attr.Value{types.StringValue("HP LaserJet")}),
+						}),
+						"basic_authentication_over_http": control(t, "basic_authentication_over_http",
+							map[string]attr.Value{"action": types.StringValue("block")}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{` +
+				`"allowedPrinters":{"action":"allowSpecific","allowedPrinters":["HP LaserJet"]},` +
+				`"basicAuthenticationOverHttp":{"action":"block"}}}`,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -65,4 +178,11 @@ func TestBodyFromPlan(t *testing.T) {
 			testkit.AssertBodyJSON(t, body, tc.want)
 		})
 	}
+}
+
+// tftypesNull is the typed null for any attr.Type, including the custom types
+// codegen emits.
+func tftypesNull(t *testing.T, typ attr.Type) tftypes.Value {
+	t.Helper()
+	return tftypes.NewValue(typ.TerraformType(context.Background()), nil)
 }
