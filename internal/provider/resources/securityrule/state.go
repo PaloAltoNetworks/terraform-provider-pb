@@ -6,7 +6,6 @@ package securityrule
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
@@ -33,22 +32,8 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SecurityRuleMod
 	// change to "" on every run.
 	m.Description = core.StringOrNull(api.Description)
 
-	scopeTypes := gen.ScopeValue{}.AttributeTypes(ctx)
-	planned, d := current.Scope.ToObjectValue(ctx)
-	diags.Append(d...)
-	scope, d := gen.NewScopeValue(scopeTypes,
-		shared.ScopeToState(ctx, api.Scope, planned, scopeTypes, diags).Attributes())
-	diags.Append(d...)
-	m.Scope = scope
-
-	controlTypes := gen.ControlsValue{}.AttributeTypes(ctx)
-	if attrs, ok := controlsState(ctx, api.Controls, controlTypes, diags); ok {
-		controls, d := gen.NewControlsValue(controlTypes, attrs)
-		diags.Append(d...)
-		m.Controls = controls
-	} else {
-		m.Controls = gen.NewControlsValueNull()
-	}
+	m.Scope = scopeState(ctx, api.Scope, current.Scope, diags)
+	m.Controls = controlsState(ctx, api.Controls, diags)
 
 	// priority and section are not in the schema: ordering belongs to
 	// pb_policy_positions.
@@ -73,45 +58,67 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 		Description: core.StringOrNull(api.Description),
 	}
 
-	scopeTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
-	scope, d := dsgen.NewScopeValue(scopeTypes,
-		// No plan to compare against, so the response's list order stands.
-		shared.ScopeToState(ctx, api.Scope, types.ObjectNull(scopeTypes), scopeTypes, diags).Attributes())
-	diags.Append(d...)
-	m.Scope = scope
-
-	controlTypes := dsgen.ControlsValue{}.AttributeTypes(ctx)
-	if attrs, ok := controlsState(ctx, api.Controls, controlTypes, diags); ok {
-		controls, d := dsgen.NewControlsValue(controlTypes, attrs)
-		diags.Append(d...)
-		m.Controls = controls
-	} else {
-		m.Controls = dsgen.NewControlsValueNull()
-	}
+	m.Scope = dataSourceScopeState(ctx, api.Scope, diags)
+	m.Controls = dataSourceControlsState(ctx, api.Controls, diags)
 
 	return m
 }
 
+func scopeState(ctx context.Context, apiScope shared.ScopeAPI, current gen.ScopeValue, diags *diag.Diagnostics) gen.ScopeValue {
+	attrTypes := gen.ScopeValue{}.AttributeTypes(ctx)
+	currentObj, d := current.ToObjectValue(ctx)
+	diags.Append(d...)
+	obj := shared.ScopeToState(ctx, apiScope, currentObj, attrTypes, diags)
+	stateValue, d := gen.NewScopeValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
 // controlsState reflects all 61 controls in one call: the tfsdk tags in
-// types.go carry the mapping, so there is nothing per-control to write. The
-// caller lifts the attributes into its own package's generated type.
+// types.go carry the mapping, so there is nothing per-control to write.
 //
 // Reflection cannot be pointed at a generated value — reflect.FromValue checks
 // attr.Value before it looks at the Go kind and hands it straight back — so the
 // plain struct is what goes in.
-//
-// Returns false when there is nothing to build from. A null object carries no
-// attributes at all, so handing its (empty) map to NewControlsValue fails on
-// every one of the 61.
-func controlsState(ctx context.Context, api *Controls, attrTypes map[string]attr.Type, diags *diag.Diagnostics) (map[string]attr.Value, bool) {
-	if api == nil {
-		return nil, false
+func controlsState(ctx context.Context, apiValue *Controls, diags *diag.Diagnostics) gen.ControlsValue {
+	attrTypes := gen.ControlsValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return gen.NewControlsValueNull()
 	}
 
-	obj, d := types.ObjectValueFrom(ctx, attrTypes, api)
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
 	diags.Append(d...)
 	if d.HasError() {
-		return nil, false
+		return gen.NewControlsValueNull()
 	}
-	return obj.Attributes(), true
+
+	stateValue, d := gen.NewControlsValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceScopeState(ctx context.Context, apiScope shared.ScopeAPI, diags *diag.Diagnostics) dsgen.ScopeValue {
+	attrTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
+	// Null plan: no order to preserve, so the response's stands.
+	obj := shared.ScopeToState(ctx, apiScope, types.ObjectNull(attrTypes), attrTypes, diags)
+	stateValue, d := dsgen.NewScopeValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceControlsState(ctx context.Context, apiValue *Controls, diags *diag.Diagnostics) dsgen.ControlsValue {
+	attrTypes := dsgen.ControlsValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return dsgen.NewControlsValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return dsgen.NewControlsValueNull()
+	}
+
+	stateValue, d := dsgen.NewControlsValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
 }
