@@ -31,4 +31,3 @@ resource "pb_sign_in_section" "example" {
 ### Read-Only
 
 - `id` (String) The unique identifier for the section
-- `priority` (Number) The ordinal priority of the section in the policy list.

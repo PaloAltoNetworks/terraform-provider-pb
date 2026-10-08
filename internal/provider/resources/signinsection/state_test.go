@@ -53,9 +53,6 @@ func TestStateFromAPI(t *testing.T) {
 	if want := "tf-acc-test-327830333913293667"; got.Name.ValueString() != want {
 		t.Errorf("name: got %q, want %q", got.Name.ValueString(), want)
 	}
-	if want := int64(1); got.Priority.ValueInt64() != want {
-		t.Errorf("priority: got %d, want %d", got.Priority.ValueInt64(), want)
-	}
 }
 
 // A rename made outside Terraform must surface as drift.
@@ -63,9 +60,8 @@ func TestStateFromAPIOverwritesStaleValues(t *testing.T) {
 	t.Parallel()
 
 	current := gen.SignInSectionModel{
-		Id:       types.StringValue("0SR01M39JXX5K01FQZ9KTW439EGMB"),
-		Name:     types.StringValue("the name terraform last saw"),
-		Priority: types.Int64Value(99),
+		Id:   types.StringValue("0SR01M39JXX5K01FQZ9KTW439EGMB"),
+		Name: types.StringValue("the name terraform last saw"),
 	}
 
 	var diags diag.Diagnostics
@@ -73,8 +69,5 @@ func TestStateFromAPIOverwritesStaleValues(t *testing.T) {
 
 	if got.Name.ValueString() == "the name terraform last saw" {
 		t.Error("name was kept from state: a rename made outside Terraform would never show as drift")
-	}
-	if got.Priority.ValueInt64() != 1 {
-		t.Errorf("priority: got %d, want the value the API reported (1)", got.Priority.ValueInt64())
 	}
 }

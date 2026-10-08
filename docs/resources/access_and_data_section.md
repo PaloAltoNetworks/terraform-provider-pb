@@ -31,4 +31,3 @@ resource "pb_access_and_data_section" "example" {
 ### Read-Only
 
 - `id` (String) The unique identifier for the section
-- `priority` (Number) The ordinal priority of the section in the policy list.

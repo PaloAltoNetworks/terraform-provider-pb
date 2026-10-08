@@ -61,7 +61,6 @@ func TestAccSignInSection_CRUD(t *testing.T) {
 					check("id", knownvalue.NotNull()),
 					check("name", knownvalue.StringExact(name)),
 					// NotNull, not 1: other rules make the number unreproducible.
-					check("priority", knownvalue.NotNull()),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from

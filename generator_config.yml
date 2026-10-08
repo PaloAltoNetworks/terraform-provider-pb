@@ -474,7 +474,12 @@ resources:
       ignores:
         - metadata
         - configurationVersion
+        # Ordering lives in pb_policy_positions — both the directive that
+        # sets it and the number it produces. A sibling resource reassigns
+        # priority at any time, and the section is never part of that apply,
+        # so a value held here goes stale silently.
         - positioning
+        - priority
     terraform:
       read_only_attrs: [id]
 
@@ -496,6 +501,12 @@ resources:
         - metadata
         - provider
         - configurationVersion
+        # Ordering lives in pb_policy_positions — both the directive that
+        # sets it and the number it produces. A sibling resource reassigns
+        # priority at any time, and the section is never part of that apply,
+        # so a value held here goes stale silently.
+        - positioning
+        - priority
     terraform:
       read_only_attrs: [id]
 
@@ -517,7 +528,11 @@ resources:
         - metadata
         - provider
         - configurationVersion
-        # Ordering lives in pb_policy_positions.
+        # Ordering lives in pb_policy_positions — both the directive that
+        # sets it and the number it produces. A sibling resource reassigns
+        # priority at any time, and the section is never part of that apply,
+        # so a value held here goes stale silently.
         - positioning
+        - priority
     terraform:
       read_only_attrs: [id]

@@ -37,8 +37,9 @@ func TestSchemaShape(t *testing.T) {
 	}
 
 	// Must never gain a UseStateForUnknown: the server recomputes it.
-	priority := testkit.Attribute(t, s, "priority")
-	if !priority.IsComputed() || priority.IsOptional() || priority.IsRequired() {
-		t.Error("priority must be Computed only: the server owns it")
+	// Ignored for the same reason as positioning: pb_policy_positions owns
+	// ordering, and priority is the number it produces.
+	if _, ok := s.Attributes["priority"]; ok {
+		t.Error("priority is back in the schema: it must stay ignored in generator_config.yml")
 	}
 }
