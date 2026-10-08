@@ -1,0 +1,20 @@
+internal/provider/resources/securityrule/types.go
+  s_52475c65e75587::t_efb9bafc60f3e5 76
+  s_52475c65e75587::t_bd2977ab767e1a 6-21,23-26,28-32,37-75,77-319
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "698911c9b921a4aa7c2dbf2285ac9ffdecdbf853",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
