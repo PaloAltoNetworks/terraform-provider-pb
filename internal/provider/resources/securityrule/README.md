@@ -70,3 +70,28 @@ produce `inconsistent result after apply` on the first create.
 - `flushBrowserData.trigger` is required when `action=enable`
 - `legacyPasswordManager.disablePasswordExport` must **not** be set when
   `action=enable` — it only applies to `disable`
+
+## Configuration validation
+
+`validations.go` enforces 26 cross-field rules the schema cannot express,
+covering 16 of the 61 controls. Every rule was probed against staging: each
+one was sent as a create and the API rejected it with a matching
+`VALIDATION_ERROR`, except `allowedPrinters.allowSaveAsPdf` under
+`action = "allowAny"`, which the API accepts and silently discards — so
+without the check the apply fails its consistency pass instead.
+
+There are no `ConfigValidators`. `resourcevalidator` is presence-only and
+reports whenever every path it names is null, with no concept of an absent
+parent; every control is an Optional parent, so none of it is safe here.
+
+Three rules that looked necessary were dropped after probing, because the
+attribute is never null and the API fills it regardless:
+
+| dropped rule | why |
+| --- | --- |
+| `pinCode.minLength` required under `method = "pinCode"` | schema `Default` of 6 |
+| `pinCode.maxFailedAttempts` required under `method = "pinCode"` | schema `Default` of 5 |
+| `identityProvider.profileSource` required under `method = "identityProvider"` | schema and server default of `useConfiguredAuthProfile` |
+
+An empty `flushBrowserData.dataTypes` is likewise left alone: the schema's
+`SizeBetween(1, 8)` already rejects it.
