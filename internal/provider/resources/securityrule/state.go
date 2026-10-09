@@ -32,7 +32,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SecurityRuleMod
 	// change to "" on every run.
 	m.Description = core.StringOrNull(api.Description)
 
-	m.Scope = scopeState(ctx, api.Scope, current.Scope, diags)
+	m.Scope = scopeState(ctx, api.Scope, diags)
 	m.Controls = controlsState(ctx, api.Controls, diags)
 
 	// priority and section are not in the schema: ordering belongs to
@@ -64,11 +64,9 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 	return m
 }
 
-func scopeState(ctx context.Context, apiScope shared.ScopeAPI, current gen.ScopeValue, diags *diag.Diagnostics) gen.ScopeValue {
+func scopeState(ctx context.Context, apiScope shared.ScopeAPI, diags *diag.Diagnostics) gen.ScopeValue {
 	attrTypes := gen.ScopeValue{}.AttributeTypes(ctx)
-	currentObj, d := current.ToObjectValue(ctx)
-	diags.Append(d...)
-	obj := shared.ScopeToState(ctx, apiScope, currentObj, attrTypes, diags)
+	obj := shared.ScopeToState(ctx, apiScope, attrTypes, diags)
 	stateValue, d := gen.NewScopeValue(attrTypes, obj.Attributes())
 	diags.Append(d...)
 	return stateValue
@@ -100,7 +98,7 @@ func controlsState(ctx context.Context, apiValue *Controls, diags *diag.Diagnost
 func dataSourceScopeState(ctx context.Context, apiScope shared.ScopeAPI, diags *diag.Diagnostics) dsgen.ScopeValue {
 	attrTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
 	// Null plan: no order to preserve, so the response's stands.
-	obj := shared.ScopeToState(ctx, apiScope, types.ObjectNull(attrTypes), attrTypes, diags)
+	obj := shared.ScopeToState(ctx, apiScope, attrTypes, diags)
 	stateValue, d := dsgen.NewScopeValue(attrTypes, obj.Attributes())
 	diags.Append(d...)
 	return stateValue

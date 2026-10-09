@@ -325,7 +325,7 @@ func planFor(t *testing.T, parts planParts) gen.AccessAndDataRuleModel {
 	}
 
 	if parts.scope != nil {
-		plan.Scope = scopeState(ctx, *parts.scope, gen.NewScopeValueNull(), &diags)
+		plan.Scope = scopeState(ctx, *parts.scope, &diags)
 	}
 
 	if diags.HasError() {

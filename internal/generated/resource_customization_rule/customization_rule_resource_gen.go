@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -2326,15 +2327,14 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 				Attributes: map[string]schema.Attribute{
 					"device_groups": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
-							"device_groups": schema.ListAttribute{
+							"device_groups": schema.SetAttribute{
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of device groups for replacement.",
 								MarkdownDescription: "Full list of device groups for replacement.",
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1000),
-									listvalidator.UniqueValues(),
+								Validators: []validator.Set{
+									setvalidator.SizeAtMost(1000),
 								},
 							},
 							"is_any": schema.BoolAttribute{
@@ -2362,15 +2362,14 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Flag indicating if any locations are included in the scope. If isAny is set to true, no other fields should be present, and all locations will be included in the scope. If isAny is set to false, the final scope must contain at least one location.",
 								MarkdownDescription: "Flag indicating if any locations are included in the scope. If isAny is set to true, no other fields should be present, and all locations will be included in the scope. If isAny is set to false, the final scope must contain at least one location.",
 							},
-							"locations": schema.ListAttribute{
+							"locations": schema.SetAttribute{
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of locations for replacement.",
 								MarkdownDescription: "Full list of locations for replacement.",
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1000),
-									listvalidator.UniqueValues(),
+								Validators: []validator.Set{
+									setvalidator.SizeAtMost(1000),
 								},
 							},
 						},
@@ -2392,15 +2391,14 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.",
 								MarkdownDescription: "Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.",
 							},
-							"private_ips": schema.ListAttribute{
+							"private_ips": schema.SetAttribute{
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of private IP addresses for replacement.",
 								MarkdownDescription: "Full list of private IP addresses for replacement.",
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1000),
-									listvalidator.UniqueValues(),
+								Validators: []validator.Set{
+									setvalidator.SizeAtMost(1000),
 								},
 							},
 						},
@@ -2422,15 +2420,14 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.",
 								MarkdownDescription: "Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.",
 							},
-							"public_ips": schema.ListAttribute{
+							"public_ips": schema.SetAttribute{
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of public IP addresses for replacement.",
 								MarkdownDescription: "Full list of public IP addresses for replacement.",
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1000),
-									listvalidator.UniqueValues(),
+								Validators: []validator.Set{
+									setvalidator.SizeAtMost(1000),
 								},
 							},
 						},
@@ -2452,26 +2449,24 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Flag indicating if any users or user groups are included in the scope. If isAny is set to true, no other fields should be present, and all users and user groups will be included in the scope. If isAny is set to false, the final scope must contain at least one user or user group.",
 								MarkdownDescription: "Flag indicating if any users or user groups are included in the scope. If isAny is set to true, no other fields should be present, and all users and user groups will be included in the scope. If isAny is set to false, the final scope must contain at least one user or user group.",
 							},
-							"user_groups": schema.ListAttribute{
+							"user_groups": schema.SetAttribute{
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of user groups for replacement.",
 								MarkdownDescription: "Full list of user groups for replacement.",
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1000),
-									listvalidator.UniqueValues(),
+								Validators: []validator.Set{
+									setvalidator.SizeAtMost(1000),
 								},
 							},
-							"users": schema.ListAttribute{
+							"users": schema.SetAttribute{
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of users for replacement.",
 								MarkdownDescription: "Full list of users for replacement.",
-								Validators: []validator.List{
-									listvalidator.SizeAtMost(1000),
-									listvalidator.UniqueValues(),
+								Validators: []validator.Set{
+									setvalidator.SizeAtMost(1000),
 								},
 							},
 						},
@@ -35114,12 +35109,12 @@ func (t DeviceGroupsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		return nil, diags
 	}
 
-	deviceGroupsVal, ok := deviceGroupsAttribute.(basetypes.ListValue)
+	deviceGroupsVal, ok := deviceGroupsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`device_groups expected to be basetypes.ListValue, was: %T`, deviceGroupsAttribute))
+			fmt.Sprintf(`device_groups expected to be basetypes.SetValue, was: %T`, deviceGroupsAttribute))
 	}
 
 	isAnyAttribute, ok := attributes["is_any"]
@@ -35224,12 +35219,12 @@ func NewDeviceGroupsValue(attributeTypes map[string]attr.Type, attributes map[st
 		return NewDeviceGroupsValueUnknown(), diags
 	}
 
-	deviceGroupsVal, ok := deviceGroupsAttribute.(basetypes.ListValue)
+	deviceGroupsVal, ok := deviceGroupsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`device_groups expected to be basetypes.ListValue, was: %T`, deviceGroupsAttribute))
+			fmt.Sprintf(`device_groups expected to be basetypes.SetValue, was: %T`, deviceGroupsAttribute))
 	}
 
 	isAnyAttribute, ok := attributes["is_any"]
@@ -35329,7 +35324,7 @@ func (t DeviceGroupsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = DeviceGroupsValue{}
 
 type DeviceGroupsValue struct {
-	DeviceGroups basetypes.ListValue `tfsdk:"device_groups"`
+	DeviceGroups basetypes.SetValue  `tfsdk:"device_groups"`
 	IsAny        basetypes.BoolValue `tfsdk:"is_any"`
 	state        attr.ValueState
 }
@@ -35340,7 +35335,7 @@ func (v DeviceGroupsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	var val tftypes.Value
 	var err error
 
-	attrTypes["device_groups"] = basetypes.ListType{
+	attrTypes["device_groups"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 	attrTypes["is_any"] = basetypes.BoolType{}.TerraformType(ctx)
@@ -35396,21 +35391,21 @@ func (v DeviceGroupsValue) String() string {
 func (v DeviceGroupsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var deviceGroupsVal basetypes.ListValue
+	var deviceGroupsVal basetypes.SetValue
 	switch {
 	case v.DeviceGroups.IsUnknown():
-		deviceGroupsVal = types.ListUnknown(types.StringType)
+		deviceGroupsVal = types.SetUnknown(types.StringType)
 	case v.DeviceGroups.IsNull():
-		deviceGroupsVal = types.ListNull(types.StringType)
+		deviceGroupsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		deviceGroupsVal, d = types.ListValue(types.StringType, v.DeviceGroups.Elements())
+		deviceGroupsVal, d = types.SetValue(types.StringType, v.DeviceGroups.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"device_groups": basetypes.ListType{
+			"device_groups": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 			"is_any": basetypes.BoolType{},
@@ -35418,7 +35413,7 @@ func (v DeviceGroupsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"device_groups": basetypes.ListType{
+		"device_groups": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 		"is_any": basetypes.BoolType{},
@@ -35478,7 +35473,7 @@ func (v DeviceGroupsValue) Type(ctx context.Context) attr.Type {
 
 func (v DeviceGroupsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"device_groups": basetypes.ListType{
+		"device_groups": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 		"is_any": basetypes.BoolType{},
@@ -35538,12 +35533,12 @@ func (t LocationsType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 		return nil, diags
 	}
 
-	locationsVal, ok := locationsAttribute.(basetypes.ListValue)
+	locationsVal, ok := locationsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`locations expected to be basetypes.ListValue, was: %T`, locationsAttribute))
+			fmt.Sprintf(`locations expected to be basetypes.SetValue, was: %T`, locationsAttribute))
 	}
 
 	if diags.HasError() {
@@ -35648,12 +35643,12 @@ func NewLocationsValue(attributeTypes map[string]attr.Type, attributes map[strin
 		return NewLocationsValueUnknown(), diags
 	}
 
-	locationsVal, ok := locationsAttribute.(basetypes.ListValue)
+	locationsVal, ok := locationsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`locations expected to be basetypes.ListValue, was: %T`, locationsAttribute))
+			fmt.Sprintf(`locations expected to be basetypes.SetValue, was: %T`, locationsAttribute))
 	}
 
 	if diags.HasError() {
@@ -35736,7 +35731,7 @@ var _ basetypes.ObjectValuable = LocationsValue{}
 
 type LocationsValue struct {
 	IsAny     basetypes.BoolValue `tfsdk:"is_any"`
-	Locations basetypes.ListValue `tfsdk:"locations"`
+	Locations basetypes.SetValue  `tfsdk:"locations"`
 	state     attr.ValueState
 }
 
@@ -35747,7 +35742,7 @@ func (v LocationsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	var err error
 
 	attrTypes["is_any"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["locations"] = basetypes.ListType{
+	attrTypes["locations"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 
@@ -35802,22 +35797,22 @@ func (v LocationsValue) String() string {
 func (v LocationsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var locationsVal basetypes.ListValue
+	var locationsVal basetypes.SetValue
 	switch {
 	case v.Locations.IsUnknown():
-		locationsVal = types.ListUnknown(types.StringType)
+		locationsVal = types.SetUnknown(types.StringType)
 	case v.Locations.IsNull():
-		locationsVal = types.ListNull(types.StringType)
+		locationsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		locationsVal, d = types.ListValue(types.StringType, v.Locations.Elements())
+		locationsVal, d = types.SetValue(types.StringType, v.Locations.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"is_any": basetypes.BoolType{},
-			"locations": basetypes.ListType{
+			"locations": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
@@ -35825,7 +35820,7 @@ func (v LocationsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 
 	attributeTypes := map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"locations": basetypes.ListType{
+		"locations": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -35885,7 +35880,7 @@ func (v LocationsValue) Type(ctx context.Context) attr.Type {
 func (v LocationsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"locations": basetypes.ListType{
+		"locations": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -35944,12 +35939,12 @@ func (t PrivateIpsType) ValueFromObject(ctx context.Context, in basetypes.Object
 		return nil, diags
 	}
 
-	privateIpsVal, ok := privateIpsAttribute.(basetypes.ListValue)
+	privateIpsVal, ok := privateIpsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`private_ips expected to be basetypes.ListValue, was: %T`, privateIpsAttribute))
+			fmt.Sprintf(`private_ips expected to be basetypes.SetValue, was: %T`, privateIpsAttribute))
 	}
 
 	if diags.HasError() {
@@ -36054,12 +36049,12 @@ func NewPrivateIpsValue(attributeTypes map[string]attr.Type, attributes map[stri
 		return NewPrivateIpsValueUnknown(), diags
 	}
 
-	privateIpsVal, ok := privateIpsAttribute.(basetypes.ListValue)
+	privateIpsVal, ok := privateIpsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`private_ips expected to be basetypes.ListValue, was: %T`, privateIpsAttribute))
+			fmt.Sprintf(`private_ips expected to be basetypes.SetValue, was: %T`, privateIpsAttribute))
 	}
 
 	if diags.HasError() {
@@ -36142,7 +36137,7 @@ var _ basetypes.ObjectValuable = PrivateIpsValue{}
 
 type PrivateIpsValue struct {
 	IsAny      basetypes.BoolValue `tfsdk:"is_any"`
-	PrivateIps basetypes.ListValue `tfsdk:"private_ips"`
+	PrivateIps basetypes.SetValue  `tfsdk:"private_ips"`
 	state      attr.ValueState
 }
 
@@ -36153,7 +36148,7 @@ func (v PrivateIpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	var err error
 
 	attrTypes["is_any"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["private_ips"] = basetypes.ListType{
+	attrTypes["private_ips"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 
@@ -36208,22 +36203,22 @@ func (v PrivateIpsValue) String() string {
 func (v PrivateIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var privateIpsVal basetypes.ListValue
+	var privateIpsVal basetypes.SetValue
 	switch {
 	case v.PrivateIps.IsUnknown():
-		privateIpsVal = types.ListUnknown(types.StringType)
+		privateIpsVal = types.SetUnknown(types.StringType)
 	case v.PrivateIps.IsNull():
-		privateIpsVal = types.ListNull(types.StringType)
+		privateIpsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		privateIpsVal, d = types.ListValue(types.StringType, v.PrivateIps.Elements())
+		privateIpsVal, d = types.SetValue(types.StringType, v.PrivateIps.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"is_any": basetypes.BoolType{},
-			"private_ips": basetypes.ListType{
+			"private_ips": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
@@ -36231,7 +36226,7 @@ func (v PrivateIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	attributeTypes := map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"private_ips": basetypes.ListType{
+		"private_ips": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -36291,7 +36286,7 @@ func (v PrivateIpsValue) Type(ctx context.Context) attr.Type {
 func (v PrivateIpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"private_ips": basetypes.ListType{
+		"private_ips": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -36350,12 +36345,12 @@ func (t PublicIpsType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 		return nil, diags
 	}
 
-	publicIpsVal, ok := publicIpsAttribute.(basetypes.ListValue)
+	publicIpsVal, ok := publicIpsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`public_ips expected to be basetypes.ListValue, was: %T`, publicIpsAttribute))
+			fmt.Sprintf(`public_ips expected to be basetypes.SetValue, was: %T`, publicIpsAttribute))
 	}
 
 	if diags.HasError() {
@@ -36460,12 +36455,12 @@ func NewPublicIpsValue(attributeTypes map[string]attr.Type, attributes map[strin
 		return NewPublicIpsValueUnknown(), diags
 	}
 
-	publicIpsVal, ok := publicIpsAttribute.(basetypes.ListValue)
+	publicIpsVal, ok := publicIpsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`public_ips expected to be basetypes.ListValue, was: %T`, publicIpsAttribute))
+			fmt.Sprintf(`public_ips expected to be basetypes.SetValue, was: %T`, publicIpsAttribute))
 	}
 
 	if diags.HasError() {
@@ -36548,7 +36543,7 @@ var _ basetypes.ObjectValuable = PublicIpsValue{}
 
 type PublicIpsValue struct {
 	IsAny     basetypes.BoolValue `tfsdk:"is_any"`
-	PublicIps basetypes.ListValue `tfsdk:"public_ips"`
+	PublicIps basetypes.SetValue  `tfsdk:"public_ips"`
 	state     attr.ValueState
 }
 
@@ -36559,7 +36554,7 @@ func (v PublicIpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	var err error
 
 	attrTypes["is_any"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["public_ips"] = basetypes.ListType{
+	attrTypes["public_ips"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 
@@ -36614,22 +36609,22 @@ func (v PublicIpsValue) String() string {
 func (v PublicIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var publicIpsVal basetypes.ListValue
+	var publicIpsVal basetypes.SetValue
 	switch {
 	case v.PublicIps.IsUnknown():
-		publicIpsVal = types.ListUnknown(types.StringType)
+		publicIpsVal = types.SetUnknown(types.StringType)
 	case v.PublicIps.IsNull():
-		publicIpsVal = types.ListNull(types.StringType)
+		publicIpsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		publicIpsVal, d = types.ListValue(types.StringType, v.PublicIps.Elements())
+		publicIpsVal, d = types.SetValue(types.StringType, v.PublicIps.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"is_any": basetypes.BoolType{},
-			"public_ips": basetypes.ListType{
+			"public_ips": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
@@ -36637,7 +36632,7 @@ func (v PublicIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 
 	attributeTypes := map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"public_ips": basetypes.ListType{
+		"public_ips": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -36697,7 +36692,7 @@ func (v PublicIpsValue) Type(ctx context.Context) attr.Type {
 func (v PublicIpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"public_ips": basetypes.ListType{
+		"public_ips": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -36756,12 +36751,12 @@ func (t UsersType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue
 		return nil, diags
 	}
 
-	userGroupsVal, ok := userGroupsAttribute.(basetypes.ListValue)
+	userGroupsVal, ok := userGroupsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`user_groups expected to be basetypes.ListValue, was: %T`, userGroupsAttribute))
+			fmt.Sprintf(`user_groups expected to be basetypes.SetValue, was: %T`, userGroupsAttribute))
 	}
 
 	usersAttribute, ok := attributes["users"]
@@ -36774,12 +36769,12 @@ func (t UsersType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue
 		return nil, diags
 	}
 
-	usersVal, ok := usersAttribute.(basetypes.ListValue)
+	usersVal, ok := usersAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`users expected to be basetypes.ListValue, was: %T`, usersAttribute))
+			fmt.Sprintf(`users expected to be basetypes.SetValue, was: %T`, usersAttribute))
 	}
 
 	if diags.HasError() {
@@ -36885,12 +36880,12 @@ func NewUsersValue(attributeTypes map[string]attr.Type, attributes map[string]at
 		return NewUsersValueUnknown(), diags
 	}
 
-	userGroupsVal, ok := userGroupsAttribute.(basetypes.ListValue)
+	userGroupsVal, ok := userGroupsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`user_groups expected to be basetypes.ListValue, was: %T`, userGroupsAttribute))
+			fmt.Sprintf(`user_groups expected to be basetypes.SetValue, was: %T`, userGroupsAttribute))
 	}
 
 	usersAttribute, ok := attributes["users"]
@@ -36903,12 +36898,12 @@ func NewUsersValue(attributeTypes map[string]attr.Type, attributes map[string]at
 		return NewUsersValueUnknown(), diags
 	}
 
-	usersVal, ok := usersAttribute.(basetypes.ListValue)
+	usersVal, ok := usersAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`users expected to be basetypes.ListValue, was: %T`, usersAttribute))
+			fmt.Sprintf(`users expected to be basetypes.SetValue, was: %T`, usersAttribute))
 	}
 
 	if diags.HasError() {
@@ -36992,8 +36987,8 @@ var _ basetypes.ObjectValuable = UsersValue{}
 
 type UsersValue struct {
 	IsAny      basetypes.BoolValue `tfsdk:"is_any"`
-	UserGroups basetypes.ListValue `tfsdk:"user_groups"`
-	Users      basetypes.ListValue `tfsdk:"users"`
+	UserGroups basetypes.SetValue  `tfsdk:"user_groups"`
+	Users      basetypes.SetValue  `tfsdk:"users"`
 	state      attr.ValueState
 }
 
@@ -37004,10 +36999,10 @@ func (v UsersValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error)
 	var err error
 
 	attrTypes["is_any"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["user_groups"] = basetypes.ListType{
+	attrTypes["user_groups"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["users"] = basetypes.ListType{
+	attrTypes["users"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 
@@ -37070,49 +37065,49 @@ func (v UsersValue) String() string {
 func (v UsersValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var userGroupsVal basetypes.ListValue
+	var userGroupsVal basetypes.SetValue
 	switch {
 	case v.UserGroups.IsUnknown():
-		userGroupsVal = types.ListUnknown(types.StringType)
+		userGroupsVal = types.SetUnknown(types.StringType)
 	case v.UserGroups.IsNull():
-		userGroupsVal = types.ListNull(types.StringType)
+		userGroupsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		userGroupsVal, d = types.ListValue(types.StringType, v.UserGroups.Elements())
+		userGroupsVal, d = types.SetValue(types.StringType, v.UserGroups.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"is_any": basetypes.BoolType{},
-			"user_groups": basetypes.ListType{
+			"user_groups": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"users": basetypes.ListType{
+			"users": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
 	}
 
-	var usersVal basetypes.ListValue
+	var usersVal basetypes.SetValue
 	switch {
 	case v.Users.IsUnknown():
-		usersVal = types.ListUnknown(types.StringType)
+		usersVal = types.SetUnknown(types.StringType)
 	case v.Users.IsNull():
-		usersVal = types.ListNull(types.StringType)
+		usersVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		usersVal, d = types.ListValue(types.StringType, v.Users.Elements())
+		usersVal, d = types.SetValue(types.StringType, v.Users.Elements())
 		diags.Append(d...)
 	}
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
 			"is_any": basetypes.BoolType{},
-			"user_groups": basetypes.ListType{
+			"user_groups": basetypes.SetType{
 				ElemType: types.StringType,
 			},
-			"users": basetypes.ListType{
+			"users": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
@@ -37120,10 +37115,10 @@ func (v UsersValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, d
 
 	attributeTypes := map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"user_groups": basetypes.ListType{
+		"user_groups": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"users": basetypes.ListType{
+		"users": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -37188,10 +37183,10 @@ func (v UsersValue) Type(ctx context.Context) attr.Type {
 func (v UsersValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
-		"user_groups": basetypes.ListType{
+		"user_groups": basetypes.SetType{
 			ElemType: types.StringType,
 		},
-		"users": basetypes.ListType{
+		"users": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}

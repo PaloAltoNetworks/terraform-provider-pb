@@ -603,14 +603,14 @@ func scopeHasConditions(scope basetypes.ObjectValue) bool {
 		if !ok || o.IsNull() || o.IsUnknown() {
 			continue
 		}
-		// Only the id lists count. is_any is a bool and fails the assertion, which
+		// Only the id sets count. is_any is a bool and fails the assertion, which
 		// is what makes an all-"any" scope read as no scope.
 		for _, v := range o.Attributes() {
-			list, ok := v.(basetypes.ListValue)
-			if !ok || list.IsNull() {
+			ids, ok := v.(basetypes.SetValue)
+			if !ok || ids.IsNull() {
 				continue
 			}
-			if list.IsUnknown() || len(list.Elements()) > 0 {
+			if ids.IsUnknown() || len(ids.Elements()) > 0 {
 				return true
 			}
 		}
