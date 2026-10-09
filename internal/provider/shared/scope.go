@@ -255,12 +255,6 @@ func scopeDimension(name string, attrTypes map[string]attr.Type, row map[string]
 	return v
 }
 
-// noIDs is the empty membership an "is any" dimension carries. Built once, at
-// init, from no inputs: NewSetValue only reports a diagnostic when an element
-// does not match the element type, and there are no elements, so the Must
-// cannot fire on anything a practitioner supplies.
-var noIDs = types.SetValueMust(types.StringType, []attr.Value{})
-
 func deviceGroupsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	attrs := plan.Attributes()
 	isAny, _ := attrs["is_any"].(basetypes.BoolValue)
@@ -268,7 +262,7 @@ func deviceGroupsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Ty
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("device_groups", attrTypes, map[string]attr.Value{
-			"device_groups": noIDs,
+			"device_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":        types.BoolValue(true),
 		}, diags)
 	}
@@ -280,7 +274,7 @@ func deviceGroupsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Ty
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("device_groups", attrTypes, map[string]attr.Value{
-			"device_groups": noIDs,
+			"device_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":        types.BoolValue(true),
 		}, diags)
 	}
@@ -294,7 +288,7 @@ func locationsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("locations", attrTypes, map[string]attr.Value{
-			"locations": noIDs,
+			"locations": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":    types.BoolValue(true),
 		}, diags)
 	}
@@ -306,7 +300,7 @@ func locationsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("locations", attrTypes, map[string]attr.Value{
-			"locations": noIDs,
+			"locations": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":    types.BoolValue(true),
 		}, diags)
 	}
@@ -320,7 +314,7 @@ func privateIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("private_ips", attrTypes, map[string]attr.Value{
-			"private_ips": noIDs,
+			"private_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
@@ -332,7 +326,7 @@ func privateIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("private_ips", attrTypes, map[string]attr.Value{
-			"private_ips": noIDs,
+			"private_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
@@ -346,7 +340,7 @@ func publicIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("public_ips", attrTypes, map[string]attr.Value{
-			"public_ips": noIDs,
+			"public_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":     types.BoolValue(true),
 		}, diags)
 	}
@@ -358,7 +352,7 @@ func publicIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("public_ips", attrTypes, map[string]attr.Value{
-			"public_ips": noIDs,
+			"public_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":     types.BoolValue(true),
 		}, diags)
 	}
@@ -374,18 +368,18 @@ func usersToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, dia
 	opts := basetypes.CollectionLengthOptions{UnhandledNullAsZero: true, UnhandledUnknownAsZero: true}
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("users", attrTypes, map[string]attr.Value{
-			"users":       noIDs,
-			"user_groups": noIDs,
+			"users":       types.SetValueMust(types.StringType, []attr.Value{}),
+			"user_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
 	if users.Length(opts)+userGroups.Length(opts) > 0 {
-		// The API returns [] for the list that was not set, never null.
+		// The API returns [] for the one that was not set, never null.
 		if users.IsNull() || users.IsUnknown() {
-			users = noIDs
+			users = types.SetValueMust(types.StringType, []attr.Value{})
 		}
 		if userGroups.IsNull() || userGroups.IsUnknown() {
-			userGroups = noIDs
+			userGroups = types.SetValueMust(types.StringType, []attr.Value{})
 		}
 		return scopeDimension("users", attrTypes, map[string]attr.Value{
 			"users":       users,
@@ -395,8 +389,8 @@ func usersToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, dia
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("users", attrTypes, map[string]attr.Value{
-			"users":       noIDs,
-			"user_groups": noIDs,
+			"users":       types.SetValueMust(types.StringType, []attr.Value{}),
+			"user_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
