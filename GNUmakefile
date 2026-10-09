@@ -56,6 +56,7 @@ sweep:
 	TF_ACC=1 go test -v -timeout 30m -p 1 \
 		./internal/provider/resources/accessanddatarule \
 		./internal/provider/resources/signinrule \
+		./internal/provider/resources/securityrule \
 		-sweep=all
 
 # Scaffold a resource or data source package: pick from what generator_config.yml
