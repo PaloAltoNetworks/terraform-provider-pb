@@ -324,6 +324,67 @@ resource "pb_sign_in_rule" "test" {
 `, name)
 }
 
+// The server sorts every scope collection it returns: these are sent
+// reverse-alphabetical and read back ascending. As lists that was a different
+// value — the apply failed its consistency check and the refresh never
+// converged, which core.PreserveOrder existed to paper over. As sets there is
+// no order to disagree about, so the apply settles and the plan is empty.
+func TestAccSignInRule_scopeOrderIndependent(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configScopeUnsorted(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					checkPath(tfjsonpath.New("scope").AtMapKey("locations").AtMapKey("locations"),
+						knownvalue.SetExact([]knownvalue.Check{
+							knownvalue.StringExact("AF"),
+							knownvalue.StringExact("BR"),
+							knownvalue.StringExact("MX"),
+							knownvalue.StringExact("US"),
+							knownvalue.StringExact("ZW"),
+						})),
+					checkPath(tfjsonpath.New("scope").AtMapKey("public_ips").AtMapKey("public_ips"),
+						knownvalue.SetExact([]knownvalue.Check{
+							knownvalue.StringExact("8.8.8.0/24"),
+							knownvalue.StringExact("203.0.113.0/24"),
+						})),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Re-applying the same configuration must stay empty: this is the
+			// step that used to loop, with each plan putting the order back.
+			{
+				Config:   configScopeUnsorted(name),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+func configScopeUnsorted(name string) string {
+	return fmt.Sprintf(`
+resource "pb_sign_in_rule" "test" {
+  name   = %[1]q
+  mode   = "active"
+  action = "block"
+
+  scope = {
+    users         = { is_any = true }
+    device_groups = { is_any = true }
+    locations     = { locations = ["ZW", "US", "AF", "MX", "BR"] }
+    public_ips    = { public_ips = ["203.0.113.0/24", "8.8.8.0/24"] }
+  }
+}
+`, name)
+}
+
 func configScope(name string) string {
 	return fmt.Sprintf(`
 resource "pb_sign_in_rule" "test" {

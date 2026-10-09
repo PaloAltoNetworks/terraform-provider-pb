@@ -35,10 +35,8 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 	m.Description = core.StringOrNull(api.Description)
 
 	scopeTypes := gen.ScopeValue{}.AttributeTypes(ctx)
-	planned, d := current.Scope.ToObjectValue(ctx)
-	diags.Append(d...)
 	scope, d := gen.NewScopeValue(scopeTypes,
-		shared.ScopeToState(ctx, api.Scope, planned, scopeTypes, diags).Attributes())
+		shared.ScopeToState(ctx, api.Scope, scopeTypes, diags).Attributes())
 	diags.Append(d...)
 	m.Scope = scope
 
@@ -70,7 +68,7 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 	scopeTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
 	scope, d := dsgen.NewScopeValue(scopeTypes,
 		// No plan to compare against, so the response's list order stands.
-		shared.ScopeToState(ctx, api.Scope, types.ObjectNull(scopeTypes), scopeTypes, diags).Attributes())
+		shared.ScopeToState(ctx, api.Scope, scopeTypes, diags).Attributes())
 	diags.Append(d...)
 	m.Scope = scope
 

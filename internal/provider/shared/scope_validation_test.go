@@ -21,13 +21,13 @@ import (
 // imported from a generated package so the validator is tested on the shape it
 // documents, not on one resource's copy of it.
 var dimensionAttrs = map[string]map[string]attr.Type{
-	"device_groups": {"device_groups": types.ListType{ElemType: types.StringType}, "is_any": types.BoolType},
-	"locations":     {"locations": types.ListType{ElemType: types.StringType}, "is_any": types.BoolType},
-	"private_ips":   {"private_ips": types.ListType{ElemType: types.StringType}, "is_any": types.BoolType},
-	"public_ips":    {"public_ips": types.ListType{ElemType: types.StringType}, "is_any": types.BoolType},
+	"device_groups": {"device_groups": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
+	"locations":     {"locations": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
+	"private_ips":   {"private_ips": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
+	"public_ips":    {"public_ips": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
 	"users": {
-		"users":       types.ListType{ElemType: types.StringType},
-		"user_groups": types.ListType{ElemType: types.StringType},
+		"users":       types.SetType{ElemType: types.StringType},
+		"user_groups": types.SetType{ElemType: types.StringType},
 		"is_any":      types.BoolType,
 	},
 }
@@ -50,8 +50,8 @@ func scopeWith(t *testing.T, name string, values map[string]attr.Value) basetype
 	if values != nil {
 		full := map[string]attr.Value{}
 		for a, typ := range dimensionAttrs[name] {
-			if list, ok := typ.(types.ListType); ok {
-				full[a] = types.ListNull(list.ElemType)
+			if set, ok := typ.(types.SetType); ok {
+				full[a] = types.SetNull(set.ElemType)
 			} else {
 				full[a] = types.BoolNull()
 			}
@@ -64,12 +64,12 @@ func scopeWith(t *testing.T, name string, values map[string]attr.Value) basetype
 	return types.ObjectValueMust(scopeTypes(), attrs)
 }
 
-func strList(ids ...string) types.List {
+func strList(ids ...string) types.Set {
 	vals := make([]attr.Value, 0, len(ids))
 	for _, id := range ids {
 		vals = append(vals, types.StringValue(id))
 	}
-	return types.ListValueMust(types.StringType, vals)
+	return types.SetValueMust(types.StringType, vals)
 }
 
 func TestValidateScope(t *testing.T) {
@@ -128,7 +128,7 @@ func TestValidateScope(t *testing.T) {
 			"is_any with an unknown list",
 			scopeWith(t, "users", map[string]attr.Value{
 				"is_any": types.BoolValue(true),
-				"users":  types.ListUnknown(types.StringType)}),
+				"users":  types.SetUnknown(types.StringType)}),
 			"",
 		},
 	} {
@@ -180,7 +180,7 @@ func TestValidateScopeRequiresIds(t *testing.T) {
 			// an unknown list may yet hold entries
 			"is_any false with an unknown list",
 			scopeWith(t, "users", map[string]attr.Value{
-				"is_any": types.BoolValue(false), "users": types.ListUnknown(types.StringType)}),
+				"is_any": types.BoolValue(false), "users": types.SetUnknown(types.StringType)}),
 			"",
 		},
 		{
@@ -195,12 +195,12 @@ func TestValidateScopeRequiresIds(t *testing.T) {
 
 func TestValidateScopeLimitsIds(t *testing.T) {
 	ctx := context.Background()
-	ids := func(n int) types.List {
+	ids := func(n int) types.Set {
 		v := make([]attr.Value, 0, n)
 		for i := range n {
 			v = append(v, types.StringValue(strconv.Itoa(i)))
 		}
-		return types.ListValueMust(types.StringType, v)
+		return types.SetValueMust(types.StringType, v)
 	}
 
 	expectDiag(t, ctx, scopeWith(t, "users", map[string]attr.Value{"users": ids(1000)}), "")
@@ -213,7 +213,7 @@ func TestValidateScopeIPs(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
 		dimension string
-		ips       types.List
+		ips       types.Set
 		wantErr   string
 	}{
 		{"public address", "public_ips", strList("8.8.8.8"), ""},
@@ -229,7 +229,9 @@ func TestValidateScopeIPs(t *testing.T) {
 		{"prefix too narrow", "public_ips", strList("8.8.8.8/33"), "Invalid IP address"},
 		{"private in public list", "public_ips", strList("10.0.0.1"), "Invalid IP address"},
 		{"public in private list", "private_ips", strList("8.8.8.8"), "Invalid IP address"},
-		{"duplicate", "public_ips", strList("8.8.8.8", "8.8.8.8"), "Invalid IP address"},
+		// An exact duplicate is now rejected by the set type itself, before any
+		// of our logic runs. Only a semantic duplicate still reaches us.
+		{"duplicate", "public_ips", strList("8.8.8.8", "8.8.8.8"), "Duplicate Set Element"},
 		{"duplicate across prefixes", "private_ips", strList("10.0.0.0/8", "10.0.0.0/16"), "Invalid IP address"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -326,7 +326,7 @@
                           "attributes": [
                             {
                               "name": "application_group_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
@@ -360,7 +360,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
@@ -401,7 +401,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
@@ -435,7 +435,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
@@ -469,7 +469,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
@@ -2508,7 +2508,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -2541,7 +2541,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -2567,7 +2567,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -2593,7 +2593,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -2619,7 +2619,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -2629,7 +2629,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -4816,7 +4816,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -4849,7 +4849,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -4875,7 +4875,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -4901,7 +4901,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -4927,7 +4927,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -4937,7 +4937,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -10929,7 +10929,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -10962,7 +10962,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -10988,7 +10988,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11014,7 +11014,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11040,7 +11040,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11050,7 +11050,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11375,7 +11375,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11408,7 +11408,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11434,7 +11434,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11460,7 +11460,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11486,7 +11486,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -11496,7 +11496,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed",
                           "element_type": {
                             "string": {}
@@ -12952,7 +12952,7 @@
                           "attributes": [
                             {
                               "name": "application_group_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
@@ -12962,20 +12962,10 @@
                                     "custom": {
                                       "imports": [
                                         {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                         }
                                       ],
-                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
-                                    }
-                                  },
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "listvalidator.UniqueValues()"
+                                      "schema_definition": "setvalidator.SizeBetween(1, 1000)"
                                     }
                                   }
                                 ]
@@ -13020,7 +13010,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
@@ -13030,20 +13020,10 @@
                                     "custom": {
                                       "imports": [
                                         {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                         }
                                       ],
-                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
-                                    }
-                                  },
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "listvalidator.UniqueValues()"
+                                      "schema_definition": "setvalidator.SizeBetween(1, 1000)"
                                     }
                                   }
                                 ]
@@ -13095,7 +13075,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
@@ -13105,20 +13085,10 @@
                                     "custom": {
                                       "imports": [
                                         {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                         }
                                       ],
-                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
-                                    }
-                                  },
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "listvalidator.UniqueValues()"
+                                      "schema_definition": "setvalidator.SizeBetween(1, 1000)"
                                     }
                                   }
                                 ]
@@ -13163,7 +13133,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
@@ -13173,20 +13143,10 @@
                                     "custom": {
                                       "imports": [
                                         {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                         }
                                       ],
-                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
-                                    }
-                                  },
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "listvalidator.UniqueValues()"
+                                      "schema_definition": "setvalidator.SizeBetween(1, 1000)"
                                     }
                                   }
                                 ]
@@ -13231,7 +13191,7 @@
                           "attributes": [
                             {
                               "name": "application_ids",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
@@ -13241,20 +13201,10 @@
                                     "custom": {
                                       "imports": [
                                         {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                         }
                                       ],
-                                      "schema_definition": "listvalidator.SizeBetween(1, 1000)"
-                                    }
-                                  },
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "listvalidator.UniqueValues()"
+                                      "schema_definition": "setvalidator.SizeBetween(1, 1000)"
                                     }
                                   }
                                 ]
@@ -17935,7 +17885,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -17946,20 +17896,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -17990,7 +17930,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -18001,20 +17941,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -18038,7 +17968,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -18049,20 +17979,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -18086,7 +18006,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -18097,20 +18017,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -18134,7 +18044,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -18145,20 +18055,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -18166,7 +18066,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -18177,20 +18077,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -21943,7 +21833,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -21954,20 +21844,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -21998,7 +21878,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -22009,20 +21889,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -22046,7 +21916,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -22057,20 +21927,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -22094,7 +21954,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -22105,20 +21965,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -22142,7 +21992,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -22153,20 +22003,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -22174,7 +22014,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -22185,20 +22025,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -26953,7 +26783,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -26964,20 +26794,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27008,7 +26828,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27019,20 +26839,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27056,7 +26866,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27067,20 +26877,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27104,7 +26904,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27115,20 +26915,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27152,7 +26942,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27163,20 +26953,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27184,7 +26964,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27195,20 +26975,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27383,7 +27153,7 @@
                     "attributes": [
                       {
                         "name": "device_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27394,20 +27164,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27438,7 +27198,7 @@
                       },
                       {
                         "name": "locations",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27449,20 +27209,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27486,7 +27236,7 @@
                       },
                       {
                         "name": "private_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27497,20 +27247,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27534,7 +27274,7 @@
                       },
                       {
                         "name": "public_ips",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27545,20 +27285,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27582,7 +27312,7 @@
                       },
                       {
                         "name": "user_groups",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27593,20 +27323,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]
@@ -27614,7 +27334,7 @@
                       },
                       {
                         "name": "users",
-                        "list": {
+                        "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
                             "string": {}
@@ -27625,20 +27345,10 @@
                               "custom": {
                                 "imports": [
                                   {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                  }
-                                ],
-                                "schema_definition": "listvalidator.UniqueValues()"
+                                "schema_definition": "setvalidator.SizeAtMost(1000)"
                               }
                             }
                           ]

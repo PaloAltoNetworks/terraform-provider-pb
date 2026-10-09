@@ -88,12 +88,12 @@ func TestBodyFromPlan(t *testing.T) {
 				}
 				m.Scope = scopeValue(ctx, t, map[string]attr.Value{
 					"users": nested(ctx, t, gen.ScopeValue{}.AttributeTypes(ctx), "users", map[string]attr.Value{
-						"users":       types.ListNull(types.StringType),
-						"user_groups": types.ListNull(types.StringType),
+						"users":       types.SetNull(types.StringType),
+						"user_groups": types.SetNull(types.StringType),
 						"is_any":      types.BoolValue(true),
 					}),
 					"private_ips": nested(ctx, t, gen.ScopeValue{}.AttributeTypes(ctx), "private_ips", map[string]attr.Value{
-						"private_ips": types.ListValueMust(types.StringType, []attr.Value{types.StringValue("10.0.0.0/8")}),
+						"private_ips": types.SetValueMust(types.StringType, []attr.Value{types.StringValue("10.0.0.0/8")}),
 						"is_any":      types.BoolNull(),
 					}),
 					"device_groups": types.ObjectNull(childTypes(ctx, "device_groups")),

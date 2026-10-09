@@ -179,7 +179,7 @@ Read-Only:
 
 Read-Only:
 
-- `application_group_ids` (List of String)
+- `application_group_ids` (Set of String)
 
 
 
@@ -196,7 +196,7 @@ Read-Only:
 
 Read-Only:
 
-- `application_ids` (List of String)
+- `application_ids` (Set of String)
 
 
 
@@ -214,7 +214,7 @@ Read-Only:
 
 Read-Only:
 
-- `application_ids` (List of String)
+- `application_ids` (Set of String)
 
 
 
@@ -231,7 +231,7 @@ Read-Only:
 
 Read-Only:
 
-- `application_ids` (List of String)
+- `application_ids` (Set of String)
 
 
 
@@ -248,7 +248,7 @@ Read-Only:
 
 Read-Only:
 
-- `application_ids` (List of String)
+- `application_ids` (Set of String)
 - `urls` (List of String) URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).
 - `web_classifications` (List of String) Array of web classifications (URL categories) for content filtering
 
@@ -1112,7 +1112,7 @@ Read-Only:
 
 Read-Only:
 
-- `device_groups` (List of String) Full list of device groups for replacement.
+- `device_groups` (Set of String) Full list of device groups for replacement.
 - `is_any` (Boolean) Flag indicating if any device groups are included in the scope. If isAny is set to true, no other fields should be present, and all device groups will be included in the scope. If isAny is set to false, the final scope must contain at least one device group.
 
 
@@ -1122,7 +1122,7 @@ Read-Only:
 Read-Only:
 
 - `is_any` (Boolean) Flag indicating if any locations are included in the scope. If isAny is set to true, no other fields should be present, and all locations will be included in the scope. If isAny is set to false, the final scope must contain at least one location.
-- `locations` (List of String) Full list of locations for replacement.
+- `locations` (Set of String) Full list of locations for replacement.
 
 
 <a id="nestedatt--scope--private_ips"></a>
@@ -1131,7 +1131,7 @@ Read-Only:
 Read-Only:
 
 - `is_any` (Boolean) Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.
-- `private_ips` (List of String) Full list of private IP addresses for replacement.
+- `private_ips` (Set of String) Full list of private IP addresses for replacement.
 
 
 <a id="nestedatt--scope--public_ips"></a>
@@ -1140,7 +1140,7 @@ Read-Only:
 Read-Only:
 
 - `is_any` (Boolean) Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.
-- `public_ips` (List of String) Full list of public IP addresses for replacement.
+- `public_ips` (Set of String) Full list of public IP addresses for replacement.
 
 
 <a id="nestedatt--scope--users"></a>
@@ -1149,8 +1149,8 @@ Read-Only:
 Read-Only:
 
 - `is_any` (Boolean) Flag indicating if any users or user groups are included in the scope. If isAny is set to true, no other fields should be present, and all users and user groups will be included in the scope. If isAny is set to false, the final scope must contain at least one user or user group.
-- `user_groups` (List of String) Full list of user groups for replacement.
-- `users` (List of String) Full list of users for replacement.
+- `user_groups` (Set of String) Full list of user groups for replacement.
+- `users` (Set of String) Full list of users for replacement.
 
 
 

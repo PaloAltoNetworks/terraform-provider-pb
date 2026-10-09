@@ -42,28 +42,28 @@ type ScopePlan struct {
 }
 
 type deviceGroupsPlan struct {
-	DeviceGroups types.List `tfsdk:"device_groups"`
+	DeviceGroups types.Set  `tfsdk:"device_groups"`
 	IsAny        types.Bool `tfsdk:"is_any"`
 }
 
 type locationsPlan struct {
-	Locations types.List `tfsdk:"locations"`
+	Locations types.Set  `tfsdk:"locations"`
 	IsAny     types.Bool `tfsdk:"is_any"`
 }
 
 type privateIpsPlan struct {
-	PrivateIps types.List `tfsdk:"private_ips"`
+	PrivateIps types.Set  `tfsdk:"private_ips"`
 	IsAny      types.Bool `tfsdk:"is_any"`
 }
 
 type publicIpsPlan struct {
-	PublicIps types.List `tfsdk:"public_ips"`
+	PublicIps types.Set  `tfsdk:"public_ips"`
 	IsAny     types.Bool `tfsdk:"is_any"`
 }
 
 type usersPlan struct {
-	Users      types.List `tfsdk:"users"`
-	UserGroups types.List `tfsdk:"user_groups"`
+	Users      types.Set  `tfsdk:"users"`
+	UserGroups types.Set  `tfsdk:"user_groups"`
 	IsAny      types.Bool `tfsdk:"is_any"`
 }
 
@@ -103,38 +103,42 @@ type UsersBody struct {
 }
 
 // ScopeAPI is the response scope. Every dimension is always returned.
+//
+// The tfsdk tags are what ScopeToState runs on: with every membership
+// attribute a set, the response maps straight onto the schema and reflection
+// does the whole conversion.
 type ScopeAPI struct {
-	DeviceGroups DeviceGroupsAPI `json:"deviceGroups"`
-	Locations    LocationsAPI    `json:"locations"`
-	PrivateIps   PrivateIpsAPI   `json:"privateIps"`
-	PublicIps    PublicIpsAPI    `json:"publicIps"`
-	Users        UsersAPI        `json:"users"`
+	DeviceGroups DeviceGroupsAPI `json:"deviceGroups" tfsdk:"device_groups"`
+	Locations    LocationsAPI    `json:"locations" tfsdk:"locations"`
+	PrivateIps   PrivateIpsAPI   `json:"privateIps" tfsdk:"private_ips"`
+	PublicIps    PublicIpsAPI    `json:"publicIps" tfsdk:"public_ips"`
+	Users        UsersAPI        `json:"users" tfsdk:"users"`
 }
 
 type DeviceGroupsAPI struct {
-	DeviceGroups EntityRefs `json:"deviceGroups"`
-	IsAny        bool       `json:"isAny"`
+	DeviceGroups EntityRefs `json:"deviceGroups" tfsdk:"device_groups"`
+	IsAny        bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type LocationsAPI struct {
-	Locations EntityRefs `json:"locations"`
-	IsAny     bool       `json:"isAny"`
+	Locations EntityRefs `json:"locations" tfsdk:"locations"`
+	IsAny     bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type PrivateIpsAPI struct {
-	PrivateIps EntityRefs `json:"privateIps"`
-	IsAny      bool       `json:"isAny"`
+	PrivateIps EntityRefs `json:"privateIps" tfsdk:"private_ips"`
+	IsAny      bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type PublicIpsAPI struct {
-	PublicIps EntityRefs `json:"publicIps"`
-	IsAny     bool       `json:"isAny"`
+	PublicIps EntityRefs `json:"publicIps" tfsdk:"public_ips"`
+	IsAny     bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type UsersAPI struct {
-	Users      EntityRefs `json:"users"`
-	UserGroups EntityRefs `json:"userGroups"`
-	IsAny      bool       `json:"isAny"`
+	Users      EntityRefs `json:"users" tfsdk:"users"`
+	UserGroups EntityRefs `json:"userGroups" tfsdk:"user_groups"`
+	IsAny      bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 // ScopeToBody converts a planned scope into the request payload. A dimension the
@@ -154,7 +158,7 @@ func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.D
 		var d deviceGroupsPlan
 		diags.Append(p.DeviceGroups.As(ctx, &d, basetypes.ObjectAsOptions{})...)
 		b.DeviceGroups = &DeviceGroupsBody{
-			DeviceGroups: core.StringsFrom(ctx, d.DeviceGroups, diags),
+			DeviceGroups: core.StringsFromSet(ctx, d.DeviceGroups, diags),
 			IsAny:        core.OptionalBool(d.IsAny),
 		}
 	}
@@ -162,7 +166,7 @@ func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.D
 		var d locationsPlan
 		diags.Append(p.Locations.As(ctx, &d, basetypes.ObjectAsOptions{})...)
 		b.Locations = &LocationsBody{
-			Locations: core.StringsFrom(ctx, d.Locations, diags),
+			Locations: core.StringsFromSet(ctx, d.Locations, diags),
 			IsAny:     core.OptionalBool(d.IsAny),
 		}
 	}
@@ -170,7 +174,7 @@ func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.D
 		var d privateIpsPlan
 		diags.Append(p.PrivateIps.As(ctx, &d, basetypes.ObjectAsOptions{})...)
 		b.PrivateIps = &PrivateIpsBody{
-			PrivateIps: core.StringsFrom(ctx, d.PrivateIps, diags),
+			PrivateIps: core.StringsFromSet(ctx, d.PrivateIps, diags),
 			IsAny:      core.OptionalBool(d.IsAny),
 		}
 	}
@@ -178,7 +182,7 @@ func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.D
 		var d publicIpsPlan
 		diags.Append(p.PublicIps.As(ctx, &d, basetypes.ObjectAsOptions{})...)
 		b.PublicIps = &PublicIpsBody{
-			PublicIps: core.StringsFrom(ctx, d.PublicIps, diags),
+			PublicIps: core.StringsFromSet(ctx, d.PublicIps, diags),
 			IsAny:     core.OptionalBool(d.IsAny),
 		}
 	}
@@ -186,8 +190,8 @@ func ScopeToBody(ctx context.Context, scope basetypes.ObjectValue, diags *diag.D
 		var d usersPlan
 		diags.Append(p.Users.As(ctx, &d, basetypes.ObjectAsOptions{})...)
 		b.Users = &UsersBody{
-			Users:      core.StringsFrom(ctx, d.Users, diags),
-			UserGroups: core.StringsFrom(ctx, d.UserGroups, diags),
+			Users:      core.StringsFromSet(ctx, d.Users, diags),
+			UserGroups: core.StringsFromSet(ctx, d.UserGroups, diags),
 			IsAny:      core.OptionalBool(d.IsAny),
 		}
 	}
@@ -201,52 +205,16 @@ func set(o basetypes.ObjectValue) bool { return !o.IsNull() && !o.IsUnknown() }
 // caller's own declared types — so one implementation serves the resource and
 // both data sources.
 //
-// plan is what Terraform already holds: the planned scope on create and update,
-// the prior state on read, and a null object on a data source read or an import.
-// It is consulted only for list ordering — see core.PreserveOrder. Every value
-// written below still comes from the response.
-func ScopeToState(ctx context.Context, api ScopeAPI, plan basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
-	dimension := func(name string, row map[string]attr.Value) attr.Value {
-		v, d := types.ObjectValue(core.NestedAttrs(attrTypes, name), row)
-		diags.Append(d...)
-		return v
-	}
-
-	// list reports the response's members in the order they were planned, where
-	// the plan holds the same ones. A null plan leaves the response order alone,
-	// which the zero values below fall through to on their own.
-	dims := plan.Attributes()
-	list := func(dim, attribute string, got []string) types.List {
-		o, _ := dims[dim].(basetypes.ObjectValue)
-		planned, _ := o.Attributes()[attribute].(types.List)
-		return core.PreserveOrder(ctx, planned, got, diags)
-	}
-
-	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"device_groups": dimension("device_groups", map[string]attr.Value{
-			"device_groups": list("device_groups", "device_groups", api.DeviceGroups.DeviceGroups),
-			"is_any":        types.BoolValue(api.DeviceGroups.IsAny),
-		}),
-		"locations": dimension("locations", map[string]attr.Value{
-			"locations": list("locations", "locations", api.Locations.Locations),
-			"is_any":    types.BoolValue(api.Locations.IsAny),
-		}),
-		"private_ips": dimension("private_ips", map[string]attr.Value{
-			"private_ips": list("private_ips", "private_ips", api.PrivateIps.PrivateIps),
-			"is_any":      types.BoolValue(api.PrivateIps.IsAny),
-		}),
-		"public_ips": dimension("public_ips", map[string]attr.Value{
-			"public_ips": list("public_ips", "public_ips", api.PublicIps.PublicIps),
-			"is_any":     types.BoolValue(api.PublicIps.IsAny),
-		}),
-		"users": dimension("users", map[string]attr.Value{
-			"users":       list("users", "users", api.Users.Users),
-			"user_groups": list("users", "user_groups", api.Users.UserGroups),
-			"is_any":      types.BoolValue(api.Users.IsAny),
-		}),
-	})
+// It takes no plan. Every membership attribute is a set, so the order the
+// server returns is not a change and the response maps straight onto the
+// schema: the tfsdk tags on ScopeAPI carry the whole conversion.
+func ScopeToState(ctx context.Context, api ScopeAPI, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, api)
 	diags.Append(d...)
-	return v
+	if d.HasError() {
+		return types.ObjectNull(attrTypes)
+	}
+	return obj
 }
 
 // ScopeToPlan resolves a configured scope into the value a read will report for
@@ -290,11 +258,11 @@ func scopeDimension(name string, attrTypes map[string]attr.Type, row map[string]
 func deviceGroupsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	attrs := plan.Attributes()
 	isAny, _ := attrs["is_any"].(basetypes.BoolValue)
-	deviceGroups, _ := attrs["device_groups"].(basetypes.ListValue)
+	deviceGroups, _ := attrs["device_groups"].(basetypes.SetValue)
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("device_groups", attrTypes, map[string]attr.Value{
-			"device_groups": types.ListValueMust(types.StringType, []attr.Value{}),
+			"device_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":        types.BoolValue(true),
 		}, diags)
 	}
@@ -306,7 +274,7 @@ func deviceGroupsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Ty
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("device_groups", attrTypes, map[string]attr.Value{
-			"device_groups": types.ListValueMust(types.StringType, []attr.Value{}),
+			"device_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":        types.BoolValue(true),
 		}, diags)
 	}
@@ -316,11 +284,11 @@ func deviceGroupsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Ty
 func locationsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	attrs := plan.Attributes()
 	isAny, _ := attrs["is_any"].(basetypes.BoolValue)
-	locations, _ := attrs["locations"].(basetypes.ListValue)
+	locations, _ := attrs["locations"].(basetypes.SetValue)
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("locations", attrTypes, map[string]attr.Value{
-			"locations": types.ListValueMust(types.StringType, []attr.Value{}),
+			"locations": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":    types.BoolValue(true),
 		}, diags)
 	}
@@ -332,7 +300,7 @@ func locationsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("locations", attrTypes, map[string]attr.Value{
-			"locations": types.ListValueMust(types.StringType, []attr.Value{}),
+			"locations": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":    types.BoolValue(true),
 		}, diags)
 	}
@@ -342,11 +310,11 @@ func locationsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 func privateIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	attrs := plan.Attributes()
 	isAny, _ := attrs["is_any"].(basetypes.BoolValue)
-	privateIps, _ := attrs["private_ips"].(basetypes.ListValue)
+	privateIps, _ := attrs["private_ips"].(basetypes.SetValue)
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("private_ips", attrTypes, map[string]attr.Value{
-			"private_ips": types.ListValueMust(types.StringType, []attr.Value{}),
+			"private_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
@@ -358,7 +326,7 @@ func privateIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("private_ips", attrTypes, map[string]attr.Value{
-			"private_ips": types.ListValueMust(types.StringType, []attr.Value{}),
+			"private_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
@@ -368,11 +336,11 @@ func privateIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type
 func publicIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	attrs := plan.Attributes()
 	isAny, _ := attrs["is_any"].(basetypes.BoolValue)
-	publicIps, _ := attrs["public_ips"].(basetypes.ListValue)
+	publicIps, _ := attrs["public_ips"].(basetypes.SetValue)
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("public_ips", attrTypes, map[string]attr.Value{
-			"public_ips": types.ListValueMust(types.StringType, []attr.Value{}),
+			"public_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":     types.BoolValue(true),
 		}, diags)
 	}
@@ -384,7 +352,7 @@ func publicIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("public_ips", attrTypes, map[string]attr.Value{
-			"public_ips": types.ListValueMust(types.StringType, []attr.Value{}),
+			"public_ips": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":     types.BoolValue(true),
 		}, diags)
 	}
@@ -394,25 +362,24 @@ func publicIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 func usersToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
 	attrs := plan.Attributes()
 	isAny, _ := attrs["is_any"].(basetypes.BoolValue)
-	users, _ := attrs["users"].(basetypes.ListValue)
-	userGroups, _ := attrs["user_groups"].(basetypes.ListValue)
+	users, _ := attrs["users"].(basetypes.SetValue)
+	userGroups, _ := attrs["user_groups"].(basetypes.SetValue)
 
-	emptyList := types.ListValueMust(types.StringType, []attr.Value{})
 	opts := basetypes.CollectionLengthOptions{UnhandledNullAsZero: true, UnhandledUnknownAsZero: true}
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("users", attrTypes, map[string]attr.Value{
-			"users":       emptyList,
-			"user_groups": emptyList,
+			"users":       types.SetValueMust(types.StringType, []attr.Value{}),
+			"user_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
 	if users.Length(opts)+userGroups.Length(opts) > 0 {
-		// The API returns [] for the list that was not set, never null.
+		// The API returns [] for the one that was not set, never null.
 		if users.IsNull() || users.IsUnknown() {
-			users = emptyList
+			users = types.SetValueMust(types.StringType, []attr.Value{})
 		}
 		if userGroups.IsNull() || userGroups.IsUnknown() {
-			userGroups = emptyList
+			userGroups = types.SetValueMust(types.StringType, []attr.Value{})
 		}
 		return scopeDimension("users", attrTypes, map[string]attr.Value{
 			"users":       users,
@@ -422,8 +389,8 @@ func usersToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, dia
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("users", attrTypes, map[string]attr.Value{
-			"users":       emptyList,
-			"user_groups": emptyList,
+			"users":       types.SetValueMust(types.StringType, []attr.Value{}),
+			"user_groups": types.SetValueMust(types.StringType, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}

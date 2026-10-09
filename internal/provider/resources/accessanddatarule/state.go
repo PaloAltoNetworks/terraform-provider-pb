@@ -28,18 +28,16 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	m.Description = core.StringOrNull(api.Description) // convert "" to null
 	m.AuthenticationState = authenticateStateTerraformState(api.AuthenticationState)
 	m.Tracking = trackingState(ctx, api.Tracking, diags)
-	m.Scope = scopeState(ctx, api.Scope, current.Scope, diags)
+	m.Scope = scopeState(ctx, api.Scope, diags)
 	m.LoginControls = loginControlsState(ctx, api.LoginControls, diags)
 	m.DataControls = dataControlsState(ctx, api.DataControls, diags)
 
 	return m
 }
 
-func scopeState(ctx context.Context, apiScope shared.ScopeAPI, current gen.ScopeValue, diags *diag.Diagnostics) gen.ScopeValue {
+func scopeState(ctx context.Context, apiScope shared.ScopeAPI, diags *diag.Diagnostics) gen.ScopeValue {
 	scopeAttrTypes := gen.ScopeValue{}.AttributeTypes(ctx)
-	currentScopeObj, d := current.ToObjectValue(ctx)
-	diags.Append(d...)
-	scopeObj := shared.ScopeToState(ctx, apiScope, currentScopeObj, scopeAttrTypes, diags)
+	scopeObj := shared.ScopeToState(ctx, apiScope, scopeAttrTypes, diags)
 	scopeValue, d := gen.NewScopeValue(scopeAttrTypes, scopeObj.Attributes())
 	diags.Append(d...)
 	return scopeValue
@@ -241,7 +239,7 @@ func dataSourceTrackingState(ctx context.Context, apiValue *Tracking, diags *dia
 func dataSourceScopeState(ctx context.Context, apiScope shared.ScopeAPI, diags *diag.Diagnostics) dsgen.ScopeValue {
 	scopeAttrTypes := dsgen.ScopeValue{}.AttributeTypes(ctx)
 	// Null plan: no order to preserve, so the response's stands.
-	scopeObj := shared.ScopeToState(ctx, apiScope, types.ObjectNull(scopeAttrTypes), scopeAttrTypes, diags)
+	scopeObj := shared.ScopeToState(ctx, apiScope, scopeAttrTypes, diags)
 	scopeValue, d := dsgen.NewScopeValue(scopeAttrTypes, scopeObj.Attributes())
 	diags.Append(d...)
 	return scopeValue

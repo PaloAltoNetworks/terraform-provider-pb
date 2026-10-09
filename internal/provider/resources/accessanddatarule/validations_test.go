@@ -485,7 +485,7 @@ func TestValidateConfig(t *testing.T) {
 
 		users := nullMembers(usersType)
 		users["is_any"] = tftypes.NewValue(tftypes.Bool, true)
-		users["users"] = tftypes.NewValue(tftypes.List{ElementType: tftypes.String},
+		users["users"] = tftypes.NewValue(tftypes.Set{ElementType: tftypes.String},
 			[]tftypes.Value{tftypes.NewValue(tftypes.String, "0UR01KT760SEQG867237CP0YZEJYC")})
 
 		scope := nullMembers(scopeType)
@@ -976,7 +976,7 @@ func TestValidatePrelogin(t *testing.T) {
 			mutate: func(r *preloginRule) {
 				r.scope = objectWith(t, scopeTypes, map[string]attr.Value{
 					"users": objectWith(t, usersTypes, map[string]attr.Value{
-						"users": types.ListValueMust(types.StringType,
+						"users": types.SetValueMust(types.StringType,
 							[]attr.Value{types.StringValue("0UR01KT760SEQG867237CP0YZEJYC")}),
 					}),
 				})
@@ -988,7 +988,7 @@ func TestValidatePrelogin(t *testing.T) {
 				r.scope = objectWith(t, scopeTypes, map[string]attr.Value{
 					"users": objectWith(t, usersTypes, map[string]attr.Value{
 						"is_any": types.BoolValue(true),
-						"users":  types.ListValueMust(types.StringType, nil),
+						"users":  types.SetValueMust(types.StringType, nil),
 					}),
 				})
 			},

@@ -536,8 +536,9 @@ func TestStateFromAPIApplicationsSpecific(t *testing.T) {
 		t.Errorf("applications.saas.specific.urls = %v, want %v", specific["urls"], wantUrls)
 	}
 
-	// shared.EntityRefs is a []string, so the ids arrive as a list of strings.
-	wantIds := types.ListValueMust(types.StringType, []attr.Value{
+	// shared.EntityRefs is a []string, and the schema makes id collections
+	// sets, so the ids arrive as a set of strings.
+	wantIds := types.SetValueMust(types.StringType, []attr.Value{
 		types.StringValue("0AP01"),
 		types.StringValue("0AP02"),
 	})
@@ -566,7 +567,7 @@ func TestStateFromAPIApplicationsSpecific(t *testing.T) {
 		t.Fatalf("applications.application_groups.specific is null, want the object the API returned")
 	}
 
-	wantGroupIds := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("0AG01")})
+	wantGroupIds := types.SetValueMust(types.StringType, []attr.Value{types.StringValue("0AG01")})
 	if !groups.Attributes()["application_group_ids"].Equal(wantGroupIds) {
 		t.Errorf("applications.application_groups.specific.application_group_ids = %v, want %v",
 			groups.Attributes()["application_group_ids"], wantGroupIds)

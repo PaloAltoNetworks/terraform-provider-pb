@@ -117,7 +117,7 @@ func isAny(v types.Bool) bool {
 
 // Unknown counts as none: the list came from a resource that does not exist
 // yet, which says nothing about whether it conflicts.
-func rejectIds(list types.List, dimension, attribute string, diags *diag.Diagnostics) {
+func rejectIds(list types.Set, dimension, attribute string, diags *diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() || len(list.Elements()) == 0 {
 		return
 	}
@@ -140,7 +140,7 @@ const (
 
 // is_any = false naming nothing would match no one. Skipped while any list is
 // unknown, since it may yet turn out non-empty.
-func requireIds(isAnyValue types.Bool, dimension, noun string, diags *diag.Diagnostics, lists ...types.List) {
+func requireIds(isAnyValue types.Bool, dimension, noun string, diags *diag.Diagnostics, lists ...types.Set) {
 	if isAnyValue.IsNull() || isAnyValue.IsUnknown() || isAnyValue.ValueBool() {
 		return
 	}
@@ -160,7 +160,7 @@ func requireIds(isAnyValue types.Bool, dimension, noun string, diags *diag.Diagn
 	)
 }
 
-func limitIds(list types.List, dimension, attribute string, diags *diag.Diagnostics) {
+func limitIds(list types.Set, dimension, attribute string, diags *diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() || len(list.Elements()) <= maxScopeItems {
 		return
 	}
@@ -174,7 +174,7 @@ func limitIds(list types.List, dimension, attribute string, diags *diag.Diagnost
 
 // Rejects non-IPv4, a prefix outside /8../32, the wrong side of the
 // public/private split, and repeats within the list.
-func validateIps(list types.List, dimension string, private bool, diags *diag.Diagnostics) {
+func validateIps(list types.Set, dimension string, private bool, diags *diag.Diagnostics) {
 	if list.IsNull() || list.IsUnknown() {
 		return
 	}
