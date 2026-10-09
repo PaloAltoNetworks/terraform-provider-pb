@@ -103,38 +103,42 @@ type UsersBody struct {
 }
 
 // ScopeAPI is the response scope. Every dimension is always returned.
+//
+// The tfsdk tags are what ScopeToState runs on: with every membership
+// attribute a set, the response maps straight onto the schema and reflection
+// does the whole conversion.
 type ScopeAPI struct {
-	DeviceGroups DeviceGroupsAPI `json:"deviceGroups"`
-	Locations    LocationsAPI    `json:"locations"`
-	PrivateIps   PrivateIpsAPI   `json:"privateIps"`
-	PublicIps    PublicIpsAPI    `json:"publicIps"`
-	Users        UsersAPI        `json:"users"`
+	DeviceGroups DeviceGroupsAPI `json:"deviceGroups" tfsdk:"device_groups"`
+	Locations    LocationsAPI    `json:"locations" tfsdk:"locations"`
+	PrivateIps   PrivateIpsAPI   `json:"privateIps" tfsdk:"private_ips"`
+	PublicIps    PublicIpsAPI    `json:"publicIps" tfsdk:"public_ips"`
+	Users        UsersAPI        `json:"users" tfsdk:"users"`
 }
 
 type DeviceGroupsAPI struct {
-	DeviceGroups EntityRefs `json:"deviceGroups"`
-	IsAny        bool       `json:"isAny"`
+	DeviceGroups EntityRefs `json:"deviceGroups" tfsdk:"device_groups"`
+	IsAny        bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type LocationsAPI struct {
-	Locations EntityRefs `json:"locations"`
-	IsAny     bool       `json:"isAny"`
+	Locations EntityRefs `json:"locations" tfsdk:"locations"`
+	IsAny     bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type PrivateIpsAPI struct {
-	PrivateIps EntityRefs `json:"privateIps"`
-	IsAny      bool       `json:"isAny"`
+	PrivateIps EntityRefs `json:"privateIps" tfsdk:"private_ips"`
+	IsAny      bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type PublicIpsAPI struct {
-	PublicIps EntityRefs `json:"publicIps"`
-	IsAny     bool       `json:"isAny"`
+	PublicIps EntityRefs `json:"publicIps" tfsdk:"public_ips"`
+	IsAny     bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 type UsersAPI struct {
-	Users      EntityRefs `json:"users"`
-	UserGroups EntityRefs `json:"userGroups"`
-	IsAny      bool       `json:"isAny"`
+	Users      EntityRefs `json:"users" tfsdk:"users"`
+	UserGroups EntityRefs `json:"userGroups" tfsdk:"user_groups"`
+	IsAny      bool       `json:"isAny" tfsdk:"is_any"`
 }
 
 // ScopeToBody converts a planned scope into the request payload. A dimension the
@@ -201,41 +205,16 @@ func set(o basetypes.ObjectValue) bool { return !o.IsNull() && !o.IsUnknown() }
 // caller's own declared types — so one implementation serves the resource and
 // both data sources.
 //
-// It takes no plan. Every dimension is a set, so the order the server returns
-// is not a change and the response is written straight through — there is
-// nothing from the plan left to preserve.
+// It takes no plan. Every membership attribute is a set, so the order the
+// server returns is not a change and the response maps straight onto the
+// schema: the tfsdk tags on ScopeAPI carry the whole conversion.
 func ScopeToState(ctx context.Context, api ScopeAPI, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
-	dimension := func(name string, row map[string]attr.Value) attr.Value {
-		v, d := types.ObjectValue(core.NestedAttrs(attrTypes, name), row)
-		diags.Append(d...)
-		return v
-	}
-
-	v, d := types.ObjectValue(attrTypes, map[string]attr.Value{
-		"device_groups": dimension("device_groups", map[string]attr.Value{
-			"device_groups": core.StringSet(api.DeviceGroups.DeviceGroups),
-			"is_any":        types.BoolValue(api.DeviceGroups.IsAny),
-		}),
-		"locations": dimension("locations", map[string]attr.Value{
-			"locations": core.StringSet(api.Locations.Locations),
-			"is_any":    types.BoolValue(api.Locations.IsAny),
-		}),
-		"private_ips": dimension("private_ips", map[string]attr.Value{
-			"private_ips": core.StringSet(api.PrivateIps.PrivateIps),
-			"is_any":      types.BoolValue(api.PrivateIps.IsAny),
-		}),
-		"public_ips": dimension("public_ips", map[string]attr.Value{
-			"public_ips": core.StringSet(api.PublicIps.PublicIps),
-			"is_any":     types.BoolValue(api.PublicIps.IsAny),
-		}),
-		"users": dimension("users", map[string]attr.Value{
-			"users":       core.StringSet(api.Users.Users),
-			"user_groups": core.StringSet(api.Users.UserGroups),
-			"is_any":      types.BoolValue(api.Users.IsAny),
-		}),
-	})
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, api)
 	diags.Append(d...)
-	return v
+	if d.HasError() {
+		return types.ObjectNull(attrTypes)
+	}
+	return obj
 }
 
 // ScopeToPlan resolves a configured scope into the value a read will report for

@@ -124,36 +124,8 @@ func NewObjectList(ctx context.Context, declared attr.Type, rows []map[string]at
 	return list
 }
 
-// StringList converts a slice of strings to a list value. A nil slice gives a
-// null list; an empty non-nil slice gives an empty list.
-func StringList(values []string) types.List {
-	if values == nil {
-		return types.ListNull(types.StringType)
-	}
-	elems := make([]attr.Value, 0, len(values))
-	for _, v := range values {
-		elems = append(elems, types.StringValue(v))
-	}
-	// types.ListValueMust is safe here: every element is a StringValue.
-	return types.ListValueMust(types.StringType, elems)
-}
-
-// StringsFrom reads a list attribute into a plain slice. A null or unknown list
-// gives nil, which callers treat as "not set" rather than "set to empty".
-// StringSet is StringList for an unordered attribute. A nil slice is null,
-// not empty: the API omitting a dimension is not the same as it returning none.
-func StringSet(values []string) types.Set {
-	if values == nil {
-		return types.SetNull(types.StringType)
-	}
-	elems := make([]attr.Value, 0, len(values))
-	for _, v := range values {
-		elems = append(elems, types.StringValue(v))
-	}
-	return types.SetValueMust(types.StringType, elems)
-}
-
-// StringsFromSet is StringsFrom for a set.
+// StringsFromSet reads a set attribute into a plain slice. A null or unknown
+// set gives nil, which callers treat as "not set" rather than "set to empty".
 func StringsFromSet(ctx context.Context, set types.Set, diags *diag.Diagnostics) []string {
 	if set.IsNull() || set.IsUnknown() {
 		return nil
@@ -163,6 +135,8 @@ func StringsFromSet(ctx context.Context, set types.Set, diags *diag.Diagnostics)
 	return out
 }
 
+// StringsFrom is StringsFromSet for an ordered attribute: the data source
+// filters, which are lists.
 func StringsFrom(ctx context.Context, list types.List, diags *diag.Diagnostics) []string {
 	if list.IsNull() || list.IsUnknown() {
 		return nil
