@@ -1,0 +1,21 @@
+internal/core/object.go
+  s_52475c65e75587::t_4e6883e1881e8c 127-128,138-139
+internal/provider/shared/scope.go
+  s_52475c65e75587::t_254225c8172c2b 106-109,111-115,119-120,124-125,129-130,134-135,139-141,208-210,212,214-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "eb06a61292c12883e78a96617c85e028c2fabd4b",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
