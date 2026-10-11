@@ -31,8 +31,6 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		return
 	}
 
-	// Each guard tests d, not resp.Diagnostics: a stage must not be
-	// cancelled by an earlier stage having reported a violation.
 	scope, d := config.Scope.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
 	if d.HasError() {
