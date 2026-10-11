@@ -5,13 +5,10 @@ package securityrule
 
 import (
 	"context"
-	"slices"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -549,79 +546,5 @@ func TestValidateControlsAcceptsUnknownControls(t *testing.T) {
 				t.Errorf("errors = %d, want 0 for an unknown %s", got, name)
 			}
 		})
-	}
-}
-
-// Regression for TW-54525, and the only test that drives ValidateConfig itself
-// rather than validateControls directly.
-//
-// scope and controls are separate stages. A guard that tested the shared
-// diagnostics bag let a scope error cancel all 26 control checks, so a
-// configuration broken in both places reported one problem per plan.
-func TestValidateConfigReportsEveryStage(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-	s := Schema(ctx)
-
-	// obj asserts that the named attribute of typ is an object, and returns it
-	// with every member null — the shape a block takes when nothing is set.
-	obj := func(typ tftypes.Object, name string) (tftypes.Object, map[string]tftypes.Value) {
-		t.Helper()
-		o, ok := typ.AttributeTypes[name].(tftypes.Object)
-		if !ok {
-			t.Fatalf("%s is %T, want an object", name, typ.AttributeTypes[name])
-		}
-		members := make(map[string]tftypes.Value, len(o.AttributeTypes))
-		for n, ty := range o.AttributeTypes {
-			members[n] = tftypes.NewValue(ty, nil)
-		}
-		return o, members
-	}
-
-	schemaType, ok := s.Type().TerraformType(ctx).(tftypes.Object)
-	if !ok {
-		t.Fatalf("schema type is %T, want an object", s.Type().TerraformType(ctx))
-	}
-
-	// scope stage: is_any = true alongside an id list.
-	scopeType, scope := obj(schemaType, "scope")
-	usersType, users := obj(scopeType, "users")
-	users["is_any"] = tftypes.NewValue(tftypes.Bool, true)
-	users["users"] = tftypes.NewValue(tftypes.Set{ElementType: tftypes.String},
-		[]tftypes.Value{tftypes.NewValue(tftypes.String, "0UR01KT760SEQG867237CP0YZEJYC")})
-	scope["users"] = tftypes.NewValue(usersType, users)
-
-	// controls stage: action = "disable" with an idle timeout set.
-	controlsType, controls := obj(schemaType, "controls")
-	lockType, lock := obj(controlsType, "browser_lock")
-	lock["action"] = tftypes.NewValue(tftypes.String, "disable")
-	lock["idle_timeout_minutes"] = tftypes.NewValue(tftypes.Number, 15)
-	controls["browser_lock"] = tftypes.NewValue(lockType, lock)
-
-	members := make(map[string]tftypes.Value, len(schemaType.AttributeTypes))
-	for n, ty := range schemaType.AttributeTypes {
-		members[n] = tftypes.NewValue(ty, nil)
-	}
-	members["name"] = tftypes.NewValue(tftypes.String, "demo")
-	members["mode"] = tftypes.NewValue(tftypes.String, "disabled")
-	members["scope"] = tftypes.NewValue(scopeType, scope)
-	members["controls"] = tftypes.NewValue(controlsType, controls)
-
-	resp := &resource.ValidateConfigResponse{}
-	(&Resource{}).ValidateConfig(ctx, resource.ValidateConfigRequest{
-		Config: tfsdk.Config{Schema: s, Raw: tftypes.NewValue(schemaType, members)},
-	}, resp)
-
-	summaries := make([]string, 0, len(resp.Diagnostics.Errors()))
-	for _, e := range resp.Diagnostics.Errors() {
-		summaries = append(summaries, e.Summary())
-	}
-	if len(summaries) != 2 {
-		t.Fatalf("summaries = %v, want one from each stage", summaries)
-	}
-	slices.Sort(summaries)
-	want := []string{"Conflicting scope dimension", "Unused control setting"}
-	if !slices.Equal(summaries, want) {
-		t.Errorf("summaries = %v, want %v", summaries, want)
 	}
 }

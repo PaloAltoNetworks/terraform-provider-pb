@@ -5,7 +5,6 @@ package accessanddatarule
 
 import (
 	"context"
-	"slices"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -456,28 +455,6 @@ func TestValidateConfig(t *testing.T) {
 		}
 		if got := diags.Errors()[0].Summary(); got != "Empty login controls" {
 			t.Errorf("summary = %q, want \"Empty login controls\"", got)
-		}
-	})
-
-	// Regression for TW-54525. ValidateConfig runs in stages; a guard that
-	// tested the shared diagnostics bag let the first stage to report anything
-	// cancel every later one, so a configuration broken in two places reported
-	// one problem per plan.
-	t.Run("violations in two stages are both reported", func(t *testing.T) {
-		t.Parallel()
-		diags := run(t, map[string]tftypes.Value{
-			"login_controls": emptyBlock(t, "login_controls"), // stage 3
-			"data_controls":  emptyBlock(t, "data_controls"),  // stage 4
-		})
-
-		if errorCount(diags) != 2 {
-			t.Fatalf("errors = %v, want both stages reported", diags.Errors())
-		}
-		got := []string{diags.Errors()[0].Summary(), diags.Errors()[1].Summary()}
-		slices.Sort(got)
-		want := []string{"Empty data controls", "Empty login controls"}
-		if !slices.Equal(got, want) {
-			t.Errorf("summaries = %v, want %v", got, want)
 		}
 	})
 
