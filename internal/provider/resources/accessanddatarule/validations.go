@@ -49,27 +49,28 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 	// So a stage reports what it finds and the next one still runs, and the
 	// practitioner sees every problem in one plan rather than one per plan.
 	//
-	// convert therefore tests only the diagnostics of the conversion it just
-	// performed. Testing resp.Diagnostics instead would see every earlier
-	// stage's findings and cancel the rest of the function.
-	convert := func(v basetypes.ObjectValuable) (basetypes.ObjectValue, bool) {
-		obj, d := v.ToObjectValue(ctx)
-		resp.Diagnostics.Append(d...)
-		return obj, !d.HasError()
-	}
+	// Every guard therefore tests d — the diagnostics of the conversion just
+	// performed — and never resp.Diagnostics, which by this point carries the
+	// findings of every earlier stage and would cancel the rest.
 
-	scope, scopeOK := convert(config.Scope)
+	scope, d := config.Scope.ToObjectValue(ctx)
+	resp.Diagnostics.Append(d...)
+	scopeOK := !d.HasError()
 	if scopeOK {
 		shared.ValidateScope(ctx, scope, &resp.Diagnostics)
 	}
 
-	applications, applicationsOK := convert(config.Applications)
+	applications, d := config.Applications.ToObjectValue(ctx)
+	resp.Diagnostics.Append(d...)
+	applicationsOK := !d.HasError()
 	if applicationsOK {
 		validateTenantConditions(applications, &resp.Diagnostics)
 		validateApplicationSegments(applications, &resp.Diagnostics)
 	}
 
-	loginControls, loginControlsOK := convert(config.LoginControls)
+	loginControls, d := config.LoginControls.ToObjectValue(ctx)
+	resp.Diagnostics.Append(d...)
+	loginControlsOK := !d.HasError()
 	if loginControlsOK {
 		validateLoginControls(loginControls, &resp.Diagnostics)
 		validateFormLogin(loginControls, &resp.Diagnostics)
@@ -78,7 +79,9 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		validatePasskeyLogin(loginControls, &resp.Diagnostics)
 	}
 
-	dataControls, dataControlsOK := convert(config.DataControls)
+	dataControls, d := config.DataControls.ToObjectValue(ctx)
+	resp.Diagnostics.Append(d...)
+	dataControlsOK := !d.HasError()
 	if dataControlsOK {
 		validateDataControls(dataControls, &resp.Diagnostics)
 		validateClipboard(dataControls, &resp.Diagnostics)
@@ -89,14 +92,18 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		validateSimpleControls(dataControls, &resp.Diagnostics)
 	}
 
-	access, accessOK := convert(config.Access)
+	access, d := config.Access.ToObjectValue(ctx)
+	resp.Diagnostics.Append(d...)
+	accessOK := !d.HasError()
 	if accessOK {
 		validateAccess(access, &resp.Diagnostics)
 	}
 
-	// Reads data_controls and access as well as its own block, so it needs all
-	// three to have converted.
-	tracking, trackingOK := convert(config.Tracking)
+	tracking, d := config.Tracking.ToObjectValue(ctx)
+	resp.Diagnostics.Append(d...)
+	trackingOK := !d.HasError()
+
+	// Reads data_controls and access as well as its own block.
 	if trackingOK && dataControlsOK && accessOK {
 		validateTracking(tracking, dataControls, access, &resp.Diagnostics)
 	}
