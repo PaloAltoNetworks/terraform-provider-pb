@@ -33,14 +33,14 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 
 	scope, d := config.Scope.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	shared.ValidateScope(ctx, scope, &resp.Diagnostics)
 
 	controls, d := config.Controls.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	validateControls(ctx, controls, &resp.Diagnostics)

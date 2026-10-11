@@ -46,14 +46,14 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 
 	scope, d := config.Scope.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	shared.ValidateScope(ctx, scope, &resp.Diagnostics)
 
 	applications, d := config.Applications.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	validateTenantConditions(applications, &resp.Diagnostics)
@@ -61,7 +61,7 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 
 	loginControls, d := config.LoginControls.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	validateLoginControls(loginControls, &resp.Diagnostics)
@@ -72,7 +72,7 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 
 	dataControls, d := config.DataControls.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	validateDataControls(dataControls, &resp.Diagnostics)
@@ -85,14 +85,14 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 
 	access, d := config.Access.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	validateAccess(access, &resp.Diagnostics)
 
 	tracking, d := config.Tracking.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	validateTracking(tracking, dataControls, access, &resp.Diagnostics)
