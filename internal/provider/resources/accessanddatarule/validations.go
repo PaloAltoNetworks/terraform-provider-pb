@@ -44,83 +44,70 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		return
 	}
 
-	// Each block below is one stage, and the stages are independent: a
-	// violation in data_controls says nothing about whether tracking is valid.
-	// So a stage reports what it finds and the next one still runs, and the
-	// practitioner sees every problem in one plan rather than one per plan.
-	//
-	// Every guard therefore tests d — the diagnostics of the conversion just
-	// performed — and never resp.Diagnostics, which by this point carries the
-	// findings of every earlier stage and would cancel the rest.
-
+	// Each guard tests d, not resp.Diagnostics: a stage must not be
+	// cancelled by an earlier stage having reported a violation.
 	scope, d := config.Scope.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	scopeOK := !d.HasError()
-	if scopeOK {
-		shared.ValidateScope(ctx, scope, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	shared.ValidateScope(ctx, scope, &resp.Diagnostics)
 
 	applications, d := config.Applications.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	applicationsOK := !d.HasError()
-	if applicationsOK {
-		validateTenantConditions(applications, &resp.Diagnostics)
-		validateApplicationSegments(applications, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	validateTenantConditions(applications, &resp.Diagnostics)
+	validateApplicationSegments(applications, &resp.Diagnostics)
 
 	loginControls, d := config.LoginControls.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	loginControlsOK := !d.HasError()
-	if loginControlsOK {
-		validateLoginControls(loginControls, &resp.Diagnostics)
-		validateFormLogin(loginControls, &resp.Diagnostics)
-		validateIdpLogin(loginControls, &resp.Diagnostics)
-		validateSocialLogin(loginControls, &resp.Diagnostics)
-		validatePasskeyLogin(loginControls, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	validateLoginControls(loginControls, &resp.Diagnostics)
+	validateFormLogin(loginControls, &resp.Diagnostics)
+	validateIdpLogin(loginControls, &resp.Diagnostics)
+	validateSocialLogin(loginControls, &resp.Diagnostics)
+	validatePasskeyLogin(loginControls, &resp.Diagnostics)
 
 	dataControls, d := config.DataControls.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	dataControlsOK := !d.HasError()
-	if dataControlsOK {
-		validateDataControls(dataControls, &resp.Diagnostics)
-		validateClipboard(dataControls, &resp.Diagnostics)
-		validateMaliciousFileProtection(dataControls, &resp.Diagnostics)
-		validateScreenshot(dataControls, &resp.Diagnostics)
-		validateWatermarking(dataControls, &resp.Diagnostics)
-		validateDataMasking(dataControls, &resp.Diagnostics)
-		validateSimpleControls(dataControls, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	validateDataControls(dataControls, &resp.Diagnostics)
+	validateClipboard(dataControls, &resp.Diagnostics)
+	validateMaliciousFileProtection(dataControls, &resp.Diagnostics)
+	validateScreenshot(dataControls, &resp.Diagnostics)
+	validateWatermarking(dataControls, &resp.Diagnostics)
+	validateDataMasking(dataControls, &resp.Diagnostics)
+	validateSimpleControls(dataControls, &resp.Diagnostics)
 
 	access, d := config.Access.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	accessOK := !d.HasError()
-	if accessOK {
-		validateAccess(access, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	validateAccess(access, &resp.Diagnostics)
 
 	tracking, d := config.Tracking.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	trackingOK := !d.HasError()
-
-	// Reads data_controls and access as well as its own block.
-	if trackingOK && dataControlsOK && accessOK {
-		validateTracking(tracking, dataControls, access, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	validateTracking(tracking, dataControls, access, &resp.Diagnostics)
 
-	// Reads every block, so a single failed conversion would make it reason
-	// about a value that is zero rather than absent.
-	if scopeOK && applicationsOK && loginControlsOK && dataControlsOK && accessOK && trackingOK {
-		validatePrelogin(config.AuthenticationState, preloginRule{
-			mode:          config.Mode,
-			scope:         scope,
-			applications:  applications,
-			access:        access,
-			loginControls: loginControls,
-			dataControls:  dataControls,
-			tracking:      tracking,
-		}, &resp.Diagnostics)
-	}
+	validatePrelogin(config.AuthenticationState, preloginRule{
+		mode:          config.Mode,
+		scope:         scope,
+		applications:  applications,
+		access:        access,
+		loginControls: loginControls,
+		dataControls:  dataControls,
+		tracking:      tracking,
+	}, &resp.Diagnostics)
 }
 
 var loginControlNames = []string{"form_login", "idp_login", "passkey_login", "social_login"}

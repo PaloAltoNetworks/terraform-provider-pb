@@ -31,24 +31,21 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		return
 	}
 
-	// scope and controls are independent stages: a bad scope says nothing
-	// about whether the controls are valid, so both report in one plan.
-	//
-	// Each guard tests d — the diagnostics of the conversion just performed —
-	// and never resp.Diagnostics, which would let a scope error cancel all 26
-	// control checks.
-
+	// Each guard tests d, not resp.Diagnostics: a stage must not be
+	// cancelled by an earlier stage having reported a violation.
 	scope, d := config.Scope.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if !d.HasError() {
-		shared.ValidateScope(ctx, scope, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	shared.ValidateScope(ctx, scope, &resp.Diagnostics)
 
 	controls, d := config.Controls.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if !d.HasError() {
-		validateControls(ctx, controls, &resp.Diagnostics)
+	if d.HasError() {
+		return
 	}
+	validateControls(ctx, controls, &resp.Diagnostics)
 }
 
 func validateControls(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
