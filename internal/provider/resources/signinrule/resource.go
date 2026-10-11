@@ -45,9 +45,13 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 		return
 	}
 
+	// Only one stage today. The guard still tests just this conversion's
+	// diagnostics rather than resp.Diagnostics, so that adding a second
+	// validator below does not silently cancel it the first time scope
+	// reports anything.
 	scope, d := config.Scope.ToObjectValue(ctx)
 	resp.Diagnostics.Append(d...)
-	if resp.Diagnostics.HasError() {
+	if d.HasError() {
 		return
 	}
 	shared.ValidateScope(ctx, scope, &resp.Diagnostics)
