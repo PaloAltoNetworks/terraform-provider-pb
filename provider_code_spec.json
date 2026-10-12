@@ -3573,36 +3573,6 @@
                   }
                 },
                 {
-                  "name": "custom_http_header",
-                  "single_nested": {
-                    "computed_optional_required": "computed",
-                    "attributes": [
-                      {
-                        "name": "custom_header_name",
-                        "string": {
-                          "computed_optional_required": "computed",
-                          "description": "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset)."
-                        }
-                      },
-                      {
-                        "name": "custom_header_value",
-                        "string": {
-                          "computed_optional_required": "computed",
-                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected."
-                        }
-                      },
-                      {
-                        "name": "mode",
-                        "string": {
-                          "computed_optional_required": "computed",
-                          "description": "Whether to keep default headers or add a custom header."
-                        }
-                      }
-                    ],
-                    "description": "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
-                  }
-                },
-                {
                   "name": "custom_notice",
                   "single_nested": {
                     "computed_optional_required": "computed",
@@ -4754,29 +4724,6 @@
                       }
                     ],
                     "description": "Choose the way the Prisma Browser handles network traffic."
-                  }
-                },
-                {
-                  "name": "user_agent",
-                  "single_nested": {
-                    "computed_optional_required": "computed",
-                    "attributes": [
-                      {
-                        "name": "additional_component",
-                        "string": {
-                          "computed_optional_required": "computed",
-                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected."
-                        }
-                      },
-                      {
-                        "name": "mode",
-                        "string": {
-                          "computed_optional_required": "computed",
-                          "description": "Whether to use the default User-Agent or append an additional component."
-                        }
-                      }
-                    ],
-                    "description": "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
                   }
                 }
               ],
@@ -19298,85 +19245,6 @@
                   }
                 },
                 {
-                  "name": "custom_http_header",
-                  "single_nested": {
-                    "computed_optional_required": "optional",
-                    "attributes": [
-                      {
-                        "name": "custom_header_name",
-                        "string": {
-                          "computed_optional_required": "computed_optional",
-                          "description": "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset).",
-                          "validators": [
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.LengthBetween(1, 256)"
-                              }
-                            },
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "regexp"
-                                  },
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^[A-Za-z0-9_-]+$\"), \"\")"
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "name": "custom_header_value",
-                        "string": {
-                          "computed_optional_required": "computed_optional",
-                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
-                          "validators": [
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.LengthBetween(1, 1024)"
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "name": "mode",
-                        "string": {
-                          "computed_optional_required": "required",
-                          "description": "Whether to keep default headers or add a custom header.",
-                          "validators": [
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.OneOf(\n\"default\",\n\"custom\",\n)"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ],
-                    "description": "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
-                  }
-                },
-                {
                   "name": "custom_notice",
                   "single_nested": {
                     "computed_optional_required": "optional",
@@ -21698,53 +21566,6 @@
                       }
                     ],
                     "description": "Choose the way the Prisma Browser handles network traffic."
-                  }
-                },
-                {
-                  "name": "user_agent",
-                  "single_nested": {
-                    "computed_optional_required": "optional",
-                    "attributes": [
-                      {
-                        "name": "additional_component",
-                        "string": {
-                          "computed_optional_required": "computed_optional",
-                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
-                          "validators": [
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.LengthBetween(1, 1024)"
-                              }
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "name": "mode",
-                        "string": {
-                          "computed_optional_required": "required",
-                          "description": "Whether to use the default User-Agent or append an additional component.",
-                          "validators": [
-                            {
-                              "custom": {
-                                "imports": [
-                                  {
-                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                                  }
-                                ],
-                                "schema_definition": "stringvalidator.OneOf(\n\"default\",\n\"custom\",\n)"
-                              }
-                            }
-                          ]
-                        }
-                      }
-                    ],
-                    "description": "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
                   }
                 }
               ],
