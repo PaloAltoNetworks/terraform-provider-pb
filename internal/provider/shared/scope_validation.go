@@ -205,11 +205,13 @@ func validateIps(list types.Set, dimension string, private bool, diags *diag.Dia
 			addIPError(dimension, raw, "it is a "+side+" address; put it in "+want, diags)
 			continue
 		}
-		if _, dup := seen[addr.String()]; dup {
+		// Keyed on addr/bits like the API; a bare address and its /32 are one entry.
+		key := netip.PrefixFrom(addr, bits).String()
+		if _, dup := seen[key]; dup {
 			addIPError(dimension, raw, "it is listed more than once", diags)
 			continue
 		}
-		seen[addr.String()] = struct{}{}
+		seen[key] = struct{}{}
 	}
 }
 
