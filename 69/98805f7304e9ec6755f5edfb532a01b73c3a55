@@ -1,0 +1,19 @@
+internal/provider/shared/scope_validation.go
+  s_0b4f0ce5d12af9::t_f8bc9b4956f9c8 208-210,214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6998805f7304e9ec6755f5edfb532a01b73c3a55",
+  "prompts": {},
+  "sessions": {
+    "s_0b4f0ce5d12af9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6a40a3a7-08c1-4bc3-9e92-4d38a7867c80",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
