@@ -1,0 +1,47 @@
+internal/provider/resources/securityrule/schema.go
+  s_52475c65e75587::t_d27626397374ca 1-28
+internal/provider/resources/securityrule/state.go
+  s_52475c65e75587::t_d27626397374ca 1-43
+internal/provider/resources/securityrule/plan.go
+  s_52475c65e75587::t_d27626397374ca 1-40
+internal/provider/resources/securityrule/body_test.go
+  s_52475c65e75587::t_d27626397374ca 1-68
+internal/provider/resources/securityrule/body.go
+  s_52475c65e75587::t_d27626397374ca 1-28
+internal/provider/resources/securityrule/client.go
+  s_52475c65e75587::t_d27626397374ca 1-51
+internal/provider/resources/securityrule/datasource.go
+  s_52475c65e75587::t_d27626397374ca 1-76
+internal/provider/resources/securityrule/state_test.go
+  s_52475c65e75587::t_d27626397374ca 1-56
+internal/provider/resources/securityrule/resource_test.go
+  s_52475c65e75587::t_d27626397374ca 1-285
+internal/provider/resources/securityrule/README.md
+  s_52475c65e75587::t_d27626397374ca 1-34
+internal/provider/resources/securityrule/resource.go
+  s_52475c65e75587::t_d27626397374ca 1-198
+internal/provider/resources/securityrule/schema_test.go
+  s_52475c65e75587::t_d27626397374ca 1-28
+internal/provider/resources/securityrule/types.go
+  s_52475c65e75587::t_d27626397374ca 1-22
+internal/provider/registry.go
+  s_52475c65e75587::t_d27626397374ca 15,36,46
+generator_config.yml
+  s_52475c65e75587::t_d7b1af548861ee 345,397,423
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "548d86fb1b8fc304f33c1d9ef0b32f69e3053ce8",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+internal/provider/resources/accessanddatarule/sweep_test.go
+  s_52475c65e75587::t_124197d13564d6 1-13,15-17,19-22,29-31,33,40-41,43-51,66-68
+  s_52475c65e75587::t_abd1f3c0e8e69d 14,18,23-28,32,34-39,42,52-65
+internal/provider/resources/signinrule/sweep_test.go
+  s_52475c65e75587::t_124197d13564d6 1-13,15-17,19-22,29-31,33,40-41,43-51,66-68
+  s_52475c65e75587::t_abd1f3c0e8e69d 14,18,23-28,32,34-39,42,52-65
+GNUmakefile
+  s_52475c65e75587::t_6447eb5e7f0909 52-54,57
+  s_52475c65e75587::t_ea201ca0dd8f9e 49-51,55,60,70
+  s_52475c65e75587::t_0c747bfa66ad3e 56,58-59
+internal/provider/acctest/sweep.go
+  s_52475c65e75587::t_dd253b205a08e7 12
+  s_52475c65e75587::t_ea201ca0dd8f9e 55,65
+  s_52475c65e75587::t_4eccc0c1a28438 1-11,13-54,56-64,66-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "05fced6c3041a506aa5c5fdc8a54e86941c24f01",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

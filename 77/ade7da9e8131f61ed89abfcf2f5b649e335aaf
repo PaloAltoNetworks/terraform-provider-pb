@@ -1,0 +1,20 @@
+internal/provider/resources/accessanddatarule/state_test.go
+  s_52475c65e75587::t_d23e782c22fc71 359,563,597,608,711,726,741,786,793,803,814,826,830,986,1002
+  s_52475c65e75587::t_b83e2ce6328a24 525-526,691-692
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "77ade7da9e8131f61ed89abfcf2f5b649e335aaf",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

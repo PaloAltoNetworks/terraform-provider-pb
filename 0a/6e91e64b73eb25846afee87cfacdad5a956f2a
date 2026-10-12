@@ -1,0 +1,58 @@
+internal/generated/datasource_device_group/device_group_data_source_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 958,24942,25071,25171,25183,25213,25247,25263,25311
+internal/provider/shared/positioning.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 59-60
+internal/generated/datasource_security_rules/security_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 87,386,610,720,739,809,871,892,967
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 1631,2341,24527,24751,24946,24967,25014,25260,25293,25370,35331,35441,35539,35550,35572,35605,35620,35663
+internal/generated/datasource_access_and_data_rules/access_and_data_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 127,504,728,838,857,927,989,1010,1085
+internal/generated/resource_security_section/security_section_resource_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 54,988,1098,1196,1207,1229,1262,1277,1320
+internal/provider/shared/list.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 188
+.copywrite.hcl
+  s_0b12620c7f1d07::t_4b526dbd9630f8 24-25
+.github/workflows/nightly.yml
+  s_0b12620c7f1d07::t_58d7c26cfc1dec 32-33
+internal/generated/resource_customization_section/customization_section_resource_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 54,988,1098,1196,1207,1229,1262,1277,1320
+internal/generated/resource_device_group/device_group_resource_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 1195,25208,25337,25437,25449,25479,25513,25529,25577
+internal/generated/resource_access_and_data_section/access_and_data_section_resource_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 54,988,1098,1196,1207,1229,1262,1277,1320
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 3797,56029,56139,56237,56248,56270,56303,56318,56361
+internal/generated/datasource_device_groups/device_groups_data_source_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 961,25806,25935,26035,26047,26077,26111,26127,26175
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 2159,34061,34171,34269,34280,34302,34335,34350,34393
+internal/generated/datasource_customization_rule/customization_rule_data_source_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 1076,23684,23908,24103,24124,24171,24417,24450,24527
+internal/generated/datasource_customization_rules/customization_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 87,386,610,720,739,809,871,892,967
+internal/generated/datasource_sign_in_rules/sign_in_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_faf0f40e3f725c 87,386,610,720,739,809,871,892,967
+scripts/generate.sh
+  s_0b12620c7f1d07::t_98e35b0b6fd367 9-10,39,62
+docs/data-sources/sign_in_rules.md
+  s_0b12620c7f1d07::t_e9ece497688339 68
+  s_0b12620c7f1d07::t_4ed7a623d06061 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0a6e91e64b73eb25846afee87cfacdad5a956f2a",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": null
+    }
+  }
+}

@@ -1,0 +1,33 @@
+internal/generated/datasource_customization_rules/customization_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_62bea05e94e675 172-180,339-346,544-551,623-630,634,653,762-766,784-790,852-856
+internal/provider/shared/list.go
+  s_0b12620c7f1d07::t_7f79496723f62a 55-62,146
+internal/generated/datasource_sign_in_rules/sign_in_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_62bea05e94e675 172-180,339-346,544-551,623-630,634,653,762-766,784-790,852-856
+generator_config.yml
+  s_0b12620c7f1d07::t_62bea05e94e675 144-148,163-167,182-186,201-205
+internal/generated/datasource_access_and_data_rules/access_and_data_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_62bea05e94e675 277-298,457-464,662-669,741-748,752,771,880-884,902-908,970-974
+internal/generated/datasource_security_rules/security_rules_data_source_gen.go
+  s_0b12620c7f1d07::t_62bea05e94e675 172-180,339-346,544-551,623-630,634,653,762-766,784-790,852-856
+internal/provider/datasources/signinrules/datasource.go
+  s_0b12620c7f1d07::t_7f79496723f62a 66-72,85
+provider_code_spec.json
+  s_0b12620c7f1d07::t_62bea05e94e675 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fd343c1640876a380f93b9806d2053efe21c1b04",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+internal/provider/resources/signinsection/schema_test.go
+  s_52475c65e75587::t_c398db0cab81c9 30
+internal/core/lifecycle_test.go
+  s_52475c65e75587::t_c398db0cab81c9 37
+cmd/pbgen/templates/resource/resource_test.go.tmpl
+  s_52475c65e75587::t_c398db0cab81c9 16,55-56
+  s_52475c65e75587::t_87e3ea9ba39828 9-11
+internal/provider/resources/accessanddatarule/types.go
+  s_52475c65e75587::t_c398db0cab81c9 17
+internal/provider/resources/policypositions/README.md
+  s_52475c65e75587::t_c398db0cab81c9 122
+TW-53868_tasks.md
+  s_52475c65e75587::t_4885eeb80ac8b3 1-123,130-152
+  s_52475c65e75587::t_3f5699b0d012ca 124-129
+API_REQUESTS.md
+  s_52475c65e75587::t_2a00c154eba31e 81-82
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_52475c65e75587::t_c398db0cab81c9 16,48-49
+  s_52475c65e75587::t_87e3ea9ba39828 9-11
+internal/provider/resources/accessanddatasection/README.md
+  s_52475c65e75587::t_c398db0cab81c9 48
+internal/provider/resources/policypositions/resource_test.go
+  s_52475c65e75587::t_c398db0cab81c9 13-14,540
+README.md
+  s_52475c65e75587::t_2a00c154eba31e 11
+internal/provider/resources/accessanddatasection/schema_test.go
+  s_52475c65e75587::t_c398db0cab81c9 30
+internal/core/testkit/unit.go
+  s_52475c65e75587::t_c398db0cab81c9 63
+internal/provider/resources/signinrule/types.go
+  s_52475c65e75587::t_c398db0cab81c9 19
+CONTRIBUTING.md
+  s_52475c65e75587::t_c398db0cab81c9 305
+  s_52475c65e75587::t_2a00c154eba31e 282
+internal/provider/acctest/acctest.go
+  s_52475c65e75587::t_c398db0cab81c9 60-61
+internal/core/lifecycle.go
+  s_52475c65e75587::t_c398db0cab81c9 77
+internal/provider/resources/signinrule/resource_test.go
+  s_52475c65e75587::t_c398db0cab81c9 43-44
+  s_52475c65e75587::t_2a00c154eba31e 12
+  s_52475c65e75587::t_87e3ea9ba39828 8-9
+internal/provider/resources/accessanddatasection/resource_test.go
+  s_52475c65e75587::t_87e3ea9ba39828 9-11
+  s_52475c65e75587::t_c398db0cab81c9 16,47-48
+internal/provider/resources/signinsection/resource_test.go
+  s_52475c65e75587::t_87e3ea9ba39828 9-11
+  s_52475c65e75587::t_c398db0cab81c9 16,47-48
+internal/provider/resources/signinsection/README.md
+  s_52475c65e75587::t_c398db0cab81c9 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "070897c579bc6fd0a4cb2bd9afe3f9233bc1a351",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
