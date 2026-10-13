@@ -550,15 +550,9 @@ resources:
     terraform:
       read_only_attrs: [id]
 
-  # Applications are one CRUD surface keyed on a `type` path segment. The
-  # split_application_types.py transform synthesizes a literal path per type so
-  # each resource gets only its own fields; see that transform for why the shared
-  # /v1/applications/type/{type} union is not used directly. Update is PATCH, the
-  # same arrangement the policy section resources use.
-  #
-  # tagIDs (write) and tags (read) never round-trip — the API accepts tag IDs on
-  # write and returns {id,name} objects on read, under different names — so both
-  # are ignored for now. Tag management is deferred to the shared round-trip ticket.
+  # Per-type application resources: split_application_types.py synthesizes a
+  # literal path per type so each resource gets only its own fields, instead of
+  # the shared /v1/applications/type/{type} union.
 
   custom_application:
     create:
