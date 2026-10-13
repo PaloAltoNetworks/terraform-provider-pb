@@ -19,10 +19,11 @@ import (
 const Label = "Customization Rule"
 
 var (
-	_ resource.Resource                = (*Resource)(nil)
-	_ resource.ResourceWithConfigure   = (*Resource)(nil)
-	_ resource.ResourceWithImportState = (*Resource)(nil)
-	_ resource.ResourceWithModifyPlan  = (*Resource)(nil)
+	_ resource.Resource                   = (*Resource)(nil)
+	_ resource.ResourceWithConfigure      = (*Resource)(nil)
+	_ resource.ResourceWithImportState    = (*Resource)(nil)
+	_ resource.ResourceWithModifyPlan     = (*Resource)(nil)
+	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -166,7 +167,9 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // ImportIgnores lists attributes an import cannot recover — the ones the API
 // accepts and never returns. The import acceptance test reads it.
 //
-// TODO: list them with a reason each, or return nil if there are none.
+// There are none: every attribute this resource sends comes back on the GET,
+// and the two controls the API would not return at all (custom_http_header
+// and user_agent) are ignored in generator_config.yml rather than exposed.
 func ImportIgnores() []string { return nil }
 
 // ModifyPlan settles what the provider can predict before Terraform prints the

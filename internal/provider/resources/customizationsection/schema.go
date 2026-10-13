@@ -12,16 +12,12 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_customization_section"
 )
 
-// Schema is the generated schema plus overrides. Give each override a comment
-// saying what breaks without it — CONTRIBUTING.md explains the two the generator
-// gets wrong most often.
+// Schema is the generated schema plus overrides. name is Required and id is the
+// only Computed attribute, so there is nothing for core.Optional to clear.
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.CustomizationSectionResourceSchema(ctx)
 
-	// TODO: core.Optional for attributes that must be clearable.
-
-	// Assigned once and never changed. Do not do this to a value the server
-	// recomputes — the apply then contradicts the plan.
+	// id is assigned once and never changes.
 	core.UseStateForUnknown(&s, "id")
 
 	return s

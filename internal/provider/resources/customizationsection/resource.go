@@ -64,7 +64,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 
 	id, err := r.client.Create(ctx, body)
 	if err != nil {
-		core.Failed(&resp.Diagnostics, "creating", Label, "", err)
+		core.Failed(&resp.Diagnostics, "creating", Label, plan.Name.ValueString(), err)
 		return
 	}
 
@@ -162,8 +162,8 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-// ImportIgnores lists attributes an import cannot recover — the ones the API
-// accepts and never returns. The import acceptance test reads it.
-//
-// TODO: list them with a reason each, or return nil if there are none.
+// Nothing to ignore: the API returns every attribute it accepts.
 func ImportIgnores() []string { return nil }
+
+// No ModifyPlan: there are no Optional+Computed attributes to pin, and priority
+// must not be pinned because the server recomputes it.

@@ -12,20 +12,13 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_customization_section"
 )
 
-// StateFromAPI folds a response into current — whatever Terraform already holds
-// for this resource, which is the plan on create and update and the prior state
-// on read. An attribute the response does not carry survives by not being
-// assigned; one the API owns must be assigned unconditionally, or drift goes
-// unnoticed.
-//
-// TODO:
-//
-//	m.Name = types.StringValue(api.Name)
-//	m.Description = core.StringOrNull(api.Description)  // "" reads back as null
-func StateFromAPI(ctx context.Context, api Response, current gen.CustomizationSectionModel, diags *diag.Diagnostics) gen.CustomizationSectionModel {
+// Assigned unconditionally: preferring what Terraform holds would hide a
+// rename made in the dashboard.
+func StateFromAPI(_ context.Context, api Response, current gen.CustomizationSectionModel, _ *diag.Diagnostics) gen.CustomizationSectionModel {
 	m := current
 
 	m.Id = types.StringValue(api.Id)
+	m.Name = types.StringValue(api.Name)
 
 	return m
 }

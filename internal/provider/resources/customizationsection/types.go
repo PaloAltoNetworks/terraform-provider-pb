@@ -3,19 +3,14 @@
 
 package customizationsection
 
-// Body is the POST/PUT payload. Plain Go types only — a framework type here
-// marshals as its internal struct and the API rejects it.
-//
-// TODO: the request fields. Optional ones are pointers, so "not configured"
-// stays distinct from "set to the zero value".
+// Body is the SectionPatchRequest, which is additionalProperties:false — a
+// server-owned field sent back is a 400, not a field the API ignores.
 type Body struct {
 	Name string `json:"name"`
 }
 
-// Response is the GET body.
-//
-// TODO: the fields the API returns. Anything it accepts and never returns goes
-// in Body only, plus ImportIgnores in resource.go.
+// Response is the SectionDetailed the GET returns. priority and metadata are
+// ignored in generator_config.yml, so nothing decodes them.
 type Response struct {
 	Id   string `json:"id"`
 	Name string `json:"name"`

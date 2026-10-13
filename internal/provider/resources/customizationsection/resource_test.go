@@ -39,14 +39,6 @@ const (
 	typeName = "pb_customization_section"
 )
 
-// todo fails every test until this file is filled in. A scaffold that passes CI
-// while empty is how a half-finished resource gets merged. Work through the
-// TODOs, then delete this function and its four calls.
-func todo(t *testing.T) {
-	t.Helper()
-	t.Fatal("TODO: fill in the configurations and checks in this file, then delete todo()")
-}
-
 // CRUD walks the full cycle: create, read, update, read, delete, read.
 //
 // Only create and update are steps in the ordinary sense. Each read is the
@@ -56,7 +48,6 @@ func todo(t *testing.T) {
 // are the framework's teardown
 // and checkDestroy, which asks the API directly whether the object survived.
 func TestAccCustomizationSection_CRUD(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -69,8 +60,8 @@ func TestAccCustomizationSection_CRUD(t *testing.T) {
 				Config: configBasic(name),
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("id", knownvalue.NotNull()),
-					// TODO: every attribute configBasic sets, plus the
-					// server-assigned ones worth pinning.
+					check("name", knownvalue.StringExact(name)),
+					// NotNull, not 1: other rules make the number unreproducible.
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
@@ -81,9 +72,9 @@ func TestAccCustomizationSection_CRUD(t *testing.T) {
 			},
 			// update, read. An update and not a replacement.
 			{
-				Config:            configUpdated(name),
+				Config: configUpdated(name),
 				ConfigStateChecks: []statecheck.StateCheck{
-					// TODO: the changed values.
+					check("name", knownvalue.StringExact(name+"-updated")),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
@@ -99,7 +90,6 @@ func TestAccCustomizationSection_CRUD(t *testing.T) {
 // ignore list is declared next to the resource, so the reason lives with the
 // code that causes it.
 func TestAccCustomizationSection_import(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -124,7 +114,6 @@ func TestAccCustomizationSection_import(t *testing.T) {
 // than a non-empty plan: if Read missed the change the plan is empty, and this
 // says so.
 func TestAccCustomizationSection_drift(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 	var id string
 
@@ -159,7 +148,6 @@ func TestAccCustomizationSection_drift(t *testing.T) {
 // Disappears deletes the object out of band; the next plan must propose
 // recreating it rather than erroring.
 func TestAccCustomizationSection_disappears(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -251,35 +239,30 @@ func deleteOne(ctx context.Context, c *client.Client, id string) error {
 	return customizationsection.NewAPI(c).Delete(ctx, id)
 }
 
-// drift changes the object behind Terraform's back so the next plan has
-// something to correct. PUT is a full replacement, so resend the whole body with
-// one field altered.
+// Renames the section behind Terraform's back so the next plan has something to
+// correct.
 func drift(ctx context.Context, c *client.Client, id string) error {
 	api := customizationsection.NewAPI(c)
-	got, err := api.Read(ctx, id)
-	if err != nil {
+	if _, err := api.Read(ctx, id); err != nil {
 		return fmt.Errorf("reading before drift: %w", err)
 	}
-	// TODO: alter something the configuration pins, so the plan must put it back.
-	return api.Update(ctx, id, customizationsection.Body{Name: got.Name})
+	return api.Update(ctx, id, customizationsection.Body{Name: "renamed out of band"})
 }
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
 resource "pb_customization_section" "test" {
   name = %[1]q
-  # TODO: every optional attribute these tests exercise, set to a value.
 }
 `, name)
 }
 
-// configUpdated changes every mutable attribute of configBasic in place. It must
-// not change anything that forces replacement.
+// name is the only mutable attribute. Renaming must not force replacement: a
+// replaced section loses its place and takes its rules with it.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_customization_section" "test" {
-  name = %[1]q
-  # TODO: changed values.
+  name = "%[1]s-updated"
 }
 `, name)
 }

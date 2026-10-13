@@ -40,8 +40,10 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 	return out, client.Decode(raw, &out)
 }
 
+// PATCH, not PUT: an omitted field keeps its current value, and it is what
+// generator_config.yml points update at.
 func (a API) Update(ctx context.Context, id string, body Body) error {
-	_, err := a.http.Do(ctx, "PUT", endpoint+"/"+id, body)
+	_, err := a.http.Do(ctx, "PATCH", endpoint+"/"+id, body)
 	return err
 }
 

@@ -2,24 +2,24 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Acceptance tests live in the external test package so they can use
-// internal/provider/acctest, which imports the provider registry. Keeping them here
-// rather than in package customizationrule is what avoids an import cycle.
+// internal/provider/acctest, which imports the provider registry. Keeping them
+// here rather than in package customizationrule is what avoids an import cycle.
 //
 // The four standard tests — CRUD, import, drift, disappears — are not a generic
-// checklist. Each is a bug this provider has shipped; the comment on each says
-// which. They are written out here rather than hidden behind a helper so that
-// adapting one is ordinary editing.
+// checklist. Each is a bug this provider has shipped. The fifth is specific to
+// this resource; the comment on it says which bug it would catch.
 //
-// They use resource.Test, so the cases run one after another. Switching to
-// resource.ParallelTest is a per-resource decision: policy rules cannot, because
-// creating them concurrently in one tenant makes the API fail with
-// INTERNAL_ERROR: the API fails some concurrent rule creates.
+// They use resource.Test, so the cases run one after another. Policy rules
+// cannot use resource.ParallelTest: creating them concurrently in one tenant
+// makes the API fail some of the creates.
 package customizationrule_test
 
 import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -39,24 +39,14 @@ const (
 	typeName = "pb_customization_rule"
 )
 
-// todo fails every test until this file is filled in. A scaffold that passes CI
-// while empty is how a half-finished resource gets merged. Work through the
-// TODOs, then delete this function and its four calls.
-func todo(t *testing.T) {
-	t.Helper()
-	t.Fatal("TODO: fill in the configurations and checks in this file, then delete todo()")
-}
-
 // CRUD walks the full cycle: create, read, update, read, delete, read.
 //
 // Only create and update are steps in the ordinary sense. Each read is the
 // refresh Terraform runs after an apply, asserted as an empty plan — a resource
-// whose Optional+Computed attributes go unknown on every plan never converges
-// (the plan settles only via the plan modifier). Delete and the read after it
-// are the framework's teardown
-// and checkDestroy, which asks the API directly whether the object survived.
+// whose Optional+Computed attributes go unknown on every plan never converges.
+// Delete and the read after it are the framework's teardown and checkDestroy,
+// which asks the API directly whether the object survived.
 func TestAccCustomizationRule_CRUD(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -69,8 +59,19 @@ func TestAccCustomizationRule_CRUD(t *testing.T) {
 				Config: configBasic(name),
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("id", knownvalue.NotNull()),
-					// TODO: every attribute configBasic sets, plus the
-					// server-assigned ones worth pinning.
+					check("name", knownvalue.StringExact(name)),
+					check("mode", knownvalue.StringExact("disabled")),
+					check("description", knownvalue.StringExact("managed by the acceptance suite")),
+					check("controls.incognito.action", knownvalue.StringExact("block")),
+					check("controls.theme_color.color", knownvalue.StringExact("#102A43")),
+					check("controls.home_page.custom_url",
+						knownvalue.StringExact("https://intranet.example.com")),
+					// Filled in by the API, never sent. Null here means the
+					// response was not folded into state.
+					check("controls.home_page.recommended", knownvalue.NotNull()),
+					// Not configured, and the API does not return it.
+					check("controls.sidebar", knownvalue.Null()),
+					check("scope", knownvalue.NotNull()),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
@@ -81,9 +82,12 @@ func TestAccCustomizationRule_CRUD(t *testing.T) {
 			},
 			// update, read. An update and not a replacement.
 			{
-				Config:            configUpdated(name),
+				Config: configUpdated(name),
 				ConfigStateChecks: []statecheck.StateCheck{
-					// TODO: the changed values.
+					check("mode", knownvalue.StringExact("active")),
+					check("description", knownvalue.StringExact("updated by the acceptance suite")),
+					check("controls.theme_color.color", knownvalue.StringExact("#334E68")),
+					check("controls.search_suggestions.action", knownvalue.StringExact("disable")),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
@@ -95,36 +99,61 @@ func TestAccCustomizationRule_CRUD(t *testing.T) {
 }
 
 // Import: whatever the API accepts and never echoes cannot be recovered without
-// prior state, so it must be declared rather than quietly diverging (#7). The
-// ignore list is declared next to the resource, so the reason lives with the
-// code that causes it.
+// prior state, so it must be declared rather than quietly diverging. The ignore
+// list is declared next to the resource, so the reason lives with the code that
+// causes it.
+//
+// Imported twice: once from a small configuration and once from a maximal one
+// covering every control reachable without an uploaded asset or a licence gate.
+// A tag error on a control no small config sets shows up only in the second.
 func TestAccCustomizationRule_import(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { acctest.PreCheck(t) },
-		ProtoV6ProviderFactories: acctest.ProviderFactories,
-		CheckDestroy:             checkDestroy(t),
-		Steps: []resource.TestStep{
-			{Config: configBasic(name)},
-			{
+	steps := []resource.TestStep{
+		{Config: configBasic(name)},
+		{
+			ResourceName:            address,
+			ImportState:             true,
+			ImportStateVerify:       true,
+			ImportStateVerifyIgnore: customizationrule.ImportIgnores(),
+		},
+	}
+
+	// history_collection is rejected unless the scope names specific users, so
+	// the maximal configuration cannot use is_any and cannot invent an id
+	// either. Without a real one the small case still runs.
+	if users := os.Getenv(acctest.EnvUserIDs); users != "" {
+		steps = append(steps,
+			resource.TestStep{
+				Config: configMaximal(name, strings.Split(users, ",")[0]),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			resource.TestStep{
 				ResourceName:            address,
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: customizationrule.ImportIgnores(),
 			},
-		},
+		)
+	} else {
+		t.Logf("%s not set — importing the small configuration only", acctest.EnvUserIDs)
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps:                    steps,
 	})
 }
 
 // Drift mutates the object out of band; the next plan must propose putting it
 // back. A Read that folds the response into prior state too generously reports
-// no drift at all (#4). The assertion is ExpectResourceAction(Update) rather
-// than a non-empty plan: if Read missed the change the plan is empty, and this
-// says so.
+// no drift at all. The assertion is ExpectResourceAction(Update) rather than a
+// non-empty plan: if Read missed the change the plan is empty, and this says so.
 func TestAccCustomizationRule_drift(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 	var id string
 
@@ -159,7 +188,6 @@ func TestAccCustomizationRule_drift(t *testing.T) {
 // Disappears deletes the object out of band; the next plan must propose
 // recreating it rather than erroring.
 func TestAccCustomizationRule_disappears(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -178,8 +206,43 @@ func TestAccCustomizationRule_disappears(t *testing.T) {
 	})
 }
 
+// agent_detection is returned by the API only when it is true. Configured as
+// false it comes back absent, and without the fixup in falsebooleans.go state
+// holds null against a configuration that says false — the apply then fails
+// with "was cty.False, but now null".
+//
+// No unit test catches this: a Go struct literal never calls UnmarshalJSON, and
+// the encoding tests never make a round trip. This is the one case that needs
+// a real apply.
+func TestAccCustomizationRule_agentDetectionFalse(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{{
+			Config: configAgentDetectionFalse(name),
+			ConfigStateChecks: []statecheck.StateCheck{
+				check("controls.internal_network_detection.action", knownvalue.StringExact("enabled")),
+				check("controls.internal_network_detection.agent_detection", knownvalue.Bool(false)),
+			},
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}},
+	})
+}
+
+// Dotted paths, so a nested control reads as one string. tfjsonpath.New takes
+// a single key, not a path.
 func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
-	return statecheck.ExpectKnownValue(address, tfjsonpath.New(attribute), want)
+	parts := strings.Split(attribute, ".")
+	path := tfjsonpath.New(parts[0])
+	for _, part := range parts[1:] {
+		path = path.AtMapKey(part)
+	}
+	return statecheck.ExpectKnownValue(address, path, want)
 }
 
 // captureID records the id from state so a later step can reach the object
@@ -252,34 +315,243 @@ func deleteOne(ctx context.Context, c *client.Client, id string) error {
 }
 
 // drift changes the object behind Terraform's back so the next plan has
-// something to correct. PUT is a full replacement, so resend the whole body with
-// one field altered.
+// something to correct. PUT is a full replacement, so resend the whole body
+// with one field altered.
 func drift(ctx context.Context, c *client.Client, id string) error {
 	api := customizationrule.NewAPI(c)
 	got, err := api.Read(ctx, id)
 	if err != nil {
 		return fmt.Errorf("reading before drift: %w", err)
 	}
-	// TODO: alter something the configuration pins, so the plan must put it back.
-	return api.Update(ctx, id, customizationrule.Body{Name: got.Name})
+	// Flip a control the configuration pins.
+	got.Controls.Incognito.Action = "allow"
+	return api.Update(ctx, id, customizationrule.Body{
+		Name:        got.Name,
+		Mode:        got.Mode,
+		Description: got.Description,
+		Controls:    got.Controls,
+	})
 }
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
 resource "pb_customization_rule" "test" {
-  name = %[1]q
-  # TODO: every optional attribute these tests exercise, set to a value.
+  name        = %[1]q
+  mode        = "disabled"
+  description = "managed by the acceptance suite"
+
+  scope = {
+    users     = { is_any = true }
+    locations = { locations = ["US", "DE"] }
+  }
+
+  controls = {
+    incognito = { action = "block" }
+
+    theme_color = {
+      mode  = "custom"
+      color = "#102A43"
+    }
+
+    home_page = {
+      mode       = "customUrl"
+      custom_url = "https://intranet.example.com"
+    }
+
+    deployment_upgrade = {
+      mode                     = "lts"
+      patch_delay_days         = 3
+      major_release_delay_days = 7
+    }
+  }
 }
 `, name)
 }
 
-// configUpdated changes every mutable attribute of configBasic in place. It must
-// not change anything that forces replacement.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_customization_rule" "test" {
-  name = %[1]q
-  # TODO: changed values.
+  name        = %[1]q
+  mode        = "active"
+  description = "updated by the acceptance suite"
+
+  scope = {
+    users     = { is_any = true }
+    locations = { locations = ["US", "DE", "FR"] }
+  }
+
+  controls = {
+    incognito = { action = "block" }
+
+    theme_color = {
+      mode  = "custom"
+      color = "#334E68"
+    }
+
+    home_page = {
+      mode       = "customUrl"
+      custom_url = "https://intranet.example.com"
+    }
+
+    deployment_upgrade = {
+      mode                     = "lts"
+      patch_delay_days         = 3
+      major_release_delay_days = 7
+    }
+
+    search_suggestions = { action = "disable" }
+  }
 }
 `, name)
+}
+
+func configAgentDetectionFalse(name string) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name = %[1]q
+  mode = "disabled"
+
+  controls = {
+    internal_network_detection = {
+      action          = "enabled"
+      agent_detection = false
+
+      host_detection = {
+        fqdn                  = "intranet.example.com"
+        expected_ip_addresses = ["10.0.0.1"]
+      }
+    }
+  }
+}
+`, name)
+}
+
+func configMaximal(name, userID string) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name        = %[1]q
+  mode        = "disabled"
+  description = "every control we can reach without an uploaded asset"
+
+  scope = {
+    users       = { users = [%[2]q] }
+    locations   = { locations = ["US", "DE", "FR"] }
+    private_ips = { private_ips = ["10.0.0.0/8"] }
+  }
+
+  controls = {
+    admin_messages = {
+      mode = "enabled"
+      messages = [{
+        title              = "Welcome"
+        description        = "Read the policy"
+        external_link      = "https://intranet.example.com/policy"
+        external_link_name = "Policy"
+      }]
+    }
+
+    auto_launch_external_applications = {
+      action = "bypassPrompt"
+      rules  = [{ protocol = "msteams", allowed_origins = ["https://teams.example.com"] }]
+    }
+
+    automatic_client_certificate_selection = {
+      action = "enable"
+      rules = [{
+        url_patterns = ["https://secure.example.com"]
+        filter       = { issuer = { common_name = "Acme CA" } }
+      }]
+    }
+
+    background_image = { mode = "defaultBackground" }
+    brand_color      = { mode = "custom", color = "#102A43" }
+    browser_icon     = { mode = "usePrismaBrowserIcon" }
+    company_logo     = { mode = "noCompanyLogo" }
+    company_name     = { mode = "setName", name = "Acme" }
+
+    custom_browser_preferences = { mode = "enabled", preferences = "{\"a\":1}" }
+    custom_profile_preferences = { mode = "enabled", preferences = "{\"b\":2}" }
+
+    custom_notice = {
+      action      = "showNotice"
+      frequency   = "onlyOnce"
+      title       = "Notice"
+      description = "Please read"
+    }
+
+    default_search_provider = { action = "enable", provider = "Google" }
+
+    deployment_upgrade = {
+      mode                     = "lts"
+      patch_delay_days         = 3
+      major_release_delay_days = 7
+    }
+
+    desktop_sharing    = { action = "allow" }
+    history_collection = { action = "enable" }
+    home_page          = { mode = "customUrl", custom_url = "https://intranet.example.com" }
+    incognito          = { action = "block" }
+
+    internal_network_detection = {
+      action          = "enabled"
+      agent_detection = false
+      host_detection = {
+        fqdn                  = "intranet.example.com"
+        expected_ip_addresses = ["10.0.0.1"]
+      }
+    }
+
+    managed_shortcuts = {
+      mode      = "setShortcuts"
+      shortcuts = [{ name = "Intranet", url = "https://intranet.example.com", pinned = true }]
+    }
+
+    microsoft_auto_sso = { action = "enable" }
+    new_tab_page       = { page_type = "customUrl", custom_url = "https://intranet.example.com" }
+
+    on_browser_startup = {
+      action       = "openUrls"
+      urls_to_open = ["https://intranet.example.com"]
+    }
+
+    onboarding_wizard = {
+      enabled = true
+      steps = {
+        welcome          = { enabled = true, title = "Hello" }
+        customize        = { enabled = true }
+        extension        = { enabled = true }
+        import           = { enabled = false }
+        mobile           = { enabled = true }
+        password_manager = { enabled = true }
+        policy           = { enabled = true }
+        restriction      = { enabled = true }
+      }
+    }
+
+    page_translation_google_translate = { action = "alwaysOfferTranslation" }
+    profile_sync                      = { mode = "enabled", sync_mode = "syncEverything" }
+    proxy_auto_configuration_pac_file = { mode = "noPacFile" }
+
+    request_desktop_mobile_site = {
+      rules = [{ domain = "legacy.example.com", mode = "desktop" }]
+    }
+
+    search_engine_content_filtering = {
+      action  = "enable"
+      engines = [{ name = "Google" }]
+    }
+
+    search_suggestions = { action = "enable" }
+
+    sidebar = {
+      action    = "enable"
+      shortcuts = [{ name = "Docs", url = "https://docs.example.com", open_in_sideview = true }]
+    }
+
+    suggest_default_browser = { action = "suggest" }
+    theme_color             = { mode = "custom", color = "#334E68" }
+    traffic_flow            = { action = "allTraffic" }
+  }
+}
+`, name, userID)
 }

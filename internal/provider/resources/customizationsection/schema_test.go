@@ -10,19 +10,36 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
 
-// TestSchema runs the schema lint and, in doing so, the overrides in schema.go —
-// core.Optional and friends panic on a path that no longer resolves, so a field
-// renamed in the spec fails here rather than silently disabling an override.
-//
-// No credentials needed: this runs on every pull request.
+// Runs the lint and the overrides: core.UseStateForUnknown panics on a path that
+// no longer resolves.
 func TestSchema(t *testing.T) {
 	t.Parallel()
 	testkit.AssertSchema(t, Schema(context.Background()))
 }
 
-// TODO: assert the specific corrections this resource depends on, so that a
-// regenerated schema which quietly reverts one fails loudly. For example:
-//
-//	if s.Attributes["description"].IsComputed() {
-//	    t.Error("description is Computed: removing it from configuration would be ignored")
-//	}
+// Asserted so a regenerated schema that reverts one fails here, not on a tenant.
+func TestSchemaShape(t *testing.T) {
+	t.Parallel()
+	s := Schema(context.Background())
+
+	// Ordering belongs to pb_policy_positions.
+	if _, ok := s.Attributes["positioning"]; ok {
+		t.Error("positioning is back in the schema: it must stay ignored in generator_config.yml")
+	}
+
+	// A query parameter the generator turns into an attribute.
+	if _, ok := s.Attributes["configuration_version"]; ok {
+		t.Error("configuration_version is back in the schema: it must stay ignored in generator_config.yml")
+	}
+
+	if !testkit.Attribute(t, s, "name").IsRequired() {
+		t.Error("name must be Required: it is the only thing a practitioner sets")
+	}
+
+	// Must never gain a UseStateForUnknown: the server recomputes it.
+	// Ignored for the same reason as positioning: pb_policy_positions owns
+	// ordering, and priority is the number it produces.
+	if _, ok := s.Attributes["priority"]; ok {
+		t.Error("priority is back in the schema: it must stay ignored in generator_config.yml")
+	}
+}
