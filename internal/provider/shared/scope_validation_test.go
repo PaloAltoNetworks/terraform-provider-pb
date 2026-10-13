@@ -232,7 +232,10 @@ func TestValidateScopeIPs(t *testing.T) {
 		// An exact duplicate is now rejected by the set type itself, before any
 		// of our logic runs. Only a semantic duplicate still reaches us.
 		{"duplicate", "public_ips", strList("8.8.8.8", "8.8.8.8"), "Duplicate Set Element"},
-		{"duplicate across prefixes", "private_ips", strList("10.0.0.0/8", "10.0.0.0/16"), "Invalid IP address"},
+		{"same network different prefixes", "private_ips", strList("10.0.0.0/8", "10.0.0.0/16"), ""},
+		{"same host bits different prefixes", "private_ips", strList("10.0.0.1/8", "10.0.0.0/8"), ""},
+		{"bare address and its /32", "private_ips", strList("10.1.2.3", "10.1.2.3/32"), "Invalid IP address"},
+		{"unknown list", "private_ips", types.SetUnknown(types.StringType), ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			expectDiag(t, ctx, scopeWith(t, tc.dimension, map[string]attr.Value{tc.dimension: tc.ips}), tc.wantErr)
