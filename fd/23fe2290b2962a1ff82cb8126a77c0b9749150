@@ -1,0 +1,19 @@
+conductor/tracks/user_group_resource_20261014/plan.md
+  s_3b578f48f781de::t_5ed14eb851d0a8 3,16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fd23fe2290b2962a1ff82cb8126a77c0b9749150",
+  "prompts": {},
+  "sessions": {
+    "s_3b578f48f781de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "37e7daad-8ab5-474a-aea9-6c99d05c3be6",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
