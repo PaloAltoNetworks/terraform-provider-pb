@@ -1,0 +1,19 @@
+conductor/tracks.md
+  s_ba5f269392e4bf::t_5d1db597ea84ba 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "bc6aa207ab1f3f4145942d4f8f203a12eb728910",
+  "prompts": {},
+  "sessions": {
+    "s_ba5f269392e4bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "33f5aa5f-10be-4cf8-82f8-c998547133f1",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
