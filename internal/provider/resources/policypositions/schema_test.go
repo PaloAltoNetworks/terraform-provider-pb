@@ -62,6 +62,24 @@ func TestSchemaShape(t *testing.T) {
 		}
 	}
 
+	// The description is the practitioner's label: optional, and never computed,
+	// because the API has no such field to fill it in from.
+	nestedAttrs := nested.NestedObject.Attributes
+	for name, attrs := range map[string]map[string]schema.Attribute{
+		"rule":         rule.NestedObject.Attributes,
+		"section":      section.NestedObject.Attributes,
+		"section.rule": nestedAttrs,
+	} {
+		d, ok := attrs["description"]
+		if !ok {
+			t.Errorf("%s block has no description", name)
+			continue
+		}
+		if !d.IsOptional() || d.IsRequired() || d.IsComputed() {
+			t.Errorf("%s.description must be Optional only", name)
+		}
+	}
+
 	// One numbering across both block types.
 	if !section.NestedObject.Attributes["priority"].IsRequired() {
 		t.Error("section.priority must be Required: sections take a slot in the same run as rules")

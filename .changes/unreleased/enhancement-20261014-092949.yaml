@@ -1,0 +1,3 @@
+kind: enhancement
+body: 'resource/pb_policy_positions: add optional `description` to the `rule` and `section` blocks, a client-side label that is never sent to the API and makes a moved rule identifiable in the plan.'
+time: 2026-10-14T09:29:49+03:00
