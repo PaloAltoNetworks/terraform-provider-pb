@@ -587,6 +587,10 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	// A wizard with every step switched off shows nothing.
 	anyEnabled, allKnown := false, true
 	for _, step := range steps {
+		if step.IsUnknown() {
+			allKnown = false
+			continue
+		}
 		s, ok := nestedAttrs(ctx, step)
 		if !ok {
 			continue

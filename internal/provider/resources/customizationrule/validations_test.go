@@ -252,6 +252,15 @@ func TestValidateOnboardingWizard(t *testing.T) {
 		return sub(t, set, "onboarding_wizard", "steps")
 	}
 
+	unknownStep := func(name string) attr.Value {
+		ty := attrTypeOf(t, "onboarding_wizard", "steps", name)
+		v, err := ty.ValueFromTerraform(context.Background(), tftypesUnknown(t, ty))
+		if err != nil {
+			t.Fatalf("unknown %s: %s", name, err)
+		}
+		return v
+	}
+
 	cases := map[string]struct {
 		set  map[string]attr.Value
 		want int
@@ -276,6 +285,16 @@ func TestValidateOnboardingWizard(t *testing.T) {
 		}, 1},
 		"unknown enabled settles nothing": {map[string]attr.Value{
 			"enabled": types.BoolUnknown(),
+		}, 0},
+		// The unknown step may resolve to enabled, so "every step off" is not
+		// yet decidable.
+		"one step off and one step unknown": {map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome": sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)},
+					"onboarding_wizard", "steps", "welcome"),
+				"customize": unknownStep("customize"),
+			}, "onboarding_wizard", "steps"),
 		}, 0},
 	}
 	for name, tc := range cases {
