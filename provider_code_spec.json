@@ -27458,11 +27458,11 @@
           {
             "name": "user_ids",
             "set": {
-              "computed_optional_required": "computed_optional",
+              "computed_optional_required": "optional",
               "element_type": {
                 "string": {}
               },
-              "description": "List of user IDs",
+              "description": "IDs of the users in the group. Omit for an empty group. A group that has members cannot be emptied.",
               "validators": [
                 {
                   "custom": {

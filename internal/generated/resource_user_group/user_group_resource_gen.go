@@ -27,9 +27,8 @@ func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 			"user_ids": schema.SetAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
-				Computed:            true,
-				Description:         "List of user IDs",
-				MarkdownDescription: "List of user IDs",
+				Description:         "IDs of the users in the group. Omit for an empty group. A group that has members cannot be emptied.",
+				MarkdownDescription: "IDs of the users in the group. Omit for an empty group. A group that has members cannot be emptied.",
 				Validators: []validator.Set{
 					setvalidator.SizeAtMost(1000),
 				},

@@ -26,7 +26,7 @@ export PATH="$HOME/go/bin:$PATH"
 # number each step prints is derived from a running counter, so steps never need
 # renumbering by hand. A mismatch between TOTAL_STEPS and the number of step()
 # calls is caught at the end.
-TOTAL_STEPS=19
+TOTAL_STEPS=20
 STEP=0
 step() {
   STEP=$((STEP + 1))
@@ -131,6 +131,12 @@ step "soften conditionally-required attributes…"
 # objchange treat a server-populated object as one the practitioner deleted, which
 # triggers MarkComputedNilsAsUnknown across the whole resource.
 "$PY" "$TRANSFORMS/soften_conditionally_required.py" "$IR" "$IR"
+
+step "make a group's member ids an optional set…"
+# The create body marks the member array required, but the API accepts an empty
+# one, so omitting the attribute and writing [] mean the same thing. The members
+# are unique ids with no order, so a set, not a list.
+"$PY" "$TRANSFORMS/optional_member_sets.py" "$IR" "$IR"
 
 step "flatten multi-line descriptions for docs rendering…"
 "$PY" "$TRANSFORMS/fix_descriptions.py" "$IR" "$IR"
