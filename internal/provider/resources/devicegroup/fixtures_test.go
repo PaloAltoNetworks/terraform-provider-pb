@@ -466,3 +466,16 @@ const recordedMobileExtraResponse = `{
   "devices": []
 }
 `
+
+const recordedMinimalResponse = `{
+  "id": "0DG01M4ZTPBKK8RH35473ARM057EZ",
+  "name": "tw54735-probe-7443c3b1-capture",
+  "platform": "Desktop Browser",
+  "createdBy": "0UR01KT6APX85XTXD7P05AMRN1W84",
+  "updatedBy": "0UR01KT6APX85XTXD7P05AMRN1W84",
+  "createdAt": "2026-10-15T13:05:45Z",
+  "updatedAt": "2026-10-15T13:05:45Z",
+  "attributes": {},
+  "devices": []
+}
+`
