@@ -1,0 +1,124 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package devicegroup
+
+import (
+	"context"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
+
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
+)
+
+// TestSchema runs the schema lint and, in doing so, the overrides in schema.go —
+// core.Optional and friends panic on a path that no longer resolves, so a field
+// renamed in the spec fails here rather than silently disabling an override.
+//
+// No credentials needed: this runs on every pull request.
+func TestSchema(t *testing.T) {
+	t.Parallel()
+	testkit.AssertSchema(t, Schema(context.Background()))
+}
+
+func TestSchema_attributeFlags(t *testing.T) {
+	t.Parallel()
+	attrs := Schema(context.Background()).Attributes
+
+	for _, name := range []string{"name", "platform"} {
+		if !attrs[name].IsRequired() {
+			t.Errorf("%s is not Required: the API rejects a POST or PUT without it", name)
+		}
+	}
+
+	id := attrs["id"]
+	if !id.IsComputed() || id.IsRequired() || id.IsOptional() {
+		t.Error("id must be Computed only: the server assigns it")
+	}
+
+	for _, name := range []string{"devices", "provider", "configuration_version", "created_at", "created_by", "updated_at", "updated_by", "device_group_id"} {
+		if _, ok := attrs[name]; ok {
+			t.Errorf("%s is in the schema: it is server-owned and must stay in generator_config.yml ignores", name)
+		}
+	}
+}
+
+// cloud-apps fills in nothing beneath `attributes` except each check's `negate`
+// and os_version's `any` flags, so any other Computed attribute there plans
+// "(known after apply)" forever, and a check removed from configuration would
+// be kept instead of disabled.
+func TestSchema_postureChecksAreOptional(t *testing.T) {
+	t.Parallel()
+	checks, ok := Schema(context.Background()).Attributes["attributes"].(schema.SingleNestedAttribute)
+	if !ok {
+		t.Fatalf("attributes is %T, want a single nested attribute", Schema(context.Background()).Attributes["attributes"])
+	}
+	if checks.IsComputed() || checks.IsRequired() {
+		t.Error("attributes must be plain Optional: a group with no posture checks is valid")
+	}
+	if len(checks.Attributes) != 28 {
+		t.Errorf("attributes holds %d checks, want 28", len(checks.Attributes))
+	}
+
+	for name, check := range checks.Attributes {
+		if check.IsComputed() || check.IsRequired() {
+			t.Errorf("attributes.%s must be plain Optional", name)
+		}
+		nested, ok := check.(schema.SingleNestedAttribute)
+		if !ok {
+			t.Errorf("attributes.%s is %T, want a single nested attribute", name, check)
+			continue
+		}
+		if !nested.Attributes["enabled"].IsRequired() {
+			t.Errorf("attributes.%s.enabled is not Required: the API rejects a check without it", name)
+		}
+		walkNested(name, nested.Attributes, func(path, leaf string, a schema.Attribute) {
+			wantComputed := leaf == "negate" || (leaf == "any" && a.IsOptional())
+			if a.IsComputed() != wantComputed {
+				t.Errorf("attributes.%s: Computed = %v, want %v", path, a.IsComputed(), wantComputed)
+			}
+		})
+	}
+}
+
+func walkNested(prefix string, attrs map[string]schema.Attribute, visit func(path, leaf string, a schema.Attribute)) {
+	for name, a := range attrs {
+		path := prefix + "." + name
+		visit(path, name, a)
+		switch n := a.(type) {
+		case schema.SingleNestedAttribute:
+			walkNested(path, n.Attributes, visit)
+		case schema.ListNestedAttribute:
+			walkNested(path, n.NestedObject.Attributes, visit)
+		case schema.SetNestedAttribute:
+			walkNested(path, n.NestedObject.Attributes, visit)
+		}
+	}
+}
+
+// The id is assigned once, so on an update the plan must carry the stored value
+// instead of "(known after apply)".
+func TestSchema_idStaysStableAcrossUpdates(t *testing.T) {
+	t.Parallel()
+	id, ok := Schema(context.Background()).Attributes["id"].(schema.StringAttribute)
+	if !ok {
+		t.Fatalf("id is %T, want a string attribute", Schema(context.Background()).Attributes["id"])
+	}
+	req := planmodifier.StringRequest{
+		StateValue: types.StringValue("g1"),
+		PlanValue:  types.StringUnknown(),
+		State:      tfsdk.State{Raw: tftypes.NewValue(tftypes.String, "present")},
+	}
+	resp := &planmodifier.StringResponse{PlanValue: req.PlanValue}
+	for _, m := range id.PlanModifiers {
+		m.PlanModifyString(context.Background(), req, resp)
+	}
+	if resp.PlanValue.ValueString() != "g1" {
+		t.Errorf("planned id = %v, want the stored g1", resp.PlanValue)
+	}
+}
