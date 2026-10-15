@@ -22,7 +22,7 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 	got := DataSourceStateFromAPI(decodeResponse(t))
 	want := dsgen.UserGroupModel{
 		Id:          types.StringValue("0UG01KTSYH5BVXJK935KHVYC413VT"),
-		Name:        types.StringValue("DL Sagi Yosef - All"),
+		Name:        types.StringValue("DL John Doe - All"),
 		CreatedAt:   types.StringValue("2026-06-10T23:40:24Z"),
 		LastUpdated: types.StringValue("2026-06-10T23:40:24Z"),
 	}
