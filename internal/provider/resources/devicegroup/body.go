@@ -7,22 +7,30 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_device_group"
 )
 
-// BodyFromPlan converts the planned Device Group into the request payload.
-//
-// Read the plan, not the config: it carries schema defaults and plan-modifier
-// results. An unconfigured attribute is unknown, not null, and must be omitted —
-// core.OptionalString and friends do that.
-//
-// TODO:
-//
-//	body.Name = plan.Name.ValueString()
-//	body.Description = core.OptionalString(plan.Description)
+// BodyFromPlan builds the POST and PUT payload; PUT replaces the whole group, so leaving attributes out disables every check.
 func BodyFromPlan(ctx context.Context, plan gen.DeviceGroupModel, diags *diag.Diagnostics) Body {
-	var body Body
+	return Body{
+		Name:       plan.Name.ValueString(),
+		Platform:   plan.Platform.ValueString(),
+		Attributes: attributesBody(ctx, plan.Attributes, diags),
+	}
+}
 
-	return body
+func attributesBody(ctx context.Context, plan gen.AttributesValue, diags *diag.Diagnostics) *Attributes {
+	if plan.IsNull() || plan.IsUnknown() {
+		return nil
+	}
+	obj, d := plan.ToObjectValue(ctx)
+	diags.Append(d...)
+	if d.HasError() {
+		return nil
+	}
+	var body Attributes
+	diags.Append(obj.As(ctx, &body, basetypes.ObjectAsOptions{UnhandledUnknownAsEmpty: true})...)
+	return &body
 }
