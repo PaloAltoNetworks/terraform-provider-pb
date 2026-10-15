@@ -1,0 +1,19 @@
+conductor/tracks/device_group_resource_20261015/plan.md
+  s_178a898a732457::t_91796ff44c777e 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "76314ed0c2fec92a11899211e58859bfa67abdae",
+  "prompts": {},
+  "sessions": {
+    "s_178a898a732457": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801feeb2-7f7b-41d1-8665-d215e14311a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
