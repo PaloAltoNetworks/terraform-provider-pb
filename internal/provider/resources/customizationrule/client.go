@@ -5,6 +5,7 @@ package customizationrule
 
 import (
 	"context"
+	"net/url"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
@@ -33,7 +34,11 @@ func (a API) Create(ctx context.Context, body Body) (string, error) {
 
 func (a API) Read(ctx context.Context, id string) (Response, error) {
 	var out Response
-	raw, err := a.http.Do(ctx, "GET", endpoint+"/"+id, nil)
+	u, err := url.JoinPath(endpoint, id)
+	if err != nil {
+		return out, err
+	}
+	raw, err := a.http.Do(ctx, "GET", u, nil)
 	if err != nil {
 		return out, err
 	}
@@ -41,11 +46,19 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 }
 
 func (a API) Update(ctx context.Context, id string, body Body) error {
-	_, err := a.http.Do(ctx, "PUT", endpoint+"/"+id, body)
+	u, err := url.JoinPath(endpoint, id)
+	if err != nil {
+		return err
+	}
+	_, err = a.http.Do(ctx, "PUT", u, body)
 	return err
 }
 
 func (a API) Delete(ctx context.Context, id string) error {
-	_, err := a.http.Do(ctx, "DELETE", endpoint+"/"+id, nil)
+	u, err := url.JoinPath(endpoint, id)
+	if err != nil {
+		return err
+	}
+	_, err = a.http.Do(ctx, "DELETE", u, nil)
 	return err
 }
