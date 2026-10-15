@@ -59,6 +59,7 @@ func validateControls(ctx context.Context, controls basetypes.ObjectValue, diags
 
 	validateGated(ctx, controls, diags)
 	validateAdminMessages(ctx, controls, diags)
+	validateAutoLaunchExternalApplications(ctx, controls, diags)
 	validateAutomaticClientCertificateSelection(ctx, controls, diags)
 	validateBackgroundImage(ctx, controls, diags)
 	validateCustomNotice(ctx, controls, diags)
@@ -68,6 +69,7 @@ func validateControls(ctx context.Context, controls basetypes.ObjectValue, diags
 	validateEnterpriseBrowserPolicies(ctx, controls, diags)
 	validateExtensionForceInstall(ctx, controls, diags)
 	validateIdentityProviderSyncedShortcuts(ctx, controls, diags)
+	validateInternalNetworkDetection(ctx, controls, diags)
 	validateJSONPreferences(ctx, controls, diags)
 	validateOnBrowserStartup(ctx, controls, diags)
 	validateOnboardingWizard(ctx, controls, diags)
@@ -187,6 +189,30 @@ func validateAdminMessages(ctx context.Context, controls basetypes.ObjectValue, 
 	})
 }
 
+// The spec requires both fields on every rule. The schema cannot, because they
+// sit under an optional parent, so an omitted one is a 400 at apply.
+func validateAutoLaunchExternalApplications(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	c, at, ok := controlAttrs(ctx, controls, "auto_launch_external_applications")
+	if !ok {
+		return
+	}
+	forEachElement(ctx, c["rules"], func(i int, rule map[string]attr.Value) {
+		ruleAt := at.AtName("rules").AtListIndex(i)
+		label := "auto_launch_external_applications.rules[" + strconv.Itoa(i) + "]"
+		if isNullFor(rule["protocol"]) {
+			diags.AddAttributeError(ruleAt.AtName("protocol"), "Missing protocol",
+				label+".protocol is required.")
+		}
+		if isNullFor(rule["allowed_origins"]) {
+			diags.AddAttributeError(ruleAt.AtName("allowed_origins"), "Missing allowed origins",
+				label+".allowed_origins is required.")
+		} else if n, known := listLength(rule["allowed_origins"]); known && n == 0 {
+			diags.AddAttributeError(ruleAt.AtName("allowed_origins"), "Missing allowed origins",
+				label+".allowed_origins must list at least one origin.")
+		}
+	})
+}
+
 func validateAutomaticClientCertificateSelection(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
 	c, at, ok := controlAttrs(ctx, controls, "automatic_client_certificate_selection")
 	if !ok {
@@ -194,6 +220,19 @@ func validateAutomaticClientCertificateSelection(ctx context.Context, controls b
 	}
 
 	forEachElement(ctx, c["rules"], func(i int, rule map[string]attr.Value) {
+		// Both required by the spec; an empty url_patterns is caught by the
+		// schema's own size validator.
+		label := "automatic_client_certificate_selection.rules[" + strconv.Itoa(i) + "]"
+		if isNullFor(rule["url_patterns"]) {
+			diags.AddAttributeError(at.AtName("rules").AtListIndex(i).AtName("url_patterns"),
+				"Missing URL patterns", label+".url_patterns is required.")
+		}
+		if isNullFor(rule["filter"]) {
+			diags.AddAttributeError(at.AtName("rules").AtListIndex(i).AtName("filter"),
+				"Missing certificate filter", label+".filter is required.")
+			return
+		}
+
 		filter, ok := nestedAttrs(ctx, rule["filter"])
 		if !ok {
 			return
@@ -535,6 +574,25 @@ func validateIdentityProviderSyncedShortcuts(ctx context.Context, controls baset
 }
 
 // Both preference controls take a JSON object as a string.
+// host_detection needs both fields; an empty expected_ip_addresses is caught by
+// the schema's own size validator.
+func validateInternalNetworkDetection(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	c, at, ok := controlAttrs(ctx, controls, "internal_network_detection")
+	if !ok {
+		return
+	}
+	host, ok := nestedAttrs(ctx, c["host_detection"])
+	if !ok {
+		return
+	}
+	for _, name := range []string{"fqdn", "expected_ip_addresses"} {
+		if isNullFor(host[name]) {
+			diags.AddAttributeError(at.AtName("host_detection").AtName(name), "Missing host detection setting",
+				"internal_network_detection.host_detection."+name+" is required.")
+		}
+	}
+}
+
 func validateJSONPreferences(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
 	for _, name := range []string{"custom_browser_preferences", "custom_profile_preferences"} {
 		c, at, ok := controlAttrs(ctx, controls, name)
@@ -578,6 +636,9 @@ func validateOnBrowserStartup(ctx context.Context, controls basetypes.ObjectValu
 	}
 }
 
+var wizardSteps = []string{"welcome", "customize", "import", "policy", "extension",
+	"restriction", "mobile", "password_manager"}
+
 func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
 	c, at, ok := controlAttrs(ctx, controls, "onboarding_wizard")
 	if !ok {
@@ -596,10 +657,49 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 		return
 	}
 
+	if isUnknown(c["steps"]) {
+		return
+	}
 	steps, ok := nestedAttrs(ctx, c["steps"])
 	if !ok {
 		diags.AddAttributeError(at.AtName("steps"), "Missing steps",
 			"onboarding_wizard.steps is required when enabled = true.")
+		return
+	}
+
+	// The API requires all eight steps, each with enabled set.
+	complete := true
+	for _, name := range wizardSteps {
+		step := steps[name]
+		if isNullFor(step) {
+			complete = false
+			diags.AddAttributeError(at.AtName("steps").AtName(name), "Missing step",
+				"onboarding_wizard.steps."+name+" is required when enabled = true; set it with "+
+					"enabled = false to skip it.")
+			continue
+		}
+		s, ok := nestedAttrs(ctx, step)
+		if !ok {
+			continue
+		}
+		if isNullFor(s["enabled"]) {
+			complete = false
+			diags.AddAttributeError(at.AtName("steps").AtName(name).AtName("enabled"), "Missing step setting",
+				"onboarding_wizard.steps."+name+".enabled is required.")
+		}
+		if link, ok := nestedAttrs(ctx, s["link"]); ok {
+			for _, field := range []string{"label", "url"} {
+				if isNullFor(link[field]) {
+					diags.AddAttributeError(at.AtName("steps").AtName(name).AtName("link").AtName(field),
+						"Missing link setting",
+						"onboarding_wizard.steps."+name+".link."+field+" is required.")
+				}
+			}
+		}
+	}
+	// A missing step already has its own error; "every step off" would only
+	// repeat it.
+	if !complete {
 		return
 	}
 

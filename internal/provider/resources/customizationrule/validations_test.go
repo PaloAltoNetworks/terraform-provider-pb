@@ -39,6 +39,17 @@ func sub(t *testing.T, set map[string]attr.Value, path ...string) attr.Value {
 	return object(t, attrTypeOf(t, path...), set)
 }
 
+// unknownOf is the typed unknown for the named attribute.
+func unknownOf(t *testing.T, path ...string) attr.Value {
+	t.Helper()
+	ty := attrTypeOf(t, path...)
+	v, err := ty.ValueFromTerraform(context.Background(), tftypesUnknown(t, ty))
+	if err != nil {
+		t.Fatalf("unknown %v: %s", path, err)
+	}
+	return v
+}
+
 // listOf builds a list of objects of the named attribute's element type.
 func listOf(t *testing.T, elements []map[string]attr.Value, path ...string) attr.Value {
 	t.Helper()
@@ -238,28 +249,28 @@ func TestValidateDefaultSearchProvider(t *testing.T) {
 func TestValidateOnboardingWizard(t *testing.T) {
 	t.Parallel()
 
-	steps := func(enabled map[string]bool) attr.Value {
+	step := func(name string, set map[string]attr.Value) attr.Value {
+		return sub(t, set, "onboarding_wizard", "steps", name)
+	}
+	// All eight steps, off unless enabled names them. overrides replaces a
+	// step outright, or removes it when the value is nil.
+	stepsWith := func(enabled map[string]bool, overrides map[string]attr.Value) attr.Value {
 		set := map[string]attr.Value{}
-		for _, name := range []string{"welcome", "customize", "extension", "import",
-			"mobile", "password_manager", "policy", "restriction"} {
-			on, ok := enabled[name]
-			if !ok {
+		for _, name := range wizardSteps {
+			set[name] = step(name, map[string]attr.Value{"enabled": types.BoolValue(enabled[name])})
+		}
+		for name, v := range overrides {
+			if v == nil {
+				delete(set, name)
 				continue
 			}
-			set[name] = sub(t, map[string]attr.Value{"enabled": types.BoolValue(on)},
-				"onboarding_wizard", "steps", name)
+			set[name] = v
 		}
 		return sub(t, set, "onboarding_wizard", "steps")
 	}
+	steps := func(enabled map[string]bool) attr.Value { return stepsWith(enabled, nil) }
 
-	unknownStep := func(name string) attr.Value {
-		ty := attrTypeOf(t, "onboarding_wizard", "steps", name)
-		v, err := ty.ValueFromTerraform(context.Background(), tftypesUnknown(t, ty))
-		if err != nil {
-			t.Fatalf("unknown %s: %s", name, err)
-		}
-		return v
-	}
+	unknownStep := func(name string) attr.Value { return unknownOf(t, "onboarding_wizard", "steps", name) }
 
 	cases := map[string]struct {
 		set  map[string]attr.Value
@@ -290,12 +301,35 @@ func TestValidateOnboardingWizard(t *testing.T) {
 		// yet decidable.
 		"one step off and one step unknown": {map[string]attr.Value{
 			"enabled": types.BoolValue(true),
-			"steps": sub(t, map[string]attr.Value{
-				"welcome": sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)},
-					"onboarding_wizard", "steps", "welcome"),
+			"steps": stepsWith(nil, map[string]attr.Value{
 				"customize": unknownStep("customize"),
-			}, "onboarding_wizard", "steps"),
+			}),
 		}, 0},
+		"unknown steps settle nothing": {map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps":   unknownOf(t, "onboarding_wizard", "steps"),
+		}, 0},
+		// One error for the missing step, not a second "every step off".
+		"a step missing": {map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps":   stepsWith(map[string]bool{"welcome": true}, map[string]attr.Value{"mobile": nil}),
+		}, 1},
+		"a step without enabled": {map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": stepsWith(map[string]bool{"welcome": true}, map[string]attr.Value{
+				"mobile": step("mobile", map[string]attr.Value{}),
+			}),
+		}, 1},
+		"welcome link without url": {map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": stepsWith(nil, map[string]attr.Value{
+				"welcome": step("welcome", map[string]attr.Value{
+					"enabled": types.BoolValue(true),
+					"link": sub(t, map[string]attr.Value{"label": types.StringValue("Docs")},
+						"onboarding_wizard", "steps", "welcome", "link"),
+				}),
+			}),
+		}, 1},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -814,6 +848,98 @@ func TestValidateEnterpriseBrowserPolicies(t *testing.T) {
 				"policies": policies(tc.value),
 			}))
 			if got != tc.want {
+				t.Errorf("errors = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
+// wizardSteps is matched against the config by string, so a typo would read as
+// "step missing" on every wizard.
+func TestWizardStepsMatchSchema(t *testing.T) {
+	t.Parallel()
+	for _, name := range wizardSteps {
+		attrTypeOf(t, "onboarding_wizard", "steps", name)
+	}
+}
+
+func TestValidateRequiredRuleFields(t *testing.T) {
+	t.Parallel()
+
+	origins := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("https://e.com")})
+	noOrigins := types.ListValueMust(types.StringType, []attr.Value{})
+	patterns := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("https://e.com")})
+	ips := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("10.0.0.1")})
+	filter := sub(t, map[string]attr.Value{
+		"issuer": sub(t, map[string]attr.Value{"common_name": types.StringValue("c")},
+			"automatic_client_certificate_selection", "rules", "filter", "issuer"),
+	}, "automatic_client_certificate_selection", "rules", "filter")
+
+	for name, tc := range map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    int
+	}{
+		"auto launch complete": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("bypassPrompt"),
+			"rules": listOf(t, []map[string]attr.Value{{"protocol": types.StringValue("msteams"), "allowed_origins": origins}},
+				"auto_launch_external_applications", "rules"),
+		}, 0},
+		"auto launch without allowed_origins": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("bypassPrompt"),
+			"rules": listOf(t, []map[string]attr.Value{{"protocol": types.StringValue("msteams")}},
+				"auto_launch_external_applications", "rules"),
+		}, 1},
+		"auto launch with empty allowed_origins": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("bypassPrompt"),
+			"rules": listOf(t, []map[string]attr.Value{{"protocol": types.StringValue("msteams"), "allowed_origins": noOrigins}},
+				"auto_launch_external_applications", "rules"),
+		}, 1},
+		"auto launch without protocol": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("bypassPrompt"),
+			"rules": listOf(t, []map[string]attr.Value{{"allowed_origins": origins}},
+				"auto_launch_external_applications", "rules"),
+		}, 1},
+		"auto launch with unknown allowed_origins": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("bypassPrompt"),
+			"rules": listOf(t, []map[string]attr.Value{{"protocol": types.StringValue("msteams"),
+				"allowed_origins": types.ListUnknown(types.StringType)}},
+				"auto_launch_external_applications", "rules"),
+		}, 0},
+		"cert selection complete": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("enable"),
+			"rules": listOf(t, []map[string]attr.Value{{"url_patterns": patterns, "filter": filter}},
+				"automatic_client_certificate_selection", "rules"),
+		}, 0},
+		"cert selection without url_patterns": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("enable"),
+			"rules": listOf(t, []map[string]attr.Value{{"filter": filter}},
+				"automatic_client_certificate_selection", "rules"),
+		}, 1},
+		"cert selection without filter": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("enable"),
+			"rules": listOf(t, []map[string]attr.Value{{"url_patterns": patterns}},
+				"automatic_client_certificate_selection", "rules"),
+		}, 1},
+		"host detection complete": {"internal_network_detection", map[string]attr.Value{
+			"action": types.StringValue("enabled"),
+			"host_detection": sub(t, map[string]attr.Value{"fqdn": types.StringValue("e.com"), "expected_ip_addresses": ips},
+				"internal_network_detection", "host_detection"),
+		}, 0},
+		"host detection without expected_ip_addresses": {"internal_network_detection", map[string]attr.Value{
+			"action": types.StringValue("enabled"),
+			"host_detection": sub(t, map[string]attr.Value{"fqdn": types.StringValue("e.com")},
+				"internal_network_detection", "host_detection"),
+		}, 1},
+		"host detection without fqdn": {"internal_network_detection", map[string]attr.Value{
+			"action": types.StringValue("enabled"),
+			"host_detection": sub(t, map[string]attr.Value{"expected_ip_addresses": ips},
+				"internal_network_detection", "host_detection"),
+		}, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if got := errs(t, oneControl(t, tc.control, tc.set)); got != tc.want {
 				t.Errorf("errors = %d, want %d", got, tc.want)
 			}
 		})
