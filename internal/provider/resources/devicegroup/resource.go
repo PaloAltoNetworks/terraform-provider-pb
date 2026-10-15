@@ -163,8 +163,5 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-// ImportIgnores lists attributes an import cannot recover — the ones the API
-// accepts and never returns. The import acceptance test reads it.
-//
-// TODO: list them with a reason each, or return nil if there are none.
+// ImportIgnores is empty: the only value GET drops is a check with enabled = false, which import leaves out and the next plan adds back as a harmless update.
 func ImportIgnores() []string { return nil }

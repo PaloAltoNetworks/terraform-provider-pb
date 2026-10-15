@@ -59,6 +59,7 @@ sweep:
 		./internal/provider/resources/securityrule \
 		./internal/provider/resources/customizationrule \
 		./internal/provider/resources/usergroup \
+		./internal/provider/resources/devicegroup \
 		-sweep=all
 
 # Scaffold a resource or data source package: pick from what generator_config.yml

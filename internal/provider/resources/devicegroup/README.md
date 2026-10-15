@@ -25,7 +25,8 @@ device must pass to belong to it. Rules reference it by `id`.
 Tests: `schema_test.go`, `types_test.go`, `body_test.go`, `state_test.go`,
 `validations_test.go`, `errors_test.go` and `resource_crud_test.go` (the
 lifecycle against an in-memory API) need no credentials;
-`resource_test.go` holds the acceptance tests and is in `package devicegroup_test`.
+`resource_test.go` holds the acceptance tests and `sweep_test.go` the sweeper
+for `tf-acc-test-` and `tw54735-` groups, both in `package devicegroup_test`.
 
 The general guide to adding a resource or an attribute is in the repository's
 `CONTRIBUTING.md`. What follows is only what is specific to this one.
@@ -61,7 +62,10 @@ and is decoded as null.
 There is no `ModifyPlan`. `id` is the only Computed top-level attribute, and
 `UseStateForUnknown` keeps it stable. The nested `false` defaults come from the
 schema. Holding `attributes` at its prior value would stop a practitioner from
-removing the block, which is how every check gets disabled.
+removing the block, which is how every check gets disabled. The acceptance
+tests `TestAccDeviceGroup_desktopAllChecks` and `_mobileAllChecks` enable every
+check with the server-filled values omitted, and the plan after refresh is
+empty, so no nested check needs a plan modifier either.
 
 ### Updates replace
 
@@ -75,6 +79,10 @@ A check sent with `enabled = false` is accepted but left out of GET. Leaving a
 check out and setting `enabled = false` both disable it. When configuration
 sets `enabled = false`, the configured block is written back into state so the
 apply stays consistent.
+
+Import cannot recover a disabled check, so the first plan after an import adds
+it back as an update. That update is harmless and settles, so `ImportIgnores()`
+is empty rather than listing every check.
 
 ### Platforms
 
