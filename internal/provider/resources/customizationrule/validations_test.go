@@ -416,6 +416,16 @@ func TestValidateBackgroundImageAndNotice(t *testing.T) {
 			"background_image_filter_mode":  types.StringValue("custom"),
 			"background_image_filter_color": types.StringValue("#000000"),
 		}, 1},
+		// One error per stray field, not a second round from the filter checks.
+		"bg setFillColor with a custom filter": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setFillColor"), "background_color": types.StringValue("#102A43"),
+			"background_image_filter_mode":  types.StringValue("custom"),
+			"background_image_filter_color": types.StringValue("#000000"),
+		}, 2},
+		"bg setFillColor with a filter colour only": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setFillColor"), "background_color": types.StringValue("#102A43"),
+			"background_image_filter_color": types.StringValue("#000000"),
+		}, 1},
 		"notice showNotice complete": {"custom_notice", map[string]attr.Value{
 			"action": types.StringValue("showNotice"), "frequency": types.StringValue("onlyOnce"),
 			"title": types.StringValue("t"), "description": types.StringValue("d"),

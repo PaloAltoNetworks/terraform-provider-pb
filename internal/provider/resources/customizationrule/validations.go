@@ -223,7 +223,8 @@ func validateBackgroundImage(ctx context.Context, controls basetypes.ObjectValue
 	}
 	required := map[string]string{"setImage": "background_image_id", "setFillColor": "background_color"}
 
-	if mode, known := knownString(c["mode"]); known {
+	mode, modeKnown := knownString(c["mode"])
+	if modeKnown {
 		for _, name := range byMode[mode] {
 			if isPresent(c[name]) {
 				diags.AddAttributeError(at.AtName(name), "Unused background setting",
@@ -234,6 +235,12 @@ func validateBackgroundImage(ctx context.Context, controls basetypes.ObjectValue
 			diags.AddAttributeError(at.AtName(name), "Missing background setting",
 				"background_image."+name+" is required when mode = "+strconv.Quote(mode)+".")
 		}
+	}
+
+	// The filter exists only for an image, and every filter field was already
+	// reported as unused above for the other modes.
+	if modeKnown && mode != "setImage" {
+		return
 	}
 
 	// The filter is a second discriminator inside the same control: its colour
