@@ -49,8 +49,8 @@ func controlsBody(ctx context.Context, plan gen.ControlsValue, diags *diag.Diagn
 	return &body
 }
 
-// UnhandledUnknownAsEmpty makes unknown mean "unconfigured": nil on a pointer
-// field, so the subtree is omitted rather than sent as null.
+// decodePlanned treats an unknown as "unconfigured", via UnhandledUnknownAsEmpty:
+// nil on a pointer field, so the subtree is omitted rather than sent as null.
 func decodePlanned(ctx context.Context, plan basetypes.ObjectValuable, body any, diags *diag.Diagnostics) {
 	obj, d := plan.ToObjectValue(ctx)
 	diags.Append(d...)
