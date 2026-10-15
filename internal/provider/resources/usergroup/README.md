@@ -6,6 +6,7 @@ A local group of Prisma Browser users, which rules can reference by `id`.
 | --- | --- |
 | Endpoint | `/v1/user-groups` |
 | Resource | `pb_user_group` |
+| Data source | `pb_user_group` (same endpoint, so it lives here) |
 
 ## Files
 
@@ -18,9 +19,12 @@ A local group of Prisma Browser users, which rules can reference by `id`.
 | `state.go` | `StateFromAPI`: response → state |
 | `errors.go` | `explain()`: adds a hint to the API's vague 400 messages |
 | `resource.go` | the definition of the resource: its lifecycle, sequencing the calls |
+| `datasource.go` | the singular data source |
+
 
 Unit tests need no credentials. `resource_crud_test.go` holds an in-memory fake
-of the API that follows the same rules as the real one. `resource_test.go` and `sweep_test.go` are acceptance tests in
+of the API that follows the same rules as the real one. `resource_test.go`,
+`datasource_acc_test.go` and `sweep_test.go` are acceptance tests in
 `package usergroup_test`. They need `PB_CLIENT_ID`, `PB_CLIENT_SECRET`,
 `PB_TSG_ID` and `PB_TEST_USER_IDS` (a comma-separated list of at least four real
 user ids). `make sweep` deletes leftover groups whose name starts with
