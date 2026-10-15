@@ -750,15 +750,25 @@ func TestValidateHistoryCollectionScope(t *testing.T) {
 			}
 		})
 	}
-	// No scope block applies the rule everywhere; an unknown one may still
-	// resolve to named users.
+	// No scope block applies the rule everywhere; an unknown one, or an unknown
+	// users block, may still resolve to named users.
 	scopeTypes := gen.ScopeValue{}.AttributeTypes(ctx)
+	scopeWithUnknownUsers := func() basetypes.ObjectValue {
+		attrs := scopeWith(nil, nil).Attributes()
+		v, err := scopeTypes["users"].ValueFromTerraform(ctx, tftypesUnknown(t, scopeTypes["users"]))
+		if err != nil {
+			t.Fatalf("unknown users: %s", err)
+		}
+		attrs["users"] = v
+		return types.ObjectValueMust(scopeTypes, attrs)
+	}
 	for name, tc := range map[string]struct {
 		action string
 		scope  basetypes.ObjectValue
 		want   int
 	}{
 		"enabled with no scope":      {"enable", types.ObjectNull(scopeTypes), 1},
+		"enabled with unknown users": {"enable", scopeWithUnknownUsers(), 0},
 		"disabled with no scope":     {"disable", types.ObjectNull(scopeTypes), 0},
 		"enabled with unknown scope": {"enable", types.ObjectUnknown(scopeTypes), 0},
 	} {

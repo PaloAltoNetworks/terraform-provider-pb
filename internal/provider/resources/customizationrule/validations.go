@@ -742,6 +742,9 @@ func validateHistoryCollectionScope(ctx context.Context, controls, scope basetyp
 		return
 	}
 
+	if isUnknown(scope.Attributes()["users"]) {
+		return
+	}
 	users, ok := nestedAttrs(ctx, scope.Attributes()["users"])
 	if !ok {
 		diags.AddAttributeError(at.AtName("users"), "History collection needs named users",
