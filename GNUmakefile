@@ -49,7 +49,7 @@ testacc:
 # Delete what a failed acceptance run left in the tenant. Only objects whose
 # name carries the acctest.NamePrefix are touched, so this cannot remove
 # anything the suite did not create. Needs the same credentials as testacc.
-# Only the two packages that register sweepers, and -p 1 so they do not run
+# Only the packages that register sweepers, and -p 1 so they do not run
 # concurrently: a sweep deleting rules while another package's acceptance tests
 # are using them fails those tests.
 sweep:
@@ -57,6 +57,7 @@ sweep:
 		./internal/provider/resources/accessanddatarule \
 		./internal/provider/resources/signinrule \
 		./internal/provider/resources/securityrule \
+		./internal/provider/resources/customizationrule \
 		-sweep=all
 
 # Scaffold a resource or data source package: pick from what generator_config.yml

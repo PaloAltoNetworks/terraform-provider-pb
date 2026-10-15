@@ -242,6 +242,11 @@ data_sources:
         - priority
         - section
         - positioning
+        # Both are described in the spec but rejected on every write:
+        # "this control has migrated to Access & Data Controls". Exposing them
+        # offers nothing but a guaranteed apply failure.
+        - controls.customHttpHeader
+        - controls.userAgent
 
   access_and_data_rule:
     read:
@@ -398,6 +403,11 @@ resources:
         - priority
         - section
         - positioning
+        # Both are described in the spec but rejected on every write:
+        # "this control has migrated to Access & Data Controls". Exposing them
+        # offers nothing but a guaranteed apply failure.
+        - controls.customHttpHeader
+        - controls.userAgent
     terraform:
       read_only_attrs: [id]
 

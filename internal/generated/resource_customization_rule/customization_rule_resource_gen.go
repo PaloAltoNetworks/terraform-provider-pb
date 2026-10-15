@@ -612,48 +612,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Apply custom browser preferences. Please contact Prisma Browser's support team for further guidance. When `mode` is `enabled`, `preferences` is required; when `mode` is `disabled`, `preferences` must not be set.",
 						MarkdownDescription: "Apply custom browser preferences. Please contact Prisma Browser's support team for further guidance. When `mode` is `enabled`, `preferences` is required; when `mode` is `disabled`, `preferences` must not be set.",
 					},
-					"custom_http_header": schema.SingleNestedAttribute{
-						Attributes: map[string]schema.Attribute{
-							"custom_header_name": schema.StringAttribute{
-								Optional:            true,
-								Computed:            true,
-								Description:         "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset).",
-								MarkdownDescription: "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset).",
-								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 256),
-									stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9_-]+$"), ""),
-								},
-							},
-							"custom_header_value": schema.StringAttribute{
-								Optional:            true,
-								Computed:            true,
-								Description:         "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
-								MarkdownDescription: "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
-								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 1024),
-								},
-							},
-							"mode": schema.StringAttribute{
-								Required:            true,
-								Description:         "Whether to keep default headers or add a custom header.",
-								MarkdownDescription: "Whether to keep default headers or add a custom header.",
-								Validators: []validator.String{
-									stringvalidator.OneOf(
-										"default",
-										"custom",
-									),
-								},
-							},
-						},
-						CustomType: CustomHttpHeaderType{
-							ObjectType: types.ObjectType{
-								AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
-							},
-						},
-						Optional:            true,
-						Description:         "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
-						MarkdownDescription: "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
-					},
 					"custom_notice": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
@@ -2247,38 +2205,6 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Choose the way the Prisma Browser handles network traffic.",
 						MarkdownDescription: "Choose the way the Prisma Browser handles network traffic.",
 					},
-					"user_agent": schema.SingleNestedAttribute{
-						Attributes: map[string]schema.Attribute{
-							"additional_component": schema.StringAttribute{
-								Optional:            true,
-								Computed:            true,
-								Description:         "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
-								MarkdownDescription: "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
-								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 1024),
-								},
-							},
-							"mode": schema.StringAttribute{
-								Required:            true,
-								Description:         "Whether to use the default User-Agent or append an additional component.",
-								MarkdownDescription: "Whether to use the default User-Agent or append an additional component.",
-								Validators: []validator.String{
-									stringvalidator.OneOf(
-										"default",
-										"custom",
-									),
-								},
-							},
-						},
-						CustomType: UserAgentType{
-							ObjectType: types.ObjectType{
-								AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
-							},
-						},
-						Optional:            true,
-						Description:         "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
-						MarkdownDescription: "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
-					},
 				},
 				CustomType: ControlsType{
 					ObjectType: types.ObjectType{
@@ -2691,24 +2617,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`custom_browser_preferences expected to be basetypes.ObjectValue, was: %T`, customBrowserPreferencesAttribute))
 	}
 
-	customHttpHeaderAttribute, ok := attributes["custom_http_header"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_http_header is missing from object`)
-
-		return nil, diags
-	}
-
-	customHttpHeaderVal, ok := customHttpHeaderAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_http_header expected to be basetypes.ObjectValue, was: %T`, customHttpHeaderAttribute))
-	}
-
 	customNoticeAttribute, ok := attributes["custom_notice"]
 
 	if !ok {
@@ -3249,24 +3157,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`traffic_flow expected to be basetypes.ObjectValue, was: %T`, trafficFlowAttribute))
 	}
 
-	userAgentAttribute, ok := attributes["user_agent"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`user_agent is missing from object`)
-
-		return nil, diags
-	}
-
-	userAgentVal, ok := userAgentAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`user_agent expected to be basetypes.ObjectValue, was: %T`, userAgentAttribute))
-	}
-
 	if diags.HasError() {
 		return nil, diags
 	}
@@ -3281,7 +3171,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		CompanyLogo:                         companyLogoVal,
 		CompanyName:                         companyNameVal,
 		CustomBrowserPreferences:            customBrowserPreferencesVal,
-		CustomHttpHeader:                    customHttpHeaderVal,
 		CustomNotice:                        customNoticeVal,
 		CustomProfilePreferences:            customProfilePreferencesVal,
 		CustomTexts:                         customTextsVal,
@@ -3312,7 +3201,6 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		SuggestDefaultBrowser:               suggestDefaultBrowserVal,
 		ThemeColor:                          themeColorVal,
 		TrafficFlow:                         trafficFlowVal,
-		UserAgent:                           userAgentVal,
 		state:                               attr.ValueStateKnown,
 	}, diags
 }
@@ -3542,24 +3430,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`custom_browser_preferences expected to be basetypes.ObjectValue, was: %T`, customBrowserPreferencesAttribute))
 	}
 
-	customHttpHeaderAttribute, ok := attributes["custom_http_header"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_http_header is missing from object`)
-
-		return NewControlsValueUnknown(), diags
-	}
-
-	customHttpHeaderVal, ok := customHttpHeaderAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_http_header expected to be basetypes.ObjectValue, was: %T`, customHttpHeaderAttribute))
-	}
-
 	customNoticeAttribute, ok := attributes["custom_notice"]
 
 	if !ok {
@@ -4100,24 +3970,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`traffic_flow expected to be basetypes.ObjectValue, was: %T`, trafficFlowAttribute))
 	}
 
-	userAgentAttribute, ok := attributes["user_agent"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`user_agent is missing from object`)
-
-		return NewControlsValueUnknown(), diags
-	}
-
-	userAgentVal, ok := userAgentAttribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`user_agent expected to be basetypes.ObjectValue, was: %T`, userAgentAttribute))
-	}
-
 	if diags.HasError() {
 		return NewControlsValueUnknown(), diags
 	}
@@ -4132,7 +3984,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		CompanyLogo:                         companyLogoVal,
 		CompanyName:                         companyNameVal,
 		CustomBrowserPreferences:            customBrowserPreferencesVal,
-		CustomHttpHeader:                    customHttpHeaderVal,
 		CustomNotice:                        customNoticeVal,
 		CustomProfilePreferences:            customProfilePreferencesVal,
 		CustomTexts:                         customTextsVal,
@@ -4163,7 +4014,6 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		SuggestDefaultBrowser:               suggestDefaultBrowserVal,
 		ThemeColor:                          themeColorVal,
 		TrafficFlow:                         trafficFlowVal,
-		UserAgent:                           userAgentVal,
 		state:                               attr.ValueStateKnown,
 	}, diags
 }
@@ -4245,7 +4095,6 @@ type ControlsValue struct {
 	CompanyLogo                         basetypes.ObjectValue `tfsdk:"company_logo"`
 	CompanyName                         basetypes.ObjectValue `tfsdk:"company_name"`
 	CustomBrowserPreferences            basetypes.ObjectValue `tfsdk:"custom_browser_preferences"`
-	CustomHttpHeader                    basetypes.ObjectValue `tfsdk:"custom_http_header"`
 	CustomNotice                        basetypes.ObjectValue `tfsdk:"custom_notice"`
 	CustomProfilePreferences            basetypes.ObjectValue `tfsdk:"custom_profile_preferences"`
 	CustomTexts                         basetypes.ObjectValue `tfsdk:"custom_texts"`
@@ -4276,12 +4125,11 @@ type ControlsValue struct {
 	SuggestDefaultBrowser               basetypes.ObjectValue `tfsdk:"suggest_default_browser"`
 	ThemeColor                          basetypes.ObjectValue `tfsdk:"theme_color"`
 	TrafficFlow                         basetypes.ObjectValue `tfsdk:"traffic_flow"`
-	UserAgent                           basetypes.ObjectValue `tfsdk:"user_agent"`
 	state                               attr.ValueState
 }
 
 func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 41)
+	attrTypes := make(map[string]tftypes.Type, 39)
 
 	var val tftypes.Value
 	var err error
@@ -4312,9 +4160,6 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["custom_browser_preferences"] = basetypes.ObjectType{
 		AttrTypes: CustomBrowserPreferencesValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["custom_http_header"] = basetypes.ObjectType{
-		AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["custom_notice"] = basetypes.ObjectType{
 		AttrTypes: CustomNoticeValue{}.AttributeTypes(ctx),
@@ -4406,15 +4251,12 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	attrTypes["traffic_flow"] = basetypes.ObjectType{
 		AttrTypes: TrafficFlowValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["user_agent"] = basetypes.ObjectType{
-		AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 41)
+		vals := make(map[string]tftypes.Value, 39)
 
 		val, err = v.AdminMessages.ToTerraformValue(ctx)
 
@@ -4487,14 +4329,6 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["custom_browser_preferences"] = val
-
-		val, err = v.CustomHttpHeader.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["custom_http_header"] = val
 
 		val, err = v.CustomNotice.ToTerraformValue(ctx)
 
@@ -4736,14 +4570,6 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 		vals["traffic_flow"] = val
 
-		val, err = v.UserAgent.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["user_agent"] = val
-
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
@@ -4959,27 +4785,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		customBrowserPreferences = types.ObjectValueMust(
 			CustomBrowserPreferencesValue{}.AttributeTypes(ctx),
 			v.CustomBrowserPreferences.Attributes(),
-		)
-	}
-
-	var customHttpHeader basetypes.ObjectValue
-
-	if v.CustomHttpHeader.IsNull() {
-		customHttpHeader = types.ObjectNull(
-			CustomHttpHeaderValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.CustomHttpHeader.IsUnknown() {
-		customHttpHeader = types.ObjectUnknown(
-			CustomHttpHeaderValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.CustomHttpHeader.IsNull() && !v.CustomHttpHeader.IsUnknown() {
-		customHttpHeader = types.ObjectValueMust(
-			CustomHttpHeaderValue{}.AttributeTypes(ctx),
-			v.CustomHttpHeader.Attributes(),
 		)
 	}
 
@@ -5613,27 +5418,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		)
 	}
 
-	var userAgent basetypes.ObjectValue
-
-	if v.UserAgent.IsNull() {
-		userAgent = types.ObjectNull(
-			UserAgentValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.UserAgent.IsUnknown() {
-		userAgent = types.ObjectUnknown(
-			UserAgentValue{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.UserAgent.IsNull() && !v.UserAgent.IsUnknown() {
-		userAgent = types.ObjectValueMust(
-			UserAgentValue{}.AttributeTypes(ctx),
-			v.UserAgent.Attributes(),
-		)
-	}
-
 	attributeTypes := map[string]attr.Type{
 		"admin_messages": basetypes.ObjectType{
 			AttrTypes: AdminMessagesValue{}.AttributeTypes(ctx),
@@ -5661,9 +5445,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		},
 		"custom_browser_preferences": basetypes.ObjectType{
 			AttrTypes: CustomBrowserPreferencesValue{}.AttributeTypes(ctx),
-		},
-		"custom_http_header": basetypes.ObjectType{
-			AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
 		},
 		"custom_notice": basetypes.ObjectType{
 			AttrTypes: CustomNoticeValue{}.AttributeTypes(ctx),
@@ -5755,9 +5536,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"traffic_flow": basetypes.ObjectType{
 			AttrTypes: TrafficFlowValue{}.AttributeTypes(ctx),
 		},
-		"user_agent": basetypes.ObjectType{
-			AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
-		},
 	}
 
 	if v.IsNull() {
@@ -5780,7 +5558,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"company_logo":                           companyLogo,
 			"company_name":                           companyName,
 			"custom_browser_preferences":             customBrowserPreferences,
-			"custom_http_header":                     customHttpHeader,
 			"custom_notice":                          customNotice,
 			"custom_profile_preferences":             customProfilePreferences,
 			"custom_texts":                           customTexts,
@@ -5811,7 +5588,6 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"suggest_default_browser":                suggestDefaultBrowser,
 			"theme_color":                            themeColor,
 			"traffic_flow":                           trafficFlow,
-			"user_agent":                             userAgent,
 		})
 
 	return objVal, diags
@@ -5865,10 +5641,6 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.CustomBrowserPreferences.Equal(other.CustomBrowserPreferences) {
-		return false
-	}
-
-	if !v.CustomHttpHeader.Equal(other.CustomHttpHeader) {
 		return false
 	}
 
@@ -5992,10 +5764,6 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.UserAgent.Equal(other.UserAgent) {
-		return false
-	}
-
 	return true
 }
 
@@ -6035,9 +5803,6 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"custom_browser_preferences": basetypes.ObjectType{
 			AttrTypes: CustomBrowserPreferencesValue{}.AttributeTypes(ctx),
-		},
-		"custom_http_header": basetypes.ObjectType{
-			AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
 		},
 		"custom_notice": basetypes.ObjectType{
 			AttrTypes: CustomNoticeValue{}.AttributeTypes(ctx),
@@ -6128,9 +5893,6 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"traffic_flow": basetypes.ObjectType{
 			AttrTypes: TrafficFlowValue{}.AttributeTypes(ctx),
-		},
-		"user_agent": basetypes.ObjectType{
-			AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -12719,440 +12481,6 @@ func (v CustomBrowserPreferencesValue) AttributeTypes(ctx context.Context) map[s
 	return map[string]attr.Type{
 		"mode":        basetypes.StringType{},
 		"preferences": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = CustomHttpHeaderType{}
-
-type CustomHttpHeaderType struct {
-	basetypes.ObjectType
-}
-
-func (t CustomHttpHeaderType) Equal(o attr.Type) bool {
-	other, ok := o.(CustomHttpHeaderType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t CustomHttpHeaderType) String() string {
-	return "CustomHttpHeaderType"
-}
-
-func (t CustomHttpHeaderType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	customHeaderNameAttribute, ok := attributes["custom_header_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_header_name is missing from object`)
-
-		return nil, diags
-	}
-
-	customHeaderNameVal, ok := customHeaderNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_header_name expected to be basetypes.StringValue, was: %T`, customHeaderNameAttribute))
-	}
-
-	customHeaderValueAttribute, ok := attributes["custom_header_value"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_header_value is missing from object`)
-
-		return nil, diags
-	}
-
-	customHeaderValueVal, ok := customHeaderValueAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_header_value expected to be basetypes.StringValue, was: %T`, customHeaderValueAttribute))
-	}
-
-	modeAttribute, ok := attributes["mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mode is missing from object`)
-
-		return nil, diags
-	}
-
-	modeVal, ok := modeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return CustomHttpHeaderValue{
-		CustomHeaderName:  customHeaderNameVal,
-		CustomHeaderValue: customHeaderValueVal,
-		Mode:              modeVal,
-		state:             attr.ValueStateKnown,
-	}, diags
-}
-
-func NewCustomHttpHeaderValueNull() CustomHttpHeaderValue {
-	return CustomHttpHeaderValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewCustomHttpHeaderValueUnknown() CustomHttpHeaderValue {
-	return CustomHttpHeaderValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewCustomHttpHeaderValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CustomHttpHeaderValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing CustomHttpHeaderValue Attribute Value",
-				"While creating a CustomHttpHeaderValue value, a missing attribute value was detected. "+
-					"A CustomHttpHeaderValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("CustomHttpHeaderValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid CustomHttpHeaderValue Attribute Type",
-				"While creating a CustomHttpHeaderValue value, an invalid attribute value was detected. "+
-					"A CustomHttpHeaderValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("CustomHttpHeaderValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("CustomHttpHeaderValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra CustomHttpHeaderValue Attribute Value",
-				"While creating a CustomHttpHeaderValue value, an extra attribute value was detected. "+
-					"A CustomHttpHeaderValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra CustomHttpHeaderValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewCustomHttpHeaderValueUnknown(), diags
-	}
-
-	customHeaderNameAttribute, ok := attributes["custom_header_name"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_header_name is missing from object`)
-
-		return NewCustomHttpHeaderValueUnknown(), diags
-	}
-
-	customHeaderNameVal, ok := customHeaderNameAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_header_name expected to be basetypes.StringValue, was: %T`, customHeaderNameAttribute))
-	}
-
-	customHeaderValueAttribute, ok := attributes["custom_header_value"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_header_value is missing from object`)
-
-		return NewCustomHttpHeaderValueUnknown(), diags
-	}
-
-	customHeaderValueVal, ok := customHeaderValueAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_header_value expected to be basetypes.StringValue, was: %T`, customHeaderValueAttribute))
-	}
-
-	modeAttribute, ok := attributes["mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mode is missing from object`)
-
-		return NewCustomHttpHeaderValueUnknown(), diags
-	}
-
-	modeVal, ok := modeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewCustomHttpHeaderValueUnknown(), diags
-	}
-
-	return CustomHttpHeaderValue{
-		CustomHeaderName:  customHeaderNameVal,
-		CustomHeaderValue: customHeaderValueVal,
-		Mode:              modeVal,
-		state:             attr.ValueStateKnown,
-	}, diags
-}
-
-func NewCustomHttpHeaderValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CustomHttpHeaderValue {
-	object, diags := NewCustomHttpHeaderValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewCustomHttpHeaderValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t CustomHttpHeaderType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewCustomHttpHeaderValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewCustomHttpHeaderValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewCustomHttpHeaderValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewCustomHttpHeaderValueMust(CustomHttpHeaderValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t CustomHttpHeaderType) ValueType(ctx context.Context) attr.Value {
-	return CustomHttpHeaderValue{}
-}
-
-var _ basetypes.ObjectValuable = CustomHttpHeaderValue{}
-
-type CustomHttpHeaderValue struct {
-	CustomHeaderName  basetypes.StringValue `tfsdk:"custom_header_name"`
-	CustomHeaderValue basetypes.StringValue `tfsdk:"custom_header_value"`
-	Mode              basetypes.StringValue `tfsdk:"mode"`
-	state             attr.ValueState
-}
-
-func (v CustomHttpHeaderValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["custom_header_name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_header_value"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
-
-		val, err = v.CustomHeaderName.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["custom_header_name"] = val
-
-		val, err = v.CustomHeaderValue.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["custom_header_value"] = val
-
-		val, err = v.Mode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["mode"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v CustomHttpHeaderValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v CustomHttpHeaderValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v CustomHttpHeaderValue) String() string {
-	return "CustomHttpHeaderValue"
-}
-
-func (v CustomHttpHeaderValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"custom_header_name":  basetypes.StringType{},
-		"custom_header_value": basetypes.StringType{},
-		"mode":                basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"custom_header_name":  v.CustomHeaderName,
-			"custom_header_value": v.CustomHeaderValue,
-			"mode":                v.Mode,
-		})
-
-	return objVal, diags
-}
-
-func (v CustomHttpHeaderValue) Equal(o attr.Value) bool {
-	other, ok := o.(CustomHttpHeaderValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.CustomHeaderName.Equal(other.CustomHeaderName) {
-		return false
-	}
-
-	if !v.CustomHeaderValue.Equal(other.CustomHeaderValue) {
-		return false
-	}
-
-	if !v.Mode.Equal(other.Mode) {
-		return false
-	}
-
-	return true
-}
-
-func (v CustomHttpHeaderValue) Type(ctx context.Context) attr.Type {
-	return CustomHttpHeaderType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v CustomHttpHeaderValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"custom_header_name":  basetypes.StringType{},
-		"custom_header_value": basetypes.StringType{},
-		"mode":                basetypes.StringType{},
 	}
 }
 
@@ -34013,385 +33341,6 @@ func (v TrafficFlowValue) Type(ctx context.Context) attr.Type {
 func (v TrafficFlowValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = UserAgentType{}
-
-type UserAgentType struct {
-	basetypes.ObjectType
-}
-
-func (t UserAgentType) Equal(o attr.Type) bool {
-	other, ok := o.(UserAgentType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t UserAgentType) String() string {
-	return "UserAgentType"
-}
-
-func (t UserAgentType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	additionalComponentAttribute, ok := attributes["additional_component"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`additional_component is missing from object`)
-
-		return nil, diags
-	}
-
-	additionalComponentVal, ok := additionalComponentAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`additional_component expected to be basetypes.StringValue, was: %T`, additionalComponentAttribute))
-	}
-
-	modeAttribute, ok := attributes["mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mode is missing from object`)
-
-		return nil, diags
-	}
-
-	modeVal, ok := modeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return UserAgentValue{
-		AdditionalComponent: additionalComponentVal,
-		Mode:                modeVal,
-		state:               attr.ValueStateKnown,
-	}, diags
-}
-
-func NewUserAgentValueNull() UserAgentValue {
-	return UserAgentValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewUserAgentValueUnknown() UserAgentValue {
-	return UserAgentValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewUserAgentValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserAgentValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing UserAgentValue Attribute Value",
-				"While creating a UserAgentValue value, a missing attribute value was detected. "+
-					"A UserAgentValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserAgentValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid UserAgentValue Attribute Type",
-				"While creating a UserAgentValue value, an invalid attribute value was detected. "+
-					"A UserAgentValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserAgentValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("UserAgentValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra UserAgentValue Attribute Value",
-				"While creating a UserAgentValue value, an extra attribute value was detected. "+
-					"A UserAgentValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra UserAgentValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewUserAgentValueUnknown(), diags
-	}
-
-	additionalComponentAttribute, ok := attributes["additional_component"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`additional_component is missing from object`)
-
-		return NewUserAgentValueUnknown(), diags
-	}
-
-	additionalComponentVal, ok := additionalComponentAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`additional_component expected to be basetypes.StringValue, was: %T`, additionalComponentAttribute))
-	}
-
-	modeAttribute, ok := attributes["mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mode is missing from object`)
-
-		return NewUserAgentValueUnknown(), diags
-	}
-
-	modeVal, ok := modeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewUserAgentValueUnknown(), diags
-	}
-
-	return UserAgentValue{
-		AdditionalComponent: additionalComponentVal,
-		Mode:                modeVal,
-		state:               attr.ValueStateKnown,
-	}, diags
-}
-
-func NewUserAgentValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserAgentValue {
-	object, diags := NewUserAgentValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewUserAgentValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t UserAgentType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewUserAgentValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewUserAgentValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewUserAgentValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewUserAgentValueMust(UserAgentValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t UserAgentType) ValueType(ctx context.Context) attr.Value {
-	return UserAgentValue{}
-}
-
-var _ basetypes.ObjectValuable = UserAgentValue{}
-
-type UserAgentValue struct {
-	AdditionalComponent basetypes.StringValue `tfsdk:"additional_component"`
-	Mode                basetypes.StringValue `tfsdk:"mode"`
-	state               attr.ValueState
-}
-
-func (v UserAgentValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["additional_component"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.AdditionalComponent.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["additional_component"] = val
-
-		val, err = v.Mode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["mode"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v UserAgentValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v UserAgentValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v UserAgentValue) String() string {
-	return "UserAgentValue"
-}
-
-func (v UserAgentValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"additional_component": basetypes.StringType{},
-		"mode":                 basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"additional_component": v.AdditionalComponent,
-			"mode":                 v.Mode,
-		})
-
-	return objVal, diags
-}
-
-func (v UserAgentValue) Equal(o attr.Value) bool {
-	other, ok := o.(UserAgentValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.AdditionalComponent.Equal(other.AdditionalComponent) {
-		return false
-	}
-
-	if !v.Mode.Equal(other.Mode) {
-		return false
-	}
-
-	return true
-}
-
-func (v UserAgentValue) Type(ctx context.Context) attr.Type {
-	return UserAgentType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v UserAgentValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"additional_component": basetypes.StringType{},
-		"mode":                 basetypes.StringType{},
 	}
 }
 
