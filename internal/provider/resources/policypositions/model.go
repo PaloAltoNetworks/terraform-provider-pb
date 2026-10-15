@@ -20,16 +20,18 @@ type Model struct {
 }
 
 type RuleModel struct {
-	Priority types.Int64  `tfsdk:"priority"`
-	Id       types.String `tfsdk:"id"`
+	Priority    types.Int64  `tfsdk:"priority"`
+	Id          types.String `tfsdk:"id"`
+	Description types.String `tfsdk:"description"`
 }
 
 // A rule written inside a section belongs to it. Nothing records that but the
 // nesting, which is why there is no section_id.
 type SectionModel struct {
-	Priority types.Int64  `tfsdk:"priority"`
-	Id       types.String `tfsdk:"id"`
-	Rule     []RuleModel  `tfsdk:"rule"`
+	Priority    types.Int64  `tfsdk:"priority"`
+	Id          types.String `tfsdk:"id"`
+	Rule        []RuleModel  `tfsdk:"rule"`
+	Description types.String `tfsdk:"description"`
 }
 
 // Items flattens the blocks into priority order, which is the order the policy

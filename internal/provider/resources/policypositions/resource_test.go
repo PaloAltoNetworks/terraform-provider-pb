@@ -626,6 +626,205 @@ resource "pb_policy_positions" "test" {
 `, policyType, positions)
 }
 
+// checkDescription asserts the block holding the id of the given resource, at
+// any depth, carries the wanted priority and description. An empty description
+// means the attribute is absent from state, which is how a null reads. Looked up
+// by id, not by index: rule is a set, so its elements have no stable position.
+func checkDescription(res string, priority int, description string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[res]
+		if !ok {
+			return fmt.Errorf("%s not in state", res)
+		}
+		id := rs.Primary.ID
+
+		attrs := s.RootModule().Resources[address].Primary.Attributes
+		for k, v := range attrs {
+			if !strings.HasSuffix(k, ".id") || v != id || k == "id" {
+				continue
+			}
+			block := strings.TrimSuffix(k, ".id")
+			if got := attrs[block+".priority"]; got != strconv.Itoa(priority) {
+				return fmt.Errorf("%s: priority = %q, want %d", res, got, priority)
+			}
+			if got := attrs[block+".description"]; got != description {
+				return fmt.Errorf("%s: description = %q, want %q", res, got, description)
+			}
+			return nil
+		}
+		return fmt.Errorf("%s (%s) is in no block of %s", res, id, address)
+	}
+}
+
+// Description is client-side only: nothing in the API can hand it back, so it
+// survives a read only because the provider carries it from state by id. The
+// swap is the case the attribute exists for. The label stays with the rule while
+// the priority moves, and the plan after apply is empty, so the carried value
+// matches the configuration.
+func TestAccPolicyPositions_Description(t *testing.T) {
+	a, b := acctest.RandName(), acctest.RandName()
+
+	config := func(pa, pb int, da, db string) string {
+		return configPositions(a, b, fmt.Sprintf(`
+  rule {
+    priority    = %[1]d
+    id          = pb_sign_in_rule.a.id
+    description = %[3]q
+  }
+
+  rule {
+    priority    = %[2]d
+    id          = pb_sign_in_rule.b.id
+    description = %[4]q
+  }
+
+`, pa, pb, da, db))
+	}
+	noReplan := resource.ConfigPlanChecks{
+		PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			{
+				Config: config(1, 2, "block file download", "allow internal tools"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkDescription("pb_sign_in_rule.a", 1, "block file download"),
+					checkDescription("pb_sign_in_rule.b", 2, "allow internal tools"),
+				),
+				ConfigPlanChecks: noReplan,
+			},
+			// Swapped: the labels stay with their rules.
+			{
+				Config: config(2, 1, "block file download", "allow internal tools"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkLiveOrder(t, "b", "a"),
+					checkDescription("pb_sign_in_rule.a", 2, "block file download"),
+					checkDescription("pb_sign_in_rule.b", 1, "allow internal tools"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Only the text changes: an in-place update, and the order stays put.
+			{
+				Config: config(2, 1, "block uploads", "allow internal tools"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkLiveOrder(t, "b", "a"),
+					checkDescription("pb_sign_in_rule.a", 2, "block uploads"),
+					checkDescription("pb_sign_in_rule.b", 1, "allow internal tools"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Optional: removing it leaves null, not an empty string.
+			{
+				Config: configPositions(a, b, `
+  rule {
+    priority = 2
+    id       = pb_sign_in_rule.a.id
+  }
+
+  rule {
+    priority = 1
+    id       = pb_sign_in_rule.b.id
+  }
+
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkDescription("pb_sign_in_rule.a", 2, ""),
+					checkDescription("pb_sign_in_rule.b", 1, ""),
+				),
+				ConfigPlanChecks: noReplan,
+			},
+		},
+	})
+}
+
+// The same carry-over inside a section, for the section's own label and for a
+// rule that is nested in it. b then moves in, and its label has to follow it
+// into the section, since nesting comes from the live policy and not from where
+// the configuration put the rule before.
+func TestAccPolicyPositions_DescriptionInSection(t *testing.T) {
+	a, b := acctest.RandName(), acctest.RandName()
+	noReplan := resource.ConfigPlanChecks{
+		PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configWithSection(a, b, `
+  section {
+    priority    = 1
+    id          = pb_sign_in_section.sec.id
+    description = "uploads"
+
+    rule {
+      priority    = 2
+      id          = pb_sign_in_rule.a.id
+      description = "block file download"
+    }
+  }
+
+  rule {
+    priority    = 3
+    id          = pb_sign_in_rule.b.id
+    description = "allow internal tools"
+  }
+
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkSections(t, map[string]bool{"a": true, "b": false}),
+					checkDescription("pb_sign_in_section.sec", 1, "uploads"),
+					checkDescription("pb_sign_in_rule.a", 2, "block file download"),
+					checkDescription("pb_sign_in_rule.b", 3, "allow internal tools"),
+				),
+				ConfigPlanChecks: noReplan,
+			},
+			// b joins the section.
+			{
+				Config: configWithSection(a, b, `
+  section {
+    priority    = 1
+    id          = pb_sign_in_section.sec.id
+    description = "uploads"
+
+    rule {
+      priority    = 2
+      id          = pb_sign_in_rule.a.id
+      description = "block file download"
+    }
+
+    rule {
+      priority    = 3
+      id          = pb_sign_in_rule.b.id
+      description = "allow internal tools"
+    }
+  }
+
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkSections(t, map[string]bool{"a": true, "b": true}),
+					checkDescription("pb_sign_in_section.sec", 1, "uploads"),
+					checkDescription("pb_sign_in_rule.a", 2, "block file download"),
+					checkDescription("pb_sign_in_rule.b", 3, "allow internal tools"),
+				),
+				ConfigPlanChecks: noReplan,
+			},
+		},
+	})
+}
+
 // regexpContains builds the ExpectError matcher, escaping the literal so an id
 // is matched as text rather than as a pattern.
 func regexpContains(literal string) *regexp.Regexp {

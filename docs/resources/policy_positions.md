@@ -22,20 +22,26 @@ resource "pb_policy_positions" "sign_in" {
   # `priority` counts across rules and sections together, lowest first, and must
   # run 1..N with no gaps — that is how the API numbers positions. The order the
   # blocks appear in does not matter.
+  #
+  # `description` is a label for the plan, so a moved block can be told apart by
+  # more than its id. Reusing the name of the rule or section keeps it in sync.
   rule {
-    priority = 1
-    id       = pb_sign_in_rule.deny_contractors.id
+    priority    = 1
+    id          = pb_sign_in_rule.deny_contractors.id
+    description = pb_sign_in_rule.deny_contractors.name
   }
 
   # A rule written inside a section belongs to it. Moving it in or out is moving
   # the block; there is no membership attribute to set.
   section {
-    priority = 2
-    id       = pb_sign_in_section.corp.id
+    priority    = 2
+    id          = pb_sign_in_section.corp.id
+    description = pb_sign_in_section.corp.name
 
     rule {
-      priority = 3
-      id       = pb_sign_in_rule.allow_corp.id
+      priority    = 3
+      id          = pb_sign_in_rule.allow_corp.id
+      description = pb_sign_in_rule.allow_corp.name
     }
   }
 }
@@ -79,6 +85,10 @@ Required:
 - `id` (String) The rule id.
 - `priority` (Number) Where this item sits in the policy, lowest first. Counts across rules and sections together, and must run `1`..`N` with no gaps and no duplicates — that is how the API numbers positions, so any other scale is a value it cannot hold.
 
+Optional:
+
+- `description` (String) A label for this rule, shown in the plan so a moved rule can be told apart by more than its id. Client-side only: it is never sent to the API.
+
 
 <a id="nestedblock--section"></a>
 ### Nested Schema for `section`
@@ -90,6 +100,7 @@ Required:
 
 Optional:
 
+- `description` (String) A label for this section, shown in the plan so a moved section can be told apart by more than its id. Client-side only: it is never sent to the API.
 - `rule` (Block Set) A rule inside this section. The id must already exist in the live policy — this resource orders rules, it does not create them. (see [below for nested schema](#nestedblock--section--rule))
 
 <a id="nestedblock--section--rule"></a>
@@ -99,3 +110,7 @@ Required:
 
 - `id` (String) The rule id.
 - `priority` (Number) Where this item sits in the policy, lowest first. Counts across rules and sections together, and must run `1`..`N` with no gaps and no duplicates — that is how the API numbers positions, so any other scale is a value it cannot hold.
+
+Optional:
+
+- `description` (String) A label for this rule, shown in the plan so a moved rule can be told apart by more than its id. Client-side only: it is never sent to the API.

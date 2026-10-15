@@ -88,6 +88,11 @@ func ruleBlock(description string) schema.SetNestedBlock {
 					MarkdownDescription: "The rule id.",
 					Required:            true,
 				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "A label for this rule, shown in the plan so a moved rule can be told apart " +
+						"by more than its id. Client-side only: it is never sent to the API.",
+					Optional: true,
+				},
 			},
 		},
 	}
@@ -102,6 +107,11 @@ func sectionBlock() schema.ListNestedBlock {
 				"id": schema.StringAttribute{
 					MarkdownDescription: "The section id.",
 					Required:            true,
+				},
+				"description": schema.StringAttribute{
+					MarkdownDescription: "A label for this section, shown in the plan so a moved section can be told " +
+						"apart by more than its id. Client-side only: it is never sent to the API.",
+					Optional: true,
 				},
 			},
 			Blocks: map[string]schema.Block{
