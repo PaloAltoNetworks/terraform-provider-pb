@@ -1013,6 +1013,11 @@ func isJSONObject(s string) bool {
 	if strings.TrimSpace(s) == "" {
 		return false
 	}
-	var out map[string]any
-	return json.Unmarshal([]byte(s), &out) == nil
+	// Decoded into any: null unmarshals into a map without error.
+	var out any
+	if err := json.Unmarshal([]byte(s), &out); err != nil {
+		return false
+	}
+	_, ok := out.(map[string]any)
+	return ok
 }

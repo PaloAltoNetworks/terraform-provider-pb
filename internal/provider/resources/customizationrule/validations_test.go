@@ -367,6 +367,10 @@ func TestValidateExtensionForceInstall(t *testing.T) {
 			"id": types.StringValue(id), "source": types.StringValue("chromeWebstore"),
 			"custom_configuration": types.StringValue("[1,2]"),
 		})}, 1},
+		"custom_configuration null": {map[string]attr.Value{"extensions": ext(map[string]attr.Value{
+			"id": types.StringValue(id), "source": types.StringValue("chromeWebstore"),
+			"custom_configuration": types.StringValue("null"),
+		})}, 1},
 		"custom_configuration an object": {map[string]attr.Value{"extensions": ext(map[string]attr.Value{
 			"id": types.StringValue(id), "source": types.StringValue("chromeWebstore"),
 			"custom_configuration": types.StringValue(`{"a":1}`),
@@ -605,6 +609,10 @@ func TestValidateListRules(t *testing.T) {
 		}, 1},
 		"profile preferences not an object": {"custom_profile_preferences", map[string]attr.Value{
 			"mode": types.StringValue("enabled"), "preferences": types.StringValue("nope"),
+		}, 1},
+		// null decodes into a Go map without error, but it is not an object.
+		"preferences null": {"custom_browser_preferences", map[string]attr.Value{
+			"mode": types.StringValue("enabled"), "preferences": types.StringValue("null"),
 		}, 1},
 	}
 	for name, tc := range cases {
