@@ -27,6 +27,7 @@ import (
 	"strings"
 	"testing"
 
+	acctestrand "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -256,6 +257,85 @@ func TestAccUserGroup_import(t *testing.T) {
 	})
 }
 
+// An empty group has no member list on the API side; import must leave user_ids null,
+// the same as a created group whose user_ids was omitted.
+func TestAccUserGroup_importEmpty(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{Config: configMembers(name)},
+			{
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// Importing an id that does not exist must fail, not create an empty state.
+func TestAccUserGroup_importNotFound(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config:        configMembers(acctest.RandName()),
+				ResourceName:  address,
+				ImportState:   true,
+				ImportStateId: randomID(),
+				ExpectError:   regexp.MustCompile(`non-existent remote object`),
+			},
+		},
+	})
+}
+
+// An imported empty group has user_ids null, so a config that says user_ids = [] plans
+// null -> []. That must be a clean update with no API call, then an empty plan.
+func TestAccUserGroup_importEmptyThenEmptyList(t *testing.T) {
+	name := acctest.RandName()
+	var id string
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				PreConfig: func() {
+					c := acctest.APIClient(t)
+					created, err := usergroup.NewAPI(c).Create(context.Background(), usergroup.Body{Name: name, UserIds: []string{}})
+					if err != nil {
+						t.Fatalf("creating %s out of band: %v", typeName, err)
+					}
+					id = created
+					t.Cleanup(func() { _ = deleteOne(context.Background(), c, created) })
+				},
+				Config:             configEmptyList(name),
+				ResourceName:       address,
+				ImportState:        true,
+				ImportStateIdFunc:  func(*terraform.State) (string, error) { return id, nil },
+				ImportStatePersist: true,
+			},
+			{
+				Config: configEmptyList(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("user_ids", knownvalue.SetSizeExact(0)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
 // Drift changes members out of band; the next plan must propose an Update, not an empty plan.
 func TestAccUserGroup_drift(t *testing.T) {
 	ids := userIDs(t, 2)
@@ -450,6 +530,21 @@ resource "pb_user_group" "test" {
   user_ids = [%[2]s]
 }
 `, name, strings.Join(quoted, ", "))
+}
+
+func configEmptyList(name string) string {
+	return fmt.Sprintf(`
+resource "pb_user_group" "test" {
+  name     = %[1]q
+  user_ids = []
+}
+`, name)
+}
+
+// randomID is a well-formed id no group has.
+func randomID() string {
+	h := func(n int) string { return acctestrand.RandStringFromCharSet(n, "0123456789abcdef") }
+	return fmt.Sprintf("%s-%s-%s-%s-%s", h(8), h(4), h(4), h(4), h(12))
 }
 
 func configMemberFromResource(name, id string) string {

@@ -354,6 +354,95 @@ func TestResourceRead(t *testing.T) {
 	})
 }
 
+func importThenRead(t *testing.T, r *Resource, id string) resource.ReadResponse {
+	t.Helper()
+	ctx := context.Background()
+
+	imp := resource.ImportStateResponse{State: emptyState(t)}
+	r.ImportState(ctx, resource.ImportStateRequest{ID: id}, &imp)
+	if imp.Diagnostics.HasError() {
+		t.Fatalf("ImportState: %s", errorText(imp.Diagnostics))
+	}
+
+	resp := resource.ReadResponse{State: imp.State}
+	r.Read(ctx, resource.ReadRequest{State: imp.State}, &resp)
+	return resp
+}
+
+func TestResourceImport(t *testing.T) {
+	t.Parallel()
+
+	t.Run("a group with members imports with id, name and members", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t)
+		srv.seed("g1", "team", "u2", "u1")
+
+		resp := importThenRead(t, r, "g1")
+
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("Read: %s", errorText(resp.Diagnostics))
+		}
+		got := modelOf(t, resp.State)
+		if got.Id.ValueString() != "g1" || got.Name.ValueString() != "team" {
+			t.Errorf("state id/name = %q/%q, want g1/team", got.Id.ValueString(), got.Name.ValueString())
+		}
+		if ids := memberList(t, got.UserIds); !slices.Equal(ids, []string{"u1", "u2"}) {
+			t.Errorf("state user_ids = %v, want [u1 u2]", ids)
+		}
+	})
+
+	t.Run("an empty group imports with user_ids null, not an empty set", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t)
+		srv.seed("g1", "empty")
+
+		resp := importThenRead(t, r, "g1")
+
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("Read: %s", errorText(resp.Diagnostics))
+		}
+		got := modelOf(t, resp.State)
+		if got.Name.ValueString() != "empty" {
+			t.Errorf("state name = %q, want empty", got.Name.ValueString())
+		}
+		if !got.UserIds.IsNull() {
+			t.Errorf("state user_ids = %v, want null", got.UserIds)
+		}
+	})
+
+	t.Run("an id the server does not know removes the state without an error", func(t *testing.T) {
+		t.Parallel()
+		_, r := newGroupServer(t)
+
+		resp := importThenRead(t, r, "nope")
+
+		if resp.Diagnostics.HasError() {
+			t.Errorf("Read: %s", errorText(resp.Diagnostics))
+		}
+		if !resp.State.Raw.IsNull() {
+			t.Error("state still set, want it removed so Terraform reports the object does not exist")
+		}
+	})
+
+	t.Run("a server error is reported as an error", func(t *testing.T) {
+		t.Parallel()
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusInternalServerError)
+		}))
+		t.Cleanup(srv.Close)
+		r := &Resource{client: NewAPI(client.New(srv.URL, "token"))}
+
+		resp := importThenRead(t, r, "g1")
+
+		if !resp.Diagnostics.HasError() {
+			t.Fatal("Read returned no error for a 500")
+		}
+		if !strings.Contains(errorText(resp.Diagnostics), "g1") {
+			t.Errorf("diagnostics = %q, want a message that names the id", errorText(resp.Diagnostics))
+		}
+	})
+}
+
 func TestResourceUpdate(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
