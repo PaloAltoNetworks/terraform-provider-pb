@@ -701,7 +701,7 @@ func validateSearchEngineContentFiltering(ctx context.Context, controls basetype
 // The licence check that sits alongside these needs server state, so it stays
 // with the server.
 func validateHistoryCollectionScope(ctx context.Context, controls, scope basetypes.ObjectValue, diags *diag.Diagnostics) {
-	if controls.IsNull() || controls.IsUnknown() || scope.IsNull() || scope.IsUnknown() {
+	if controls.IsNull() || controls.IsUnknown() || scope.IsUnknown() {
 		return
 	}
 	c, _, ok := controlAttrs(ctx, controls, "history_collection")
@@ -714,6 +714,15 @@ func validateHistoryCollectionScope(ctx context.Context, controls, scope basetyp
 	}
 
 	at := path.Root("scope")
+
+	// No scope applies the rule everywhere, which is the widest scope there is.
+	if scope.IsNull() {
+		diags.AddAttributeError(at, "History collection needs a limited scope",
+			"controls.history_collection is enabled, which applies only to a scope naming "+
+				"specific users. Set scope.users.users.")
+		return
+	}
+
 	users, ok := nestedAttrs(ctx, scope.Attributes()["users"])
 	if !ok {
 		diags.AddAttributeError(at.AtName("users"), "History collection needs named users",

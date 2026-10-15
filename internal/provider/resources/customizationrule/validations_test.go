@@ -750,4 +750,28 @@ func TestValidateHistoryCollectionScope(t *testing.T) {
 			}
 		})
 	}
+	// No scope block applies the rule everywhere; an unknown one may still
+	// resolve to named users.
+	scopeTypes := gen.ScopeValue{}.AttributeTypes(ctx)
+	for name, tc := range map[string]struct {
+		action string
+		scope  basetypes.ObjectValue
+		want   int
+	}{
+		"enabled with no scope":      {"enable", types.ObjectNull(scopeTypes), 1},
+		"disabled with no scope":     {"disable", types.ObjectNull(scopeTypes), 0},
+		"enabled with unknown scope": {"enable", types.ObjectUnknown(scopeTypes), 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			controls := oneControl(t, "history_collection", map[string]attr.Value{
+				"action": types.StringValue(tc.action),
+			})
+			var diags diag.Diagnostics
+			validateHistoryCollectionScope(ctx, controls, tc.scope, &diags)
+			if got := len(diags.Errors()); got != tc.want {
+				t.Errorf("errors = %d, want %d: %v", got, tc.want, diags.Errors())
+			}
+		})
+	}
 }
