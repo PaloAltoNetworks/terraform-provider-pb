@@ -64,6 +64,12 @@ CONTAINERS = ("controls", "data_controls", "login_controls")
 # customization_rule, so it never goes unknown to begin with.
 OPTIONAL_CONTAINERS = ("data_controls", "login_controls")
 
+# Containers made Optional all the way down, keeping Computed only on the named
+# attributes. device_group's posture checks live in `attributes`, and cloud-apps
+# (device_group_field_mapping.go) fills in nothing beneath a check except `negate`
+# and os_version's `any` flags, both written as .Or(false) and always read back.
+DEEP_CONTAINERS = {"attributes": ("negate", "any")}
+
 
 def attr_kind(attr):
     return next(k for k in attr if k != "name")
@@ -74,6 +80,14 @@ def children(attr):
     if attr_kind(attr) != "single_nested":
         return []
     return attr[attr_kind(attr)].get("attributes", [])
+
+
+def nested(attr):
+    """The nested attributes of a single or list/set/map nested attribute, or []."""
+    body = attr[attr_kind(attr)]
+    if not isinstance(body, dict):
+        return []
+    return body.get("attributes") or body.get("nested_object", {}).get("attributes", [])
 
 
 def make_optional(attr):
@@ -90,8 +104,19 @@ def make_optional(attr):
     return True
 
 
+def optionalize_deep(attr, keep, path, counter, seen):
+    if attr["name"] not in keep and make_optional(attr):
+        counter[0] += 1
+        seen.add(path)
+    for child in nested(attr):
+        optionalize_deep(child, keep, f'{path}.{child["name"]}', counter, seen)
+
+
 def optionalize_controls(schema_attrs, counter, seen):
     for attr in schema_attrs:
+        if attr["name"] in DEEP_CONTAINERS:
+            optionalize_deep(attr, DEEP_CONTAINERS[attr["name"]], attr["name"], counter, seen)
+            continue
         if attr["name"] not in CONTAINERS:
             continue
         if attr["name"] in OPTIONAL_CONTAINERS and make_optional(attr):
