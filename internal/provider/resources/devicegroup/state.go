@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_device_group"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_device_group"
 )
 
@@ -25,6 +26,37 @@ func StateFromAPI(ctx context.Context, api Response, current gen.DeviceGroupMode
 	m.Platform = types.StringValue(api.Platform)
 	m.Attributes = attributesState(ctx, api.Attributes, current.Attributes, diags)
 
+	return m
+}
+
+// DataSourceStateFromAPI builds the data source's state; there is no config to fold into, so the response is taken as it is.
+func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) dsgen.DeviceGroupModel {
+	m := dsgen.DeviceGroupModel{
+		Id:         types.StringValue(api.Id),
+		Name:       types.StringValue(api.Name),
+		Platform:   types.StringValue(api.Platform),
+		CreatedBy:  types.StringValue(api.CreatedBy),
+		UpdatedBy:  types.StringValue(api.UpdatedBy),
+		CreatedAt:  types.StringValue(api.CreatedAt),
+		UpdatedAt:  types.StringValue(api.UpdatedAt),
+		Attributes: dsgen.NewAttributesValueNull(),
+	}
+
+	devices, d := types.ListValueFrom(ctx, types.StringType, api.Devices)
+	diags.Append(d...)
+	m.Devices = devices
+
+	if api.Attributes == nil {
+		return m
+	}
+	attrTypes := dsgen.AttributesValue{}.AttributeTypes(ctx)
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, api.Attributes)
+	diags.Append(d...)
+	if d.HasError() {
+		return m
+	}
+	m.Attributes, d = dsgen.NewAttributesValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
 	return m
 }
 
