@@ -18,8 +18,6 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.DeviceGroupResourceSchema(ctx)
 
-	// TODO: core.Optional for attributes that must be clearable.
-
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")

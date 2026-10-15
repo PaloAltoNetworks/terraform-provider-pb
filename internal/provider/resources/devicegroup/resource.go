@@ -19,11 +19,9 @@ import (
 const Label = "Device Group"
 
 var (
-	_ resource.Resource                = (*Resource)(nil)
-	_ resource.ResourceWithConfigure   = (*Resource)(nil)
-	_ resource.ResourceWithImportState = (*Resource)(nil)
-	_ resource.ResourceWithModifyPlan  = (*Resource)(nil)
-
+	_ resource.Resource                   = (*Resource)(nil)
+	_ resource.ResourceWithConfigure      = (*Resource)(nil)
+	_ resource.ResourceWithImportState    = (*Resource)(nil)
 	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
 )
 
@@ -170,30 +168,3 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 //
 // TODO: list them with a reason each, or return nil if there are none.
 func ImportIgnores() []string { return nil }
-
-// ModifyPlan settles what the provider can predict before Terraform prints the
-// diff. Left out, every Optional+Computed attribute the practitioner did not
-// configure plans as "(known after apply)" — noise at best, and for an
-// attribute the API echoes back unchanged, a diff that never converges.
-//
-// The per-attribute decisions are in plan.go.
-func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	// Nothing to merge against on create, and nothing to merge into on destroy.
-	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
-		return
-	}
-
-	var plan, state gen.DeviceGroupModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	plan.Attributes = getAttributesPlan(plan.Attributes, state.Attributes)
-
-	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
-}

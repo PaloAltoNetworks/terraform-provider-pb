@@ -58,6 +58,11 @@ Three lists read back as `[]` when omitted: `os_version.windows.versions[].editi
 The server never stores an empty list, so `[]` on read always means "not set"
 and is decoded as null.
 
+There is no `ModifyPlan`. `id` is the only Computed top-level attribute, and
+`UseStateForUnknown` keeps it stable. The nested `false` defaults come from the
+schema. Holding `attributes` at its prior value would stop a practitioner from
+removing the block, which is how every check gets disabled.
+
 ### Updates replace
 
 `PUT` is a full replace: a check left out of the body is disabled. Both `name`
