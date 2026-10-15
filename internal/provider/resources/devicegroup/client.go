@@ -5,6 +5,8 @@ package devicegroup
 
 import (
 	"context"
+	"errors"
+	"net/url"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
@@ -28,12 +30,27 @@ func (a API) Create(ctx context.Context, body Body) (string, error) {
 	if err := client.Decode(raw, &out); err != nil {
 		return "", err
 	}
+	if out.Id == "" {
+		return "", errors.New("the API created the device group but returned no id")
+	}
 	return out.Id, nil
+}
+
+// groupPath escapes the id, which can come from an import, and rejects an empty one, which would hit the collection.
+func groupPath(id string) (string, error) {
+	if id == "" {
+		return "", errors.New("device group id is empty")
+	}
+	return endpoint + "/" + url.PathEscape(id), nil
 }
 
 func (a API) Read(ctx context.Context, id string) (Response, error) {
 	var out Response
-	raw, err := a.http.Do(ctx, "GET", endpoint+"/"+id, nil)
+	path, err := groupPath(id)
+	if err != nil {
+		return out, err
+	}
+	raw, err := a.http.Do(ctx, "GET", path, nil)
 	if err != nil {
 		return out, err
 	}
@@ -41,11 +58,19 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 }
 
 func (a API) Update(ctx context.Context, id string, body Body) error {
-	_, err := a.http.Do(ctx, "PUT", endpoint+"/"+id, body)
+	path, err := groupPath(id)
+	if err != nil {
+		return err
+	}
+	_, err = a.http.Do(ctx, "PUT", path, body)
 	return err
 }
 
 func (a API) Delete(ctx context.Context, id string) error {
-	_, err := a.http.Do(ctx, "DELETE", endpoint+"/"+id, nil)
+	path, err := groupPath(id)
+	if err != nil {
+		return err
+	}
+	_, err = a.http.Do(ctx, "DELETE", path, nil)
 	return err
 }

@@ -14,13 +14,14 @@ device must pass to belong to it. Rules reference it by `id`.
 | File | Contents |
 | --- | --- |
 | `types.go` | `Body` (request) and `Response` (GET) |
-| `client.go` | the four HTTP calls, implementing `core.API` |
+| `client.go` | the four HTTP calls; an empty id is rejected and the id is path-escaped |
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan`: planned model → request |
 | `state.go` | `StateFromAPI`: response → state |
-| `resource.go` | the `core.Definition` |
+| `resource.go` | the lifecycle: create, read, update, delete and import by `id` |
 
-Tests: `schema_test.go`, `body_test.go` and `state_test.go` need no credentials;
+Tests: `schema_test.go`, `types_test.go`, `body_test.go`, `state_test.go` and
+`resource_crud_test.go` (the lifecycle against an in-memory API) need no credentials;
 `resource_test.go` holds the acceptance tests and is in `package devicegroup_test`.
 
 The general guide to adding a resource or an attribute is in the repository's
