@@ -23,6 +23,8 @@ var (
 	_ resource.ResourceWithConfigure   = (*Resource)(nil)
 	_ resource.ResourceWithImportState = (*Resource)(nil)
 	_ resource.ResourceWithModifyPlan  = (*Resource)(nil)
+
+	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -65,7 +67,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 
 	id, err := r.client.Create(ctx, body)
 	if err != nil {
-		core.Failed(&resp.Diagnostics, "creating", Label, "", err)
+		core.Failed(&resp.Diagnostics, "creating", Label, "", explain(err))
 		return
 	}
 
@@ -125,7 +127,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	// unknown, and an update cannot change it.
 	id := current.Id.ValueString()
 	if err := r.client.Update(ctx, id, body); err != nil {
-		core.Failed(&resp.Diagnostics, "updating", Label, id, err)
+		core.Failed(&resp.Diagnostics, "updating", Label, id, explainUpdate(err, current.Name.ValueString(), plan.Name.ValueString()))
 		return
 	}
 
@@ -155,7 +157,7 @@ func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp 
 		return // already gone: the desired end state
 	}
 	if err != nil {
-		core.Failed(&resp.Diagnostics, "deleting", Label, id, err)
+		core.Failed(&resp.Diagnostics, "deleting", Label, id, explain(err))
 	}
 }
 

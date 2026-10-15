@@ -19,9 +19,12 @@ device must pass to belong to it. Rules reference it by `id`.
 | `body.go` | `BodyFromPlan`: planned model → request |
 | `state.go` | `StateFromAPI`: response → state |
 | `resource.go` | the lifecycle: create, read, update, delete and import by `id` |
+| `validations.go` | plan-time rules, listed under Plan-time validation |
+| `errors.go` | hints appended to vague API errors |
 
-Tests: `schema_test.go`, `types_test.go`, `body_test.go`, `state_test.go` and
-`resource_crud_test.go` (the lifecycle against an in-memory API) need no credentials;
+Tests: `schema_test.go`, `types_test.go`, `body_test.go`, `state_test.go`,
+`validations_test.go`, `errors_test.go` and `resource_crud_test.go` (the
+lifecycle against an in-memory API) need no credentials;
 `resource_test.go` holds the acceptance tests and is in `package devicegroup_test`.
 
 The general guide to adding a resource or an attribute is in the repository's
@@ -71,7 +74,7 @@ apply stays consistent.
 ### Platforms
 
 A check that does not apply to the platform is accepted and silently dropped,
-so the provider rejects it at plan time.
+so the provider rejects it at plan time, even with `enabled = false`.
 
 | Platform | Checks it keeps |
 | --- | --- |
@@ -91,13 +94,33 @@ so the provider rejects it at plan time.
 | empty lists | `serials = []` and the like read back absent |
 | order | every list keeps the order it was sent in |
 
+### Plan-time validation
+
+`validations.go` rejects at plan time what the API rejects with a vague error
+or accepts and silently changes. Each rule was probed on staging. Unknown
+values are skipped, because validation runs again once they resolve.
+
+| Rule | What the API does otherwise |
+| --- | --- |
+| A check must apply to `platform` (table above) | drops it without an error |
+| An enabled `registry` needs 1 to 10 `reg_keys` | create 500, update 400 |
+| Each `reg_keys[].path` is non-empty and starts with a full hive and a backslash, such as `HKEY_USERS\`, in any letter case | create 500, update 400 |
+| A non-empty `mobile_os_version.{ios,android}.os` has exactly one `latest = true` entry, even when the check or the entry is disabled | create 500, update 400 |
+| `cs_zta_score` sets one of `basic_score`, `overall_score`, `breakdown_scores` | keeps the first and drops the rest |
+| `device_manufacturer.selected_vendors` lists each manufacturer once | copies the first entry's `models` onto the duplicates |
+
+A disabled `registry` is not checked, because the API does not check it either.
+
 ### Errors
 
-| Case | API response |
-| --- | --- |
-| Duplicate name on create (case-insensitive) | 409 "group name already exists" |
-| Duplicate name on update, or a rename that only changes case | 400 "failed to update device group" |
-| Broken `registry` or `mobile_os_version` rule on update | 400 "failed to update device group" |
-| Same on create | 500 "An unexpected error occurred" |
-| Delete of a group a rule uses | 400 "failed to delete device group" (from code, not probed) |
-| More than 500 groups on create | 400 "device groups count N exceeds maximum 500" (from code, not probed) |
+`errors.go` appends the likely cause to the errors that do not name one.
+
+| Case | API response | Hint added |
+| --- | --- | --- |
+| Duplicate name on create (case-insensitive) | 409 "group name already exists" | names are unique, or import the existing group |
+| Duplicate name on update | 400 "failed to update device group" | another group already uses the name |
+| A rename that only changes letter case | 400 "failed to update device group" | rename to something else first, then to the target |
+| Broken `registry` or `mobile_os_version` rule on update | 400 "failed to update device group" | none; caught at plan time |
+| Same on create | 500 "An unexpected error occurred" | none; caught at plan time |
+| Delete of a group a rule uses | 400 "failed to delete device group" (from code, not probed) | a policy rule most likely still uses it |
+| More than 500 groups on create | 400 "device groups count N exceeds maximum 500" (from code, not probed) | the tenant limit |

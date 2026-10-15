@@ -23,7 +23,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// groupServer is an in-memory device-group API with the staging behaviour the lifecycle depends on: a duplicate name is a 409 on create, PUT replaces the group, and GET leaves out checks stored with enabled = false.
+// groupServer is an in-memory device-group API with the staging behaviour the lifecycle depends on: a duplicate name is a 409 on create and a bare 400 on update, PUT replaces the group, GET leaves out checks stored with enabled = false, and deleting a group in use is a bare 400.
 type groupServer struct {
 	mu     sync.Mutex
 	groups map[string]Body
@@ -36,6 +36,7 @@ type groupServer struct {
 
 	createReply string
 	fail        map[string]int
+	inUse       map[string]bool
 }
 
 func newGroupServer(t *testing.T) (*groupServer, *Resource) {
@@ -115,9 +116,21 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.puts[id] = append(s.puts[id], b)
+		for other, o := range s.groups {
+			if strings.EqualFold(o.Name, b.Name) && (other != id || o.Name != b.Name) {
+				w.WriteHeader(http.StatusBadRequest)
+				fmt.Fprint(w, `{"error":{"code":"VALIDATION_ERROR","message":"failed to update device group"}}`)
+				return
+			}
+		}
 		s.groups[id] = b
 		w.WriteHeader(http.StatusNoContent)
 	case http.MethodDelete:
+		if s.inUse[id] {
+			w.WriteHeader(http.StatusBadRequest)
+			fmt.Fprint(w, `{"error":{"code":"VALIDATION_ERROR","message":"failed to delete device group"}}`)
+			return
+		}
 		s.deletes = append(s.deletes, id)
 		delete(s.groups, id)
 		w.WriteHeader(http.StatusNoContent)
