@@ -263,6 +263,42 @@ func TestBodyFromPlan(t *testing.T) {
 				`"source":"chromeWebstore"}]}}}`,
 		},
 		{
+			// jsonencode(true) is the text `true` in the plan and must go out as
+			// the boolean, not the string "true", which the API rejects.
+			name: "enterprise policy values are raw JSON",
+			plan: func() gen.CustomizationRuleModel {
+				polType := attrTypeOf(t, "enterprise_browser_policies", "policies")
+				listType, ok := polType.(basetypes.ListType)
+				if !ok {
+					t.Fatalf("policies is %T, not a list", polType)
+				}
+				return gen.CustomizationRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"enterprise_browser_policies": control(t, "enterprise_browser_policies",
+							map[string]attr.Value{
+								"mode": types.StringValue("enabled"),
+								"policies": types.ListValueMust(listType.ElemType, []attr.Value{
+									object(t, listType.ElemType, map[string]attr.Value{
+										"policy": types.StringValue("HighEfficiencyModeEnabled"),
+										"value":  types.StringValue(`true`),
+									}),
+									object(t, listType.ElemType, map[string]attr.Value{
+										"policy": types.StringValue("URLBlocklist"),
+										"value":  types.StringValue(`["a.example.com"]`),
+									}),
+								}),
+							}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{"enterpriseBrowserPolicies":{` +
+				`"mode":"enabled","policies":[{"policy":"HighEfficiencyModeEnabled","value":true},` +
+				`{"policy":"URLBlocklist","value":["a.example.com"]}]}}}`,
+		},
+		{
 			// Three levels of nesting, where a wrong tag on an inner object is
 			// easiest to miss. "import" is a Go keyword, so the field is Import
 			// and only the tag carries the wire name.

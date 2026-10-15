@@ -775,3 +775,37 @@ func TestValidateHistoryCollectionScope(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateEnterpriseBrowserPolicies(t *testing.T) {
+	t.Parallel()
+
+	policies := func(values ...attr.Value) attr.Value {
+		elems := make([]map[string]attr.Value, 0, len(values))
+		for _, v := range values {
+			elems = append(elems, map[string]attr.Value{"policy": types.StringValue("X"), "value": v})
+		}
+		return listOf(t, elems, "enterprise_browser_policies", "policies")
+	}
+
+	for name, tc := range map[string]struct {
+		value attr.Value
+		want  int
+	}{
+		"jsonencoded boolean":           {types.StringValue(`true`), 0},
+		"jsonencoded string":            {types.StringValue(`"C:\\alt.exe"`), 0},
+		"jsonencoded array":             {types.StringValue(`["a.example.com"]`), 0},
+		"plain text is not JSON":        {types.StringValue(`C:\alt.exe`), 1},
+		"unknown value settles nothing": {types.StringUnknown(), 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			got := errs(t, oneControl(t, "enterprise_browser_policies", map[string]attr.Value{
+				"mode":     types.StringValue("enabled"),
+				"policies": policies(tc.value),
+			}))
+			if got != tc.want {
+				t.Errorf("errors = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}

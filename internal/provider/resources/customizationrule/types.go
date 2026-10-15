@@ -4,6 +4,10 @@
 package customizationrule
 
 import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
@@ -249,11 +253,31 @@ type EnterpriseBrowserPoliciesControl struct {
 	Policies []EnterpriseBrowserPolicy `json:"policies,omitempty" tfsdk:"policies"`
 }
 
-// value is arbitrary JSON on the wire; type_untyped.py gives it a concrete
-// string in the schema, so it is a string here too.
 type EnterpriseBrowserPolicy struct {
-	Policy string `json:"policy" tfsdk:"policy"`
-	Value  string `json:"value" tfsdk:"value"`
+	Policy string      `json:"policy" tfsdk:"policy"`
+	Value  PolicyValue `json:"value" tfsdk:"value"`
+}
+
+// PolicyValue is arbitrary JSON on the wire but a jsonencode()d string in the
+// schema. A plain string would be quoted on the way out and fail to decode a
+// boolean or array on the way back.
+type PolicyValue string
+
+func (v PolicyValue) MarshalJSON() ([]byte, error) {
+	if !json.Valid([]byte(v)) {
+		return nil, fmt.Errorf("policy value %q is not valid JSON", string(v))
+	}
+	return []byte(v), nil
+}
+
+// Compacted, so it matches what jsonencode produces.
+func (v *PolicyValue) UnmarshalJSON(b []byte) error {
+	var buf bytes.Buffer
+	if err := json.Compact(&buf, b); err != nil {
+		return err
+	}
+	*v = PolicyValue(buf.String())
+	return nil
 }
 
 type ExtensionForceInstallControl struct {

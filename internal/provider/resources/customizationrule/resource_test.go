@@ -405,6 +405,53 @@ resource "pb_customization_rule" "test" {
 `, name)
 }
 
+// A policy value is JSON of any type. The API rejects a boolean or array sent as
+// a string, and a Read that expects a string cannot decode the real type back.
+// Policies are allowlisted per tenant; these three are allowed on staging.
+func TestAccCustomizationRule_enterprisePolicies(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configEnterprisePolicies(name),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:            address,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: customizationrule.ImportIgnores(),
+			},
+		},
+	})
+}
+
+func configEnterprisePolicies(name string) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name = %[1]q
+  mode = "disabled"
+
+  controls = {
+    enterprise_browser_policies = {
+      mode = "enabled"
+      policies = [
+        { policy = "HighEfficiencyModeEnabled", value = jsonencode(true) },
+        { policy = "URLBlocklist", value = jsonencode(["a.example.com", "b.example.com"]) },
+        { policy = "AlternativeBrowserPath", value = jsonencode("C:\\alt.exe") },
+      ]
+    }
+  }
+}
+`, name)
+}
+
 func configAgentDetectionFalse(name string) string {
 	return fmt.Sprintf(`
 resource "pb_customization_rule" "test" {

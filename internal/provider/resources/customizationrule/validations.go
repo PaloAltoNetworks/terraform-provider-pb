@@ -65,6 +65,7 @@ func validateControls(ctx context.Context, controls basetypes.ObjectValue, diags
 	validateCustomTexts(ctx, controls, diags)
 	validateDefaultSearchProvider(ctx, controls, diags)
 	validateDeploymentUpgrade(ctx, controls, diags)
+	validateEnterpriseBrowserPolicies(ctx, controls, diags)
 	validateExtensionForceInstall(ctx, controls, diags)
 	validateIdentityProviderSyncedShortcuts(ctx, controls, diags)
 	validateJSONPreferences(ctx, controls, diags)
@@ -421,6 +422,24 @@ func validateDeploymentUpgrade(ctx context.Context, controls basetypes.ObjectVal
 			"deployment_upgrade.patch_delay_days ("+strconv.FormatInt(patch, 10)+") must be less "+
 				"than or equal to major_release_delay_days ("+strconv.FormatInt(major, 10)+").")
 	}
+}
+
+// value is sent as raw JSON, so text that does not parse cannot be sent at all.
+func validateEnterpriseBrowserPolicies(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	c, at, ok := controlAttrs(ctx, controls, "enterprise_browser_policies")
+	if !ok {
+		return
+	}
+	forEachElement(ctx, c["policies"], func(i int, p map[string]attr.Value) {
+		v, known := knownString(p["value"])
+		if !known || json.Valid([]byte(v)) {
+			return
+		}
+		diags.AddAttributeError(at.AtName("policies").AtListIndex(i).AtName("value"),
+			"Invalid policy value",
+			"enterprise_browser_policies.policies["+strconv.Itoa(i)+"].value must be JSON. "+
+				"Wrap it in jsonencode(), e.g. jsonencode(true) or jsonencode("+strconv.Quote(v)+").")
+	})
 }
 
 func validateExtensionForceInstall(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
