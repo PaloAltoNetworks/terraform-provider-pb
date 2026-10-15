@@ -56,6 +56,7 @@ var dataSources = []func() datasource.DataSource{
 	securityrule.NewDataSource,
 	signinrule.NewDataSource,
 	signinrules.NewDataSource,
+	usergroup.NewDataSource,
 	// pbgen:end dataSources
 }
 

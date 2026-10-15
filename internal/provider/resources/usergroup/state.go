@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_user_group"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_user_group"
 )
 
@@ -34,4 +35,16 @@ func StateFromAPI(ctx context.Context, api Response, current gen.UserGroupModel,
 	m.UserIds = ids
 
 	return m
+}
+
+// DataSourceStateFromAPI builds the data source's state. Separate from the
+// resource's because the generated model is a different type, and there is
+// nothing to fold into. Members are not part of the data source.
+func DataSourceStateFromAPI(api Response) dsgen.UserGroupModel {
+	return dsgen.UserGroupModel{
+		Id:          types.StringValue(api.Id),
+		Name:        types.StringValue(api.Name),
+		CreatedAt:   types.StringValue(api.CreatedAt),
+		LastUpdated: types.StringValue(api.LastUpdated),
+	}
 }
