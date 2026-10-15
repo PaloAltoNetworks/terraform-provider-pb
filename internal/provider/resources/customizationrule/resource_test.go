@@ -94,6 +94,21 @@ func TestAccCustomizationRule_CRUD(t *testing.T) {
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
+			// remove a control, read. home_page carries API-filled children,
+			// so this also catches a removed control whose computed values
+			// linger in the plan or come back on refresh.
+			{
+				Config: configControlRemoved(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.home_page", knownvalue.Null()),
+					check("controls.incognito.action", knownvalue.StringExact("block")),
+					check("controls.search_suggestions.action", knownvalue.StringExact("disable")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
 		},
 	})
 }
@@ -391,6 +406,39 @@ resource "pb_customization_rule" "test" {
     home_page = {
       mode       = "customUrl"
       custom_url = "https://intranet.example.com"
+    }
+
+    deployment_upgrade = {
+      mode                     = "lts"
+      patch_delay_days         = 3
+      major_release_delay_days = 7
+    }
+
+    search_suggestions = { action = "disable" }
+  }
+}
+`, name)
+}
+
+// configUpdated without home_page.
+func configControlRemoved(name string) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name        = %[1]q
+  mode        = "active"
+  description = "updated by the acceptance suite"
+
+  scope = {
+    users     = { is_any = true }
+    locations = { locations = ["US", "DE", "FR"] }
+  }
+
+  controls = {
+    incognito = { action = "block" }
+
+    theme_color = {
+      mode  = "custom"
+      color = "#334E68"
     }
 
     deployment_upgrade = {
