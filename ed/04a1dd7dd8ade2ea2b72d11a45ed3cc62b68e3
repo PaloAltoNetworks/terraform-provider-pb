@@ -1,0 +1,89 @@
+conductor/tracks/nonweb_localdesktop_apps_20261018/index.md
+  s_7962cdbbc6be03::t_5a227decbacd67 1-5
+conductor/tracks/cloud_storage_resource_20261018/plan.md
+  s_7962cdbbc6be03::t_912f27242450ca 1-83
+conductor/tracks/readonly_data_sources_20261018/index.md
+  s_7962cdbbc6be03::t_8dae99848e6244 1-5
+conductor/tracks/cloud_storage_resource_20261018/metadata.json
+  s_7962cdbbc6be03::t_4136773dd65fc0 1-9
+conductor/tracks/nonweb_localdesktop_apps_20261018/metadata.json
+  s_7962cdbbc6be03::t_8e160507ce8246 1-9
+conductor/tracks/plan_time_validations_20261018/index.md
+  s_7962cdbbc6be03::t_64dc09f441bc42 1-5
+conductor/tracks/application_group_resource_20261018/plan.md
+  s_7962cdbbc6be03::t_33f53238ea09ba 5,7-8,10,15,17-20,22-29,34,37-38,40-41,43,52-56,58-59,64-65,67-68,74-75,80
+  s_7962cdbbc6be03::t_a45a823ab70712 1-4,6,9,11-14,16,21,30-33,35-36,39,42,44-51,57,60-63,66,69-73,76-79,81
+conductor/tracks/nonweb_localdesktop_apps_20261018/plan.md
+  s_7962cdbbc6be03::t_31fefe0015500a 1-101
+conductor/tracks/catalog_app_data_sources_20261018/spec.md
+  s_7962cdbbc6be03::t_635fb49369dcf5 1-166
+conductor/tracks/readonly_data_sources_20261018/metadata.json
+  s_7962cdbbc6be03::t_fae3b6aead358a 1-9
+conductor/tracks/catalog_app_data_sources_20261018/plan.md
+  s_7962cdbbc6be03::t_1693d66d35b78c 1-65
+conductor/tracks/nonweb_localdesktop_apps_20261018/spec.md
+  s_7962cdbbc6be03::t_a084436b633f27 1-206
+conductor/tracks/cloud_storage_resource_20261018/index.md
+  s_7962cdbbc6be03::t_a17da54cc7d6fb 1-5
+conductor/tracks/private_application_resource_20261018/index.md
+  s_7962cdbbc6be03::t_3180ddab0b059c 1-5
+conductor/tracks/application_tag_resource_20261018/index.md
+  s_7962cdbbc6be03::t_939deda8f132a8 1-5
+conductor/tracks/application_tag_resource_20261018/metadata.json
+  s_7962cdbbc6be03::t_fe3f234b961da5 1-9
+conductor/tracks/private_application_resource_20261018/spec.md
+  s_7962cdbbc6be03::t_361c095cfc6f9e 135
+  s_7962cdbbc6be03::t_1e6e40d6dd0c3b 1-79,83-134,136-205
+  s_7962cdbbc6be03::t_5da1857bcc4b50 80-82
+conductor/tracks/application_group_resource_20261018/metadata.json
+  s_7962cdbbc6be03::t_88e215c42fc643 1-9
+conductor/tracks/application_tag_resource_20261018/spec.md
+  s_7962cdbbc6be03::t_5c822fa0668f71 1-185
+conductor/tracks/readonly_data_sources_20261018/plan.md
+  s_7962cdbbc6be03::t_00b2f196de066d 31
+  s_7962cdbbc6be03::t_82715d63aec4fe 38
+  s_7962cdbbc6be03::t_7c5b7fb9659f2b 1-30,32-37,39-102
+conductor/tracks/application_group_resource_20261018/index.md
+  s_7962cdbbc6be03::t_a3eff4e3df0e6a 1-5
+conductor/tracks/readonly_data_sources_20261018/spec.md
+  s_7962cdbbc6be03::t_089dd85edd184d 1-171
+conductor/tracks/application_tag_resource_20261018/plan.md
+  s_7962cdbbc6be03::t_a648873a9be54b 1-85
+conductor/tracks/plan_time_validations_20261018/spec.md
+  s_7962cdbbc6be03::t_acef759a1313ca 1-47,49-157
+  s_7962cdbbc6be03::t_4fdfb060137a95 48
+conductor/tracks/private_application_resource_20261018/metadata.json
+  s_7962cdbbc6be03::t_12b25b65f044dc 1-9
+conductor/tracks/plan_time_validations_20261018/plan.md
+  s_7962cdbbc6be03::t_22f2cbb4378b7e 1-71
+conductor/tracks/application_group_resource_20261018/spec.md
+  s_7962cdbbc6be03::t_bb7cc152ac807d 1-171
+conductor/tracks/private_application_resource_20261018/plan.md
+  s_7962cdbbc6be03::t_87be1d65c5ec7d 1-80
+conductor/tracks/plan_time_validations_20261018/metadata.json
+  s_7962cdbbc6be03::t_6abbde9f860b75 1-9
+conductor/tracks/cloud_storage_resource_20261018/spec.md
+  s_7962cdbbc6be03::t_4163355efabc14 1-205
+conductor/tracks.md
+  s_7962cdbbc6be03::t_db5c03c9aa8bdc 12-51
+conductor/tracks/catalog_app_data_sources_20261018/index.md
+  s_7962cdbbc6be03::t_f5c0d487060d21 1-5
+conductor/tracks/catalog_app_data_sources_20261018/metadata.json
+  s_7962cdbbc6be03::t_0553bece5ef2f6 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ed04a1dd7dd8ade2ea2b72d11a45ed3cc62b68e3",
+  "prompts": {},
+  "sessions": {
+    "s_7962cdbbc6be03": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "edaf303b-311e-4c45-85ef-6adea92fbc6a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
