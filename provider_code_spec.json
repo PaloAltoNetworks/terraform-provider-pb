@@ -18183,6 +18183,93 @@
       }
     },
     {
+      "name": "custom_application",
+      "schema": {
+        "attributes": [
+          {
+            "name": "category",
+            "string": {
+              "computed_optional_required": "computed_optional"
+            }
+          },
+          {
+            "name": "classification",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "Application classification derived from its classification tag.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.OneOf(\n\"Sanctioned\",\n\"Tolerated\",\n\"Unsanctioned\",\n\"Unclassified\",\n)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "description",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "Description of the application",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthAtMost(2500)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Name of the application"
+            }
+          },
+          {
+            "name": "urls",
+            "list": {
+              "computed_optional_required": "required",
+              "element_type": {
+                "string": {}
+              },
+              "description": "URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.UniqueValues()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "The unique identifier of the created resource (PULID, 29 chars)."
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "customization_rule",
       "schema": {
         "attributes": [
@@ -23470,6 +23557,134 @@
                 "string": {}
               },
               "description": "Device IDs in this group"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "private_application",
+      "schema": {
+        "attributes": [
+          {
+            "name": "category",
+            "string": {
+              "computed_optional_required": "computed_optional"
+            }
+          },
+          {
+            "name": "cidrs",
+            "list": {
+              "computed_optional_required": "computed_optional",
+              "element_type": {
+                "string": {}
+              },
+              "description": "CIDR ranges for the private application. IPv4 only, /8 to /32.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(100)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "classification",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "Application classification derived from its classification tag.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.OneOf(\n\"Sanctioned\",\n\"Tolerated\",\n\"Unsanctioned\",\n\"Unclassified\",\n)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "description",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "Description of the application",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.LengthAtMost(2500)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "domain_suffix",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "DNS suffix appended to single-label hostnames (for example, corp.example.com). Required when any URL or primary URL uses a short hostname."
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Name of the application"
+            }
+          },
+          {
+            "name": "primary_url",
+            "string": {
+              "computed_optional_required": "required"
+            }
+          },
+          {
+            "name": "route_to_prisma",
+            "bool": {
+              "computed_optional_required": "required"
+            }
+          },
+          {
+            "name": "urls",
+            "list": {
+              "computed_optional_required": "required",
+              "element_type": {
+                "string": {}
+              },
+              "description": "URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.UniqueValues()"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "The unique identifier of the created resource (PULID, 29 chars)."
             }
           }
         ]

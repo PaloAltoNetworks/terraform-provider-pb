@@ -559,3 +559,55 @@ resources:
         - priority
     terraform:
       read_only_attrs: [id]
+
+  # Per-type application resources: split_application_types.py synthesizes a
+  # literal path per type so each resource gets only its own fields, instead of
+  # the shared /v1/applications/type/{type} union.
+
+  custom_application:
+    create:
+      path: /v1/applications/type/custom
+      method: POST
+    read:
+      path: /v1/applications/type/custom/{id}
+      method: GET
+    update:
+      path: /v1/applications/type/custom/{id}
+      method: PATCH
+    delete:
+      path: /v1/applications/type/custom/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - configurationVersion
+        - metadata
+        # type is fixed by the path; tags/tagIDs do not round-trip.
+        - type
+        - tags
+        - tagIDs
+    terraform:
+      read_only_attrs: [id]
+
+  private_application:
+    create:
+      path: /v1/applications/type/private
+      method: POST
+    read:
+      path: /v1/applications/type/private/{id}
+      method: GET
+    update:
+      path: /v1/applications/type/private/{id}
+      method: PATCH
+    delete:
+      path: /v1/applications/type/private/{id}
+      method: DELETE
+    schema:
+      ignores:
+        - configurationVersion
+        - metadata
+        # type is fixed by the path; tags/tagIDs do not round-trip.
+        - type
+        - tags
+        - tagIDs
+    terraform:
+      read_only_attrs: [id]
