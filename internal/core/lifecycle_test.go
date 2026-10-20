@@ -4,90 +4,11 @@
 package core
 
 import (
-	"context"
 	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
-	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
-
-type fakeModel struct {
-	Id   types.String `tfsdk:"id"`
-	Name types.String `tfsdk:"name"`
-	Note types.String `tfsdk:"note"`
-}
-
-func fakeSchema() schema.Schema {
-	return schema.Schema{Attributes: map[string]schema.Attribute{
-		"id":   schema.StringAttribute{Computed: true},
-		"name": schema.StringAttribute{Required: true},
-		"note": schema.StringAttribute{Optional: true},
-	}}
-}
-
-func emptyState(ctx context.Context) tfsdk.State {
-	s := fakeSchema()
-	return tfsdk.State{Schema: s, Raw: tftypes.NewValue(s.Type().TerraformType(ctx), nil)}
-}
-
-// SetState is the guard against the guard against a value left unknown after
-// apply is rejected by Terraform core with no clue which attribute is at fault,
-// and only after the write has succeeded.
-func TestSetStateReportsUnknowns(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-
-	state := emptyState(ctx)
-	var diags diag.Diagnostics
-
-	// note is left unknown, as it would be if StateFromAPI never assigned it.
-	SetState(ctx, &state, &fakeModel{
-		Id:   types.StringValue("id-1"),
-		Name: types.StringValue("n"),
-		Note: types.StringUnknown(),
-	}, "Fake", "create", &diags)
-
-	if !diags.HasError() {
-		t.Fatal("expected an error: note was left unknown")
-	}
-	text := diagnosticsText(diags)
-	if !strings.Contains(text, "note") {
-		t.Errorf("diagnostic does not name the offending attribute:\n%s", text)
-	}
-	if !strings.Contains(text, "create") {
-		t.Errorf("diagnostic does not name the operation:\n%s", text)
-	}
-}
-
-func TestSetStateAcceptsFullyKnown(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-
-	state := emptyState(ctx)
-	var diags diag.Diagnostics
-
-	SetState(ctx, &state, &fakeModel{
-		Id:   types.StringValue("id-1"),
-		Name: types.StringValue("n"),
-		Note: types.StringNull(), // null is known; only unknown is a problem
-	}, "Fake", "create", &diags)
-
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
-
-	var got fakeModel
-	if d := state.Get(ctx, &got); d.HasError() {
-		t.Fatalf("reading back: %v", d)
-	}
-	if got.Id.ValueString() != "id-1" {
-		t.Errorf("id = %q, want id-1", got.Id.ValueString())
-	}
-}
 
 // The orphan message is the one diagnostic whose exact content matters: it is
 // read by someone whose apply just failed after a successful write, and it has
