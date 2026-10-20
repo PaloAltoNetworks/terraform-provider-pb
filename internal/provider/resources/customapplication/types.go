@@ -3,20 +3,62 @@
 
 package customapplication
 
-// Body is the POST/PUT payload. Plain Go types only — a framework type here
-// marshals as its internal struct and the API rejects it.
+// The wire types. Shapes come from cloud-apps' ogen types
+// (apps/services/device-service/internal/controllers/mtlsopenapi/generated/
+// oas_schemas_gen.go: CustomApplicationInput for the write side, the read
+// schema for GET). Plain Go types with json tags for the wire and tfsdk tags
+// for the schema; reflection matches tfsdk tags against the generated schema's
+// attributes, so the tag set must match exactly in both directions.
 //
-// TODO: the request fields. Optional ones are pointers, so "not configured"
-// stays distinct from "set to the zero value".
+// Pointers are the optional fields: the pointer keeps "not configured" distinct
+// from "set to the zero value".
+
+// Body is the POST/PATCH payload.
+//
+// Two fields are outside the schema (tfsdk:"-"):
+//   - Type is the oneOf discriminator the API requires in the body even though
+//     the path already encodes it (/v1/applications/type/custom). It is not a
+//     schema attribute; body.go hard-codes it to "custom".
+//   - Urls is the wire shape for the url list. The API takes urls as an array of
+//     {url, strict_mode} objects on write, but the schema exposes urls as a flat
+//     list(string). So the url list is carried twice: UrlPatterns holds the
+//     plan's strings (tfsdk:"urls", json:"-"), and body.go fills Urls from it
+//     (json:"urls", tfsdk:"-"). See UrlInputBody below.
 type Body struct {
-	Name string `json:"name"`
+	Type           string         `json:"type" tfsdk:"-"`
+	Name           string         `json:"name" tfsdk:"name"`
+	Description    *string        `json:"description,omitempty" tfsdk:"description"`
+	Classification *string        `json:"classification,omitempty" tfsdk:"classification"`
+	Category       *string        `json:"category,omitempty" tfsdk:"category"`
+	UrlPatterns    []string       `json:"-" tfsdk:"urls"`
+	Urls           []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
 }
 
-// Response is the GET body.
+// UrlInputBody is the per-url write object, identical to pb_access_and_data_rule's.
+// strict_mode is not in the schema: split_application_types.py flattens urls to
+// a list of strings (the same way flatten_saas_urls.py does for access-and-data
+// rules), and body.go sends strict_mode true for every url. With strict_mode
+// false the server normalises the url (for example `example.com` becomes
+// `*://example.com/*`), so the value read back would differ from the configured
+// one and the plan would never converge. With true the url is stored verbatim
+// and the read returns exactly the string that was written.
 //
-// TODO: the fields the API returns. Anything it accepts and never returns goes
-// in Body only, plus ImportIgnores in resource.go.
+// The tfsdk tags are kept to match the access-and-data definition. Reflection
+// never reads them here, because Body.Urls is tfsdk:"-".
+type UrlInputBody struct {
+	URL        string `json:"url" tfsdk:"url"`
+	StrictMode *bool  `json:"strict_mode,omitempty" tfsdk:"strict_mode"`
+}
+
+// Response is the GET body. urls comes back as a plain array of strings (the
+// read shape), unlike the object array the write side takes — this is the one
+// field whose read and write shapes differ, which is why Body and Response are
+// separate structs rather than one shared type.
 type Response struct {
-	Id   string `json:"id"`
-	Name string `json:"name"`
+	Id             string   `json:"id" tfsdk:"id"`
+	Name           string   `json:"name" tfsdk:"name"`
+	Description    *string  `json:"description" tfsdk:"description"`
+	Classification *string  `json:"classification" tfsdk:"classification"`
+	Category       *string  `json:"category" tfsdk:"category"`
+	Urls           []string `json:"urls" tfsdk:"urls"`
 }
