@@ -293,3 +293,31 @@ func TestIsDisabled(t *testing.T) {
 		}
 	}
 }
+
+// An unknown nested inside a known list element must become null, while known siblings stay.
+func TestUnknownsToNull_nestedInsideListElement(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	elemType := types.ObjectType{AttrTypes: map[string]attr.Type{"path": types.StringType, "name": types.StringType}}
+	elem := types.ObjectValueMust(elemType.AttrTypes, map[string]attr.Value{"path": types.StringValue("p"), "name": types.StringUnknown()})
+	in := types.ObjectValueMust(
+		map[string]attr.Type{"enabled": types.BoolType, "reg_keys": types.ListType{ElemType: elemType}, "other": types.StringType},
+		map[string]attr.Value{"enabled": types.BoolValue(false), "reg_keys": types.ListValueMust(elemType, []attr.Value{elem}), "other": types.StringUnknown()},
+	)
+
+	var diags diag.Diagnostics
+	got := unknownsToNull(ctx, in, &diags)
+
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	wantElem := types.ObjectValueMust(elemType.AttrTypes, map[string]attr.Value{"path": types.StringValue("p"), "name": types.StringNull()})
+	want := types.ObjectValueMust(
+		map[string]attr.Type{"enabled": types.BoolType, "reg_keys": types.ListType{ElemType: elemType}, "other": types.StringType},
+		map[string]attr.Value{"enabled": types.BoolValue(false), "reg_keys": types.ListValueMust(elemType, []attr.Value{wantElem}), "other": types.StringNull()},
+	)
+	if !got.Equal(want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
