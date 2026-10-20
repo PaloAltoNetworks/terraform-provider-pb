@@ -1,0 +1,31 @@
+internal/provider/resources/devicegroup/schema_test.go
+  s_133720c265b2ba::t_7b2ff6d427c4cc 51-53
+  s_133720c265b2ba::t_14918ae50fb7e1 80-81
+  s_133720c265b2ba::t_cd138b541351d5 79,87,90
+internal/provider/resources/devicegroup/state.go
+  s_133720c265b2ba::t_b41b5356649795 63,66,71-89
+  s_133720c265b2ba::t_21ff7bf7350e54 13
+  s_133720c265b2ba::t_16938c37be4154 54
+  s_133720c265b2ba::t_f739135a9e1120 90-91
+internal/provider/resources/devicegroup/README.md
+  s_133720c265b2ba::t_cac73c4557b235 49-51,53-56,58-62
+  s_133720c265b2ba::t_9aef2a90448c76 57
+internal/provider/resources/devicegroup/state_test.go
+  s_133720c265b2ba::t_5aa2dac184b629 209-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e913c321b5f861844c65b89c35cafa22b27dbf05",
+  "prompts": {},
+  "sessions": {
+    "s_133720c265b2ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb3fc531-c95a-40e1-980a-ff95a1f8ffc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
