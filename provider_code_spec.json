@@ -27467,12 +27467,24 @@
           },
           {
             "name": "user_ids",
-            "list": {
-              "computed_optional_required": "required",
+            "set": {
+              "computed_optional_required": "computed_optional",
               "element_type": {
                 "string": {}
               },
-              "description": "List of user IDs"
+              "description": "List of user IDs",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+                      }
+                    ],
+                    "schema_definition": "setvalidator.SizeAtMost(1000)"
+                  }
+                }
+              ]
             }
           },
           {
