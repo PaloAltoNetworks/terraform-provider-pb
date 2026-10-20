@@ -1,0 +1,24 @@
+internal/provider/resources/devicegroup/client.go
+  s_178a898a732457::t_80618239d8d8b7 8-9,33-35,39-46,49-53,61-65,70-74
+internal/provider/resources/devicegroup/resource_crud_test.go
+  s_178a898a732457::t_39f39a084a3e56 424-441
+  s_178a898a732457::t_aad170f30f72c0 1-423,442-576
+internal/provider/resources/devicegroup/README.md
+  s_178a898a732457::t_6f56a62656fb56 17,21,23-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "692cb6e0e5e3cb1c13ea05aa706de4977f511c49",
+  "prompts": {},
+  "sessions": {
+    "s_178a898a732457": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801feeb2-7f7b-41d1-8665-d215e14311a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
