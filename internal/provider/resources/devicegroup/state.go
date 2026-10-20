@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_device_group"
 )
@@ -50,7 +51,7 @@ func attributesState(ctx context.Context, apiValue *Attributes, current gen.Attr
 		if d.HasError() {
 			return gen.NewAttributesValueNull()
 		}
-		keepDisabledChecks(checks, planned.Attributes())
+		keepDisabledChecks(ctx, checks, planned.Attributes(), diags)
 	}
 
 	stateValue, d := gen.NewAttributesValue(attrTypes, checks)
@@ -59,12 +60,33 @@ func attributesState(ctx context.Context, apiValue *Attributes, current gen.Attr
 }
 
 // GET omits a check stored with enabled = false, so a configured disabled check is copied back from current.
-func keepDisabledChecks(checks, planned map[string]attr.Value) {
+func keepDisabledChecks(ctx context.Context, checks, planned map[string]attr.Value, diags *diag.Diagnostics) {
 	for name, check := range planned {
 		if checks[name].IsNull() && isDisabled(check) {
-			checks[name] = check
+			checks[name] = unknownsToNull(ctx, check, diags)
 		}
 	}
+}
+
+// A field left out of a disabled check plans unknown because it is Computed; the server stores nothing for it.
+func unknownsToNull(ctx context.Context, v attr.Value, diags *diag.Diagnostics) attr.Value {
+	raw, err := v.ToTerraformValue(ctx)
+	if err == nil {
+		raw, err = tftypes.Transform(raw, func(_ *tftypes.AttributePath, x tftypes.Value) (tftypes.Value, error) {
+			if !x.IsKnown() {
+				return tftypes.NewValue(x.Type(), nil), nil
+			}
+			return x, nil
+		})
+	}
+	if err == nil {
+		var known attr.Value
+		if known, err = v.Type(ctx).ValueFromTerraform(ctx, raw); err == nil {
+			return known
+		}
+	}
+	diags.AddError("Building a disabled check's state", err.Error())
+	return v
 }
 
 func isDisabled(check attr.Value) bool {

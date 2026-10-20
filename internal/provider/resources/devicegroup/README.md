@@ -46,10 +46,20 @@ leaves `devices` out. The data source returns it.
 
 ### Schema
 
-Everything under `attributes` is plain Optional, set by
-`scripts/transforms/optionalize_controls.py`. The server fills in only these:
+`attributes` and each check in it are plain Optional, set by
+`scripts/transforms/optionalize_device_group_attributes.py`. A check left out is
+null in the plan, and removing one disables it.
 
-| Attribute | Omitted on write | Why it stays Computed |
+The fields inside a check stay Optional+Computed as generated, so a default
+cloud-apps adds later is accepted rather than failing the apply. The cost is
+that removing a field inside a check, such as `firewall.specific_vendors`, plans
+no change: Terraform keeps the prior value. It is cleared on the next apply that
+changes the group, because the field then plans unknown and is not sent. A
+field left out of a disabled check plans unknown and is stored as null.
+
+Today the server fills in only these:
+
+| Attribute | Omitted on write | |
 | --- | --- | --- |
 | every check's `negate` | reads back `false` | spec default `false`, honoured |
 | `os_version.windows.any`, `mac_os.any`, `linux.any` | read back `false` | spec default `false`, honoured |

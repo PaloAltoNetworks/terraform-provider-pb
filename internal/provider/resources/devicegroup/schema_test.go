@@ -48,10 +48,9 @@ func TestSchema_attributeFlags(t *testing.T) {
 	}
 }
 
-// cloud-apps fills in nothing beneath `attributes` except each check's `negate`
-// and os_version's `any` flags, so any other Computed attribute there plans
-// "(known after apply)" forever, and a check removed from configuration would
-// be kept instead of disabled.
+// A Computed check would plan "(known after apply)" whenever it is not configured, and one removed
+// from configuration would be kept instead of disabled. The fields inside a check stay Optional+Computed
+// as generated, so a server default cloud-apps adds later is accepted rather than failing the apply.
 func TestSchema_postureChecksAreOptional(t *testing.T) {
 	t.Parallel()
 	checks, ok := Schema(context.Background()).Attributes["attributes"].(schema.SingleNestedAttribute)
@@ -77,19 +76,18 @@ func TestSchema_postureChecksAreOptional(t *testing.T) {
 		if !nested.Attributes["enabled"].IsRequired() {
 			t.Errorf("attributes.%s.enabled is not Required: the API rejects a check without it", name)
 		}
-		walkNested(name, nested.Attributes, func(path, leaf string, a schema.Attribute) {
-			wantComputed := leaf == "negate" || (leaf == "any" && a.IsOptional())
-			if a.IsComputed() != wantComputed {
-				t.Errorf("attributes.%s: Computed = %v, want %v", path, a.IsComputed(), wantComputed)
+		walkNested(name, nested.Attributes, func(path string, a schema.Attribute) {
+			if a.IsOptional() && !a.IsComputed() {
+				t.Errorf("attributes.%s is plain Optional, want Optional+Computed as generated", path)
 			}
 		})
 	}
 }
 
-func walkNested(prefix string, attrs map[string]schema.Attribute, visit func(path, leaf string, a schema.Attribute)) {
+func walkNested(prefix string, attrs map[string]schema.Attribute, visit func(path string, a schema.Attribute)) {
 	for name, a := range attrs {
 		path := prefix + "." + name
-		visit(path, name, a)
+		visit(path, a)
 		switch n := a.(type) {
 		case schema.SingleNestedAttribute:
 			walkNested(path, n.Attributes, visit)
