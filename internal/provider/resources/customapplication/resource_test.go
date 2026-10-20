@@ -7,19 +7,19 @@
 //
 // The four standard tests — CRUD, import, drift, disappears — are not a generic
 // checklist. Each is a bug this provider has shipped; the comment on each says
-// which. They are written out here rather than hidden behind a helper so that
-// adapting one is ordinary editing.
+// which. The two after them cover what is specific to this resource: clearing
+// optional attributes, and a category that cannot be removed.
 //
-// They use resource.Test, so the cases run one after another. Switching to
-// resource.ParallelTest is a per-resource decision: policy rules cannot, because
-// creating them concurrently in one tenant makes the API fail with
-// INTERNAL_ERROR: the API fails some concurrent rule creates.
+// They use resource.Test, so the cases run one after another. Custom
+// applications have no ordering or section constraints, but they share the
+// tenant's url quota; serial runs keep a failure easy to attribute.
 package customapplication_test
 
 import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -39,24 +39,23 @@ const (
 	typeName = "pb_custom_application"
 )
 
-// todo fails every test until this file is filled in. A scaffold that passes CI
-// while empty is how a half-finished resource gets merged. Work through the
-// TODOs, then delete this function and its four calls.
-func todo(t *testing.T) {
-	t.Helper()
-	t.Fatal("TODO: fill in the configurations and checks in this file, then delete todo()")
-}
+// Every url here is already in the server's stored form (lowercase, no www.
+// host, no query string or fragment), so it reads back unchanged. See the
+// package README for the urls the server rewrites.
+const (
+	urlA = "*://example.com/*"
+	urlB = "https://b.test/path/*"
+	urlC = "*://*.example.org/*"
+)
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
 //
 // Only create and update are steps in the ordinary sense. Each read is the
 // refresh Terraform runs after an apply, asserted as an empty plan — a resource
-// whose Optional+Computed attributes go unknown on every plan never converges
-// (the plan settles only via the plan modifier). Delete and the read after it
-// are the framework's teardown
-// and checkDestroy, which asks the API directly whether the object survived.
+// whose Optional+Computed attributes go unknown on every plan never converges.
+// Delete and the read after it are the framework's teardown and checkDestroy,
+// which asks the API directly whether the object survived.
 func TestAccCustomApplication_CRUD(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -69,8 +68,14 @@ func TestAccCustomApplication_CRUD(t *testing.T) {
 				Config: configBasic(name),
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("id", knownvalue.NotNull()),
-					// TODO: every attribute configBasic sets, plus the
-					// server-assigned ones worth pinning.
+					check("name", knownvalue.StringExact(name)),
+					check("description", knownvalue.StringExact("first")),
+					check("classification", knownvalue.StringExact("Sanctioned")),
+					check("category", knownvalue.StringExact("Analytics")),
+					check("urls", knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.StringExact(urlA),
+						knownvalue.StringExact(urlB),
+					})),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
@@ -81,9 +86,15 @@ func TestAccCustomApplication_CRUD(t *testing.T) {
 			},
 			// update, read. An update and not a replacement.
 			{
-				Config:            configUpdated(name),
+				Config: configUpdated(name),
 				ConfigStateChecks: []statecheck.StateCheck{
-					// TODO: the changed values.
+					check("name", knownvalue.StringExact(name+"-updated")),
+					check("description", knownvalue.StringExact("second")),
+					check("classification", knownvalue.StringExact("Tolerated")),
+					check("category", knownvalue.StringExact("Email")),
+					check("urls", knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.StringExact(urlC),
+					})),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
@@ -95,11 +106,10 @@ func TestAccCustomApplication_CRUD(t *testing.T) {
 }
 
 // Import: whatever the API accepts and never echoes cannot be recovered without
-// prior state, so it must be declared rather than quietly diverging (#7). The
-// ignore list is declared next to the resource, so the reason lives with the
-// code that causes it.
+// prior state, so it must be declared rather than quietly diverging (#7). Every
+// attribute here is read back, so ImportIgnores is empty and this verifies all
+// of them.
 func TestAccCustomApplication_import(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -124,7 +134,6 @@ func TestAccCustomApplication_import(t *testing.T) {
 // than a non-empty plan: if Read missed the change the plan is empty, and this
 // says so.
 func TestAccCustomApplication_drift(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 	var id string
 
@@ -151,6 +160,10 @@ func TestAccCustomApplication_drift(t *testing.T) {
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
+				// The apply put the description back.
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("description", knownvalue.StringExact("first")),
+				},
 			},
 		},
 	})
@@ -159,7 +172,6 @@ func TestAccCustomApplication_drift(t *testing.T) {
 // Disappears deletes the object out of band; the next plan must propose
 // recreating it rather than erroring.
 func TestAccCustomApplication_disappears(t *testing.T) {
-	todo(t)
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
@@ -173,6 +185,93 @@ func TestAccCustomApplication_disappears(t *testing.T) {
 				// The object is gone by the time the plan runs, so Terraform
 				// proposes recreating it.
 				ExpectNonEmptyPlan: true,
+			},
+		},
+	})
+}
+
+// Minimal covers what an unconfigured attribute turns into, and clearing.
+//
+//   - Created with only name and urls: description stays null, classification
+//     takes its Default "Unclassified", and category reads back the server's
+//     "Uncategorized". The refresh plan must be empty, which proves none of the
+//     three goes unknown or flaps.
+//   - Then every optional attribute set, then description and classification
+//     removed again. PATCH keeps an omitted field, so this only works because
+//     body.go sends "" for a null description and the Default sends
+//     "Unclassified"; the state checks prove the server actually cleared both.
+func TestAccCustomApplication_minimal(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configMinimal(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("description", knownvalue.Null()),
+					check("classification", knownvalue.StringExact("Unclassified")),
+					check("category", knownvalue.StringExact("Uncategorized")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configBasic(name),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+				},
+			},
+			// Remove description and classification; category stays, because it
+			// cannot be removed (see _category_removal).
+			{
+				Config: configCategoryOnly(name, "Analytics"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("description", knownvalue.Null()),
+					check("classification", knownvalue.StringExact("Unclassified")),
+					check("category", knownvalue.StringExact("Analytics")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
+// The API cannot clear a category, so removing a set one, or setting it to
+// "Uncategorized", must fail at plan time instead of silently keeping the old
+// value. A category written in another case must apply cleanly: the API
+// stores the catalog's spelling, and state keeps the configured one.
+func TestAccCustomApplication_category(t *testing.T) {
+	name := acctest.RandName()
+	removed := regexp.MustCompile(`Category cannot be removed`)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configCategoryOnly(name, "analytics"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("category", knownvalue.StringExact("analytics")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config:      configMinimal(name),
+				ExpectError: removed,
+			},
+			{
+				Config:      configCategoryOnly(name, "Uncategorized"),
+				ExpectError: removed,
 			},
 		},
 	})
@@ -251,35 +350,62 @@ func deleteOne(ctx context.Context, c *client.Client, id string) error {
 	return customapplication.NewAPI(c).Delete(ctx, id)
 }
 
-// drift changes the object behind Terraform's back so the next plan has
-// something to correct. PUT is a full replacement, so resend the whole body with
-// one field altered.
+// drift changes the description behind Terraform's back so the next plan has
+// something to correct. Update is a PATCH, so only type and the changed field
+// are sent; everything else keeps its stored value.
 func drift(ctx context.Context, c *client.Client, id string) error {
-	api := customapplication.NewAPI(c)
-	got, err := api.Read(ctx, id)
-	if err != nil {
-		return fmt.Errorf("reading before drift: %w", err)
-	}
-	// TODO: alter something the configuration pins, so the plan must put it back.
-	return api.Update(ctx, id, customapplication.Body{Name: got.Name})
+	changed := "changed out of band"
+	return customapplication.NewAPI(c).Update(ctx, id, customapplication.Body{
+		Type:        "custom",
+		Description: &changed,
+	})
 }
 
+// configBasic sets every attribute. Analytics and Email are categories from the
+// tenant's catalog (GET /v1/applications/categories).
 func configBasic(name string) string {
 	return fmt.Sprintf(`
 resource "pb_custom_application" "test" {
-  name = %[1]q
-  # TODO: every optional attribute these tests exercise, set to a value.
+  name           = %[1]q
+  description    = "first"
+  classification = "Sanctioned"
+  category       = "Analytics"
+  urls           = [%[2]q, %[3]q]
 }
-`, name)
+`, name, urlA, urlB)
 }
 
-// configUpdated changes every mutable attribute of configBasic in place. It must
-// not change anything that forces replacement.
+// configUpdated changes every mutable attribute of configBasic in place. None
+// of them forces replacement.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_custom_application" "test" {
-  name = %[1]q
-  # TODO: changed values.
+  name           = "%[1]s-updated"
+  description    = "second"
+  classification = "Tolerated"
+  category       = "Email"
+  urls           = [%[2]q]
 }
-`, name)
+`, name, urlC)
+}
+
+// configMinimal sets only the required attributes.
+func configMinimal(name string) string {
+	return fmt.Sprintf(`
+resource "pb_custom_application" "test" {
+  name = %[1]q
+  urls = [%[2]q]
+}
+`, name, urlA)
+}
+
+// configCategoryOnly is configMinimal plus a category.
+func configCategoryOnly(name, category string) string {
+	return fmt.Sprintf(`
+resource "pb_custom_application" "test" {
+  name     = %[1]q
+  category = %[2]q
+  urls     = [%[3]q]
+}
+`, name, category, urlA)
 }

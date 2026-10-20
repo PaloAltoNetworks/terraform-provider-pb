@@ -167,7 +167,8 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // ImportIgnores lists attributes an import cannot recover — the ones the API
 // accepts and never returns. The import acceptance test reads it.
 //
-// TODO: list them with a reason each, or return nil if there are none.
+// None: every attribute is read back. tags/tagIDs are not here because they are
+// not in the schema at all (ignored in generator_config.yml).
 func ImportIgnores() []string { return nil }
 
 // ModifyPlan runs the plan-time checks in plan.go. The scaffold's
