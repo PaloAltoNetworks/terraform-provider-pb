@@ -31,6 +31,13 @@ func Schema(ctx context.Context) schema.Schema {
 	// the "" it reads back into null with core.StringOrNull.
 	core.Optional(&s, "description")
 
+	// The API trims description before storing it. Reject surrounding
+	// whitespace at plan time rather than fail the apply on the mismatch; see
+	// validations.go.
+	description := s.Attributes["description"].(schema.StringAttribute)
+	description.Validators = append(description.Validators, noSurroundingWhitespace{})
+	s.Attributes["description"] = description
+
 	// classification: the API always returns one ("Unclassified" when the app has
 	// no classification tag), and sending "Unclassified" removes the tag. A Default
 	// makes an unconfigured classification plan "Unclassified", so removing it

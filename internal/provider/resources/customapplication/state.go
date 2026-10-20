@@ -41,8 +41,11 @@ func StateFromAPI(ctx context.Context, api Response, current gen.CustomApplicati
 
 	m.Category = categoryState(api.Category, current.Category)
 
-	// Stored verbatim because body.go sends strict_mode true for every url, so
-	// the response's order and spelling are the configured ones.
+	// body.go sends strict_mode true, so the server does not complete partial
+	// urls; a url already in the server's stored form (lowercase, no www. host,
+	// no query string or fragment, no surrounding whitespace) reads back exactly
+	// as configured. Order is preserved. See README.md for the rewrites strict
+	// mode does not prevent.
 	urls, d := types.ListValueFrom(ctx, types.StringType, api.Urls)
 	diags.Append(d...)
 	m.Urls = urls

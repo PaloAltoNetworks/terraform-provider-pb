@@ -33,6 +33,19 @@ func TestSchemaOverrides(t *testing.T) {
 	if s.Attributes["description"].IsComputed() {
 		t.Error("description is Computed: removing it from configuration would be ignored")
 	}
+	description, ok := s.Attributes["description"].(schema.StringAttribute)
+	if !ok {
+		t.Fatalf("description is %T, expected StringAttribute", s.Attributes["description"])
+	}
+	hasTrimCheck := false
+	for _, v := range description.Validators {
+		if _, ok := v.(noSurroundingWhitespace); ok {
+			hasTrimCheck = true
+		}
+	}
+	if !hasTrimCheck {
+		t.Error("description has no noSurroundingWhitespace validator: a padded value would fail the apply")
+	}
 
 	// classification defaults to "Unclassified", so removing it from
 	// configuration clears the classification tag.

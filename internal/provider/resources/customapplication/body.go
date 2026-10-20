@@ -76,8 +76,9 @@ func categoryBody(v types.String) *string {
 
 // urlsToBody wraps each url pattern for the wire. Copied from
 // pb_access_and_data_rule (accessanddatarule/body.go). strictMode is always
-// true: with false the server normalises the url and state would never match
-// the configuration.
+// true, and false is not supported: with false the server completes a partial
+// url (adding `*://` and `/*`), so state would never match the configuration.
+// Strict mode does not stop every rewrite; see the UrlInputBody comment.
 func urlsToBody(patterns []string) []UrlInputBody {
 	if patterns == nil {
 		return nil

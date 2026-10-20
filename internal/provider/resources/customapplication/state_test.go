@@ -88,8 +88,8 @@ func TestStateFromAPI(t *testing.T) {
 		"description":    {got.Description, types.StringValue("Captured for state_test.go")},
 		"classification": {got.Classification, types.StringValue("Sanctioned")},
 		"category":       {got.Category, types.StringValue("Analytics")},
-		// A plain list of strings, in the order written: strict_mode stores urls
-		// verbatim.
+		// A plain list of strings, in the order written. Both urls are already in
+		// the server's stored form, so they read back unchanged.
 		"urls": {got.Urls, types.ListValueMust(types.StringType, []attr.Value{
 			types.StringValue("*://example.com/*"),
 			types.StringValue("https://b.test/path/*"),

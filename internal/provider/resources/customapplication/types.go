@@ -37,11 +37,15 @@ type Body struct {
 // UrlInputBody is the per-url write object, identical to pb_access_and_data_rule's.
 // strict_mode is not in the schema: split_application_types.py flattens urls to
 // a list of strings (the same way flatten_saas_urls.py does for access-and-data
-// rules), and body.go sends strict_mode true for every url. With strict_mode
-// false the server normalises the url (for example `example.com` becomes
-// `*://example.com/*`), so the value read back would differ from the configured
-// one and the plan would never converge. With true the url is stored verbatim
-// and the read returns exactly the string that was written.
+// rules), and body.go sends strict_mode true for every url. strict_mode false is
+// not supported.
+//
+// strict_mode true stops the server completing a partial url (with false,
+// `example.com` would be stored as `*://example.com/*`). It does not stop the
+// rest of the server's rewriting: surrounding whitespace is trimmed, the whole
+// url is lowercased (path included), a `www.` host is stored as plain, and a
+// query string or fragment is dropped (measured on staging, see README.md). A
+// url already in that form reads back exactly as written.
 //
 // The tfsdk tags are kept to match the access-and-data definition. Reflection
 // never reads them here, because Body.Urls is tfsdk:"-".
