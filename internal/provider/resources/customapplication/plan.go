@@ -5,6 +5,7 @@ package customapplication
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -24,18 +25,23 @@ import (
 // create. It is not an accepted value on write.
 const serverDefaultCategory = "Uncategorized"
 
-// validateCategoryRemoval rejects removing category from the configuration once
-// the application has one. The API cannot clear a category: it rejects "", null
-// and "Uncategorized" alike, so without this check the removal would plan no
-// change and leave the old category in place without saying so.
+// validateCategoryRemoval rejects removing category once the application has
+// one. The API cannot clear a category: it rejects "", null and "Uncategorized"
+// alike, so without this check the removal would plan no change and leave the
+// old category in place without saying so.
+//
+// Removing it means leaving it out of the configuration, or setting it to
+// "Uncategorized": body.go omits that value (the API rejects it on write), so it
+// would also keep the old category.
 //
 // An application that never had a category reads back "Uncategorized"; leaving
 // category out of its configuration is not a removal and passes.
 func validateCategoryRemoval(config, state types.String, diags *diag.Diagnostics) {
-	if !config.IsNull() || state.IsNull() || state.IsUnknown() {
+	if config.IsUnknown() || state.IsNull() || state.IsUnknown() {
 		return
 	}
-	if state.ValueString() == serverDefaultCategory {
+	removing := config.IsNull() || strings.EqualFold(config.ValueString(), serverDefaultCategory)
+	if !removing || strings.EqualFold(state.ValueString(), serverDefaultCategory) {
 		return
 	}
 	diags.AddAttributeError(path.Root("category"), "Category cannot be removed",

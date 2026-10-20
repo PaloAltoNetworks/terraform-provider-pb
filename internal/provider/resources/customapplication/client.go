@@ -40,8 +40,10 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 	return out, client.Decode(raw, &out)
 }
 
+// Update is PATCH: an omitted field keeps its current value. There is no PUT on
+// this endpoint. body.go sends "" for a cleared description for that reason.
 func (a API) Update(ctx context.Context, id string, body Body) error {
-	_, err := a.http.Do(ctx, "PUT", endpoint+"/"+id, body)
+	_, err := a.http.Do(ctx, "PATCH", endpoint+"/"+id, body)
 	return err
 }
 

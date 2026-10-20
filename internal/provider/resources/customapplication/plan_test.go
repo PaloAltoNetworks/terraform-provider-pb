@@ -21,6 +21,9 @@ func TestValidateCategoryRemoval(t *testing.T) {
 		wantError bool
 	}{
 		{"removing a set category", types.StringNull(), types.StringValue("Analytics"), true},
+		{"setting Uncategorized over a set category", types.StringValue("Uncategorized"), types.StringValue("Analytics"), true},
+		{"setting uncategorized in any case over a set category", types.StringValue("uncategorized"), types.StringValue("Analytics"), true},
+		{"setting Uncategorized on an app without one", types.StringValue("Uncategorized"), types.StringValue("Uncategorized"), false},
 		{"never had a category", types.StringNull(), types.StringValue("Uncategorized"), false},
 		{"keeping the category", types.StringValue("Analytics"), types.StringValue("Analytics"), false},
 		{"changing the category", types.StringValue("Business"), types.StringValue("Analytics"), false},

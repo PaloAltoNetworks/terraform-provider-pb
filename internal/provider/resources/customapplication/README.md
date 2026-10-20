@@ -46,7 +46,9 @@ application has a real category (`validateCategoryRemoval` in `plan.go`),
 instead of planning no change and keeping it silently. The error names the
 current value and points at `terraform apply -replace`. An application that
 never had one reads back `"Uncategorized"`, and leaving category unset on it is
-fine.
+fine. Setting `category = "Uncategorized"` counts as a removal too: `body.go`
+never sends that value (the API rejects it on write), so it could not take
+effect.
 
 **`urls` are stored verbatim.** As in `pb_access_and_data_rule`, the schema is a
 list of strings and `body.go` sends every url with `strict_mode: true`, so the
