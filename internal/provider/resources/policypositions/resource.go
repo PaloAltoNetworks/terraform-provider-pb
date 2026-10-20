@@ -67,7 +67,8 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	if !ok {
 		return
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &positions)...)
+	diags := resp.State.Set(ctx, &positions)
+	resp.Diagnostics.Append(diags...)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -81,7 +82,8 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if !ok {
 		return
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &positions)...)
+	diags := resp.State.Set(ctx, &positions)
+	resp.Diagnostics.Append(diags...)
 }
 
 // The live order is fetched first to name a missing id before the API rejects
