@@ -1,6 +1,7 @@
 # `pb_custom_application`
 
-TODO: one sentence on what this resource is.
+A custom application: a named set of url patterns that policy rules can target
+as one application.
 
 | | |
 | --- | --- |
@@ -26,7 +27,31 @@ The general guide to adding a resource or an attribute is in the repository's
 
 ## What is specific to this resource
 
-TODO: the things the next reader will not guess. Write-only attributes,
-server-recomputed values, fields that read back as `""`, anything the API does
-differently here than elsewhere. Delete the heading if there is genuinely
-nothing.
+Measured on staging (2026-10-20) with a throwaway `tf-acc-test-` app, created
+and deleted by id. Update is a PATCH, so a field left out of the body keeps its
+stored value.
+
+| Attribute | Omitted on create reads back | Cleared by | Rejected | Provider does |
+| --- | --- | --- | --- | --- |
+| `description` | absent | `""` (reads back `""`) | `null` | plain Optional; `body.go` sends `""` for null, `state.go` folds `""` to null |
+| `classification` | `"Unclassified"` | `"Unclassified"` (drops the tag) | `null`, `""` | Default `"Unclassified"` in `schema.go` |
+| `category` | `"Uncategorized"` | cannot be cleared | `"Uncategorized"`, `""`, `null` | Optional+Computed, pinned with UseStateForUnknown; removing a set category is a plan-time error |
+
+**`category` cannot be cleared.** The server assigns `"Uncategorized"` when
+category is omitted on create, but rejects that same value on write
+(`unrecognized category: Uncategorized`): accepted values come from the catalog
+(`GET /v1/applications/categories`, 59 entries on staging), which does not list
+it. So `ModifyPlan` rejects removing `category` from the configuration when the
+application has a real category (`validateCategoryRemoval` in `plan.go`),
+instead of planning no change and keeping it silently. The error names the
+current value and points at `terraform apply -replace`. An application that
+never had one reads back `"Uncategorized"`, and leaving category unset on it is
+fine.
+
+**`urls` are stored verbatim.** As in `pb_access_and_data_rule`, the schema is a
+list of strings and `body.go` sends every url with `strict_mode: true`, so the
+read returns exactly what was written. Write the full pattern
+(`*://example.com/*`); unlike the dashboard, nothing is normalised.
+
+**Tags are not managed.** `tags`/`tagIDs` do not round-trip and are ignored in
+`generator_config.yml`.

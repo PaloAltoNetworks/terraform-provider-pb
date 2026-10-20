@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
@@ -169,31 +170,21 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // TODO: list them with a reason each, or return nil if there are none.
 func ImportIgnores() []string { return nil }
 
-// ModifyPlan settles what the provider can predict before Terraform prints the
-// diff. Left out, every Optional+Computed attribute the practitioner did not
-// configure plans as "(known after apply)" — noise at best, and for an
-// attribute the API echoes back unchanged, a diff that never converges.
-//
-// The per-attribute decisions are in plan.go.
+// ModifyPlan runs the plan-time checks in plan.go. The scaffold's
+// hold-at-prior-value merges are gone: schema.go's overrides (plain Optional,
+// Default, UseStateForUnknown) already decide every unconfigured attribute.
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	// Nothing to merge against on create, and nothing to merge into on destroy.
+	// Nothing to compare against on create, and nothing to check on destroy.
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
 		return
 	}
 
-	var plan, state gen.CustomApplicationModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	var config, state types.String
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("category"), &config)...)
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("category"), &state)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	plan.Category = getCategoryPlan(plan.Category, state.Category)
-	plan.Classification = getClassificationPlan(plan.Classification, state.Classification)
-	plan.Description = getDescriptionPlan(plan.Description, state.Description)
-
-	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
+	validateCategoryRemoval(config, state, &resp.Diagnostics)
 }

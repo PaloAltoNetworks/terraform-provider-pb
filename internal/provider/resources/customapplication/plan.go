@@ -4,42 +4,42 @@
 package customapplication
 
 import (
+	"fmt"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// The helpers below hold an attribute at the value it already has when the plan
-// says nothing about it. ModifyPlan calls them; see resource.go.
+// Plan-time decisions ModifyPlan makes; see resource.go.
 //
-// One was written for every Optional+Computed attribute in the generated
-// schema. Computed-only attributes were deliberately skipped: the server owns
-// those outright, and pinning one plans a stale value the apply contradicts.
+// There are no hold-at-prior-value helpers here, unlike the scaffold:
+//   - description is plain Optional (schema.go), so a null plan must stay null.
+//     Putting the prior value back would make removing it a silent no-op.
+//   - classification has a Default, so its plan is never null.
+//   - category is pinned with UseStateForUnknown in schema.go, which already
+//     plans the prior value when the configuration leaves it out.
+
+// serverDefaultCategory is what the API assigns when category is omitted on
+// create. It is not an accepted value on write.
+const serverDefaultCategory = "Uncategorized"
+
+// validateCategoryRemoval rejects removing category from the configuration once
+// the application has one. The API cannot clear a category: it rejects "", null
+// and "Uncategorized" alike, so without this check the removal would plan no
+// change and leave the old category in place without saying so.
 //
-// TODO: two passes over this file.
-//
-//  1. Delete the helper for any attribute you make clearable in schema.go.
-//     core.Optional strips Computed so that a null means null — and this helper
-//     would put the prior value straight back.
-//  2. Rewrite the body for any attribute the API does not store verbatim. If it
-//     fills in a default or normalises the value, work that out here, or the
-//     plan disagrees with the state every single run.
-
-func getCategoryPlan(plan, state types.String) types.String {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
+// An application that never had a category reads back "Uncategorized"; leaving
+// category out of its configuration is not a removal and passes.
+func validateCategoryRemoval(config, state types.String, diags *diag.Diagnostics) {
+	if !config.IsNull() || state.IsNull() || state.IsUnknown() {
+		return
 	}
-	return plan
-}
-
-func getClassificationPlan(plan, state types.String) types.String {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
+	if state.ValueString() == serverDefaultCategory {
+		return
 	}
-	return plan
-}
-
-func getDescriptionPlan(plan, state types.String) types.String {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
-	}
-	return plan
+	diags.AddAttributeError(path.Root("category"), "Category cannot be removed",
+		fmt.Sprintf("This application has category %q, and the API cannot clear a category once it is set. "+
+			"Keep category in the configuration (with this or another value), or replace the resource "+
+			"(terraform apply -replace) to recreate it without one.", state.ValueString()))
 }
