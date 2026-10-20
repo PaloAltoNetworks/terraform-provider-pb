@@ -53,5 +53,17 @@ list of strings and `body.go` sends every url with `strict_mode: true`, so the
 read returns exactly what was written. Write the full pattern
 (`*://example.com/*`); unlike the dashboard, nothing is normalised.
 
+**Two values are normalised by the API** (read from the cloud-apps handler, and
+the category case confirmed on staging):
+
+- `category` is matched against the catalog ignoring case and stored in the
+  catalog's spelling (`analytics` is stored as `Analytics`). `categoryState` in
+  `state.go` keeps the configured spelling when the two match ignoring case, so
+  the apply does not fail with "inconsistent result after apply". Any other
+  difference comes from the response.
+- `description` is trimmed of surrounding whitespace before it is stored. A
+  validator rejects leading or trailing whitespace at plan time (step 7), so the
+  stored value always equals the configured one.
+
 **Tags are not managed.** `tags`/`tagIDs` do not round-trip and are ignored in
 `generator_config.yml`.

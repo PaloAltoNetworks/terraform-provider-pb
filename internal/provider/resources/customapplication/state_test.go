@@ -8,7 +8,9 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
 )
@@ -16,10 +18,32 @@ import (
 // A recorded GET, kept verbatim so the decoding is exercised too. Trimming it to
 // the fields the test asserts would hide a json tag that does not match the API.
 //
-// TODO: replace with a real response captured from the API.
+// Captured from staging on 2026-10-20 (the app was deleted right after). It was
+// created with category "analytics"; the API stored the catalog's "Analytics".
+// metadata, tags and type are not in the schema and Response ignores them.
 const recordedResponse = `{
-  "id": "00000000000",
-  "name": "example"
+  "category": "Analytics",
+  "classification": "Sanctioned",
+  "description": "Captured for state_test.go",
+  "id": "0AP01M5CGDSKA0QNV01SKYWDM92ZY",
+  "metadata": {
+    "configurationVersion": {
+      "id": "0CV01KY5W0978FRQVYW3PZ6JW844W",
+      "number": 0,
+      "status": "draft"
+    },
+    "createdBy": "tal-lavi-service-account-nir-kahana-tenant",
+    "createdTime": "2026-10-20T11:16:26Z",
+    "lastUpdatedBy": "tal-lavi-service-account-nir-kahana-tenant",
+    "lastUpdatedTime": "2026-10-20T11:16:26Z"
+  },
+  "name": "tf-acc-test-capture-221233",
+  "tags": [],
+  "type": "custom",
+  "urls": [
+    "*://example.com/*",
+    "https://b.test/path/*"
+  ]
 }`
 
 func decodeResponse(t *testing.T) Response {
@@ -31,26 +55,131 @@ func decodeResponse(t *testing.T) Response {
 	return api
 }
 
-// TestStateFromAPI covers the response -> state direction.
-//
-// internal/provider/resources/signinrule/state_test.go is the worked example. The two
-// assertions worth copying from it:
-//
-//   - a write-only attribute survives, because StateFromAPI folds into current
-//   - an attribute the API owns is overwritten even when current holds something
-//     different, or genuine drift is invisible
-func TestStateFromAPI(t *testing.T) {
-	t.Parallel()
-
-	t.Fatal("TODO: assert the state StateFromAPI produces, then delete this line")
-
-	var diags diag.Diagnostics
-	got := StateFromAPI(context.Background(), decodeResponse(t), gen.CustomApplicationModel{}, &diags)
+func fatalOn(t *testing.T, diags diag.Diagnostics) {
+	t.Helper()
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
+}
 
-	if got.Id.ValueString() != "00000000000" {
-		t.Errorf("id = %q, want 00000000000", got.Id.ValueString())
+// emptyModel is a model with every attribute null, as on a first read after
+// import, so nothing in it can make an assertion pass by accident.
+func emptyModel() gen.CustomApplicationModel {
+	return gen.CustomApplicationModel{
+		Category:       types.StringNull(),
+		Classification: types.StringNull(),
+		Description:    types.StringNull(),
+		Id:             types.StringNull(),
+		Name:           types.StringNull(),
+		Urls:           types.ListNull(types.StringType),
+	}
+}
+
+func TestStateFromAPI(t *testing.T) {
+	t.Parallel()
+
+	var diags diag.Diagnostics
+	got := StateFromAPI(context.Background(), decodeResponse(t), emptyModel(), &diags)
+	fatalOn(t, diags)
+
+	checks := map[string]struct{ got, want attr.Value }{
+		"id":             {got.Id, types.StringValue("0AP01M5CGDSKA0QNV01SKYWDM92ZY")},
+		"name":           {got.Name, types.StringValue("tf-acc-test-capture-221233")},
+		"description":    {got.Description, types.StringValue("Captured for state_test.go")},
+		"classification": {got.Classification, types.StringValue("Sanctioned")},
+		"category":       {got.Category, types.StringValue("Analytics")},
+		// A plain list of strings, in the order written: strict_mode stores urls
+		// verbatim.
+		"urls": {got.Urls, types.ListValueMust(types.StringType, []attr.Value{
+			types.StringValue("*://example.com/*"),
+			types.StringValue("https://b.test/path/*"),
+		})},
+	}
+	for name, c := range checks {
+		if !c.got.Equal(c.want) {
+			t.Errorf("%s = %v, want %v", name, c.got, c.want)
+		}
+	}
+}
+
+// The API returns "" for a description cleared with "". Left as "", a null
+// description would plan a change to "" on every run.
+func TestStateFromAPIClearedDescription(t *testing.T) {
+	t.Parallel()
+
+	api := decodeResponse(t)
+	empty := ""
+	api.Description = &empty
+
+	var diags diag.Diagnostics
+	got := StateFromAPI(context.Background(), api, emptyModel(), &diags)
+	fatalOn(t, diags)
+
+	if !got.Description.IsNull() {
+		t.Errorf("description = %v, want null: the API's \"\" must read as null", got.Description)
+	}
+}
+
+// An attribute the API owns must be taken from the response even when current
+// holds something different, or genuine drift is invisible.
+func TestStateFromAPIOverwritesDrift(t *testing.T) {
+	t.Parallel()
+
+	current := emptyModel()
+	current.Name = types.StringValue("stale-name")
+	current.Description = types.StringValue("stale description")
+	current.Classification = types.StringValue("Tolerated")
+	current.Category = types.StringValue("Business")
+	current.Urls = types.ListValueMust(types.StringType, []attr.Value{types.StringValue("*://stale.test/*")})
+
+	var diags diag.Diagnostics
+	got := StateFromAPI(context.Background(), decodeResponse(t), current, &diags)
+	fatalOn(t, diags)
+
+	if got.Name.ValueString() != "tf-acc-test-capture-221233" {
+		t.Errorf("name = %q: the response must win over prior state", got.Name.ValueString())
+	}
+	if got.Description.ValueString() != "Captured for state_test.go" {
+		t.Errorf("description = %q: the response must win over prior state", got.Description.ValueString())
+	}
+	if got.Classification.ValueString() != "Sanctioned" {
+		t.Errorf("classification = %q: the response must win over prior state", got.Classification.ValueString())
+	}
+	// Business and Analytics differ beyond case, so this is real drift.
+	if got.Category.ValueString() != "Analytics" {
+		t.Errorf("category = %q: a genuinely different category must come from the response", got.Category.ValueString())
+	}
+	if len(got.Urls.Elements()) != 2 {
+		t.Errorf("urls = %v: the response must win over prior state", got.Urls)
+	}
+}
+
+// The API matches category against the catalog ignoring case and stores the
+// catalog's spelling. The configured spelling must survive, or the apply fails
+// with "Provider produced inconsistent result after apply".
+func TestCategoryState(t *testing.T) {
+	t.Parallel()
+
+	analytics := "Analytics"
+	tests := []struct {
+		name    string
+		api     *string
+		current types.String
+		want    types.String
+	}{
+		{"configured in a different case", &analytics, types.StringValue("analytics"), types.StringValue("analytics")},
+		{"configured in the catalog's case", &analytics, types.StringValue("Analytics"), types.StringValue("Analytics")},
+		{"genuinely different", &analytics, types.StringValue("Business"), types.StringValue("Analytics")},
+		{"not configured", &analytics, types.StringNull(), types.StringValue("Analytics")},
+		{"unknown in the plan", &analytics, types.StringUnknown(), types.StringValue("Analytics")},
+		{"not returned", nil, types.StringValue("analytics"), types.StringNull()},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := categoryState(tt.api, tt.current); !got.Equal(tt.want) {
+				t.Errorf("categoryState = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }
