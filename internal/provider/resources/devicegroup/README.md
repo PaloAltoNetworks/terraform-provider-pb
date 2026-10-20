@@ -57,6 +57,10 @@ no change: Terraform keeps the prior value. It is cleared on the next apply that
 changes the group, because the field then plans unknown and is not sent. A
 field left out of a disabled check plans unknown and is stored as null.
 
+Under an Optional+Computed parent, `soften_conditionally_required.py` turns
+the fields the API requires into Optional+Computed too, and `core.Lint` forbids
+Required there. `validations.go` checks those fields at plan time instead.
+
 Today the server fills in only these:
 
 | Attribute | Omitted on write | |
@@ -126,6 +130,7 @@ values are skipped, because validation runs again once they resolve.
 | Rule | What the API does otherwise |
 | --- | --- |
 | A check must apply to `platform` (table above) | drops it without an error |
+| A field the API requires inside a set check, such as `reg_keys[].path` or `last_definition_update.timeframe`, is present (`requiredFields`) | 400; the schema cannot mark them Required, see Schema |
 | An enabled `registry` needs 1 to 10 `reg_keys` | create 500, update 400 |
 | Each `reg_keys[].path` is non-empty and starts with a full hive and a backslash, such as `HKEY_USERS\`, in any letter case | create 500, update 400 |
 | A non-empty `mobile_os_version.{ios,android}.os` has exactly one `latest = true` entry, even when the check or the entry is disabled | create 500, update 400 |
