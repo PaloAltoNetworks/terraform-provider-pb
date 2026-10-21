@@ -1,0 +1,14 @@
+internal/provider/resources/usergroup/datasource_acc_test.go
+  h_01ae12f2708ecd 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "3f8d1df98fc2fe56f60d2db3702e1f312b2f6f8b",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

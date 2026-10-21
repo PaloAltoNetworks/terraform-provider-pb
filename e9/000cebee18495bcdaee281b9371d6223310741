@@ -1,0 +1,119 @@
+provider_code_spec.json
+  s_e80205af3b810e::t_37ae5727050380 27460
+internal/generated/resource_user_group/user_group_resource_gen.go
+  s_e80205af3b810e::t_37ae5727050380 27,29,44
+internal/provider/resources/usergroup/body.go
+  s_e80205af3b810e::t_fd1a0ab4d337bc 1-65
+internal/provider/resources/usergroup/body_test.go
+  s_e80205af3b810e::t_82f23c09131fbe 1-143
+internal/provider/resources/usergroup/errors.go
+  s_e80205af3b810e::t_6c8d837e3e765d 1-21
+internal/provider/resources/usergroup/errors_test.go
+  s_e80205af3b810e::t_0a649af1a04868 1-31
+internal/provider/resources/usergroup/state.go
+  s_e80205af3b810e::t_c68674507a9531 1-11,13-44
+  h_01ae12f2708ecd 12,45-56
+internal/provider/resources/usergroup/state_test.go
+  s_e80205af3b810e::t_0ed317a8e2b196 1-129
+internal/provider/resources/usergroup/types.go
+  s_e80205af3b810e::t_30592af583ef0e 1-58
+internal/provider/resources/usergroup/types_test.go
+  s_e80205af3b810e::t_6bacec44590b23 1-72
+internal/provider/resources/usergroup/client.go
+  h_01ae12f2708ecd 1-151
+internal/provider/resources/usergroup/client_test.go
+  h_01ae12f2708ecd 1-254
+internal/provider/registry.go
+  h_01ae12f2708ecd 21,45,56
+internal/provider/resources/usergroup/resource.go
+  h_01ae12f2708ecd 1-82,85-144,147-168
+internal/provider/resources/usergroup/resource_crud_test.go
+  h_01ae12f2708ecd 1-356,446-569
+  s_c78499c05d1553::t_e49b88e8b28743 357-445
+internal/provider/resources/usergroup/schema.go
+  h_01ae12f2708ecd 1-20,23-29
+internal/provider/resources/usergroup/schema_test.go
+  h_01ae12f2708ecd 1-105
+internal/provider/resources/usergroup/validations.go
+  h_01ae12f2708ecd 1-76
+internal/provider/resources/usergroup/validations_test.go
+  h_01ae12f2708ecd 1-128
+GNUmakefile
+  h_01ae12f2708ecd 52,61
+internal/provider/resources/usergroup/resource_test.go
+  h_01ae12f2708ecd 1-29,31-259,339-534,550-573
+  s_c78499c05d1553::t_d2d0f61d33d1a6 30,260-338,535-549
+internal/provider/resources/usergroup/sweep_test.go
+  h_01ae12f2708ecd 1-91
+docs/resources/user_group.md
+  h_01ae12f2708ecd 1-49
+examples/resources/pb_user_group/import.sh
+  h_01ae12f2708ecd 1
+internal/provider/resources/usergroup/README.md
+  h_01ae12f2708ecd 1-48
+examples/resources/pb_user_group/resource.tf
+  h_01ae12f2708ecd 1-8
+internal/provider/resources/usergroup/lifecycle_errors_test.go
+  s_c78499c05d1553::t_c8d9279a166a57 17-20
+  s_c78499c05d1553::t_ed4e8a6d6ea828 27,36,42,45,65,68,71-72,75,80-81,83-106,122,159,227,280,292,342,391
+  s_c78499c05d1553::t_e55fa57b15f27b 14-16
+  s_c78499c05d1553::t_931edb77aeaeb9 21-26
+  s_c78499c05d1553::t_96475f04483611 28-30,33-35
+  s_c78499c05d1553::t_8642b202e56010 37-41
+  s_c78499c05d1553::t_f068012e888e27 43-44
+  s_c78499c05d1553::t_743ff31c7b439a 46-48,62-64
+  s_c78499c05d1553::t_20541f02fcbbb6 66-67
+  s_c78499c05d1553::t_0e03d178d3d31c 69-70
+  s_c78499c05d1553::t_3438ac27e5625a 73-74
+  s_c78499c05d1553::t_dab35dff168202 76-79
+  s_c78499c05d1553::t_c0e085ca550d1b 82
+  s_c78499c05d1553::t_efe401402aa8b1 107-109,119-121
+  s_c78499c05d1553::t_67a377a9aac845 123-125,156-158
+  s_c78499c05d1553::t_9770d6dd208214 160-162,224-226
+  s_c78499c05d1553::t_f2e25412efb2d4 228-230,277-279
+  s_c78499c05d1553::t_da90461ef84ef0 281-283,289-291
+  s_c78499c05d1553::t_2b1c945a3928ae 293-295,339-341
+  s_c78499c05d1553::t_108175b0144ece 343-345,388-390
+  s_c78499c05d1553::t_de7359bb2c2f5b 1-13,31-32,49-61,110-118,126-155,163-223,231-276,284-288,296-338,346-387
+internal/provider/resources/usergroup/datasource.go
+  h_01ae12f2708ecd 1-73
+internal/provider/resources/usergroup/datasource_test.go
+  h_01ae12f2708ecd 1-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e9000cebee18495bcdaee281b9371d6223310741",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  },
+  "sessions": {
+    "s_4b3b48354b4f15": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46177d98-ee6f-45ce-b556-69048ffad813",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_c78499c05d1553": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47626159-347b-4f85-930f-767794946276",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_e80205af3b810e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0143cd1c-8ef7-4405-a117-42bbbeaae677",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
