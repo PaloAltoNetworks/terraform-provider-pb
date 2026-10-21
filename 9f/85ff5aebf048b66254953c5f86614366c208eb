@@ -1,0 +1,43 @@
+internal/provider/resources/usergroup/lifecycle_errors_test.go
+  s_c78499c05d1553::t_c8d9279a166a57 17-20
+  s_c78499c05d1553::t_ed4e8a6d6ea828 27,36,42,45,65,68,71-72,75,80-81,83-106,122,159,227,280,292,342,391
+  s_c78499c05d1553::t_e55fa57b15f27b 14-16
+  s_c78499c05d1553::t_931edb77aeaeb9 21-26
+  s_c78499c05d1553::t_96475f04483611 28-30,33-35
+  s_c78499c05d1553::t_8642b202e56010 37-41
+  s_c78499c05d1553::t_f068012e888e27 43-44
+  s_c78499c05d1553::t_743ff31c7b439a 46-48,62-64
+  s_c78499c05d1553::t_20541f02fcbbb6 66-67
+  s_c78499c05d1553::t_0e03d178d3d31c 69-70
+  s_c78499c05d1553::t_3438ac27e5625a 73-74
+  s_c78499c05d1553::t_dab35dff168202 76-79
+  s_c78499c05d1553::t_c0e085ca550d1b 82
+  s_c78499c05d1553::t_efe401402aa8b1 107-109,119-121
+  s_c78499c05d1553::t_67a377a9aac845 123-125,156-158
+  s_c78499c05d1553::t_9770d6dd208214 160-162,224-226
+  s_c78499c05d1553::t_f2e25412efb2d4 228-230,277-279
+  s_c78499c05d1553::t_da90461ef84ef0 281-283,289-291
+  s_c78499c05d1553::t_2b1c945a3928ae 293-295,339-341
+  s_c78499c05d1553::t_108175b0144ece 343-345,388-390
+  s_c78499c05d1553::t_de7359bb2c2f5b 1-13,31-32,49-61,110-118,126-155,163-223,231-276,284-288,296-338,346-387
+internal/provider/resources/usergroup/resource_crud_test.go
+  s_c78499c05d1553::t_e49b88e8b28743 357-445
+internal/provider/resources/usergroup/resource_test.go
+  s_c78499c05d1553::t_d2d0f61d33d1a6 30,260-338,535-549
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "9f85ff5aebf048b66254953c5f86614366c208eb",
+  "prompts": {},
+  "sessions": {
+    "s_c78499c05d1553": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "47626159-347b-4f85-930f-767794946276",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

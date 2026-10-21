@@ -1,0 +1,18 @@
+GNUmakefile
+  h_01ae12f2708ecd 52,61
+internal/provider/resources/usergroup/resource_test.go
+  h_01ae12f2708ecd 1-478
+internal/provider/resources/usergroup/sweep_test.go
+  h_01ae12f2708ecd 1-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c6698f30d9c99597bf56966e8fa0406b074008ff",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

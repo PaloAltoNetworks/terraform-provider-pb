@@ -1,0 +1,33 @@
+internal/provider/resources/usergroup/body.go
+  s_e80205af3b810e::t_fd1a0ab4d337bc 1-65
+internal/provider/resources/usergroup/body_test.go
+  s_e80205af3b810e::t_82f23c09131fbe 1-143
+internal/provider/resources/usergroup/errors.go
+  s_e80205af3b810e::t_6c8d837e3e765d 1-21
+internal/provider/resources/usergroup/errors_test.go
+  s_e80205af3b810e::t_0a649af1a04868 1-31
+internal/provider/resources/usergroup/state.go
+  s_e80205af3b810e::t_c68674507a9531 1-43
+internal/provider/resources/usergroup/state_test.go
+  s_e80205af3b810e::t_0ed317a8e2b196 1-129
+internal/provider/resources/usergroup/types.go
+  s_e80205af3b810e::t_30592af583ef0e 1-58
+internal/provider/resources/usergroup/types_test.go
+  s_e80205af3b810e::t_6bacec44590b23 1-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a775239fe338d8a653ad597369267932460f3cc6",
+  "prompts": {},
+  "sessions": {
+    "s_e80205af3b810e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0143cd1c-8ef7-4405-a117-42bbbeaae677",
+        "model": "unknown"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
