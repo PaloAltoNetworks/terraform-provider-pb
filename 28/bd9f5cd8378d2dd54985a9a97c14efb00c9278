@@ -1,0 +1,23 @@
+apispec.yml
+  s_f74fc18898f746::t_88d107f6e2945f 923-925
+internal/generated/resource_user_group/user_group_resource_gen.go
+  s_f74fc18898f746::t_6609a520a3bdd8 7-8,27,29-30,33-35,44
+provider_code_spec.json
+  s_f74fc18898f746::t_bb5dd393442fd5 27470-27471,27475-27487
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "28bd9f5cd8378d2dd54985a9a97c14efb00c9278",
+  "prompts": {},
+  "sessions": {
+    "s_f74fc18898f746": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57956a11-510e-409b-8ccc-2cee03f31396",
+        "model": "unknown"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
