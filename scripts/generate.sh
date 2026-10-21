@@ -26,7 +26,7 @@ export PATH="$HOME/go/bin:$PATH"
 # number each step prints is derived from a running counter, so steps never need
 # renumbering by hand. A mismatch between TOTAL_STEPS and the number of step()
 # calls is caught at the end.
-TOTAL_STEPS=18
+TOTAL_STEPS=19
 STEP=0
 step() {
   STEP=$((STEP + 1))
@@ -113,6 +113,11 @@ step "make each individual control plain Optional…"
 # claim the server never honours. Left computed_optional, every unconfigured
 # control plans unknown and the plan never settles.
 "$PY" "$TRANSFORMS/optionalize_controls.py" "$IR" "$IR"
+
+step "make device group attributes and each posture check plain Optional…"
+# The same claim for device_group's checks, which live under `attributes` rather
+# than a controls container. Fields inside a check keep what the generator gave them.
+"$PY" "$TRANSFORMS/optionalize_device_group_attributes.py" "$IR" "$IR"
 
 step "drop defaults the API does not honour…"
 # A spec `default` becomes a Terraform Default and lands in the plan. Where the

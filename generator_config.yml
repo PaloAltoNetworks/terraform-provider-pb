@@ -322,6 +322,9 @@ resources:
         # Deprecated duplicate of id, returned alongside it by POST and PUT.
         # Ignored rather than aliased so only one identifier reaches the schema.
         - deviceGroupId
+        # Membership is computed: each browser reports the groups its device matches,
+        # and the request body has no devices field. The data source still exposes it.
+        - devices
       attributes:
         aliases:
           device-group-id: id
