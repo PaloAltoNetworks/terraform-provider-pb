@@ -38,9 +38,13 @@ urls carries the same asymmetry flatten_saas_urls.py documents for access-and-da
 rules: the write schema (UrlsInput / PatchUrls) holds {url, strict_mode} objects
 while the read returns bare strings, and strict_mode is never echoed. So the url
 properties on the per-type write and patch inputs are flattened here to a plain
-list of strings; the provider will send strict_mode true for every url, making
-the write verbatim and the round trip exact. Scoped to the application inputs
-rather than UrlsInput itself, which is shared with endpoints this does not touch.
+list of strings, and the provider sends strict_mode true for every url. Strict
+mode stops the server completing a partial url, but it does not make the write
+verbatim: the server still trims and lowercases every url, and rewrites more
+depending on the type (see URLS_DESCRIPTIONS). A url must be written in the form
+the server stores, or the read differs from the configuration. Scoped to the
+application inputs rather than UrlsInput itself, which is shared with endpoints
+this does not touch.
 
 Runs after flatten_allof.py (the per-type schemas are allOf compositions that are
 already flattened in components by then) and before collapse_discriminated_oneof.py.
@@ -56,20 +60,50 @@ TYPES = {
     "private": ("PrivateApplicationInput", "PrivateApplication", "PrivatePatchApplicationInput"),
 }
 
-# The flattened url list. Mirrors flatten_saas_urls.py: stored exactly as written,
-# no normalization, because the provider sends strict_mode true for every url.
-FLATTENED_URLS = {
-    "type": "array",
-    "uniqueItems": True,
-    "description": (
-        "URL patterns for the application, stored exactly as written. Unlike the "
-        "dashboard, no normalization is applied: write the full pattern, including "
-        "the protocol and path wildcards (for example `*://example.com/*`). The "
-        "per-application limit is configurable per tenant (default: 100, maximum: "
-        "15000)."
+# The flattened url list, with a description per type. The provider sends
+# strict_mode true for every url, so the server does not complete a partial url,
+# but it still rewrites some urls on write, and differently per type:
+#
+#   custom  - custom_app_urls.go: trims, lowercases (path included), stores a
+#             www. host as plain, drops a query string or fragment. A * scheme
+#             is allowed. Measured on staging.
+#   private - private_app_urls.go: trims, lowercases, appends * to the path when
+#             it does not already end in one. A * scheme is rejected under strict
+#             mode; http, https, ws and wss are accepted. Read from the code, not
+#             probed.
+URLS_LIMIT = (
+    " The per-application limit is configurable per tenant (default: 100, "
+    "maximum: 15000)."
+)
+URLS_DESCRIPTIONS = {
+    "custom": (
+        "URL patterns for the application. The server does not complete a partial "
+        "pattern, so write the full one, including the protocol and any path "
+        "wildcard (for example `*://example.com/*`). It does store each url "
+        "lowercased and trimmed, with a `www.` host stored as plain and any query "
+        "string or fragment dropped, so write it in that form: a url written any "
+        "other way reads back differently and the apply reports an inconsistent "
+        "result." + URLS_LIMIT
     ),
-    "items": {"type": "string"},
+    "private": (
+        "URL patterns for the application. The server does not complete a partial "
+        "pattern, so write the full one, including an `http`, `https`, `ws` or "
+        "`wss` protocol (a `*` protocol is rejected), for example "
+        "`https://intranet.example.com/*`. It does store each url lowercased and "
+        "trimmed, with `*` appended to a path that does not already end in one, so "
+        "write it in that form: a url written any other way reads back differently "
+        "and the apply reports an inconsistent result." + URLS_LIMIT
+    ),
 }
+
+
+def flattened_urls(type_name):
+    return {
+        "type": "array",
+        "uniqueItems": True,
+        "description": URLS_DESCRIPTIONS[type_name],
+        "items": {"type": "string"},
+    }
 
 spec = json.load(open(sys.argv[1]))
 schemas = spec.get("components", {}).get("schemas", {})
@@ -85,7 +119,7 @@ def ref(name):
     return {"$ref": f"#/components/schemas/{name}"}
 
 
-def flatten_urls(schema_name):
+def flatten_urls(schema_name, type_name):
     # The per-type input/patch schemas carry a `urls` property that points at the
     # object-shaped UrlsInput/PatchUrls. Replace it with a plain string list.
     node = schemas.get(schema_name)
@@ -94,7 +128,7 @@ def flatten_urls(schema_name):
     props = node.get("properties")
     if not isinstance(props, dict) or "urls" not in props:
         return  # not every patch shape must carry urls; leave alone
-    props["urls"] = copy.deepcopy(FLATTENED_URLS)
+    props["urls"] = flattened_urls(type_name)
 
 
 def params_without_type(op):
@@ -125,8 +159,8 @@ for t, (create_in, read_out, patch_in) in TYPES.items():
     for name in (create_in, read_out, patch_in):
         if name not in schemas:
             sys.exit(f"ERROR: {name} missing from the spec; cannot build the {t} application paths")
-    flatten_urls(create_in)
-    flatten_urls(patch_in)
+    flatten_urls(create_in, t)
+    flatten_urls(patch_in, t)
 
     post = copy.deepcopy(post_src)
     post["operationId"] = f"Create{t.capitalize()}Application"
