@@ -5,6 +5,7 @@ package customapplication
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -34,7 +35,7 @@ func Schema(ctx context.Context) schema.Schema {
 	// The API trims description before storing it. Reject surrounding
 	// whitespace at plan time rather than fail the apply on the mismatch; see
 	// validations.go.
-	description := s.Attributes["description"].(schema.StringAttribute)
+	description := stringAttribute(s, "description")
 	description.Validators = append(description.Validators, noSurroundingWhitespace{})
 	s.Attributes["description"] = description
 
@@ -43,7 +44,7 @@ func Schema(ctx context.Context) schema.Schema {
 	// makes an unconfigured classification plan "Unclassified", so removing it
 	// from configuration clears it, and an app created without one reads back the
 	// same value. A Default requires Computed, which the generator already set.
-	classification := s.Attributes["classification"].(schema.StringAttribute)
+	classification := stringAttribute(s, "classification")
 	classification.Default = stringdefault.StaticString("Unclassified")
 	s.Attributes["classification"] = classification
 
@@ -61,4 +62,15 @@ func Schema(ctx context.Context) schema.Schema {
 	core.UseStateForUnknown(&s, "id")
 
 	return s
+}
+
+// stringAttribute returns a top-level string attribute for editing. It panics,
+// like the core helpers, if the attribute is missing or no longer a string, so
+// a regenerated schema fails TestSchema instead of silently skipping the edit.
+func stringAttribute(s schema.Schema, name string) schema.StringAttribute {
+	a, ok := s.Attributes[name].(schema.StringAttribute)
+	if !ok {
+		panic(fmt.Sprintf("schema override %q: is %T, expected schema.StringAttribute", name, s.Attributes[name]))
+	}
+	return a
 }
