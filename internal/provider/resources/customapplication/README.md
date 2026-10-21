@@ -79,12 +79,10 @@ cloud-apps `handlers/applications/custom_app_urls.go`
 (`TransformCustomAppUrlToInternalRepresentation`), which lowercases and trims
 before strict mode is consulted.
 
-**Known problem: the generated `urls` description is wrong.** It says urls are
-"stored exactly as written" with "no normalization". That text comes from
-`scripts/transforms/split_application_types.py` (copied from
-`flatten_saas_urls.py`), so it reaches the generated schema and the registry
-docs. It needs correcting at the transform, and the stored-form rules above
-should replace it.
+The `urls` description in the generated schema and the registry docs says the
+same. It is written in `scripts/transforms/split_application_types.py`
+(`URLS_DESCRIPTIONS`), one per application type, so change it there and
+regenerate rather than editing the generated files.
 
 **Two values are normalised by the API** (read from the cloud-apps handler, and
 the category case confirmed on staging):
