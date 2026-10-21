@@ -32,7 +32,7 @@ resource "pb_user_group" "example" {
 
 ### Optional
 
-- `user_ids` (Set of String) IDs of the users in the group. Omit for an empty group. A group that has members cannot be emptied.
+- `user_ids` (Set of String) List of user IDs
 
 ### Read-Only
 

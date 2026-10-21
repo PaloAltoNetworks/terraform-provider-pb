@@ -18,7 +18,8 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.UserGroupResourceSchema(ctx)
 
-	// No Optional+Computed attribute to correct: user_ids is plain Optional.
+	// The server never fills user_ids in, so Computed would make removing it from the config a no-op.
+	core.Optional(&s, "user_ids")
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
