@@ -4,6 +4,8 @@ package resource_user_group
 
 import (
 	"context"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -22,11 +24,15 @@ func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Name of the user group",
 				MarkdownDescription: "Name of the user group",
 			},
-			"user_ids": schema.ListAttribute{
+			"user_ids": schema.SetAttribute{
 				ElementType:         types.StringType,
-				Required:            true,
+				Optional:            true,
+				Computed:            true,
 				Description:         "List of user IDs",
 				MarkdownDescription: "List of user IDs",
+				Validators: []validator.Set{
+					setvalidator.SizeAtMost(1000),
+				},
 			},
 		},
 	}
@@ -35,5 +41,5 @@ func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 type UserGroupModel struct {
 	Id      types.String `tfsdk:"id"`
 	Name    types.String `tfsdk:"name"`
-	UserIds types.List   `tfsdk:"user_ids"`
+	UserIds types.Set    `tfsdk:"user_ids"`
 }

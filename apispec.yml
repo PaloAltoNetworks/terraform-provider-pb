@@ -920,13 +920,11 @@ paths:
                   type: string
                   description: Name of the user group
                 userIds:
-                  type: array
-                  items:
-                    type: string
-                  description: List of user IDs
+                  allOf:
+                    - $ref: '#/components/schemas/PulidArray'
+                    - description: List of user IDs
               required:
               - name
-              - userIds
       responses:
         '201':
           description: User group created successfully
