@@ -6,12 +6,10 @@ package core
 import (
 	"context"
 	"fmt"
-	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
@@ -20,7 +18,7 @@ import (
 // Each resource writes its own Create/Read/Update/Delete, because that is where
 // resource-specific handling belongs — an extra call, a waiter, a log line, a
 // check the API cannot make. What lives here is only the part that must not vary
-// between resources: the wording of a diagnostic, and the two checks that are
+// between resources: the wording of a diagnostic, and the handling that is
 // easy to leave out and expensive to get wrong.
 
 // HTTPClient extracts the configured client in Configure.
@@ -104,76 +102,4 @@ func DropFromState(ctx context.Context, state *tfsdk.State, label, id string) {
 		"resource": label, "id": id,
 	})
 	state.RemoveResource(ctx)
-}
-
-// SetState writes the model to state and then checks that nothing is left
-// unknown.
-//
-// Terraform core rejects an unknown value after apply on its own, but as
-// "Provider returned invalid result object after apply" with no indication of
-// which attribute is at fault — and it rejects it after the write has already
-// succeeded. Naming the attribute here turns that into a bug report.
-//
-// Pass op as "create" or "update". On Read there is nothing to check, so use
-// state.Set directly.
-func SetState(ctx context.Context, state *tfsdk.State, model any, label, op string, diags *diag.Diagnostics) {
-	diags.Append(state.Set(ctx, model)...)
-	if diags.HasError() {
-		return
-	}
-
-	unknown := unknownPaths(state.Raw)
-	if len(unknown) == 0 {
-		return
-	}
-
-	diags.AddError(
-		"Provider bug: unknown values after "+op,
-		"These attributes of "+label+" were still unknown after "+op+":\n\n"+
-			"  "+strings.Join(unknown, "\n  ")+"\n\n"+
-			"Terraform requires every value to be known once an apply completes. "+
-			"StateFromAPI must assign each of them — from the response, or from the "+
-			"planned value where the API does not return the attribute.\n\n"+
-			"The write itself succeeded; the object exists in the tenant.",
-	)
-}
-
-func unknownPaths(raw tftypes.Value) []string {
-	var found []string
-	err := tftypes.Walk(raw, func(p *tftypes.AttributePath, v tftypes.Value) (bool, error) {
-		if v.IsKnown() {
-			return true, nil // descend
-		}
-		found = append(found, attributePathString(p))
-		return false, nil // an unknown container has nothing known beneath it
-	})
-	if err != nil {
-		return nil // let core report whatever it finds
-	}
-	return found
-}
-
-// attributePathString renders a tftypes path as the dotted name a practitioner
-// sees in a plan.
-func attributePathString(p *tftypes.AttributePath) string {
-	if p == nil || len(p.Steps()) == 0 {
-		return "(root)"
-	}
-	var b strings.Builder
-	for _, step := range p.Steps() {
-		switch s := step.(type) {
-		case tftypes.AttributeName:
-			if b.Len() > 0 {
-				b.WriteByte('.')
-			}
-			b.WriteString(string(s))
-		case tftypes.ElementKeyString:
-			b.WriteString(`["` + string(s) + `"]`)
-		case tftypes.ElementKeyInt:
-			b.WriteString("[" + strconv.FormatInt(int64(s), 10) + "]")
-		case tftypes.ElementKeyValue:
-			b.WriteString("[*]")
-		}
-	}
-	return b.String()
 }

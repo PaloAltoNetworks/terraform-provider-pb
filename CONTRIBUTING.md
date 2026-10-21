@@ -156,7 +156,6 @@ read the same everywhere. `core/lifecycle.go` has them:
 | `core.OrphanedAfterCreate` | the create succeeded and the read-back did not — the message has to stop someone deleting the state file |
 | `core.StaleAfterUpdate` | same for update, where the advice is refresh, not import |
 | `core.DropFromState` | a resource deleted out of band, with the log line |
-| `core.SetState` | writes state, then fails loudly if any attribute is still unknown |
 
 `internal/provider/resources/signinrule/resource.go` is the reference; `pbgen` writes the
 same shape.
