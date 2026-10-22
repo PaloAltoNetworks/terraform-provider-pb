@@ -1,0 +1,14 @@
+# Local build output, generated CLI config and scratch state.
+bin/
+.terraformrc
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Mock API persistence, its lock files and the call log.
+*.data.json
+*.data.json.*
+orderpoc-data.json*
+calls.log
