@@ -1,0 +1,76 @@
+# Option A: findings from the implementation
+
+`orderpoc_policy_a` (in `internal/optiona`) owns a whole policy. Each `item` block holds one `rule` or one `section`, and the policy evaluates them in the order they are written. Everything here was measured with the provider against the mock API. The tests in `internal/provider/policy_a_test.go` assert the same behaviour.
+
+## What it took
+
+- **Identity by name.** The `item` list is matched by index, so the framework cannot tell that the rule now at index 3 is the rule that was at index 2. `ModifyPlan` matches every planned rule and section to its state entry by `name` and copies the id across. Kept items therefore keep their id, and only new ones show `(known after apply)`. Names must be unique within the policy, which `ValidateConfig` checks.
+- **Rename is replace.** Because the name is the identity, renaming a rule deletes it and creates a new one with a new id. Avoiding that would need a separate user-chosen `key` attribute on every rule.
+- **A schema workaround.** The framework enforces `Required` inside a `SingleNestedBlock` even when the block is absent. `item { section {...} }` then fails with "missing rule.name". The `rule` block directly under `item` therefore declares its attributes optional, and `ValidateConfig` checks presence instead. The error a user sees is the same.
+- **Full ownership via private state.** The ids the resource created or adopted are kept in Terraform's private state. A rule made in the UI shows up on refresh without being in that list, and the plan fails naming it:
+
+```
+Error: Policy has items this configuration does not declare
+
+This resource owns the whole policy, and these were added outside Terraform:
+  rule "ui_rule" (0RL2NXD1EVDVQP3C549QAPCGGF9DB)
+Add them to the configuration where they belong (matched by name), or delete
+them in the UI.
+```
+
+Declaring it in the configuration adopts it, and it keeps the id the UI gave it.
+
+## API calls per edit (today's API, no extensions)
+
+Taken from the call log, writes only:
+
+| Edit | Calls |
+| --- | --- |
+| Insert a rule in the middle | `CreateRule` once, placed directly after its predecessor |
+| Reorder two rules | `Move` once (one atomic batch) |
+| Move a rule into a section | `Move` once |
+| Edit a rule's content | `UpdateRule` once |
+| Delete a section, keep its rule | `Move` (rule out), then `DeleteSection`: **one apply** |
+| No change | none |
+
+With the `replace-policy` extension, every edit is a single `ReplacePolicy` call, which makes the whole change atomic.
+
+The core path is several calls, so a failure part-way leaves the policy part-applied. The call order is chosen to keep any intermediate state harmless:
+1. remove rules;
+2. create new sections, empty;
+3. update content;
+4. one move batch for existing items;
+5. create new rules directly in place;
+6. delete sections, now empty.
+
+A new rule is never live anywhere other than its final spot.
+
+## The plan
+
+The insert diff ripples, as Phase 0 predicted. Adding `block_pastebin` second in the six-item target policy produces a 74-line plan, with 49 changed lines. Every item after the insert renders as rewritten, and ids visibly shift between indexes:
+
+```
+~ item {
+    ~ rule {
+        ~ id   = "0RLDYTZZG0DRCJ8DHJTRGFQ6K76NP" -> (known after apply)
+        ~ name = "block_tor" -> "block_pastebin"
+      }
+  }
+~ item {
+    + rule {
+        + id     = "0RLDYTZZG0DRCJ8DHJTRGFQ6K76NP"
+        + name   = "block_tor"
+      }
+    - section {
+        - id   = "0SRC622HGTXJJFV5CP54J6EPNVRT2" -> null
+        - name = "engineering" -> null
+        ...
+```
+
+What actually happens on apply is one `CreateRule`. The plan overstates the change: it shows an index-by-index diff, not the operation.
+
+A no-op plan is clean (`No changes`). A reorder made in the UI shows as an update, and the next apply puts the order back.
+
+## Example
+
+`examples/option-a/main.tf` holds the target policy. Uncomment the `block_pastebin` item and run `terraform plan` to see the insert.

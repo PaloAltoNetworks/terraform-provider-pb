@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
+	"example.com/terraform-provider-orderpoc/internal/optiona"
 )
 
 const (
@@ -167,7 +168,9 @@ func (p *orderpocProvider) Configure(ctx context.Context, req provider.Configure
 
 // Each option registers its resources here as it is built.
 func (p *orderpocProvider) Resources(context.Context) []func() resource.Resource {
-	return nil
+	return []func() resource.Resource{
+		optiona.NewPolicyResource,
+	}
 }
 
 func (p *orderpocProvider) DataSources(context.Context) []func() datasource.DataSource {
