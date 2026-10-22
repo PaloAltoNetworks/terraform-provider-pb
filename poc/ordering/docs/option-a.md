@@ -45,6 +45,30 @@ The core path is several calls, so a failure part-way leaves the policy part-app
 
 A new rule is never live anywhere other than its final spot.
 
+## Reading the policy
+
+The real API has no call returning a policy as a tree. `GetSecurityPolicy` returns flat rows in evaluation order, paged at most 1000 per page, each rule carrying a reference to its section. Its rule rows are summaries with no controls. The mock matches that: `ListPolicy` returns the same flat, paged rows, and a rule's action, standing in for its controls, is only in `GetRule`.
+
+So the provider reads in three steps (`internal/policytree`, shared with the other options):
+1. page through `ListPolicy`;
+2. `GetRule` every rule for its content;
+3. rebuild the tree from the rows.
+
+What that costs, measured on the example policy:
+
+| When | Calls |
+| --- | --- |
+| Refresh (every `plan`) | one `ListPolicy` per 1000 rows, plus one `GetRule` per rule: 1 + 5 for the example |
+| Apply, core path | a full read before, a listing-only read before the moves, a full read after |
+
+The `GetRule` per rule is the main cost. A policy of 300 rules costs about 300 calls on every plan. A listing that included rule content, or a batch read, would remove it.
+
+Pages are separate reads, so a write landing between two of them can show a row twice or skip one. A rule can also move or be deleted between being listed and being fetched. The reader checks for all four cases: a repeated id, fewer rows than the first page's total, a rule fetched in a different section than it was listed in, and a rule gone by the time it is fetched. When it sees one it starts over, up to three times, and then fails the plan with "policy kept changing while it was being read". An insert and a delete that cancel each other out between two pages leave the row count unchanged, and are not detected.
+
+`page_size_cap` on the provider makes the mock return fewer rows per page, so a small policy spans several pages. `TestPolicyA_ReadsAcrossPages` runs a lifecycle and an import at two rows per page.
+
+One known gap in the mock: its sections have a `description`, which real sections do not.
+
 ## The plan
 
 The insert diff ripples, as Phase 0 predicted. Adding `block_pastebin` second in the six-item target policy produces a 74-line plan, with 49 changed lines. Every item after the insert renders as rewritten, and ids visibly shift between indexes:
@@ -73,4 +97,4 @@ A no-op plan is clean (`No changes`). A reorder made in the UI shows as an updat
 
 ## Example
 
-`examples/option-a/main.tf` holds the target policy. Uncomment the `block_pastebin` item and run `terraform plan` to see the insert.
+`examples/option-a/main.tf` holds the target policy, and `providers.tf` the provider setup. Uncomment the `block_pastebin` item and run `terraform plan` to see the insert.

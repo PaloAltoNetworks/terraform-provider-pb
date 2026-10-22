@@ -20,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
+	"example.com/terraform-provider-orderpoc/internal/policytree"
 )
 
 // Private state key holding the ids this resource created or adopted. An item
@@ -338,7 +339,7 @@ func (r *policyResource) applyAndRead(ctx context.Context, plan policyModel, pri
 	err := apply(r.client, name, plan, prior)
 	// Read back even on failure: whatever did get applied belongs in state,
 	// or the next plan would not know about it.
-	live, rerr := r.client.GetPolicy(name)
+	live, rerr := policytree.Read(r.client, name)
 	if rerr != nil {
 		diags.AddError("Reading policy after apply", rerr.Error())
 		return
@@ -357,7 +358,7 @@ func (r *policyResource) Read(ctx context.Context, req resource.ReadRequest, res
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	live, err := r.client.GetPolicy(state.Name.ValueString())
+	live, err := policytree.Read(r.client, state.Name.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Reading policy", err.Error())
 		return
@@ -379,7 +380,7 @@ func (r *policyResource) Delete(ctx context.Context, req resource.DeleteRequest,
 
 // ImportState adopts the whole policy: every item in it becomes managed.
 func (r *policyResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	live, err := r.client.GetPolicy(req.ID)
+	live, err := policytree.Read(r.client, req.ID)
 	if err != nil {
 		resp.Diagnostics.AddError("Reading policy", err.Error())
 		return

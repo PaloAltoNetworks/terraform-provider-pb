@@ -269,6 +269,44 @@ func TestPolicyA_Import(t *testing.T) {
 	})
 }
 
+// The real API pages its listing, so the provider must read a policy in
+// several calls. A cap of two rows per page makes this small policy span four
+// pages; every edit and an import must still come out right.
+func TestPolicyA_ReadsAcrossPages(t *testing.T) {
+	e := newEnv(t)
+	e.extraProvider = "  page_size_cap = 2\n"
+	full := policyA(e, nil, adm, tor, sectionA("engineering", github, ssh), deny)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{
+				Config: full,
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", "allow_admins,block_tor,[engineering:github,ssh_bastion],default_deny"),
+					func(*terraform.State) error {
+						raw, _ := readFile(e.callLog)
+						if strings.Count(raw, `"op":"ListPolicy"`) < 4 {
+							return fmt.Errorf("expected paged reads, call log:\n%s", raw)
+						}
+						return nil
+					},
+				),
+			},
+			{
+				Config:            full,
+				ResourceName:      "orderpoc_policy_a.web",
+				ImportState:       true,
+				ImportStateId:     "web",
+				ImportStateVerify: true,
+			},
+			{
+				Config: policyA(e, nil, tor, adm, sectionA("engineering", ssh, github), paste, deny),
+				Check:  e.checkOrder("web", "block_tor,allow_admins,[engineering:ssh_bastion,github],block_pastebin,default_deny"),
+			},
+		},
+	})
+}
+
 // With the replace-policy extension the same edit is one atomic call.
 func TestPolicyA_ReplacePolicyExtension(t *testing.T) {
 	ext := []mockapi.Extension{mockapi.ExtReplacePolicy}

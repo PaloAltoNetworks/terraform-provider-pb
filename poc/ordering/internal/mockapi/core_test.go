@@ -4,6 +4,7 @@
 package mockapi_test
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -47,7 +48,7 @@ func mustSection(t *testing.T, c *mockapi.Client, name string, at *mockapi.Place
 // order renders the policy as "a,b,[S:x,y],c" so tests read as the tree.
 func order(t *testing.T, c *mockapi.Client) string {
 	t.Helper()
-	p, err := c.GetPolicy(pol)
+	p, err := c.Snapshot(pol)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,16 +238,31 @@ func TestValidation(t *testing.T) {
 	}
 }
 
-func TestListOrderFlattensWithSectionIndexes(t *testing.T) {
+// rows pages through ListPolicy and returns every row.
+func rows(t *testing.T, c *mockapi.Client) []mockapi.OrderEntry {
+	t.Helper()
+	var out []mockapi.OrderEntry
+	cursor := ""
+	for {
+		page, err := c.ListPolicy(pol, cursor, mockapi.MaxPageSize)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, page.Items...)
+		if !page.HasNextPage {
+			return out
+		}
+		cursor = page.Cursor
+	}
+}
+
+func TestListPolicyIsFlatWithSectionRefs(t *testing.T) {
 	c := newClient(t)
 	mustRule(t, c, "a", bottom())
 	s := mustSection(t, c, "S", bottom())
 	mustRule(t, c, "x", &mockapi.Placement{Where: mockapi.Bottom, SectionID: s})
 	mustRule(t, c, "b", bottom())
-	got, err := c.ListOrder(pol)
-	if err != nil {
-		t.Fatal(err)
-	}
+	got := rows(t, c)
 	want := []struct {
 		name, typ string
 		idx       int
@@ -258,8 +274,69 @@ func TestListOrderFlattensWithSectionIndexes(t *testing.T) {
 	for i, w := range want {
 		g := got[i]
 		if g.Name != w.name || g.Type != w.typ || g.Index != w.idx || (g.SectionID != "") != w.inSection {
-			t.Errorf("entry %d: got %+v, want %+v", i, g, w)
+			t.Errorf("row %d: got %+v, want %+v", i, g, w)
 		}
+		if (g.Type == mockapi.TypeRule) != (g.Enabled != nil) {
+			t.Errorf("row %d: only rules carry enabled, got %+v", i, g)
+		}
+	}
+}
+
+func TestListPolicyPages(t *testing.T) {
+	c, _ := mockapi.New(mockapi.Options{DataFile: filepath.Join(t.TempDir(), "data.json"), PageSizeCap: 2})
+	for _, n := range []string{"a", "b", "c", "d", "e"} {
+		mustRule(t, c, n, bottom())
+	}
+	var names []string
+	cursor, pages := "", 0
+	for {
+		page, err := c.ListPolicy(pol, cursor, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages++
+		if (pages == 1) != (page.TotalCount != nil) {
+			t.Errorf("page %d: total count is reported on the first page only", pages)
+		}
+		if pages == 1 && *page.TotalCount != 5 {
+			t.Errorf("total count: got %d", *page.TotalCount)
+		}
+		for _, r := range page.Items {
+			names = append(names, r.Name)
+		}
+		if !page.HasNextPage {
+			break
+		}
+		cursor = page.Cursor
+	}
+	if pages != 3 || strings.Join(names, ",") != "a,b,c,d,e" {
+		t.Errorf("got %d pages: %v", pages, names)
+	}
+}
+
+func TestListPolicyLimits(t *testing.T) {
+	c := newClient(t)
+	for _, limit := range []int{-1, mockapi.MaxPageSize + 1} {
+		if _, err := c.ListPolicy(pol, "", limit); !errors.Is(err, mockapi.ErrInvalid) {
+			t.Errorf("limit %d: got %v", limit, err)
+		}
+	}
+	if _, err := c.ListPolicy(pol, "not-a-cursor", 0); !errors.Is(err, mockapi.ErrInvalid) {
+		t.Errorf("bad cursor: got %v", err)
+	}
+}
+
+// Listing carries no action, as the real rule summary carries no controls.
+func TestListPolicyLeavesContentToGetRule(t *testing.T) {
+	c := newClient(t)
+	id := mustRule(t, c, "a", nil)
+	raw, _ := json.Marshal(rows(t, c)[0])
+	if strings.Contains(string(raw), "allow") {
+		t.Errorf("listing row carries the action: %s", raw)
+	}
+	r, err := c.GetRule(pol, id)
+	if err != nil || r.Action != "allow" {
+		t.Errorf("got %+v, %v", r, err)
 	}
 }
 
@@ -272,7 +349,7 @@ func TestPersistsAcrossClients(t *testing.T) {
 		t.Fatal(err)
 	}
 	c2, _ := mockapi.New(mockapi.Options{DataFile: file})
-	p, err := c2.GetPolicy(pol)
+	p, err := c2.Snapshot(pol)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -312,7 +389,7 @@ func TestConcurrentWriteRejected(t *testing.T) {
 	if _, err := fast.CreateRule("another-policy", mockapi.RuleInput{Name: "x", Action: "allow"}, nil); err != nil {
 		t.Errorf("another policy must not be blocked: %v", err)
 	}
-	if _, err := fast.ListOrder(pol); err != nil {
+	if _, err := fast.ListPolicy(pol, "", 0); err != nil {
 		t.Errorf("reads must not be blocked: %v", err)
 	}
 	wg.Wait()
@@ -333,7 +410,7 @@ func TestAllowConcurrentWrites(t *testing.T) {
 		t.Errorf("got %v", err)
 	}
 	wg.Wait()
-	p, _ := fast.GetPolicy(pol)
+	p, _ := fast.Snapshot(pol)
 	if len(p.Items) != 2 {
 		t.Errorf("both writes must survive, got %d items", len(p.Items))
 	}

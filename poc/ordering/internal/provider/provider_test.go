@@ -15,7 +15,7 @@ import (
 
 // config builds a provider configuration value from the real schema, so the
 // test breaks if an attribute is renamed or retyped.
-func config(t *testing.T, extensions []string, delay *int64) tfsdk.Config {
+func config(t *testing.T, extensions []string, delay, pageCap *int64) tfsdk.Config {
 	t.Helper()
 	p := &orderpocProvider{}
 	var sresp fwprovider.SchemaResponse
@@ -36,12 +36,17 @@ func config(t *testing.T, extensions []string, delay *int64) tfsdk.Config {
 	} else {
 		delayVal = tftypes.NewValue(tftypes.Number, *delay)
 	}
+	capVal := tftypes.NewValue(tftypes.Number, nil)
+	if pageCap != nil {
+		capVal = tftypes.NewValue(tftypes.Number, *pageCap)
+	}
 	raw := tftypes.NewValue(typ, map[string]tftypes.Value{
 		"data_file":               tftypes.NewValue(tftypes.String, nil),
 		"call_log":                tftypes.NewValue(tftypes.String, nil),
 		"extensions":              ext,
 		"write_delay_ms":          delayVal,
 		"allow_concurrent_writes": tftypes.NewValue(tftypes.Bool, nil),
+		"page_size_cap":           capVal,
 	})
 	return tfsdk.Config{Schema: sresp.Schema, Raw: raw}
 }
@@ -58,21 +63,23 @@ func validate(t *testing.T, cfg tfsdk.Config) string {
 }
 
 func TestValidateConfig(t *testing.T) {
-	neg := int64(-1)
+	neg, zero := int64(-1), int64(0)
 	cases := []struct {
 		name    string
 		ext     []string
 		delay   *int64
+		pageCap *int64
 		wantErr string
 	}{
-		{"nothing set", nil, nil, ""},
-		{"known extensions", []string{"positions", "release-section-rules", "replace-policy"}, nil, ""},
-		{"unknown extension", []string{"positions", "teleport"}, nil, `"teleport" is not a mock API extension`},
-		{"negative delay", nil, &neg, "cannot be negative"},
+		{"nothing set", nil, nil, nil, ""},
+		{"known extensions", []string{"positions", "release-section-rules", "replace-policy"}, nil, nil, ""},
+		{"unknown extension", []string{"positions", "teleport"}, nil, nil, `"teleport" is not a mock API extension`},
+		{"negative delay", nil, &neg, nil, "cannot be negative"},
+		{"zero page size cap", nil, nil, &zero, "must be at least 1"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := validate(t, config(t, tc.ext, tc.delay))
+			got := validate(t, config(t, tc.ext, tc.delay, tc.pageCap))
 			if tc.wantErr == "" && got != "" {
 				t.Errorf("unexpected error: %s", got)
 			}

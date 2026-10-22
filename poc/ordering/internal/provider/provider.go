@@ -45,6 +45,7 @@ type providerModel struct {
 	Extensions            types.Set    `tfsdk:"extensions"`
 	WriteDelayMs          types.Int64  `tfsdk:"write_delay_ms"`
 	AllowConcurrentWrites types.Bool   `tfsdk:"allow_concurrent_writes"`
+	PageSizeCap           types.Int64  `tfsdk:"page_size_cap"`
 }
 
 func (p *orderpocProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -83,6 +84,11 @@ func (p *orderpocProvider) Schema(_ context.Context, _ provider.SchemaRequest, r
 					"progress, and so does the mock by default. Set to `true` to lift that.",
 				Optional: true,
 			},
+			"page_size_cap": schema.Int64Attribute{
+				MarkdownDescription: "Most rows the mock returns per page of the policy listing, whatever the provider asks for. " +
+					"Unset means the real API's maximum (1000). Set it low to make a small policy span several pages.",
+				Optional: true,
+			},
 		},
 	}
 }
@@ -97,6 +103,9 @@ func (p *orderpocProvider) ValidateConfig(ctx context.Context, req provider.Vali
 	}
 	if !cfg.WriteDelayMs.IsNull() && !cfg.WriteDelayMs.IsUnknown() && cfg.WriteDelayMs.ValueInt64() < 0 {
 		resp.Diagnostics.AddAttributeError(path.Root("write_delay_ms"), "Invalid write delay", "write_delay_ms cannot be negative.")
+	}
+	if !cfg.PageSizeCap.IsNull() && !cfg.PageSizeCap.IsUnknown() && cfg.PageSizeCap.ValueInt64() < 1 {
+		resp.Diagnostics.AddAttributeError(path.Root("page_size_cap"), "Invalid page size cap", "page_size_cap must be at least 1.")
 	}
 	if cfg.Extensions.IsNull() || cfg.Extensions.IsUnknown() {
 		return
@@ -130,6 +139,7 @@ func (p *orderpocProvider) Configure(ctx context.Context, req provider.Configure
 		"extensions":              cfg.Extensions.IsUnknown(),
 		"write_delay_ms":          cfg.WriteDelayMs.IsUnknown(),
 		"allow_concurrent_writes": cfg.AllowConcurrentWrites.IsUnknown(),
+		"page_size_cap":           cfg.PageSizeCap.IsUnknown(),
 	} {
 		if unknown {
 			resp.Diagnostics.AddAttributeError(path.Root(attr), "Unknown provider setting",
@@ -145,6 +155,7 @@ func (p *orderpocProvider) Configure(ctx context.Context, req provider.Configure
 		CallLog:               firstNonEmpty(cfg.CallLog.ValueString(), os.Getenv(envCallLog)),
 		WriteDelay:            time.Duration(cfg.WriteDelayMs.ValueInt64()) * time.Millisecond,
 		AllowConcurrentWrites: cfg.AllowConcurrentWrites.ValueBool(),
+		PageSizeCap:           int(cfg.PageSizeCap.ValueInt64()),
 	}
 	if !cfg.Extensions.IsNull() {
 		var names []string

@@ -1,17 +1,17 @@
 resource "orderpoc_policy_a" "web" {
   name = "web-access"
 
-  item { # block_tor
-    rule {
-      name   = "block_tor"
-      action = "block"
-    }
-  }
-
   item { # allow_admins
     rule {
       name   = "allow_admins"
       action = "allow"
+    }
+  }
+
+  item { # block_tor
+    rule {
+      name   = "block_tor"
+      action = "block"
     }
   }
 

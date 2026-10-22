@@ -28,6 +28,8 @@ var factories = map[string]func() (tfprotov6.ProviderServer, error){
 type env struct {
 	file, callLog string
 	client        *mockapi.Client
+	// Extra provider block lines, e.g. "  page_size_cap = 2\n".
+	extraProvider string
 }
 
 func newEnv(t *testing.T, ext ...mockapi.Extension) env {
@@ -47,13 +49,13 @@ func (e env) provider(ext ...mockapi.Extension) string {
 	for _, x := range ext {
 		quoted = append(quoted, fmt.Sprintf("%q", x))
 	}
-	return fmt.Sprintf("provider \"orderpoc\" {\n  data_file  = %q\n  call_log   = %q\n  extensions = [%s]\n}\n",
-		e.file, e.callLog, strings.Join(quoted, ", "))
+	return fmt.Sprintf("provider \"orderpoc\" {\n  data_file  = %q\n  call_log   = %q\n  extensions = [%s]\n%s}\n",
+		e.file, e.callLog, strings.Join(quoted, ", "), e.extraProvider)
 }
 
 // order renders a live policy as "a,b,[S:x,y],c".
 func (e env) order(policy string) (string, error) {
-	p, err := e.client.GetPolicy(policy)
+	p, err := e.client.Snapshot(policy)
 	if err != nil {
 		return "", err
 	}
@@ -87,10 +89,17 @@ func (e env) checkOrder(policy, want string) resource.TestCheckFunc {
 
 // idOf finds a live item's id by name, anywhere in the policy.
 func (e env) idOf(policy, name string) string {
-	es, _ := e.client.ListOrder(policy)
-	for _, x := range es {
-		if x.Name == name {
-			return x.ID
+	p, _ := e.client.Snapshot(policy)
+	for _, it := range p.Items {
+		if it.Name() == name {
+			return it.ID()
+		}
+		if it.Section != nil {
+			for _, r := range it.Section.Rules {
+				if r.Name == name {
+					return r.ID
+				}
+			}
 		}
 	}
 	return ""

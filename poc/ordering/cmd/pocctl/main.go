@@ -145,7 +145,7 @@ func cmdList(c *mockapi.Client, args []string, out io.Writer) error {
 	if err := fs.Parse(flags); err != nil {
 		return err
 	}
-	p, err := c.GetPolicy(pos[0])
+	p, err := c.Snapshot(pos[0])
 	if err != nil {
 		return err
 	}

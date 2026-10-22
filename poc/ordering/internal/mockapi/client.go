@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strconv"
 	"time"
 )
 
@@ -39,6 +40,10 @@ type Options struct {
 	// The real API rejects a write while another write to the same policy is
 	// in progress. True lifts that, for runs that want to ignore it.
 	AllowConcurrentWrites bool
+	// Most rows ListPolicy returns per page, whatever limit the caller asks
+	// for. 0 means no cap beyond the real API's. Tests set it low to force
+	// paging.
+	PageSizeCap int
 }
 
 type Client struct {
@@ -123,43 +128,89 @@ func (c *Client) ListPolicies() ([]string, error) {
 	return names, err
 }
 
-// GetPolicy returns a copy of the whole tree. A policy nobody wrote to yet is
-// empty and manually ordered, as a fresh tenant policy is.
-func (c *Client) GetPolicy(policy string) (Policy, error) {
+// Snapshot returns a copy of the stored tree. It is NOT an API call: the real
+// API has no single read of a whole policy, so a provider must use ListPolicy
+// and GetRule. Snapshot exists for tests and pocctl to inspect the mock's
+// storage directly, and is not recorded in the call log. A policy nobody wrote
+// to yet is empty and manually ordered, as a fresh tenant policy is.
+func (c *Client) Snapshot(policy string) (Policy, error) {
 	var out Policy
 	err := c.read(func(s *state) error {
 		out = clonePolicy(s.policy(policy))
 		return nil
 	})
-	c.record("GetPolicy", policy, tierCore, err)
 	return out, err
 }
 
-// ListOrder is the flattened policy in evaluation order.
-func (c *Client) ListOrder(policy string) ([]OrderEntry, error) {
-	var out []OrderEntry
+// Page sizes of the real GetSecurityPolicy: limit defaults to 100 and may be
+// at most 1000.
+const (
+	DefaultPageSize = 100
+	MaxPageSize     = 1000
+)
+
+// ListPolicy is the real GetSecurityPolicy: the policy as flat rows in
+// evaluation order, one page at a time. Each page is read separately, so a
+// write between two pages shows up in the later one only, as it can on the
+// real API. cursor "" starts from the beginning; limit 0 means the default.
+func (c *Client) ListPolicy(policy, cursor string, limit int) (Page, error) {
+	var out Page
 	err := c.read(func(s *state) error {
-		out = flatten(s.policy(policy))
+		switch {
+		case limit == 0:
+			limit = DefaultPageSize
+		case limit < 1 || limit > MaxPageSize:
+			return fmt.Errorf("%w: limit must be between 1 and %d, got %d", ErrInvalid, MaxPageSize, limit)
+		}
+		if c.opts.PageSizeCap > 0 && limit > c.opts.PageSizeCap {
+			limit = c.opts.PageSizeCap
+		}
+		offset := 0
+		if cursor != "" {
+			n, err := strconv.Atoi(cursor)
+			if err != nil || n < 0 {
+				return fmt.Errorf("%w: cursor %q", ErrInvalid, cursor)
+			}
+			offset = n
+		}
+		rows := flatten(s.policy(policy))
+		if cursor == "" {
+			total := len(rows)
+			out.TotalCount = &total
+		}
+		end := min(offset+limit, len(rows))
+		out.Items = []OrderEntry{}
+		if offset < end {
+			out.Items = rows[offset:end]
+		}
+		if end < len(rows) {
+			out.HasNextPage = true
+			out.Cursor = strconv.Itoa(end)
+		}
 		return nil
 	})
-	c.record("ListOrder", policy, tierCore, err)
+	c.record("ListPolicy", policy, tierCore, err)
 	return out, err
 }
 
 func flatten(p *Policy) []OrderEntry {
 	out := []OrderEntry{}
 	idx := 0
-	for _, it := range p.Items {
+	rule := func(r Rule, sectionID string) OrderEntry {
 		idx++
+		enabled := r.Enabled
+		return OrderEntry{Type: TypeRule, ID: r.ID, Name: r.Name, Description: r.Description, Index: idx, Enabled: &enabled, SectionID: sectionID, Position: r.Position}
+	}
+	for _, it := range p.Items {
 		if it.Section != nil {
-			out = append(out, OrderEntry{Type: TypeSection, ID: it.Section.ID, Name: it.Section.Name, Index: idx, Position: it.Section.Position})
+			idx++
+			out = append(out, OrderEntry{Type: TypeSection, ID: it.Section.ID, Name: it.Section.Name, Description: it.Section.Description, Index: idx, Position: it.Section.Position})
 			for _, r := range it.Section.Rules {
-				idx++
-				out = append(out, OrderEntry{Type: TypeRule, ID: r.ID, Name: r.Name, Index: idx, SectionID: it.Section.ID, Position: r.Position})
+				out = append(out, rule(r, it.Section.ID))
 			}
 			continue
 		}
-		out = append(out, OrderEntry{Type: TypeRule, ID: it.Rule.ID, Name: it.Rule.Name, Index: idx, Position: it.Rule.Position})
+		out = append(out, rule(*it.Rule, ""))
 	}
 	return out
 }

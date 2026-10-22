@@ -118,15 +118,37 @@ type Move struct {
 	Target  Placement
 }
 
-// OrderEntry is one row of the flattened policy, like the real API's list call.
-// Index runs 1..N across the whole policy, sections and their rules included.
+// OrderEntry is one row of the flat policy listing, shaped like an item of the
+// real GetSecurityPolicy response (RestrictedPolicyItem): sections and rules in
+// one ordered list, each rule pointing at its section. Index runs 1..N across
+// the whole policy, sections and their rules included (the real API calls it
+// "position").
+//
+// Like the real rule summary, a row carries no action: reading that takes a
+// GetRule per rule.
 type OrderEntry struct {
-	Type      string `json:"type"`
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Index     int    `json:"index"`
+	Type        string `json:"type"`
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Index       int    `json:"index"`
+	// Rules only. The real API reports it as mode active/disabled.
+	Enabled *bool `json:"enabled,omitempty"`
+	// Rules only; "" at the top level.
 	SectionID string `json:"section_id,omitempty"`
-	Position  *int64 `json:"position,omitempty"`
+	// The stored sparse position. Only set with ExtPositions.
+	Position *int64 `json:"position,omitempty"`
+}
+
+// Page is one page of ListPolicy, with the real API's pageInfo fields.
+type Page struct {
+	Items       []OrderEntry
+	HasNextPage bool
+	// Opaque; pass it back to get the next page. "" when there is none.
+	Cursor string
+	// Total number of rows across all pages. Set on the first page only, as
+	// the real API does by default.
+	TotalCount *int
 }
 
 // RuleView is a rule plus where it currently sits.

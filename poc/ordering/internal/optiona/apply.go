@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
+	"example.com/terraform-provider-orderpoc/internal/policytree"
 )
 
 // apply makes the live policy match the planned tree. prior is the state
@@ -49,7 +50,8 @@ func tree(plan policyModel) []mockapi.TreeItem {
 //     placement directive, so a new rule is never live anywhere else.
 //  6. Delete removed sections, which are empty by now.
 func applyCore(c *mockapi.Client, policy string, plan policyModel, prior *policyModel) error {
-	live, err := c.GetPolicy(policy)
+	// Full read: step 3 compares rule content.
+	live, err := policytree.Read(c, policy)
 	if err != nil {
 		return err
 	}
@@ -120,8 +122,8 @@ func applyCore(c *mockapi.Client, policy string, plan policyModel, prior *policy
 		}
 	}
 
-	// 4.
-	live, err = c.GetPolicy(policy)
+	// 4. Moves need only the order, not rule content.
+	live, err = policytree.ReadLayout(c, policy)
 	if err != nil {
 		return err
 	}
@@ -273,7 +275,7 @@ func index(p mockapi.Policy) (map[string]*mockapi.Rule, map[string]*mockapi.Sect
 // deleteManaged removes every item the state lists, rules first, so sections
 // are empty when their turn comes. Items it never managed stay.
 func deleteManaged(c *mockapi.Client, policy string, state policyModel) error {
-	live, err := c.GetPolicy(policy)
+	live, err := policytree.ReadLayout(c, policy)
 	if err != nil {
 		return err
 	}

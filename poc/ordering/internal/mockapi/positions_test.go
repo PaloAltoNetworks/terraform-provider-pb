@@ -55,9 +55,9 @@ func TestInsertInGapTouchesNothingElse(t *testing.T) {
 	c := newClient(t, mockapi.ExtPositions)
 	ruleAt(t, c, "a", "", 10)
 	ruleAt(t, c, "b", "", 20)
-	before, _ := c.ListOrder(pol)
+	before := rows(t, c)
 	ruleAt(t, c, "new", "", 15)
-	after, _ := c.ListOrder(pol)
+	after := rows(t, c)
 	if got := order(t, c); got != "a,new,b" {
 		t.Fatalf("got %s", got)
 	}
@@ -187,7 +187,7 @@ func TestConvertNumbersInCurrentOrder(t *testing.T) {
 	if err := c.ConvertToPositionOrdering(pol); err != nil {
 		t.Fatal(err)
 	}
-	es, _ := c.ListOrder(pol)
+	es := rows(t, c)
 	var got []string
 	for _, e := range es {
 		got = append(got, e.Name+"="+itoa(*e.Position))
@@ -205,7 +205,7 @@ func TestReleaseRulesInPositionedPolicy(t *testing.T) {
 	if err := c.DeleteSection(pol, s); err != nil {
 		t.Fatal(err)
 	}
-	r, _ := c.ListOrder(pol)
+	r := rows(t, c)
 	if order(t, c) != "a,x" || *r[1].Position != 20 {
 		t.Errorf("released rule goes after the last top-level item: %s, %+v", order(t, c), r)
 	}
