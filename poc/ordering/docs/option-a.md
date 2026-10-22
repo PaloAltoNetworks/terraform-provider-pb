@@ -7,18 +7,11 @@
 - **Identity by name.** The `item` list is matched by index, so the framework cannot tell that the rule now at index 3 is the rule that was at index 2. `ModifyPlan` matches every planned rule and section to its state entry by `name` and copies the id across. Kept items therefore keep their id, and only new ones show `(known after apply)`. Names must be unique within the policy, which `ValidateConfig` checks.
 - **Rename is replace.** Because the name is the identity, renaming a rule deletes it and creates a new one with a new id. Avoiding that would need a separate user-chosen `key` attribute on every rule.
 - **A schema workaround.** The framework enforces `Required` inside a `SingleNestedBlock` even when the block is absent. `item { section {...} }` then fails with "missing rule.name". The `rule` block directly under `item` therefore declares its attributes optional, and `ValidateConfig` checks presence instead. The error a user sees is the same.
-- **Full ownership via private state.** The ids the resource created or adopted are kept in Terraform's private state. A rule made in the UI shows up on refresh without being in that list, and the plan fails naming it:
+- **Authoritative over the whole policy.** `Read` puts every live item in state, so a rule made in the UI and not declared simply shows in the next plan as a removal, and the apply deletes it. This is the usual Terraform pattern for a resource that owns a whole collection (inline `ingress` rules on `aws_security_group`, `google_project_iam_policy`). There is no private state and no extra attribute. Declaring the rule instead adopts it by name, keeping the id the UI gave it, whether or not it already sits in the declared spot.
 
-```
-Error: Policy has items this configuration does not declare
+  The risk is a reviewer missing the removal. In A's plan, a removal in the middle ripples through every later item just as an insert does, so it can be easy to miss.
 
-This resource owns the whole policy, and these were added outside Terraform:
-  rule "ui_rule" (0RL2NXD1EVDVQP3C549QAPCGGF9DB)
-Add them to the configuration where they belong (matched by name), or delete
-them in the UI.
-```
-
-Declaring it in the configuration adopts it, and it keeps the id the UI gave it.
+  **Deferred, to consider later:** failing the plan on undeclared items instead of deleting them. That needs the resource to remember which ids it manages. The first attempt kept them in private state, which broke adopting an item that already sits in its declared spot: the plan is empty, so the record never updates. Making it work needs an extra computed attribute whose only job is to force a diff, or another way to record adoption. For now A uses the conventional behaviour. Revisit this if a UI-made rule being deleted by a plan a reviewer approved without noticing proves too risky.
 
 ## API calls per edit (today's API, no extensions)
 
@@ -31,7 +24,12 @@ Taken from the call log, writes only:
 | Move a rule into a section | `Move` once |
 | Edit a rule's content | `UpdateRule` once |
 | Delete a section, keep its rule | `Move` (rule out), then `DeleteSection`: **one apply** |
+| Delete a section with its rules | `DeleteRule` per rule, then `DeleteSection`: **one apply** |
+| Delete a section, keeping one of its rules and deleting another | `DeleteRule`, `Move`, `DeleteSection`: **one apply** |
+| Destroy the resource while a section still has rules | rules first, then sections: **one apply** |
 | No change | none |
+
+The API refuses to delete a section that still holds rules, and none of the above hits that, with no API extension. Because A is one resource, it chooses the order of its own calls: rules are deleted or moved out before their section is deleted. Option B cannot do that across resources, because Terraform orders them, so B handles it inside the section resource's `Delete` (see the plan). `TestPolicyA_DeletingSections` covers every row above.
 
 With the `replace-policy` extension, every edit is a single `ReplacePolicy` call, which makes the whole change atomic.
 

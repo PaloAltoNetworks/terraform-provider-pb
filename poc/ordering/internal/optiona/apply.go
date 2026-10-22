@@ -10,9 +10,11 @@ import (
 	"example.com/terraform-provider-orderpoc/internal/policytree"
 )
 
-// apply makes the live policy match the planned tree. prior is the state
-// before this apply (nil on create): only ids it lists are ever deleted, so an
-// item the resource never managed is never touched.
+// apply makes the live policy match the planned tree. prior is the refreshed
+// state before this apply (nil on create). Read puts every live item in state,
+// so an item made outside Terraform and not declared is in prior but not in
+// plan, and is deleted like any other removed item: the resource is
+// authoritative over the whole policy.
 func apply(c *mockapi.Client, policy string, plan policyModel, prior *policyModel) error {
 	if c.Enabled(mockapi.ExtReplacePolicy) {
 		_, err := c.ReplacePolicy(policy, tree(plan))
@@ -273,7 +275,8 @@ func index(p mockapi.Policy) (map[string]*mockapi.Rule, map[string]*mockapi.Sect
 }
 
 // deleteManaged removes every item the state lists, rules first, so sections
-// are empty when their turn comes. Items it never managed stay.
+// are empty when their turn comes. An item created after the last refresh is
+// not in state and stays.
 func deleteManaged(c *mockapi.Client, policy string, state policyModel) error {
 	live, err := policytree.ReadLayout(c, policy)
 	if err != nil {

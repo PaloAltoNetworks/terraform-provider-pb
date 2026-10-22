@@ -164,41 +164,148 @@ func TestPolicyA_Lifecycle(t *testing.T) {
 	})
 }
 
-func TestPolicyA_UnmanagedItemFailsPlan(t *testing.T) {
+// The API refuses to delete a section that still holds rules. Option A is one
+// resource, so it orders its own calls and never hits that: these are the
+// section-delete cases option B has to solve across separate resources.
+func TestPolicyA_DeletingSections(t *testing.T) {
+	e := newEnv(t)
+	ext := []mockapi.Extension(nil)
+	start := policyA(e, ext, adm, sectionA("engineering", github, ssh), sectionA("contractors", cwebIn), deny)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy: func(*terraform.State) error {
+			if got, _ := e.order("web"); got != "" {
+				return fmt.Errorf("destroy left %s", got)
+			}
+			return nil
+		},
+		Steps: []resource.TestStep{
+			{
+				Config: start,
+				Check:  e.checkOrder("web", "allow_admins,[engineering:github,ssh_bastion],[contractors:contractor_web],default_deny"),
+			},
+			{
+				// Delete a section together with its rules: one apply. Rules go
+				// first, so the section is empty when its turn comes.
+				PreConfig: e.truncate(),
+				Config:    policyA(e, ext, adm, sectionA("contractors", cwebIn), deny),
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", "allow_admins,[contractors:contractor_web],default_deny"),
+					e.checkWrites(t, "DeleteRule/core", "DeleteRule/core", "DeleteSection/core"),
+				),
+			},
+			{
+				// Both at once: of the section's rules one is deleted and one
+				// is kept at the top level, and the section goes. Still one apply.
+				PreConfig: func() {
+					e.truncate()()
+					if _, err := e.client.CreateRule("web", mockapi.RuleInput{Name: "contractor_ssh", Action: "allow", Enabled: true},
+						&mockapi.Placement{Where: mockapi.Bottom, SectionID: e.idOf("web", "contractors")}); err != nil {
+						t.Fatal(err)
+					}
+				},
+				// The UI-made rule is declared here so it is adopted; deleting
+				// it is part of the change under test.
+				Config: policyA(e, ext, adm, sectionA("contractors", cwebIn, [2]string{"contractor_ssh", "allow"}), deny),
+				Check:  e.checkOrder("web", "allow_admins,[contractors:contractor_web,contractor_ssh],default_deny"),
+			},
+			{
+				PreConfig: e.truncate(),
+				Config:    policyA(e, ext, adm, cweb, deny),
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", "allow_admins,contractor_web,default_deny"),
+					e.checkWrites(t, "DeleteRule/core", "Move/core", "DeleteSection/core"),
+				),
+			},
+			{
+				// Leave a non-empty section in place for CheckDestroy: destroying
+				// the resource must empty it before deleting it.
+				Config: policyA(e, ext, adm, sectionA("engineering", github, ssh), deny),
+				Check:  e.checkOrder("web", "allow_admins,[engineering:github,ssh_bastion],default_deny"),
+			},
+		},
+	})
+}
+
+// The resource is authoritative: a rule made outside Terraform is in the
+// refreshed state, so if the configuration does not declare it the plan
+// removes it, visibly, like any other undeclared item.
+func TestPolicyA_UndeclaredItemIsPlannedForDeletion(t *testing.T) {
 	e := newEnv(t)
 	cfg := policyA(e, nil, adm, deny)
-	var uiID string
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
 		Steps: []resource.TestStep{
 			{Config: cfg},
 			{
-				// Someone adds a rule in the UI.
 				PreConfig: func() {
-					r, err := e.client.CreateRule("web", mockapi.RuleInput{Name: "ui_rule", Action: "allow", Enabled: true}, &mockapi.Placement{Where: mockapi.Bottom})
-					if err != nil {
+					e.truncate()()
+					if _, err := e.client.CreateRule("web", mockapi.RuleInput{Name: "ui_rule", Action: "allow", Enabled: true}, &mockapi.Placement{Where: mockapi.Bottom}); err != nil {
 						t.Fatal(err)
 					}
-					uiID = r.ID
 				},
-				Config:      cfg,
-				ExpectError: regexp.MustCompile(`(?s)added outside Terraform.*rule "ui_rule"`),
-			},
-			{
-				// Declaring it adopts it, keeping the id the UI gave it.
-				Config: policyA(e, nil, adm, ruleA("ui_rule", "allow"), deny),
+				Config: cfg,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_policy_a.web", plancheck.ResourceActionUpdate),
+				}},
 				Check: resource.ComposeTestCheckFunc(
-					e.checkOrder("web", "allow_admins,ui_rule,default_deny"),
-					func(*terraform.State) error {
-						if got := e.idOf("web", "ui_rule"); got != uiID {
-							return fmt.Errorf("adopted rule changed id from %s to %s", uiID, got)
-						}
-						return nil
-					},
+					e.checkOrder("web", "allow_admins,default_deny"),
+					e.checkWrites(t, "DeleteRule/core"),
 				),
 			},
 		},
 	})
+}
+
+// Declaring a rule made outside Terraform adopts it by name, keeping the id
+// the UI gave it, whether or not the declared spot is where it already sits.
+func TestPolicyA_AdoptKeepsID(t *testing.T) {
+	cases := map[string]struct {
+		items []string
+		order string
+	}{
+		// In place: nothing to apply. This once failed, when ownership was
+		// tracked in private state and a no-op plan never recorded adoption.
+		"in place": {[]string{adm, deny, ruleA("ui_rule", "allow")}, "allow_admins,default_deny,ui_rule"},
+		"moved":    {[]string{adm, ruleA("ui_rule", "allow"), deny}, "allow_admins,ui_rule,default_deny"},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			e := newEnv(t)
+			adopted := policyA(e, nil, tc.items...)
+			var uiID string
+			resource.UnitTest(t, resource.TestCase{
+				ProtoV6ProviderFactories: factories,
+				Steps: []resource.TestStep{
+					{Config: policyA(e, nil, adm, deny)},
+					{
+						PreConfig: func() {
+							r, err := e.client.CreateRule("web", mockapi.RuleInput{Name: "ui_rule", Action: "allow", Enabled: true}, &mockapi.Placement{Where: mockapi.Bottom})
+							if err != nil {
+								t.Fatal(err)
+							}
+							uiID = r.ID
+						},
+						Config: adopted,
+						Check: resource.ComposeTestCheckFunc(
+							e.checkOrder("web", tc.order),
+							func(*terraform.State) error {
+								if got := e.idOf("web", "ui_rule"); got != uiID {
+									return fmt.Errorf("adopted rule changed id from %s to %s", uiID, got)
+								}
+								return nil
+							},
+						),
+					},
+					{
+						// Adopted: removing it from the configuration deletes it.
+						Config: policyA(e, nil, adm, deny),
+						Check:  e.checkOrder("web", "allow_admins,default_deny"),
+					},
+				},
+			})
+		})
+	}
 }
 
 func TestPolicyA_DriftIsShownAndReverted(t *testing.T) {

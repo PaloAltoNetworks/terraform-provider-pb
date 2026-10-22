@@ -8,7 +8,7 @@ This document is the gate before any Go code is written. It shows what the `.tf`
 - **Option A**: one policy resource holds every rule and section, and their order is the order they are written in. There are no numbers.
 - **Option B**: every rule is its own resource. Each section resource lists its own rules in order, and one top-level order resource lists the top-level rules and sections in order. There are no numbers.
 - **Option C**: every rule and section is its own resource, and each one carries its own sparse position number (10, 20, 30…). There is no separate ordering resource.
-- **Full ownership**: whatever resource orders a container must list *every* item in it, so an item it does not list is drift. This applies to A and B. C has no resource that sees a whole container.
+- **Full ownership**: whatever resource orders a container must list *every* item in it, so an item it does not list is drift. This applies to A and B. A deletes such an item; B fails the plan naming it. C has no resource that sees a whole container.
 - **Real API today**: rules and sections are created, updated and deleted one at a time. Order is changed by one atomic `PATCH /v1/policy/<type>/positions` carrying up to 100 moves. Create also accepts an optional placement directive (see the section READMEs). Deleting a section that still has rules is rejected (see the sweepers' "Rules go first" comment). Concurrent writes to the same policy are rejected (see the policypositions README).
 - **Plan matching**: when Terraform renders a diff of a collection, it has to pair old elements with new ones. How it pairs them depends on the collection type, and that choice decides whether a one-line edit shows as one line or as half the policy changing.
 - **Unknown at plan**: an id from a resource created in the same apply is `(known after apply)` during plan. A map key that is unknown makes the *whole* map unknown, so server ids can never be map keys.
@@ -430,7 +430,7 @@ The function only hides the sorting logic, which is ugly in raw HCL. It needs Te
 - **C:** every rule write is a policy write, so it is the most exposed of the three, unless the extended API accepts concurrent writes.
 
 **Items nobody declared** (made in the UI).
-- **A:** drift: the plan errors and names them.
+- **A:** authoritative: an undeclared item shows in the plan as a removal, and the apply deletes it. Declaring it adopts it. (Implementation found the plan-error version needed hidden bookkeeping; see `option-a.md`.)
 - **B:** each container's resource sees its own container, so an unlisted item is a plan error that names it.
 - **C:** nothing owns a container, so an item made in the UI just exists with its own number and Terraform never notices. C is a subset model by nature, like today's resource.
 
@@ -467,7 +467,7 @@ The function only hides the sorting logic, which is ugly in raw HCL. It needs Te
 | Mistakes caught at plan | priorities only | all | within each resource | per resource; ties at plan where possible, else at apply |
 | Rename keeps the server id | yes | no, unless an extra `key` attribute | yes | yes |
 | Split across teams or modules | yes | no | per section | per rule |
-| Unmanaged items | ignored (subset) | plan error | plan error | ignored (subset) |
+| Unmanaged items | ignored (subset) | planned for deletion | plan error | ignored (subset) |
 | Delete section, keep rules | two applies | one apply | one apply | two applies, or API extension |
 | New rule briefly in the wrong place | yes | no | yes | no (native) |
 | Concurrent policy writes | many resources | one resource | several resources | every rule |

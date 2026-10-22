@@ -103,7 +103,7 @@ func knownID(v types.String) string {
 	return v.ValueString()
 }
 
-// ids lists every rule and section id in a model, for private state.
+// ids lists every rule and section id in a model.
 func (m policyModel) ids() []string {
 	var out []string
 	for _, it := range m.Item {

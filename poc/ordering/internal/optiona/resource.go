@@ -7,9 +7,7 @@ package optiona
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -22,10 +20,6 @@ import (
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
 	"example.com/terraform-provider-orderpoc/internal/policytree"
 )
-
-// Private state key holding the ids this resource created or adopted. An item
-// in the live policy that is not among them was made outside Terraform.
-const privateManaged = "managed_ids"
 
 var (
 	_ resource.ResourceWithConfigure      = &policyResource{}
@@ -197,15 +191,13 @@ func (r *policyResource) ValidateConfig(ctx context.Context, req resource.Valida
 	}
 }
 
-// ModifyPlan does two things:
+// ModifyPlan keeps ids. A list is matched by index, so the framework cannot
+// tell that the rule now at index 3 is the one that was at index 2; matching
+// by name gives every kept rule its old id and leaves only new ones unknown.
 //
-//   - Keeps ids. A list is matched by index, so the framework cannot tell that
-//     the rule now at index 3 is the one that was at index 2; matching by name
-//     gives every kept rule its old id and leaves only new ones unknown.
-//   - Enforces full ownership. A rule or section someone made outside
-//     Terraform is in the refreshed state but not in managed_ids; unless the
-//     configuration now declares it, the plan fails naming it rather than
-//     quietly planning to delete it.
+// Ownership needs nothing here: the resource is authoritative. Read puts every
+// live item in state, so one made outside Terraform and not declared simply
+// plans as a removal, and declaring it (by name) adopts it with its id.
 func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() {
 		return
@@ -270,40 +262,6 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		plan.ID = plan.Name
 	}
 
-	if state != nil {
-		managed := map[string]bool{}
-		for _, id := range readManaged(ctx, req.Private, &resp.Diagnostics) {
-			managed[id] = true
-		}
-		planned := map[string]bool{}
-		for _, id := range plan.ids() {
-			planned[id] = true
-		}
-		var strays []string
-		for _, it := range state.Item {
-			check := func(kind, id, name string) {
-				if !managed[id] && !planned[id] {
-					strays = append(strays, fmt.Sprintf("%s %q (%s)", kind, name, id))
-				}
-			}
-			if it.Rule != nil {
-				check("rule", it.Rule.ID.ValueString(), it.Rule.Name.ValueString())
-				continue
-			}
-			check("section", it.Section.ID.ValueString(), it.Section.Name.ValueString())
-			for _, rm := range it.Section.Rule {
-				check("rule", rm.ID.ValueString(), rm.Name.ValueString())
-			}
-		}
-		if len(strays) > 0 {
-			resp.Diagnostics.AddError("Policy has items this configuration does not declare",
-				"This resource owns the whole policy, and these were added outside Terraform:\n  "+
-					strings.Join(strays, "\n  ")+
-					"\nAdd them to the configuration where they belong (matched by name), or delete them in the UI.")
-			return
-		}
-	}
-
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
 }
 
@@ -313,7 +271,7 @@ func (r *policyResource) Create(ctx context.Context, req resource.CreateRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	r.applyAndRead(ctx, plan, nil, &resp.State, resp.Private, &resp.Diagnostics)
+	r.applyAndRead(ctx, plan, nil, &resp.State, &resp.Diagnostics)
 }
 
 func (r *policyResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -323,18 +281,14 @@ func (r *policyResource) Update(ctx context.Context, req resource.UpdateRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	r.applyAndRead(ctx, plan, &prior, &resp.State, resp.Private, &resp.Diagnostics)
-}
-
-type privateSetter interface {
-	SetKey(ctx context.Context, key string, value []byte) diag.Diagnostics
+	r.applyAndRead(ctx, plan, &prior, &resp.State, &resp.Diagnostics)
 }
 
 type stateSetter interface {
 	Set(ctx context.Context, val any) diag.Diagnostics
 }
 
-func (r *policyResource) applyAndRead(ctx context.Context, plan policyModel, prior *policyModel, state stateSetter, private privateSetter, diags *diag.Diagnostics) {
+func (r *policyResource) applyAndRead(ctx context.Context, plan policyModel, prior *policyModel, state stateSetter, diags *diag.Diagnostics) {
 	name := plan.Name.ValueString()
 	err := apply(r.client, name, plan, prior)
 	// Read back even on failure: whatever did get applied belongs in state,
@@ -346,7 +300,6 @@ func (r *policyResource) applyAndRead(ctx context.Context, plan policyModel, pri
 	}
 	got := modelFromPolicy(live)
 	diags.Append(state.Set(ctx, &got)...)
-	diags.Append(writeManaged(ctx, private, got.ids())...)
 	if err != nil {
 		diags.AddError("Applying policy "+name, err.Error())
 	}
@@ -378,7 +331,7 @@ func (r *policyResource) Delete(ctx context.Context, req resource.DeleteRequest,
 	}
 }
 
-// ImportState adopts the whole policy: every item in it becomes managed.
+// ImportState adopts the whole policy, every item in it.
 func (r *policyResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	live, err := policytree.Read(r.client, req.ID)
 	if err != nil {
@@ -387,32 +340,4 @@ func (r *policyResource) ImportState(ctx context.Context, req resource.ImportSta
 	}
 	got := modelFromPolicy(live)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &got)...)
-	resp.Diagnostics.Append(writeManaged(ctx, resp.Private, got.ids())...)
-}
-
-type privateGetter interface {
-	GetKey(ctx context.Context, key string) ([]byte, diag.Diagnostics)
-}
-
-func readManaged(ctx context.Context, p privateGetter, diags *diag.Diagnostics) []string {
-	raw, d := p.GetKey(ctx, privateManaged)
-	diags.Append(d...)
-	if len(raw) == 0 {
-		return nil
-	}
-	var ids []string
-	if err := json.Unmarshal(raw, &ids); err != nil {
-		diags.AddError("Corrupt private state", err.Error())
-	}
-	return ids
-}
-
-func writeManaged(ctx context.Context, p privateSetter, ids []string) diag.Diagnostics {
-	raw, err := json.Marshal(ids)
-	if err != nil {
-		var d diag.Diagnostics
-		d.AddError("Encoding private state", err.Error())
-		return d
-	}
-	return p.SetKey(ctx, privateManaged, raw)
 }
