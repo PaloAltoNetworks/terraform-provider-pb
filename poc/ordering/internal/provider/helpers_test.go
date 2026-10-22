@@ -132,7 +132,19 @@ func (e env) writes(t *testing.T) []string {
 		}
 		op := regexp.MustCompile(`"op":"(\w+)"`).FindStringSubmatch(l)[1]
 		tier := regexp.MustCompile(`"tier":"(\w+)"`).FindStringSubmatch(l)[1]
+		// A write the API rejected as concurrent changed nothing; it is the
+		// cost of parallel applies, counted separately by rejectedWrites.
+		if strings.Contains(l, "another write to this policy is in progress") {
+			continue
+		}
 		out = append(out, op+"/"+tier)
 	}
 	return out
+}
+
+// rejectedWrites counts writes the API rejected as concurrent since the log was
+// last truncated: what option B's retries had to absorb.
+func (e env) rejectedWrites() int {
+	raw, _ := readFile(e.callLog)
+	return strings.Count(raw, "another write to this policy is in progress")
 }

@@ -21,6 +21,7 @@ import (
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
 	"example.com/terraform-provider-orderpoc/internal/optiona"
+	"example.com/terraform-provider-orderpoc/internal/optionb"
 )
 
 const (
@@ -181,6 +182,9 @@ func (p *orderpocProvider) Configure(ctx context.Context, req provider.Configure
 func (p *orderpocProvider) Resources(context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		optiona.NewPolicyResource,
+		optionb.NewRuleResource,
+		optionb.NewSectionResource,
+		optionb.NewPolicyOrderResource,
 	}
 }
 
