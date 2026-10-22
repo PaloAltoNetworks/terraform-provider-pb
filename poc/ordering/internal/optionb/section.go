@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -39,8 +38,7 @@ type sectionModel struct {
 	Policy      types.String `tfsdk:"policy"`
 	Name        types.String `tfsdk:"name"`
 	Description types.String `tfsdk:"description"`
-	Rules       types.Map    `tfsdk:"rules"`
-	Order       types.List   `tfsdk:"order"`
+	Rules       types.List   `tfsdk:"rules"`
 	Unlisted    types.Map    `tfsdk:"unlisted"`
 }
 
@@ -49,23 +47,14 @@ func (r *sectionResource) Metadata(_ context.Context, req resource.MetadataReque
 }
 
 // Schema attributes shared with orderpoc_policy_order_b.
-func membersAttr(what string) schema.MapAttribute {
-	return schema.MapAttribute{
-		MarkdownDescription: "Label to id of every " + what + ". Labels are yours to choose and only name entries in `order`.",
-		ElementType:         types.StringType,
-		Optional:            true,
-		Computed:            true,
-		Default:             mapdefault.StaticValue(types.MapValueMust(types.StringType, map[string]attr.Value{})),
-	}
-}
-
-func orderAttr() schema.ListAttribute {
+func membersAttr(what, example string) schema.ListAttribute {
 	return schema.ListAttribute{
-		MarkdownDescription: "Every label of the map above, once each, in evaluation order.",
-		ElementType:         types.StringType,
-		Optional:            true,
-		Computed:            true,
-		Default:             listdefault.StaticValue(types.ListValueMust(types.StringType, []attr.Value{})),
+		MarkdownDescription: "Every " + what + ", in evaluation order, as `{id, name}` objects. Pass whole " +
+			"resources, e.g. `" + example + "`; Terraform keeps only `id` and `name`.",
+		ElementType: elemType,
+		Optional:    true,
+		Computed:    true,
+		Default:     listdefault.StaticValue(types.ListValueMust(elemType, []attr.Value{})),
 	}
 }
 
@@ -93,8 +82,7 @@ func (r *sectionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"name":        schema.StringAttribute{Required: true},
 			"description": schema.StringAttribute{Optional: true},
-			"rules":       membersAttr("rule in this section"),
-			"order":       orderAttr(),
+			"rules":       membersAttr("rule in this section", "[orderpoc_rule_b.github, orderpoc_rule_b.ssh]"),
 			"unlisted":    unlistedAttr(),
 		},
 	}
@@ -110,7 +98,7 @@ func (r *sectionResource) ValidateConfig(ctx context.Context, req resource.Valid
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(validate(cfg.Rules, cfg.Order, "rules", "order")...)
+	resp.Diagnostics.Append(validate(cfg.Rules, "rules")...)
 }
 
 func (m sectionModel) display() string {
@@ -134,10 +122,10 @@ func (r *sectionResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 	}
 	var plan sectionModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() || plan.Rules.IsUnknown() || plan.Order.IsUnknown() {
+	if resp.Diagnostics.HasError() || plan.Rules.IsUnknown() {
 		return
 	}
-	ids, _ := wanted(plan.Rules, plan.Order)
+	ids, _ := wanted(plan.Rules)
 	if !req.State.Raw.IsNull() {
 		var state sectionModel
 		resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -209,7 +197,7 @@ func (r *sectionResource) input(m sectionModel) mockapi.SectionInput {
 // stayed there.
 func (r *sectionResource) place(ctx context.Context, plan sectionModel) error {
 	policy, id := plan.Policy.ValueString(), plan.ID.ValueString()
-	want, _ := wanted(plan.Rules, plan.Order)
+	want, _ := wanted(plan.Rules)
 	layout, err := policytree.ReadLayout(r.client, policy)
 	if err != nil {
 		return err
@@ -229,7 +217,7 @@ func (r *sectionResource) Read(ctx context.Context, req resource.ReadRequest, re
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	got, found, err := r.readSection(state.Policy.ValueString(), state.ID.ValueString(), labelsByID(state.Rules))
+	got, found, err := r.readSection(state.Policy.ValueString(), state.ID.ValueString(), knownIDs(state.Rules))
 	if err != nil {
 		resp.Diagnostics.AddError("Reading section", err.Error())
 		return
@@ -243,8 +231,8 @@ func (r *sectionResource) Read(ctx context.Context, req resource.ReadRequest, re
 }
 
 // readSection rebuilds the section from the listing alone: content from its
-// row, members from the rows that follow it. labels nil means import.
-func (r *sectionResource) readSection(policy, id string, labels map[string]string) (sectionModel, bool, error) {
+// row, members from the rows that follow it. known nil means import.
+func (r *sectionResource) readSection(policy, id string, known map[string]bool) (sectionModel, bool, error) {
 	layout, err := policytree.ReadLayout(r.client, policy)
 	if err != nil {
 		return sectionModel{}, false, err
@@ -254,16 +242,13 @@ func (r *sectionResource) readSection(policy, id string, labels map[string]strin
 			continue
 		}
 		live := containerOf(layout, id)
-		if labels == nil {
-			labels = importLabels(live)
-		}
 		m := sectionModel{
 			ID:          types.StringValue(id),
 			Policy:      types.StringValue(policy),
 			Name:        types.StringValue(it.Section.Name),
 			Description: optionalString(it.Section.Description),
 		}
-		m.Rules, m.Order, m.Unlisted = fromLive(live, labels)
+		m.Rules, m.Unlisted = fromLive(live, known)
 		return m, true, nil
 	}
 	return sectionModel{}, false, nil
@@ -300,7 +285,7 @@ func (r *sectionResource) Delete(ctx context.Context, req resource.DeleteRequest
 	}
 }
 
-// ImportState takes "<policy>/<section id>". Labels come from rule names.
+// ImportState takes "<policy>/<section id>"; every rule in it is listed.
 func (r *sectionResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	policy, id, ok := strings.Cut(req.ID, "/")
 	if !ok || policy == "" || id == "" {

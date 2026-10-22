@@ -149,13 +149,15 @@ resource "orderpoc_rule_b" "b" {
   action = "allow"
 }
 `
-	order := func(items, order string) string {
-		return e.provider() + rules + fmt.Sprintf("resource \"orderpoc_policy_order_b\" \"web\" {\n  policy = \"web\"\n  items = {%s}\n  order = [%s]\n}\n", items, order)
+	top := func(items string) string {
+		return e.provider() + rules + fmt.Sprintf("resource \"orderpoc_policy_order_b\" \"web\" {\n  policy = \"web\"\n  items  = [%s]\n}\n", items)
 	}
 	cases := map[string]struct{ cfg, want string }{
-		"label in order but not in items": {order(`a = orderpoc_rule_b.a.id`, `"a", "x"`), `"x" is in order but not in items`},
-		"label missing from order":        {order(`a = orderpoc_rule_b.a.id, b = orderpoc_rule_b.b.id`, `"a"`), `"b" is in items but not in order`},
-		"label twice in order":            {order(`a = orderpoc_rule_b.a.id`, `"a", "a"`), `appears more than once`},
+		// The schema: elements must be {id, name} objects.
+		"id instead of resource": {top(`orderpoc_rule_b.a.id`), `object required, but\s+have string`},
+		"object without name":    {top(`{ id = "0RLX" }`), `attribute "name" is\s+required`},
+		// The provider: the same new rule twice is caught by name.
+		"same new rule twice": {top(`orderpoc_rule_b.a, orderpoc_rule_b.a`), `are both "a"`},
 		"bad action": {e.provider() + strings.Replace(rules, `name   = "a"
   action = "allow"`, `name   = "a"
   action = "maybe"`, 1), `must be one of`},
@@ -169,16 +171,16 @@ resource "orderpoc_rule_b" "b" {
 		})
 	}
 
-	// Two labels for one id: only known once the rule exists.
-	t.Run("same id under two labels", func(t *testing.T) {
+	// With the ids known, the same item twice is caught by id.
+	t.Run("same existing rule twice", func(t *testing.T) {
 		e := newEnv(t)
 		resource.UnitTest(t, resource.TestCase{
 			ProtoV6ProviderFactories: factories,
 			Steps: []resource.TestStep{
 				{Config: e.provider() + rules},
 				{
-					Config:      e.provider() + rules + "resource \"orderpoc_policy_order_b\" \"web\" {\n  policy = \"web\"\n  items = {a = orderpoc_rule_b.a.id, again = orderpoc_rule_b.a.id}\n  order = [\"a\", \"again\"]\n}\n",
-					ExpectError: regexp.MustCompile(`point at the same id`),
+					Config:      e.provider() + rules + "resource \"orderpoc_policy_order_b\" \"web\" {\n  policy = \"web\"\n  items  = [orderpoc_rule_b.a, orderpoc_rule_b.b, orderpoc_rule_b.a]\n}\n",
+					ExpectError: regexp.MustCompile(`are the same item`),
 				},
 			},
 		})
@@ -197,8 +199,7 @@ func TestPolicyB_Import(t *testing.T) {
 				ImportStateIdFunc: func(*terraform.State) (string, error) { return "web/" + e.idOf("web", "github"), nil },
 			},
 			{
-				// Labels are generated from names, and the example uses the
-				// names as labels, so the imported state matches exactly.
+				// Import lists every live member, in live order, with its name.
 				Config: cfg, ResourceName: "orderpoc_section_b.engineering", ImportState: true, ImportStateVerify: true,
 				ImportStateIdFunc: func(*terraform.State) (string, error) { return "web/" + e.idOf("web", "engineering"), nil },
 			},
@@ -249,6 +250,85 @@ func TestPolicyB_ReadsAcrossPages(t *testing.T) {
 			{
 				Config: policyB(e, nil, "block_tor", sec("engineering", "ssh_bastion", "github", "allow_admins"), "default_deny"),
 				Check:  e.checkOrder("web", "block_tor,[engineering:ssh_bastion,github,allow_admins],default_deny"),
+			},
+		},
+	})
+}
+
+// B2-specific: a container's elements carry the rule's name, so a rename
+// shows on the container too, but must not move anything or keep a diff.
+func TestPolicyB_Rename(t *testing.T) {
+	e := newEnv(t)
+	base := policyB(e, nil, "allow_admins", sec("engineering", "github"), "default_deny")
+	renamed := strings.Replace(base, `name   = "github"`, `name   = "github_cloud"`, 1)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: base},
+			{
+				// Renamed in configuration: rule and section both show it.
+				PreConfig: e.truncate(),
+				Config:    renamed,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_rule_b.github", plancheck.ResourceActionUpdate),
+					plancheck.ExpectResourceAction("orderpoc_section_b.engineering", plancheck.ResourceActionUpdate),
+					plancheck.ExpectResourceAction("orderpoc_policy_order_b.web", plancheck.ResourceActionNoop),
+				}},
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", "allow_admins,[engineering:github_cloud],default_deny"),
+					// The section's apply has nothing to move.
+					e.checkWrites(t, "UpdateRule/core"),
+				),
+			},
+			{
+				// Renamed in the UI: the next apply puts the name back.
+				PreConfig: func() {
+					if _, err := e.client.UpdateRule("web", e.idOf("web", "github_cloud"), mockapi.RuleInput{Name: "gh", Action: "allow", Enabled: true}); err != nil {
+						t.Fatal(err)
+					}
+				},
+				Config: renamed,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_rule_b.github", plancheck.ResourceActionUpdate),
+				}},
+				Check: e.checkOrder("web", "allow_admins,[engineering:github_cloud],default_deny"),
+			},
+		},
+	})
+}
+
+// B2-specific: the container identifies items it cannot see an id for by
+// name. Two different new rules with one name are then indistinguishable from
+// one rule written twice, so the first plan fails. Once their ids exist, the
+// same list only warns that the plan cannot tell them apart.
+func TestPolicyB_SharedName(t *testing.T) {
+	e := newEnv(t)
+	rules := e.provider() + `
+resource "orderpoc_rule_b" "one" {
+  policy = "web"
+  name   = "same"
+  action = "allow"
+}
+resource "orderpoc_rule_b" "two" {
+  policy = "web"
+  name   = "same"
+  action = "block"
+}
+`
+	order := `
+resource "orderpoc_policy_order_b" "web" {
+  policy = "web"
+  items  = [orderpoc_rule_b.one, orderpoc_rule_b.two]
+}
+`
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: rules + order, ExpectError: regexp.MustCompile(`are both "same"`)},
+			{Config: rules},
+			{
+				Config: rules + order,
+				Check:  e.checkOrder("web", "same,same"),
 			},
 		},
 	})

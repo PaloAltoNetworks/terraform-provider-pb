@@ -1,27 +1,93 @@
 # Option B: findings from the implementation
 
+## Verdict: disqualified
+
+Option B cannot guarantee, at plan time, that the configuration places every rule and section, and that guarantee is a requirement. This holds for both shapes tried here (B1 and B2), because it follows from what option B is: **containers list their members, and a rule does not say where it belongs.**
+
+The checks that matter, and whether option B can make them fail at plan time without calling the API:
+
+| Check | Option B | Why |
+| --- | --- | --- |
+| A list element of the wrong type (an id string instead of a resource) | yes | the schema: `element 0: object required, but have string` |
+| An invalid id in a list (malformed, or a section inside a section) | yes, in principle | a check on the list itself. Not implemented: the option was disqualified first |
+| A rule listed twice in one list | yes | a check on the list itself (B2 also catches a new rule written twice, by name) |
+| A rule listed in two lists | yes, for existing rules | a conflict is *seen*: two claims for one item. Implemented for known ids only; B2's names would allow extending it to new rules |
+| Two `orderpoc_policy_order_b` for one policy | yes, in principle | a conflict is *seen*. Not implemented: the option was disqualified first |
+| A rule listed in no container | **no** | needs the absence of a claim |
+| A section missing from the top-level list | **no** | needs the absence of a claim |
+| A list element that is not a resource of this configuration | **no** | needs the absence of a declaration |
+
+**Why the last three cannot work.** "Nothing lists this rule" can only be decided by something that sees every container at once. In option B no resource does: each is planned on its own. The only way to see them all is a record shared inside the provider process, filled as each resource plans. A measurement in a throwaway provider showed Terraform's calling pattern makes that record unreliable:
+- `terraform plan` (and the plan step of `terraform apply`) plans **every** resource, in one provider process;
+- the apply step then starts a **new** process and plans again **only the resources that change**, with no refresh;
+- `terraform apply` of a saved plan runs only that apply step.
+
+In the apply step, an unchanged section never records itself, so a rule that did change looks listed by nobody, and a valid apply would fail. A record that is missing entries can safely *miss* a conflict, which is why the "yes" checks work. It cannot safely conclude that something is *absent*. Guards that guess which step is running (for example "only check in a process that did refresh reads") leave gaps: `-refresh=false`, the first plan of a new configuration, saved plans.
+
+**What it means for a user.** Those mistakes are caught on the *next* plan, not on the plan that contains them: through the `unlisted` attribute, a container fails the plan naming any live item it does not list. In between, the API has already applied the mistake.
+
+For example, a new rule that no list mentions:
+1. It is created at the top of the policy, the highest-priority place.
+2. It is enforced there until a later plan reports it and someone fixes the configuration.
+3. For an allow rule, that is a security gap.
+
+**The other options do not have this problem, by construction:**
+- **Option A** holds the whole policy in one resource, so there is nothing to forget to list.
+- **Option C** reverses the reference: each rule names its own section and position, and each section is top-level by definition. A rule with no place, or in two places, cannot even be written. Option B's attempt to make the reference run the other way (each rule naming its container) would turn it into option C.
+
+The rest of this document records what option B was and what was learned building it.
+
+## What option B was
+
 Option B splits a policy over three resource types (in `internal/optionb`):
 - `orderpoc_rule_b`: one rule's content, with no placement.
 - `orderpoc_section_b`: a section, and the order of its own rules.
 - `orderpoc_policy_order_b`: one per policy, the order of the top level (top-level rules and sections).
 
-Order lives in lists of labels: a container's map ties each label to an id, and `order` lists the labels. Everything here was measured with the provider against the mock API, using only today's API (no extensions). The tests in `internal/provider/policy_b_test.go` and `policy_b_more_test.go` assert the same behaviour.
+Each container lists its members in one ordered list, written by passing the resources themselves:
+
+```hcl
+resource "orderpoc_section_b" "engineering" {
+  policy = local.policy
+  name   = "engineering"
+  rules  = [orderpoc_rule_b.github, orderpoc_rule_b.ssh_bastion]
+}
+
+resource "orderpoc_policy_order_b" "web" {
+  policy = local.policy
+  items = [
+    orderpoc_rule_b.allow_admins,
+    orderpoc_rule_b.block_tor,
+    orderpoc_section_b.engineering,
+    orderpoc_rule_b.default_deny,
+  ]
+}
+```
+
+The attribute is typed `list(object({id = string, name = string}))`. Terraform drops every other attribute of a resource when it converts it to that type (measured), so `rules` and `items` hold only ids and names. The same list accepts rules, sections, and a literal `{ id = "0RL…", name = "ui_rule" }` for an item with no resource. This shape is called **B2**. The first implementation, **B1**, used a label map plus a separate `order` list; it is compared at the end.
+
+Everything here was measured with the provider against the mock API, using only today's API (no extensions). The tests in `internal/provider/policy_b_test.go` and `policy_b_more_test.go` assert the same behaviour.
 
 ## The plan
 
-Inserting `block_pastebin` second at the top level is two named changes, one per touched resource:
+Inserting `block_pastebin` second at the top level is one new element in one list, plus the new rule. The name is known at plan time even though the id is not:
 
 ```
   # orderpoc_policy_order_b.web will be updated in-place
   ~ resource "orderpoc_policy_order_b" "web" {
-      ~ items    = {
-          + "block_pastebin" = (known after apply)
-            # (4 unchanged elements hidden)
-        }
-      ~ order    = [
-            "allow_admins",
-          + "block_pastebin",
-            "block_tor",
+      ~ items    = [
+            {
+                id   = "0RL8CW8GBNNX4K9PNYKW4XYTX54D6"
+                name = "allow_admins"
+            },
+          + {
+              + id   = (known after apply)
+              + name = "block_pastebin"
+            },
+            {
+                id   = "0RLN8NSRZP0ZDZWZH705RV6ER0HWF"
+                name = "block_tor"
+            },
             # (2 unchanged elements hidden)
         ]
     }
@@ -30,19 +96,32 @@ Inserting `block_pastebin` second at the top level is two named changes, one per
   + resource "orderpoc_rule_b" "block_pastebin" { ... }
 ```
 
-Moving `block_tor` into the `engineering` section shows the label leaving one container and joining another:
+Moving `block_tor` into the `engineering` section is one element leaving one list and joining another:
 
 ```
   # orderpoc_policy_order_b.web will be updated in-place
-      ~ items = { - "block_tor" = "0RL7T25…" -> null }
-      ~ order = [ "allow_admins", - "block_tor", "engineering", ... ]
+      ~ items = [
+            ...
+          - {
+              - id   = "0RLN8NSRZP0ZDZWZH705RV6ER0HWF"
+              - name = "block_tor"
+            },
+            ...
+        ]
 
   # orderpoc_section_b.engineering will be updated in-place
-      ~ order = [ ..., "ssh_bastion", + "block_tor" ]
-      ~ rules = { + "block_tor" = "0RL7T25…" }
+      ~ rules = [
+            ...
+          + {
+              + id   = "0RLN8NSRZP0ZDZWZH705RV6ER0HWF"
+              + name = "block_tor"
+            },
+        ]
 ```
 
-Every other resource is unchanged and hidden. Compare option A, where the same insert rewrites every later item in a 74-line plan.
+A reorder is a `-`/`+` pair of the moved element. Every other resource is unchanged and hidden. Compare option A, where the same insert rewrites every later item in a 74-line plan.
+
+Renaming a rule also shows on its container (`~ name = "github" -> "github_cloud"` on the element), next to the rule's own diff. Only the rule is written; the container has nothing to move. A rename made in the UI shows the same way, and the next apply puts the name back.
 
 ## API calls per edit (today's API)
 
@@ -83,7 +162,7 @@ Writes only, from the call log. A write the API rejected as concurrent changed n
   List them (import a rule into an orderpoc_rule_b first), or move or delete them in the UI.
   ```
 
-  Adopting is `terraform import orderpoc_rule_b.ui_rule web/<id>`, then listing it. That is a config change, so option A's "adoption in place produces an empty plan" problem does not arise here.
+  Adopting is `terraform import orderpoc_rule_b.ui_rule web/<id>`, then adding `orderpoc_rule_b.ui_rule` to the list. That is a config change, so option A's "adoption in place produces an empty plan" problem does not arise here.
 
   Known limitation: a rule a user moves in the UI from one container to another is unlisted in its new container, so the plan fails there. Moving it back in the UI, or changing the configuration, resolves it. The plan cannot quietly move it back, because the container that has it cannot tell whether another container wants it.
 
@@ -110,6 +189,37 @@ Its limits:
 
 No in-tree pattern does this. A real API that rejected a second container claiming a rule would be more robust.
 
+- **Duplicates.** The schema checks that every element is an `{id, name}` object. Passing `orderpoc_rule_b.a.id` instead of `orderpoc_rule_b.a` fails the plan with `element 0: object required, but have string`. The provider rejects the same id listed twice. When an id is still unknown, it rejects the same name listed twice, since that is almost certainly one new rule written twice. A side effect: two *different* new rules that share a name cannot be listed in their first apply. Once they exist, the same list is accepted with a warning that the plan cannot tell them apart (`TestPolicyB_SharedName`).
+
+## B1 versus B2
+
+B1, committed first, listed members through labels:
+
+```hcl
+  items = {
+    allow_admins = orderpoc_rule_b.allow_admins.id
+    block_tor    = orderpoc_rule_b.block_tor.id
+  }
+  order = ["allow_admins", "block_tor"]
+```
+
+| | B1 (label map + `order`) | B2 (list of resources) |
+| --- | --- | --- |
+| An item is written | 3 times: resource, map entry, order entry | twice: resource, list entry |
+| Keys to invent and keep in sync | a label per item, in two places | none |
+| Insert, in config | a map entry and an order entry | one list element |
+| Insert, in the plan | `+ "block_pastebin" = (known after apply)` and `+ "block_pastebin"` | `+ { id = (known after apply), name = "block_pastebin" }` |
+| Plan reads by | your labels, always unique | rule names |
+| Rename a rule | only the rule shows a change | the rule and its container's element |
+| Checked by the schema | a map of strings, a list of strings | every element is `{id, name}` |
+| Hand-written validation | every label in order is a key; every key is in order once; no duplicate label; no duplicate id | no duplicate id; no duplicate name while an id is unknown |
+| Duplicates of new rules at plan time | not caught (ids unknown) | caught by name |
+| Two different rules with one name | fine, labels differ | first apply fails, then a warning |
+| Import | labels generated from names | nothing to generate |
+| Everything else (claims, unlisted check, section delete, retries, pull-only moves, calls per edit) | same | same |
+
+B2 is a net simplification in the code too: `importLabels`, `labelsByID`, `slug` and the map-versus-order validation are gone.
+
 ## Example
 
-`examples/option-b/main.tf` holds the target policy, and `providers.tf` the provider setup. To see an insert, uncomment `block_pastebin` (the resource, plus its two lines in `orderpoc_policy_order_b.web`) and run `terraform plan`.
+`examples/option-b/main.tf` holds the target policy, and `providers.tf` the provider setup. To see an insert, uncomment `block_pastebin` (the resource, plus its line in `orderpoc_policy_order_b.web`) and run `terraform plan`.

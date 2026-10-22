@@ -33,8 +33,7 @@ func NewPolicyOrderResource() resource.Resource { return &orderResource{} }
 type orderModel struct {
 	ID       types.String `tfsdk:"id"`
 	Policy   types.String `tfsdk:"policy"`
-	Items    types.Map    `tfsdk:"items"`
-	Order    types.List   `tfsdk:"order"`
+	Items    types.List   `tfsdk:"items"`
 	Unlisted types.Map    `tfsdk:"unlisted"`
 }
 
@@ -55,8 +54,7 @@ func (r *orderResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"items":    membersAttr("top-level rule and section"),
-			"order":    orderAttr(),
+			"items":    membersAttr("top-level rule and section", "[orderpoc_rule_b.allow_admins, orderpoc_section_b.engineering]"),
 			"unlisted": unlistedAttr(),
 		},
 	}
@@ -72,7 +70,7 @@ func (r *orderResource) ValidateConfig(ctx context.Context, req resource.Validat
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(validate(cfg.Items, cfg.Order, "items", "order")...)
+	resp.Diagnostics.Append(validate(cfg.Items, "items")...)
 }
 
 func (m orderModel) display() string {
@@ -85,10 +83,10 @@ func (r *orderResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanR
 	}
 	var plan orderModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() || plan.Items.IsUnknown() || plan.Order.IsUnknown() {
+	if resp.Diagnostics.HasError() || plan.Items.IsUnknown() {
 		return
 	}
-	ids, _ := wanted(plan.Items, plan.Order)
+	ids, _ := wanted(plan.Items)
 	if !req.State.Raw.IsNull() {
 		var state orderModel
 		resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -135,7 +133,7 @@ func (r *orderResource) Update(ctx context.Context, req resource.UpdateRequest, 
 // sits in a section moves out in the same batch.
 func (r *orderResource) place(plan orderModel) error {
 	policy := plan.Policy.ValueString()
-	want, _ := wanted(plan.Items, plan.Order)
+	want, _ := wanted(plan.Items)
 	layout, err := policytree.ReadLayout(r.client, policy)
 	if err != nil {
 		return err
@@ -155,7 +153,7 @@ func (r *orderResource) Read(ctx context.Context, req resource.ReadRequest, resp
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	got, err := r.readTop(state.Policy.ValueString(), labelsByID(state.Items))
+	got, err := r.readTop(state.Policy.ValueString(), knownIDs(state.Items))
 	if err != nil {
 		resp.Diagnostics.AddError("Reading policy order", err.Error())
 		return
@@ -163,17 +161,14 @@ func (r *orderResource) Read(ctx context.Context, req resource.ReadRequest, resp
 	resp.Diagnostics.Append(resp.State.Set(ctx, &got)...)
 }
 
-func (r *orderResource) readTop(policy string, labels map[string]string) (orderModel, error) {
+func (r *orderResource) readTop(policy string, known map[string]bool) (orderModel, error) {
 	layout, err := policytree.ReadLayout(r.client, policy)
 	if err != nil {
 		return orderModel{}, err
 	}
 	live := containerOf(layout, "")
-	if labels == nil {
-		labels = importLabels(live)
-	}
 	m := orderModel{ID: types.StringValue(policy), Policy: types.StringValue(policy)}
-	m.Items, m.Order, m.Unlisted = fromLive(live, labels)
+	m.Items, m.Unlisted = fromLive(live, known)
 	return m, nil
 }
 
@@ -181,7 +176,7 @@ func (r *orderResource) readTop(policy string, labels map[string]string) (orderM
 // earlier arrangement to restore.
 func (r *orderResource) Delete(context.Context, resource.DeleteRequest, *resource.DeleteResponse) {}
 
-// ImportState takes the policy name. Labels come from item names.
+// ImportState takes the policy name; every top-level item is listed.
 func (r *orderResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	if req.ID == "" {
 		resp.Diagnostics.AddAttributeError(path.Root("policy"), "Invalid import id", "Expected the policy name.")

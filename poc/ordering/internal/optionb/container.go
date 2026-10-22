@@ -4,9 +4,7 @@
 package optionb
 
 import (
-	"context"
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 
@@ -22,9 +20,17 @@ import (
 // top level (top-level rules and sections). orderpoc_section_b and
 // orderpoc_policy_order_b each own one, and share everything in this file.
 //
-// The configuration names members by label: `members` maps a label to an id
-// and `order` lists the labels. Labels are known at plan time even when the
-// ids are not, so plans read by name.
+// The configuration lists members as a list of {id, name} objects, usually by
+// passing whole resources (`rules = [orderpoc_rule_b.github, ...]`): Terraform
+// drops every other attribute when converting to the element type. The name
+// is known at plan time even when the id is not, so plans read by name.
+
+// elemType is the element of a container list.
+var elemType = types.ObjectType{AttrTypes: map[string]attr.Type{"id": types.StringType, "name": types.StringType}}
+
+func elemValue(id, name string) attr.Value {
+	return types.ObjectValueMust(elemType.AttrTypes, map[string]attr.Value{"id": types.StringValue(id), "name": types.StringValue(name)})
+}
 
 // member is one live item of a container, in evaluation order.
 type member struct{ id, name string }
@@ -60,128 +66,115 @@ func locations(p mockapi.Policy) map[string]string {
 	return out
 }
 
-// fromLive rebuilds the container's attributes from the live members.
-// Members keep the label the prior state gave their id; a live member with no
-// label is unlisted: made outside Terraform, or moved here by something else.
-// A labelled id no longer in the container is dropped, so the plan shows it
-// being put back.
-func fromLive(live []member, priorLabels map[string]string) (members types.Map, order types.List, unlisted types.Map) {
-	m := map[string]attr.Value{}
-	var o []attr.Value
+// fromLive rebuilds the container's attributes from the live members, in live
+// order. A member whose id the prior state listed stays listed, with its live
+// name; one the prior state did not list is unlisted: made outside
+// Terraform, or moved here by something else. A listed id no longer in the
+// container is dropped, so the plan shows it being put back. known nil means
+// import: every live member is listed.
+func fromLive(live []member, known map[string]bool) (members types.List, unlisted types.Map) {
+	var m []attr.Value
 	u := map[string]attr.Value{}
 	for _, x := range live {
-		if label, ok := priorLabels[x.id]; ok {
-			m[label] = types.StringValue(x.id)
-			o = append(o, types.StringValue(label))
+		if known == nil || known[x.id] {
+			m = append(m, elemValue(x.id, x.name))
 			continue
 		}
 		u[x.id] = types.StringValue(x.name)
 	}
-	return types.MapValueMust(types.StringType, m), listOf(o), types.MapValueMust(types.StringType, u)
+	if m == nil {
+		m = []attr.Value{}
+	}
+	return types.ListValueMust(elemType, m), types.MapValueMust(types.StringType, u)
 }
 
-// importLabels gives every live member a label derived from its name, for
-// import, where there is no prior state to take labels from.
-func importLabels(live []member) map[string]string {
-	out := map[string]string{}
-	used := map[string]bool{}
-	for _, x := range live {
-		base := slug(x.name)
-		label := base
-		for n := 2; used[label]; n++ {
-			label = fmt.Sprintf("%s_%d", base, n)
+// element is one entry of a container list, as written. Either part can be
+// unknown at plan time; the id is, for a rule created in the same apply.
+type element struct {
+	id, name     string
+	idOK, nameOK bool
+}
+
+func elements(l types.List) []element {
+	var out []element
+	for _, v := range l.Elements() {
+		o, ok := v.(types.Object)
+		if !ok || o.IsNull() || o.IsUnknown() {
+			out = append(out, element{})
+			continue
 		}
-		used[label] = true
-		out[x.id] = label
+		var e element
+		if s, ok := o.Attributes()["id"].(types.String); ok && !s.IsUnknown() && !s.IsNull() {
+			e.id, e.idOK = s.ValueString(), true
+		}
+		if s, ok := o.Attributes()["name"].(types.String); ok && !s.IsUnknown() && !s.IsNull() {
+			e.name, e.nameOK = s.ValueString(), true
+		}
+		out = append(out, e)
 	}
 	return out
 }
 
-var nonWord = regexp.MustCompile(`[^a-z0-9]+`)
-
-func slug(name string) string {
-	s := strings.Trim(nonWord.ReplaceAllString(strings.ToLower(name), "_"), "_")
-	if s == "" {
-		return "item"
-	}
-	return s
-}
-
-func listOf(vals []attr.Value) types.List {
-	if vals == nil {
-		vals = []attr.Value{}
-	}
-	return types.ListValueMust(types.StringType, vals)
-}
-
-// labelsByID inverts a members map, skipping unknown ids.
-func labelsByID(members types.Map) map[string]string {
-	out := map[string]string{}
-	for label, v := range members.Elements() {
-		s, ok := v.(types.String)
-		if ok && !s.IsUnknown() && !s.IsNull() {
-			out[s.ValueString()] = label
+// knownIDs is every known id in a container list, for matching live members.
+func knownIDs(l types.List) map[string]bool {
+	out := map[string]bool{}
+	for _, e := range elements(l) {
+		if e.idOK {
+			out[e.id] = true
 		}
 	}
 	return out
 }
 
 // wanted is the planned member ids in order. ok is false while any is unknown.
-func wanted(members types.Map, order types.List) (ids []string, ok bool) {
-	el := members.Elements()
+func wanted(l types.List) (ids []string, ok bool) {
 	ok = true
-	for _, v := range order.Elements() {
-		label := v.(types.String).ValueString()
-		s, found := el[label].(types.String)
-		if !found || s.IsUnknown() || s.IsNull() {
+	for _, e := range elements(l) {
+		if !e.idOK {
 			ok = false
 			continue
 		}
-		ids = append(ids, s.ValueString())
+		ids = append(ids, e.id)
 	}
 	return ids, ok
 }
 
-// validate checks that order lists every label of members exactly once, and
-// that no known id is listed twice.
-func validate(members types.Map, order types.List, membersAttr, orderAttr string) diag.Diagnostics {
+// validate rejects an item listed twice in one container. The schema already
+// checks each element is an {id, name} object. Two elements with the same
+// known id are the same item. Two with the same name are an error only while
+// an id is unknown, since then they are most likely the same new rule written
+// twice; with both ids known they are different items that share a name,
+// which is allowed but makes the plan ambiguous, so it is a warning.
+func validate(l types.List, attrName string) diag.Diagnostics {
 	var d diag.Diagnostics
-	if members.IsUnknown() || order.IsUnknown() || members.IsNull() || order.IsNull() {
+	if l.IsUnknown() || l.IsNull() {
 		return d
 	}
-	keys := members.Elements()
-	seen := map[string]bool{}
-	for i, v := range order.Elements() {
-		s := v.(types.String)
-		if s.IsUnknown() {
+	byID := map[string]int{}
+	byName := map[string]int{}
+	for i, e := range elements(l) {
+		p := path.Root(attrName).AtListIndex(i)
+		if e.idOK {
+			if j, dup := byID[e.id]; dup {
+				d.AddAttributeError(p, "Item listed twice",
+					fmt.Sprintf("Elements %d and %d of %s are the same item (%s).", j, i, attrName, e.id))
+			}
+			byID[e.id] = i
+		}
+		if !e.nameOK {
 			continue
 		}
-		label := s.ValueString()
-		p := path.Root(orderAttr).AtListIndex(i)
-		if seen[label] {
-			d.AddAttributeError(p, "Label listed twice", fmt.Sprintf("%q appears more than once in %s.", label, orderAttr))
+		if j, dup := byName[e.name]; dup {
+			prev := elements(l)[j]
+			if e.idOK && prev.idOK {
+				d.AddAttributeWarning(p, "Two items share a name",
+					fmt.Sprintf("Elements %d and %d of %s are both named %q. They are different items, but the plan will not tell them apart.", j, i, attrName, e.name))
+			} else {
+				d.AddAttributeError(p, "Item listed twice",
+					fmt.Sprintf("Elements %d and %d of %s are both %q.", j, i, attrName, e.name))
+			}
 		}
-		seen[label] = true
-		if _, ok := keys[label]; !ok {
-			d.AddAttributeError(p, "Unknown label",
-				fmt.Sprintf("%q is in %s but not in %s. Every label in %s must be a key of %s.", label, orderAttr, membersAttr, orderAttr, membersAttr))
-		}
-	}
-	ids := map[string]string{}
-	for _, label := range sortedLabels(keys) {
-		if !seen[label] {
-			d.AddAttributeError(path.Root(membersAttr).AtMapKey(label), "Label missing from order",
-				fmt.Sprintf("%q is in %s but not in %s, so it has no place in the order.", label, membersAttr, orderAttr))
-		}
-		s := keys[label].(types.String)
-		if s.IsUnknown() || s.IsNull() {
-			continue
-		}
-		if other, dup := ids[s.ValueString()]; dup {
-			d.AddAttributeError(path.Root(membersAttr).AtMapKey(label), "Same item listed twice",
-				fmt.Sprintf("%q and %q point at the same id %s.", other, label, s.ValueString()))
-		}
-		ids[s.ValueString()] = label
+		byName[e.name] = i
 	}
 	return d
 }
@@ -289,10 +282,4 @@ func moveAll(c *mockapi.Client, policy string, moves []mockapi.Move) error {
 		return fmt.Errorf("reordering needs %d moves but the API accepts at most %d in one atomic request", len(moves), mockapi.MaxMoves)
 	}
 	return retry(func() error { return c.Move(policy, moves) })
-}
-
-func stringList(ctx context.Context, l types.List) []string {
-	var out []string
-	_ = l.ElementsAs(ctx, &out, false)
-	return out
 }

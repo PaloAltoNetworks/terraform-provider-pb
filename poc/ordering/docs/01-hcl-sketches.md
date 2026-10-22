@@ -531,6 +531,9 @@ Changes to the PoC plan:
 
 ## Recommendation and open decisions
 
+**Update after implementation: option B is disqualified.** It cannot guarantee at plan time that every rule and section has a place, because containers list their members and no single resource sees them all. A missing rule or section is only caught on the next plan, after the API has applied it. The full reasoning and the measurement are in `option-b.md`. Options A and C cannot express that mistake at all.
+
+
 Implement **A**, **B** and **C (native, per-container whole numbers, layered tie handling)**:
 - **A** keeps order inside the content and needs no upkeep.
 - **B** keeps order in named lists next to each container.

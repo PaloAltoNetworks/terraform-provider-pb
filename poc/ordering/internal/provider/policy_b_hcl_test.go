@@ -72,26 +72,22 @@ func policyB(e env, o *bOpts, top ...any) string {
 		fmt.Fprintf(&b, "resource \"orderpoc_rule_b\" %q {\n  policy = \"web\"\n  name   = %q\n  action = %q\n}\n", r, r, actionOf(*o, r))
 	}
 
-	var labels, order []string
+	var items []string
 	for _, it := range top {
 		switch v := it.(type) {
 		case string:
-			labels = append(labels, fmt.Sprintf("    %s = orderpoc_rule_b.%s.id\n", v, v))
-			order = append(order, fmt.Sprintf("%q", v))
+			items = append(items, "orderpoc_rule_b."+v)
 		case secB:
-			var rl, ro []string
+			var rs []string
 			for _, r := range v.rules {
-				rl = append(rl, fmt.Sprintf("    %s = orderpoc_rule_b.%s.id\n", r, r))
-				ro = append(ro, fmt.Sprintf("%q", r))
+				rs = append(rs, "orderpoc_rule_b."+r)
 			}
-			fmt.Fprintf(&b, "resource \"orderpoc_section_b\" %q {\n  policy = \"web\"\n  name   = %q\n  rules = {\n%s  }\n  order = [%s]\n}\n",
-				v.name, v.name, strings.Join(rl, ""), strings.Join(ro, ", "))
-			labels = append(labels, fmt.Sprintf("    %s = orderpoc_section_b.%s.id\n", v.name, v.name))
-			order = append(order, fmt.Sprintf("%q", v.name))
+			fmt.Fprintf(&b, "resource \"orderpoc_section_b\" %q {\n  policy = \"web\"\n  name   = %q\n  rules  = [%s]\n}\n",
+				v.name, v.name, strings.Join(rs, ", "))
+			items = append(items, "orderpoc_section_b."+v.name)
 		}
 	}
-	fmt.Fprintf(&b, "resource \"orderpoc_policy_order_b\" \"web\" {\n  policy = \"web\"\n  items = {\n%s  }\n  order = [%s]\n}\n",
-		strings.Join(labels, ""), strings.Join(order, ", "))
+	fmt.Fprintf(&b, "resource \"orderpoc_policy_order_b\" \"web\" {\n  policy = \"web\"\n  items  = [%s]\n}\n", strings.Join(items, ", "))
 	b.WriteString(o.extra)
 	return b.String()
 }
