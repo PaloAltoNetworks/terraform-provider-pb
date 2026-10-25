@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
@@ -24,7 +25,10 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-var _ provider.Provider = (*PBProvider)(nil)
+var (
+	_ provider.Provider            = (*PBProvider)(nil)
+	_ provider.ProviderWithActions = (*PBProvider)(nil)
+)
 
 // PBProvider is the provider implementation.
 type PBProvider struct {
@@ -156,6 +160,7 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 	c := client.New(creds.Endpoint, token)
 	resp.ResourceData = c
 	resp.DataSourceData = c
+	resp.ActionData = c
 }
 
 func (p *PBProvider) Resources(_ context.Context) []func() resource.Resource {
@@ -164,4 +169,8 @@ func (p *PBProvider) Resources(_ context.Context) []func() resource.Resource {
 
 func (p *PBProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return dataSources
+}
+
+func (p *PBProvider) Actions(_ context.Context) []func() action.Action {
+	return actions
 }
