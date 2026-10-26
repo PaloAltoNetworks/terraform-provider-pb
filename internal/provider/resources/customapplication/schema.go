@@ -7,6 +7,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 
@@ -32,12 +34,17 @@ func Schema(ctx context.Context) schema.Schema {
 	// the "" it reads back into null with core.StringOrNull.
 	core.Optional(&s, "description")
 
-	// The API trims description before storing it. Reject surrounding
-	// whitespace at plan time rather than fail the apply on the mismatch; see
-	// validations.go.
+	// The API trims description and stores "" as no description. Reject both at
+	// plan time rather than fail the apply on the mismatch; see validations.go.
 	description := stringAttribute(s, "description")
-	description.Validators = append(description.Validators, noSurroundingWhitespace{})
+	description.Validators = append(description.Validators, validDescription{})
 	s.Attributes["description"] = description
+
+	// The API rewrites some urls before storing them (lowercase, www., query,
+	// fragment, whitespace). Reject those at plan time; see validations.go.
+	urls := listAttribute(s, "urls")
+	urls.Validators = append(urls.Validators, listvalidator.ValueStringsAre(urlStoredAsSent{}))
+	s.Attributes["urls"] = urls
 
 	// classification: the API always returns one ("Unclassified" when the app has
 	// no classification tag), and sending "Unclassified" removes the tag. A Default
@@ -57,6 +64,12 @@ func Schema(ctx context.Context) schema.Schema {
 	// validateCategoryRemoval (plan.go), rather than silently kept.
 	core.UseStateForUnknown(&s, "category")
 
+	// The API rejects category = "" on every path, including create, which
+	// validateCategoryRemoval cannot see because it needs prior state.
+	category := stringAttribute(s, "category")
+	category.Validators = append(category.Validators, stringvalidator.LengthAtLeast(1))
+	s.Attributes["category"] = category
+
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")
@@ -71,6 +84,15 @@ func stringAttribute(s schema.Schema, name string) schema.StringAttribute {
 	a, ok := s.Attributes[name].(schema.StringAttribute)
 	if !ok {
 		panic(fmt.Sprintf("schema override %q: is %T, expected schema.StringAttribute", name, s.Attributes[name]))
+	}
+	return a
+}
+
+// listAttribute is stringAttribute for a top-level list attribute.
+func listAttribute(s schema.Schema, name string) schema.ListAttribute {
+	a, ok := s.Attributes[name].(schema.ListAttribute)
+	if !ok {
+		panic(fmt.Sprintf("schema override %q: is %T, expected schema.ListAttribute", name, s.Attributes[name]))
 	}
 	return a
 }

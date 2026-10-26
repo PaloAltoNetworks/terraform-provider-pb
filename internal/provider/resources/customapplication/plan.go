@@ -36,6 +36,9 @@ const serverDefaultCategory = "Uncategorized"
 //
 // An application that never had a category reads back "Uncategorized"; leaving
 // category out of its configuration is not a removal and passes.
+//
+// Call it only when the plan and state are both non-null. On destroy the
+// configuration is null, so this would block it; ModifyPlan returns early then.
 func validateCategoryRemoval(config, state types.String, diags *diag.Diagnostics) {
 	if config.IsUnknown() || state.IsNull() || state.IsUnknown() {
 		return
@@ -45,7 +48,7 @@ func validateCategoryRemoval(config, state types.String, diags *diag.Diagnostics
 		return
 	}
 	diags.AddAttributeError(path.Root("category"), "Category cannot be removed",
-		fmt.Sprintf("This application has category %q, and the API cannot clear a category once it is set. "+
-			"Keep category in the configuration (with this or another value), or replace the resource "+
-			"(terraform apply -replace) to recreate it without one.", state.ValueString()))
+		fmt.Sprintf("The API cannot clear a category once it is set, and this application now has category %q "+
+			"(it may have been set outside Terraform). Set category in the configuration to match, or replace "+
+			"the resource (terraform apply -replace) to recreate it without one.", state.ValueString()))
 }

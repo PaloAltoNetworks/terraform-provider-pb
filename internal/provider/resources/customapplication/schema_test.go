@@ -5,9 +5,11 @@ package customapplication
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
@@ -37,14 +39,29 @@ func TestSchemaOverrides(t *testing.T) {
 	if !ok {
 		t.Fatalf("description is %T, expected StringAttribute", s.Attributes["description"])
 	}
-	hasTrimCheck := false
+	hasDescriptionCheck := false
 	for _, v := range description.Validators {
-		if _, ok := v.(noSurroundingWhitespace); ok {
-			hasTrimCheck = true
+		if _, ok := v.(validDescription); ok {
+			hasDescriptionCheck = true
 		}
 	}
-	if !hasTrimCheck {
-		t.Error("description has no noSurroundingWhitespace validator: a padded value would fail the apply")
+	if !hasDescriptionCheck {
+		t.Error("description has no validDescription validator: an empty or padded value would fail the apply")
+	}
+
+	// urls must reject a url the API would store rewritten, and an empty list.
+	urls, ok := s.Attributes["urls"].(schema.ListAttribute)
+	if !ok {
+		t.Fatalf("urls is %T, expected ListAttribute", s.Attributes["urls"])
+	}
+	if !hasListValidator(urls.Validators, urlStoredAsSent{}.Description(context.Background())) {
+		t.Error("urls has no urlStoredAsSent validator: an uppercase or www. url would fail the apply")
+	}
+	if !hasListValidator(urls.Validators, "at least 1 elements") {
+		t.Error("urls has no minimum size: urls = [] would only fail at apply")
+	}
+	if !hasListValidator(urls.Validators, "at most 5000 elements") {
+		t.Error("urls has no maximum size: more than 5000 urls would only fail at apply")
 	}
 
 	// classification defaults to "Unclassified", so removing it from
@@ -72,6 +89,9 @@ func TestSchemaOverrides(t *testing.T) {
 	if len(category.PlanModifiers) == 0 {
 		t.Error("category is not pinned to state: it would go unknown on every plan")
 	}
+	if len(category.Validators) == 0 {
+		t.Error("category has no LengthAtLeast(1) validator: category = \"\" would only fail at apply")
+	}
 
 	// type is fixed by the path and tags/tagIDs do not round-trip, so all three
 	// are ignored in generator_config.yml.
@@ -89,4 +109,16 @@ func TestSchemaOverrides(t *testing.T) {
 	if len(id.PlanModifiers) == 0 {
 		t.Error("id is not pinned to state: it would go unknown on every plan")
 	}
+}
+
+// hasListValidator reports whether any validator's description contains want.
+// ValueStringsAre wraps its element validators, so a type assertion cannot find
+// them.
+func hasListValidator(validators []validator.List, want string) bool {
+	for _, v := range validators {
+		if strings.Contains(v.Description(context.Background()), want) {
+			return true
+		}
+	}
+	return false
 }

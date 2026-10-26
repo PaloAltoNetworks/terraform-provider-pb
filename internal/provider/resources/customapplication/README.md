@@ -50,7 +50,11 @@ fine. Setting `category = "Uncategorized"` counts as a removal too: `body.go`
 never sends that value (the API rejects it on write), so it could not take
 effect.
 
-**`urls`: strict mode, and what it does not prevent.** As in
+Whether the API should allow clearing a category (setting it back to
+"Uncategorized") is an open question with product. Until it is decided, the
+plan-time error stays.
+
+**`urls`: strict mode.** As in
 `pb_access_and_data_rule`, the schema is a list of strings and `body.go` sends
 every url with `strict_mode: true`. `strict_mode: false` is not supported: with
 it the server completes a partial url (`example.com` is stored as
@@ -71,13 +75,14 @@ Measured on staging (2026-10-20), each url sent with `strict_mode: true`:
 | `ftp://example.com/*` | rejected: `unsupported protocol: ftp` |
 | `https://intranet/*` | rejected: `missing top level domain` |
 
-So write each url in the stored form: a `*`, `http` or `https` scheme,
-lowercase, no `www.`, no query string or fragment, no surrounding whitespace.
-A url written any other way is stored rewritten, and the apply fails with
-"Provider produced inconsistent result after apply". The rewriting is in
-cloud-apps `handlers/applications/custom_app_urls.go`
+So each url must be written in the stored form: a `*`, `http` or `https`
+scheme, lowercase, no `www.`, no query string or fragment, no surrounding
+whitespace. A url written any other way is rejected at plan time
+(`urlStoredAsSent` in `validations.go`); see the list of blocked inputs below.
+The rewriting is in cloud-apps `handlers/applications/custom_app_urls.go`
 (`TransformCustomAppUrlToInternalRepresentation`), which lowercases and trims
-before strict mode is consulted.
+before strict mode is consulted. The scheme and top-level-domain rejections are
+left to the server, which fails the apply with its own error.
 
 The `urls` description in the generated schema and the registry docs says the
 same. It is written in `scripts/transforms/split_application_types.py`
@@ -94,8 +99,29 @@ the category case confirmed on staging):
   difference comes from the response.
 - `description` is trimmed of surrounding whitespace before it is stored. A
   validator rejects leading or trailing whitespace at plan time
-  (`noSurroundingWhitespace` in `validations.go`), so the
+  (`validDescription` in `validations.go`), so the
   stored value always equals the configured one.
+
+**Inputs blocked at plan time.** The provider accepts only inputs the server
+stores exactly as sent, and rejects the rest at plan time with an error naming
+the form to write instead. A later phase can accept some of these with custom
+types and semantic equality instead of rejecting them; this is the list to start
+from.
+
+| Attribute | Input | Server stores | Check |
+| --- | --- | --- | --- |
+| `description` | `""` | no description (reads back as null) | `validDescription` |
+| `description` | leading or trailing whitespace | trimmed | `validDescription` |
+| `urls` | uppercase anywhere, path included | lowercased | `urlStoredAsSent` |
+| `urls` | a `www.` host | host without `www.` | `urlStoredAsSent` |
+| `urls` | a query string or fragment | url without them | `urlStoredAsSent` |
+| `urls` | leading or trailing whitespace | trimmed | `urlStoredAsSent` |
+
+`category = ""` is also caught at plan time (`stringvalidator.LengthAtLeast(1)`
+in `schema.go`), since the server rejects it outright. So is a `urls` list with
+fewer than 1 or more than 5000 entries: `split_application_types.py` sets those
+bounds on the flattened list, because the spec's own bounds are dropped when
+`urls` is flattened.
 
 **Tags are not managed.** `tags`/`tagIDs` do not round-trip and are ignored in
 `generator_config.yml`.

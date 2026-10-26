@@ -18183,7 +18183,7 @@
       }
     },
     {
-      "name": "custom_application",
+      "name": "custom_application", 
       "schema": {
         "attributes": [
           {
@@ -18244,8 +18244,18 @@
               "element_type": {
                 "string": {}
               },
-              "description": "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way reads back differently and the apply reports an inconsistent result. The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
+              "description": "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
               "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeBetween(1, 5000)"
+                  }
+                },
                 {
                   "custom": {
                     "imports": [
@@ -23655,8 +23665,18 @@
               "element_type": {
                 "string": {}
               },
-              "description": "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including an `http`, `https`, `ws` or `wss` protocol (a `*` protocol is rejected), for example `https://intranet.example.com/*`. It does store each url lowercased and trimmed, with `*` appended to a path that does not already end in one, so write it in that form: a url written any other way reads back differently and the apply reports an inconsistent result. The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
+              "description": "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including an `http`, `https`, `ws` or `wss` protocol (a `*` protocol is rejected), for example `https://intranet.example.com/*`. It does store each url lowercased and trimmed, with `*` appended to a path that does not already end in one, so write it in that form: a url written any other way reads back differently and the apply reports an inconsistent result. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
               "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeBetween(1, 5000)"
+                  }
+                },
                 {
                   "custom": {
                     "imports": [
