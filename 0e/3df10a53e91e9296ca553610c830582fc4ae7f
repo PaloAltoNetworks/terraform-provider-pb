@@ -1,0 +1,26 @@
+internal/provider/registry.go
+  h_01ae12f2708ecd 21,45
+internal/provider/resources/usergroup/resource.go
+  h_01ae12f2708ecd 1-166
+internal/provider/resources/usergroup/resource_crud_test.go
+  h_01ae12f2708ecd 1-480
+internal/provider/resources/usergroup/schema.go
+  h_01ae12f2708ecd 1-28
+internal/provider/resources/usergroup/schema_test.go
+  h_01ae12f2708ecd 1-105
+internal/provider/resources/usergroup/validations.go
+  h_01ae12f2708ecd 1-76
+internal/provider/resources/usergroup/validations_test.go
+  h_01ae12f2708ecd 1-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0e3df10a53e91e9296ca553610c830582fc4ae7f",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

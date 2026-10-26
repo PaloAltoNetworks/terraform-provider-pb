@@ -1,0 +1,27 @@
+conductor/tracks/device_group_resource_20261015/metadata.json
+  s_ce19955e2b26fb::t_f1a103e8db5b9d 1-9
+conductor/tracks/device_group_resource_20261015/plan.md
+  s_ce19955e2b26fb::t_df62fd0010ff58 1-72
+conductor/tracks/device_group_resource_20261015/index.md
+  s_ce19955e2b26fb::t_deb925ad60eeab 1-5
+conductor/tracks.md
+  s_ce19955e2b26fb::t_404cb95c1efbee 7-11
+conductor/tracks/device_group_resource_20261015/spec.md
+  s_ce19955e2b26fb::t_5d01e387db8d58 1-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2c312609f1b22675ee312d73ed99cd74b82d7740",
+  "prompts": {},
+  "sessions": {
+    "s_ce19955e2b26fb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d4b107b-e02f-42b2-8b66-5ce6b0cf26a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

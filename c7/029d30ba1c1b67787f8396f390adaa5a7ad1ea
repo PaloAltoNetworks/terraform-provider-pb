@@ -1,0 +1,21 @@
+CONTRIBUTING.md
+  s_52475c65e75587::t_19c512ae70792d 185-250,334-349
+.agents/skills/implement-state-writing/SKILL.md
+  s_52475c65e75587::t_ec4d80766c7093 82-85,99-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c7029d30ba1c1b67787f8396f390adaa5a7ad1ea",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

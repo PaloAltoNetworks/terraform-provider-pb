@@ -1,0 +1,61 @@
+internal/provider/registry.go
+  s_2f06ff3faa0def::t_a069b0770fce45 13,32
+docs/data-sources/access_and_data_rule.md
+  s_2f06ff3faa0def::t_e85c5337977cbe 1-1212
+internal/provider/resources/accessanddatasection/body.go
+  s_2f06ff3faa0def::t_4494c113398935 14-17
+  s_2f06ff3faa0def::t_a069b0770fce45 1-13,18
+internal/provider/resources/accessanddatasection/state_test.go
+  s_2f06ff3faa0def::t_a069b0770fce45 1-11,13-16,20,31-34,38,40-44,46,48,71,75,81-82
+  s_2f06ff3faa0def::t_d255900a08fccf 12,17-19,21-30,35-37,39,45,47,49-70,72-74,76-80
+internal/provider/resources/accessanddatasection/client.go
+  s_2f06ff3faa0def::t_a069b0770fce45 1-42,45,47-53
+  s_2f06ff3faa0def::t_5680bfd646c814 43-44,46
+internal/provider/resources/accessanddatasection/schema_test.go
+  s_2f06ff3faa0def::t_a069b0770fce45 1-12,15-19
+  s_2f06ff3faa0def::t_1f0b65065095ab 13-14,20-44
+internal/provider/resources/accessanddatasection/types.go
+  s_2f06ff3faa0def::t_a069b0770fce45 1-10,14
+  s_2f06ff3faa0def::t_4494c113398935 11-13
+internal/provider/resources/accessanddatasection/resource_test.go
+  s_2f06ff3faa0def::t_0a90cc6cfafaec 6
+  s_2f06ff3faa0def::t_474a01fe053f2e 1-5,7-268
+internal/provider/resources/accessanddatasection/README.md
+  s_2f06ff3faa0def::t_a069b0770fce45 1-2,5-29
+  s_2f06ff3faa0def::t_749e0bc803b30f 3-4,30-64
+internal/provider/resources/accessanddatasection/body_test.go
+  s_2f06ff3faa0def::t_a069b0770fce45 1-16,18-22,24-25,31,39,41-42,49,51-55,57,59-63
+  s_2f06ff3faa0def::t_1f0b65065095ab 17,23,26-30,32-38,40,43-48,50,56,58
+internal/provider/resources/accessanddatasection/schema.go
+  s_2f06ff3faa0def::t_59bc7200ee5302 21-22,24-25
+  s_2f06ff3faa0def::t_a069b0770fce45 1-20,23,26-29
+docs/resources/access_and_data_rule.md
+  s_2f06ff3faa0def::t_e85c5337977cbe 1-1238
+internal/provider/resources/accessanddatasection/resource.go
+  s_2f06ff3faa0def::t_2ce0e6d2f81ab0 167-169
+  s_2f06ff3faa0def::t_7fe63ae5f2474e 165
+  s_2f06ff3faa0def::t_a069b0770fce45 1-164,166
+docs/resources/access_and_data_section.md
+  s_2f06ff3faa0def::t_e85c5337977cbe 1-34
+internal/provider/resources/accessanddatasection/state.go
+  s_2f06ff3faa0def::t_a069b0770fce45 1-14,18-20,23-25
+  s_2f06ff3faa0def::t_4494c113398935 15-17,21-22
+examples/resources/pb_access_and_data_section/resource.tf
+  s_2f06ff3faa0def::t_e85c5337977cbe 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2f6f3fd8cd128237c09345e9aa21901e6bf8ccf8",
+  "prompts": {},
+  "sessions": {
+    "s_2f06ff3faa0def": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ac3bd3b2-6a97-49b8-8dfd-ef9f66fefa4c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

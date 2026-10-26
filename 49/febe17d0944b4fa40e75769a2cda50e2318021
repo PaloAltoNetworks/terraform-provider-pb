@@ -1,0 +1,25 @@
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_52475c65e75587::t_9669f4205ce6b0 2504-2509
+generator_config.yml
+  s_52475c65e75587::t_9669f4205ce6b0 216-218,229-231,242-244,348,400
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_52475c65e75587::t_9669f4205ce6b0 2322-2327
+internal/provider/resources/signinrule/state.go
+  s_52475c65e75587::t_2f3af6c2da3f3e 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "49febe17d0944b4fa40e75769a2cda50e2318021",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

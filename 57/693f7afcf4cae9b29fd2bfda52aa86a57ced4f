@@ -1,0 +1,20 @@
+docs/resources/user_group.md
+  h_01ae12f2708ecd 1-49
+examples/resources/pb_user_group/import.sh
+  h_01ae12f2708ecd 1
+internal/provider/resources/usergroup/README.md
+  h_01ae12f2708ecd 1-48
+examples/resources/pb_user_group/resource.tf
+  h_01ae12f2708ecd 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "57693f7afcf4cae9b29fd2bfda52aa86a57ced4f",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

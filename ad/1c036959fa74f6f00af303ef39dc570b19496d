@@ -1,0 +1,40 @@
+internal/provider/resources/policypositions/resource.go
+  s_a82969e9fc6e0d::t_73bae06bbf73b0 11
+  s_a82969e9fc6e0d::t_8af0524b31f28c 143
+  s_a82969e9fc6e0d::t_23c8be4f8ff4b1 102
+  s_a82969e9fc6e0d::t_f629a0d218739a 60-67,69
+  s_a82969e9fc6e0d::t_9d06f6419986cc 84
+  s_a82969e9fc6e0d::t_17363a26e81941 167
+internal/provider/resources/policypositions/client.go
+  s_a82969e9fc6e0d::t_5b4f137b5ee351 42-52,54
+  s_a82969e9fc6e0d::t_890fea2095f2e4 12-14
+internal/provider/client/client.go
+  s_a82969e9fc6e0d::t_b55343a4e73d24 20-21
+  s_a82969e9fc6e0d::t_ed04f6252d7e69 92,94-100
+  s_a82969e9fc6e0d::t_a9dd63262b7208 112-118,122-124,128-133
+  s_a82969e9fc6e0d::t_532aab85ca5891 88,91,93,102-111,119-121,125-127,134-142,147,153,167,170,172
+  s_a82969e9fc6e0d::t_8a665a7466e279 89,101
+  s_a82969e9fc6e0d::t_b2fea7d5f04aba 162
+internal/provider/resources/policypositions/resource_test.go
+  s_a82969e9fc6e0d::t_6184f647ce2596 24,46,109,180,291,385,416,462-468,473,510,537,594,647-774,776
+  s_a82969e9fc6e0d::t_9d0eaf90fb920e 775
+  s_a82969e9fc6e0d::t_3361ec1c8b56de 777-779
+internal/provider/client/retry_test.go
+  s_a82969e9fc6e0d::t_3fd2b63c44ac3c 1-213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ad1c036959fa74f6f00af303ef39dc570b19496d",
+  "prompts": {},
+  "sessions": {
+    "s_a82969e9fc6e0d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ced82868-240e-4536-b1fc-716145d93fca",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    }
+  }
+}

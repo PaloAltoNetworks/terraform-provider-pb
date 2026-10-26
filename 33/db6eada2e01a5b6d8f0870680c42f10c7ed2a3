@@ -1,0 +1,31 @@
+internal/provider/resources/policypositions/state.go
+  s_52475c65e75587::t_d39a57e1ceebc8 51,55-58,62-67,70-73,81
+internal/provider/resources/policypositions/model.go
+  s_52475c65e75587::t_d39a57e1ceebc8 16-19,22,24,30-31,40,44,47,51,53,57-58
+internal/provider/resources/policypositions/schema.go
+  s_52475c65e75587::t_0095182f419db1 54-57,59-62,64-66,72-74,77-78,86-91,94
+internal/provider/resources/policypositions/moves_test.go
+  s_52475c65e75587::t_7f885a967bf6d0 372-375
+internal/provider/resources/policypositions/resource.go
+  s_52475c65e75587::t_6351736b952522 177-178,187,191,195-200,203,229
+internal/provider/resources/policypositions/model_test.go
+  s_52475c65e75587::t_34e1345318e4c9 15-16,25-26,28,46
+internal/provider/resources/policypositions/schema_test.go
+  s_52475c65e75587::t_7f885a967bf6d0 20-22,24,26,28,34-35,37-39,41,46-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "33db6eada2e01a5b6d8f0870680c42f10c7ed2a3",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+internal/core/lint.go
+  s_0b12620c7f1d07::t_f67cfe39b076da 27-29,37-47,54-56,63-66
+internal/provider/registry_lint_test.go
+  s_0b12620c7f1d07::t_b962d249a21a93 1-10,13-50
+  s_0b12620c7f1d07::t_21721fa0d7eec7 11-12
+internal/core/lint_test.go
+  s_0b12620c7f1d07::t_41df290a87624a 35-38,42,48,51-64,68,76,80,84,95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f30466e881bc329b3549653c9b6a308ea7c9e197",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

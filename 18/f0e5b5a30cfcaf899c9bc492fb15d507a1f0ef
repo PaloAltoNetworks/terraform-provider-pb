@@ -1,0 +1,14 @@
+conductor/tracks/user_group_resource_20261014/plan.md
+  h_01ae12f2708ecd 43,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "18f0e5b5a30cfcaf899c9bc492fb15d507a1f0ef",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

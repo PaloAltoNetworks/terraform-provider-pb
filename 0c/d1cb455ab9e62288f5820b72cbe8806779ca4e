@@ -1,0 +1,28 @@
+internal/provider/resources/devicegroup/README.md
+  s_133720c265b2ba::t_3b9d526dd5b2c0 60-63
+  s_133720c265b2ba::t_37257009552650 133
+internal/provider/resources/devicegroup/validations_required_test.go
+  s_133720c265b2ba::t_b3eabaaa206294 1-126
+internal/provider/resources/devicegroup/validations.go
+  s_133720c265b2ba::t_f913a3a9a627f7 144,146-149,151-156,158-162,164-166
+  s_133720c265b2ba::t_0f867e25ece52e 45-85
+  s_133720c265b2ba::t_a992ca16c7de13 123,125
+  s_133720c265b2ba::t_4a31c0aca298bb 124,145,157,163
+  s_133720c265b2ba::t_e2991903d0680a 150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0cd1cb455ab9e62288f5820b72cbe8806779ca4e",
+  "prompts": {},
+  "sessions": {
+    "s_133720c265b2ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb3fc531-c95a-40e1-980a-ff95a1f8ffc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

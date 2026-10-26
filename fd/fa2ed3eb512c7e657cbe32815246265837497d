@@ -1,0 +1,184 @@
+generator_config.yml
+  s_02405acbad8a73::t_e2dc0ababd4896 325-327
+provider_code_spec.json
+  s_02405acbad8a73::t_97a0bc60ce41e8 22016,22021,22062,22081,22086,22105,22110,22184,22267,22306,22311,22369,22374,22433,22438,22467,22479,22510,22515,22577,22582,22651,22663,22694,22699,22718,22723,22768,22773,22793,22798,22818,22871,22929,22934,22944,22949,22959,22964,22983,23002,23035,23040,23219,23224,23243,23248,23325,23330,23349,23354,23423,23428,23449,23454,23483,23488
+internal/generated/resource_device_group/device_group_resource_gen.go
+  s_02405acbad8a73::t_97a0bc60ce41e8 66,86,106,249,288,342,402,435,466,522,602,633,653,698,720,786,845,860,875,910,942,1105,1125,1201,1221,1295,1319,1346
+internal/provider/resources/devicegroup/types.go
+  s_02405acbad8a73::t_e47d155629d472 1-5,13-14
+  s_3e166bf6c58dc5::t_8ce327740fd27e 9,16,316
+  s_3e166bf6c58dc5::t_fffeed47cb4e20 6-8,10-12,15,17-315
+internal/provider/resources/devicegroup/state_test.go
+  s_02405acbad8a73::t_e47d155629d472 1-8,10-11,13,16-19,21,25,27-28,44,55,58,60-62,278,294-295
+  s_3e166bf6c58dc5::t_fe19294fece349 9,12,14,20,22-24,26,29-43,45-54,56-57,59,63-66,68-77,85-165,167,176,182,188-208,231-267,269
+  s_3e166bf6c58dc5::t_2043644247425b 166,168-175,177-181,183-187
+  s_3e166bf6c58dc5::t_a20ced7c8773d6 268,270-277,279-285,287-293
+  s_3e166bf6c58dc5::t_eb4765845133dd 15,78-84
+  s_3e166bf6c58dc5::t_74439d8703f2ad 286
+  s_bf5a34a13aa89c::t_88d8eb3f032c40 67
+internal/provider/resources/devicegroup/client.go
+  s_02405acbad8a73::t_e47d155629d472 1-7,10-32,36-38,47-48,54-60,66-69,75-76
+  s_178a898a732457::t_80618239d8d8b7 8-9,33-35,39-46,49-53,61-65,70-74
+internal/provider/resources/devicegroup/README.md
+  s_02405acbad8a73::t_df727352ca00a7 3-4,39-49,63-64,79,83-91,100-112,117-119,121-139,145,147
+  s_02405acbad8a73::t_e47d155629d472 1-2,5-16,18-19,33-38
+  s_178a898a732457::t_6f56a62656fb56 17,21
+  s_178a898a732457::t_334c970e854cc1 23-24,26,120,140-144,146,148,150-170
+  s_178a898a732457::t_8ca6db7f9f61b6 92-94,99
+  s_41798455594ce5::t_c05ffa54d9cc20 95-98
+  s_41798455594ce5::t_73a71e5d3fb3a6 113-116
+  s_bf5a34a13aa89c::t_3123876b2a7958 20,22
+  s_bf5a34a13aa89c::t_7153f5d48a6826 27-32
+  s_bf5a34a13aa89c::t_77939495bfdf48 50-62
+internal/provider/resources/devicegroup/state.go
+  s_02405acbad8a73::t_e47d155629d472 1-8,10-11,14,16-18,20-23,27-29
+  s_3e166bf6c58dc5::t_a3b92f834346e5 9,12,19,24-26,30,62-85,87-94,96-97,118-119,122-125,127-131
+  s_3e166bf6c58dc5::t_fe715fd9d0812f 126
+  s_bf5a34a13aa89c::t_16428c34a4437f 31-33,42-61
+  s_bf5a34a13aa89c::t_39a2c9fda020a2 15,34-41
+internal/provider/resources/devicegroup/body.go
+  s_02405acbad8a73::t_e47d155629d472 1-9,11-14,16,23,36
+  s_3e166bf6c58dc5::t_3cb84d58819d22 10,15,17-22,24-35
+internal/provider/resources/devicegroup/resource.go
+  s_02405acbad8a73::t_e47d155629d472 1-21,26-67,69-127,129-157,159-165,167
+  s_178a898a732457::t_a234fe6afeeea3 25,68,128,158
+  s_178a898a732457::t_7b7ceb9da0f3f3 22-24
+  s_41798455594ce5::t_6e48fd5c34967e 166
+internal/provider/resources/devicegroup/body_test.go
+  s_02405acbad8a73::t_e47d155629d472 1-7,9-10,12-18,62-63,67,69,77,101,113-115
+  s_3e166bf6c58dc5::t_1901f6cc773744 8,11,19-46,51-61,64-66,72-76,78-100,102-112,116-145
+  s_3e166bf6c58dc5::t_893636bd46269f 47-50
+  s_3e166bf6c58dc5::t_27008c047c37a0 68,70-71
+internal/provider/resources/devicegroup/schema.go
+  s_02405acbad8a73::t_e47d155629d472 1-20,21-26
+internal/provider/resources/devicegroup/resource_test.go
+  s_02405acbad8a73::t_e47d155629d472 1-22,24-25,28-42,43,48-57,58-64,66,68-69,73-80,140,142,145-154,157-163,186-195,435-440,441,445-452,454-464,466,471-480,481-488,490-502,533-601,603-608,614-615,622-623,625-626,630,632
+  s_41798455594ce5::t_6a58c504482ed8 155,228,279,359
+  s_41798455594ce5::t_611be8d849c01c 27
+  s_41798455594ce5::t_35ca7b44f801ed 23,26,44-47,65,67,70-72,81-139,141,143-144,156,164-185,196-227,229-278,280-358,360-434,442-444,453,465,467-470,489,503-532,602,609-613,616-621,624,627-629,631,633-706
+internal/provider/resources/devicegroup/schema_test.go
+  s_02405acbad8a73::t_15240fb4cd0022 10-15,29-50,54-78,82-86,88-89,91-122
+  s_02405acbad8a73::t_e47d155629d472 1-9,16-28
+internal/provider/registry.go
+  s_02405acbad8a73::t_e47d155629d472 16,40
+  s_bf5a34a13aa89c::t_1a0352a766405d 53
+internal/provider/resources/devicegroup/fixtures_test.go
+  s_3e166bf6c58dc5::t_460774955e26a5 333,422,441
+  s_3e166bf6c58dc5::t_35117f8ac7520c 334-421,423-440,442-468
+  s_3e166bf6c58dc5::t_8d23940ac46ac8 1-5,7-332
+  s_3e166bf6c58dc5::t_aa6b201655c967 6
+  s_3e166bf6c58dc5::t_dda118c3509e34 469-481
+internal/provider/resources/devicegroup/types_test.go
+  s_3e166bf6c58dc5::t_a74b2eab723eb1 55,59-65
+  s_3e166bf6c58dc5::t_8b8595a1d54824 138-152
+  s_3e166bf6c58dc5::t_9a0cd900914b76 1-54,56-58,66-137,153-198
+internal/provider/resources/devicegroup/emptylists.go
+  s_3e166bf6c58dc5::t_a55a7b6dd3be71 1-48
+internal/provider/resources/devicegroup/resource_crud_test.go
+  s_178a898a732457::t_39f39a084a3e56 442-459
+  s_178a898a732457::t_aad170f30f72c0 1-25,27,32-39,41-44,46-111,113-119,127-129,135-141,143-153,160-441,460-594
+  s_178a898a732457::t_dfffd5cbb86aff 26,40,120-126,130-134
+  s_bf5a34a13aa89c::t_bb3d9e44bd14a9 154-159
+  s_bf5a34a13aa89c::t_dc3987abd2909f 28
+  s_bf5a34a13aa89c::t_aaac9d76abe9d4 29-31,45,112,142
+internal/provider/resources/devicegroup/validations.go
+  s_178a898a732457::t_ba95660c0bb400 202-203
+  s_178a898a732457::t_2f838e6563b3e5 214,219
+  s_178a898a732457::t_b3d5970d35d3f1 260
+  s_178a898a732457::t_4dea6be3ae2b74 8-11,13,15,17,22-43,86-97,99-122,126-143,167-201,204-213,215-218,220-248,251-259,261-344
+  s_178a898a732457::t_d4d606a7d6b329 1-7,12,14,16,18-21,44,98,249-250
+internal/provider/resources/devicegroup/errors.go
+  s_178a898a732457::t_bd8288fd4f54de 6-10,12-36
+  s_178a898a732457::t_d4d606a7d6b329 1-5,11
+internal/provider/resources/devicegroup/errors_test.go
+  s_178a898a732457::t_9e5b8dfb1a9fe0 1-44,46-47,49-106
+  s_178a898a732457::t_6a1470c210d004 45,48
+internal/provider/resources/devicegroup/validations_test.go
+  s_178a898a732457::t_826bb464adb08b 1-8,10-18,20-53,63-116,118-119,126,129-137,153-201,203-252,264-267,270-299,301-316,318-331,333-335
+  s_178a898a732457::t_6a1470c210d004 138-152
+  s_178a898a732457::t_ba95660c0bb400 54-62,202,253-254,256,262,300,332
+  s_178a898a732457::t_e34e63c13a1c97 317
+  s_178a898a732457::t_8b62c156475aff 9,19,117,120-125,127-128,255,257-261,263,268-269
+internal/provider/resources/devicegroup/plan_test.go
+  s_178a898a732457::t_319a8afa7e6f6a 1-51
+internal/provider/resources/devicegroup/sweep_test.go
+  s_41798455594ce5::t_cd2bcda9f68fc1 1-89
+GNUmakefile
+  s_41798455594ce5::t_fbed588961bcf8 61
+examples/resources/pb_device_group/resource.tf
+  s_133720c265b2ba::t_70b0fd01ee541e 1-18
+examples/resources/pb_device_group/import.sh
+  s_133720c265b2ba::t_2f5b70f068718d 1
+docs/resources/device_group.md
+  s_133720c265b2ba::t_19a8d40f886961 1-100,101-102,104-134,136-171,173-179,181-188,190-198,200-220,221-223,225-242,243-244,246-292,294-315,316-317,319-324,325-327,329-371,372-374,376-417,419-425,426-427,429-430,432-437,439-445,446-447,449-450,452-500,502-531,532-534,536-550,552-554,555-569,570-572,575-606,607-608,610-614,615-617,619-651,652-653,655-660,661-663,665-712
+internal/provider/resources/devicegroup/datasource_errors_test.go
+  s_bf5a34a13aa89c::t_f1a14617efcc87 110-111
+  s_bf5a34a13aa89c::t_eef906f83d6c6c 1-109,112-115
+internal/provider/resources/devicegroup/datasource_test.go
+  s_bf5a34a13aa89c::t_7f9b0253697952 1-10,12-33,38-39,42,47-218
+  s_bf5a34a13aa89c::t_23a22239afc00a 11
+  s_bf5a34a13aa89c::t_aae4005a900361 34-37,40-41,43-46
+internal/provider/resources/devicegroup/datasource.go
+  s_bf5a34a13aa89c::t_ebf7511d83ea15 18
+  s_bf5a34a13aa89c::t_84f40963be2899 57
+  s_bf5a34a13aa89c::t_74cf2e399b512e 1-17,19-34,36-56,58-72
+  s_bf5a34a13aa89c::t_db228f25d58c42 35
+internal/provider/resources/devicegroup/datasource_acc_test.go
+  s_bf5a34a13aa89c::t_f5a1fea0cb9620 1-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fdfa2ed3eb512c7e657cbe32815246265837497d",
+  "prompts": {},
+  "sessions": {
+    "s_02405acbad8a73": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7610d3a-b756-4559-af96-aae7235a4dc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_133720c265b2ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb3fc531-c95a-40e1-980a-ff95a1f8ffc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_178a898a732457": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "801feeb2-7f7b-41d1-8665-d215e14311a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_3e166bf6c58dc5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ddf941f-c6d1-4195-8416-f93dd85d530b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_41798455594ce5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b4cfe34-e50a-4470-9b49-56744d390cad",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_bf5a34a13aa89c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ec7edff9-9436-4cca-ba50-88551c396ae8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

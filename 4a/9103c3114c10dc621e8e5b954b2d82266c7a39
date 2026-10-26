@@ -1,0 +1,23 @@
+docs/data-sources/user_group.md
+  s_e80205af3b810e::t_f8b4bcaaa1f64d 1-35
+examples/data-sources/pb_user_group/data-source.tf
+  s_e80205af3b810e::t_67d8d28755b92f 1-6
+internal/provider/resources/usergroup/README.md
+  s_e80205af3b810e::t_c1df7e3e138ae0 9,23,26-27,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4a9103c3114c10dc621e8e5b954b2d82266c7a39",
+  "prompts": {},
+  "sessions": {
+    "s_e80205af3b810e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0143cd1c-8ef7-4405-a117-42bbbeaae677",
+        "model": "unknown"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

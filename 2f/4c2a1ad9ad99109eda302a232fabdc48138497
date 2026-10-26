@@ -1,0 +1,29 @@
+examples/resources/pb_user_group/resource.tf
+  s_8ed592aaaee375::t_ec5568318e35b8 1-8
+examples/resources/pb_user_group/import.sh
+  s_8ed592aaaee375::t_ec5568318e35b8 1
+examples/data-sources/pb_user_group/data-source.tf
+  s_8ed592aaaee375::t_ec5568318e35b8 1-6
+docs/data-sources/user_group.md
+  s_8ed592aaaee375::t_ea98144aec731d 1-35
+docs/resources/user_group.md
+  s_8ed592aaaee375::t_ea98144aec731d 1-49
+internal/provider/resources/usergroup/README.md
+  s_8ed592aaaee375::t_ea98144aec731d 16,20-21,25-31,47-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2f4c2a1ad9ad99109eda302a232fabdc48138497",
+  "prompts": {},
+  "sessions": {
+    "s_8ed592aaaee375": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "414fc765-a6f0-49f4-b0c9-51ed6ab6d278",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

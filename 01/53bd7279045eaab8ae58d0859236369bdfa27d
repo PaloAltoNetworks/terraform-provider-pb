@@ -1,0 +1,14 @@
+internal/core/core.go
+  h_9c1bfad9a159fb 4-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0153bd7279045eaab8ae58d0859236369bdfa27d",
+  "prompts": {},
+  "humans": {
+    "h_9c1bfad9a159fb": {
+      "author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

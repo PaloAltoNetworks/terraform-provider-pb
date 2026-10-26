@@ -1,0 +1,23 @@
+examples/resources/pb_device_group/resource.tf
+  s_133720c265b2ba::t_70b0fd01ee541e 1-18
+examples/resources/pb_device_group/import.sh
+  s_133720c265b2ba::t_2f5b70f068718d 1
+docs/resources/device_group.md
+  s_133720c265b2ba::t_19a8d40f886961 1-757
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f447525f46ac714ea3429c04a0894ce8f2e2e325",
+  "prompts": {},
+  "sessions": {
+    "s_133720c265b2ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb3fc531-c95a-40e1-980a-ff95a1f8ffc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

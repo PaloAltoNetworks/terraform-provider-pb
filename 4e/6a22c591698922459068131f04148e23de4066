@@ -1,0 +1,22 @@
+internal/provider/shared/scope_validation.go
+  s_0b12620c7f1d07::t_0738da3713f187 12,22-26,31,34-37,39,42-45,47,50-53,58-63,66-75,77-86,89-94,96-102
+  s_0b12620c7f1d07::t_85e55194112d6b 33,41,49,57,65,76
+  s_0b12620c7f1d07::t_1c98ddb66a078f 9
+  s_0b12620c7f1d07::t_1ce8e4d664fd5a 56,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4e6a22c591698922459068131f04148e23de4066",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

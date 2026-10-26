@@ -1,0 +1,113 @@
+docs/resources/customization_rule.md
+  s_52475c65e75587::t_ab3e8836a8afc1 1-892
+internal/provider/resources/customizationrule/validations.go
+  s_52475c65e75587::t_96a291065ca89b 93,95-99
+  s_52475c65e75587::t_efd4c0637a6943 658
+  s_52475c65e75587::t_470d88af731668 1-38,42-48,52-76,108-286,288-657,659-661,663-673,676-682,741,744-841,845,857,859-876
+  s_a01a2cdf08f30a::t_c8c04685f69b36 674
+  s_a01a2cdf08f30a::t_0f6f499d410f3d 662
+  s_52475c65e75587::t_7ef2a934f006a8 39-41,49-51,683-740,742-743
+  s_52475c65e75587::t_577295eb20bbe4 675
+  s_52475c65e75587::t_af637e0353ba9a 842-844,846-856,858
+  s_52475c65e75587::t_e8eeb360249910 77-92,94,100-107
+  s_52475c65e75587::t_7dde7670f4cfcf 287
+internal/provider/resources/customizationrule/types.go
+  s_52475c65e75587::t_6b5607790a6fdd 6-16,18-27,29-33,38-394
+internal/provider/resources/customizationrule/state_test.go
+  s_52475c65e75587::t_e8dd7f4d2fbd2e 11,13-14,19-21,23-25,27-121,133-160,163-256,258-262,265,267,270-335
+internal/provider/resources/customizationsection/schema_test.go
+  s_52475c65e75587::t_304fcc5990e8b2 13-14,20-45
+internal/provider/resources/customizationsection/resource_test.go
+  s_52475c65e75587::t_dea5998924c445 63-64,75,77,242-243,246,249,260-261,265
+docs/resources/customization_section.md
+  s_52475c65e75587::t_ab3e8836a8afc1 1-43
+internal/provider/resources/customizationrule/README.md
+  s_52475c65e75587::t_538abbd934bb0d 3-4,32-99
+examples/resources/pb_customization_rule/import.sh
+  s_52475c65e75587::t_cf47c676bf9f7d 1
+internal/provider/resources/customizationsection/schema.go
+  s_52475c65e75587::t_18b2bd5db1c93f 15-16,20
+internal/provider/resources/customizationrule/falsebooleans_test.go
+  s_52475c65e75587::t_c5abbf8e6d2c45 1-77
+internal/provider/resources/customizationrule/validations_test.go
+  s_52475c65e75587::t_fa4fa4c193d4ec 633-698,701-724
+  s_52475c65e75587::t_69e8d431b7af46 440-556
+  s_52475c65e75587::t_be90dc064dc31a 557-606
+  s_52475c65e75587::t_03ead0613a2e22 699-700
+  s_52475c65e75587::t_e2c0dcce52061a 1-439,607-632
+internal/provider/resources/customizationsection/body.go
+  s_52475c65e75587::t_18b2bd5db1c93f 14-15
+internal/provider/resources/customizationrule/schema_test.go
+  s_52475c65e75587::t_5bcb3a15c51b7e 10-12,14-15,28-76
+internal/provider/resources/customizationsection/state_test.go
+  s_52475c65e75587::t_304fcc5990e8b2 12,17,19-28,33-35,37,43,45,47-51,53-68,70-71
+GNUmakefile
+  s_52475c65e75587::t_2a8124a9601ce4 52
+  s_52475c65e75587::t_5a3cbe351467d9 60
+examples/resources/pb_customization_section/resource.tf
+  s_52475c65e75587::t_cf47c676bf9f7d 1-6
+docs/data-sources/customization_rule.md
+  s_52475c65e75587::t_ab3e8836a8afc1 1-751
+examples/resources/pb_customization_section/import.sh
+  s_52475c65e75587::t_cf47c676bf9f7d 1
+internal/provider/resources/customizationrule/sweep_test.go
+  s_52475c65e75587::t_9441e6ee80b55f 1-66
+internal/provider/resources/customizationsection/README.md
+  s_52475c65e75587::t_02e8f3866f9b5d 3-4,22-58,61
+internal/provider/resources/customizationrule/body.go
+  s_52475c65e75587::t_3c5710e7635010 10,12,14,17,19-21,23-36,40-62
+internal/provider/resources/customizationsection/client.go
+  s_52475c65e75587::t_18b2bd5db1c93f 43-44,46
+internal/provider/resources/customizationrule/state.go
+  s_52475c65e75587::t_34c1590b85ffc0 12,15,18-19,21-22,27-39,44,46-52,54-58,60-120
+internal/provider/resources/customizationrule/falsebooleans.go
+  s_52475c65e75587::t_0327a230b01419 1-28
+internal/provider/resources/customizationrule/body_test.go
+  s_52475c65e75587::t_3baab2508b2cbc 10,13-14,21-57,59,61,64,79,82-83,87-89,94-100,102-105,117-124,131-133,135-138,153-156,159,165-210,214-225,228-332,347-352
+  s_52475c65e75587::t_e1344c62e08055 125-129
+  s_52475c65e75587::t_5aca7bf0bec418 58,60,62-63,65-68,76,84-86,90-93,101,106-116,130,134
+  s_52475c65e75587::t_a9b2e61fde65c4 69-71,73
+  s_52475c65e75587::t_4c97c9129bf0c7 72,74-75,77-78,80-81
+  s_52475c65e75587::t_e2c0dcce52061a 353-359
+internal/provider/resources/customizationsection/resource.go
+  s_52475c65e75587::t_18b2bd5db1c93f 67,165,167-169
+internal/provider/resources/customizationrule/resource.go
+  s_52475c65e75587::t_e8eeb360249910 22-26
+  s_52475c65e75587::t_3fc4eaef650a36 170-172
+internal/provider/resources/customizationrule/resource_test.go
+  s_52475c65e75587::t_50e6196a6deaa5 5-6,9-10,12-14,22,46-48,62-74,85,87-90,102-104,154-155,209-238,240-245,318-319,326-333,339-366,373-409,412-424
+  s_52475c65e75587::t_6a4181ac8f5ecc 21
+  s_52475c65e75587::t_a9ec7575dbb30b 105-108,112-133,139-148,428-557
+internal/provider/resources/customizationsection/types.go
+  s_52475c65e75587::t_18b2bd5db1c93f 6-7,12-13
+internal/provider/resources/customizationsection/body_test.go
+  s_52475c65e75587::t_304fcc5990e8b2 17,23,27-37,39,42-46,48,54,56
+internal/provider/resources/customizationsection/state.go
+  s_52475c65e75587::t_18b2bd5db1c93f 15-17,21
+examples/resources/pb_customization_rule/resource.tf
+  s_52475c65e75587::t_cf47c676bf9f7d 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cc3134e05a247dfe00b7c41604b6aa319ee03e56",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    },
+    "s_a01a2cdf08f30a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2ebaa3a5-a150-424f-9902-0a292ea97882",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

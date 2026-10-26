@@ -1,0 +1,22 @@
+.changes/unreleased/feature-20261014-180000.yaml
+  h_01ae12f2708ecd 1-3
+docs/resources/user_group.md
+  h_01ae12f2708ecd 1-49
+examples/resources/pb_user_group/import.sh
+  h_01ae12f2708ecd 1
+examples/resources/pb_user_group/resource.tf
+  h_01ae12f2708ecd 1-8
+internal/provider/resources/usergroup/README.md
+  h_01ae12f2708ecd 1-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "919fb34151db98f5cbc63b4f0251ea60a6296ab2",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

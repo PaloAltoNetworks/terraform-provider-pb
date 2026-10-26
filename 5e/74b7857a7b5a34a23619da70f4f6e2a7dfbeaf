@@ -1,0 +1,23 @@
+internal/provider/resources/securitysection/schema_test.go
+  s_52475c65e75587::t_cf8f9864e60f67 30
+internal/provider/resources/securitysection/README.md
+  s_52475c65e75587::t_cf8f9864e60f67 47
+internal/provider/resources/securitysection/resource_test.go
+  s_52475c65e75587::t_cf8f9864e60f67 9-11,16,47-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5e74b7857a7b5a34a23619da70f4f6e2a7dfbeaf",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

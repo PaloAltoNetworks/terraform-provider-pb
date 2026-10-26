@@ -1,0 +1,18 @@
+internal/provider/resources/accessanddatarule/resource.go
+  h_9c1bfad9a159fb 87-89,94,104
+internal/provider/resources/accessanddatarule/state.go
+  h_9c1bfad9a159fb 16,21-119,121-135
+internal/provider/resources/accessanddatarule/types.go
+  h_9c1bfad9a159fb 279,309
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "477ae47d7ec2b75da694a27cb8dafd7f6870ecf0",
+  "prompts": {},
+  "humans": {
+    "h_9c1bfad9a159fb": {
+      "author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

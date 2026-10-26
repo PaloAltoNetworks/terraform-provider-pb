@@ -1,0 +1,39 @@
+internal/provider/resources/customizationsection/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 82,141
+cmd/pbgen/templates/resource/resource.go.tmpl
+  s_52475c65e75587::t_64b072eae1dffe 85,144
+internal/provider/resources/accessanddatarule/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 85,144
+internal/provider/resources/customizationrule/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 84,143
+internal/core/lifecycle.go
+  s_52475c65e75587::t_64b072eae1dffe 21
+internal/provider/resources/policypositions/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 70,84
+internal/provider/resources/securityrule/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 84,143
+internal/provider/resources/accessanddatasection/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 82,141
+internal/provider/resources/securitysection/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 78,136
+internal/provider/resources/signinrule/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 102,161
+internal/provider/resources/signinsection/resource.go
+  s_52475c65e75587::t_64b072eae1dffe 82,141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "025cc565dbc85928a9f4c6b74068005df8e6d689",
+  "prompts": {},
+  "sessions": {
+    "s_52475c65e75587": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3c53cd7b-0147-46a9-a1c0-081b06b3cf81",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

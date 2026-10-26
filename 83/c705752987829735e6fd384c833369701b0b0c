@@ -1,0 +1,20 @@
+wiki/decisions/use-a-set-for-rules-and-a-list-for-sections.md
+  s_0b12620c7f1d07::t_3573de2cee6503 51-52,57
+  s_0b12620c7f1d07::t_5906ff2044e205 58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "83c705752987829735e6fd384c833369701b0b0c",
+  "prompts": {},
+  "sessions": {
+    "s_0b12620c7f1d07": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a17c3bb8-1019-4b53-be56-1c9245d23f3c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
