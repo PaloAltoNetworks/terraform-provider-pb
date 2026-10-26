@@ -38,8 +38,6 @@ func TestModifyPlan_rejections(t *testing.T) {
 		want string
 	}{
 		{"rename", model("g1", "other", []string{"u1", "u2"}), "name"},
-		{"filled to an empty list", model("g1", "team", []string{}), "user_ids"},
-		{"filled to omitted", model("g1", "team", nil), "user_ids"},
 	} {
 		resp := modifyPlan(t, &prior, tc.plan)
 		if !resp.Diagnostics.HasError() {
@@ -80,6 +78,8 @@ func TestModifyPlan_allowed(t *testing.T) {
 		{"swap the sole member", &sole, model("g1", "team", []string{"u2"})},
 		{"unknown element in user_ids", &filled, unknownElement},
 		{"only unknown elements replace the members", &sole, unknownElement},
+		{"filled to an empty list", &filled, model("g1", "team", []string{})},
+		{"filled to omitted", &filled, model("g1", "team", nil)},
 		{"empty stays empty as []", &empty, model("g1", "team", []string{})},
 		{"empty stays empty as omitted", &empty, model("g1", "team", nil)},
 		{"unknown name", &filled, unknownName},
@@ -102,17 +102,6 @@ func TestModifyPlan_destroyIsLeftAlone(t *testing.T) {
 
 	if resp.Diagnostics.HasError() {
 		t.Errorf("destroy plan: %s", errorText(resp.Diagnostics))
-	}
-}
-
-func TestModifyPlan_omittedMembersExplainOutOfBandAdds(t *testing.T) {
-	t.Parallel()
-
-	prior := model("g1", "team", []string{"u1"})
-	resp := modifyPlan(t, &prior, model("g1", "team", nil))
-
-	if got := errorText(resp.Diagnostics); !strings.Contains(got, "outside Terraform") {
-		t.Errorf("diagnostics = %q, want it to say the members may have been added outside Terraform", got)
 	}
 }
 

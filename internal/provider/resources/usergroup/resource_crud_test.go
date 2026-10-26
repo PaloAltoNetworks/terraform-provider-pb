@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -30,8 +31,7 @@ type fakeGroup struct {
 }
 
 // groupServer is an in-memory user-group API that enforces the rules found on
-// staging: duplicate names, unknown users, an empty PUT and an emptied group
-// are all 400s. It records the requests so tests can assert what was sent.
+// staging: duplicate names, unknown users and an empty PUT are all 400s. It records the requests so tests can assert what was sent.
 type groupServer struct {
 	mu     sync.Mutex
 	groups map[string]*fakeGroup
@@ -131,6 +131,10 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 		}
 		members := slices.Clone(g.members)
 		for _, c := range b.Users {
+			if c.Action == ActionAdd && !s.valid[c.UserId] {
+				s.reject(w, "failed to findExistentUsers")
+				return
+			}
 			if c.Action == ActionAdd && !slices.Contains(members, c.UserId) {
 				members = append(members, c.UserId)
 			}
@@ -139,10 +143,6 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 			if c.Action == ActionRemove {
 				members = slices.DeleteFunc(members, func(m string) bool { return m == c.UserId })
 			}
-		}
-		if len(members) == 0 {
-			s.reject(w, "group cannot be without users")
-			return
 		}
 		g.members = members
 		fmt.Fprint(w, `{}`)
@@ -515,7 +515,7 @@ func TestResourceUpdate(t *testing.T) {
 		}
 	})
 
-	t.Run("an API rejection is reported and state is untouched", func(t *testing.T) {
+	t.Run("removing every member empties the group", func(t *testing.T) {
 		t.Parallel()
 		srv, r := newGroupServer(t, "u1")
 		srv.seed("g1", "team", "u1")
@@ -526,8 +526,31 @@ func TestResourceUpdate(t *testing.T) {
 			State: stateOf(t, model("g1", "team", []string{"u1"})),
 		}, &resp)
 
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("Update: %s", errorText(resp.Diagnostics))
+		}
+		want := []UpdateBody{{Users: []MemberChange{{UserId: "u1", Action: ActionRemove}}}}
+		if !reflect.DeepEqual(srv.puts, want) {
+			t.Errorf("PUT bodies = %+v, want %+v", srv.puts, want)
+		}
+		if ids := memberList(t, modelOf(t, resp.State).UserIds); len(ids) != 0 {
+			t.Errorf("state user_ids = %v, want none", ids)
+		}
+	})
+
+	t.Run("an API rejection is reported and state is untouched", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t, "u1")
+		srv.seed("g1", "team", "u1")
+
+		resp := resource.UpdateResponse{State: stateOf(t, model("g1", "team", []string{"u1"}))}
+		r.Update(ctx, resource.UpdateRequest{
+			Plan:  planOf(t, model("", "team", []string{"ghost"})),
+			State: stateOf(t, model("g1", "team", []string{"u1"})),
+		}, &resp)
+
 		if !resp.Diagnostics.HasError() {
-			t.Fatal("Update returned no error for emptying a group")
+			t.Fatal("Update returned no error for a user that does not exist")
 		}
 		if ids := memberList(t, modelOf(t, resp.State).UserIds); !slices.Equal(ids, []string{"u1"}) {
 			t.Errorf("state user_ids = %v, want the prior [u1]", ids)

@@ -168,9 +168,8 @@ func TestAccUserGroup_renameRejected(t *testing.T) {
 	})
 }
 
-// The API rejects removing the last member, so emptying a filled group must be
-// stopped at plan time rather than reaching a 400 at apply.
-func TestAccUserGroup_emptyingRejected(t *testing.T) {
+// Removing the last member is valid: the group stays, with no members.
+func TestAccUserGroup_emptying(t *testing.T) {
 	ids := userIDs(t, 1)
 	name := acctest.RandName()
 
@@ -181,8 +180,10 @@ func TestAccUserGroup_emptyingRejected(t *testing.T) {
 		Steps: []resource.TestStep{
 			{Config: configMembers(name, ids[0])},
 			{
-				Config:      configMembers(name),
-				ExpectError: regexp.MustCompile(`User group cannot be emptied`),
+				Config: configMembers(name),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})
@@ -465,8 +466,7 @@ func deleteOne(ctx context.Context, c *client.Client, id string) error {
 }
 
 // drift removes one member behind Terraform's back, so the next plan has to put
-// it back. The group keeps its other member, because the API rejects an empty
-// group.
+// it back. The group keeps its other member.
 func drift(ctx context.Context, c *client.Client, id, member string) error {
 	api := usergroup.NewAPI(c)
 	body := usergroup.UpdateBody{Users: []usergroup.MemberChange{{UserId: member, Action: usergroup.ActionRemove}}}
