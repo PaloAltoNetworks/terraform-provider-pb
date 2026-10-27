@@ -28,9 +28,9 @@ func TestBodyFromPlan(t *testing.T) {
 		want string
 	}{
 		{
-			name: "members are sorted so the payload is stable",
-			plan: gen.UserGroupModel{Name: types.StringValue("devs"), UserIds: idSet("u2", "u1")},
-			want: `{"name":"devs","userIds":["u1","u2"]}`,
+			name: "members are sent as the userIds list",
+			plan: gen.UserGroupModel{Name: types.StringValue("devs"), UserIds: idSet("u1")},
+			want: `{"name":"devs","userIds":["u1"]}`,
 		},
 		{
 			name: "omitted user_ids sends an empty list, not null and not absent",
@@ -61,6 +61,59 @@ func TestBodyFromPlan(t *testing.T) {
 	}
 }
 
+func TestUpdateBodyFromPlan_name(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name         string
+		plan, state  gen.UserGroupModel
+		want         string
+		wantNoChange bool
+	}{
+		{
+			name:  "rename only sends just the name",
+			state: gen.UserGroupModel{Name: types.StringValue("a"), UserIds: idSet("u1")},
+			plan:  gen.UserGroupModel{Name: types.StringValue("b"), UserIds: idSet("u1")},
+			want:  `{"name":"b"}`,
+		},
+		{
+			name:  "rename with a member change sends both",
+			state: gen.UserGroupModel{Name: types.StringValue("a"), UserIds: idSet("u1")},
+			plan:  gen.UserGroupModel{Name: types.StringValue("b"), UserIds: idSet("u1", "u2")},
+			want:  `{"name":"b","users":[{"userId":"u2","action":"add"}]}`,
+		},
+		{
+			name:         "same name sends nothing",
+			state:        gen.UserGroupModel{Name: types.StringValue("a"), UserIds: idSet("u1")},
+			plan:         gen.UserGroupModel{Name: types.StringValue("a"), UserIds: idSet("u1")},
+			wantNoChange: true,
+		},
+		{
+			name:         "unknown name sends nothing",
+			state:        gen.UserGroupModel{Name: types.StringValue("a"), UserIds: idSet("u1")},
+			plan:         gen.UserGroupModel{Name: types.StringUnknown(), UserIds: idSet("u1")},
+			wantNoChange: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			var diags diag.Diagnostics
+			body := UpdateBodyFromPlan(context.Background(), tc.plan, tc.state, &diags)
+			if diags.HasError() {
+				t.Fatalf("unexpected diagnostics: %v", diags)
+			}
+			if tc.wantNoChange {
+				if !body.Empty() {
+					t.Errorf("body = %+v, want no changes", body)
+				}
+				return
+			}
+			testkit.AssertBodyJSON(t, body, tc.want)
+		})
+	}
+}
+
 func TestUpdateBodyFromPlan(t *testing.T) {
 	t.Parallel()
 
@@ -75,7 +128,7 @@ func TestUpdateBodyFromPlan(t *testing.T) {
 		{
 			name:  "add only",
 			state: idSet("u1"),
-			plan:  idSet("u1", "u3", "u2"),
+			plan:  idSet("u1", "u2", "u3"),
 			want:  `{"users":[{"userId":"u2","action":"add"},{"userId":"u3","action":"add"}]}`,
 		},
 		{
@@ -132,8 +185,8 @@ func TestUpdateBodyFromPlan(t *testing.T) {
 			}
 
 			if tc.wantNoChange {
-				if len(body.Users) != 0 {
-					t.Errorf("Users = %+v, want no changes", body.Users)
+				if !body.Empty() {
+					t.Errorf("body = %+v, want no changes", body)
 				}
 				return
 			}

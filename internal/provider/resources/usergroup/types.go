@@ -24,11 +24,16 @@ type MemberChange struct {
 	Action string `json:"action"`
 }
 
-// UpdateBody is the PUT payload. The endpoint ignores name, and an empty Users
-// list is a 400, so callers send it only when there is a change.
+// UpdateBody is the PUT payload. Both fields are optional, but a body with
+// neither is a 400, so callers send it only when Empty is false. Omitting Users
+// leaves the members alone.
 type UpdateBody struct {
-	Users []MemberChange `json:"users"`
+	Name  *string        `json:"name,omitempty"`
+	Users []MemberChange `json:"users,omitempty"`
 }
+
+// Empty reports whether the body changes nothing.
+func (b UpdateBody) Empty() bool { return b.Name == nil && len(b.Users) == 0 }
 
 // Response is the group GET body. It carries no member list: UserIds is filled
 // by API.Read from GET /v1/users?groupId= and never appears on the wire.

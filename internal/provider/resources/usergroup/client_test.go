@@ -91,7 +91,7 @@ func TestAPIRead_collectsMembersAcrossPages(t *testing.T) {
 	if want := []string{"u1", "u2", "u3", "u4"}; !slices.Equal(got.UserIds, want) {
 		t.Errorf("UserIds = %v, want %v", got.UserIds, want)
 	}
-	if got.Name != "DL Sagi Yosef - All" {
+	if got.Name != "DL John Doe - All" {
 		t.Errorf("Name = %q, want the group fields decoded as well", got.Name)
 	}
 
@@ -228,8 +228,8 @@ func TestAPI_escapesAndRejectsGroupIDs(t *testing.T) {
 	}
 
 	paths = nil
-	if _, err := api.Group(ctx, ""); err == nil {
-		t.Error("Group with an empty id returned no error")
+	if _, err := api.GetGroup(ctx, ""); err == nil {
+		t.Error("GetGroup with an empty id returned no error")
 	}
 	if err := api.Update(ctx, "", UpdateBody{}); err == nil {
 		t.Error("Update with an empty id returned no error")

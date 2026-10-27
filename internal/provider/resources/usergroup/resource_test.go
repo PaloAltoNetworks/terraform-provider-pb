@@ -115,7 +115,7 @@ func TestAccUserGroup_CRUD(t *testing.T) {
 	})
 }
 
-// An omitted user_ids is a valid empty group. It must stay null in state, or the
+// An omitted user_ids is a valid empty group. It must be an empty set in state, or the
 // plan never converges, and filling it in later must be an update.
 func TestAccUserGroup_empty(t *testing.T) {
 	ids := userIDs(t, 1)
@@ -129,7 +129,7 @@ func TestAccUserGroup_empty(t *testing.T) {
 			{
 				Config: configMembers(name),
 				ConfigStateChecks: []statecheck.StateCheck{
-					check("user_ids", knownvalue.Null()),
+					check("user_ids", knownvalue.SetSizeExact(0)),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -149,20 +149,35 @@ func TestAccUserGroup_empty(t *testing.T) {
 	})
 }
 
-// The API ignores name on update, so a rename would apply and change nothing.
-// It must be stopped at plan time.
-func TestAccUserGroup_renameRejected(t *testing.T) {
+// A rename is an in-place update that keeps the group id.
+func TestAccUserGroup_rename(t *testing.T) {
 	name := acctest.RandName()
+	var id string
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
-			{Config: configMembers(name)},
 			{
-				Config:      configMembers(name + "-renamed"),
-				ExpectError: regexp.MustCompile(`User group name cannot be changed`),
+				Config: configMembers(name),
+				Check:  resource.TestCheckResourceAttrWith(address, "id", func(v string) error { id = v; return nil }),
+			},
+			{
+				Config: configMembers(name + "-renamed"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("name", knownvalue.StringExact(name+"-renamed")),
+				},
+				Check: resource.TestCheckResourceAttrWith(address, "id", func(v string) error {
+					if v != id {
+						return fmt.Errorf("id changed from %s to %s, want an in-place rename", id, v)
+					}
+					return nil
+				}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})
@@ -220,7 +235,7 @@ func TestAccUserGroup_unknownMemberAtPlan(t *testing.T) {
 	})
 }
 
-// A name unknown at plan time skips the first rename check; Terraform plans again at apply with the resolved value, and that must stop the rename.
+// A name unknown at plan time must still resolve to an in-place rename at apply.
 func TestAccUserGroup_unknownNameResolvesToRename(t *testing.T) {
 	name := acctest.RandName()
 
@@ -231,8 +246,13 @@ func TestAccUserGroup_unknownNameResolvesToRename(t *testing.T) {
 		Steps: []resource.TestStep{
 			{Config: configNameFromResource(name)},
 			{
-				Config:      configNameFromResource(name + "-renamed"),
-				ExpectError: regexp.MustCompile(`User group name cannot be changed`),
+				Config: configNameFromResource(name + "-renamed"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("name", knownvalue.StringExact(name+"-renamed")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})
@@ -258,7 +278,7 @@ func TestAccUserGroup_import(t *testing.T) {
 	})
 }
 
-// An empty group has no member list on the API side; import must leave user_ids null,
+// An empty group has no member list on the API side; import must read user_ids as an empty set,
 // the same as a created group whose user_ids was omitted.
 func TestAccUserGroup_importEmpty(t *testing.T) {
 	name := acctest.RandName()
@@ -296,8 +316,8 @@ func TestAccUserGroup_importNotFound(t *testing.T) {
 	})
 }
 
-// An imported empty group has user_ids null, so a config that says user_ids = [] plans
-// null -> []. That must be a clean update with no API call, then an empty plan.
+// An imported empty group has user_ids as an empty set, so a config that says user_ids = []
+// must plan nothing.
 func TestAccUserGroup_importEmptyThenEmptyList(t *testing.T) {
 	name := acctest.RandName()
 	var id string
@@ -329,7 +349,7 @@ func TestAccUserGroup_importEmptyThenEmptyList(t *testing.T) {
 					check("user_ids", knownvalue.SetSizeExact(0)),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
-					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionNoop)},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},

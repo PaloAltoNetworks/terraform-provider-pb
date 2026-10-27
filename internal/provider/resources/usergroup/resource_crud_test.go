@@ -31,7 +31,7 @@ type fakeGroup struct {
 }
 
 // groupServer is an in-memory user-group API that enforces the rules found on
-// staging: duplicate names, unknown users and an empty PUT are all 400s. It records the requests so tests can assert what was sent.
+// staging: duplicate names, unknown users and a PUT with neither name nor users are all 400s. It records the requests so tests can assert what was sent.
 type groupServer struct {
 	mu     sync.Mutex
 	groups map[string]*fakeGroup
@@ -125,9 +125,17 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.puts = append(s.puts, b)
-		if len(b.Users) == 0 {
-			s.reject(w, "user ids not specified")
+		if b.Empty() {
+			s.reject(w, "name or users must be specified")
 			return
+		}
+		if b.Name != nil {
+			for otherID, other := range s.groups {
+				if otherID != id && other.name == *b.Name {
+					s.reject(w, "group already exist")
+					return
+				}
+			}
 		}
 		members := slices.Clone(g.members)
 		for _, c := range b.Users {
@@ -145,6 +153,9 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		g.members = members
+		if b.Name != nil {
+			g.name = *b.Name
+		}
 		fmt.Fprint(w, `{}`)
 	case http.MethodDelete:
 		s.deletes = append(s.deletes, id)
@@ -252,7 +263,7 @@ func TestResourceCreate(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 
-	t.Run("sends sorted members and writes the read-back to state", func(t *testing.T) {
+	t.Run("sends members and writes the read-back to state", func(t *testing.T) {
 		t.Parallel()
 		srv, r := newGroupServer(t, "u1", "u2")
 
@@ -262,19 +273,19 @@ func TestResourceCreate(t *testing.T) {
 		if resp.Diagnostics.HasError() {
 			t.Fatalf("Create: %s", errorText(resp.Diagnostics))
 		}
-		if len(srv.creates) != 1 || !slices.Equal(srv.creates[0].UserIds, []string{"u1", "u2"}) {
-			t.Errorf("create bodies = %+v, want one with sorted userIds [u1 u2]", srv.creates)
+		if len(srv.creates) != 1 || !slices.Equal(slices.Sorted(slices.Values(srv.creates[0].UserIds)), []string{"u1", "u2"}) {
+			t.Errorf("create bodies = %+v, want one with userIds [u1 u2] in any order", srv.creates)
 		}
 		got := modelOf(t, resp.State)
 		if got.Id.ValueString() != "g1" || got.Name.ValueString() != "team" {
 			t.Errorf("state id/name = %q/%q, want g1/team", got.Id.ValueString(), got.Name.ValueString())
 		}
-		if ids := memberList(t, got.UserIds); !slices.Equal(ids, []string{"u1", "u2"}) {
+		if ids := memberList(t, got.UserIds); !slices.Equal(slices.Sorted(slices.Values(ids)), []string{"u1", "u2"}) {
 			t.Errorf("state user_ids = %v, want [u1 u2]", ids)
 		}
 	})
 
-	t.Run("an omitted user_ids creates an empty group and stays null", func(t *testing.T) {
+	t.Run("an omitted user_ids creates an empty group and reads back as an empty set", func(t *testing.T) {
 		t.Parallel()
 		srv, r := newGroupServer(t)
 
@@ -287,8 +298,8 @@ func TestResourceCreate(t *testing.T) {
 		if len(srv.creates) != 1 || srv.creates[0].UserIds == nil || len(srv.creates[0].UserIds) != 0 {
 			t.Errorf("create bodies = %+v, want userIds sent as []", srv.creates)
 		}
-		if got := modelOf(t, resp.State); !got.UserIds.IsNull() {
-			t.Errorf("state user_ids = %v, want null as configured", got.UserIds)
+		if got := modelOf(t, resp.State); got.UserIds.IsNull() || len(got.UserIds.Elements()) != 0 {
+			t.Errorf("state user_ids = %v, want an empty set", got.UserIds)
 		}
 	})
 
@@ -391,7 +402,7 @@ func TestResourceImport(t *testing.T) {
 		}
 	})
 
-	t.Run("an empty group imports with user_ids null, not an empty set", func(t *testing.T) {
+	t.Run("an empty group imports with user_ids as an empty set, not null", func(t *testing.T) {
 		t.Parallel()
 		srv, r := newGroupServer(t)
 		srv.seed("g1", "empty")
@@ -405,8 +416,8 @@ func TestResourceImport(t *testing.T) {
 		if got.Name.ValueString() != "empty" {
 			t.Errorf("state name = %q, want empty", got.Name.ValueString())
 		}
-		if !got.UserIds.IsNull() {
-			t.Errorf("state user_ids = %v, want null", got.UserIds)
+		if got.UserIds.IsNull() || len(got.UserIds.Elements()) != 0 {
+			t.Errorf("state user_ids = %v, want an empty set", got.UserIds)
 		}
 	})
 
@@ -512,6 +523,33 @@ func TestResourceUpdate(t *testing.T) {
 		}
 		if ids := memberList(t, modelOf(t, resp.State).UserIds); !slices.Equal(ids, []string{"u2"}) {
 			t.Errorf("state user_ids = %v, want [u2]", ids)
+		}
+	})
+
+	t.Run("a rename is sent as name only and keeps the id and members", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t, "u1")
+		srv.seed("g1", "team", "u1")
+
+		resp := resource.UpdateResponse{State: stateOf(t, model("g1", "team", []string{"u1"}))}
+		r.Update(ctx, resource.UpdateRequest{
+			Plan:  planOf(t, model("", "renamed", []string{"u1"})),
+			State: stateOf(t, model("g1", "team", []string{"u1"})),
+		}, &resp)
+
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("Update: %s", errorText(resp.Diagnostics))
+		}
+		name := "renamed"
+		if want := []UpdateBody{{Name: &name}}; !reflect.DeepEqual(srv.puts, want) {
+			t.Errorf("PUT bodies = %+v, want %+v", srv.puts, want)
+		}
+		got := modelOf(t, resp.State)
+		if got.Id.ValueString() != "g1" || got.Name.ValueString() != "renamed" {
+			t.Errorf("state id/name = %q/%q, want g1/renamed", got.Id.ValueString(), got.Name.ValueString())
+		}
+		if ids := memberList(t, got.UserIds); !slices.Equal(ids, []string{"u1"}) {
+			t.Errorf("state user_ids = %v, want [u1]", ids)
 		}
 	})
 

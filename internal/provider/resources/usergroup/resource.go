@@ -22,7 +22,6 @@ var (
 	_ resource.Resource                = (*Resource)(nil)
 	_ resource.ResourceWithConfigure   = (*Resource)(nil)
 	_ resource.ResourceWithImportState = (*Resource)(nil)
-	_ resource.ResourceWithModifyPlan  = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -75,7 +74,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 
-	// Fold into the plan, not a zero model, so write-only attributes survive.
+	// Fold into the plan, so any value the response does not carry keeps its planned value.
 	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
@@ -122,10 +121,9 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
-	// The id comes from prior state: it is Computed, so the plan may carry it as
-	// unknown, and an update cannot change it.
+	// An update cannot change the id, so the prior state's is the one to use.
 	id := current.Id.ValueString()
-	if len(body.Users) > 0 { // an empty PUT is a 400
+	if !body.Empty() { // an empty PUT is a 400
 		if err := r.client.Update(ctx, id, body); err != nil {
 			core.Failed(&resp.Diagnostics, "updating", Label, id, explain(err))
 			return

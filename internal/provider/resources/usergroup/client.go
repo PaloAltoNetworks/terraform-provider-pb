@@ -25,8 +25,9 @@ const (
 	maxPages = 100
 )
 
-// API is the HTTP layer: four calls, each a request and a decode, and nothing
-// else. Sequencing lives in resource.go; conversion in body.go and state.go.
+// API is the HTTP layer: one call per endpoint operation, each a request and a
+// decode, and nothing else. Sequencing lives in resource.go; conversion in
+// body.go and state.go.
 type API struct{ http *client.Client }
 
 // NewAPI is exported for the acceptance tests, which reach the API directly.
@@ -48,8 +49,8 @@ func (a API) Create(ctx context.Context, body Body) (string, error) {
 	return out.Id, nil
 }
 
-// groupPath escapes the id, which can come from an import or a data source
-// config, and rejects an empty one, which would hit the list endpoint.
+// groupPath escapes the id, which can come from an import, and rejects an empty
+// one, which would hit the list endpoint.
 func groupPath(id string) (string, error) {
 	if id == "" {
 		return "", errors.New("user group id is empty")
@@ -57,9 +58,9 @@ func groupPath(id string) (string, error) {
 	return endpoint + "/" + url.PathEscape(id), nil
 }
 
-// Group returns the group without its members, for callers that do not need
+// GetGroup returns the group without its members, for callers that do not need
 // them. A group that does not exist returns ErrNotFound.
-func (a API) Group(ctx context.Context, id string) (Response, error) {
+func (a API) GetGroup(ctx context.Context, id string) (Response, error) {
 	var out Response
 	path, err := groupPath(id)
 	if err != nil {
@@ -78,7 +79,7 @@ func (a API) Group(ctx context.Context, id string) (Response, error) {
 // apispec.yml. A group that does not exist returns ErrNotFound before any
 // member is requested.
 func (a API) Read(ctx context.Context, id string) (Response, error) {
-	out, err := a.Group(ctx, id)
+	out, err := a.GetGroup(ctx, id)
 	if err != nil {
 		return out, err
 	}

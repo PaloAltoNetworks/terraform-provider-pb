@@ -18,25 +18,19 @@ import (
 // assigned; one the API owns must be assigned unconditionally, or drift goes
 // unnoticed.
 //
-// An empty group reads back as null when user_ids was omitted and as an empty
-// set when it was configured as [], because the schema has no default and
-// Terraform rejects a state that differs from the plan.
+// user_ids defaults to an empty set, so an empty group always reads back as one.
 func StateFromAPI(ctx context.Context, api Response, current gen.UserGroupModel, diags *diag.Diagnostics) gen.UserGroupModel {
 	m := current
 
-	m.Id = types.StringValue(api.Id)
-	m.Name = types.StringValue(api.Name)
-
-	if len(api.UserIds) == 0 && (current.UserIds.IsNull() || current.UserIds.IsUnknown()) {
-		m.UserIds = types.SetNull(types.StringType)
-		return m
-	}
 	members := api.UserIds
 	if members == nil {
 		members = []string{} // a nil slice reflects to null, not to an empty set
 	}
 	ids, d := types.SetValueFrom(ctx, types.StringType, members)
 	diags.Append(d...)
+
+	m.Id = types.StringValue(api.Id)
+	m.Name = types.StringValue(api.Name)
 	m.UserIds = ids
 
 	return m

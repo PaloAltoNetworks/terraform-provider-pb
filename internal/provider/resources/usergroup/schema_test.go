@@ -17,7 +17,7 @@ import (
 )
 
 // TestSchema runs the schema lint and, in doing so, the overrides in schema.go —
-// core.Optional and friends panic on a path that no longer resolves, so a field
+// core.UseStateForUnknown panics on a path that no longer resolves, so a field
 // renamed in the spec fails here rather than silently disabling an override.
 //
 // No credentials needed: this runs on every pull request.
@@ -38,11 +38,12 @@ func TestSchema_attributeFlags(t *testing.T) {
 	if !userIDs.IsOptional() || userIDs.IsRequired() {
 		t.Error("user_ids is not Optional: the API accepts an empty group, so omitting it must be valid")
 	}
-	if userIDs.IsComputed() {
-		t.Error("user_ids is Computed: members removed from configuration would be ignored instead of removed")
+	set, ok := userIDs.(schema.SetAttribute)
+	if !ok {
+		t.Fatalf("user_ids is %T, want a set: the server returns members in its own order", userIDs)
 	}
-	if _, ok := userIDs.(schema.SetAttribute); !ok {
-		t.Errorf("user_ids is %T, want a set: the server returns members in its own order", userIDs)
+	if !set.IsComputed() || set.Default == nil {
+		t.Error("user_ids needs a Default of an empty set: without one, an omitted user_ids plans as unknown and an empty group reads back as null")
 	}
 
 	id := attrs["id"]
@@ -82,8 +83,8 @@ func TestSchema_idStaysStableAcrossUpdates(t *testing.T) {
 	}
 }
 
-// A rename is rejected in ModifyPlan, so a RequiresReplace here would turn that
-// error into a silent delete-and-create of a group other rules point at.
+// A rename is an in-place PUT, so a RequiresReplace here would turn it into a
+// delete-and-create of a group other rules point at.
 func TestSchema_nameAndMembersDoNotReplace(t *testing.T) {
 	t.Parallel()
 	attrs := Schema(context.Background()).Attributes

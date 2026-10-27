@@ -21,7 +21,7 @@ import (
 // and their names and emails are masked.
 const recordedResponse = `{
   "id": "0UG01KTSYH5BVXJK935KHVYC413VT",
-  "name": "DL Sagi Yosef - All",
+  "name": "DL John Doe - All",
   "lastUpdated": "2026-06-10T23:40:24Z",
   "createdAt": "2026-06-10T23:40:24Z",
   "provider": "sso"
@@ -70,9 +70,9 @@ func TestStateFromAPI(t *testing.T) {
 			want:    idSet("u1", "u2"),
 		},
 		{
-			name:    "an empty group stays null when user_ids was omitted",
+			name:    "an empty group reads as an empty set when the prior value is null",
 			current: gen.UserGroupModel{UserIds: nullSet},
-			want:    nullSet,
+			want:    idSet(),
 		},
 		{
 			name:    "an empty group stays empty when user_ids was configured as []",
@@ -80,14 +80,14 @@ func TestStateFromAPI(t *testing.T) {
 			want:    idSet(),
 		},
 		{
-			name:    "an empty group reads as null after import, where there is no prior value",
+			name:    "an empty group reads as an empty set after import, where there is no prior value",
 			current: gen.UserGroupModel{},
-			want:    nullSet,
+			want:    idSet(),
 		},
 		{
 			name:    "an unknown prior value never reaches state",
 			current: gen.UserGroupModel{UserIds: types.SetUnknown(types.StringType)},
-			want:    nullSet,
+			want:    idSet(),
 		},
 		{
 			name:    "membership the API holds overwrites a different one in state, so drift shows",
@@ -118,7 +118,7 @@ func TestStateFromAPI(t *testing.T) {
 			if got.Id.ValueString() != "0UG01KTSYH5BVXJK935KHVYC413VT" {
 				t.Errorf("id = %q, want the recorded group id", got.Id.ValueString())
 			}
-			if got.Name.ValueString() != "DL Sagi Yosef - All" {
+			if got.Name.ValueString() != "DL John Doe - All" {
 				t.Errorf("name = %q, want the API's name over the stale one in current", got.Name.ValueString())
 			}
 			if !got.UserIds.Equal(tc.want) {

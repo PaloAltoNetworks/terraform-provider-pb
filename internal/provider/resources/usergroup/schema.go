@@ -6,7 +6,10 @@ package usergroup
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_user_group"
@@ -18,8 +21,11 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.UserGroupResourceSchema(ctx)
 
-	// The server never fills user_ids in, so Computed would make removing it from the config a no-op.
-	core.Optional(&s, "user_ids")
+	// Without a default, an omitted user_ids plans as unknown and the empty group reads back as null or [], which Terraform rejects as a plan mismatch.
+	// With it, removing user_ids from the config plans an empty set and empties the group.
+	ids := s.Attributes["user_ids"].(schema.SetAttribute)
+	ids.Default = setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{}))
+	s.Attributes["user_ids"] = ids
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.

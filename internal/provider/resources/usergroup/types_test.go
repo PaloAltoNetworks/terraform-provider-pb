@@ -20,7 +20,7 @@ func TestResponse_decodesRecordedGroup(t *testing.T) {
 
 	for field, pair := range map[string][2]string{
 		"id":          {got.Id, "0UG01KTSYH5BVXJK935KHVYC413VT"},
-		"name":        {got.Name, "DL Sagi Yosef - All"},
+		"name":        {got.Name, "DL John Doe - All"},
 		"provider":    {got.Provider, "sso"},
 		"createdAt":   {got.CreatedAt, "2026-06-10T23:40:24Z"},
 		"lastUpdated": {got.LastUpdated, "2026-06-10T23:40:24Z"},
@@ -53,6 +53,14 @@ func TestUpdateBody_shape(t *testing.T) {
 
 	body := UpdateBody{Users: []MemberChange{{UserId: "u1", Action: ActionAdd}, {UserId: "u2", Action: ActionRemove}}}
 	testkit.AssertBodyJSON(t, body, `{"users":[{"userId":"u1","action":"add"},{"userId":"u2","action":"remove"}]}`)
+
+	name := "renamed"
+	testkit.AssertBodyJSON(t, UpdateBody{Name: &name}, `{"name":"renamed"}`)
+	testkit.AssertBodyJSON(t, UpdateBody{Name: &name, Users: body.Users}, `{"name":"renamed","users":[{"userId":"u1","action":"add"},{"userId":"u2","action":"remove"}]}`)
+
+	if !(UpdateBody{}).Empty() || (UpdateBody{Name: &name}).Empty() || (UpdateBody{Users: body.Users}).Empty() {
+		t.Error("Empty must be true only when neither name nor users is set")
+	}
 }
 
 func TestMembersPage_decodesRecordedPage(t *testing.T) {
