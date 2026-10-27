@@ -1,0 +1,46 @@
+docs/resources/user_group.md
+  h_01ae12f2708ecd 23
+examples/resources/pb_user_group/resource.tf
+  h_01ae12f2708ecd 8
+internal/provider/resources/usergroup/README.md
+  h_01ae12f2708ecd 14-15,17,23,27,34,41-42,44-45
+internal/provider/resources/usergroup/body.go
+  h_01ae12f2708ecd 20,22,26-29,31-34
+internal/provider/resources/usergroup/body_test.go
+  h_01ae12f2708ecd 31-33,64-116,131,188-189
+internal/provider/resources/usergroup/client.go
+  h_01ae12f2708ecd 28-30,52-53,61,63,82
+internal/provider/resources/usergroup/client_test.go
+  h_01ae12f2708ecd 231-232
+internal/provider/resources/usergroup/resource.go
+  h_01ae12f2708ecd 77,124,126
+internal/provider/resources/usergroup/resource_crud_test.go
+  h_01ae12f2708ecd 34,128-129,132-139,156-158,266,276-277,283,288,301-302,405,419-420,529-555
+internal/provider/resources/usergroup/resource_test.go
+  h_01ae12f2708ecd 118,132,152-153,155,163-180,238,249-255,281,319-320,352
+internal/provider/resources/usergroup/schema.go
+  h_01ae12f2708ecd 9,11-12,24-28
+internal/provider/resources/usergroup/schema_test.go
+  h_01ae12f2708ecd 20,41-43,45-46,86-87
+internal/provider/resources/usergroup/state.go
+  h_01ae12f2708ecd 21,31-33
+internal/provider/resources/usergroup/state_test.go
+  h_01ae12f2708ecd 73,75,83,85,90
+internal/provider/resources/usergroup/sweep_test.go
+  h_01ae12f2708ecd 71
+internal/provider/resources/usergroup/types.go
+  h_01ae12f2708ecd 27-29,31-32,35-37
+internal/provider/resources/usergroup/types_test.go
+  h_01ae12f2708ecd 56-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ff525681e27de1e10d7cf91f5e97fdec4e1c88e5",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
