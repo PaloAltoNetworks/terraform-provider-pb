@@ -1,0 +1,19 @@
+provider_code_spec.json
+  s_28c18bbcae307c::t_356eac91b8dc56 18186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7fbf28ede01cad5579f27425d19646432a650e66",
+  "prompts": {},
+  "sessions": {
+    "s_28c18bbcae307c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7e7bb44a-3937-46e4-9dcb-e9e1ccdc6395",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

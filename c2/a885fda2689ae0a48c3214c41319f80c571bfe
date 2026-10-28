@@ -1,0 +1,49 @@
+internal/provider/resources/customapplication/schema_test.go
+  s_28c18bbcae307c::t_29823000d49582 60-64
+  s_28c18bbcae307c::t_126a2165add9b9 8,12,42,44-45,48-59,92-94,113-123
+  s_28c18bbcae307c::t_fa158dc5b2ebe7 124
+scripts/transforms/split_application_types.py
+  s_28c18bbcae307c::t_29823000d49582 76,103-107
+  s_28c18bbcae307c::t_42099b14e3ed39 85
+internal/provider/resources/customapplication/validations.go
+  s_28c18bbcae307c::t_1f463beb5f1c35 108
+  s_28c18bbcae307c::t_29823000d49582 17-18
+  s_28c18bbcae307c::t_872309eea8572f 19-35,38,45,50-55,64-107
+internal/provider/resources/customapplication/validations_test.go
+  s_28c18bbcae307c::t_1f463beb5f1c35 107
+  s_28c18bbcae307c::t_7f525181ec77c7 15-16,26,41,48-106
+internal/provider/resources/customapplication/plan.go
+  s_28c18bbcae307c::t_126a2165add9b9 39-41,51-53
+provider_code_spec.json
+  s_28c18bbcae307c::t_779f94b0dc48b6 18186
+  s_28c18bbcae307c::t_29823000d49582 18247,18249-18258,23668,23670-23679
+internal/generated/resource_custom_application/custom_application_resource_gen.go
+  s_28c18bbcae307c::t_29823000d49582 58-59,61
+internal/generated/resource_private_application/private_application_resource_gen.go
+  s_28c18bbcae307c::t_29823000d49582 80-81,83
+internal/provider/resources/customapplication/README.md
+  s_28c18bbcae307c::t_a532e3f58ecf22 120
+  s_28c18bbcae307c::t_0abef22bd089a8 53-57,78-82,84-85,102,105-119
+  s_28c18bbcae307c::t_29823000d49582 121-124
+  s_28c18bbcae307c::t_aaacee2d3005a7 125
+internal/provider/resources/customapplication/schema.go
+  s_28c18bbcae307c::t_6bf50abafb3b83 10-11,37-38,40,43,45,47-48,67-72,90-95
+  s_28c18bbcae307c::t_29823000d49582 44,46
+  s_28c18bbcae307c::t_d7ca136cff01bb 96-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c2a885fda2689ae0a48c3214c41319f80c571bfe",
+  "prompts": {},
+  "sessions": {
+    "s_28c18bbcae307c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7e7bb44a-3937-46e4-9dcb-e9e1ccdc6395",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

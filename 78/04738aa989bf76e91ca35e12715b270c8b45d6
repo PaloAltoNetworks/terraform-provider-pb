@@ -1,0 +1,41 @@
+poc/ordering/docs/option-c.md
+  s_4351d8cdc9ef1c::t_12ecd9cda738bd 1-129
+poc/ordering/examples/option-c/main.tf
+  s_4351d8cdc9ef1c::t_7e363e99488a99 1-62
+poc/ordering/examples/option-c/providers.tf
+  s_4351d8cdc9ef1c::t_eafccd6a3e7862 1-15
+poc/ordering/internal/optionb/retry.go
+  s_4351d8cdc9ef1c::t_0b668a89e1ece7 6,9-10
+poc/ordering/internal/optionc/place.go
+  s_4351d8cdc9ef1c::t_ccc137ea0eaaeb 1-106
+poc/ordering/internal/optionc/rule.go
+  s_4351d8cdc9ef1c::t_03373867e0b3bf 1-270
+poc/ordering/internal/optionc/section.go
+  s_4351d8cdc9ef1c::t_e45562de8ddf56 1-202
+poc/ordering/internal/optionc/ties.go
+  s_4351d8cdc9ef1c::t_b135f7942c1736 1-91
+poc/ordering/internal/optionc/ties_test.go
+  s_4351d8cdc9ef1c::t_3a878590003466 1-44
+poc/ordering/internal/provider/policy_c_test.go
+  s_4351d8cdc9ef1c::t_8bb637bd4e2aa7 1-404
+poc/ordering/internal/provider/provider.go
+  s_4351d8cdc9ef1c::t_5f9a9ba651fa47 25,189-190
+poc/ordering/internal/writeretry/writeretry.go
+  s_4351d8cdc9ef1c::t_f62a1eae073b27 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7804738aa989bf76e91ca35e12715b270c8b45d6",
+  "prompts": {},
+  "sessions": {
+    "s_4351d8cdc9ef1c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "05864908-4024-415c-b90a-66d601c9752e",
+        "model": "unknown"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
