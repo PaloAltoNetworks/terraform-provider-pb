@@ -55,7 +55,6 @@ func newGroupServer(t *testing.T, validUsers ...string) (*groupServer, *Resource
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/user-groups", s.collection)
 	mux.HandleFunc("/v1/user-groups/", s.item)
-	mux.HandleFunc("/v1/users", s.users)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
@@ -105,10 +104,16 @@ func (s *groupServer) collection(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
+	rest := strings.TrimPrefix(r.URL.Path, "/v1/user-groups/")
+	if id, ok := strings.CutSuffix(rest, "/members"); ok {
+		s.members(w, r, id)
+		return
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	id := strings.TrimPrefix(r.URL.Path, "/v1/user-groups/")
+	id := rest
 	g, ok := s.groups[id]
 	if !ok {
 		w.WriteHeader(http.StatusNotFound)
@@ -164,14 +169,20 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (s *groupServer) users(w http.ResponseWriter, r *http.Request) {
+// members answers the preview members operation, which refuses a request that
+// does not opt in with the header.
+func (s *groupServer) members(w http.ResponseWriter, r *http.Request, id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.userGets++
 
-	g, ok := s.groups[r.URL.Query().Get("groupId")]
+	if r.Header.Get("x-prisma-browser-preview") != "user-group-members" {
+		s.reject(w, "preview operations require x-prisma-browser-preview")
+		return
+	}
+	g, ok := s.groups[id]
 	if !ok {
-		fmt.Fprint(w, usersPage(""))
+		w.WriteHeader(http.StatusNotFound)
 		return
 	}
 	fmt.Fprint(w, usersPage("", g.members...))

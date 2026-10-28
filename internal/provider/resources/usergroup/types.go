@@ -36,7 +36,7 @@ type UpdateBody struct {
 func (b UpdateBody) Empty() bool { return b.Name == nil && len(b.Users) == 0 }
 
 // Response is the group GET body. It carries no member list: UserIds is filled
-// by API.Read from GET /v1/users?groupId= and never appears on the wire.
+// by API.Read from GET /v1/user-groups/{id}/members and never appears on the wire.
 type Response struct {
 	Id          string   `json:"id"`
 	Name        string   `json:"name"`
@@ -55,7 +55,7 @@ type pageInfo struct {
 	Cursor      *string `json:"cursor"`
 }
 
-// membersPage is one page of GET /v1/users. pageInfo sits beside data, so it is
+// membersPage is one page of GET /v1/user-groups/{id}/members. pageInfo sits beside data, so it is
 // decoded with json.Unmarshal rather than client.Decode, which unwraps data.
 type membersPage struct {
 	Data     []member `json:"data"`

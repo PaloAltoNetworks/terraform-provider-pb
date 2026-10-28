@@ -165,9 +165,9 @@ func TestResourceCreateErrors(t *testing.T) {
 	t.Run("a failed read-back says the group exists and how to import it", func(t *testing.T) {
 		t.Parallel()
 		srv, api := newScripted(t, map[string]reply{
-			"POST /v1/user-groups":   {http.StatusCreated, `{"id":"g7"}`},
-			"GET /v1/user-groups/g7": {http.StatusOK, strings.Replace(groupJSON, "g1", "g7", 1)},
-			"GET /v1/users":          {http.StatusInternalServerError, `boom`},
+			"POST /v1/user-groups":           {http.StatusCreated, `{"id":"g7"}`},
+			"GET /v1/user-groups/g7":         {http.StatusOK, strings.Replace(groupJSON, "g1", "g7", 1)},
+			"GET /v1/user-groups/g7/members": {http.StatusInternalServerError, `boom`},
 		})
 		r := &Resource{client: api}
 
@@ -175,7 +175,7 @@ func TestResourceCreateErrors(t *testing.T) {
 		r.Create(ctx, resource.CreateRequest{Plan: planOf(t, model("", "team", []string{"u1"}))}, &resp)
 
 		wantError(t, errorText(resp.Diagnostics), "Created User Group but could not read it back", "g7", "terraform import")
-		wantCalls(t, srv, "POST /v1/user-groups", "GET /v1/user-groups/g7", "GET /v1/users")
+		wantCalls(t, srv, "POST /v1/user-groups", "GET /v1/user-groups/g7", "GET /v1/user-groups/g7/members")
 		if !resp.State.Raw.IsNull() {
 			t.Error("state was set, want it empty so the orphan is imported rather than re-created")
 		}
@@ -233,8 +233,8 @@ func TestResourceReadErrors(t *testing.T) {
 	t.Run("a failing member list is an error and keeps the state", func(t *testing.T) {
 		t.Parallel()
 		srv, api := newScripted(t, map[string]reply{
-			"GET /v1/user-groups/g1": {http.StatusOK, groupJSON},
-			"GET /v1/users":          {http.StatusInternalServerError, `boom`},
+			"GET /v1/user-groups/g1":         {http.StatusOK, groupJSON},
+			"GET /v1/user-groups/g1/members": {http.StatusInternalServerError, `boom`},
 		})
 		r := &Resource{client: api}
 
@@ -242,7 +242,7 @@ func TestResourceReadErrors(t *testing.T) {
 		r.Read(ctx, resource.ReadRequest{State: stateOf(t, model("g1", "team", []string{"u1"}))}, &resp)
 
 		wantError(t, errorText(resp.Diagnostics), "Reading User Group failed", "g1")
-		wantCalls(t, srv, "GET /v1/user-groups/g1", "GET /v1/users")
+		wantCalls(t, srv, "GET /v1/user-groups/g1", "GET /v1/user-groups/g1/members")
 		if resp.State.Raw.IsNull() {
 			t.Error("state was removed on a transient error, want it kept")
 		}

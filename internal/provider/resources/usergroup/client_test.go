@@ -23,6 +23,8 @@ type fakeAPI struct {
 
 	mu          sync.Mutex
 	memberCalls []url.Values
+	memberPaths []string
+	memberHdrs  []string
 }
 
 func (f *fakeAPI) memberQueries() []url.Values {
@@ -32,24 +34,27 @@ func (f *fakeAPI) memberQueries() []url.Values {
 }
 
 // newFakeAPI serves the recorded group at /v1/user-groups/<id> and answers
-// /v1/users with whatever pages returns for the request's cursor.
+// /v1/user-groups/<id>/members with whatever pages returns for the request's cursor.
 func newFakeAPI(t *testing.T, groupStatus int, pages func(cursor string) string) (*fakeAPI, API) {
 	t.Helper()
 
 	f := &fakeAPI{}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/user-groups/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/members") {
+			f.mu.Lock()
+			f.memberCalls = append(f.memberCalls, r.URL.Query())
+			f.memberPaths = append(f.memberPaths, r.URL.Path)
+			f.memberHdrs = append(f.memberHdrs, r.Header.Get("x-prisma-browser-preview"))
+			f.mu.Unlock()
+			fmt.Fprint(w, pages(r.URL.Query().Get("cursor")))
+			return
+		}
 		if groupStatus != http.StatusOK {
 			w.WriteHeader(groupStatus)
 			return
 		}
 		fmt.Fprint(w, recordedResponse)
-	})
-	mux.HandleFunc("/v1/users", func(w http.ResponseWriter, r *http.Request) {
-		f.mu.Lock()
-		f.memberCalls = append(f.memberCalls, r.URL.Query())
-		f.mu.Unlock()
-		fmt.Fprint(w, pages(r.URL.Query().Get("cursor")))
 	})
 	f.srv = httptest.NewServer(mux)
 	t.Cleanup(f.srv.Close)
@@ -101,17 +106,20 @@ func TestAPIRead_collectsMembersAcrossPages(t *testing.T) {
 	}
 	for i, wantCursor := range []string{"", "c2", "c3"} {
 		q := calls[i]
-		if q.Get("groupId") != "0UG01KTSYH5BVXJK935KHVYC413VT" {
-			t.Errorf("page %d groupId = %q, want the group id", i, q.Get("groupId"))
+		if f.memberPaths[i] != "/v1/user-groups/0UG01KTSYH5BVXJK935KHVYC413VT/members" {
+			t.Errorf("page %d path = %q, want the group's members endpoint", i, f.memberPaths[i])
+		}
+		if f.memberHdrs[i] != "user-group-members" {
+			t.Errorf("page %d preview header = %q, want user-group-members", i, f.memberHdrs[i])
+		}
+		if q.Has("groupId") {
+			t.Errorf("page %d sent groupId, which is the active-only filter on /v1/users", i)
 		}
 		if q.Get("limit") == "" {
 			t.Errorf("page %d has no limit", i)
 		}
 		if q.Get("cursor") != wantCursor {
 			t.Errorf("page %d cursor = %q, want %q", i, q.Get("cursor"), wantCursor)
-		}
-		if q.Has("configurationVersion") {
-			t.Errorf("page %d sent configurationVersion, which /v1/users rejects", i)
 		}
 	}
 }
@@ -193,8 +201,13 @@ func TestAPIRead_membersNotFoundIsNotAMissingGroup(t *testing.T) {
 	t.Parallel()
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/v1/user-groups/", func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, recordedResponse) })
-	mux.HandleFunc("/v1/users", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusNotFound) })
+	mux.HandleFunc("/v1/user-groups/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasSuffix(r.URL.Path, "/members") {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		fmt.Fprint(w, recordedResponse)
+	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 

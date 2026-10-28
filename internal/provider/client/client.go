@@ -85,6 +85,12 @@ func FetchToken(ctx context.Context, authURL, clientID, clientSecret, tsgID stri
 // the caller to decode into a typed response. A 404 is reported as ErrNotFound;
 // any other non-2xx as an error carrying the response body.
 func (c *Client) Do(ctx context.Context, method, path string, body any) ([]byte, error) {
+	return c.DoWithHeaders(ctx, method, path, body, nil)
+}
+
+// DoWithHeaders is Do with extra request headers, for the preview operations
+// that must be opted into with x-prisma-browser-preview.
+func (c *Client) DoWithHeaders(ctx context.Context, method, path string, body any, headers map[string]string) ([]byte, error) {
 	var reader io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)
@@ -101,6 +107,9 @@ func (c *Client) Do(ctx context.Context, method, path string, body any) ([]byte,
 	req.Header.Set("Accept", "application/json")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
 	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {

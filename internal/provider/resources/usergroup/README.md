@@ -37,7 +37,7 @@ Probed on the QA tenant on 2026-10-14, except the rename and empty-`PUT` rows, w
 | --- | --- |
 | Defaults | The spec declares none for this endpoint, and none were observed. |
 | `user_ids` omitted | Same as `[]`. The API creates an empty group, and an empty group reads back with no members. |
-| Members on read | `UserGroup` carries no member list. They are read with `GET /v1/users?groupId=<id>`, a filter that is not in `apispec.yml`. |
+| Members on read | `UserGroup` carries no member list. They are read with `GET /v1/user-groups/{id}/members`, a preview operation that needs the header `x-prisma-browser-preview: user-group-members` and reads the draft configuration. `GET /v1/users?groupId=` is not used: it reads only the active configuration, so a group that exists only in the draft shows no members. |
 | Update | `PUT` takes an optional `name` and optional `users: [{userId, action: add\|remove}]`, so a rename and member changes can go in one call. Adding an existing member and removing a non-member both succeed. |
 | Empty `PUT` | A body with neither `name` nor `users` returns 400, so no call is made when nothing changed. |
 | Emptying a group | Removing every member is valid and leaves an empty group. Older backends answered 400 "group cannot be without users"; that was removed in cloud-apps TW-55282. |
