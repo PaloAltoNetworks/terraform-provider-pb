@@ -562,9 +562,10 @@ resource "pb_user_group" "test" {
 }
 
 // randomID is a well-formed id no group has.
+// randomID returns a well-formed group id that does not exist. A malformed id
+// is not the case under test: the API answers 500 for it instead of 404.
 func randomID() string {
-	h := func(n int) string { return acctestrand.RandStringFromCharSet(n, "0123456789abcdef") }
-	return fmt.Sprintf("%s-%s-%s-%s-%s", h(8), h(4), h(4), h(4), h(12))
+	return "0UG0" + acctestrand.RandStringFromCharSet(25, "0123456789ABCDEFGHJKMNPQRSTVWXYZ")
 }
 
 func configMemberFromResource(name, id string) string {
