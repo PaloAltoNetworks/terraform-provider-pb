@@ -5,6 +5,7 @@ package usergroup
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -23,7 +24,10 @@ func Schema(ctx context.Context) schema.Schema {
 
 	// Without a default, an omitted user_ids plans as unknown and the empty group reads back as null or [], which Terraform rejects as a plan mismatch.
 	// With it, removing user_ids from the config plans an empty set and empties the group.
-	ids := s.Attributes["user_ids"].(schema.SetAttribute)
+	ids, ok := s.Attributes["user_ids"].(schema.SetAttribute)
+	if !ok {
+		panic(fmt.Sprintf("user_ids is %T in the generated schema, want a set attribute", s.Attributes["user_ids"]))
+	}
 	ids.Default = setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{}))
 	s.Attributes["user_ids"] = ids
 

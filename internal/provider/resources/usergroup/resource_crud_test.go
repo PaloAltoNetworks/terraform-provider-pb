@@ -210,11 +210,6 @@ func planOf(t *testing.T, m gen.UserGroupModel) tfsdk.Plan {
 	return p
 }
 
-func emptyPlan(t *testing.T) tfsdk.Plan {
-	t.Helper()
-	return tfsdk.Plan{Schema: resourceSchema(t).Schema, Raw: nullObject(t)}
-}
-
 func stateOf(t *testing.T, m gen.UserGroupModel) tfsdk.State {
 	t.Helper()
 	s := tfsdk.State{Schema: resourceSchema(t).Schema}
