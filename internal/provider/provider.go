@@ -45,6 +45,7 @@ type Model struct {
 	TSGID                     types.String `tfsdk:"tsg_id"`
 	Endpoint                  types.String `tfsdk:"endpoint"`
 	AuthURL                   types.String `tfsdk:"auth_url"`
+	AccessToken               types.String `tfsdk:"access_token"`
 	SkipCredentialsValidation types.Bool   `tfsdk:"skip_credentials_validation"`
 }
 
@@ -63,6 +64,11 @@ func (p *PBProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *p
 			},
 			"client_secret": schema.StringAttribute{
 				MarkdownDescription: "Service-account client secret. May also be set via the `PB_CLIENT_SECRET` environment variable.",
+				Optional:            true,
+				Sensitive:           true,
+			},
+			"access_token": schema.StringAttribute{
+				MarkdownDescription: "Pre-minted bearer token. When set, the OAuth2 exchange is skipped and `client_id`/`client_secret` are not needed. Meant for ephemeral environments. May also be set via the `PB_ACCESS_TOKEN` environment variable.",
 				Optional:            true,
 				Sensitive:           true,
 			},
@@ -102,6 +108,7 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 	}{
 		{data.ClientID, "client_id", "PB_CLIENT_ID"},
 		{data.ClientSecret, "client_secret", "PB_CLIENT_SECRET"},
+		{data.AccessToken, "access_token", "PB_ACCESS_TOKEN"},
 	} {
 		if unknown.value.IsUnknown() {
 			resp.Diagnostics.AddAttributeError(
@@ -123,6 +130,7 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 		data.TSGID.ValueString(),
 		data.Endpoint.ValueString(),
 		data.AuthURL.ValueString(),
+		data.AccessToken.ValueString(),
 	)
 	if err != nil {
 		var chain *ChainError
@@ -132,7 +140,8 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 				fmt.Sprintf("No Prisma Browser credentials were found.\n\n%s\n"+
 					"Provide credentials via one of:\n"+
 					"  - client_id and client_secret in the provider block\n"+
-					"  - the PB_CLIENT_ID and PB_CLIENT_SECRET environment variables\n", err),
+					"  - the PB_CLIENT_ID and PB_CLIENT_SECRET environment variables\n"+
+					"  - access_token or the PB_ACCESS_TOKEN environment variable\n", err),
 			)
 		} else {
 			resp.Diagnostics.AddError("Failed to Resolve Credentials", err.Error())
@@ -143,7 +152,7 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 
 	tflog.Debug(ctx, "resolved credentials", map[string]any{"source": creds.Source})
 
-	token, err := client.FetchToken(ctx, creds.AuthURL, creds.ClientID, creds.ClientSecret, creds.TSGID)
+	token, err := creds.Token(ctx)
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to Authenticate", err.Error())
 		return
