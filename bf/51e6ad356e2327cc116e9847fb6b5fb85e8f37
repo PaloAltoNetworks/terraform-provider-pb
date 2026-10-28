@@ -1,0 +1,16 @@
+internal/provider/resources/usergroup/client.go
+  h_01ae12f2708ecd 1-151
+internal/provider/resources/usergroup/client_test.go
+  h_01ae12f2708ecd 1-254
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "bf51e6ad356e2327cc116e9847fb6b5fb85e8f37",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
