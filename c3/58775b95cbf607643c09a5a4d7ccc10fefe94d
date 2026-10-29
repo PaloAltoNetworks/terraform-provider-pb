@@ -1,0 +1,22 @@
+internal/provider/client/client.go
+  h_01ae12f2708ecd 26-28,90-93,111-112
+internal/provider/resources/usergroup/README.md
+  h_01ae12f2708ecd 15,20
+internal/provider/resources/usergroup/client.go
+  h_01ae12f2708ecd 120
+internal/provider/resources/usergroup/schema.go
+  h_01ae12f2708ecd 9,11,27-38
+internal/provider/resources/usergroup/schema_test.go
+  h_01ae12f2708ecd 10,13,109-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c358775b95cbf607643c09a5a4d7ccc10fefe94d",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
