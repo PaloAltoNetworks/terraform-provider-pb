@@ -1,0 +1,26 @@
+internal/provider/client/client.go
+  h_01ae12f2708ecd 88-93,111-113
+internal/provider/resources/usergroup/README.md
+  h_01ae12f2708ecd 40
+internal/provider/resources/usergroup/client.go
+  h_01ae12f2708ecd 18-26,85-86,95,101-104,120
+internal/provider/resources/usergroup/client_test.go
+  h_01ae12f2708ecd 26-27,37,44-52,109-116,204-210
+internal/provider/resources/usergroup/lifecycle_errors_test.go
+  h_01ae12f2708ecd 168-170,178,236-237,245
+internal/provider/resources/usergroup/resource_crud_test.go
+  h_01ae12f2708ecd 107-112,116,172-174,179-183,185
+internal/provider/resources/usergroup/types.go
+  h_01ae12f2708ecd 39,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "50120adb9e16f4f416fb2f90963932ba4ae44844",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
