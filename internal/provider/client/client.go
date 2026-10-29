@@ -23,6 +23,9 @@ import (
 // can drop the resource from state (errors.Is(err, client.ErrNotFound)).
 var ErrNotFound = errors.New("not found")
 
+// Header is one extra request header for Do.
+type Header struct{ Key, Value string }
+
 type Client struct {
 	BaseURL string // e.g. https://api.sase.paloaltonetworks.com/seb-api
 	Token   string // bearer JWT
@@ -84,13 +87,10 @@ func FetchToken(ctx context.Context, authURL, clientID, clientSecret, tsgID stri
 // (optional) typed request body, sends it, and hands back the response bytes for
 // the caller to decode into a typed response. A 404 is reported as ErrNotFound;
 // any other non-2xx as an error carrying the response body.
-func (c *Client) Do(ctx context.Context, method, path string, body any) ([]byte, error) {
-	return c.DoWithHeaders(ctx, method, path, body, nil)
-}
-
-// DoWithHeaders is Do with extra request headers, for the preview operations
-// that must be opted into with x-prisma-browser-preview.
-func (c *Client) DoWithHeaders(ctx context.Context, method, path string, body any, headers map[string]string) ([]byte, error) {
+//
+// headers are extra request headers, for the preview operations that must be
+// opted into with x-prisma-browser-preview.
+func (c *Client) Do(ctx context.Context, method, path string, body any, headers ...Header) ([]byte, error) {
 	var reader io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)
@@ -108,8 +108,8 @@ func (c *Client) DoWithHeaders(ctx context.Context, method, path string, body an
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	for k, v := range headers {
-		req.Header.Set(k, v)
+	for _, h := range headers {
+		req.Header.Set(h.Key, h.Value)
 	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {

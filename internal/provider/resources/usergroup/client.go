@@ -117,7 +117,7 @@ func (a API) members(ctx context.Context, groupID string) ([]string, error) {
 			q.Set("cursor", cursor)
 		}
 
-		raw, err := a.http.DoWithHeaders(ctx, "GET", base+membersSuffix+"?"+q.Encode(), nil, map[string]string{previewHeader: previewFeature})
+		raw, err := a.http.Do(ctx, "GET", base+membersSuffix+"?"+q.Encode(), nil, client.Header{Key: previewHeader, Value: previewFeature})
 		if err != nil {
 			return nil, err
 		}

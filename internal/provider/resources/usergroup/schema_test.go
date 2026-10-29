@@ -7,8 +7,10 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -102,5 +104,38 @@ func TestSchema_nameAndMembersDoNotReplace(t *testing.T) {
 	}
 	if len(ids.PlanModifiers) != 0 {
 		t.Errorf("user_ids has %d plan modifiers, want none", len(ids.PlanModifiers))
+	}
+}
+
+func TestSchema_nameValidation(t *testing.T) {
+	t.Parallel()
+
+	name, ok := Schema(context.Background()).Attributes["name"].(schema.StringAttribute)
+	if !ok {
+		t.Fatal("name is not a string attribute")
+	}
+
+	for value, wantErr := range map[string]bool{
+		"team":        false,
+		"my team":     false,
+		"a":           false,
+		"":            true,
+		" team":       true,
+		"team ":       true,
+		"\tteam":      true,
+		"team\n":      true,
+		"   ":         true,
+		"two  spaces": false,
+		"line\nbreak": false,
+	} {
+		var failed bool
+		for _, v := range name.Validators {
+			resp := &validator.StringResponse{}
+			v.ValidateString(context.Background(), validator.StringRequest{Path: path.Root("name"), ConfigValue: types.StringValue(value)}, resp)
+			failed = failed || resp.Diagnostics.HasError()
+		}
+		if failed != wantErr {
+			t.Errorf("name %q rejected = %v, want %v", value, failed, wantErr)
+		}
 	}
 }

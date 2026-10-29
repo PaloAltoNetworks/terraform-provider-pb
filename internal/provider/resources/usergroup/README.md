@@ -12,12 +12,12 @@ A local group of Prisma Browser users, which rules can reference by `id`.
 | File | Contents |
 | --- | --- |
 | `types.go` | `Body` (create request), `UpdateBody` (PUT request) and `Response` (GET) |
-| `client.go` | the HTTP calls, implementing `core.API`; `GetGroup` reads the group alone, `Read` adds its members |
+| `client.go` | the HTTP calls; `GetGroup` reads the group alone, `Read` adds its members |
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan` and `UpdateBodyFromPlan`: planned model → requests |
 | `state.go` | `StateFromAPI`: response → state |
 | `errors.go` | `explain()`: adds a hint to the API's vague 400 messages |
-| `resource.go` | the `core.Definition` |
+| `resource.go` | the definition of the resource: its lifecycle, sequencing the calls |
 
 Unit tests need no credentials. `resource_crud_test.go` holds an in-memory fake
 of the API that follows the same rules as the real one. `resource_test.go` and `sweep_test.go` are acceptance tests in

@@ -6,7 +6,9 @@ package usergroup
 import (
 	"context"
 	"fmt"
+	"regexp"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
@@ -21,6 +23,18 @@ import (
 // gets wrong most often.
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.UserGroupResourceSchema(ctx)
+
+	// Required does not stop name = "" or a name padded with whitespace. Reject
+	// both at plan time, naming the attribute, instead of at apply.
+	name, ok := s.Attributes["name"].(schema.StringAttribute)
+	if !ok {
+		panic(fmt.Sprintf("name is %T in the generated schema, want a string attribute", s.Attributes["name"]))
+	}
+	name.Validators = append(name.Validators,
+		stringvalidator.LengthAtLeast(1),
+		stringvalidator.RegexMatches(regexp.MustCompile(`^(\S([\s\S]*\S)?)?$`), "must not have leading or trailing whitespace"),
+	)
+	s.Attributes["name"] = name
 
 	// Without a default, an omitted user_ids plans as unknown and the empty group reads back as null or [], which Terraform rejects as a plan mismatch.
 	// With it, removing user_ids from the config plans an empty set and empties the group.
