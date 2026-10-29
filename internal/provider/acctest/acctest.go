@@ -13,7 +13,6 @@ package acctest
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"testing"
 
@@ -30,7 +29,6 @@ const (
 	EnvClientID     = "PB_CLIENT_ID"
 	EnvClientSecret = "PB_CLIENT_SECRET"
 	EnvTSGID        = "PB_TSG_ID"
-	EnvAccessToken  = "PB_ACCESS_TOKEN"
 
 	// EnvUserIDs holds a comma-separated list of user ULIDs that exist in the
 	// target tenant. The API validates membership, so tests cannot invent ids,
@@ -46,23 +44,11 @@ var ProviderFactories = map[string]func() (tfprotov6.ProviderServer, error){
 // PreCheck skips unless the environment can support a real API call.
 func PreCheck(t *testing.T) {
 	t.Helper()
-	if err := checkEnv(); err != nil {
-		t.Skipf("%v — skipping acceptance test", err)
-	}
-}
-
-// checkEnv accepts either a static access token (ephemeral envs) or the
-// service-account trio (staging, prod).
-func checkEnv() error {
-	if os.Getenv(EnvAccessToken) != "" {
-		return nil
-	}
 	for _, env := range []string{EnvClientID, EnvClientSecret, EnvTSGID} {
 		if os.Getenv(env) == "" {
-			return fmt.Errorf("%s not set", env)
+			t.Skipf("%s not set — skipping acceptance test", env)
 		}
 	}
-	return nil
 }
 
 // RandName returns a randomised resource name.
@@ -91,13 +77,13 @@ func APIClient(t *testing.T) *client.Client {
 
 // apiClient is the non-fatal form, for CheckDestroy, which runs outside a *testing.T.
 func apiClient(ctx context.Context) (*client.Client, error) {
-	creds, err := provider.ResolveCredentials(ctx, "", "", "", "", "", "")
+	creds, err := provider.ResolveCredentials(ctx, "", "", "", "", "")
 	if err != nil {
 		return nil, err
 	}
 	provider.ApplyDefaults(creds)
 
-	token, err := creds.Token(ctx)
+	token, err := client.FetchToken(ctx, creds.AuthURL, creds.ClientID, creds.ClientSecret, creds.TSGID)
 	if err != nil {
 		return nil, err
 	}

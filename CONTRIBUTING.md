@@ -323,17 +323,7 @@ make generate                     # render docs/ from schemas + examples/
 # acceptance tests, against a real tenant
 TF_ACC=1 PB_CLIENT_ID=... PB_CLIENT_SECRET=... PB_TSG_ID=... \
   go test ./internal/provider/resources/signinrule/ -run TestAcc -v -count=1
-
-# acceptance tests, against a cloud-apps ephemeral env: no OAuth, a static token
-# from cloud-apps scripts/generate-test-service-account-jwt.py
-TF_ACC=1 PB_ENDPOINT=https://<RELEASENAME>-public-api.dev-us.talon-sec.com \
-  PB_ACCESS_TOKEN=$(python3 <cloud-apps>/scripts/generate-test-service-account-jwt.py) \
-  PB_TEST_USER_IDS=... go test ./internal/provider/resources/usergroup/ -run TestAcc -v -count=1
 ```
-
-An ephemeral env has no `/seb-api` prefix and no OAuth server, so set `PB_ENDPOINT` to the
-`-public-api` host and pass the token. `PB_CLIENT_ID`, `PB_CLIENT_SECRET` and `PB_TSG_ID`
-are not needed. Unset any `PB_*` values left over from staging so they are not mixed in.
 
 `-count=1` matters: `go test` caches a passing package result, so a re-run can
 report `ok (cached)` without contacting the API.

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log"
 	"net/url"
+	"os"
 	"strings"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
@@ -20,8 +21,10 @@ import (
 const NamePrefix = "tf-acc-test"
 
 func SweepClient() (*client.Client, error) {
-	if err := checkEnv(); err != nil {
-		return nil, err
+	for _, env := range []string{EnvClientID, EnvClientSecret, EnvTSGID} {
+		if os.Getenv(env) == "" {
+			return nil, fmt.Errorf("%s not set", env)
+		}
 	}
 	return apiClient(context.Background())
 }

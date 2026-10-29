@@ -22,7 +22,6 @@ provider "pb" {
 
 ### Optional
 
-- `access_token` (String, Sensitive) Pre-minted bearer token. When set, the OAuth2 exchange is skipped and `client_id`/`client_secret` are not needed. Meant for ephemeral environments. May also be set via the `PB_ACCESS_TOKEN` environment variable.
 - `auth_url` (String) OAuth2 token endpoint. May also be set via the `PB_AUTH_URL` environment variable. Defaults to `https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token`.
 - `client_id` (String) Service-account client ID. May also be set via the `PB_CLIENT_ID` environment variable.
 - `client_secret` (String, Sensitive) Service-account client secret. May also be set via the `PB_CLIENT_SECRET` environment variable.

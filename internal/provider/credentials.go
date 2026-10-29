@@ -8,8 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
 // Production defaults, used when neither configuration nor environment names an
@@ -31,22 +29,12 @@ type Credentials struct {
 	TSGID        string
 	Endpoint     string
 	AuthURL      string
-	AccessToken  string // pre-minted bearer token; skips the OAuth2 exchange (ephemeral envs)
 	Source       string // which source supplied the secrets, for logging
 }
 
-// Complete reports whether a bearer token, or both the client ID and secret, are present.
+// Complete reports whether both the client ID and secret are present.
 func (c *Credentials) Complete() bool {
-	return c.AccessToken != "" || (c.ClientID != "" && c.ClientSecret != "")
-}
-
-// Token returns the static access token when one was supplied, otherwise it
-// performs the OAuth2 client-credentials exchange.
-func (c *Credentials) Token(ctx context.Context) (string, error) {
-	if c.AccessToken != "" {
-		return c.AccessToken, nil
-	}
-	return client.FetchToken(ctx, c.AuthURL, c.ClientID, c.ClientSecret, c.TSGID)
+	return c.ClientID != "" && c.ClientSecret != ""
 }
 
 // String returns a redacted representation. Credentials are logged by the
@@ -81,7 +69,7 @@ func (ce *ChainError) Is(err error) bool { return err == ErrNoCredentials }
 // paired with a secret from the environment, because a half-matched pair fails
 // authentication in a way that is very hard to read. The non-secret values are
 // resolved field by field, since mixing those is both harmless and useful.
-func ResolveCredentials(ctx context.Context, clientID, clientSecret, tsgID, endpoint, authURL, accessToken string) (*Credentials, error) {
+func ResolveCredentials(ctx context.Context, clientID, clientSecret, tsgID, endpoint, authURL string) (*Credentials, error) {
 	creds := &Credentials{}
 	var sources []string
 
@@ -90,12 +78,6 @@ func ResolveCredentials(ctx context.Context, clientID, clientSecret, tsgID, endp
 		creds.ClientSecret = clientSecret
 		creds.Source = "static config"
 		sources = append(sources, "static config (client_id and client_secret present)")
-	}
-
-	if tok := firstNonEmpty(accessToken, os.Getenv("PB_ACCESS_TOKEN")); tok != "" {
-		creds.AccessToken = tok
-		creds.Source = "access token"
-		sources = append(sources, "access token (access_token or PB_ACCESS_TOKEN)")
 	}
 
 	if !creds.Complete() {
