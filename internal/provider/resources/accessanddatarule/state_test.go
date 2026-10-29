@@ -241,7 +241,7 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 		{"name", state.Name.ValueString(), "tf-dev-access-state-test"},
 		{"mode", state.Mode.ValueString(), "active"},
 		{"description", state.Description.ValueString(), "Hand-created to exercise StateFromAPI access mapping"},
-		{"authentication_state", state.AuthenticationState.ValueString(), "authenticated"},
+		{"authentication_state", state.AuthenticationState.ValueString(), ""},
 		{"access.action", state.Access.Action.ValueString(), "allow"},
 		{"tracking.log_level", state.Tracking.LogLevel.ValueString(), "off"},
 	} {

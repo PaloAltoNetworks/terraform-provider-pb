@@ -40,6 +40,15 @@ func TestOptionalOverrides(t *testing.T) {
 		"access.enforce_redirect_dialog_text",
 		"access.open_in_prisma_browser",
 		"access.webpage_frame",
+		"data_controls.file_protection.file_download.before_download.mfa_required",
+		"data_controls.file_protection.file_upload.before_upload.mfa_required",
+		"login_controls.form_login.mfa_required",
+		"login_controls.form_login.account_protection",
+		"login_controls.form_login.shared_account_protection",
+		"login_controls.passkey_login.mfa_required",
+		"login_controls.social_login.mfa_required",
+		"tracking.data_snippet",
+		"tracking.evidence_storage",
 	}
 	for _, p := range notComputed {
 		if attrAt(t, s, p).IsComputed() {
@@ -62,8 +71,6 @@ func TestOptionalOverrides(t *testing.T) {
 		"tracking.should_log_query_params",
 		"tracking.evidence_type",
 		"tracking.should_log_gen_ai_prompt",
-		"tracking.data_snippet",
-		"tracking.evidence_storage",
 	}
 	for _, p := range computed {
 		if !attrAt(t, s, p).IsComputed() {

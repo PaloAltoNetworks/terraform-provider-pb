@@ -111,6 +111,47 @@ func knownStrings(v attr.Value) ([]string, bool) // false when the list or any e
 
 Reading an object list as strings makes a populated list look empty.
 
+## Reject values the API normalizes
+
+Some values the API accepts and then stores as something else: `false` comes
+back absent, `""` or `[]` comes back null, `"Example.com"` comes back
+`"example.com"`, `1024 KB` comes back `1 MB`. Terraform requires the value read
+back to match the configuration, so each of these fails the apply with
+"Provider produced inconsistent result after apply".
+
+Reject the value that is not normalized, with a message naming the normalized
+one to write instead. Do not hide it with an `UnmarshalJSON` fixup or by
+copying the configured value into state.
+
+It applies only when the normalized form passes both checks:
+
+1. **The API accepts it on write.** A user group's `user_ids` cannot be sent as
+   null, so `[]` → null is out of scope: the user would have nothing valid to
+   write.
+2. **The API stores it unchanged.** If even the normalized form is rewritten,
+   no validator can help.
+
+Finding them: read the cloud-apps `ToDTO` (read path) next to `ToDBO`. Look for
+`if dbo.X { out.X = ... }` (dropped when false or empty), `strings.TrimSpace`,
+`strings.ToLower`, unit conversion and sorting.
+
+Proving each one, before writing the validator: apply the not-normalized value
+with a build that has neither the validator nor any fixup, and see it fail
+"inconsistent result after apply". Then apply the normalized form and check
+that the next plan is empty. Also check what the API returns when the
+attribute is omitted. `access.mfa_required` comes back `false` on a standard
+rule when omitted, so it is a server default, not normalization, and must not
+be rejected.
+
+Implementation:
+
+- `core.RejectEmpty`, `core.RejectFalse` and `core.RejectUntrimmed` in
+  `schema.go` for single attributes. `RejectFalse` also drops Computed and any
+  default, because a `false` default would plan the very value being rejected.
+- `ValidateConfig` for everything that depends on another field or on the
+  value's content, e.g. `allow_manual_connection` under `access_mode = "none"`,
+  URL lowercasing or `file_size_limit` units.
+
 ## Reuse before writing
 
 `internal/provider/shared/scope_validation.go` already validates `scope` for
@@ -161,3 +202,4 @@ already enforced, which need no provider code.
 - [ ] `shared.ValidateScope` wired in if the resource has `scope`
 - [ ] Attribute-name lists asserted in `init()`
 - [ ] Rules probed against staging, names prefixed `tf-acc-test-`
+- [ ] Values the API normalizes rejected, each proven on staging in both directions

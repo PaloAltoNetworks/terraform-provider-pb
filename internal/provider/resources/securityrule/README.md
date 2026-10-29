@@ -60,7 +60,7 @@ needs a `core.Optional` override. Marking any of them plain Optional would
 produce `inconsistent result after apply` on the first create.
 
 **No boolean is dropped when false.** All eight reachable booleans round-trip
-`true` and `false` unchanged, so there is no `falsebooleans.go` here — unlike
+`true` and `false` unchanged, so there is no `core.RejectFalse` here — unlike
 `pb_access_and_data_rule`, where nine of 37 were reported only when true.
 
 **Cross-field rules found while probing**, all enforced by the handler:

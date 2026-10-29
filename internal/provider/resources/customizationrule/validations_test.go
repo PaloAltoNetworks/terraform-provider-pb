@@ -184,11 +184,22 @@ func TestValidateDeploymentUpgrade(t *testing.T) {
 		"noUpdates with grace period": {map[string]attr.Value{
 			"mode": types.StringValue("noUpdates"), "grace_period_hours": types.Int64Value(4),
 		}, 1},
-		"expedite with zero patch delay": {map[string]attr.Value{
+		"zero patch delay": {map[string]attr.Value{
 			"mode": types.StringValue("lts"), "patch_delay_days": types.Int64Value(0),
-			"major_release_delay_days":           types.Int64Value(7),
+			"major_release_delay_days": types.Int64Value(7),
+		}, 1},
+		"zero major delay": {map[string]attr.Value{
+			"mode": types.StringValue("lts"), "major_release_delay_days": types.Int64Value(0),
+		}, 1},
+		"expedite with omitted patch delay": {map[string]attr.Value{
+			"mode": types.StringValue("lts"), "major_release_delay_days": types.Int64Value(7),
 			"expedite_critical_security_updates": types.BoolValue(true),
 		}, 1},
+		"expedite with a patch delay": {map[string]attr.Value{
+			"mode": types.StringValue("lts"), "patch_delay_days": types.Int64Value(3),
+			"major_release_delay_days":           types.Int64Value(7),
+			"expedite_critical_security_updates": types.BoolValue(true),
+		}, 0},
 		"unknown mode settles nothing": {map[string]attr.Value{
 			"mode": types.StringUnknown(), "force_rollback": rollback(true),
 		}, 0},
@@ -566,6 +577,26 @@ func TestValidateListRules(t *testing.T) {
 		"cert filter with neither": {"automatic_client_certificate_selection", map[string]attr.Value{
 			"action": types.StringValue("enable"),
 			"rules":  certRule(map[string]attr.Value{}),
+		}, 1},
+		"cert filter with an empty issuer": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("enable"),
+			"rules": certRule(map[string]attr.Value{
+				"issuer":  sub(t, nil, "automatic_client_certificate_selection", "rules", "filter", "issuer"),
+				"subject": sub(t, map[string]attr.Value{"common_name": types.StringValue("c")}, "automatic_client_certificate_selection", "rules", "filter", "subject"),
+			}),
+		}, 1},
+
+		"desktop rules first": {"request_desktop_mobile_site", map[string]attr.Value{
+			"rules": listOf(t, []map[string]attr.Value{
+				{"domain": types.StringValue("d.example.com"), "mode": types.StringValue("desktop")},
+				{"domain": types.StringValue("m.example.com"), "mode": types.StringValue("mobile")},
+			}, "request_desktop_mobile_site", "rules"),
+		}, 0},
+		"mobile rule before a desktop rule": {"request_desktop_mobile_site", map[string]attr.Value{
+			"rules": listOf(t, []map[string]attr.Value{
+				{"domain": types.StringValue("m.example.com"), "mode": types.StringValue("mobile")},
+				{"domain": types.StringValue("d.example.com"), "mode": types.StringValue("desktop")},
+			}, "request_desktop_mobile_site", "rules"),
 		}, 1},
 
 		"engines enabled": {"search_engine_content_filtering", map[string]attr.Value{

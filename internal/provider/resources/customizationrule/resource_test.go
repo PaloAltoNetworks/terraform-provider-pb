@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -221,30 +222,19 @@ func TestAccCustomizationRule_disappears(t *testing.T) {
 	})
 }
 
-// agent_detection is returned by the API only when it is true. Configured as
-// false it comes back absent, and without the fixup in falsebooleans.go state
-// holds null against a configuration that says false — the apply then fails
-// with "was cty.False, but now null".
-//
-// No unit test catches this: a Go struct literal never calls UnmarshalJSON, and
-// the encoding tests never make a round trip. This is the one case that needs
-// a real apply.
+// agent_detection = false is stored as unset, so it would fail the apply with
+// "was cty.False, but now null". schema.go rejects it at plan time instead;
+// omitting it means the same thing.
 func TestAccCustomizationRule_agentDetectionFalse(t *testing.T) {
 	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
-		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{{
-			Config: configAgentDetectionFalse(name),
-			ConfigStateChecks: []statecheck.StateCheck{
-				check("controls.internal_network_detection.action", knownvalue.StringExact("enabled")),
-				check("controls.internal_network_detection.agent_detection", knownvalue.Bool(false)),
-			},
-			ConfigPlanChecks: resource.ConfigPlanChecks{
-				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
-			},
+			Config:      configAgentDetectionFalse(name),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile(`Value stored as unset`),
 		}},
 	})
 }
@@ -588,8 +578,7 @@ resource "pb_customization_rule" "test" {
     incognito          = { action = "block" }
 
     internal_network_detection = {
-      action          = "enabled"
-      agent_detection = false
+      action = "enabled"
       host_detection = {
         fqdn                  = "intranet.example.com"
         expected_ip_addresses = ["10.0.0.1"]

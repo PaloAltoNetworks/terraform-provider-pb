@@ -216,9 +216,11 @@ func TestValidateScopeIPs(t *testing.T) {
 		ips       types.Set
 		wantErr   string
 	}{
-		{"public address", "public_ips", strList("8.8.8.8"), ""},
+		{"bare public address", "public_ips", strList("8.8.8.8"), "Invalid IP address"},
+		{"public address", "public_ips", strList("8.8.8.8/32"), ""},
 		{"public cidr", "public_ips", strList("8.8.8.0/24"), ""},
-		{"private address", "private_ips", strList("10.0.0.1"), ""},
+		{"bare private address", "private_ips", strList("10.0.0.1"), "Invalid IP address"},
+		{"private address", "private_ips", strList("10.0.0.1/32"), ""},
 		{"private cidr", "private_ips", strList("192.168.0.0/16"), ""},
 		{"lowest allowed prefix", "private_ips", strList("10.0.0.0/8"), ""},
 
@@ -227,11 +229,11 @@ func TestValidateScopeIPs(t *testing.T) {
 		{"ipv6 cidr", "public_ips", strList("2001:db8::/32"), "Invalid IP address"},
 		{"prefix too wide", "private_ips", strList("10.0.0.0/4"), "Invalid IP address"},
 		{"prefix too narrow", "public_ips", strList("8.8.8.8/33"), "Invalid IP address"},
-		{"private in public list", "public_ips", strList("10.0.0.1"), "Invalid IP address"},
-		{"public in private list", "private_ips", strList("8.8.8.8"), "Invalid IP address"},
+		{"private in public list", "public_ips", strList("10.0.0.1/32"), "Invalid IP address"},
+		{"public in private list", "private_ips", strList("8.8.8.8/32"), "Invalid IP address"},
 		// An exact duplicate is now rejected by the set type itself, before any
 		// of our logic runs. Only a semantic duplicate still reaches us.
-		{"duplicate", "public_ips", strList("8.8.8.8", "8.8.8.8"), "Duplicate Set Element"},
+		{"duplicate", "public_ips", strList("8.8.8.8/32", "8.8.8.8/32"), "Duplicate Set Element"},
 		{"same network different prefixes", "private_ips", strList("10.0.0.0/8", "10.0.0.0/16"), ""},
 		{"same host bits different prefixes", "private_ips", strList("10.0.0.1/8", "10.0.0.0/8"), ""},
 		{"bare address and its /32", "private_ips", strList("10.1.2.3", "10.1.2.3/32"), "Invalid IP address"},

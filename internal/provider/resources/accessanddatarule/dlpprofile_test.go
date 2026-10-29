@@ -69,29 +69,6 @@ func TestDataControlsWithoutDlpProfile(t *testing.T) {
 	}
 }
 
-// mfaRequired is returned only when true, so an absent field means false.
-
-func TestBeforeFileActionRestoresAbsentMfaRequired(t *testing.T) {
-	t.Parallel()
-
-	var got BeforeFileAction
-	if err := json.Unmarshal([]byte(`{"userPrompt":{"mode":"adminApproval"}}`), &got); err != nil {
-		t.Fatalf("decoding: %v", err)
-	}
-
-	if got.MfaRequired == nil {
-		t.Fatalf("mfaRequired = nil, want false: the plan holds the schema default")
-	}
-
-	if *got.MfaRequired {
-		t.Errorf("mfaRequired = true, want false")
-	}
-
-	if got.UserPrompt == nil || got.UserPrompt.Mode != "adminApproval" {
-		t.Errorf("userPrompt = %v, want mode adminApproval", got.UserPrompt)
-	}
-}
-
 func TestBeforeFileActionKeepsTrueMfaRequired(t *testing.T) {
 	t.Parallel()
 

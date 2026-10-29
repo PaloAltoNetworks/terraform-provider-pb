@@ -197,7 +197,6 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 		return
 	}
 
-	plan.AuthenticationState = getAuthenticationStatePlan(plan.AuthenticationState, state.AuthenticationState)
 	plan.Description = getDescriptionPlan(plan.Description, state.Description)
 	plan.Scope = getScopePlan(plan.Scope, state.Scope)
 

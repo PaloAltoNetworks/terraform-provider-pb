@@ -74,6 +74,7 @@ func validateControls(ctx context.Context, controls basetypes.ObjectValue, diags
 	validateOnBrowserStartup(ctx, controls, diags)
 	validateOnboardingWizard(ctx, controls, diags)
 	validateProfileSync(ctx, controls, diags)
+	validateRequestDesktopMobileSite(ctx, controls, diags)
 	validateSearchEngineContentFiltering(ctx, controls, diags)
 }
 
@@ -236,6 +237,12 @@ func validateAutomaticClientCertificateSelection(ctx context.Context, controls b
 		filter, ok := nestedAttrs(ctx, rule["filter"])
 		if !ok {
 			return
+		}
+		for _, side := range []string{"issuer", "subject"} {
+			if fields, ok := nestedAttrs(ctx, filter[side]); ok && allNull(fields) {
+				storedAsUnset(at.AtName("rules").AtListIndex(i).AtName("filter").AtName(side),
+					label+".filter."+side+" with no fields set", label+".filter."+side, diags)
+			}
 		}
 		if isEmpty(filter["issuer"]) && isEmpty(filter["subject"]) {
 			diags.AddAttributeError(at.AtName("rules").AtListIndex(i).AtName("filter"),
@@ -442,14 +449,22 @@ func validateDeploymentUpgrade(ctx context.Context, controls basetypes.ObjectVal
 		}
 	}
 
-	// A delay of zero means "take it immediately", so there is nothing left to
-	// expedite.
-	for _, name := range []string{"version_update_delay_days", "patch_delay_days"} {
-		if n, known := knownInt(c[name]); known && n == 0 && isPresent(c["expedite_critical_security_updates"]) {
+	for _, name := range []string{"version_update_delay_days", "major_release_delay_days", "patch_delay_days"} {
+		if n, known := knownInt(c[name]); known && n == 0 {
+			storedAsUnset(at.AtName(name), "deployment_upgrade."+name+" = 0", "deployment_upgrade."+name, diags)
+		}
+	}
+
+	// An omitted delay is zero, "take it immediately", so there is nothing
+	// left to expedite. Each mode reads its own delay.
+	delayByMode := map[string]string{"default": "version_update_delay_days", "lts": "patch_delay_days"}
+	if mode, known := knownString(c["mode"]); known && delayByMode[mode] != "" {
+		name := delayByMode[mode]
+		if isNullFor(c[name]) && isPresent(c["expedite_critical_security_updates"]) {
 			diags.AddAttributeError(at.AtName("expedite_critical_security_updates"),
 				"Nothing to expedite",
 				"deployment_upgrade.expedite_critical_security_updates has no effect while "+
-					name+" = 0.")
+					name+" is omitted, which means 0.")
 		}
 	}
 
@@ -1020,4 +1035,40 @@ func isJSONObject(s string) bool {
 	}
 	_, ok := out.(map[string]any)
 	return ok
+}
+
+// The API stores the desktop rules first, then the mobile ones.
+func validateRequestDesktopMobileSite(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	c, at, ok := controlAttrs(ctx, controls, "request_desktop_mobile_site")
+	if !ok {
+		return
+	}
+	seenMobile := false
+	forEachElement(ctx, c["rules"], func(i int, rule map[string]attr.Value) {
+		mode, known := knownString(rule["mode"])
+		switch {
+		case known && mode == "mobile":
+			seenMobile = true
+		case known && mode == "desktop" && seenMobile:
+			diags.AddAttributeError(at.AtName("rules").AtListIndex(i), "Value stored differently",
+				"The API stores request_desktop_mobile_site.rules with every desktop rule before the "+
+					"mobile ones, so this order would not match the configuration after apply. "+
+					"List the desktop rules first.")
+		}
+	})
+}
+
+func storedAsUnset(at path.Path, what, remove string, diags *diag.Diagnostics) {
+	diags.AddAttributeError(at, "Value stored as unset",
+		"The API stores "+what+" as unset, so it would not match this configuration after apply. "+
+			"Remove "+remove+" to get the same result.")
+}
+
+func allNull(attrs map[string]attr.Value) bool {
+	for _, v := range attrs {
+		if v != nil && !v.IsNull() {
+			return false
+		}
+	}
+	return true
 }
