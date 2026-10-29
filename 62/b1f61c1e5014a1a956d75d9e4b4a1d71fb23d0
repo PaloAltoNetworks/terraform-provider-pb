@@ -1,0 +1,97 @@
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_645266c90e7b0e::t_35119d2de00b9d 67-68,752-753,755,757
+  s_645266c90e7b0e::t_de2cb7393ecbf9 657
+  s_645266c90e7b0e::t_325f2ed603c5d0 75-76,78,617,619
+internal/provider/resources/securityrule/README.md
+  s_645266c90e7b0e::t_ea0e7645017d52 63
+internal/provider/resources/customizationsection/schema.go
+  s_645266c90e7b0e::t_b82b4b46eadfad 23-26
+internal/provider/resources/accessanddatarule/state.go
+  s_645266c90e7b0e::t_4936a996f286f0 28,136
+internal/provider/resources/customizationrule/schema.go
+  s_645266c90e7b0e::t_b82b4b46eadfad 45-48
+  s_645266c90e7b0e::t_59365622de22b6 39-43
+  s_645266c90e7b0e::t_dbd9dc2cab215a 36-38
+  s_645266c90e7b0e::t_35544c6e4fe37a 44,49
+internal/provider/resources/customizationrule/README.md
+  s_645266c90e7b0e::t_ea0e7645017d52 89-91
+.agents/skills/implement-crud-types/SKILL.md
+  s_645266c90e7b0e::t_17876a7251ad51 70-72,74-76,93-103,113
+internal/provider/resources/accessanddatarule/schema_test.go
+  s_645266c90e7b0e::t_de2cb7393ecbf9 43-51
+internal/provider/resources/signinrule/schema.go
+  s_645266c90e7b0e::t_dbd9dc2cab215a 29-30
+  s_645266c90e7b0e::t_1d0d834a855e1c 31-32
+internal/provider/resources/securityrule/schema.go
+  s_645266c90e7b0e::t_dbd9dc2cab215a 23-24
+  s_645266c90e7b0e::t_1c3f8cbc45f804 25-26
+internal/provider/resources/customizationrule/state_test.go
+  s_645266c90e7b0e::t_de2cb7393ecbf9 219,221-222
+  s_645266c90e7b0e::t_ea0e7645017d52 25
+internal/provider/shared/scope_validation.go
+  s_645266c90e7b0e::t_d3e6955faea8d0 222-223,242
+internal/provider/resources/accessanddatarule/state_test.go
+  s_645266c90e7b0e::t_35119d2de00b9d 244
+internal/core/schema_test.go
+  s_645266c90e7b0e::t_aaf14d33d8e085 35-37,89,111,118-123
+  s_645266c90e7b0e::t_7ed7fee380e069 1-34,38-88,90-110,112-117,124-156
+internal/core/schema.go
+  s_645266c90e7b0e::t_d724a36a4a4cee 11-12,151,157,163,169,193-194,196
+  s_645266c90e7b0e::t_a037db4f41b8d0 126-140
+  s_645266c90e7b0e::t_fb0369848952b9 7,21,70-110,141-150,152-156,158-162,164-168,190-192,195,197
+  s_645266c90e7b0e::t_b82b4b46eadfad 111-125,170-189
+  s_645266c90e7b0e::t_553e6506333eac 198
+internal/provider/resources/customizationrule/resource_test.go
+  s_645266c90e7b0e::t_dcf25b069a5b88 581
+  s_645266c90e7b0e::t_ea0e7645017d52 225-227,235-237
+  s_645266c90e7b0e::t_09be54ffa767ab 22
+.agents/skills/implement-resource-validations/SKILL.md
+  s_645266c90e7b0e::t_ccfcfd6e2c4def 114-154,205
+internal/provider/resources/customizationrule/validations.go
+  s_645266c90e7b0e::t_c4dd5ea84ad399 77,241-246,452-463,467,1039-1074
+internal/provider/shared/scope_validation_test.go
+  s_645266c90e7b0e::t_ce65015eece162 219-220,222-223,232-233,236
+internal/provider/resources/securitysection/schema.go
+  s_645266c90e7b0e::t_b82b4b46eadfad 21-24
+.agents/skills/inspect-schema/SKILL.md
+  s_645266c90e7b0e::t_ea0e7645017d52 102-106
+internal/provider/resources/accessanddatarule/schema.go
+  s_645266c90e7b0e::t_a037db4f41b8d0 78-81
+  s_645266c90e7b0e::t_dbd9dc2cab215a 37-40
+  s_645266c90e7b0e::t_59365622de22b6 41-66
+  s_645266c90e7b0e::t_14a3f6c8288324 67-77,82
+  s_645266c90e7b0e::t_4936a996f286f0 25
+internal/provider/resources/accessanddatarule/validations.go
+  s_645266c90e7b0e::t_4936a996f286f0 48-53
+  s_645266c90e7b0e::t_5672010d04cf3d 8,280-284,417,981,990,1002,1013-1014,1035,1051,1266,1325-1326,1330,1343,1367-1464
+  s_645266c90e7b0e::t_4397a4f7e3fab7 288-290,293-294
+  s_645266c90e7b0e::t_1dded1c14625c8 347-353
+internal/provider/resources/customizationrule/validations_test.go
+  s_645266c90e7b0e::t_78972ea572b0c5 187,189-195,198-202,581-600
+internal/provider/resources/accessanddatarule/validations_test.go
+  s_645266c90e7b0e::t_b094b7334aebc2 451-468
+  s_645266c90e7b0e::t_e08f95d7861c6e 605-610,745,766-767
+  s_645266c90e7b0e::t_b17523de86452c 1520-1523,1532
+  s_645266c90e7b0e::t_b88b9e1e951281 8,13,1950-1980,2029-2043,2057-2114
+  s_645266c90e7b0e::t_9437b80bf2fec3 886-895
+internal/provider/resources/signinsection/schema.go
+  s_645266c90e7b0e::t_b82b4b46eadfad 23-26
+internal/provider/resources/accessanddatasection/schema.go
+  s_645266c90e7b0e::t_b82b4b46eadfad 27-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "62b1f61c1e5014a1a956d75d9e4b4a1d71fb23d0",
+  "prompts": {},
+  "sessions": {
+    "s_645266c90e7b0e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "077ca42e-6ccb-44b7-983e-96227c44f7d6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
