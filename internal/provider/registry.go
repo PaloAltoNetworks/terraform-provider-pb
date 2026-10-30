@@ -18,6 +18,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/securitysection"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/signinrule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/signinsection"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/usergroup"
 	// pbgen:end imports
 )
 
@@ -41,6 +42,7 @@ var resources = []func() resource.Resource{
 	securitysection.NewResource,
 	signinrule.NewResource,
 	signinsection.NewResource,
+	usergroup.NewResource,
 	// pbgen:end resources
 }
 
