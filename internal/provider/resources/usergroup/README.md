@@ -21,7 +21,6 @@ A local group of Prisma Browser users, which rules can reference by `id`.
 | `resource.go` | the definition of the resource: its lifecycle, sequencing the calls |
 | `datasource.go` | the singular data source |
 
-
 Unit tests need no credentials. `resource_crud_test.go` holds an in-memory fake
 of the API that follows the same rules as the real one. `resource_test.go`,
 `datasource_acc_test.go` and `sweep_test.go` are acceptance tests in

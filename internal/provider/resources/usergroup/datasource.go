@@ -56,7 +56,7 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 	}
 
 	id := config.Id.ValueString()
-	api, err := d.client.Group(ctx, id)
+	api, err := d.client.GetGroup(ctx, id)
 	// A missing object is an error here, not an empty result: the configuration
 	// names something it depends on.
 	if errors.Is(err, client.ErrNotFound) {
