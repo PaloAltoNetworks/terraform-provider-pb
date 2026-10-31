@@ -455,23 +455,23 @@ The function only hides the sorting logic, which is ugly in raw HCL. It needs Te
 
 ## Scorecard
 
-| | Today (`pb_policy_positions`) | A | B | C |
-| --- | --- | --- | --- | --- |
-| Insert: config edits | new rule, plus renumber everything after it | one block in the right place | new rule, plus one label in two places | new rule with a free number |
-| Insert: plan | 13 entries, opaque ids | every later item rewritten | two named lines | one new resource |
-| Reorder: plan | `-`/`+` pairs, opaque ids | every item from the first change rewritten | one `-`/`+` pair of the label | one `~ position` |
-| Move into section: plan | the section renumbered | rewritten from that index | two resources, by label | one rule: `section_id` and `position` |
-| Order readable from config | by sorting numbers | yes, file order | yes, in `order` lists, one per container | no: needs the order function or the CLI |
-| Hand-maintained numbers | yes, gap-free | no | no | yes, sparse |
-| Separate thing to keep in sync | yes | no | yes | no |
-| Mistakes caught at plan | priorities only | all | within each resource | per resource; ties at plan where possible, else at apply |
-| Rename keeps the server id | yes | no, unless an extra `key` attribute | yes | yes |
-| Split across teams or modules | yes | no | per section | per rule |
-| Unmanaged items | ignored (subset) | planned for deletion | plan error | ignored (subset) |
-| Delete section, keep rules | two applies | one apply | one apply | two applies, or API extension |
-| New rule briefly in the wrong place | yes | no | yes | no (native) |
-| Concurrent policy writes | many resources | one resource | several resources | every rule |
-| Works on today's API unchanged | yes | yes | yes | **no** |
+| | Today (`pb_policy_positions`) | A | B | C | D |
+| --- | --- | --- | --- | --- | --- |
+| Insert: config edits | new rule, plus renumber everything after it | one block in the right place | new rule, plus one label in two places | new rule with a free number | new rule, plus one line with a free number in its container |
+| Insert: plan | 13 entries, opaque ids | every later item rewritten | two named lines | one new resource | one new resource, one new element |
+| Reorder: plan | `-`/`+` pairs, opaque ids | every item from the first change rewritten | one `-`/`+` pair of the label | one `~ position` | one `~ position`, renumbering in place |
+| Move into section: plan | the section renumbered | rewritten from that index | two resources, by label | one rule: `section_id` and `position` | two resources: one element out, one in |
+| Order readable from config | by sorting numbers | yes, file order | yes, in `order` lists, one per container | no: needs the order function or the CLI | yes, while lines are kept in order (warned) |
+| Hand-maintained numbers | yes, gap-free | no | no | yes, sparse | yes, sparse |
+| Separate thing to keep in sync | yes | no | yes | no | yes, the lists |
+| Mistakes caught at plan | priorities only | all | within each resource | per resource; ties at plan where possible, else at apply | within each list; a rule in no list on the next plan |
+| Rename keeps the server id | yes | no, unless an extra `key` attribute | yes | yes | yes |
+| Split across teams or modules | yes | no | per section | per rule | per section |
+| Unmanaged items | ignored (subset) | planned for deletion | plan error | ignored (subset) | planned for deletion, in each managed container |
+| Delete section, keep rules | two applies | one apply | one apply | two applies, or API extension | one apply |
+| New rule briefly in the wrong place | yes | no | yes | no (native) | at the bottom, under the final deny |
+| Concurrent policy writes | many resources | one resource | several resources | every rule | every rule and container |
+| Works on today's API unchanged | yes | yes | yes | **no** | **no** |
 
 ## Compared with today's solution
 
@@ -496,17 +496,17 @@ The function only hides the sorting logic, which is ugly in raw HCL. It needs Te
 
 ## API needs
 
-| Capability | In the real API today | A | B | C |
-| --- | --- | --- | --- | --- |
-| CRUD for a single rule or section | yes | yes | yes | yes |
-| Placement directive on create | yes | yes, a new rule never appears at the top | cannot use it: the rule has no placement | not needed, replaced by the stored position |
-| List the whole order | yes | yes | yes, also to detect unlisted items | for the data source and the CLI |
-| Atomic batch of moves (100 max) | yes | yes | yes, per section and for the top level | no |
-| **Stored sparse position per item, policy sorted by it** | **no** | no | no | **required** |
-| Reject ties | n/a | no | no | yes, as the backstop behind the plan-time checks |
-| Delete a non-empty section, releasing its rules | no | no | no, the section does it itself | yes, or two applies |
-| Atomic whole-policy replace | no | optional: removes half-applied failures | no | no |
-| Concurrent writes to one policy | rejected | not affected | needs `-parallelism=1` or retries | needs the API to accept them, or retries |
+| Capability | In the real API today | A | B | C | D |
+| --- | --- | --- | --- | --- | --- |
+| CRUD for a single rule or section | yes | yes | yes | yes | yes |
+| Placement directive on create | yes | yes, a new rule never appears at the top | cannot use it: the rule has no placement | not needed, replaced by the stored position | not needed, replaced by the stored position |
+| List the whole order | yes | yes | yes, also to detect unlisted items | for the data source and the CLI | yes, also to detect unlisted items |
+| Atomic batch of moves (100 max) | yes | yes | yes, per section and for the top level | no | no |
+| **Stored sparse position per item, policy sorted by it** | **no** | no | no | **required** | **required** |
+| Reject ties | n/a | no | no | yes, as the backstop behind the plan-time checks | yes, as the backstop |
+| Delete a non-empty section, releasing its rules | no | no | no, the section does it itself | yes, or two applies | no, the section does it itself |
+| Atomic whole-policy replace | no | optional: removes half-applied failures | no | no | no |
+| Concurrent writes to one policy | rejected | not affected | needs `-parallelism=1` or retries | needs the API to accept them, or retries | retries |
 
 A and B work with today's API unchanged. C does not: it needs a new server-side field and new sorting behaviour, and that also changes the product. The UI's drag-and-drop has to assign a position too, for example the midpoint between the two neighbours.
 
@@ -533,6 +533,8 @@ Changes to the PoC plan:
 
 **Update after implementation: option B is disqualified.** It cannot guarantee at plan time that every rule and section has a place, because containers list their members and no single resource sees them all. A missing rule or section is only caught on the next plan, after the API has applied it. The full reasoning and the measurement are in `option-b.md`. Options A and C cannot express that mistake at all.
 
+
+**Update: option D added.** D is option B with sparse positions in its lists instead of list order, and with containers that delete what they do not list. A configuration manages either a whole policy or only some sections. It keeps B's limit: a rule listed nowhere is caught on the next plan, not the first. While it waits there it sits at the bottom of the policy, under the final deny. See `option-d.md`.
 
 Implement **A**, **B** and **C (native, per-container whole numbers, layered tie handling)**:
 - **A** keeps order inside the content and needs no upkeep.

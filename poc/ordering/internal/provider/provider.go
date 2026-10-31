@@ -12,17 +12,20 @@ import (
 	"os"
 	"time"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
 	"example.com/terraform-provider-orderpoc/internal/optiona"
 	"example.com/terraform-provider-orderpoc/internal/optionb"
 	"example.com/terraform-provider-orderpoc/internal/optionc"
+	"example.com/terraform-provider-orderpoc/internal/optiond"
 )
 
 const (
@@ -48,6 +51,7 @@ type providerModel struct {
 	WriteDelayMs          types.Int64  `tfsdk:"write_delay_ms"`
 	AllowConcurrentWrites types.Bool   `tfsdk:"allow_concurrent_writes"`
 	PageSizeCap           types.Int64  `tfsdk:"page_size_cap"`
+	Management            types.String `tfsdk:"management"`
 }
 
 func (p *orderpocProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -90,6 +94,13 @@ func (p *orderpocProvider) Schema(_ context.Context, _ provider.SchemaRequest, r
 				MarkdownDescription: "Most rows the mock returns per page of the policy listing, whatever the provider asks for. " +
 					"Unset means the real API's maximum (1000). Set it low to make a small policy span several pages.",
 				Optional: true,
+			},
+			"management": schema.StringAttribute{
+				MarkdownDescription: "Option D only: how much of a policy this configuration manages. `policy` (the default): " +
+					"an `orderpoc_policy_d` and every section and rule. `sections`: some `orderpoc_section_d` and their rules, " +
+					"with no `orderpoc_policy_d`.",
+				Optional:   true,
+				Validators: []validator.String{stringvalidator.OneOf(optiond.ManagePolicy, optiond.ManageSections)},
 			},
 		},
 	}
@@ -142,6 +153,7 @@ func (p *orderpocProvider) Configure(ctx context.Context, req provider.Configure
 		"write_delay_ms":          cfg.WriteDelayMs.IsUnknown(),
 		"allow_concurrent_writes": cfg.AllowConcurrentWrites.IsUnknown(),
 		"page_size_cap":           cfg.PageSizeCap.IsUnknown(),
+		"management":              cfg.Management.IsUnknown(),
 	} {
 		if unknown {
 			resp.Diagnostics.AddAttributeError(path.Root(attr), "Unknown provider setting",
@@ -175,6 +187,7 @@ func (p *orderpocProvider) Configure(ctx context.Context, req provider.Configure
 		resp.Diagnostics.AddAttributeError(path.Root("extensions"), "Invalid provider configuration", err.Error())
 		return
 	}
+	optiond.SetManagement(client, cfg.Management.ValueString())
 	resp.ResourceData = client
 	resp.DataSourceData = client
 }
@@ -188,6 +201,9 @@ func (p *orderpocProvider) Resources(context.Context) []func() resource.Resource
 		optionb.NewPolicyOrderResource,
 		optionc.NewRuleResource,
 		optionc.NewSectionResource,
+		optiond.NewRuleResource,
+		optiond.NewSectionResource,
+		optiond.NewPolicyResource,
 	}
 }
 

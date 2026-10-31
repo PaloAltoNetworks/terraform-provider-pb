@@ -47,6 +47,7 @@ func config(t *testing.T, extensions []string, delay, pageCap *int64) tfsdk.Conf
 		"write_delay_ms":          delayVal,
 		"allow_concurrent_writes": tftypes.NewValue(tftypes.Bool, nil),
 		"page_size_cap":           capVal,
+		"management":              tftypes.NewValue(tftypes.String, nil),
 	})
 	return tfsdk.Config{Schema: sresp.Schema, Raw: raw}
 }
