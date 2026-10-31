@@ -458,10 +458,10 @@ The function only hides the sorting logic, which is ugly in raw HCL. It needs Te
 | | Today (`pb_policy_positions`) | A | B | C | D |
 | --- | --- | --- | --- | --- | --- |
 | Insert: config edits | new rule, plus renumber everything after it | one block in the right place | new rule, plus one label in two places | new rule with a free number | new rule, plus one line with a free number in its container |
-| Insert: plan | 13 entries, opaque ids | every later item rewritten | two named lines | one new resource | one new resource, one new element |
-| Reorder: plan | `-`/`+` pairs, opaque ids | every item from the first change rewritten | one `-`/`+` pair of the label | one `~ position` | one `~ position`, renumbering in place |
-| Move into section: plan | the section renumbered | rewritten from that index | two resources, by label | one rule: `section_id` and `position` | two resources: one element out, one in |
-| Order readable from config | by sorting numbers | yes, file order | yes, in `order` lists, one per container | no: needs the order function or the CLI | yes, while lines are kept in order (warned) |
+| Insert: plan | 13 entries, opaque ids | every later item rewritten | two named lines | one new resource | one new resource, one new entry |
+| Reorder: plan | `-`/`+` pairs, opaque ids | every item from the first change rewritten | one `-`/`+` pair of the label | one `~ position` | one `~ position` under the item's name |
+| Move into section: plan | the section renumbered | rewritten from that index | two resources, by label | one rule: `section_id` and `position` | two resources: one entry out, one in |
+| Order readable from config | by sorting numbers | yes, file order | yes, in `order` lists, one per container | no: needs the order function or the CLI | yes, if the author keeps the lines in order; it is not checked |
 | Hand-maintained numbers | yes, gap-free | no | no | yes, sparse | yes, sparse |
 | Separate thing to keep in sync | yes | no | yes | no | yes, the lists |
 | Mistakes caught at plan | priorities only | all | within each resource | per resource; ties at plan where possible, else at apply | within each list; a rule in no list on the next plan |
@@ -534,7 +534,7 @@ Changes to the PoC plan:
 **Update after implementation: option B is disqualified.** It cannot guarantee at plan time that every rule and section has a place, because containers list their members and no single resource sees them all. A missing rule or section is only caught on the next plan, after the API has applied it. The full reasoning and the measurement are in `option-b.md`. Options A and C cannot express that mistake at all.
 
 
-**Update: option D added.** D is option B with sparse positions in its lists instead of list order, and with containers that delete what they do not list. A configuration manages either a whole policy or only some sections. It keeps B's limit: a rule listed nowhere is caught on the next plan, not the first. While it waits there it sits at the bottom of the policy, under the final deny. See `option-d.md`.
+**Update: option D added.** D is option B with sparse positions in its lists instead of list order, and with containers that delete what they do not list. Its `items` list is write-only, and the plan shows a computed `placements` map keyed by item name, because only a map plans one changed number as one line (measured against sets and lists in `option-d.md`). A configuration manages either a whole policy or only some sections. It keeps B's limit: a rule listed nowhere is caught on the next plan, not the first. While it waits there it sits at the bottom of the policy, under the final deny. See `option-d.md`.
 
 Implement **A**, **B** and **C (native, per-container whole numbers, layered tie handling)**:
 - **A** keeps order inside the content and needs no upkeep.

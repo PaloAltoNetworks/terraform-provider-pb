@@ -4,8 +4,11 @@
 package provider_test
 
 import (
+	"context"
 	"fmt"
+	"reflect"
 	"regexp"
+	"sort"
 	"strings"
 	"testing"
 
@@ -15,6 +18,45 @@ import (
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
 )
+
+// changesOnly is a plan check: of a container's `placements`, exactly the
+// given keys differ between state and plan. It is how a test says "one line
+// in the plan", whatever the plan's text looks like.
+type changesOnly struct {
+	addr string
+	keys []string
+}
+
+func (c changesOnly) CheckPlan(_ context.Context, req plancheck.CheckPlanRequest, resp *plancheck.CheckPlanResponse) {
+	for _, rc := range req.Plan.ResourceChanges {
+		if rc.Address != c.addr {
+			continue
+		}
+		before, _ := rc.Change.Before.(map[string]any)
+		after, _ := rc.Change.After.(map[string]any)
+		bp, _ := before["placements"].(map[string]any)
+		ap, _ := after["placements"].(map[string]any)
+		var changed []string
+		for k, v := range ap {
+			if !reflect.DeepEqual(v, bp[k]) {
+				changed = append(changed, k)
+			}
+		}
+		for k := range bp {
+			if _, ok := ap[k]; !ok {
+				changed = append(changed, k)
+			}
+		}
+		sort.Strings(changed)
+		want := append([]string(nil), c.keys...)
+		sort.Strings(want)
+		if !reflect.DeepEqual(changed, want) {
+			resp.Error = fmt.Errorf("%s: placements changed for %v, want %v", c.addr, changed, want)
+		}
+		return
+	}
+	resp.Error = fmt.Errorf("no planned change for %s", c.addr)
+}
 
 // itemD is one item of an option D configuration. kind "loose" is a rule
 // resource that no list mentions.
@@ -168,8 +210,8 @@ func TestPolicyD_Lifecycle(t *testing.T) {
 				),
 			},
 			{
-				// Reorder: one number, and the line moves to keep the list in
-				// position order.
+				// Reorder: one number changes; where the line is written does
+				// not matter.
 				PreConfig: e.truncate(),
 				Config: policyD(e, true, rd("allow_admins", 10), rd("block_tor", 20), rd("block_pastebin", 25),
 					sd("engineering", 30), rdIn("engineering", "github", 10), rdIn("engineering", "ssh_bastion", 20), rd("default_deny", 40)),
@@ -235,9 +277,8 @@ func TestPolicyD_Lifecycle(t *testing.T) {
 	})
 }
 
-// Written order is only a warning (its wording is tested in internal/optiond):
-// the positions decide, so a list written out of order applies.
-func TestPolicyD_WrittenOutOfOrder(t *testing.T) {
+// The positions set the order, so the items can be written in any order.
+func TestPolicyD_WrittenInAnyOrder(t *testing.T) {
 	e := newEnv(t, positionsExt...)
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -248,36 +289,65 @@ func TestPolicyD_WrittenOutOfOrder(t *testing.T) {
 	})
 }
 
-// Renumbering in place is the edit that reads best: one element changes. The
-// file then reads out of order (a warning), and tidying it is a change of its
-// own that makes no API call.
-func TestPolicyD_RenumberInPlace(t *testing.T) {
+// Moving a line to its new place and changing its number in one edit is one
+// placement; moving lines without changing numbers is no change at all.
+func TestPolicyD_MoveAndRenumber(t *testing.T) {
 	e := newEnv(t, positionsExt...)
+	moved := []itemD{rd("block_tor", 20), sd("engineering", 30), rdIn("engineering", "github", 10),
+		rdIn("engineering", "ssh_bastion", 20), rd("default_deny", 40), rd("allow_admins", 50)}
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
 		Steps: []resource.TestStep{
 			{Config: policyD(e, true, targetD()...)},
 			{
 				PreConfig: e.truncate(),
-				Config: policyD(e, true, rd("allow_admins", 35), rd("block_tor", 20),
-					sd("engineering", 30), rdIn("engineering", "github", 10), rdIn("engineering", "ssh_bastion", 20), rd("default_deny", 40)),
+				Config:    policyD(e, true, moved...),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction("orderpoc_policy_d.web", plancheck.ResourceActionUpdate),
 					plancheck.ExpectResourceAction("orderpoc_rule_d.allow_admins", plancheck.ResourceActionNoop),
+					plancheck.ExpectResourceAction("orderpoc_section_d.engineering", plancheck.ResourceActionNoop),
+					// The plan is one entry, under the rule's name: that is what
+					// the shape of placements is for.
+					changesOnly{"orderpoc_policy_d.web", []string{"allow_admins"}},
 				}},
 				Check: resource.ComposeTestCheckFunc(
-					e.checkOrder("web", "block_tor,[engineering:github,ssh_bastion],allow_admins,default_deny"),
+					e.checkOrder("web", "block_tor,[engineering:github,ssh_bastion],default_deny,allow_admins"),
 					e.checkWrites(t, "PlaceRule/extension"),
 				),
 			},
 			{
-				PreConfig: e.truncate(),
-				Config: policyD(e, true, rd("block_tor", 20), sd("engineering", 30), rdIn("engineering", "github", 10),
-					rdIn("engineering", "ssh_bastion", 20), rd("allow_admins", 35), rd("default_deny", 40)),
-				Check: resource.ComposeTestCheckFunc(
-					e.checkOrder("web", "block_tor,[engineering:github,ssh_bastion],allow_admins,default_deny"),
-					e.checkWrites(t),
-				),
+				// The same items written in another order.
+				Config: policyD(e, true, rd("allow_admins", 50), rd("default_deny", 40), sd("engineering", 30),
+					rdIn("engineering", "ssh_bastion", 20), rdIn("engineering", "github", 10), rd("block_tor", 20)),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+// A rule deleted in the UI is created again by its resource with a new id. The
+// container must place it: placements carries the item, not only its name and
+// position, so the new id shows as a change and the container updates.
+func TestPolicyD_RecreatedRuleIsPlaced(t *testing.T) {
+	e := newEnv(t, positionsExt...)
+	cfg := policyD(e, true, targetD()...)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: cfg},
+			{
+				PreConfig: func() {
+					if err := e.client.DeleteRule("web", e.idOf("web", "block_tor")); err != nil {
+						t.Fatal(err)
+					}
+				},
+				Config: cfg,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_rule_d.block_tor", plancheck.ResourceActionCreate),
+					plancheck.ExpectResourceAction("orderpoc_policy_d.web", plancheck.ResourceActionUpdate),
+					changesOnly{"orderpoc_policy_d.web", []string{"block_tor"}},
+				}},
+				Check: e.checkOrder("web", targetOrderD),
 			},
 		},
 	})
@@ -298,7 +368,7 @@ func TestPolicyD_ListErrors(t *testing.T) {
 			edit: func(s string) string {
 				return strings.Replace(s, "{ id = orderpoc_rule_d.a, position = 10 },", "{ id = orderpoc_rule_d.a, position = 10 },\n    { id = orderpoc_rule_d.a, position = 20 },", 1)
 			},
-			want: `Item listed twice`,
+			want: `(?s)Name used twice.*one item is listed twice`,
 		},
 	}
 	for name, tc := range cases {
@@ -438,7 +508,7 @@ func TestPolicyD_CrossResourceChecks(t *testing.T) {
 		cfg := policyD(e, true, targetD()...) + contractors
 		cfg = inject(cfg, "    { id = orderpoc_rule_d.ssh_bastion, position = 20 },", "    { id = orderpoc_section_d.contractors, position = 30 },")
 		return inject(cfg, "    { id = orderpoc_section_d.engineering, position = 30 },", "    { id = orderpoc_section_d.contractors, position = 35 },")
-	}, `(?s)Item of the wrong type.*"contractors"\) is a section, but this container holds only rules`, false)
+	}, `(?s)Item of the wrong type.*"contractors" is a section, but this container holds only rules`, false)
 	plan("item of another policy", func(e env) string {
 		cfg := policyD(e, true, targetD()...) + "resource \"orderpoc_rule_d\" \"elsewhere\" {\n  policy = \"other\"\n  name   = \"elsewhere\"\n  action = \"allow\"\n}\n"
 		return inject(cfg, "    { id = orderpoc_section_d.engineering, position = 30 },", "    { id = orderpoc_rule_d.elsewhere, position = 35 },")

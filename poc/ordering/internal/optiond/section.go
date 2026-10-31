@@ -9,11 +9,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -41,6 +39,7 @@ type sectionModel struct {
 	Description types.String `tfsdk:"description"`
 	Type        types.String `tfsdk:"type"`
 	Items       types.List   `tfsdk:"items"`
+	Placements  types.Map    `tfsdk:"placements"`
 	Unlisted    types.Map    `tfsdk:"unlisted"`
 }
 
@@ -66,13 +65,13 @@ func (r *sectionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"description": schema.StringAttribute{Optional: true},
 			"type":        typeAttr(kindSection),
 			"items": func() schema.ListAttribute {
-				a := itemsAttr("The section's rules, each `{ id = orderpoc_rule_d.x, position = 10 }`. Write them in position " +
-					"order; the plan warns otherwise.")
-				a.Optional, a.Computed = true, true
-				a.Default = listdefault.StaticValue(types.ListValueMust(entryType, []attr.Value{}))
+				a := itemsAttr("The section's rules, each `{ id = orderpoc_rule_d.x, position = 10 }`. The positions set " +
+					"the order, whatever order they are written in. Write-only: the plan shows `placements`.")
+				a.Optional = true
 				return a
 			}(),
-			"unlisted": unlistedAttr(),
+			"placements": placementsAttr(),
+			"unlisted":   unlistedAttr(),
 		},
 	}
 }
@@ -111,8 +110,10 @@ func (r *sectionResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 	}
 	requirePositions(r.client, &resp.Diagnostics)
 	var plan sectionModel
+	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() || plan.Items.IsUnknown() || r.client == nil {
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
+	if resp.Diagnostics.HasError() || items.IsUnknown() || r.client == nil {
 		return
 	}
 	reg := regFor(r.client)
@@ -129,7 +130,7 @@ func (r *sectionResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 			fmt.Sprintf("%s is not in the items of %s. When the whole policy is managed, every section belongs in the "+
 				"policy's items.", plan.display(), by))
 	}
-	planned := knownIDs(plan.Items)
+	planned := knownIDs(items)
 	resp.Diagnostics.Append(checkClaims(r.client, plan.owner(), planned)...)
 
 	if !req.State.Raw.IsNull() {
@@ -141,6 +142,7 @@ func (r *sectionResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 		return
 	}
 	// After this apply the section holds exactly what it lists.
+	plan.Placements = placementsFromItems(items)
 	plan.Unlisted = emptyMap()
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
 }
@@ -153,7 +155,9 @@ func (m sectionModel) input() mockapi.SectionInput {
 // like a new rule, then moves its rules in.
 func (r *sectionResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan sectionModel
+	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -168,17 +172,26 @@ func (r *sectionResource) Create(ctx context.Context, req resource.CreateRequest
 	}
 	plan.ID = types.StringValue(created.ID)
 	// Saved before placing rules, so a failure below leaves a section that the
-	// next plan knows about rather than an orphan.
-	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
-	if err := r.apply(plan, nil); err != nil {
+	// next plan knows about rather than an orphan. Nothing is placed yet, so
+	// placements is empty until the rules are in.
+	saved := plan
+	saved.Placements = emptyPlacements()
+	resp.Diagnostics.Append(resp.State.Set(ctx, &saved)...)
+	if err := r.apply(plan, items, nil); err != nil {
 		resp.Diagnostics.AddError("Placing the section's rules", err.Error())
+		return
 	}
+	// Every id is known now, including those unknown in the plan.
+	plan.Placements = placementsFromItems(items)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 func (r *sectionResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state sectionModel
+	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -192,30 +205,31 @@ func (r *sectionResource) Update(ctx context.Context, req resource.UpdateRequest
 			return
 		}
 	}
-	if err := r.apply(plan, &state); err != nil {
+	if err := r.apply(plan, items, &state); err != nil {
 		resp.Diagnostics.AddError("Placing the section's rules", err.Error())
 		return
 	}
+	plan.Placements = placementsFromItems(items)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 // apply deletes the strays the plan listed, then puts every listed rule at its
 // position in the section, pulling it from wherever it is.
-func (r *sectionResource) apply(plan sectionModel, prior *sectionModel) error {
+func (r *sectionResource) apply(plan sectionModel, items types.List, prior *sectionModel) error {
 	policy, id := plan.Policy.ValueString(), plan.ID.ValueString()
-	planned := knownIDs(plan.Items)
+	planned := knownIDs(items)
 	dropped := map[string]bool{}
 	if prior != nil {
 		if err := deleteStrays(r.client, policy, id, strays(prior.Unlisted, planned, nil), kindRule); err != nil {
 			return err
 		}
-		for prev := range knownIDs(prior.Items) {
+		for prev := range placedIDs(prior.Placements) {
 			if !planned[prev] {
 				dropped[prev] = true
 			}
 		}
 	}
-	wants := wantsOf(elements(plan.Items))
+	wants := wantsOf(elements(items))
 	if err := placeAll(r.client, policy, id, wants, dropped); err != nil {
 		return err
 	}
@@ -228,7 +242,7 @@ func (r *sectionResource) Read(ctx context.Context, req resource.ReadRequest, re
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	got, found, err := r.readSection(state.Policy.ValueString(), state.ID.ValueString(), state.Items)
+	got, found, err := r.readSection(state.Policy.ValueString(), state.ID.ValueString(), state.Placements)
 	if err != nil {
 		resp.Diagnostics.AddError("Reading section", err.Error())
 		return
@@ -242,7 +256,7 @@ func (r *sectionResource) Read(ctx context.Context, req resource.ReadRequest, re
 
 // readSection rebuilds the section from the listing alone: content from its
 // row, members from the rows that follow it. A null prior means import.
-func (r *sectionResource) readSection(policy, id string, prior types.List) (sectionModel, bool, error) {
+func (r *sectionResource) readSection(policy, id string, prior types.Map) (sectionModel, bool, error) {
 	layout, err := policytree.ReadLayout(r.client, policy)
 	if err != nil {
 		return sectionModel{}, false, err
@@ -257,8 +271,9 @@ func (r *sectionResource) readSection(policy, id string, prior types.List) (sect
 			Name:        types.StringValue(it.Section.Name),
 			Description: optionalString(it.Section.Description),
 			Type:        types.StringValue(kindSection),
+			Items:       types.ListNull(entryType),
 		}
-		m.Items, m.Unlisted = fromLive(layout, id, policy, prior)
+		m.Placements, m.Unlisted = fromLive(layout, id, policy, prior)
 		return m, true, nil
 	}
 	return sectionModel{}, false, nil
@@ -301,7 +316,7 @@ func (r *sectionResource) ImportState(ctx context.Context, req resource.ImportSt
 		resp.Diagnostics.AddError("Invalid import id", fmt.Sprintf("Expected <policy>/<section id>, got %q.", req.ID))
 		return
 	}
-	got, found, err := r.readSection(policy, id, types.ListNull(entryType))
+	got, found, err := r.readSection(policy, id, types.MapNull(placementType))
 	if err != nil {
 		resp.Diagnostics.AddError("Reading section", err.Error())
 		return

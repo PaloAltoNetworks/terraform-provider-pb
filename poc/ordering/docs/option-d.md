@@ -40,47 +40,57 @@ D is option B with positions instead of list order. Positions are whole numbers,
 
 Everything here was measured with the provider against the mock API. The tests in `internal/provider/policy_d_test.go` assert the same behaviour. Full examples of both ways are in `examples/option-d/policy` and `examples/option-d/sections`.
 
-## The list element
+## `items` and `placements`
 
-Each element is `{ id = <resource>, position = N }`. Terraform converts the resource to `{id, name, policy, type}` and drops the rest, so no id is ever typed, and the name is known at plan time even before the id is. Rules and sections share the element: `type` is a constant on both resources, so a container can tell them apart at plan time.
+The configuration lists a container's members in `items`, a list of `{ id = <resource>, position = N }`. Terraform converts the resource to `{id, name, policy, type}` and drops the rest, so no id is ever typed, and the name is known at plan time even before the id is. Rules and sections share the element: `type` is a constant on both resources, so a container can tell them apart at plan time.
 
-Two schema choices decide how the plan reads, and both were measured:
-- **A plain list attribute, not a nested attribute.** Terraform diffs a nested attribute's elements index by index. With `items` as a nested attribute, inserting `block_pastebin` second rewrote every later element, which is option A's ripple. A plain list is diffed by matching elements, so the same insert is one new element.
-- **The reference is called `id`.** A position change that keeps the line in place is an update of one element, and Terraform hides that element's unchanged attributes, except ones named `id`, `name` or `tags`. Under any other name (`item` was tried), changing `block_tor` from 20 to 25 showed only `~ position = 20 -> 25`. Named `id`, the rule is printed next to the change:
+`items` is **write-only**: it is read from the configuration and never stored in the plan or the state, so it never appears in a plan. What the plan shows is `placements`, a computed map keyed by each item's name, built from `items`:
 
-  ```
-  ~ {
-        id       = {
-            id     = "0RL71CS8ZZDH0N4FJN9WX7BZJ8AMZ"
-            name   = "block_tor"
-            policy = "web-access"
-            type   = "rule"
-        }
-      ~ position = 20 -> 25
-    },
-  ```
+```
+~ placements = {
+    ~ "allow_admins" = {
+        ~ position = 10 -> 50
+          # (1 unchanged attribute hidden)
+      }
+    # (3 unchanged elements hidden)
+  }
+```
 
-  The cost: `id` holds the whole resource, not its id string. Writing `id = orderpoc_rule_d.x.id` fails with a type error.
+Why not show `items` itself: the plan renderer needs a stable key to show one changed number as one line, and only a map has one. Nine shapes were measured on eight edits in a throwaway probe provider. The edit was your 10 -> 50 move of `allow_admins` from the first line to the last, and the plan sizes below are lines of plan for that one attribute:
 
-**Written order is a warning, not an error.** A list keeps the order it was written in, so the provider can check that items are written in position order. It warns and prints the expected order, but does not fail the plan, because failing would cost the plan its readability:
-- Renumbering in place (`block_tor` 20 -> 25, line unchanged) is one element: `~ position = 20 -> 25`, with the item printed.
-- Moving a line without changing its number is a clean `-`/`+` pair of that element.
-- Moving a line *and* changing its number, which is what every reorder across a neighbour would be if written order were enforced, makes Terraform pair each removed element with the added one next to it. Moving `allow_admins` from the first line to the last (10 -> 50) rewrote all four elements in between, `~ name = "allow_admins" -> "block_tor"` and so on: option A's ripple, over the span of the move.
+| Shape of the attribute | The edit in the plan | Lines |
+| --- | --- | --- |
+| set of objects, or of nested attributes | the old element removed and the new one added, each printed in full | 21 |
+| list of objects, or of nested attributes | every element between the old and new place rewritten: `~ name = "allow_admins" -> "block_tor"` and so on | 38 |
+| map of objects keyed by name, reference attribute named `id` | `~ "allow_admins" = { ~ position = 10 -> 50 }`, with the unchanged `id` object (6 lines) still printed | 12 |
+| **map of objects keyed by name, reference attribute named `ref`** | `~ "allow_admins" = { ~ position = 10 -> 50 # (1 unchanged attribute hidden) }` | 7 |
+| map of bare numbers keyed by `(rule.name)` | `~ "allow_admins" = 10 -> 50`, but no typed id reaches the provider | 4 |
 
-So the edit that reads best is renumbering in place. The file then lags the real order, with a warning, until someone moves the lines in a separate change, which makes no API call (`TestPolicyD_RenumberInPlace`).
+A set never matches a changed element to its old value, and a list pairs elements by index only when the old and new lists have the same length. With different lengths it aligns them: an insert is a clean `+`, and your move plus one extra item appended to the list rendered as just `-` and `+`. Moving a line and changing its number in a list of the same length is what cascades.
+
+Terraform prints an unchanged attribute in full only when it is named `id`, `name` or `tags`, so the reference inside a placement is called `ref`, which lets the plan hide it. It still shows when it changes, which matters: a rule deleted in the UI and created again by its resource has a new id, and the container must place it. Without the id in `placements` that would be invisible, and the rule would stay at the bottom (`TestPolicyD_RecreatedRuleIsPlaced`).
+
+What this costs:
+- **Needs Terraform 1.11 or later**, the first version with write-only attributes.
+- **Names are unique within a container.** A name is the key, so two items of one container cannot share one. Validation rejects it at plan time. A name is the identity, as in option A: renaming a rule removes one key and adds another in the plan.
+- **Written order is not checked and not shown.** The positions set the order, so the lines can be written in any order. An earlier version warned when lines were out of position order. That needed a list, and a list cascades.
+- **A change to `items` that changes no placement plans as nothing**: moving a line to another place in the file is no change.
+- **Importing** a container fills `placements` from the live policy, and `items` stays empty until the configuration is applied.
 
 ## The plan
 
 | Edit | Plan |
 | --- | --- |
-| Insert `block_pastebin` at 15 | `+ orderpoc_rule_d.block_pastebin`, and one new element `+ { id = { name = "block_pastebin", ... }, position = 15 }` in the policy |
-| Reorder by renumbering in place | one element: `~ position = 20 -> 25`, with the item printed |
-| Reorder by moving the line and its number | every element between the old and new spot rewritten |
-| Tidy: move a line, number unchanged | a `-`/`+` pair of that element, no API call |
+| Insert `block_pastebin` at 15 | `+ orderpoc_rule_d.block_pastebin`, and one new entry `+ "block_pastebin" = { position = 15, ref = { ... } }` in the policy's placements |
+| Reorder: change a number | `~ position = 10 -> 50` under the item's name, nothing else |
+| Swap two numbers | two such lines |
+| Move a line in the file | no change: the file's order carries no meaning |
+| Delete an item | one `- "name" = { ... }` |
+| Rename a rule | the old key out and the new key in |
 | Move into a section | one element leaves the policy's list, one joins the section's |
 | Edit content | only the rule's own resource changes |
 
-Unchanged elements are hidden, except one on each side of a change as context.
+Unchanged entries are hidden: the plan shows only the entries that changed.
 
 ## API calls per edit
 
@@ -89,7 +99,7 @@ Writes only, from the call log:
 | Edit | Calls |
 | --- | --- |
 | Insert a rule | `CreateRuleAt` at the bottom, then `PlaceRule` by its container |
-| Reorder | `PlaceRule` |
+| Reorder, including moving an item across its neighbours | `PlaceRule`, one call |
 | Move into a section | `PlaceRule`, by the section; the policy has nothing left to do |
 | Edit content | `UpdateRule` |
 | Swap or rotate in one container | a `PlaceRule` per item, plus a park for each that hit a tie |
@@ -140,8 +150,7 @@ Each resource is planned on its own, so these use a record shared inside the pro
 | Check | Caught at |
 | --- | --- |
 | A position used twice in one list | plan |
-| Items not written in position order | plan, as a warning |
-| An item listed twice in one list | plan |
+| An item listed twice, or two items with one name, in one list | plan |
 | A section listed inside a section | plan |
 | An item of another policy | plan |
 | An item listed by two containers | plan, for existing items |

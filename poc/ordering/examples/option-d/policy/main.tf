@@ -2,7 +2,10 @@
 # or policy that lists a rule gives it one. Positions are lowest first and
 # scoped to their container: the policy's items share one scale, each
 # section's rules have their own. Leave gaps (10, 20, 30) so an insert never
-# renumbers anything. Write items in position order; the plan warns otherwise.
+# renumbers anything. The positions set the order, so items can be written in
+# any order; keeping them in position order makes the file read like the policy.
+# `items` is write-only: the plan shows `placements`, one entry per item keyed
+# by its name, so changing one number is one line in the plan.
 #
 # The policy owns everything in it: a rule or section in the policy that no
 # list mentions, for example one made in the UI, is deleted by the next apply.

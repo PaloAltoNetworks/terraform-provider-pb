@@ -22,12 +22,20 @@ import (
 // (top-level rules and sections). orderpoc_section_d and orderpoc_policy_d
 // each own one, and share everything in this file.
 //
-// The configuration lists members as `{ id = <resource>, position = N }`.
-// Terraform converts the resource to the item type, dropping every other
-// attribute, so ids are never typed and the name is known at plan time even
-// when the id is not. The reference is called `id` because the plan prints an
-// unchanged attribute named id (or name, or tags) in full: a position change
-// then shows which item moved. Under any other name it is hidden.
+// The configuration lists members as `{ id = <resource>, position = N }` in
+// `items`. Terraform converts the resource to the item type, dropping every
+// other attribute, so ids are never typed and the name is known at plan time
+// even when the id is not.
+//
+// `items` is write-only: it is read from the configuration and never stored in
+// the plan or the state, so it never appears in a plan. What the plan shows is
+// `placements`, computed from it: a map keyed by the item's name. A map has a
+// stable key per item, so changing one number plans as one line under that
+// name (`~ "allow_admins" = { ~ position = 10 -> 50 }`). Every shape that
+// lacks a key reads worse (measured, see docs/option-d.md): a set shows a
+// changed element as one removal and one addition, and a list pairs elements
+// by index, so a line that moves and changes rewrites every element in
+// between.
 
 const (
 	kindRule    = "rule"
@@ -42,12 +50,24 @@ var entryType = types.ObjectType{AttrTypes: map[string]attr.Type{
 	"id": itemType, "position": types.Int64Type,
 }}
 
-// itemsAttr is a plain list of objects, not a nested attribute: Terraform
-// diffs a nested attribute's elements index by index, so one insert would
-// rewrite every later element (option A's ripple), while a plain list is
-// diffed by matching elements and an insert shows as one new element.
+// placementType is one value of `placements`. The reference is called `ref`,
+// not `id`, so that the plan hides it while it is unchanged: Terraform prints
+// an unchanged attribute named id, name or tags in full.
+var placementType = types.ObjectType{AttrTypes: map[string]attr.Type{
+	"position": types.Int64Type, "ref": itemType,
+}}
+
 func itemsAttr(desc string) schema.ListAttribute {
-	return schema.ListAttribute{MarkdownDescription: desc, ElementType: entryType}
+	return schema.ListAttribute{MarkdownDescription: desc, ElementType: entryType, WriteOnly: true}
+}
+
+func placementsAttr() schema.MapAttribute {
+	return schema.MapAttribute{
+		MarkdownDescription: "What `items` places, keyed by each item's name: its position and the item. Computed from " +
+			"`items`, which is write-only, so that a plan shows one line per changed item.",
+		ElementType: placementType,
+		Computed:    true,
+	}
 }
 
 func unlistedAttr() schema.MapAttribute {
@@ -61,15 +81,16 @@ func unlistedAttr() schema.MapAttribute {
 
 func emptyMap() types.Map { return types.MapValueMust(types.StringType, map[string]attr.Value{}) }
 
-// element is one entry of a container list, as written. Every part can be
-// unknown at plan time; the id is, for an item created in the same apply.
+func emptyPlacements() types.Map { return types.MapValueMust(placementType, map[string]attr.Value{}) }
+
+// element is one entry of a container's `items`. Every part can be unknown at
+// plan time; the id is, for an item created in the same apply.
 type element struct {
 	id, name, policy, kind string
 	idOK, nameOK           bool
 	policyOK, kindOK       bool
 	pos                    int64
 	posOK                  bool
-	index                  int
 }
 
 func str(v attr.Value) (string, bool) {
@@ -82,8 +103,8 @@ func str(v attr.Value) (string, bool) {
 
 func elements(l types.List) []element {
 	var out []element
-	for i, v := range l.Elements() {
-		e := element{index: i}
+	for _, v := range l.Elements() {
+		var e element
 		o, ok := v.(types.Object)
 		if !ok || o.IsNull() || o.IsUnknown() {
 			out = append(out, e)
@@ -104,16 +125,19 @@ func elements(l types.List) []element {
 	return out
 }
 
-// label names an element by its index, and by its item's name when known: at
-// validation time a reference to a resource is not evaluated yet.
+// label names an element by its item's name, or by its position while the
+// name is unknown: at validation time a reference is not evaluated yet.
 func (e element) label() string {
-	if e.nameOK {
-		return fmt.Sprintf("element %d (%q)", e.index, e.name)
+	switch {
+	case e.nameOK:
+		return fmt.Sprintf("%q", e.name)
+	case e.posOK:
+		return fmt.Sprintf("the item at position %d", e.pos)
 	}
-	return fmt.Sprintf("element %d", e.index)
+	return "an item"
 }
 
-// knownIDs is every known id in a container list.
+// knownIDs is every known id in a container's `items`.
 func knownIDs(l types.List) map[string]bool {
 	out := map[string]bool{}
 	for _, e := range elements(l) {
@@ -124,15 +148,65 @@ func knownIDs(l types.List) map[string]bool {
 	return out
 }
 
-func entryValue(id, name, policy, kind string, pos int64) attr.Value {
-	item := types.ObjectValueMust(itemType.AttrTypes, map[string]attr.Value{
-		"id": types.StringValue(id), "name": types.StringValue(name), "policy": types.StringValue(policy), "type": types.StringValue(kind),
-	})
-	return types.ObjectValueMust(entryType.AttrTypes, map[string]attr.Value{"id": item, "position": types.Int64Value(pos)})
+// placedIDs is every id a container's `placements` holds.
+func placedIDs(m types.Map) map[string]bool {
+	out := map[string]bool{}
+	if m.IsNull() || m.IsUnknown() {
+		return out
+	}
+	for _, v := range m.Elements() {
+		o, ok := v.(types.Object)
+		if !ok || o.IsNull() || o.IsUnknown() {
+			continue
+		}
+		if ref, ok := o.Attributes()["ref"].(types.Object); ok && !ref.IsNull() && !ref.IsUnknown() {
+			if id, ok := str(ref.Attributes()["id"]); ok {
+				out[id] = true
+			}
+		}
+	}
+	return out
 }
 
-// validate checks one container list on its own: at plan time every value is
-// known, so nothing here waits for apply. kinds is what the container may
+// placementsFromItems builds `placements` from the configured `items`. It is
+// unknown while the list, or an element's name (its key), is.
+func placementsFromItems(l types.List) types.Map {
+	if l.IsNull() {
+		return emptyPlacements()
+	}
+	if l.IsUnknown() {
+		return types.MapUnknown(placementType)
+	}
+	out := map[string]attr.Value{}
+	for _, v := range l.Elements() {
+		o, ok := v.(types.Object)
+		if !ok || o.IsNull() || o.IsUnknown() {
+			return types.MapUnknown(placementType)
+		}
+		ref, ok := o.Attributes()["id"].(types.Object)
+		if !ok || ref.IsNull() || ref.IsUnknown() {
+			return types.MapUnknown(placementType)
+		}
+		name, ok := str(ref.Attributes()["name"])
+		if !ok {
+			return types.MapUnknown(placementType)
+		}
+		out[name] = types.ObjectValueMust(placementType.AttrTypes, map[string]attr.Value{
+			"position": o.Attributes()["position"], "ref": ref,
+		})
+	}
+	return types.MapValueMust(placementType, out)
+}
+
+func placementValue(id, name, policy, kind string, pos int64) attr.Value {
+	ref := types.ObjectValueMust(itemType.AttrTypes, map[string]attr.Value{
+		"id": types.StringValue(id), "name": types.StringValue(name), "policy": types.StringValue(policy), "type": types.StringValue(kind),
+	})
+	return types.ObjectValueMust(placementType.AttrTypes, map[string]attr.Value{"position": types.Int64Value(pos), "ref": ref})
+}
+
+// validate checks one container's `items` on its own: at plan time every value
+// is known, so nothing here waits for apply. kinds is what the container may
 // hold.
 func validate(l types.List, policy types.String, kinds ...string) diag.Diagnostics {
 	var d diag.Diagnostics
@@ -141,7 +215,6 @@ func validate(l types.List, policy types.String, kinds ...string) diag.Diagnosti
 	}
 	els := elements(l)
 	byID, byName, byPos := map[string]int{}, map[string]int{}, map[int64]int{}
-	var prev *element
 	for i, e := range els {
 		p := path.Root("items").AtListIndex(i)
 		if e.kindOK && !slices.Contains(kinds, e.kind) {
@@ -152,16 +225,23 @@ func validate(l types.List, policy types.String, kinds ...string) diag.Diagnosti
 			d.AddAttributeError(p.AtName("id"), "Item of another policy",
 				fmt.Sprintf("%s belongs to policy %q, not %q.", e.label(), e.policy, policy.ValueString()))
 		}
+		twice := false
 		if e.idOK {
 			if j, dup := byID[e.id]; dup {
 				d.AddAttributeError(p, "Item listed twice", fmt.Sprintf("%s and %s are the same item.", els[j].label(), e.label()))
+				twice = true
 			}
 			byID[e.id] = i
-		} else if e.nameOK {
-			// A new item has no id yet; the same name twice is most likely
-			// the same new item written twice.
-			if j, dup := byName[e.name]; dup {
-				d.AddAttributeError(p, "Item listed twice", fmt.Sprintf("%s and %s are both %q.", els[j].label(), e.label(), e.name))
+		}
+		// The name is the key of `placements`, so it is unique within a
+		// container. A new item has no id yet; the same name twice is most
+		// likely the same new item written twice.
+		if e.nameOK {
+			if j, dup := byName[e.name]; dup && !twice {
+				d.AddAttributeError(p, "Name used twice",
+					fmt.Sprintf("%s and %s are both named %q: either one item is listed twice (remove one line), or two items share "+
+						"a name. Names must be unique within a container, since they are the keys of placements.",
+						els[j].label(), e.label(), e.name))
 			}
 			byName[e.name] = i
 		}
@@ -173,41 +253,17 @@ func validate(l types.List, policy types.String, kinds ...string) diag.Diagnosti
 			continue
 		}
 		if j, dup := byPos[e.pos]; dup {
+			who := "Two items"
+			if els[j].nameOK && e.nameOK {
+				who = els[j].label() + " and " + e.label()
+			}
 			d.AddAttributeError(p.AtName("position"), "Position used twice",
-				fmt.Sprintf("%s and %s both have position %d. Positions must be unique within a container.", els[j].label(), e.label(), e.pos))
+				fmt.Sprintf("%s both have position %d. Positions must be unique within a container.", who, e.pos))
 			continue
 		}
 		byPos[e.pos] = i
-		// A warning, not an error: renumbering in place is the edit that
-		// reads best in the plan (one `~ position`), while moving the line
-		// and its number together rewrites every element in between. So the
-		// file may lag the real order, and is tidied in a separate change.
-		if prev != nil && e.pos < prev.pos {
-			d.AddAttributeWarning(p.AtName("position"), "Items not written in position order",
-				fmt.Sprintf("%s (position %d) is written after %s (position %d). The positions set the order, so nothing is "+
-					"wrong on the server, but the file no longer reads in evaluation order:\n  %s\n"+
-					"Moving the lines alone, without changing their numbers, plans as a clean move and makes no API call.",
-					e.label(), e.pos, prev.label(), prev.pos, expectedOrder(els)))
-		}
-		cur := e
-		prev = &cur
 	}
 	return d
-}
-
-func expectedOrder(els []element) string {
-	sorted := make([]element, 0, len(els))
-	for _, e := range els {
-		if e.posOK {
-			sorted = append(sorted, e)
-		}
-	}
-	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].pos < sorted[j].pos })
-	parts := make([]string, len(sorted))
-	for i, e := range sorted {
-		parts[i] = fmt.Sprintf("%d %s", e.pos, e.label())
-	}
-	return strings.Join(parts, "\n  ")
 }
 
 // member is one live item of a container.
@@ -253,37 +309,26 @@ func sectionRules(p mockapi.Policy, sectionID string) []mockapi.Rule {
 	return nil
 }
 
-// fromLive rebuilds a container list from the live members. Elements keep
-// the order of the prior state, which is the order they are written in; each
-// takes its live name and position. An element whose item is no longer in the
-// container is dropped, so the plan shows it being put back. A live member the
-// prior state does not list is unlisted. prior nil means import: every live
-// member is listed, in live order.
-func fromLive(p mockapi.Policy, sectionID, policy string, prior types.List) (items types.List, unlisted types.Map) {
+// fromLive rebuilds a container's `placements` from the live members. Each
+// item the prior state places takes its live name and position. An item that is
+// no longer in the container is dropped, so the plan shows it being put back.
+// A live member the prior state does not place is unlisted. A null prior means
+// import: every live member is placed.
+func fromLive(p mockapi.Policy, sectionID, policy string, prior types.Map) (placements types.Map, unlisted types.Map) {
 	live := containerOf(p, sectionID)
-	byID := map[string]member{}
-	for _, m := range live {
-		byID[m.id] = m
-	}
-	var vals []attr.Value
+	placed := placedIDs(prior)
+	vals := map[string]attr.Value{}
 	listed := map[string]bool{}
-	if prior.IsNull() || prior.IsUnknown() {
-		for _, m := range live {
-			vals = append(vals, entryValue(m.id, m.name, policy, m.kind, m.pos))
-			listed[m.id] = true
+	for _, m := range live {
+		if !prior.IsNull() && !prior.IsUnknown() && !placed[m.id] {
+			continue
 		}
-	} else {
-		for _, e := range elements(prior) {
-			m, ok := byID[e.id]
-			if !e.idOK || !ok {
-				continue
-			}
-			vals = append(vals, entryValue(m.id, m.name, policy, m.kind, m.pos))
-			listed[m.id] = true
+		key := m.name
+		if _, taken := vals[key]; taken {
+			key = m.name + "#" + m.id
 		}
-	}
-	if vals == nil {
-		vals = []attr.Value{}
+		vals[key] = placementValue(m.id, m.name, policy, m.kind, m.pos)
+		listed[m.id] = true
 	}
 	u := map[string]attr.Value{}
 	for _, m := range live {
@@ -298,7 +343,7 @@ func fromLive(p mockapi.Policy, sectionID, policy string, prior types.List) (ite
 			}
 		}
 	}
-	return types.ListValueMust(entryType, vals), types.MapValueMust(types.StringType, u)
+	return types.MapValueMust(placementType, vals), types.MapValueMust(types.StringType, u)
 }
 
 func sortedKeys[V any](m map[string]V) []string {

@@ -32,10 +32,11 @@ type policyResource struct{ client *mockapi.Client }
 func NewPolicyResource() resource.Resource { return &policyResource{} }
 
 type policyModel struct {
-	ID       types.String `tfsdk:"id"`
-	Policy   types.String `tfsdk:"policy"`
-	Items    types.List   `tfsdk:"items"`
-	Unlisted types.Map    `tfsdk:"unlisted"`
+	ID         types.String `tfsdk:"id"`
+	Policy     types.String `tfsdk:"policy"`
+	Items      types.List   `tfsdk:"items"`
+	Placements types.Map    `tfsdk:"placements"`
+	Unlisted   types.Map    `tfsdk:"unlisted"`
 }
 
 func (r *policyResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -58,11 +59,13 @@ func (r *policyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 			},
 			"items": func() schema.ListAttribute {
 				a := itemsAttr("Top-level rules and sections, each `{ id = orderpoc_rule_d.x, position = 10 }` or " +
-					"`{ id = orderpoc_section_d.y, position = 30 }`. Write them in position order; the plan warns otherwise.")
+					"`{ id = orderpoc_section_d.y, position = 30 }`. The positions set the order, whatever order they are " +
+					"written in. Write-only: the plan shows `placements`.")
 				a.Required = true
 				return a
 			}(),
-			"unlisted": unlistedAttr(),
+			"placements": placementsAttr(),
+			"unlisted":   unlistedAttr(),
 		},
 	}
 }
@@ -86,9 +89,9 @@ func (m policyModel) display() string {
 
 // owner tells two policy resources of one policy apart by what they list; a
 // re-plan of the same resource lists the same.
-func (m policyModel) owner() claimant {
+func (m policyModel) owner(items types.List) claimant {
 	var names []string
-	for _, e := range elements(m.Items) {
+	for _, e := range elements(items) {
 		names = append(names, e.kind+":"+e.name)
 	}
 	sort.Strings(names)
@@ -101,8 +104,10 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	}
 	requirePositions(r.client, &resp.Diagnostics)
 	var plan policyModel
+	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() || plan.Items.IsUnknown() || r.client == nil {
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
+	if resp.Diagnostics.HasError() || items.IsUnknown() || r.client == nil {
 		return
 	}
 	reg := regFor(r.client)
@@ -112,7 +117,7 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 				"management = %q to manage the whole policy.", ManageSections, plan.display(), ManagePolicy))
 		return
 	}
-	owner := plan.owner()
+	owner := plan.owner(items)
 	policy := plan.Policy.ValueString()
 
 	if other := reg.registerPolicy(policy, owner); other != "" {
@@ -122,7 +127,7 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		// Only the first policy resource's sections count, so a second one
 		// cannot make sections look unlisted.
 		sections := map[string]bool{}
-		for _, e := range elements(plan.Items) {
+		for _, e := range elements(items) {
 			if e.kind == kindSection && e.nameOK {
 				sections[e.name] = true
 			}
@@ -133,7 +138,7 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 					"policy's items.", missing, plan.display()))
 		}
 	}
-	planned := knownIDs(plan.Items)
+	planned := knownIDs(items)
 	resp.Diagnostics.Append(checkClaims(r.client, owner, planned)...)
 
 	if !req.State.Raw.IsNull() {
@@ -149,6 +154,7 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	}
 	// After this apply the top level holds exactly what it lists: strays are
 	// deleted, and items a section lists have moved into it.
+	plan.Placements = placementsFromItems(items)
 	plan.Unlisted = emptyMap()
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
 }
@@ -164,41 +170,48 @@ func (r *policyResource) strays(state policyModel, planned map[string]bool, owne
 
 func (r *policyResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan policyModel
+	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.apply(plan, nil); err != nil {
+	if err := r.apply(plan, items, nil); err != nil {
 		resp.Diagnostics.AddError("Placing the top level", err.Error())
 		return
 	}
+	// Every id is known now, including those unknown in the plan.
+	plan.Placements = placementsFromItems(items)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 func (r *policyResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state policyModel
+	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.apply(plan, &state); err != nil {
+	if err := r.apply(plan, items, &state); err != nil {
 		resp.Diagnostics.AddError("Placing the top level", err.Error())
 		return
 	}
+	plan.Placements = placementsFromItems(items)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 // apply deletes stray rules, places every listed item, then deletes stray
 // sections, which placing has emptied of any rule this policy lists.
-func (r *policyResource) apply(plan policyModel, prior *policyModel) error {
+func (r *policyResource) apply(plan policyModel, items types.List, prior *policyModel) error {
 	policy := plan.Policy.ValueString()
-	planned := knownIDs(plan.Items)
+	planned := knownIDs(items)
 	gone := map[string]string{}
 	dropped := map[string]bool{}
 	if prior != nil {
-		gone = r.strays(*prior, planned, plan.owner().key)
-		for prev := range knownIDs(prior.Items) {
+		gone = r.strays(*prior, planned, plan.owner(items).key)
+		for prev := range placedIDs(prior.Placements) {
 			if !planned[prev] {
 				dropped[prev] = true
 			}
@@ -207,7 +220,7 @@ func (r *policyResource) apply(plan policyModel, prior *policyModel) error {
 	if err := deleteStrays(r.client, policy, "", gone, kindRule); err != nil {
 		return err
 	}
-	wants := wantsOf(elements(plan.Items))
+	wants := wantsOf(elements(items))
 	if err := placeAll(r.client, policy, "", wants, dropped); err != nil {
 		return err
 	}
@@ -223,7 +236,7 @@ func (r *policyResource) Read(ctx context.Context, req resource.ReadRequest, res
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	got, err := r.readTop(state.Policy.ValueString(), state.Items)
+	got, err := r.readTop(state.Policy.ValueString(), state.Placements)
 	if err != nil {
 		resp.Diagnostics.AddError("Reading policy", err.Error())
 		return
@@ -231,13 +244,13 @@ func (r *policyResource) Read(ctx context.Context, req resource.ReadRequest, res
 	resp.Diagnostics.Append(resp.State.Set(ctx, &got)...)
 }
 
-func (r *policyResource) readTop(policy string, prior types.List) (policyModel, error) {
+func (r *policyResource) readTop(policy string, prior types.Map) (policyModel, error) {
 	layout, err := policytree.ReadLayout(r.client, policy)
 	if err != nil {
 		return policyModel{}, err
 	}
-	m := policyModel{ID: types.StringValue(policy), Policy: types.StringValue(policy)}
-	m.Items, m.Unlisted = fromLive(layout, "", policy, prior)
+	m := policyModel{ID: types.StringValue(policy), Policy: types.StringValue(policy), Items: types.ListNull(entryType)}
+	m.Placements, m.Unlisted = fromLive(layout, "", policy, prior)
 	return m, nil
 }
 
@@ -251,7 +264,7 @@ func (r *policyResource) ImportState(ctx context.Context, req resource.ImportSta
 		resp.Diagnostics.AddAttributeError(path.Root("policy"), "Invalid import id", "Expected the policy name.")
 		return
 	}
-	got, err := r.readTop(req.ID, types.ListNull(entryType))
+	got, err := r.readTop(req.ID, types.MapNull(placementType))
 	if err != nil {
 		resp.Diagnostics.AddError("Reading policy", err.Error())
 		return
