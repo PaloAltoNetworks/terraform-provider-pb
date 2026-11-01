@@ -21,7 +21,6 @@ import (
 )
 
 const (
-	Label    = "Draft"
 	Endpoint = "/v1/configuration-management/draft/publish"
 )
 
@@ -87,7 +86,7 @@ func (a *Action) Invoke(ctx context.Context, req action.InvokeRequest, resp *act
 		return
 	}
 	if err != nil {
-		core.Failed(&resp.Diagnostics, "publishing", Label, "", err)
+		core.Failed(&resp.Diagnostics, "publishing", "Draft", "", err)
 		return
 	}
 	resp.SendProgress(action.InvokeProgressEvent{Message: "Draft published"})
