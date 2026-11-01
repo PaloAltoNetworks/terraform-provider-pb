@@ -1,0 +1,26 @@
+CONTRIBUTING.md
+  h_01ae12f2708ecd 326-331,334-337
+docs/index.md
+  h_01ae12f2708ecd 25
+internal/provider/acctest/acctest.go
+  h_01ae12f2708ecd 16,33,49-59,62,65,94,100
+internal/provider/acctest/sweep.go
+  h_01ae12f2708ecd 23-24
+internal/provider/credentials.go
+  h_01ae12f2708ecd 11-12,34,38,40-49,84,95-100
+internal/provider/credentials_test.go
+  h_01ae12f2708ecd 1-45
+internal/provider/provider.go
+  h_01ae12f2708ecd 48,70-74,111,133,143-144,155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a4df9247d9e369bfd8cb5ec144b7163f6f2a8323",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
