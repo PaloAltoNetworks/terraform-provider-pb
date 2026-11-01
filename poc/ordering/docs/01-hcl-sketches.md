@@ -457,20 +457,20 @@ The function only hides the sorting logic, which is ugly in raw HCL. It needs Te
 
 | | Today (`pb_policy_positions`) | A | B | C | D |
 | --- | --- | --- | --- | --- | --- |
-| Insert: config edits | new rule, plus renumber everything after it | one block in the right place | new rule, plus one label in two places | new rule with a free number | new rule, plus one line with a free number in its container |
-| Insert: plan | 13 entries, opaque ids | every later item rewritten | two named lines | one new resource | one new resource, one new entry |
+| Insert: config edits | new rule, plus renumber everything after it | one block in the right place | new rule, plus one label in two places | new rule with a free number | one line with a free number |
+| Insert: plan | 13 entries, opaque ids | every later item rewritten | two named lines | one new resource | one new entry |
 | Reorder: plan | `-`/`+` pairs, opaque ids | every item from the first change rewritten | one `-`/`+` pair of the label | one `~ position` | one `~ position` under the item's name |
-| Move into section: plan | the section renumbered | rewritten from that index | two resources, by label | one rule: `section_id` and `position` | two resources: one entry out, one in |
-| Order readable from config | by sorting numbers | yes, file order | yes, in `order` lists, one per container | no: needs the order function or the CLI | yes, if the author keeps the lines in order; it is not checked |
+| Move into section: plan | the section renumbered | rewritten from that index | two resources, by label | one rule: `section_id` and `position` | one entry out, one in |
+| Order readable from config | by sorting numbers | yes, file order | yes, in `order` lists, one per container | no: needs the order function or the CLI | yes: the file must be written in position order, and the plan fails if it is not |
 | Hand-maintained numbers | yes, gap-free | no | no | yes, sparse | yes, sparse |
-| Separate thing to keep in sync | yes | no | yes | no | yes, the lists |
-| Mistakes caught at plan | priorities only | all | within each resource | per resource; ties at plan where possible, else at apply | within each list; a rule in no list on the next plan |
-| Rename keeps the server id | yes | no, unless an extra `key` attribute | yes | yes | yes |
+| Separate thing to keep in sync | yes | no | yes | no | no |
+| Mistakes caught at plan | priorities only | all | within each resource | per resource; ties at plan where possible, else at apply | within each container; a rule always has a place, since it exists only inside one |
+| Rename keeps the server id | yes | no, unless an extra `key` attribute | yes | yes | no, the name is the identity |
 | Split across teams or modules | yes | no | per section | per rule | per section |
 | Unmanaged items | ignored (subset) | planned for deletion | plan error | ignored (subset) | planned for deletion, in each managed container |
 | Delete section, keep rules | two applies | one apply | one apply | two applies, or API extension | one apply |
-| New rule briefly in the wrong place | yes | no | yes | no (native) | at the bottom, under the final deny |
-| Concurrent policy writes | many resources | one resource | several resources | every rule | every rule and container |
+| New rule briefly in the wrong place | yes | no | yes | no (native) | no: created at its position |
+| Concurrent policy writes | many resources | one resource | several resources | every rule | every container |
 | Works on today's API unchanged | yes | yes | yes | **no** | **no** |
 
 ## Compared with today's solution
@@ -534,7 +534,7 @@ Changes to the PoC plan:
 **Update after implementation: option B is disqualified.** It cannot guarantee at plan time that every rule and section has a place, because containers list their members and no single resource sees them all. A missing rule or section is only caught on the next plan, after the API has applied it. The full reasoning and the measurement are in `option-b.md`. Options A and C cannot express that mistake at all.
 
 
-**Update: option D added.** D is option B with sparse positions in its lists instead of list order, and with containers that delete what they do not list. Its `items` list is write-only, and the plan shows a computed `placements` map keyed by item name, because only a map plans one changed number as one line (measured against sets and lists in `option-d.md`). A configuration manages either a whole policy or only some sections. It keeps B's limit: a rule listed nowhere is caught on the next plan, not the first. While it waits there it sits at the bottom of the policy, under the final deny. See `option-d.md`.
+**Update: option D added.** D keeps everything inline in a container: `orderpoc_policy_d` holds a whole policy (rules and sections) and `orderpoc_section_d` one section, each listing what it holds with sparse positions and owning everything in it. The list is write-only, and the plan shows a computed `placements` map keyed by item name, because only a map plans one changed number as one line (measured against sets, lists and blocks in `option-d.md`). The file must be written in position order. It has no resource for a single rule, so a rule always has a place and the "listed nowhere" problem of B cannot happen. See `option-d.md`.
 
 Implement **A**, **B** and **C (native, per-container whole numbers, layered tie handling)**:
 - **A** keeps order inside the content and needs no upkeep.

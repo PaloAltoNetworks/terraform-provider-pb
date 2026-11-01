@@ -45,9 +45,9 @@ func (r *policyResource) Metadata(_ context.Context, req resource.MetadataReques
 
 func (r *policyResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Option D: the top level of a policy, its rules and sections with their positions. One per " +
-			"policy, and only with the provider's `management = \"policy\"`. It owns the whole top level: an item there " +
-			"that it does not list is deleted.",
+		MarkdownDescription: "Option D: a whole policy, its rules and sections with their positions, all written inline. " +
+			"One per policy, and only with the provider's `management = \"policy\"`. It owns everything in the policy: an " +
+			"item there that it does not list is deleted.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
@@ -57,13 +57,9 @@ func (r *policyResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"items": func() schema.ListAttribute {
-				a := itemsAttr("Top-level rules and sections, each `{ id = orderpoc_rule_d.x, position = 10 }` or " +
-					"`{ id = orderpoc_section_d.y, position = 30 }`. The positions set the order, whatever order they are " +
-					"written in. Write-only: the plan shows `placements`.")
-				a.Required = true
-				return a
-			}(),
+			"items": itemsOfPolicy("The policy's top level, in position order. Each item holds exactly one of `rule` and " +
+				"`section` (a section holds its rules in `rules`). The positions set the order, and the plan fails if the " +
+				"items are not written in position order. Write-only: the plan shows `placements`."),
 			"placements": placementsAttr(),
 			"unlisted":   unlistedAttr(),
 		},
@@ -80,7 +76,7 @@ func (r *policyResource) ValidateConfig(ctx context.Context, req resource.Valida
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(validate(cfg.Items, cfg.Policy, kindRule, kindSection)...)
+	resp.Diagnostics.Append(validateItems(cfg.Items)...)
 }
 
 func (m policyModel) display() string {
@@ -89,10 +85,11 @@ func (m policyModel) display() string {
 
 // owner tells two policy resources of one policy apart by what they list; a
 // re-plan of the same resource lists the same.
-func (m policyModel) owner(items types.List) claimant {
+func (m policyModel) owner(els []element) claimant {
 	var names []string
-	for _, e := range elements(items) {
-		names = append(names, e.kind+":"+e.name)
+	for _, e := range els {
+		name, _ := e.itemName()
+		names = append(names, e.which+":"+name)
 	}
 	sort.Strings(names)
 	return claimant{key: "policy:" + m.Policy.ValueString() + ":" + strings.Join(names, ","), display: m.display()}
@@ -103,7 +100,7 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		return
 	}
 	requirePositions(r.client, &resp.Diagnostics)
-	var plan policyModel
+	var plan, state policyModel
 	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
@@ -117,34 +114,19 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 				"management = %q to manage the whole policy.", ManageSections, plan.display(), ManagePolicy))
 		return
 	}
-	owner := plan.owner(items)
-	policy := plan.Policy.ValueString()
-
-	if other := reg.registerPolicy(policy, owner); other != "" {
-		resp.Diagnostics.AddError("Two policy resources for one policy",
-			fmt.Sprintf("Policy %q has more than one orderpoc_policy_d. A policy has exactly one: merge their items.", policy))
-	} else {
-		// Only the first policy resource's sections count, so a second one
-		// cannot make sections look unlisted.
-		sections := map[string]bool{}
-		for _, e := range elements(items) {
-			if e.kind == kindSection && e.nameOK {
-				sections[e.name] = true
-			}
-		}
-		for _, missing := range reg.listSections(policy, sections) {
-			resp.Diagnostics.AddError("Section not listed by the policy",
-				fmt.Sprintf("%s is not in the items of %s. When the whole policy is managed, every section belongs in the "+
-					"policy's items.", missing, plan.display()))
-		}
-	}
-	planned := knownIDs(items)
-	resp.Diagnostics.Append(checkClaims(r.client, owner, planned)...)
-
 	if !req.State.Raw.IsNull() {
-		var state policyModel
 		resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-		resp.Diagnostics.Append(planStrays(r.client, r.strays(state, planned, owner.key), state.display())...)
+	}
+	els := elements(items)
+	nodes, complete := buildNodes(els, "", indexPlacements(state.Placements).carry)
+
+	if other := reg.registerPolicy(plan.Policy.ValueString(), plan.owner(els)); other != "" {
+		resp.Diagnostics.AddError("Two policy resources for one policy",
+			fmt.Sprintf("Policy %q has more than one orderpoc_policy_d. A policy has exactly one: merge their items.",
+				plan.Policy.ValueString()))
+	}
+	if !req.State.Raw.IsNull() {
+		resp.Diagnostics.Append(warnStrays(strays(state.Unlisted, idsOf(nodes)), state.display())...)
 	}
 	if resp.Diagnostics.HasError() {
 		return
@@ -152,20 +134,11 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	if plan.ID.IsUnknown() {
 		plan.ID = plan.Policy
 	}
-	// After this apply the top level holds exactly what it lists: strays are
-	// deleted, and items a section lists have moved into it.
-	plan.Placements = placementsFromItems(items)
+	// After this apply the policy holds exactly what it lists: strays are
+	// deleted.
+	plan.Placements = placementsOf(nodes, complete)
 	plan.Unlisted = emptyMap()
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
-}
-
-// strays is what this apply deletes from the top level. A top-level item a
-// section lists is not one: that section is taking it. Sections are planned
-// and applied before the policy, which lists them, so their claims are
-// always recorded by the time the policy looks.
-func (r *policyResource) strays(state policyModel, planned map[string]bool, ownerKey string) map[string]string {
-	reg := regFor(r.client)
-	return strays(state.Unlisted, planned, func(id string) bool { return reg.claimedByOther(id, ownerKey) != "" })
 }
 
 func (r *policyResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -176,12 +149,16 @@ func (r *policyResource) Create(ctx context.Context, req resource.CreateRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.apply(plan, items, nil); err != nil {
-		resp.Diagnostics.AddError("Placing the top level", err.Error())
+	nodes, err := r.apply(plan, items, policyModel{})
+	if err != nil {
+		// Nothing is saved, so what this apply created would be created again
+		// by the next one: remove it now.
+		_ = deleteContents(r.client, plan.Policy.ValueString(), "", ownedBy(nodes).placed)
+		resp.Diagnostics.AddError("Placing the policy", err.Error())
 		return
 	}
 	// Every id is known now, including those unknown in the plan.
-	plan.Placements = placementsFromItems(items)
+	plan.Placements = placementsOf(nodes, true)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -194,40 +171,26 @@ func (r *policyResource) Update(ctx context.Context, req resource.UpdateRequest,
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if err := r.apply(plan, items, &state); err != nil {
-		resp.Diagnostics.AddError("Placing the top level", err.Error())
+	nodes, err := r.apply(plan, items, state)
+	if err != nil {
+		resp.Diagnostics.AddError("Placing the policy", err.Error())
 		return
 	}
-	plan.Placements = placementsFromItems(items)
+	plan.Placements = placementsOf(nodes, true)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-// apply deletes stray rules, places every listed item, then deletes stray
-// sections, which placing has emptied of any rule this policy lists.
-func (r *policyResource) apply(plan policyModel, items types.List, prior *policyModel) error {
-	policy := plan.Policy.ValueString()
-	planned := knownIDs(items)
-	gone := map[string]string{}
-	dropped := map[string]bool{}
-	if prior != nil {
-		gone = r.strays(*prior, planned, plan.owner(items).key)
-		for prev := range placedIDs(prior.Placements) {
-			if !planned[prev] {
-				dropped[prev] = true
-			}
-		}
+// apply deletes what the policy no longer lists, creates and updates what it
+// lists, and places every item. prior is the state before this apply (empty on
+// create).
+func (r *policyResource) apply(plan policyModel, items types.List, prior policyModel) ([]node, error) {
+	// The plan already carried the ids of existing items; new ones are unknown.
+	nodes, _ := buildNodes(elements(items), "", indexPlacements(plan.Placements).carry)
+	var gone map[string]string
+	if !prior.Unlisted.IsNull() {
+		gone = strays(prior.Unlisted, idsOf(nodes))
 	}
-	if err := deleteStrays(r.client, policy, "", gone, kindRule); err != nil {
-		return err
-	}
-	wants := wantsOf(elements(items))
-	if err := placeAll(r.client, policy, "", wants, dropped); err != nil {
-		return err
-	}
-	if err := deleteStrays(r.client, policy, "", gone, kindSection); err != nil {
-		return err
-	}
-	return verifyPlaced(r.client, policy, "", wants, plan.display())
+	return applyTree(r.client, plan.Policy.ValueString(), "", plan.display(), nodes, indexPlacements(prior.Placements), gone)
 }
 
 func (r *policyResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -249,16 +212,26 @@ func (r *policyResource) readTop(policy string, prior types.Map) (policyModel, e
 	if err != nil {
 		return policyModel{}, err
 	}
-	m := policyModel{ID: types.StringValue(policy), Policy: types.StringValue(policy), Items: types.ListNull(entryType)}
-	m.Placements, m.Unlisted = fromLive(layout, "", policy, prior)
-	return m, nil
+	m := policyModel{ID: types.StringValue(policy), Policy: types.StringValue(policy), Items: types.ListNull(policyItemType)}
+	m.Placements, m.Unlisted, err = fromLive(r.client, layout, "", policy, prior)
+	return m, err
 }
 
-// Delete stops Terraform managing the top level. Nothing moves or is deleted:
-// the rules and sections belong to their own resources.
-func (r *policyResource) Delete(context.Context, resource.DeleteRequest, *resource.DeleteResponse) {}
+// Delete deletes what the policy owns: everything it placed, and the items it
+// found that it does not list.
+func (r *policyResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	var state policyModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if err := deleteContents(r.client, state.Policy.ValueString(), "", ownedIDs(state.Placements, state.Unlisted)); err != nil {
+		resp.Diagnostics.AddError("Deleting the policy's items", err.Error())
+	}
+}
 
-// ImportState takes the policy name; every top-level item is listed.
+// ImportState takes the policy name; every item in it is placed, with its
+// content, so the configuration that writes them takes them over by name.
 func (r *policyResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	if req.ID == "" {
 		resp.Diagnostics.AddAttributeError(path.Root("policy"), "Invalid import id", "Expected the policy name.")

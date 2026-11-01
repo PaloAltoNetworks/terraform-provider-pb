@@ -201,7 +201,6 @@ func (p *orderpocProvider) Resources(context.Context) []func() resource.Resource
 		optionb.NewPolicyOrderResource,
 		optionc.NewRuleResource,
 		optionc.NewSectionResource,
-		optiond.NewRuleResource,
 		optiond.NewSectionResource,
 		optiond.NewPolicyResource,
 	}

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -37,8 +38,7 @@ type sectionModel struct {
 	Policy      types.String `tfsdk:"policy"`
 	Name        types.String `tfsdk:"name"`
 	Description types.String `tfsdk:"description"`
-	Type        types.String `tfsdk:"type"`
-	Items       types.List   `tfsdk:"items"`
+	Rules       types.List   `tfsdk:"rules"`
 	Placements  types.Map    `tfsdk:"placements"`
 	Unlisted    types.Map    `tfsdk:"unlisted"`
 }
@@ -49,9 +49,10 @@ func (r *sectionResource) Metadata(_ context.Context, req resource.MetadataReque
 
 func (r *sectionResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Option D: a section, and its rules with their positions. It owns everything in it: a rule " +
-			"in it that it does not list is deleted. Its own place at the top level is set by `orderpoc_policy_d`, when " +
-			"the whole policy is managed.",
+		MarkdownDescription: "Option D: one section of a policy, and its rules with their positions, written inline. Only with " +
+			"the provider's `management = \"sections\"`: the whole policy is managed by `orderpoc_policy_d` otherwise. It owns " +
+			"everything in the section: a rule in it that it does not list is deleted. Where the section sits at the top level " +
+			"is not managed.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed:      true,
@@ -63,13 +64,8 @@ func (r *sectionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			},
 			"name":        schema.StringAttribute{Required: true},
 			"description": schema.StringAttribute{Optional: true},
-			"type":        typeAttr(kindSection),
-			"items": func() schema.ListAttribute {
-				a := itemsAttr("The section's rules, each `{ id = orderpoc_rule_d.x, position = 10 }`. The positions set " +
-					"the order, whatever order they are written in. Write-only: the plan shows `placements`.")
-				a.Optional = true
-				return a
-			}(),
+			"rules": rulesAttribute("The section's rules, in position order. The positions set the order, and the plan fails if " +
+				"the rules are not written in position order. Write-only: the plan shows `placements`."),
 			"placements": placementsAttr(),
 			"unlisted":   unlistedAttr(),
 		},
@@ -86,7 +82,7 @@ func (r *sectionResource) ValidateConfig(ctx context.Context, req resource.Valid
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(validate(cfg.Items, cfg.Policy, kindRule)...)
+	resp.Diagnostics.Append(validateRules(cfg.Rules)...)
 }
 
 func (m sectionModel) display() string {
@@ -96,53 +92,37 @@ func (m sectionModel) display() string {
 	return fmt.Sprintf("new orderpoc_section_d %q", m.Name.ValueString())
 }
 
-// owner is the claim key: the id once known, the name before create.
-func (m sectionModel) owner() claimant {
-	if id := m.ID.ValueString(); id != "" && !m.ID.IsUnknown() {
-		return claimant{key: "section:" + id, display: m.display()}
-	}
-	return claimant{key: "new-section:" + m.Policy.ValueString() + "/" + m.Name.ValueString(), display: m.display()}
-}
-
 func (r *sectionResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() {
 		return
 	}
 	requirePositions(r.client, &resp.Diagnostics)
-	var plan sectionModel
-	var items types.List
+	var plan, state sectionModel
+	var rules types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
-	if resp.Diagnostics.HasError() || items.IsUnknown() || r.client == nil {
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("rules"), &rules)...)
+	if resp.Diagnostics.HasError() || rules.IsUnknown() || r.client == nil {
 		return
 	}
-	reg := regFor(r.client)
-
-	if !plan.ID.IsUnknown() && !plan.ID.IsNull() {
-		if by := reg.markManaged(plan.ID.ValueString(), plan.display()); by != "" {
-			resp.Diagnostics.AddError("Item defined but not listed",
-				fmt.Sprintf("%s is in %s, which does not list it. It is not deleted because it is defined in this configuration. "+
-					"List it in %s, or remove the resource.", plan.display(), by, by))
-		}
+	if regFor(r.client).management() == ManagePolicy {
+		resp.Diagnostics.AddError("Section resource not allowed",
+			fmt.Sprintf("The provider is set to management = %q, which manages the whole policy: its sections are written "+
+				"inside orderpoc_policy_d, and a policy deletes any section it does not list. Remove %s, or set management = %q "+
+				"to manage sections only.", ManagePolicy, plan.display(), ManageSections))
+		return
 	}
-	if by := reg.registerSection(plan.Policy.ValueString(), plan.Name.ValueString(), plan.display()); by != "" {
-		resp.Diagnostics.AddError("Section not listed by the policy",
-			fmt.Sprintf("%s is not in the items of %s. When the whole policy is managed, every section belongs in the "+
-				"policy's items.", plan.display(), by))
-	}
-	planned := knownIDs(items)
-	resp.Diagnostics.Append(checkClaims(r.client, plan.owner(), planned)...)
-
 	if !req.State.Raw.IsNull() {
-		var state sectionModel
 		resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-		resp.Diagnostics.Append(planStrays(r.client, strays(state.Unlisted, planned, nil), state.display())...)
+	}
+	nodes, complete := buildNodes(rulesOf(rules), "", indexPlacements(state.Placements).carry)
+	if !req.State.Raw.IsNull() {
+		resp.Diagnostics.Append(warnStrays(strays(state.Unlisted, idsOf(nodes)), state.display())...)
 	}
 	if resp.Diagnostics.HasError() {
 		return
 	}
 	// After this apply the section holds exactly what it lists.
-	plan.Placements = placementsFromItems(items)
+	plan.Placements = placementsOf(nodes, complete)
 	plan.Unlisted = emptyMap()
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
 }
@@ -151,13 +131,15 @@ func (m sectionModel) input() mockapi.SectionInput {
 	return mockapi.SectionInput{Name: m.Name.ValueString(), Description: m.Description.ValueString()}
 }
 
+func emptyPlacements() types.Map { return types.MapValueMust(placementType, map[string]attr.Value{}) }
+
 // Create makes the section empty, at the end of the top level after a gap,
-// like a new rule, then moves its rules in.
+// then creates its rules.
 func (r *sectionResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan sectionModel
-	var items types.List
+	var rules types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("rules"), &rules)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -171,27 +153,30 @@ func (r *sectionResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 	plan.ID = types.StringValue(created.ID)
-	// Saved before placing rules, so a failure below leaves a section that the
-	// next plan knows about rather than an orphan. Nothing is placed yet, so
-	// placements is empty until the rules are in.
+	// Saved before the rules are created, so a failure below leaves a section
+	// that the next plan knows about rather than an orphan. Nothing is placed
+	// yet, so placements is empty until the rules are in.
 	saved := plan
 	saved.Placements = emptyPlacements()
 	resp.Diagnostics.Append(resp.State.Set(ctx, &saved)...)
-	if err := r.apply(plan, items, nil); err != nil {
+	nodes, err := r.apply(plan, rules, sectionModel{})
+	if err != nil {
+		// What this apply created is not in the state: remove it now.
+		_ = deleteContents(r.client, plan.Policy.ValueString(), plan.ID.ValueString(), ownedBy(nodes).placed)
 		resp.Diagnostics.AddError("Placing the section's rules", err.Error())
 		return
 	}
 	// Every id is known now, including those unknown in the plan.
-	plan.Placements = placementsFromItems(items)
+	plan.Placements = placementsOf(nodes, true)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 func (r *sectionResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan, state sectionModel
-	var items types.List
+	var rules types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("rules"), &rules)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -205,35 +190,27 @@ func (r *sectionResource) Update(ctx context.Context, req resource.UpdateRequest
 			return
 		}
 	}
-	if err := r.apply(plan, items, &state); err != nil {
+	nodes, err := r.apply(plan, rules, state)
+	if err != nil {
 		resp.Diagnostics.AddError("Placing the section's rules", err.Error())
 		return
 	}
-	plan.Placements = placementsFromItems(items)
+	plan.Placements = placementsOf(nodes, true)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
-// apply deletes the strays the plan listed, then puts every listed rule at its
-// position in the section, pulling it from wherever it is.
-func (r *sectionResource) apply(plan sectionModel, items types.List, prior *sectionModel) error {
-	policy, id := plan.Policy.ValueString(), plan.ID.ValueString()
-	planned := knownIDs(items)
-	dropped := map[string]bool{}
-	if prior != nil {
-		if err := deleteStrays(r.client, policy, id, strays(prior.Unlisted, planned, nil), kindRule); err != nil {
-			return err
-		}
-		for prev := range placedIDs(prior.Placements) {
-			if !planned[prev] {
-				dropped[prev] = true
-			}
-		}
+// apply deletes what the section no longer lists, creates and updates its
+// rules, and puts every rule at its position. prior is the state before this
+// apply.
+func (r *sectionResource) apply(plan sectionModel, rules types.List, prior sectionModel) ([]node, error) {
+	// The plan already carried the ids of existing rules; new ones are unknown.
+	nodes, _ := buildNodes(rulesOf(rules), "", indexPlacements(plan.Placements).carry)
+	var gone map[string]string
+	if !prior.Unlisted.IsNull() {
+		gone = strays(prior.Unlisted, idsOf(nodes))
 	}
-	wants := wantsOf(elements(items))
-	if err := placeAll(r.client, policy, id, wants, dropped); err != nil {
-		return err
-	}
-	return verifyPlaced(r.client, policy, id, wants, plan.display())
+	return applyTree(r.client, plan.Policy.ValueString(), plan.ID.ValueString(), plan.display(), nodes,
+		indexPlacements(prior.Placements), gone)
 }
 
 func (r *sectionResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -254,8 +231,8 @@ func (r *sectionResource) Read(ctx context.Context, req resource.ReadRequest, re
 	resp.Diagnostics.Append(resp.State.Set(ctx, &got)...)
 }
 
-// readSection rebuilds the section from the listing alone: content from its
-// row, members from the rows that follow it. A null prior means import.
+// readSection rebuilds the section from the listing and, for its rules, from
+// the server. A null prior means import.
 func (r *sectionResource) readSection(policy, id string, prior types.Map) (sectionModel, bool, error) {
 	layout, err := policytree.ReadLayout(r.client, policy)
 	if err != nil {
@@ -270,20 +247,16 @@ func (r *sectionResource) readSection(policy, id string, prior types.Map) (secti
 			Policy:      types.StringValue(policy),
 			Name:        types.StringValue(it.Section.Name),
 			Description: optionalString(it.Section.Description),
-			Type:        types.StringValue(kindSection),
-			Items:       types.ListNull(entryType),
+			Rules:       types.ListNull(ruleConfigType),
 		}
-		m.Placements, m.Unlisted = fromLive(layout, id, policy, prior)
-		return m, true, nil
+		m.Placements, m.Unlisted, err = fromLive(r.client, layout, id, policy, prior)
+		return m, true, err
 	}
 	return sectionModel{}, false, nil
 }
 
-// Delete empties the section first: its remaining rules move to the end of the
-// top level, then the section, now empty, is deleted. A section lists its
-// rules, so Terraform destroys it before them: rules being deleted in the same
-// apply are deleted after this, and rules being kept are then placed by
-// whichever container now lists them.
+// Delete deletes every rule in the section, then the section: it owns what is
+// in it, including a rule it found that it does not list.
 func (r *sectionResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var state sectionModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
@@ -297,9 +270,8 @@ func (r *sectionResource) Delete(ctx context.Context, req resource.DeleteRequest
 		return
 	}
 	for _, rule := range sectionRules(layout, id) {
-		w := want{id: rule.ID, name: rule.Name, kind: kindRule}
-		if err := park(r.client, policy, "", func(temp int64) error { return place(r.client, policy, "", w, temp) }); err != nil {
-			resp.Diagnostics.AddError("Moving the section's rules out", err.Error())
+		if err := deleteItem(r.client, policy, rule.ID, kindRule); err != nil {
+			resp.Diagnostics.AddError("Deleting the section's rules", err.Error())
 			return
 		}
 	}
@@ -309,7 +281,8 @@ func (r *sectionResource) Delete(ctx context.Context, req resource.DeleteRequest
 	}
 }
 
-// ImportState takes "<policy>/<section id>"; every rule in it is listed.
+// ImportState takes "<policy>/<section id>"; every rule in it is placed, with
+// its content, so the configuration that writes them takes them over by name.
 func (r *sectionResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	policy, id, ok := strings.Cut(req.ID, "/")
 	if !ok || policy == "" || id == "" {

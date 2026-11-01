@@ -46,14 +46,6 @@ type want struct {
 	pos            int64
 }
 
-func wantsOf(items []element) []want {
-	out := make([]want, 0, len(items))
-	for _, e := range items {
-		out = append(out, want{id: e.id, name: e.name, kind: e.kind, pos: e.pos})
-	}
-	return out
-}
-
 func place(c *mockapi.Client, policy, container string, w want, pos int64) error {
 	if w.kind == kindSection {
 		_, err := c.PlaceSection(policy, w.id, pos)
