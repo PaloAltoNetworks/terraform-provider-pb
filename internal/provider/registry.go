@@ -4,8 +4,11 @@
 package provider
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/actions/publishdraft"
 
 	// pbgen:begin imports
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
@@ -54,4 +57,8 @@ var dataSources = []func() datasource.DataSource{
 	signinrule.NewDataSource,
 	signinrules.NewDataSource,
 	// pbgen:end dataSources
+}
+
+var actions = []func() action.Action{
+	publishdraft.NewAction,
 }
