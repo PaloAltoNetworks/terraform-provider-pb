@@ -1,0 +1,81 @@
+poc/ordering/internal/optiond/policy.go
+  s_d6f685a6a4c161::t_e34ce5edcf28e9 60
+  s_d6f685a6a4c161::t_c94b634f5088b3 59,62-64
+  s_d6f685a6a4c161::t_e8858d96befd9e 61
+  s_d6f685a6a4c161::t_5d060acb07a11f 1-58,65-120,129,135-260
+  s_d6f685a6a4c161::t_fa2505a785a5d1 121-128,130-134
+poc/ordering/internal/optiond/section.go
+  s_d6f685a6a4c161::t_e8858d96befd9e 69-70
+  s_d6f685a6a4c161::t_09388aed9c35cf 1-67,75-151,154-160,163-314
+  s_d6f685a6a4c161::t_c94b634f5088b3 68,71-74
+  s_d6f685a6a4c161::t_031246dcc65a64 152-153,161-162
+poc/ordering/examples/option-d/policy/main.tf
+  s_d6f685a6a4c161::t_b05b0d57b72ea2 70
+  s_d6f685a6a4c161::t_b6ec7cf5df32be 1-4,6-27,33-55,58-63,69
+  s_d6f685a6a4c161::t_e8858d96befd9e 5
+  s_d6f685a6a4c161::t_25095e084f8ab6 56-57,64,67-68
+  s_d6f685a6a4c161::t_e34ce5edcf28e9 28-32,65-66
+poc/ordering/internal/optiond/container_test.go
+  s_d6f685a6a4c161::t_116bc3806fceac 1-16,20-92
+  s_d6f685a6a4c161::t_4b6faa44612244 17-19
+poc/ordering/examples/option-d/policy/providers.tf
+  s_d6f685a6a4c161::t_cb0caf83e6e363 1-18
+poc/ordering/docs/01-hcl-sketches.md
+  s_d6f685a6a4c161::t_a59d6d672db406 458-474,499-509,537
+  s_d6f685a6a4c161::t_362d5cb18d02e9 538
+poc/ordering/internal/provider/policy_d_test.go
+  s_d6f685a6a4c161::t_9bad4a2c1f02cc 441
+  s_d6f685a6a4c161::t_86c25802b8c96f 238-286
+  s_d6f685a6a4c161::t_cddc0dfc0d9879 1-29,32-237,287-410,412-430,433-440,442-625
+  s_d6f685a6a4c161::t_86b6847734b936 30-31
+  s_d6f685a6a4c161::t_fa2505a785a5d1 411,431-432
+poc/ordering/docs/option-d.md
+  s_d6f685a6a4c161::t_90d2d4ff486da1 1-64,69,72-76,80-141,144-158,160-177
+  s_d6f685a6a4c161::t_eb54d3114026b1 65-68,70-71,77-79,142-143,159
+poc/ordering/internal/provider/provider.go
+  s_d6f685a6a4c161::t_01aca8cb8055ea 15,21,28,54,98-104,156,190,204-206
+poc/ordering/examples/option-d/sections/providers.tf
+  s_d6f685a6a4c161::t_4c71e1d41818ca 1-18
+poc/ordering/internal/optiond/container.go
+  s_d6f685a6a4c161::t_25095e084f8ab6 42,95,131
+  s_d6f685a6a4c161::t_e34ce5edcf28e9 148,152
+  s_d6f685a6a4c161::t_56a14aa461c6c8 25,28-30
+  s_d6f685a6a4c161::t_f43a5158126dda 1-7,9-24,26-27,31-41,43-44,51-71,73-84,87-94,96-106,109-110,112,114-130,132-146,150-151,154-156,158-163,165-168,173-176,178-180,185,190-366
+  s_d6f685a6a4c161::t_c94b634f5088b3 45-50,169-171
+  s_d6f685a6a4c161::t_e8858d96befd9e 181-184,186-189
+  s_d6f685a6a4c161::t_fa2505a785a5d1 72,85-86,107-108,111,113,153,157,164,172,177
+  s_d6f685a6a4c161::t_9bad4a2c1f02cc 149
+  s_d6f685a6a4c161::t_01aca8cb8055ea 8,147
+poc/ordering/internal/provider/provider_test.go
+  s_d6f685a6a4c161::t_dcc9be21d6cf0e 50
+poc/ordering/internal/optiond/registry.go
+  s_d6f685a6a4c161::t_40c3eda56e5e57 1-192
+poc/ordering/internal/optiond/rule.go
+  s_d6f685a6a4c161::t_e389354c87c147 1-140,144-150,153-260
+  s_d6f685a6a4c161::t_031246dcc65a64 141-143,151-152
+poc/ordering/internal/optiond/place.go
+  s_d6f685a6a4c161::t_cbebda44fe09e0 248-249,251-256
+  s_d6f685a6a4c161::t_fa2505a785a5d1 161-169,171
+  s_d6f685a6a4c161::t_031246dcc65a64 157-159
+  s_d6f685a6a4c161::t_0a40a6705fb8ce 1-156,160,170,172-225,231-247,250,257-262
+  s_d6f685a6a4c161::t_8e4c19a1bd4093 226-230
+poc/ordering/examples/option-d/sections/main.tf
+  s_d6f685a6a4c161::t_b7e957aadf2f6f 1-30,33-47,49-51
+  s_d6f685a6a4c161::t_e34ce5edcf28e9 31-32,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "541e4daeff9805736e113a631a8cad00d1ebdbf8",
+  "prompts": {},
+  "sessions": {
+    "s_d6f685a6a4c161": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba424175-cf7f-4eb8-900a-00fb92b84b32",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
