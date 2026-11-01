@@ -9,25 +9,31 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
-
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_user_group"
 )
 
 func TestDataSourceStateFromAPI(t *testing.T) {
 	t.Parallel()
 
-	got := DataSourceStateFromAPI(decodeResponse(t))
-	want := dsgen.UserGroupModel{
-		Id:          types.StringValue("0UG01KTSYH5BVXJK935KHVYC413VT"),
-		Name:        types.StringValue("DL John Doe - All"),
-		CreatedAt:   types.StringValue("2026-06-10T23:40:24Z"),
-		LastUpdated: types.StringValue("2026-06-10T23:40:24Z"),
+	api := decodeResponse(t)
+	api.UserIds = []string{"u1", "u2"}
+	var diags diag.Diagnostics
+	got := DataSourceStateFromAPI(context.Background(), api, &diags)
+	want := DataSourceModel{
+		Id:      types.StringValue("0UG01KTSYH5BVXJK935KHVYC413VT"),
+		Name:    types.StringValue("DL John Doe - All"),
+		UserIds: idSet("u1", "u2"),
 	}
-	if got != want {
-		t.Errorf("state = %+v, want %+v", got, want)
+	if diags.HasError() || !got.UserIds.Equal(want.UserIds) || got.Id != want.Id || got.Name != want.Name {
+		t.Errorf("state = %+v, want %+v (diags %v)", got, want, diags)
+	}
+
+	api.UserIds = nil
+	if empty := DataSourceStateFromAPI(context.Background(), api, &diags); !empty.UserIds.Equal(idSet()) {
+		t.Errorf("an empty group read back user_ids = %v, want an empty set", empty.UserIds)
 	}
 }
 
@@ -39,24 +45,21 @@ func dataSourceConfig(t *testing.T, id string) tfsdk.Config {
 
 	raw := tftypes.NewValue(resp.Schema.Type().TerraformType(context.Background()), nil)
 	st := tfsdk.State{Schema: resp.Schema, Raw: raw}
-	m := dsgen.UserGroupModel{
-		Id: types.StringValue(id), Name: types.StringNull(),
-		CreatedAt: types.StringNull(), LastUpdated: types.StringNull(),
-	}
+	m := DataSourceModel{Id: types.StringValue(id), Name: types.StringNull(), UserIds: types.SetNull(types.StringType)}
 	if d := st.Set(context.Background(), &m); d.HasError() {
 		t.Fatalf("building config: %v", d)
 	}
 	return tfsdk.Config{Schema: resp.Schema, Raw: st.Raw}
 }
 
-func readDataSource(t *testing.T, d *DataSource, id string) (datasource.ReadResponse, dsgen.UserGroupModel) {
+func readDataSource(t *testing.T, d *DataSource, id string) (datasource.ReadResponse, DataSourceModel) {
 	t.Helper()
 
 	cfg := dataSourceConfig(t, id)
 	resp := datasource.ReadResponse{State: tfsdk.State{Schema: cfg.Schema, Raw: tftypes.NewValue(cfg.Schema.Type().TerraformType(context.Background()), nil)}}
 	d.Read(context.Background(), datasource.ReadRequest{Config: cfg}, &resp)
 
-	var got dsgen.UserGroupModel
+	var got DataSourceModel
 	if !resp.Diagnostics.HasError() {
 		if diags := resp.State.Get(context.Background(), &got); diags.HasError() {
 			t.Fatalf("reading state: %v", diags)
@@ -68,7 +71,7 @@ func readDataSource(t *testing.T, d *DataSource, id string) (datasource.ReadResp
 func TestDataSourceRead(t *testing.T) {
 	t.Parallel()
 
-	t.Run("looks a group up by id without paging its members", func(t *testing.T) {
+	t.Run("looks a group up by id and returns its members", func(t *testing.T) {
 		t.Parallel()
 		srv, r := newGroupServer(t)
 		srv.seed("g1", "team", "u1", "u2")
@@ -79,11 +82,8 @@ func TestDataSourceRead(t *testing.T) {
 		if resp.Diagnostics.HasError() {
 			t.Fatalf("Read: %s", errorText(resp.Diagnostics))
 		}
-		if got.Id.ValueString() != "g1" || got.Name.ValueString() != "team" || got.CreatedAt.ValueString() == "" || got.LastUpdated.ValueString() == "" {
-			t.Errorf("state = %+v, want id, name and both timestamps filled", got)
-		}
-		if srv.userGets != 0 {
-			t.Errorf("GET /v1/users called %d times, want 0: the data source has no members attribute", srv.userGets)
+		if got.Id.ValueString() != "g1" || got.Name.ValueString() != "team" || !got.UserIds.Equal(idSet("u1", "u2")) {
+			t.Errorf("state = %+v, want id g1, name team and members u1, u2", got)
 		}
 	})
 

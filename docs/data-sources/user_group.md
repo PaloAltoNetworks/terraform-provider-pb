@@ -30,6 +30,5 @@ data "pb_user_group" "example" {
 
 ### Read-Only
 
-- `created_at` (String) Created at
-- `last_updated` (String) Last updated
 - `name` (String) Name
+- `user_ids` (Set of String) IDs of the users in the group

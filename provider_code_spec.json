@@ -11855,20 +11855,6 @@
             }
           },
           {
-            "name": "created_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Created at"
-            }
-          },
-          {
-            "name": "last_updated",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Last updated"
-            }
-          },
-          {
             "name": "name",
             "string": {
               "computed_optional_required": "computed",

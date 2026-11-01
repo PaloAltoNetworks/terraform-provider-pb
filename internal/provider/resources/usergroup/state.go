@@ -9,7 +9,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_user_group"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_user_group"
 )
 
@@ -37,14 +36,27 @@ func StateFromAPI(ctx context.Context, api Response, current gen.UserGroupModel,
 	return m
 }
 
+// DataSourceModel is the data source's state. The generated model has no members
+// because the group GET carries none, so user_ids is added here and in Schema.
+type DataSourceModel struct {
+	Id      types.String `tfsdk:"id"`
+	Name    types.String `tfsdk:"name"`
+	UserIds types.Set    `tfsdk:"user_ids"`
+}
+
 // DataSourceStateFromAPI builds the data source's state. Separate from the
-// resource's because the generated model is a different type, and there is
-// nothing to fold into. Members are not part of the data source.
-func DataSourceStateFromAPI(api Response) dsgen.UserGroupModel {
-	return dsgen.UserGroupModel{
-		Id:          types.StringValue(api.Id),
-		Name:        types.StringValue(api.Name),
-		CreatedAt:   types.StringValue(api.CreatedAt),
-		LastUpdated: types.StringValue(api.LastUpdated),
+// resource's because the model is a different type, and there is nothing to fold into.
+func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) DataSourceModel {
+	members := api.UserIds
+	if members == nil {
+		members = []string{}
+	}
+	ids, d := types.SetValueFrom(ctx, types.StringType, members)
+	diags.Append(d...)
+
+	return DataSourceModel{
+		Id:      types.StringValue(api.Id),
+		Name:    types.StringValue(api.Name),
+		UserIds: ids,
 	}
 }

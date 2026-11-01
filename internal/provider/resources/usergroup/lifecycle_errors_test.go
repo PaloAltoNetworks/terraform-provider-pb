@@ -85,10 +85,7 @@ func foreignConfig(t *testing.T) tfsdk.Config {
 
 	sch := dsgen.UserGroupDataSourceSchema(context.Background())
 	st := tfsdk.State{Schema: sch, Raw: tftypes.NewValue(sch.Type().TerraformType(context.Background()), nil)}
-	m := dsgen.UserGroupModel{
-		Id: types.StringValue("g1"), Name: types.StringNull(),
-		CreatedAt: types.StringNull(), LastUpdated: types.StringNull(),
-	}
+	m := dsgen.UserGroupModel{Id: types.StringValue("g1"), Name: types.StringNull()}
 	if d := st.Set(context.Background(), &m); d.HasError() {
 		t.Fatalf("building a config with a foreign schema: %v", d)
 	}

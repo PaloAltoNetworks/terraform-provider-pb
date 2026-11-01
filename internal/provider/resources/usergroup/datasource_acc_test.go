@@ -31,8 +31,7 @@ data "pb_user_group" "test" {
 `,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("name"), knownvalue.StringExact(name)),
-					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("created_at"), knownvalue.NotNull()),
-					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("last_updated"), knownvalue.NotNull()),
+					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("user_ids"), knownvalue.SetSizeExact(1)),
 				},
 			},
 		},
