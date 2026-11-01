@@ -27,16 +27,19 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.CustomApplicationResourceSchema(ctx)
 
-	// description: nothing server-side assigns it, so Computed would make removing
-	// it from configuration a no-op. Plain Optional makes null mean "no
-	// description". Because PATCH keeps an omitted field, body.go sends "" for a
-	// null description (the API clears on "" and rejects null), and state.go folds
-	// the "" it reads back into null with core.StringOrNull.
-	core.Optional(&s, "description")
-
-	// The API trims description and stores "" as no description. Reject both at
-	// plan time rather than fail the apply on the mismatch; see validations.go.
+	// description: omitted and "" mean the same thing, "no description", and both
+	// are sent as "". The API clears a description on "" and rejects null, and
+	// update is a PATCH, so an omitted field would keep the old value; a Default
+	// of "" makes an unconfigured description plan "" and removing it from the
+	// configuration clears it. State reads "" back as "", so a configured "" and an
+	// omitted description both converge without any special-casing in state.go.
+	// A Default requires Computed, which the generator already set.
+	//
+	// The API also trims description before storing it, so reject surrounding
+	// whitespace at plan time rather than fail the apply on the mismatch; see
+	// validations.go.
 	description := stringAttribute(s, "description")
+	description.Default = stringdefault.StaticString("")
 	description.Validators = append(description.Validators, validDescription{})
 	s.Attributes["description"] = description
 

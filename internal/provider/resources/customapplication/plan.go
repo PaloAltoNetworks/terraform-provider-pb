@@ -15,9 +15,9 @@ import (
 // Plan-time decisions ModifyPlan makes; see resource.go.
 //
 // There are no hold-at-prior-value helpers here, unlike the scaffold:
-//   - description is plain Optional (schema.go), so a null plan must stay null.
-//     Putting the prior value back would make removing it a silent no-op.
-//   - classification has a Default, so its plan is never null.
+//   - description and classification have a Default, so their plan is never
+//     null. Putting the prior value back would make removing either a silent
+//     no-op.
 //   - category is pinned with UseStateForUnknown in schema.go, which already
 //     plans the prior value when the configuration leaves it out.
 

@@ -23,7 +23,7 @@ func TestValidDescription(t *testing.T) {
 	}{
 		{"plain text", types.StringValue("Internal tools"), false},
 		{"inner spaces are fine", types.StringValue("Internal  tools"), false},
-		{"empty", types.StringValue(""), true},
+		{"empty is the same as omitted", types.StringValue(""), false},
 		{"leading space", types.StringValue(" Internal tools"), true},
 		{"trailing space", types.StringValue("Internal tools "), true},
 		{"trailing newline", types.StringValue("Internal tools\n"), true},

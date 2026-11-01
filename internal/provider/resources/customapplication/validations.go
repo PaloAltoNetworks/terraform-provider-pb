@@ -27,12 +27,13 @@ import (
 // The API trims description before storing it, so " text " would read back as
 // "text". The trim is strings.TrimSpace in the cloud-apps handler
 // (application_utils.go, parseCreateInput and parseBasePatchInput), which this
-// matches. And "" is stored as no description, which state.go reads back as
-// null, so the practitioner leaves the attribute out instead.
+// matches. "" is fine: it is stored as sent, and it is the same as leaving the
+// attribute out (the schema Default). A whitespace-only value is trimmed to "",
+// so it is rejected like any other padded value.
 type validDescription struct{}
 
 func (validDescription) Description(_ context.Context) string {
-	return "must not be empty or start or end with whitespace"
+	return "must not start or end with whitespace"
 }
 
 func (v validDescription) MarkdownDescription(ctx context.Context) string {
@@ -47,18 +48,12 @@ func (validDescription) ValidateString(_ context.Context, req validator.StringRe
 		return
 	}
 	value := req.ConfigValue.ValueString()
-	if value == "" {
-		resp.Diagnostics.AddAttributeError(req.Path, "Empty description",
-			fmt.Sprintf("The API stores an empty %s as no description, so Terraform would report an inconsistent "+
-				"result. Leave %s out of the configuration to have no description.", req.Path, req.Path))
-		return
-	}
 	if value == strings.TrimSpace(value) {
 		return
 	}
 	resp.Diagnostics.AddAttributeError(req.Path, "Leading or trailing whitespace",
 		fmt.Sprintf("The API trims %s before storing it, so %q would be stored as %q and Terraform would "+
-			"report an inconsistent result. Remove the surrounding whitespace.",
+			"report an inconsistent result. Remove the surrounding whitespace, or use \"\" for no description.",
 			req.Path, value, strings.TrimSpace(value)))
 }
 

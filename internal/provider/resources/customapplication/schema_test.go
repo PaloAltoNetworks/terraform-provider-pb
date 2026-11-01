@@ -9,7 +9,9 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
@@ -30,14 +32,20 @@ func TestSchemaOverrides(t *testing.T) {
 	t.Parallel()
 	s := Schema(context.Background())
 
-	// description must be clearable: Computed would make removing it from
-	// configuration a no-op.
-	if s.Attributes["description"].IsComputed() {
-		t.Error("description is Computed: removing it from configuration would be ignored")
-	}
+	// description defaults to "", so omitted and "" are the same value and
+	// removing it from configuration clears it (a PATCH keeps an omitted field).
 	description, ok := s.Attributes["description"].(schema.StringAttribute)
 	if !ok {
 		t.Fatalf("description is %T, expected StringAttribute", s.Attributes["description"])
+	}
+	if description.Default == nil {
+		t.Error("description has no Default: removing it from configuration would not clear it")
+	} else {
+		var resp defaults.StringResponse
+		description.Default.DefaultString(context.Background(), defaults.StringRequest{}, &resp)
+		if resp.PlanValue != types.StringValue("") {
+			t.Errorf("description Default = %v, want \"\"", resp.PlanValue)
+		}
 	}
 	hasDescriptionCheck := false
 	for _, v := range description.Validators {
@@ -46,7 +54,7 @@ func TestSchemaOverrides(t *testing.T) {
 		}
 	}
 	if !hasDescriptionCheck {
-		t.Error("description has no validDescription validator: an empty or padded value would fail the apply")
+		t.Error("description has no validDescription validator: a padded value would fail the apply")
 	}
 
 	// urls must reject a url the API would store rewritten, and an empty list.

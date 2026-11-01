@@ -33,7 +33,7 @@ stored value.
 
 | Attribute | Omitted on create reads back | Cleared by | Rejected | Provider does |
 | --- | --- | --- | --- | --- |
-| `description` | absent | `""` (reads back `""`) | `null` | plain Optional; `body.go` sends `""` for null, `state.go` folds `""` to null |
+| `description` | absent | `""` (reads back `""`) | `null` | Optional+Computed with Default `""` in `schema.go`: omitted and `""` both send `""` and read back `""` |
 | `classification` | `"Unclassified"` | `"Unclassified"` (drops the tag) | `null`, `""` | Default `"Unclassified"` in `schema.go` |
 | `category` | `"Uncategorized"` | cannot be cleared | `"Uncategorized"`, `""`, `null` | Optional+Computed, pinned with UseStateForUnknown; removing a set category is a plan-time error |
 
@@ -100,7 +100,8 @@ the category case confirmed on staging):
 - `description` is trimmed of surrounding whitespace before it is stored. A
   validator rejects leading or trailing whitespace at plan time
   (`validDescription` in `validations.go`), so the
-  stored value always equals the configured one.
+  stored value always equals the configured one. `""` is not rewritten, so it is
+  accepted, and it means the same as leaving `description` out.
 
 **Inputs blocked at plan time.** The provider accepts only inputs the server
 stores exactly as sent, and rejects the rest at plan time with an error naming
@@ -110,7 +111,6 @@ from.
 
 | Attribute | Input | Server stores | Check |
 | --- | --- | --- | --- |
-| `description` | `""` | no description (reads back as null) | `validDescription` |
 | `description` | leading or trailing whitespace | trimmed | `validDescription` |
 | `urls` | uppercase anywhere, path included | lowercased | `urlStoredAsSent` |
 | `urls` | a `www.` host | host without `www.` | `urlStoredAsSent` |
