@@ -33,7 +33,11 @@ func BodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *d
 		// how the API clears the classification tag.
 		Classification: core.OptionalString(plan.Classification),
 
-		Description: descriptionBody(plan.Description),
+		// "" for an unconfigured description: the schema Default plans "", and it
+		// is how the API clears a description (it rejects null, and a PATCH keeps
+		// an omitted field). A description computed elsewhere in the configuration
+		// is unknown here and omitted; the framework resolves it before apply.
+		Description: core.OptionalString(plan.Description),
 		Category:    categoryBody(plan.Category),
 
 		UrlPatterns: core.StringsFrom(ctx, plan.Urls, diags),
@@ -41,25 +45,6 @@ func BodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *d
 	body.Urls = urlsToBody(body.UrlPatterns)
 
 	return body
-}
-
-// descriptionBody sends "" for a null description. Update is a PATCH, so an
-// omitted description would keep the old one; the API clears on "" and rejects
-// null. On create "" stores an empty description, which reads back as "" and
-// state.go folds to null, the same as never having one.
-//
-// Unknown (a value computed elsewhere in the configuration) is omitted, as
-// core.OptionalString does; the framework resolves it before apply.
-func descriptionBody(v types.String) *string {
-	if v.IsUnknown() {
-		return nil
-	}
-	if v.IsNull() {
-		empty := ""
-		return &empty
-	}
-	s := v.ValueString()
-	return &s
 }
 
 // categoryBody omits "Uncategorized". The API assigns it when category is

@@ -32,13 +32,13 @@ func TestBodyFromPlan(t *testing.T) {
 	}
 
 	// plan builds what the framework plans for a configuration that sets only
-	// name and urls: classification gets its Default, description stays null,
-	// and category is unknown on create.
+	// name and urls: classification and description get their Defaults, and
+	// category is unknown on create.
 	plan := func() gen.CustomApplicationModel {
 		return gen.CustomApplicationModel{
 			Id:             types.StringUnknown(),
 			Name:           types.StringValue("example"),
-			Description:    types.StringNull(),
+			Description:    types.StringValue(""),
 			Classification: types.StringValue("Unclassified"),
 			Category:       types.StringUnknown(),
 			Urls:           urls("*://example.com/*"),
@@ -51,8 +51,9 @@ func TestBodyFromPlan(t *testing.T) {
 		want string
 	}{
 		{
-			// type is always sent (the discriminator); a null description is sent
-			// as "" so a PATCH clears it; an unknown category is omitted.
+			// type is always sent (the discriminator); the description Default
+			// plans "", which is sent so a PATCH clears it; an unknown category is
+			// omitted.
 			name: "minimal",
 			plan: plan,
 			want: `{
@@ -114,6 +115,39 @@ func TestBodyFromPlan(t *testing.T) {
 			  "type": "custom",
 			  "name": "example",
 			  "description": "",
+			  "classification": "Unclassified",
+			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
+			}`,
+		},
+		{
+			// description = "" in the configuration plans the same "" as an omitted
+			// description, and is sent as "" (the API's way to clear it).
+			name: "configured empty description is sent",
+			plan: func() gen.CustomApplicationModel {
+				m := plan()
+				m.Description = types.StringValue("")
+				return m
+			},
+			want: `{
+			  "type": "custom",
+			  "name": "example",
+			  "description": "",
+			  "classification": "Unclassified",
+			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
+			}`,
+		},
+		{
+			// The API rejects a null description, so a null plan (which the Default
+			// rules out) must be omitted, never sent as null.
+			name: "null description is omitted",
+			plan: func() gen.CustomApplicationModel {
+				m := plan()
+				m.Description = types.StringNull()
+				return m
+			},
+			want: `{
+			  "type": "custom",
+			  "name": "example",
 			  "classification": "Unclassified",
 			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
 			}`,

@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
 )
 
@@ -30,10 +29,17 @@ func StateFromAPI(ctx context.Context, api Response, current gen.CustomApplicati
 	m.Id = types.StringValue(api.Id)
 	m.Name = types.StringValue(api.Name)
 
-	// The API returns "" for a description cleared with "" (body.go sends that
-	// for a null description, because PATCH keeps an omitted field). Mapped
-	// straight through, a null description would plan a change to "" every run.
-	m.Description = core.StringOrNull(api.Description)
+	// "" is a real value, not null: the schema Default plans "" for an
+	// unconfigured description and body.go sends it, so the "" the API returns
+	// for a cleared description is what the plan holds. An application created
+	// without a description reads back with the field absent, which is the same
+	// thing. Folding "" to null (core.StringOrNull) would contradict a configured
+	// "" and fail the apply with "inconsistent result".
+	description := ""
+	if api.Description != nil {
+		description = *api.Description
+	}
+	m.Description = types.StringValue(description)
 
 	// Always returned: "Unclassified" when the app has no classification tag,
 	// which is also the schema Default.

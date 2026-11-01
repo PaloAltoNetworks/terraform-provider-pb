@@ -102,21 +102,51 @@ func TestStateFromAPI(t *testing.T) {
 	}
 }
 
-// The API returns "" for a description cleared with "". Left as "", a null
-// description would plan a change to "" on every run.
-func TestStateFromAPIClearedDescription(t *testing.T) {
+// "" and an absent description are the same thing, and both read as "". The
+// schema Default plans "" for an unconfigured description, and a configured ""
+// plans the same, so state must hold "" for the apply and the refresh to agree
+// with the plan. Folding "" to null failed a configured "" with "Provider
+// produced inconsistent result after apply".
+func TestStateFromAPIDescription(t *testing.T) {
 	t.Parallel()
 
-	api := decodeResponse(t)
-	empty := ""
-	api.Description = &empty
+	empty, text := "", "some text"
+	tests := []struct {
+		name string
+		api  *string
+		want types.String
+	}{
+		{"cleared with an empty string", &empty, types.StringValue("")},
+		{"absent, as on create without one", nil, types.StringValue("")},
+		{"text", &text, types.StringValue("some text")},
+	}
+	// The current value must not matter: the response always wins.
+	currents := map[string]types.String{
+		"prior state null":  types.StringNull(),
+		"planned empty":     types.StringValue(""),
+		"planned some text": types.StringValue("some text"),
+		"unknown":           types.StringUnknown(),
+	}
 
-	var diags diag.Diagnostics
-	got := StateFromAPI(context.Background(), api, emptyModel(), &diags)
-	fatalOn(t, diags)
+	for _, tt := range tests {
+		for currentName, current := range currents {
+			t.Run(tt.name+"/"+currentName, func(t *testing.T) {
+				t.Parallel()
 
-	if !got.Description.IsNull() {
-		t.Errorf("description = %v, want null: the API's \"\" must read as null", got.Description)
+				api := decodeResponse(t)
+				api.Description = tt.api
+				model := emptyModel()
+				model.Description = current
+
+				var diags diag.Diagnostics
+				got := StateFromAPI(context.Background(), api, model, &diags)
+				fatalOn(t, diags)
+
+				if !got.Description.Equal(tt.want) {
+					t.Errorf("description = %v, want %v", got.Description, tt.want)
+				}
+			})
+		}
 	}
 }
 
