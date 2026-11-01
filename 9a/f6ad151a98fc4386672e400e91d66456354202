@@ -1,0 +1,30 @@
+internal/provider/resources/customapplication/schema_test.go
+  s_23a5d78ddad22f::t_170b7ca71637e7 35-36,41-49,57
+  s_23a5d78ddad22f::t_161ed4b42445c5 12,14
+internal/provider/resources/customapplication/plan.go
+  s_23a5d78ddad22f::t_3c595dc44639aa 18-20
+internal/provider/resources/customapplication/schema.go
+  s_23a5d78ddad22f::t_3c595dc44639aa 30-40,42
+internal/provider/resources/customapplication/README.md
+  s_23a5d78ddad22f::t_161ed4b42445c5 36,103-104
+internal/provider/resources/customapplication/validations_test.go
+  s_23a5d78ddad22f::t_170b7ca71637e7 26
+internal/provider/resources/customapplication/validations.go
+  s_23a5d78ddad22f::t_3c595dc44639aa 30-32,36,56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "9af6ad151a98fc4386672e400e91d66456354202",
+  "prompts": {},
+  "sessions": {
+    "s_23a5d78ddad22f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4936d43-d6c9-4510-8739-d3b60796a7c2",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
