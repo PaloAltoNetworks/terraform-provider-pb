@@ -7,8 +7,9 @@
 //
 // The four standard tests — CRUD, import, drift, disappears — are not a generic
 // checklist. Each is a bug this provider has shipped; the comment on each says
-// which. The two after them cover what is specific to this resource: clearing
-// optional attributes, and a category that cannot be removed.
+// which. The three after them cover what is specific to this resource: clearing
+// optional attributes, an empty description, and a category that cannot be
+// removed.
 //
 // They use resource.Test, so the cases run one after another. Custom
 // applications have no ordering or section constraints, but they share the
@@ -192,14 +193,14 @@ func TestAccCustomApplication_disappears(t *testing.T) {
 
 // Minimal covers what an unconfigured attribute turns into, and clearing.
 //
-//   - Created with only name and urls: description stays null, classification
-//     takes its Default "Unclassified", and category reads back the server's
-//     "Uncategorized". The refresh plan must be empty, which proves none of the
-//     three goes unknown or flaps.
+//   - Created with only name and urls: description takes its Default "",
+//     classification takes its Default "Unclassified", and category reads back
+//     the server's "Uncategorized". The refresh plan must be empty, which proves
+//     none of the three goes unknown or flaps.
 //   - Then every optional attribute set, then description and classification
 //     removed again. PATCH keeps an omitted field, so this only works because
-//     body.go sends "" for a null description and the Default sends
-//     "Unclassified"; the state checks prove the server actually cleared both.
+//     the Defaults send "" and "Unclassified"; the state checks prove the
+//     server actually cleared both.
 func TestAccCustomApplication_minimal(t *testing.T) {
 	name := acctest.RandName()
 
@@ -211,7 +212,7 @@ func TestAccCustomApplication_minimal(t *testing.T) {
 			{
 				Config: configMinimal(name),
 				ConfigStateChecks: []statecheck.StateCheck{
-					check("description", knownvalue.Null()),
+					check("description", knownvalue.StringExact("")),
 					check("classification", knownvalue.StringExact("Unclassified")),
 					check("category", knownvalue.StringExact("Uncategorized")),
 				},
@@ -230,7 +231,7 @@ func TestAccCustomApplication_minimal(t *testing.T) {
 			{
 				Config: configCategoryOnly(name, "Analytics"),
 				ConfigStateChecks: []statecheck.StateCheck{
-					check("description", knownvalue.Null()),
+					check("description", knownvalue.StringExact("")),
 					check("classification", knownvalue.StringExact("Unclassified")),
 					check("category", knownvalue.StringExact("Analytics")),
 				},
@@ -238,6 +239,67 @@ func TestAccCustomApplication_minimal(t *testing.T) {
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
+			},
+		},
+	})
+}
+
+// Empty description: `description = ""` and an omitted description are the same
+// value. Both plan "", are sent as "", and read back "", so neither may fail
+// with "Provider produced inconsistent result after apply" (the review thread on
+// the validator: state folded the API's "" to null, contradicting a configured
+// ""), and switching between them is not a change.
+//
+//   - Created with `description = ""`: state is "" and the refresh plan is empty.
+//   - Set to text, then back to "": the PATCH really clears it.
+//   - Then removed from the configuration: the plan is empty, because omitted
+//     and "" are one value.
+//   - Import reads the same "" back, so nothing needs ignoring.
+func TestAccCustomApplication_emptyDescription(t *testing.T) {
+	name := acctest.RandName()
+	empty := []statecheck.StateCheck{check("description", knownvalue.StringExact(""))}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config:            configDescription(name, ""),
+				ConfigStateChecks: empty,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config:            configDescription(name, "some text"),
+				ConfigStateChecks: []statecheck.StateCheck{check("description", knownvalue.StringExact("some text"))},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config:            configDescription(name, ""),
+				ConfigStateChecks: empty,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Omitted is the same value as "": nothing to change.
+			{
+				Config:            configMinimal(name),
+				ConfigStateChecks: empty,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:            address,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: customapplication.ImportIgnores(),
 			},
 		},
 	})
@@ -397,6 +459,17 @@ resource "pb_custom_application" "test" {
   urls = [%[2]q]
 }
 `, name, urlA)
+}
+
+// configDescription is configMinimal plus a description.
+func configDescription(name, description string) string {
+	return fmt.Sprintf(`
+resource "pb_custom_application" "test" {
+  name        = %[1]q
+  description = %[2]q
+  urls        = [%[3]q]
+}
+`, name, description, urlA)
 }
 
 // configCategoryOnly is configMinimal plus a category.

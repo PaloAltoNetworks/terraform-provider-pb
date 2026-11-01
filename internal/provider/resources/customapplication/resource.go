@@ -174,8 +174,8 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 func ImportIgnores() []string { return nil }
 
 // ModifyPlan runs the plan-time checks in plan.go. The scaffold's
-// hold-at-prior-value merges are gone: schema.go's overrides (plain Optional,
-// Default, UseStateForUnknown) already decide every unconfigured attribute.
+// hold-at-prior-value merges are gone: schema.go's overrides
+// (Default, UseStateForUnknown) already decide every unconfigured attribute.
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	// Nothing to compare against on create, and nothing to check on destroy.
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
