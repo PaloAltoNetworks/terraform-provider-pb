@@ -1,0 +1,34 @@
+poc/ordering/internal/optiond/positions_test.go
+  s_b3fe1108e451dd::t_1cc1ac24ead23b 1-17,22-135
+  s_b3fe1108e451dd::t_185f03268bafd4 18-21
+poc/ordering/internal/optiond/container.go
+  s_b3fe1108e451dd::t_59e3fb15bf65cf 380,384,386,389-393
+  s_b3fe1108e451dd::t_a2b2de8d4cc804 96-97,100-103
+  s_b3fe1108e451dd::t_60088d9aaedd84 139-145
+  s_b3fe1108e451dd::t_84493a7fb2ab9f 9-15
+  s_b3fe1108e451dd::t_9ed736844a1bc6 20,34,394,479,483,485-486,488,490,493,495-496,498,501-502,508-509,524,526-527,532,534,539-642,644-652,659-666,668,672-673,675,677,680,689,693-694,696,700,704,708,712,714,722,725-726
+poc/ordering/internal/optiond/section.go
+  s_b3fe1108e451dd::t_956528866f010c 64-67,91,93,131,183,248
+poc/ordering/internal/optiond/inline.go
+  s_b3fe1108e451dd::t_7762919e8950ed 257,261
+  s_b3fe1108e451dd::t_d0b0ce1fb6f5ee 21-22,28-35
+  s_b3fe1108e451dd::t_e7055b7e2c68fb 53,63-64
+  s_b3fe1108e451dd::t_23f1595926a74b 219,228
+  s_b3fe1108e451dd::t_5d438478f8b4d6 84,92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e38ff5f4307c9a27e61ad174816d96312430957f",
+  "prompts": {},
+  "sessions": {
+    "s_b3fe1108e451dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3953bef4-795c-4b70-9b3a-74feb3025327",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
