@@ -6,6 +6,11 @@ internal/provider/resources/usergroup/datasource_acc_test.go
   "git_ai_version": "1.6.24",
   "base_commit_sha": "b51b75f5575041b71a09718be07eccd906eea2e5",
   "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  },
   "sessions": {
     "s_68954c5c96eb04": {
       "agent_id": {
