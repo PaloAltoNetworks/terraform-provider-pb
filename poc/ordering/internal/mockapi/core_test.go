@@ -18,223 +18,401 @@ import (
 
 const pol = "web-access"
 
-func newClient(t *testing.T, ext ...mockapi.Extension) *mockapi.Client {
+type testEnv struct {
+	*mockapi.Client
+	file string
+}
+
+func newEnv(t *testing.T) testEnv {
 	t.Helper()
-	c, err := mockapi.New(mockapi.Options{DataFile: filepath.Join(t.TempDir(), "data.json"), Extensions: ext})
+	file := filepath.Join(t.TempDir(), "data.json")
+	c, err := mockapi.New(mockapi.Options{DataFile: file})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return c
+	return testEnv{c, file}
 }
 
-func mustRule(t *testing.T, c *mockapi.Client, name string, at *mockapi.Placement) string {
+func newClient(t *testing.T) *mockapi.Client { return newEnv(t).Client }
+
+// mustRule creates a rule at the end of sectionID ("" is the top level).
+func mustRule(t *testing.T, c *mockapi.Client, description, sectionID string) string {
 	t.Helper()
-	r, err := c.CreateRule(pol, mockapi.RuleInput{Name: name, Action: "allow", Enabled: true}, at)
+	r, err := c.CreateRule(pol, mockapi.RuleInput{Description: description, Action: "allow", Enabled: true}, sectionID)
 	if err != nil {
-		t.Fatalf("create rule %s: %v", name, err)
+		t.Fatalf("create rule %s: %v", description, err)
 	}
 	return r.ID
 }
 
-func mustSection(t *testing.T, c *mockapi.Client, name string, at *mockapi.Placement) string {
+func mustSection(t *testing.T, c *mockapi.Client, description string) string {
 	t.Helper()
-	s, err := c.CreateSection(pol, mockapi.SectionInput{Name: name}, at)
+	s, err := c.CreateSection(pol, mockapi.SectionInput{Description: description})
 	if err != nil {
-		t.Fatalf("create section %s: %v", name, err)
+		t.Fatalf("create section %s: %v", description, err)
 	}
 	return s.ID
 }
 
-// order renders the policy as "a,b,[S:x,y],c" so tests read as the tree.
+func ruleEnt(id, sectionID string) mockapi.PositionEntry {
+	return mockapi.PositionEntry{Type: mockapi.TypeRule, ID: id, SectionID: sectionID}
+}
+
+func secEnt(id string) mockapi.PositionEntry {
+	return mockapi.PositionEntry{Type: mockapi.TypeSection, ID: id}
+}
+
+// order renders the policy as "a,b,[S:x,y],c" so tests read as the tree. It
+// also checks what every write must leave behind: positions are the indexes, 0
+// based and tight, and a section's rules follow it directly.
 func order(t *testing.T, c *mockapi.Client) string {
 	t.Helper()
 	p, err := c.Snapshot(pol)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var parts []string
-	for _, it := range p.Items {
-		if it.Section == nil {
-			parts = append(parts, it.Rule.Name)
-			continue
+	var parts, inSection []string
+	open, openID := "", ""
+	flush := func() {
+		if open != "" {
+			parts = append(parts, "["+open+":"+strings.Join(inSection, ",")+"]")
 		}
-		var rules []string
-		for _, r := range it.Section.Rules {
-			rules = append(rules, r.Name)
-		}
-		parts = append(parts, "["+it.Section.Name+":"+strings.Join(rules, ",")+"]")
+		open, openID, inSection = "", "", nil
 	}
+	for i, it := range p.Items {
+		if it.Position != i {
+			t.Errorf("item %q is at index %d but has position %d", it.Description, i, it.Position)
+		}
+		switch {
+		case it.Type == mockapi.TypeSection:
+			flush()
+			open, openID = it.Description, it.ID
+		case it.SectionID == "":
+			flush()
+			parts = append(parts, it.Description)
+		default:
+			if it.SectionID != openID {
+				t.Errorf("rule %q says section %q, but the section above it is %q", it.Description, it.SectionID, openID)
+			}
+			inSection = append(inSection, it.Description)
+		}
+	}
+	flush()
 	return strings.Join(parts, ",")
 }
 
-func bottom() *mockapi.Placement { return &mockapi.Placement{Where: mockapi.Bottom} }
-
-func TestCreateLandsAtTopByDefault(t *testing.T) {
+func TestCreateAppendsToItsContainer(t *testing.T) {
 	c := newClient(t)
-	mustRule(t, c, "a", nil)
-	mustRule(t, c, "b", nil)
-	if got := order(t, c); got != "b,a" {
-		t.Errorf("a create without placement lands at the top, as on the real API: got %s", got)
+	mustRule(t, c, "a", "")
+	s := mustSection(t, c, "S")
+	mustRule(t, c, "x", s)
+	mustRule(t, c, "c", "")
+	mustRule(t, c, "y", s)
+	if got := order(t, c); got != "a,[S:x,y],c" {
+		t.Errorf("a rule goes at the end of its container, a section at the end of the policy: got %s", got)
 	}
 }
 
-func TestCreatePlacementDirective(t *testing.T) {
+func TestPositionsAreGlobalAndZeroBased(t *testing.T) {
 	c := newClient(t)
-	a := mustRule(t, c, "a", bottom())
-	mustRule(t, c, "c", bottom())
-	mustRule(t, c, "b", &mockapi.Placement{Where: mockapi.After, Anchor: a})
-	s := mustSection(t, c, "S", bottom())
-	mustRule(t, c, "x", &mockapi.Placement{Where: mockapi.Bottom, SectionID: s})
-	if got := order(t, c); got != "a,b,c,[S:x]" {
-		t.Errorf("got %s", got)
+	mustRule(t, c, "a", "")
+	s := mustSection(t, c, "S")
+	mustRule(t, c, "x", s)
+	mustRule(t, c, "y", s)
+	mustRule(t, c, "b", "")
+	p, err := c.Snapshot(pol)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		description, typ string
+		inSection        bool
+	}{{"a", "Rule", false}, {"S", "Section", false}, {"x", "Rule", true}, {"y", "Rule", true}, {"b", "Rule", false}}
+	if len(p.Items) != len(want) {
+		t.Fatalf("got %+v", p.Items)
+	}
+	for i, w := range want {
+		g := p.Items[i]
+		if g.Description != w.description || g.Type != w.typ || g.Position != i || (g.SectionID != "") != w.inSection {
+			t.Errorf("item %d: got %+v, want %+v", i, g, w)
+		}
 	}
 }
 
 func TestIDsAreOpaqueAndTyped(t *testing.T) {
 	c := newClient(t)
-	r := mustRule(t, c, "a", nil)
-	s := mustSection(t, c, "S", nil)
-	if !strings.HasPrefix(r, "0RL") || !strings.HasPrefix(s, "0SR") || len(r) != 29 {
-		t.Errorf("unexpected id shapes %q %q", r, s)
+	r, s := mustRule(t, c, "a", ""), mustSection(t, c, "S")
+	if !strings.HasPrefix(r, "0RL") || !strings.HasPrefix(s, "0SR") || len(r) != 29 || len(s) != 29 {
+		t.Errorf("got %q and %q", r, s)
 	}
 }
 
-func TestMoveBatchAppliesSequentially(t *testing.T) {
+func TestDescriptionsNeedNotBeUnique(t *testing.T) {
 	c := newClient(t)
-	a := mustRule(t, c, "a", bottom())
-	b := mustRule(t, c, "b", bottom())
-	s := mustSection(t, c, "S", bottom())
-
-	// The second move anchors on a, which the first move just put in S.
-	err := c.Move(pol, []mockapi.Move{
-		{Subject: a, Target: mockapi.Placement{Where: mockapi.Top, SectionID: s}},
-		{Subject: b, Target: mockapi.Placement{Where: mockapi.After, Anchor: a, SectionID: s}},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := order(t, c); got != "[S:a,b]" {
+	mustRule(t, c, "same", "")
+	mustRule(t, c, "same", "")
+	s := mustSection(t, c, "same")
+	mustSection(t, c, "same")
+	mustRule(t, c, "same", s)
+	if got := order(t, c); got != "same,same,[same:same],[same:]" {
 		t.Errorf("got %s", got)
 	}
 }
 
-func TestMoveBatchIsAtomic(t *testing.T) {
+func TestCreateRuleInUnknownSection(t *testing.T) {
 	c := newClient(t)
-	a := mustRule(t, c, "a", bottom())
-	mustRule(t, c, "b", bottom())
-	before := order(t, c)
-
-	err := c.Move(pol, []mockapi.Move{
-		{Subject: a, Target: mockapi.Placement{Where: mockapi.Bottom}},
-		{Subject: "0RLDOESNOTEXIST", Target: mockapi.Placement{Where: mockapi.Top}},
-	})
+	a := mustRule(t, c, "a", "")
+	_, err := c.CreateRule(pol, mockapi.RuleInput{Description: "x", Action: "allow"}, "nope")
 	if !errors.Is(err, mockapi.ErrNotFound) {
-		t.Fatalf("want ErrNotFound, got %v", err)
+		t.Errorf("unknown section: got %v", err)
 	}
-	if got := order(t, c); got != before {
-		t.Errorf("a failed batch must change nothing: %s became %s", before, got)
-	}
-}
-
-func TestMoveLimit(t *testing.T) {
-	c := newClient(t)
-	a := mustRule(t, c, "a", nil)
-	moves := make([]mockapi.Move, mockapi.MaxMoves+1)
-	for i := range moves {
-		moves[i] = mockapi.Move{Subject: a, Target: mockapi.Placement{Where: mockapi.Top}}
-	}
-	if err := c.Move(pol, moves); !errors.Is(err, mockapi.ErrInvalid) {
-		t.Errorf("want ErrInvalid past %d moves, got %v", mockapi.MaxMoves, err)
+	if _, err := c.CreateRule(pol, mockapi.RuleInput{Description: "x", Action: "allow"}, a); !errors.Is(err, mockapi.ErrNotFound) {
+		t.Errorf("a rule is not a section: got %v", err)
 	}
 }
 
-func TestMovingSectionCarriesRules(t *testing.T) {
+func TestReorderPolicyReorders(t *testing.T) {
 	c := newClient(t)
-	mustRule(t, c, "a", bottom())
-	s := mustSection(t, c, "S", bottom())
-	mustRule(t, c, "x", &mockapi.Placement{Where: mockapi.Bottom, SectionID: s})
-	if err := c.Move(pol, []mockapi.Move{{Subject: s, Target: mockapi.Placement{Where: mockapi.Top}}}); err != nil {
+	a, b := mustRule(t, c, "a", ""), mustRule(t, c, "b", "")
+	s := mustSection(t, c, "S")
+	x := mustRule(t, c, "x", s)
+	if err := c.ReorderPolicy(pol, []mockapi.PositionEntry{secEnt(s), ruleEnt(x, s), ruleEnt(b, ""), ruleEnt(a, "")}); err != nil {
 		t.Fatal(err)
 	}
-	if got := order(t, c); got != "[S:x],a" {
+	if got := order(t, c); got != "[S:x],b,a" {
 		t.Errorf("got %s", got)
 	}
-}
-
-func TestSectionsCannotNest(t *testing.T) {
-	c := newClient(t)
-	s := mustSection(t, c, "S", nil)
-	t2 := mustSection(t, c, "T", nil)
-	err := c.Move(pol, []mockapi.Move{{Subject: t2, Target: mockapi.Placement{Where: mockapi.Top, SectionID: s}}})
-	if !errors.Is(err, mockapi.ErrInvalid) {
-		t.Errorf("want ErrInvalid, got %v", err)
+	// What an item is does not change, only where it is.
+	r, err := c.GetRule(pol, x)
+	if err != nil || r.Description != "x" || r.Action != "allow" || !r.IsEnabled() || r.SectionID != s || r.Position != 1 {
+		t.Errorf("got %+v, %v", r, err)
 	}
 }
 
-func TestAnchorMustBeInTargetContainer(t *testing.T) {
+func TestReorderPolicyMovesRulesBetweenSections(t *testing.T) {
 	c := newClient(t)
-	a := mustRule(t, c, "a", bottom())
-	s := mustSection(t, c, "S", bottom())
-	b := mustRule(t, c, "b", bottom())
-	err := c.Move(pol, []mockapi.Move{{Subject: b, Target: mockapi.Placement{Where: mockapi.After, Anchor: a, SectionID: s}}})
-	if !errors.Is(err, mockapi.ErrInvalid) {
-		t.Errorf("an anchor outside the target section must be rejected, got %v", err)
+	s1, s2 := mustSection(t, c, "S1"), mustSection(t, c, "S2")
+	x, y := mustRule(t, c, "x", s1), mustRule(t, c, "y", s2)
+	if err := c.ReorderPolicy(pol, []mockapi.PositionEntry{secEnt(s1), secEnt(s2), ruleEnt(y, s2), ruleEnt(x, s2)}); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(t, c); got != "[S1:],[S2:y,x]" {
+		t.Errorf("into another section: got %s", got)
+	}
+	if err := c.ReorderPolicy(pol, []mockapi.PositionEntry{secEnt(s1), secEnt(s2), ruleEnt(y, s2), ruleEnt(x, "")}); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(t, c); got != "[S1:],[S2:y],x" {
+		t.Errorf("out to the top level: got %s", got)
+	}
+}
+
+func TestReorderPolicyRejects(t *testing.T) {
+	c := newClient(t)
+	a := mustRule(t, c, "a", "")
+	s := mustSection(t, c, "S")
+	x := mustRule(t, c, "x", s)
+	b := mustRule(t, c, "b", "")
+	const before = "a,[S:x],b"
+
+	cases := []struct {
+		name    string
+		entries []mockapi.PositionEntry
+		want    error
+	}{
+		{"an item missing", []mockapi.PositionEntry{ruleEnt(a, ""), secEnt(s), ruleEnt(x, s)}, mockapi.ErrOrderMismatch},
+		{"an extra id that is not in the policy", []mockapi.PositionEntry{ruleEnt(a, ""), secEnt(s), ruleEnt(x, s), ruleEnt(b, ""), ruleEnt("nope", "")}, mockapi.ErrOrderMismatch},
+		{"an id replacing a real one", []mockapi.PositionEntry{ruleEnt(a, ""), secEnt(s), ruleEnt(x, s), ruleEnt("nope", "")}, mockapi.ErrOrderMismatch},
+		{"an item twice", []mockapi.PositionEntry{ruleEnt(a, ""), ruleEnt(a, ""), secEnt(s), ruleEnt(x, s)}, mockapi.ErrInvalid},
+		{"a rule typed as a section", []mockapi.PositionEntry{secEnt(a), secEnt(s), ruleEnt(x, s), ruleEnt(b, "")}, mockapi.ErrInvalid},
+		{"a section typed as a rule", []mockapi.PositionEntry{ruleEnt(a, ""), ruleEnt(s, ""), ruleEnt(x, ""), ruleEnt(b, "")}, mockapi.ErrInvalid},
+		{"a rule apart from its section", []mockapi.PositionEntry{secEnt(s), ruleEnt(a, ""), ruleEnt(x, s), ruleEnt(b, "")}, mockapi.ErrInvalid},
+		{"a rule before its section", []mockapi.PositionEntry{ruleEnt(x, s), secEnt(s), ruleEnt(a, ""), ruleEnt(b, "")}, mockapi.ErrInvalid},
+		{"a section that does not exist", []mockapi.PositionEntry{ruleEnt(a, ""), secEnt(s), ruleEnt(x, "nope"), ruleEnt(b, "")}, mockapi.ErrInvalid},
+		{"a section inside a section", []mockapi.PositionEntry{ruleEnt(a, ""), {Type: mockapi.TypeSection, ID: s, SectionID: s}, ruleEnt(x, s), ruleEnt(b, "")}, mockapi.ErrInvalid},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := c.ReorderPolicy(pol, tc.entries); !errors.Is(err, tc.want) {
+				t.Errorf("got %v, want %v", err, tc.want)
+			}
+			if got := order(t, c); got != before {
+				t.Errorf("a rejected reorder changed the policy: got %s", got)
+			}
+		})
+	}
+}
+
+func TestReorderPolicyAsksForEveryItem(t *testing.T) {
+	c := newClient(t)
+	a := mustRule(t, c, "a", "")
+	b := mustRule(t, c, "b", "")
+	// A policy someone else changed since it was read: b is gone, c is new.
+	if err := c.DeleteRule(pol, b); err != nil {
+		t.Fatal(err)
+	}
+	cc := mustRule(t, c, "c", "")
+	err := c.ReorderPolicy(pol, []mockapi.PositionEntry{ruleEnt(b, ""), ruleEnt(a, "")})
+	if !errors.Is(err, mockapi.ErrOrderMismatch) || !strings.Contains(err.Error(), b) || !strings.Contains(err.Error(), cc) {
+		t.Errorf("a stale order is a mismatch that names both ids: got %v", err)
+	}
+}
+
+func TestReorderSection(t *testing.T) {
+	c := newClient(t)
+	mustRule(t, c, "a", "")
+	s := mustSection(t, c, "S")
+	x, y := mustRule(t, c, "x", s), mustRule(t, c, "y", s)
+	z := mustRule(t, c, "z", "")
+
+	if err := c.ReorderSection(pol, s, []string{y, x}); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(t, c); got != "a,[S:y,x],z" {
+		t.Errorf("reorder: got %s", got)
+	}
+
+	if err := c.ReorderSection(pol, s, []string{y, z, x}); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(t, c); got != "a,[S:y,z,x]" {
+		t.Errorf("a rule from the top level moves in: got %s", got)
+	}
+	if r, _ := c.GetRule(pol, z); r.SectionID != s {
+		t.Errorf("the rule that moved in is in the section: got %+v", r)
+	}
+
+	s2 := mustSection(t, c, "S2")
+	w := mustRule(t, c, "w", s2)
+	if err := c.ReorderSection(pol, s, []string{w, y, z, x}); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(t, c); got != "a,[S:w,y,z,x],[S2:]" {
+		t.Errorf("a rule from another section moves in: got %s", got)
+	}
+}
+
+func TestReorderSectionRejects(t *testing.T) {
+	c := newClient(t)
+	mustRule(t, c, "a", "")
+	s := mustSection(t, c, "S")
+	x, y := mustRule(t, c, "x", s), mustRule(t, c, "y", s)
+	const before = "a,[S:x,y]"
+
+	cases := []struct {
+		name    string
+		section string
+		ids     []string
+		want    error
+	}{
+		{"a rule of the section left out", s, []string{x}, mockapi.ErrOrderMismatch},
+		{"an empty list for a section with rules", s, nil, mockapi.ErrOrderMismatch},
+		{"a rule that does not exist", s, []string{x, y, "nope"}, mockapi.ErrNotFound},
+		{"a section in the list", s, []string{x, y, s}, mockapi.ErrInvalid},
+		{"a rule twice", s, []string{x, y, x}, mockapi.ErrInvalid},
+		{"a section that does not exist", "nope", []string{x, y}, mockapi.ErrNotFound},
+		{"a rule given as the section", x, []string{y}, mockapi.ErrNotFound},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := c.ReorderSection(pol, tc.section, tc.ids); !errors.Is(err, tc.want) {
+				t.Errorf("got %v, want %v", err, tc.want)
+			}
+			if got := order(t, c); got != before {
+				t.Errorf("a rejected reorder changed the policy: got %s", got)
+			}
+		})
+	}
+}
+
+func TestRejectedWriteLeavesTheFileUntouched(t *testing.T) {
+	e := newEnv(t)
+	a := mustRule(t, e.Client, "a", "")
+	before, _ := os.ReadFile(e.file)
+	_ = e.ReorderPolicy(pol, []mockapi.PositionEntry{ruleEnt(a, ""), ruleEnt("nope", "")})
+	_ = e.ReorderSection(pol, "nope", nil)
+	_, _ = e.CreateRule(pol, mockapi.RuleInput{Action: "allow"}, "")
+	after, _ := os.ReadFile(e.file)
+	if string(before) != string(after) {
+		t.Errorf("a rejected call changed the data file:\n%s\n%s", before, after)
 	}
 }
 
 func TestDeleteNonEmptySectionRejected(t *testing.T) {
 	c := newClient(t)
-	s := mustSection(t, c, "S", nil)
-	mustRule(t, c, "x", &mockapi.Placement{Where: mockapi.Bottom, SectionID: s})
+	s := mustSection(t, c, "S")
+	x := mustRule(t, c, "x", s)
 	if err := c.DeleteSection(pol, s); !errors.Is(err, mockapi.ErrSectionNotEmpty) {
-		t.Fatalf("want ErrSectionNotEmpty, got %v", err)
+		t.Fatalf("got %v", err)
 	}
 	if got := order(t, c); got != "[S:x]" {
-		t.Errorf("a rejected delete must change nothing, got %s", got)
+		t.Errorf("a rejected delete changed the policy: got %s", got)
+	}
+	if err := c.DeleteRule(pol, x); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.DeleteSection(pol, s); err != nil {
+		t.Errorf("an empty section deletes: got %v", err)
+	}
+	if got := order(t, c); got != "" {
+		t.Errorf("got %s", got)
 	}
 }
 
-func TestDeleteSectionReleasingRules(t *testing.T) {
-	c := newClient(t, mockapi.ExtReleaseSectionRules)
-	mustRule(t, c, "a", bottom())
-	s := mustSection(t, c, "S", bottom())
-	mustRule(t, c, "x", &mockapi.Placement{Where: mockapi.Bottom, SectionID: s})
-	mustRule(t, c, "y", &mockapi.Placement{Where: mockapi.Bottom, SectionID: s})
-	mustRule(t, c, "b", bottom())
-	if err := c.DeleteSection(pol, s); err != nil {
+func TestDeleteRenumbers(t *testing.T) {
+	c := newClient(t)
+	mustRule(t, c, "a", "")
+	b := mustRule(t, c, "b", "")
+	mustRule(t, c, "c", "")
+	if err := c.DeleteRule(pol, b); err != nil {
 		t.Fatal(err)
 	}
-	if got := order(t, c); got != "a,x,y,b" {
-		t.Errorf("released rules take the section's place: got %s", got)
+	if got := order(t, c); got != "a,c" {
+		t.Errorf("positions stay tight after a delete: got %s", got)
 	}
 }
 
 func TestUpdateKeepsPlace(t *testing.T) {
 	c := newClient(t)
-	mustRule(t, c, "a", bottom())
-	b := mustRule(t, c, "b", bottom())
-	if _, err := c.UpdateRule(pol, b, mockapi.RuleInput{Name: "b2", Action: "block"}); err != nil {
-		t.Fatal(err)
+	mustRule(t, c, "a", "")
+	s := mustSection(t, c, "S")
+	x := mustRule(t, c, "x", s)
+
+	got, err := c.UpdateRule(pol, x, mockapi.RuleInput{Description: "x2", Action: "block", Enabled: false})
+	if err != nil || got.ID != x || got.Position != 2 || got.SectionID != s {
+		t.Fatalf("got %+v, %v", got, err)
 	}
-	r, err := c.GetRule(pol, b)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if r.Name != "b2" || r.Action != "block" || r.Enabled || r.Index != 2 {
+	r, _ := c.GetRule(pol, x)
+	if r.Description != "x2" || r.Action != "block" || r.IsEnabled() {
 		t.Errorf("got %+v", r)
+	}
+	if _, err := c.UpdateSection(pol, s, mockapi.SectionInput{Description: "S2"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := order(t, c); got != "a,[S2:x2]" {
+		t.Errorf("an update keeps the place: got %s", got)
 	}
 }
 
 func TestValidation(t *testing.T) {
 	c := newClient(t)
-	if _, err := c.CreateRule(pol, mockapi.RuleInput{Name: "a", Action: "maybe"}, nil); !errors.Is(err, mockapi.ErrInvalid) {
-		t.Errorf("bad action: %v", err)
+	for name, in := range map[string]mockapi.RuleInput{
+		"no description": {Action: "allow"},
+		"bad action":     {Description: "a", Action: "maybe"},
+	} {
+		if _, err := c.CreateRule(pol, in, ""); !errors.Is(err, mockapi.ErrInvalid) {
+			t.Errorf("%s: got %v", name, err)
+		}
 	}
-	if _, err := c.CreateRule(pol, mockapi.RuleInput{Action: "allow"}, nil); !errors.Is(err, mockapi.ErrInvalid) {
-		t.Errorf("missing name: %v", err)
+	if _, err := c.CreateSection(pol, mockapi.SectionInput{}); !errors.Is(err, mockapi.ErrInvalid) {
+		t.Errorf("a section without a description: got %v", err)
 	}
-	if _, err := mockapi.New(mockapi.Options{DataFile: "x", Extensions: []mockapi.Extension{"teleport"}}); !errors.Is(err, mockapi.ErrInvalid) {
-		t.Errorf("unknown extension: %v", err)
+	a := mustRule(t, c, "a", "")
+	if _, err := c.UpdateRule(pol, a, mockapi.RuleInput{Action: "allow"}); !errors.Is(err, mockapi.ErrInvalid) {
+		t.Errorf("an update without a description: got %v", err)
+	}
+	if _, err := c.GetRule(pol, "nope"); !errors.Is(err, mockapi.ErrNotFound) {
+		t.Errorf("got %v", err)
 	}
 }
 
@@ -258,22 +436,21 @@ func rows(t *testing.T, c *mockapi.Client) []mockapi.OrderEntry {
 
 func TestListPolicyIsFlatWithSectionRefs(t *testing.T) {
 	c := newClient(t)
-	mustRule(t, c, "a", bottom())
-	s := mustSection(t, c, "S", bottom())
-	mustRule(t, c, "x", &mockapi.Placement{Where: mockapi.Bottom, SectionID: s})
-	mustRule(t, c, "b", bottom())
+	mustRule(t, c, "a", "")
+	s := mustSection(t, c, "S")
+	mustRule(t, c, "x", s)
+	mustRule(t, c, "b", "")
 	got := rows(t, c)
 	want := []struct {
-		name, typ string
-		idx       int
-		inSection bool
-	}{{"a", "Rule", 1, false}, {"S", "Section", 2, false}, {"x", "Rule", 3, true}, {"b", "Rule", 4, false}}
+		description, typ string
+		inSection        bool
+	}{{"a", "Rule", false}, {"S", "Section", false}, {"x", "Rule", true}, {"b", "Rule", false}}
 	if len(got) != len(want) {
 		t.Fatalf("got %+v", got)
 	}
 	for i, w := range want {
 		g := got[i]
-		if g.Name != w.name || g.Type != w.typ || g.Index != w.idx || (g.SectionID != "") != w.inSection {
+		if g.Description != w.description || g.Type != w.typ || g.Position != i || (g.SectionID != "") != w.inSection {
 			t.Errorf("row %d: got %+v, want %+v", i, g, w)
 		}
 		if (g.Type == mockapi.TypeRule) != (g.Enabled != nil) {
@@ -285,7 +462,7 @@ func TestListPolicyIsFlatWithSectionRefs(t *testing.T) {
 func TestListPolicyPages(t *testing.T) {
 	c, _ := mockapi.New(mockapi.Options{DataFile: filepath.Join(t.TempDir(), "data.json"), PageSizeCap: 2})
 	for _, n := range []string{"a", "b", "c", "d", "e"} {
-		mustRule(t, c, n, bottom())
+		mustRule(t, c, n, "")
 	}
 	var names []string
 	cursor, pages := "", 0
@@ -302,7 +479,7 @@ func TestListPolicyPages(t *testing.T) {
 			t.Errorf("total count: got %d", *page.TotalCount)
 		}
 		for _, r := range page.Items {
-			names = append(names, r.Name)
+			names = append(names, r.Description)
 		}
 		if !page.HasNextPage {
 			break
@@ -329,7 +506,7 @@ func TestListPolicyLimits(t *testing.T) {
 // Listing carries no action, as the real rule summary carries no controls.
 func TestListPolicyLeavesContentToGetRule(t *testing.T) {
 	c := newClient(t)
-	id := mustRule(t, c, "a", nil)
+	id := mustRule(t, c, "a", "")
 	raw, _ := json.Marshal(rows(t, c)[0])
 	if strings.Contains(string(raw), "allow") {
 		t.Errorf("listing row carries the action: %s", raw)
@@ -345,7 +522,7 @@ func TestListPolicyLeavesContentToGetRule(t *testing.T) {
 func TestPersistsAcrossClients(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "data.json")
 	c1, _ := mockapi.New(mockapi.Options{DataFile: file})
-	if _, err := c1.CreateRule(pol, mockapi.RuleInput{Name: "a", Action: "allow"}, nil); err != nil {
+	if _, err := c1.CreateRule(pol, mockapi.RuleInput{Description: "a", Action: "allow"}, ""); err != nil {
 		t.Fatal(err)
 	}
 	c2, _ := mockapi.New(mockapi.Options{DataFile: file})
@@ -353,8 +530,52 @@ func TestPersistsAcrossClients(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(p.Items) != 1 || p.Items[0].Rule.Name != "a" {
+	if len(p.Items) != 1 || p.Items[0].Description != "a" {
 		t.Errorf("got %+v", p.Items)
+	}
+}
+
+// The file holds what the API holds: one flat list per policy, each item with
+// its position, a rule pointing at its section, and no names.
+func TestStoredShape(t *testing.T) {
+	e := newEnv(t)
+	mustRule(t, e.Client, "a", "")
+	s := mustSection(t, e.Client, "S")
+	mustRule(t, e.Client, "x", s)
+	mustRule(t, e.Client, "b", "")
+
+	raw, err := os.ReadFile(e.file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Policies map[string]struct {
+			Items []map[string]any `json:"items"`
+		} `json:"policies"`
+	}
+	if err := json.Unmarshal(raw, &file); err != nil {
+		t.Fatal(err)
+	}
+	items := file.Policies[pol].Items
+	if len(items) != 4 {
+		t.Fatalf("got %s", raw)
+	}
+	for i, it := range items {
+		if it["position"] != float64(i) {
+			t.Errorf("item %d: position %v", i, it["position"])
+		}
+		for _, banned := range []string{"name", "rules", "rule", "section"} {
+			if _, ok := it[banned]; ok {
+				t.Errorf("item %d has a %q field: %v", i, banned, it)
+			}
+		}
+		if _, ok := it["description"]; !ok {
+			t.Errorf("item %d has no description: %v", i, it)
+		}
+		_, hasSection := it["sectionId"]
+		if hasSection != (i == 2) {
+			t.Errorf("item %d: sectionId is only on the rule inside the section: %v", i, it)
+		}
 	}
 }
 
@@ -362,17 +583,18 @@ func TestConcurrentWriteRejected(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "data.json")
 	slow, _ := mockapi.New(mockapi.Options{DataFile: file, WriteDelay: 300 * time.Millisecond})
 	fast, _ := mockapi.New(mockapi.Options{DataFile: file})
+	in := func(d string) mockapi.RuleInput { return mockapi.RuleInput{Description: d, Action: "allow"} }
 
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		if _, err := slow.CreateRule(pol, mockapi.RuleInput{Name: "slow", Action: "allow"}, nil); err != nil {
+		if _, err := slow.CreateRule(pol, in("slow"), ""); err != nil {
 			t.Errorf("first writer: %v", err)
 		}
 	}()
 	time.Sleep(100 * time.Millisecond)
-	_, err := fast.CreateRule(pol, mockapi.RuleInput{Name: "fast", Action: "allow"}, nil)
+	_, err := fast.CreateRule(pol, in("fast"), "")
 	wg.Wait()
 	if !errors.Is(err, mockapi.ErrConcurrentWrite) {
 		t.Fatalf("a write during another write to the same policy must be rejected, got %v", err)
@@ -383,10 +605,10 @@ func TestConcurrentWriteRejected(t *testing.T) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		_, _ = other.CreateRule(pol, mockapi.RuleInput{Name: "slow2", Action: "allow"}, nil)
+		_, _ = other.CreateRule(pol, in("slow2"), "")
 	}()
 	time.Sleep(100 * time.Millisecond)
-	if _, err := fast.CreateRule("another-policy", mockapi.RuleInput{Name: "x", Action: "allow"}, nil); err != nil {
+	if _, err := fast.CreateRule("another-policy", in("x"), ""); err != nil {
 		t.Errorf("another policy must not be blocked: %v", err)
 	}
 	if _, err := fast.ListPolicy(pol, "", 0); err != nil {
@@ -399,14 +621,15 @@ func TestAllowConcurrentWrites(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "data.json")
 	slow, _ := mockapi.New(mockapi.Options{DataFile: file, WriteDelay: 300 * time.Millisecond, AllowConcurrentWrites: true})
 	fast, _ := mockapi.New(mockapi.Options{DataFile: file, AllowConcurrentWrites: true})
+	in := func(d string) mockapi.RuleInput { return mockapi.RuleInput{Description: d, Action: "allow"} }
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		_, _ = slow.CreateRule(pol, mockapi.RuleInput{Name: "slow", Action: "allow"}, nil)
+		_, _ = slow.CreateRule(pol, in("slow"), "")
 	}()
 	time.Sleep(100 * time.Millisecond)
-	if _, err := fast.CreateRule(pol, mockapi.RuleInput{Name: "fast", Action: "allow"}, nil); err != nil {
+	if _, err := fast.CreateRule(pol, in("fast"), ""); err != nil {
 		t.Errorf("got %v", err)
 	}
 	wg.Wait()
@@ -416,22 +639,20 @@ func TestAllowConcurrentWrites(t *testing.T) {
 	}
 }
 
-func TestCallLogTagsTiers(t *testing.T) {
+func TestCallLog(t *testing.T) {
 	dir := t.TempDir()
 	logFile := filepath.Join(dir, "calls.log")
-	c, _ := mockapi.New(mockapi.Options{DataFile: filepath.Join(dir, "data.json"), CallLog: logFile, Extensions: []mockapi.Extension{mockapi.ExtPositions}})
-	_, _ = c.CreateRule(pol, mockapi.RuleInput{Name: "a", Action: "allow"}, nil)
-	p := int64(10)
-	_, _ = c.CreateRuleAt("positioned", mockapi.RuleInput{Name: "b", Action: "allow"}, "", &p)
+	c, _ := mockapi.New(mockapi.Options{DataFile: filepath.Join(dir, "data.json"), CallLog: logFile})
+	r, _ := c.CreateRule(pol, mockapi.RuleInput{Description: "a", Action: "allow"}, "")
+	_ = c.ReorderPolicy(pol, []mockapi.PositionEntry{ruleEnt(r.ID, "")})
 
 	raw, err := os.ReadFile(logFile)
 	if err != nil {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(lines) != 2 ||
-		!strings.Contains(lines[0], `"op":"CreateRule"`) || !strings.Contains(lines[0], `"tier":"core"`) ||
-		!strings.Contains(lines[1], `"op":"CreateRuleAt"`) || !strings.Contains(lines[1], `"tier":"extension"`) {
+	if len(lines) != 2 || !strings.Contains(lines[0], `"op":"CreateRule"`) || !strings.Contains(lines[1], `"op":"ReorderPolicy"`) ||
+		strings.Contains(string(raw), "tier") {
 		t.Errorf("got:\n%s", raw)
 	}
 }

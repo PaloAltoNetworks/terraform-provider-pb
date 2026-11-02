@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Package mockapi is an in-process stand-in for the policy API, persisted to a
-// local JSON file. Its core tier mirrors what the real API does today; its
-// extension tier adds what some PoC options need and the real API lacks. Every
-// call is tagged with its tier in the call log, which is the evidence for
-// "works with today's API".
+// local JSON file. It is shaped like the real API: rules and sections have no
+// name, only a description, and a policy is one flat list of them in
+// evaluation order, each with a stored position.
 package mockapi
 
 // Item types, spelled as the real API spells them.
@@ -14,66 +13,35 @@ const (
 	TypeSection = "Section"
 )
 
-// Ordering is how a policy keeps its order. Manual is today's API: order is
-// changed only by moves. Position is the extension: every item carries a
-// stored sparse number and each container is kept sorted by it.
-type Ordering string
-
-const (
-	OrderingManual   Ordering = "manual"
-	OrderingPosition Ordering = "position"
-)
-
-type Rule struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description,omitempty"`
-	Enabled     bool   `json:"enabled"`
-	Action      string `json:"action"`
-	// Only set when the policy uses OrderingPosition.
-	Position *int64 `json:"position,omitempty"`
-}
-
-type Section struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description,omitempty"`
-	Position    *int64 `json:"position,omitempty"`
-	Rules       []Rule `json:"rules"`
-}
-
-// Item is one top-level entry: exactly one of Rule or Section is set.
+// Item is a rule or a section: both are siblings in the one list a policy
+// stores. Position is the item's index in that list, so positions are always
+// 0, 1, 2... with no gaps, and a section's rules follow it directly:
+//
+//	0 rule    "allow admins"
+//	1 section "engineering"
+//	2 rule    "github"          sectionId = the section above
+//	3 rule    "ssh bastion"     sectionId = the section above
+//	4 rule    "default deny"    top level again
 type Item struct {
-	Type    string   `json:"type"`
-	Rule    *Rule    `json:"rule,omitempty"`
-	Section *Section `json:"section,omitempty"`
+	Type        string `json:"type"`
+	ID          string `json:"id"`
+	Position    int    `json:"position"`
+	Description string `json:"description"`
+	// Rules only. Empty for a rule at the top level.
+	SectionID string `json:"sectionId,omitempty"`
+	// Rules only.
+	Enabled *bool  `json:"enabled,omitempty"`
+	Action  string `json:"action,omitempty"`
 }
 
-func (it Item) ID() string {
-	if it.Section != nil {
-		return it.Section.ID
-	}
-	return it.Rule.ID
-}
+func (it Item) IsRule() bool { return it.Type == TypeRule }
 
-func (it Item) Name() string {
-	if it.Section != nil {
-		return it.Section.Name
-	}
-	return it.Rule.Name
-}
-
-func (it Item) position() *int64 {
-	if it.Section != nil {
-		return it.Section.Position
-	}
-	return it.Rule.Position
-}
+// IsEnabled is false for anything but an enabled rule.
+func (it Item) IsEnabled() bool { return it.Enabled != nil && *it.Enabled }
 
 type Policy struct {
-	Name     string   `json:"name"`
-	Ordering Ordering `json:"ordering"`
-	Items    []Item   `json:"items"`
+	Name  string `json:"name"`
+	Items []Item `json:"items"`
 }
 
 // The whole data file.
@@ -82,62 +50,39 @@ type state struct {
 }
 
 type RuleInput struct {
-	Name        string
 	Description string
 	Enabled     bool
 	Action      string
 }
 
 type SectionInput struct {
-	Name        string
 	Description string
 }
 
-// Where is the placement keyword of a move or a create, as in the real API.
-type Where string
-
-const (
-	Top    Where = "top"
-	Bottom Where = "bottom"
-	Before Where = "before"
-	After  Where = "after"
-)
-
-// Placement says where an item goes in a manually ordered policy. SectionID ""
-// is the top level. Anchor is required for Before/After and must already be in
-// the target container.
-type Placement struct {
-	Where     Where
-	Anchor    string
+// PositionEntry is one item of a policy reorder, shaped like an entry of the
+// real API's positions request. SectionID is the section above a rule that sits
+// in one, and is empty for a section and for a rule at the top level.
+type PositionEntry struct {
+	Type      string
+	ID        string
 	SectionID string
 }
 
-// Move is one entry of an atomic batch. The subject's type is inferred.
-type Move struct {
-	Subject string
-	Target  Placement
-}
-
-// OrderEntry is one row of the flat policy listing, shaped like an item of the
-// real GetSecurityPolicy response (RestrictedPolicyItem): sections and rules in
-// one ordered list, each rule pointing at its section. Index runs 1..N across
-// the whole policy, sections and their rules included (the real API calls it
-// "position").
+// OrderEntry is one row of the policy listing, shaped like an item of the real
+// GetSecurityPolicy response (RestrictedPolicyItem): sections and rules in one
+// list, each rule pointing at its section.
 //
 // Like the real rule summary, a row carries no action: reading that takes a
 // GetRule per rule.
 type OrderEntry struct {
 	Type        string `json:"type"`
 	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description,omitempty"`
-	Index       int    `json:"index"`
+	Description string `json:"description"`
+	Position    int    `json:"position"`
 	// Rules only. The real API reports it as mode active/disabled.
 	Enabled *bool `json:"enabled,omitempty"`
 	// Rules only; "" at the top level.
 	SectionID string `json:"section_id,omitempty"`
-	// The stored sparse position. Only set with ExtPositions.
-	Position *int64 `json:"position,omitempty"`
 }
 
 // Page is one page of ListPolicy, with the real API's pageInfo fields.
@@ -149,16 +94,4 @@ type Page struct {
 	// Total number of rows across all pages. Set on the first page only, as
 	// the real API does by default.
 	TotalCount *int
-}
-
-// RuleView is a rule plus where it currently sits.
-type RuleView struct {
-	Rule
-	SectionID string
-	Index     int
-}
-
-type SectionView struct {
-	Section
-	Index int
 }

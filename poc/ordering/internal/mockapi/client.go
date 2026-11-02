@@ -12,27 +12,10 @@ import (
 	"time"
 )
 
-// Extension is a capability the real API does not have.
-type Extension string
-
-const (
-	// Stored sparse position per item, each container kept sorted by it.
-	ExtPositions Extension = "positions"
-	// Deleting a non-empty section moves its rules to the top level first.
-	ExtReleaseSectionRules Extension = "release-section-rules"
-	// One atomic call replacing the whole tree of a manually ordered policy.
-	ExtReplacePolicy Extension = "replace-policy"
-)
-
-func KnownExtensions() []Extension {
-	return []Extension{ExtPositions, ExtReleaseSectionRules, ExtReplacePolicy}
-}
-
 type Options struct {
 	// Path of the JSON file holding every policy. Lock files sit beside it.
-	DataFile   string
-	Extensions []Extension
-	// Optional JSON-lines file; one line per call, tagged with its tier.
+	DataFile string
+	// Optional JSON-lines file; one line per call.
 	CallLog string
 	// Simulated server time per write, held while the policy is locked. Makes
 	// concurrent-write rejections observable, as they are on the real API.
@@ -48,57 +31,29 @@ type Options struct {
 
 type Client struct {
 	opts Options
-	ext  map[Extension]bool
 }
 
 func New(opts Options) (*Client, error) {
 	if opts.DataFile == "" {
 		return nil, fmt.Errorf("%w: data file is required", ErrInvalid)
 	}
-	known := map[Extension]bool{}
-	for _, e := range KnownExtensions() {
-		known[e] = true
-	}
-	ext := map[Extension]bool{}
-	for _, e := range opts.Extensions {
-		if !known[e] {
-			return nil, fmt.Errorf("%w: unknown extension %q, known: %v", ErrInvalid, e, KnownExtensions())
-		}
-		ext[e] = true
-	}
-	return &Client{opts: opts, ext: ext}, nil
+	return &Client{opts: opts}, nil
 }
-
-func (c *Client) Enabled(e Extension) bool { return c.ext[e] }
-
-func (c *Client) requireExt(e Extension) error {
-	if !c.ext[e] {
-		return fmt.Errorf("%w: %q (the real API has no equivalent)", ErrExtensionDisabled, e)
-	}
-	return nil
-}
-
-// Tier of a call, as recorded in the call log.
-const (
-	tierCore      = "core"
-	tierExtension = "extension"
-)
 
 type callRecord struct {
 	Time   string `json:"time"`
 	Op     string `json:"op"`
 	Policy string `json:"policy"`
-	Tier   string `json:"tier"`
 	OK     bool   `json:"ok"`
 	Error  string `json:"error,omitempty"`
 }
 
 // Best effort: a logging failure must never fail the call it describes.
-func (c *Client) record(op, policy, tier string, err error) {
+func (c *Client) record(op, policy string, err error) {
 	if c.opts.CallLog == "" {
 		return
 	}
-	rec := callRecord{Time: time.Now().UTC().Format(time.RFC3339Nano), Op: op, Policy: policy, Tier: tier, OK: err == nil}
+	rec := callRecord{Time: time.Now().UTC().Format(time.RFC3339Nano), Op: op, Policy: policy, OK: err == nil}
 	if err != nil {
 		rec.Error = err.Error()
 	}
@@ -124,15 +79,14 @@ func (c *Client) ListPolicies() ([]string, error) {
 		return nil
 	})
 	sort.Strings(names)
-	c.record("ListPolicies", "", tierCore, err)
+	c.record("ListPolicies", "", err)
 	return names, err
 }
 
-// Snapshot returns a copy of the stored tree. It is NOT an API call: the real
-// API has no single read of a whole policy, so a provider must use ListPolicy
-// and GetRule. Snapshot exists for tests and pocctl to inspect the mock's
-// storage directly, and is not recorded in the call log. A policy nobody wrote
-// to yet is empty and manually ordered, as a fresh tenant policy is.
+// Snapshot returns a copy of the stored items. It is NOT an API call: a
+// provider must use ListPolicy and GetRule. Snapshot exists for tests and pocctl
+// to inspect the mock's storage directly, and is not recorded in the call log. A
+// policy nobody wrote to yet is empty, as a fresh tenant policy is.
 func (c *Client) Snapshot(policy string) (Policy, error) {
 	var out Policy
 	err := c.read(func(s *state) error {
@@ -173,7 +127,7 @@ func (c *Client) ListPolicy(policy, cursor string, limit int) (Page, error) {
 			}
 			offset = n
 		}
-		rows := flatten(s.policy(policy))
+		rows := rowsOf(s.policy(policy))
 		if cursor == "" {
 			total := len(rows)
 			out.TotalCount = &total
@@ -189,28 +143,16 @@ func (c *Client) ListPolicy(policy, cursor string, limit int) (Page, error) {
 		}
 		return nil
 	})
-	c.record("ListPolicy", policy, tierCore, err)
+	c.record("ListPolicy", policy, err)
 	return out, err
 }
 
-func flatten(p *Policy) []OrderEntry {
-	out := []OrderEntry{}
-	idx := 0
-	rule := func(r Rule, sectionID string) OrderEntry {
-		idx++
-		enabled := r.Enabled
-		return OrderEntry{Type: TypeRule, ID: r.ID, Name: r.Name, Description: r.Description, Index: idx, Enabled: &enabled, SectionID: sectionID, Position: r.Position}
-	}
-	for _, it := range p.Items {
-		if it.Section != nil {
-			idx++
-			out = append(out, OrderEntry{Type: TypeSection, ID: it.Section.ID, Name: it.Section.Name, Description: it.Section.Description, Index: idx, Position: it.Section.Position})
-			for _, r := range it.Section.Rules {
-				out = append(out, rule(r, it.Section.ID))
-			}
-			continue
-		}
-		out = append(out, rule(*it.Rule, ""))
+// rowsOf is the listing of a policy: its items, without a rule's action.
+func rowsOf(p *Policy) []OrderEntry {
+	out := make([]OrderEntry, len(p.Items))
+	for i, it := range p.Items {
+		out[i] = OrderEntry{Type: it.Type, ID: it.ID, Description: it.Description, Position: it.Position,
+			Enabled: it.Enabled, SectionID: it.SectionID}
 	}
 	return out
 }

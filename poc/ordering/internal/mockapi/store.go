@@ -68,6 +68,12 @@ func (c *Client) write(policy string, fn func(*state) error) error {
 	if err := fn(s); err != nil {
 		return err
 	}
+	if p, ok := s.Policies[policy]; ok {
+		p.renumber()
+		if err := p.checkInvariants(); err != nil {
+			return fmt.Errorf("mock API bug, refusing to save policy %q: %w", policy, err)
+		}
+	}
 	return save(c.opts.DataFile, s)
 }
 
@@ -131,19 +137,19 @@ func save(path string, s *state) error {
 	return os.Rename(tmp.Name(), path)
 }
 
-// policy returns the named policy, or an empty manual one that is not stored.
+// policy returns the named policy, or an empty one that is not stored.
 func (s *state) policy(name string) *Policy {
 	if p, ok := s.Policies[name]; ok {
 		return p
 	}
-	return &Policy{Name: name, Ordering: OrderingManual, Items: []Item{}}
+	return &Policy{Name: name, Items: []Item{}}
 }
 
 // writable returns the named policy, creating it on first write.
 func (s *state) writable(name string) *Policy {
 	p, ok := s.Policies[name]
 	if !ok {
-		p = &Policy{Name: name, Ordering: OrderingManual, Items: []Item{}}
+		p = &Policy{Name: name, Items: []Item{}}
 		s.Policies[name] = p
 	}
 	return p

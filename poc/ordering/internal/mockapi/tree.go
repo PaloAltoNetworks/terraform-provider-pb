@@ -3,158 +3,118 @@
 
 package mockapi
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
-// Tree surgery shared by the core and extension operations. A container is the
-// top level (section == -1) or one section, addressed by its top-level index.
+// Surgery on a policy's flat item list. The two things that must hold after
+// every write are checked by checkInvariants: positions are the indexes, and a
+// section's rules follow it directly.
 
-type loc struct {
-	section int
-	idx     int
-}
-
-const topLevel = -1
-
-func (p *Policy) locate(id string) (loc, bool) {
+func (p *Policy) indexOf(id string) int {
 	for i, it := range p.Items {
-		if it.ID() == id {
-			return loc{section: topLevel, idx: i}, true
-		}
-		if it.Section != nil {
-			for j, r := range it.Section.Rules {
-				if r.ID == id {
-					return loc{section: i, idx: j}, true
-				}
-			}
+		if it.ID == id {
+			return i
 		}
 	}
-	return loc{}, false
+	return -1
 }
 
+// sectionIndex is the index of the section with this id, or -1 if there is no
+// such section (a rule with this id is not one).
 func (p *Policy) sectionIndex(id string) int {
+	if i := p.indexOf(id); i >= 0 && p.Items[i].Type == TypeSection {
+		return i
+	}
+	return -1
+}
+
+// ruleIndex is the index of the rule with this id, or -1.
+func (p *Policy) ruleIndex(id string) int {
+	if i := p.indexOf(id); i >= 0 && p.Items[i].IsRule() {
+		return i
+	}
+	return -1
+}
+
+// sectionEnd is the index just after the last rule of the section at index si:
+// where one more rule of the section goes.
+func (p *Policy) sectionEnd(si int) int {
+	i := si + 1
+	for i < len(p.Items) && p.Items[i].SectionID == p.Items[si].ID {
+		i++
+	}
+	return i
+}
+
+func (p *Policy) insertAt(i int, it Item) {
+	p.Items = append(p.Items, Item{})
+	copy(p.Items[i+1:], p.Items[i:])
+	p.Items[i] = it
+}
+
+func (p *Policy) removeAt(i int) Item {
+	it := p.Items[i]
+	p.Items = append(p.Items[:i], p.Items[i+1:]...)
+	return it
+}
+
+// renumber makes every position its item's index.
+func (p *Policy) renumber() {
+	for i := range p.Items {
+		p.Items[i].Position = i
+	}
+}
+
+// checkInvariants fails if the stored list breaks what the API promises: a
+// position that is not the index, an id used twice, or a rule whose sectionId
+// is not the section directly above its run of rules. It runs before every save,
+// so a bug in the mock can never persist a file the real API could not hold.
+func (p *Policy) checkInvariants() error {
+	seen := map[string]bool{}
+	open := ""
 	for i, it := range p.Items {
-		if it.Section != nil && it.Section.ID == id {
-			return i
+		if seen[it.ID] {
+			return fmt.Errorf("item %q is in the policy twice", it.ID)
+		}
+		seen[it.ID] = true
+		if it.Position != i {
+			return fmt.Errorf("item %q is at index %d but has position %d", it.ID, i, it.Position)
+		}
+		switch it.Type {
+		case TypeSection:
+			if it.SectionID != "" {
+				return fmt.Errorf("section %q has a sectionId: sections cannot nest", it.ID)
+			}
+			open = it.ID
+		case TypeRule:
+			if it.SectionID == "" {
+				open = ""
+				continue
+			}
+			if it.SectionID != open {
+				return fmt.Errorf("rule %q says it is in section %q, which is not directly above it", it.ID, it.SectionID)
+			}
+		default:
+			return fmt.Errorf("item %q has unknown type %q", it.ID, it.Type)
 		}
 	}
-	return -1
-}
-
-func (p *Policy) at(l loc) Item {
-	if l.section == topLevel {
-		return p.Items[l.idx]
-	}
-	r := p.Items[l.section].Section.Rules[l.idx]
-	return Item{Type: TypeRule, Rule: &r}
-}
-
-// take removes the item and returns it. Indexes after it shift down.
-func (p *Policy) take(l loc) Item {
-	if l.section == topLevel {
-		it := p.Items[l.idx]
-		p.Items = append(p.Items[:l.idx:l.idx], p.Items[l.idx+1:]...)
-		return it
-	}
-	s := p.Items[l.section].Section
-	r := s.Rules[l.idx]
-	s.Rules = append(s.Rules[:l.idx:l.idx], s.Rules[l.idx+1:]...)
-	return Item{Type: TypeRule, Rule: &r}
-}
-
-func (p *Policy) put(section, idx int, it Item) {
-	if section == topLevel {
-		p.Items = append(p.Items[:idx:idx], append([]Item{it}, p.Items[idx:]...)...)
-		return
-	}
-	s := p.Items[section].Section
-	s.Rules = append(s.Rules[:idx:idx], append([]Rule{*it.Rule}, s.Rules[idx:]...)...)
-}
-
-func (p *Policy) containerLen(section int) int {
-	if section == topLevel {
-		return len(p.Items)
-	}
-	return len(p.Items[section].Section.Rules)
-}
-
-func (p *Policy) indexIn(section int, id string) int {
-	for i := 0; i < p.containerLen(section); i++ {
-		if p.at(loc{section: section, idx: i}).ID() == id {
-			return i
-		}
-	}
-	return -1
-}
-
-// containerOf resolves a section id ("" for the top level) to a container.
-func (p *Policy) containerOf(sectionID string) (int, error) {
-	if sectionID == "" {
-		return topLevel, nil
-	}
-	si := p.sectionIndex(sectionID)
-	if si < 0 {
-		return 0, fmt.Errorf("%w: section %q", ErrNotFound, sectionID)
-	}
-	return si, nil
-}
-
-func describeContainer(p *Policy, section int) string {
-	if section == topLevel {
-		return "the top level"
-	}
-	return fmt.Sprintf("section %q", p.Items[section].Section.Name)
-}
-
-// place inserts it according to a manual placement directive.
-func (p *Policy) place(it Item, target Placement) error {
-	section, err := p.containerOf(target.SectionID)
-	if err != nil {
-		return err
-	}
-	if section != topLevel && it.Section != nil {
-		return fmt.Errorf("%w: sections cannot be nested, so section %q cannot go into a section", ErrInvalid, it.Section.Name)
-	}
-
-	var idx int
-	switch target.Where {
-	case Top, "":
-		idx = 0
-	case Bottom:
-		idx = p.containerLen(section)
-	case Before, After:
-		if target.Anchor == "" {
-			return fmt.Errorf("%w: %q needs an anchor", ErrInvalid, target.Where)
-		}
-		if target.Anchor == it.ID() {
-			return fmt.Errorf("%w: %q cannot be anchored on itself", ErrInvalid, it.ID())
-		}
-		a := p.indexIn(section, target.Anchor)
-		if a < 0 {
-			return fmt.Errorf("%w: anchor %q is not in %s", ErrInvalid, target.Anchor, describeContainer(p, section))
-		}
-		idx = a
-		if target.Where == After {
-			idx = a + 1
-		}
-	default:
-		return fmt.Errorf("%w: unknown placement %q", ErrInvalid, target.Where)
-	}
-	p.put(section, idx, it)
 	return nil
 }
 
-func indexOf(p *Policy, id string) int {
-	for _, e := range flatten(p) {
-		if e.ID == id {
-			return e.Index
-		}
+// idList names at most a few ids, for an error message.
+func idList(ids []string) string {
+	const most = 5
+	if len(ids) > most {
+		return strings.Join(ids[:most], ", ") + fmt.Sprintf(" and %d more", len(ids)-most)
 	}
-	return 0
+	return strings.Join(ids, ", ")
 }
 
 func validateRule(in RuleInput) error {
-	if in.Name == "" {
-		return fmt.Errorf("%w: rule name is required", ErrInvalid)
+	if in.Description == "" {
+		return fmt.Errorf("%w: rule description is required", ErrInvalid)
 	}
 	if in.Action != "allow" && in.Action != "block" {
 		return fmt.Errorf("%w: rule action must be \"allow\" or \"block\", got %q", ErrInvalid, in.Action)
@@ -163,8 +123,8 @@ func validateRule(in RuleInput) error {
 }
 
 func validateSection(in SectionInput) error {
-	if in.Name == "" {
-		return fmt.Errorf("%w: section name is required", ErrInvalid)
+	if in.Description == "" {
+		return fmt.Errorf("%w: section description is required", ErrInvalid)
 	}
 	return nil
 }

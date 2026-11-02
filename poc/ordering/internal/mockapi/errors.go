@@ -10,17 +10,15 @@ import (
 
 // Sentinel errors; every returned error wraps one, so callers use errors.Is.
 var (
-	ErrNotFound          = errors.New("not found")
-	ErrInvalid           = errors.New("invalid request")
-	ErrConcurrentWrite   = errors.New("another write to this policy is in progress")
-	ErrSectionNotEmpty   = errors.New("section still has rules")
-	ErrPositionTaken     = errors.New("position already taken")
-	ErrExtensionDisabled = errors.New("extension not enabled")
-	ErrWrongOrdering     = errors.New("operation does not match the policy's ordering mode")
+	ErrNotFound        = errors.New("not found")
+	ErrInvalid         = errors.New("invalid request")
+	ErrConcurrentWrite = errors.New("another write to this policy is in progress")
+	ErrSectionNotEmpty = errors.New("section still has rules")
+	// ErrOrderMismatch means a reorder does not list exactly the items it must:
+	// one is missing or does not exist. After a concurrent write that is a
+	// stale order, which the caller can rebuild from a fresh read.
+	ErrOrderMismatch = errors.New("order does not match the policy's items")
 )
-
-// MaxMoves is the real API's cap on one atomic batch.
-const MaxMoves = 100
 
 // Crockford base32, the alphabet ULID-style ids use.
 const idAlphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"

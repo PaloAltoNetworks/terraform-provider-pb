@@ -5,214 +5,282 @@ package mockapi
 
 import "fmt"
 
-// Core tier: what the real API does today.
-
-func (c *Client) GetRule(policy, id string) (RuleView, error) {
-	var out RuleView
+func (c *Client) GetRule(policy, id string) (Item, error) {
+	var out Item
 	err := c.read(func(s *state) error {
 		p := s.policy(policy)
-		l, ok := p.locate(id)
-		if !ok || p.at(l).Rule == nil {
+		i := p.ruleIndex(id)
+		if i < 0 {
 			return fmt.Errorf("%w: rule %q", ErrNotFound, id)
 		}
-		out = RuleView{Rule: *p.at(l).Rule, Index: indexOf(p, id)}
-		if l.section != topLevel {
-			out.SectionID = p.Items[l.section].Section.ID
-		}
+		out = p.Items[i]
 		return nil
 	})
-	c.record("GetRule", policy, tierCore, err)
+	c.record("GetRule", policy, err)
 	return out, err
 }
 
-func (c *Client) GetSection(policy, id string) (SectionView, error) {
-	var out SectionView
+func (c *Client) GetSection(policy, id string) (Item, error) {
+	var out Item
 	err := c.read(func(s *state) error {
 		p := s.policy(policy)
-		si := p.sectionIndex(id)
-		if si < 0 {
+		i := p.sectionIndex(id)
+		if i < 0 {
 			return fmt.Errorf("%w: section %q", ErrNotFound, id)
 		}
-		sec := clonePolicy(&Policy{Items: []Item{p.Items[si]}}).Items[0].Section
-		out = SectionView{Section: *sec, Index: indexOf(p, id)}
+		out = p.Items[i]
 		return nil
 	})
-	c.record("GetSection", policy, tierCore, err)
+	c.record("GetSection", policy, err)
 	return out, err
 }
 
-// CreateRule adds a rule. With no placement it lands at the top of the policy,
-// as on the real API; a placement is the real API's create-time directive.
-func (c *Client) CreateRule(policy string, in RuleInput, at *Placement) (Rule, error) {
-	var out Rule
+// CreateRule adds a rule at the end of its container: the end of the policy for
+// sectionID "", else right after the last rule of that section. Creating never
+// reorders anything else; ReorderPolicy and ReorderSection do that.
+func (c *Client) CreateRule(policy string, in RuleInput, sectionID string) (Item, error) {
+	var out Item
 	err := c.write(policy, func(s *state) error {
 		if err := validateRule(in); err != nil {
 			return err
 		}
 		p := s.writable(policy)
-		if p.Ordering == OrderingPosition {
-			return fmt.Errorf("%w: policy %q orders by position; use CreateRuleAt", ErrWrongOrdering, policy)
+		at := len(p.Items)
+		if sectionID != "" {
+			si := p.sectionIndex(sectionID)
+			if si < 0 {
+				return fmt.Errorf("%w: section %q", ErrNotFound, sectionID)
+			}
+			at = p.sectionEnd(si)
 		}
-		out = Rule{ID: newRuleID(), Name: in.Name, Description: in.Description, Enabled: in.Enabled, Action: in.Action}
-		target := Placement{Where: Top}
-		if at != nil {
-			target = *at
-		}
-		return p.place(Item{Type: TypeRule, Rule: &out}, target)
+		enabled := in.Enabled
+		out = Item{Type: TypeRule, ID: newRuleID(), Position: at, Description: in.Description,
+			SectionID: sectionID, Enabled: &enabled, Action: in.Action}
+		p.insertAt(at, out)
+		return nil
 	})
-	c.record("CreateRule", policy, tierCore, err)
+	c.record("CreateRule", policy, err)
 	return out, err
 }
 
-func (c *Client) UpdateRule(policy, id string, in RuleInput) (Rule, error) {
-	var out Rule
+func (c *Client) UpdateRule(policy, id string, in RuleInput) (Item, error) {
+	var out Item
 	err := c.write(policy, func(s *state) error {
 		if err := validateRule(in); err != nil {
 			return err
 		}
 		p := s.writable(policy)
-		l, ok := p.locate(id)
-		if !ok || p.at(l).Rule == nil {
+		i := p.ruleIndex(id)
+		if i < 0 {
 			return fmt.Errorf("%w: rule %q", ErrNotFound, id)
 		}
-		r := ruleRef(p, l)
-		r.Name, r.Description, r.Enabled, r.Action = in.Name, in.Description, in.Enabled, in.Action
-		out = *r
+		enabled := in.Enabled
+		p.Items[i].Description, p.Items[i].Enabled, p.Items[i].Action = in.Description, &enabled, in.Action
+		out = p.Items[i]
 		return nil
 	})
-	c.record("UpdateRule", policy, tierCore, err)
+	c.record("UpdateRule", policy, err)
 	return out, err
 }
 
 func (c *Client) DeleteRule(policy, id string) error {
 	err := c.write(policy, func(s *state) error {
 		p := s.writable(policy)
-		l, ok := p.locate(id)
-		if !ok || p.at(l).Rule == nil {
+		i := p.ruleIndex(id)
+		if i < 0 {
 			return fmt.Errorf("%w: rule %q", ErrNotFound, id)
 		}
-		p.take(l)
+		p.removeAt(i)
 		return nil
 	})
-	c.record("DeleteRule", policy, tierCore, err)
+	c.record("DeleteRule", policy, err)
 	return err
 }
 
-// CreateSection adds an empty section, at the top unless placed.
-func (c *Client) CreateSection(policy string, in SectionInput, at *Placement) (Section, error) {
-	var out Section
+// CreateSection adds an empty section at the end of the policy.
+func (c *Client) CreateSection(policy string, in SectionInput) (Item, error) {
+	var out Item
 	err := c.write(policy, func(s *state) error {
 		if err := validateSection(in); err != nil {
 			return err
 		}
 		p := s.writable(policy)
-		if p.Ordering == OrderingPosition {
-			return fmt.Errorf("%w: policy %q orders by position; use CreateSectionAt", ErrWrongOrdering, policy)
-		}
-		out = Section{ID: newSectionID(), Name: in.Name, Description: in.Description, Rules: []Rule{}}
-		target := Placement{Where: Top}
-		if at != nil {
-			target = *at
-		}
-		sec := out
-		return p.place(Item{Type: TypeSection, Section: &sec}, target)
-	})
-	c.record("CreateSection", policy, tierCore, err)
-	return out, err
-}
-
-func (c *Client) UpdateSection(policy, id string, in SectionInput) (Section, error) {
-	var out Section
-	err := c.write(policy, func(s *state) error {
-		if err := validateSection(in); err != nil {
-			return err
-		}
-		p := s.writable(policy)
-		si := p.sectionIndex(id)
-		if si < 0 {
-			return fmt.Errorf("%w: section %q", ErrNotFound, id)
-		}
-		sec := p.Items[si].Section
-		sec.Name, sec.Description = in.Name, in.Description
-		out = *sec
+		out = Item{Type: TypeSection, ID: newSectionID(), Position: len(p.Items), Description: in.Description}
+		p.insertAt(len(p.Items), out)
 		return nil
 	})
-	c.record("UpdateSection", policy, tierCore, err)
+	c.record("CreateSection", policy, err)
 	return out, err
 }
 
-// DeleteSection fails while the section still holds rules, as the real API
-// does, unless ExtReleaseSectionRules is enabled: then its rules move to the
-// top level first, where the section was.
+func (c *Client) UpdateSection(policy, id string, in SectionInput) (Item, error) {
+	var out Item
+	err := c.write(policy, func(s *state) error {
+		if err := validateSection(in); err != nil {
+			return err
+		}
+		p := s.writable(policy)
+		i := p.sectionIndex(id)
+		if i < 0 {
+			return fmt.Errorf("%w: section %q", ErrNotFound, id)
+		}
+		p.Items[i].Description = in.Description
+		out = p.Items[i]
+		return nil
+	})
+	c.record("UpdateSection", policy, err)
+	return out, err
+}
+
+// DeleteSection fails while the section still holds rules, as the real API does.
 func (c *Client) DeleteSection(policy, id string) error {
-	tier := tierCore
 	err := c.write(policy, func(s *state) error {
 		p := s.writable(policy)
 		si := p.sectionIndex(id)
 		if si < 0 {
 			return fmt.Errorf("%w: section %q", ErrNotFound, id)
 		}
-		sec := p.take(loc{section: topLevel, idx: si}).Section
-		if len(sec.Rules) == 0 {
-			return nil
+		if n := p.sectionEnd(si) - si - 1; n > 0 {
+			return fmt.Errorf("%w: section %q holds %d rule(s); move or delete them first", ErrSectionNotEmpty, id, n)
 		}
-		if !c.Enabled(ExtReleaseSectionRules) {
-			return fmt.Errorf("%w: section %q holds %d rule(s); move or delete them first", ErrSectionNotEmpty, sec.Name, len(sec.Rules))
-		}
-		tier = tierExtension
-		releaseRules(p, si, sec.Rules)
+		p.removeAt(si)
 		return nil
 	})
-	c.record("DeleteSection", policy, tier, err)
+	c.record("DeleteSection", policy, err)
 	return err
 }
 
-func releaseRules(p *Policy, at int, rules []Rule) {
-	for i := range rules {
-		r := rules[i]
-		if p.Ordering == OrderingPosition {
-			n := nextPosition(p, topLevel)
-			r.Position = &n
-			p.put(topLevel, p.containerLen(topLevel), Item{Type: TypeRule, Rule: &r})
-			continue
-		}
-		p.put(topLevel, at+i, Item{Type: TypeRule, Rule: &r})
-	}
-	if p.Ordering == OrderingPosition {
-		sortContainer(p, topLevel)
-	}
-}
-
-// Move applies the batch in order and atomically: if any move fails, none of
-// them is kept. A section moved carries its rules with it.
-func (c *Client) Move(policy string, moves []Move) error {
+// ReorderPolicy sets the order of the whole policy, and which section each rule
+// is in, from one list. The list must hold every item of the policy exactly once
+// and nothing else, and it must be a valid tree: a section's rules come directly
+// after it, each naming it in sectionId. Anything else is rejected and nothing
+// changes.
+func (c *Client) ReorderPolicy(policy string, entries []PositionEntry) error {
 	err := c.write(policy, func(s *state) error {
-		if len(moves) > MaxMoves {
-			return fmt.Errorf("%w: %d moves, the limit is %d per request", ErrInvalid, len(moves), MaxMoves)
-		}
 		p := s.writable(policy)
-		if p.Ordering == OrderingPosition {
-			return fmt.Errorf("%w: policy %q orders by position; set positions instead of moving", ErrWrongOrdering, policy)
+		items, err := reordered(p, entries)
+		if err != nil {
+			return err
 		}
-		for i, m := range moves {
-			l, ok := p.locate(m.Subject)
-			if !ok {
-				return fmt.Errorf("%w: move %d: item %q", ErrNotFound, i+1, m.Subject)
-			}
-			if err := p.place(p.take(l), m.Target); err != nil {
-				return fmt.Errorf("move %d: %w", i+1, err)
-			}
-		}
+		p.Items = items
 		return nil
 	})
-	c.record("Move", policy, tierCore, err)
+	c.record("ReorderPolicy", policy, err)
 	return err
 }
 
-// ruleRef points at the stored rule so it can be edited in place.
-func ruleRef(p *Policy, l loc) *Rule {
-	if l.section == topLevel {
-		return p.Items[l.idx].Rule
+func reordered(p *Policy, entries []PositionEntry) ([]Item, error) {
+	byID := make(map[string]Item, len(p.Items))
+	for _, it := range p.Items {
+		byID[it.ID] = it
 	}
-	return &p.Items[l.section].Section.Rules[l.idx]
+
+	listed := make(map[string]bool, len(entries))
+	var unknown []string
+	for _, e := range entries {
+		if listed[e.ID] {
+			return nil, fmt.Errorf("%w: %q is listed twice", ErrInvalid, e.ID)
+		}
+		listed[e.ID] = true
+		if _, ok := byID[e.ID]; !ok {
+			unknown = append(unknown, e.ID)
+		}
+	}
+	var missing []string
+	for _, it := range p.Items {
+		if !listed[it.ID] {
+			missing = append(missing, it.ID)
+		}
+	}
+	if len(unknown) > 0 || len(missing) > 0 {
+		return nil, fmt.Errorf("%w: the policy has %d items and the list names %d; not in the policy: [%s]; missing from the list: [%s]",
+			ErrOrderMismatch, len(p.Items), len(entries), idList(unknown), idList(missing))
+	}
+
+	out := make([]Item, 0, len(entries))
+	open := ""
+	for i, e := range entries {
+		it := byID[e.ID]
+		if e.Type != it.Type {
+			return nil, fmt.Errorf("%w: entry %d: %q is a %s, not a %s", ErrInvalid, i, e.ID, it.Type, e.Type)
+		}
+		if it.Type == TypeSection {
+			if e.SectionID != "" {
+				return nil, fmt.Errorf("%w: entry %d: section %q cannot be in a section", ErrInvalid, i, e.ID)
+			}
+			open = it.ID
+		} else {
+			if e.SectionID != "" && e.SectionID != open {
+				return nil, fmt.Errorf("%w: entry %d: rule %q is in section %q, which does not directly precede it",
+					ErrInvalid, i, e.ID, e.SectionID)
+			}
+			if e.SectionID == "" {
+				open = ""
+			}
+			it.SectionID = e.SectionID
+		}
+		out = append(out, it)
+	}
+	return out, nil
+}
+
+// ReorderSection sets the rules of one section and their order. Every rule the
+// section holds must be listed. A listed rule that is somewhere else, at the top
+// level or in another section, moves into this one. Rules go right after the
+// section, in the order given.
+func (c *Client) ReorderSection(policy, sectionID string, ruleIDs []string) error {
+	err := c.write(policy, func(s *state) error {
+		p := s.writable(policy)
+		if p.sectionIndex(sectionID) < 0 {
+			return fmt.Errorf("%w: section %q", ErrNotFound, sectionID)
+		}
+		listed := make(map[string]bool, len(ruleIDs))
+		for _, id := range ruleIDs {
+			i := p.indexOf(id)
+			switch {
+			case i < 0:
+				return fmt.Errorf("%w: rule %q", ErrNotFound, id)
+			case !p.Items[i].IsRule():
+				return fmt.Errorf("%w: %q is a section; only rules go in a section", ErrInvalid, id)
+			case listed[id]:
+				return fmt.Errorf("%w: %q is listed twice", ErrInvalid, id)
+			}
+			listed[id] = true
+		}
+		var missing []string
+		for _, it := range p.Items {
+			if it.SectionID == sectionID && !listed[it.ID] {
+				missing = append(missing, it.ID)
+			}
+		}
+		if len(missing) > 0 {
+			return fmt.Errorf("%w: section %q holds rules the list leaves out: [%s]", ErrOrderMismatch, sectionID, idList(missing))
+		}
+
+		moving := make(map[string]Item, len(ruleIDs))
+		var rest []Item
+		for _, it := range p.Items {
+			if listed[it.ID] {
+				moving[it.ID] = it
+				continue
+			}
+			rest = append(rest, it)
+		}
+		items := make([]Item, 0, len(p.Items))
+		for _, it := range rest {
+			items = append(items, it)
+			if it.ID != sectionID {
+				continue
+			}
+			for _, id := range ruleIDs {
+				r := moving[id]
+				r.SectionID = sectionID
+				items = append(items, r)
+			}
+		}
+		p.Items = items
+		return nil
+	})
+	c.record("ReorderSection", policy, err)
+	return err
 }
