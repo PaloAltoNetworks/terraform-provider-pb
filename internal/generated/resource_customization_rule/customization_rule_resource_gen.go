@@ -1958,7 +1958,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Desktop or mobile site overrides for selected domains.",
 								MarkdownDescription: "Desktop or mobile site overrides for selected domains.",
 								Validators: []validator.List{
-									listvalidator.SizeBetween(1, 1000),
+									listvalidator.SizeAtMost(1000),
 								},
 							},
 						},

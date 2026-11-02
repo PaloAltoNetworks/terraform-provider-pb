@@ -26,7 +26,7 @@ export PATH="$HOME/go/bin:$PATH"
 # number each step prints is derived from a running counter, so steps never need
 # renumbering by hand. A mismatch between TOTAL_STEPS and the number of step()
 # calls is caught at the end.
-TOTAL_STEPS=19
+TOTAL_STEPS=20
 STEP=0
 step() {
   STEP=$((STEP + 1))
@@ -86,7 +86,11 @@ step "flatten saas urls to a list of strings…"
 
 step "give untyped properties a concrete type…"
 # Same failure mode for a property with no `type` (Chromium policy values).
-"$PY" "$TRANSFORMS/type_untyped.py" "$TMP/spec-urls.json" "$TMP/spec-ready.json"
+"$PY" "$TRANSFORMS/type_untyped.py" "$TMP/spec-urls.json" "$TMP/spec-typed.json"
+
+step "allow an empty request_desktop_mobile_site.rules…"
+# The spec says at least one rule; the API accepts and returns [].
+"$PY" "$TRANSFORMS/allow_empty_request_desktop_mobile_site_rules.py" "$TMP/spec-typed.json" "$TMP/spec-ready.json"
 
 step "tfplugingen-openapi → ${IR}…"
 tfplugingen-openapi generate --config generator_config.yml --output "$IR" "$TMP/spec-ready.json"
