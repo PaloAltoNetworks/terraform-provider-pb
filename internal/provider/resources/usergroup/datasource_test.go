@@ -9,11 +9,37 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
+
+func TestDataSourceSchema(t *testing.T) {
+	t.Parallel()
+
+	var resp datasource.SchemaResponse
+	(&DataSource{}).Schema(context.Background(), datasource.SchemaRequest{}, &resp)
+	attrs := resp.Schema.Attributes
+
+	if id := attrs["id"]; id == nil || !id.IsRequired() {
+		t.Error("id must be Required: it is the lookup key")
+	}
+	for _, name := range []string{"name", "user_ids"} {
+		if a := attrs[name]; a == nil || !a.IsComputed() || a.IsRequired() || a.IsOptional() {
+			t.Errorf("%s must be Computed only: the server owns it", name)
+		}
+	}
+	if _, ok := attrs["user_ids"].(schema.SetAttribute); !ok {
+		t.Errorf("user_ids is %T, want a set: the server returns members in its own order", attrs["user_ids"])
+	}
+	for _, name := range []string{"created_at", "last_updated"} {
+		if _, ok := attrs[name]; ok {
+			t.Errorf("%s is in the data source schema: it must stay in generator_config.yml ignores", name)
+		}
+	}
+}
 
 func TestDataSourceStateFromAPI(t *testing.T) {
 	t.Parallel()

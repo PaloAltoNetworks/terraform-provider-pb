@@ -16,7 +16,7 @@ A local group of Prisma Browser users, which rules can reference by `id`.
 | `client.go` | the HTTP calls; `GetGroup` reads the group alone, `Read` adds its members |
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan` and `UpdateBodyFromPlan`: planned model → requests |
-| `state.go` | `StateFromAPI`: response → state |
+| `state.go` | `StateFromAPI` and `DataSourceStateFromAPI`: response → state, sharing `memberSet` |
 | `errors.go` | `explain()`: adds a hint to the API's vague 400 messages |
 | `resource.go` | the definition of the resource: its lifecycle, sequencing the calls |
 | `datasource.go` | the singular data source |
