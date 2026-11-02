@@ -17,6 +17,7 @@ import (
 // The data source reads a group by the id the resource just assigned.
 func TestAccUserGroupDataSource_byID(t *testing.T) {
 	name := acctest.RandName()
+	ids := userIDs(t, 2)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(t) },
@@ -24,14 +25,14 @@ func TestAccUserGroupDataSource_byID(t *testing.T) {
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: configMembers(name) + `
+				Config: configMembers(name, ids...) + `
 data "pb_user_group" "test" {
   id = pb_user_group.test.id
 }
 `,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("name"), knownvalue.StringExact(name)),
-					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("user_ids"), knownvalue.SetSizeExact(1)),
+					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("user_ids"), members(ids...)),
 				},
 			},
 		},
