@@ -30,9 +30,6 @@ func readFile(p string) (string, error) {
 	return string(b), err
 }
 
-// The extension switch is removed with the mock API's extensions.
-var positionsExt = []mockapi.Extension{mockapi.ExtPositions}
-
 // actionFor is the action a test rule gets, by its name.
 func actionFor(name string) string {
 	if strings.HasPrefix(name, "block_") || strings.HasSuffix(name, "_deny") {
@@ -50,11 +47,11 @@ type env struct {
 	extraProvider string
 }
 
-func newEnv(t *testing.T, ext ...mockapi.Extension) env {
+func newEnv(t *testing.T) env {
 	t.Helper()
 	dir := t.TempDir()
 	e := env{file: filepath.Join(dir, "data.json"), callLog: filepath.Join(dir, "calls.log")}
-	c, err := mockapi.New(mockapi.Options{DataFile: e.file, Extensions: ext})
+	c, err := mockapi.New(mockapi.Options{DataFile: e.file})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,33 +59,37 @@ func newEnv(t *testing.T, ext ...mockapi.Extension) env {
 	return e
 }
 
-func (e env) provider(ext ...mockapi.Extension) string {
-	var quoted []string
-	for _, x := range ext {
-		quoted = append(quoted, fmt.Sprintf("%q", x))
-	}
-	return fmt.Sprintf("provider \"orderpoc\" {\n  data_file  = %q\n  call_log   = %q\n  extensions = [%s]\n%s}\n",
-		e.file, e.callLog, strings.Join(quoted, ", "), e.extraProvider)
+func (e env) provider() string {
+	return fmt.Sprintf("provider \"orderpoc\" {\n  data_file = %q\n  call_log  = %q\n%s}\n", e.file, e.callLog, e.extraProvider)
 }
 
-// order renders a live policy as "a,b,[S:x,y],c".
+// order renders a live policy as "a,b,[S:x,y],c", each item by its description.
 func (e env) order(policy string) (string, error) {
 	p, err := e.client.Snapshot(policy)
 	if err != nil {
 		return "", err
 	}
-	var parts []string
-	for _, it := range p.Items {
-		if it.Section == nil {
-			parts = append(parts, it.Rule.Name)
-			continue
+	var parts, inSection []string
+	open := ""
+	flush := func() {
+		if open != "" {
+			parts = append(parts, "["+open+":"+strings.Join(inSection, ",")+"]")
 		}
-		var rs []string
-		for _, r := range it.Section.Rules {
-			rs = append(rs, r.Name)
-		}
-		parts = append(parts, "["+it.Section.Name+":"+strings.Join(rs, ",")+"]")
+		open, inSection = "", nil
 	}
+	for _, it := range p.Items {
+		switch {
+		case it.Type == mockapi.TypeSection:
+			flush()
+			open = it.Description
+		case it.SectionID != "":
+			inSection = append(inSection, it.Description)
+		default:
+			flush()
+			parts = append(parts, it.Description)
+		}
+	}
+	flush()
 	return strings.Join(parts, ","), nil
 }
 
@@ -105,19 +106,12 @@ func (e env) checkOrder(policy, want string) resource.TestCheckFunc {
 	}
 }
 
-// idOf finds a live item's id by name, anywhere in the policy.
-func (e env) idOf(policy, name string) string {
+// idOf finds a live item's id by description, anywhere in the policy.
+func (e env) idOf(policy, description string) string {
 	p, _ := e.client.Snapshot(policy)
 	for _, it := range p.Items {
-		if it.Name() == name {
-			return it.ID()
-		}
-		if it.Section != nil {
-			for _, r := range it.Section.Rules {
-				if r.Name == name {
-					return r.ID
-				}
-			}
+		if it.Description == description {
+			return it.ID
 		}
 	}
 	return ""
@@ -149,13 +143,12 @@ func (e env) writes(t *testing.T) []string {
 			continue
 		}
 		op := regexp.MustCompile(`"op":"(\w+)"`).FindStringSubmatch(l)[1]
-		tier := regexp.MustCompile(`"tier":"(\w+)"`).FindStringSubmatch(l)[1]
 		// A write the API rejected as concurrent changed nothing; it is the
 		// cost of parallel applies.
 		if strings.Contains(l, "another write to this policy is in progress") {
 			continue
 		}
-		out = append(out, op+"/"+tier)
+		out = append(out, op)
 	}
 	return out
 }

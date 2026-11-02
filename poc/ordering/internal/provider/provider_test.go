@@ -15,21 +15,13 @@ import (
 
 // config builds a provider configuration value from the real schema, so the
 // test breaks if an attribute is renamed or retyped.
-func config(t *testing.T, extensions []string, delay, pageCap *int64) tfsdk.Config {
+func config(t *testing.T, delay, pageCap *int64) tfsdk.Config {
 	t.Helper()
 	p := &orderpocProvider{}
 	var sresp fwprovider.SchemaResponse
 	p.Schema(context.Background(), fwprovider.SchemaRequest{}, &sresp)
 	typ := sresp.Schema.Type().TerraformType(context.Background()).(tftypes.Object)
 
-	ext := tftypes.NewValue(tftypes.Set{ElementType: tftypes.String}, nil)
-	if extensions != nil {
-		vals := make([]tftypes.Value, len(extensions))
-		for i, e := range extensions {
-			vals[i] = tftypes.NewValue(tftypes.String, e)
-		}
-		ext = tftypes.NewValue(tftypes.Set{ElementType: tftypes.String}, vals)
-	}
 	var delayVal tftypes.Value
 	if delay == nil {
 		delayVal = tftypes.NewValue(tftypes.Number, nil)
@@ -43,7 +35,6 @@ func config(t *testing.T, extensions []string, delay, pageCap *int64) tfsdk.Conf
 	raw := tftypes.NewValue(typ, map[string]tftypes.Value{
 		"data_file":               tftypes.NewValue(tftypes.String, nil),
 		"call_log":                tftypes.NewValue(tftypes.String, nil),
-		"extensions":              ext,
 		"write_delay_ms":          delayVal,
 		"allow_concurrent_writes": tftypes.NewValue(tftypes.Bool, nil),
 		"page_size_cap":           capVal,
@@ -67,20 +58,17 @@ func TestValidateConfig(t *testing.T) {
 	neg, zero := int64(-1), int64(0)
 	cases := []struct {
 		name    string
-		ext     []string
 		delay   *int64
 		pageCap *int64
 		wantErr string
 	}{
-		{"nothing set", nil, nil, nil, ""},
-		{"known extensions", []string{"positions", "release-section-rules", "replace-policy"}, nil, nil, ""},
-		{"unknown extension", []string{"positions", "teleport"}, nil, nil, `"teleport" is not a mock API extension`},
-		{"negative delay", nil, &neg, nil, "cannot be negative"},
-		{"zero page size cap", nil, nil, &zero, "must be at least 1"},
+		{"nothing set", nil, nil, ""},
+		{"negative delay", &neg, nil, "cannot be negative"},
+		{"zero page size cap", nil, &zero, "must be at least 1"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := validate(t, config(t, tc.ext, tc.delay, tc.pageCap))
+			got := validate(t, config(t, tc.delay, tc.pageCap))
 			if tc.wantErr == "" && got != "" {
 				t.Errorf("unexpected error: %s", got)
 			}

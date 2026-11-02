@@ -76,13 +76,19 @@ func sd(name string, pos int64, rules ...itemD) itemD {
 }
 func (i itemD) with(action string) itemD { i.action = action; return i }
 
+// described gives the item a description of its own; by default it is its name.
+func (i itemD) described(description string) itemD { i.description = description; return i }
+
+func (i itemD) desc() string {
+	if i.description != "" {
+		return i.description
+	}
+	return i.name
+}
+
 // ruleHCL is a rule as written inline.
 func (i itemD) ruleHCL() string {
-	desc := ""
-	if i.description != "" {
-		desc = fmt.Sprintf("description = %q, ", i.description)
-	}
-	return fmt.Sprintf("{ name = %q, %saction = %q, position = %d }", i.name, desc, i.action, i.pos)
+	return fmt.Sprintf("{ name = %q, description = %q, action = %q, position = %d }", i.name, i.desc(), i.action, i.pos)
 }
 
 func (i itemD) rulesHCL(indent string) string {
@@ -98,7 +104,8 @@ func (i itemD) itemHCL() string {
 	if i.kind == "rule" {
 		return "{ rule = " + i.ruleHCL() + " }"
 	}
-	return fmt.Sprintf("{ section = { name = %q, position = %d, rules = [\n%s\n    ] } }", i.name, i.pos, i.rulesHCL("      "))
+	return fmt.Sprintf("{ section = { name = %q, description = %q, position = %d, rules = [\n%s\n    ] } }",
+		i.name, i.desc(), i.pos, i.rulesHCL("      "))
 }
 
 // policyD renders a whole-policy configuration: one orderpoc_policy_d.
@@ -107,7 +114,7 @@ func policyD(e env, items ...itemD) string {
 	for _, i := range items {
 		lines = append(lines, "    "+i.itemHCL()+",")
 	}
-	return e.provider(positionsExt...) +
+	return e.provider() +
 		fmt.Sprintf("resource \"orderpoc_policy_d\" \"web\" {\n  policy = \"web\"\n  items = [\n%s\n  ]\n}\n", strings.Join(lines, "\n"))
 }
 
@@ -116,10 +123,10 @@ func policyD(e env, items ...itemD) string {
 func sectionsD(e env, sections ...itemD) string {
 	e.extraProvider = "  management = \"sections\"\n"
 	var b strings.Builder
-	b.WriteString(e.provider(positionsExt...))
+	b.WriteString(e.provider())
 	for _, s := range sections {
-		fmt.Fprintf(&b, "resource \"orderpoc_section_d\" %q {\n  policy = \"web\"\n  name   = %q\n  rules = [\n%s\n  ]\n}\n",
-			s.name, s.name, s.rulesHCL("    "))
+		fmt.Fprintf(&b, "resource \"orderpoc_section_d\" %q {\n  policy      = \"web\"\n  description = %q\n  rules = [\n%s\n  ]\n}\n",
+			s.name, s.desc(), s.rulesHCL("    "))
 	}
 	return b.String()
 }
@@ -154,27 +161,32 @@ func withD(over ...itemD) []itemD {
 }
 
 // checkSection checks a section's rules, in live order, wherever the section
-// sits at the top level.
+// sits in the policy.
 func (e env) checkSection(policy, section, want string) resource.TestCheckFunc {
 	return func(*terraform.State) error {
 		p, err := e.client.Snapshot(policy)
 		if err != nil {
 			return err
 		}
+		var got []string
+		id := ""
 		for _, it := range p.Items {
-			if it.Section == nil || it.Section.Name != section {
-				continue
+			if it.Type == mockapi.TypeSection && it.Description == section {
+				id = it.ID
 			}
-			var got []string
-			for _, r := range it.Section.Rules {
-				got = append(got, r.Name)
-			}
-			if strings.Join(got, ",") != want {
-				return fmt.Errorf("section %s:\n  got  %s\n  want %s", section, strings.Join(got, ","), want)
-			}
-			return nil
 		}
-		return fmt.Errorf("no section %s", section)
+		if id == "" {
+			return fmt.Errorf("no section %s", section)
+		}
+		for _, it := range p.Items {
+			if it.SectionID == id {
+				got = append(got, it.Description)
+			}
+		}
+		if strings.Join(got, ",") != want {
+			return fmt.Errorf("section %s:\n  got  %s\n  want %s", section, strings.Join(got, ","), want)
+		}
+		return nil
 	}
 }
 
@@ -186,7 +198,9 @@ func (e env) checkTopLevel(policy string, names ...string) resource.TestCheckFun
 		}
 		top := map[string]bool{}
 		for _, it := range p.Items {
-			top[it.Name()] = true
+			if it.SectionID == "" {
+				top[it.Description] = true
+			}
 		}
 		for _, n := range names {
 			if !top[n] {
@@ -202,7 +216,7 @@ func onlyPolicy(keys ...string) plancheck.PlanCheck {
 }
 
 func TestPolicyD_Lifecycle(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	ids := map[string]string{}
 	keep := func(names ...string) resource.TestCheckFunc {
 		var fs []resource.TestCheckFunc
@@ -242,8 +256,8 @@ func TestPolicyD_Lifecycle(t *testing.T) {
 				),
 			},
 			{
-				// Insert: created directly at its position, never live anywhere
-				// else, and not touched again. One entry in the plan.
+				// Insert: created at the end of the policy, then put in place by
+				// one reorder. One entry in the plan.
 				PreConfig: e.truncate(),
 				Config:    policyD(e, withPastebin...),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
@@ -252,19 +266,19 @@ func TestPolicyD_Lifecycle(t *testing.T) {
 				}},
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "allow_admins,block_pastebin,block_tor,[engineering:github,ssh_bastion],default_deny"),
-					e.checkWrites(t, "CreateRuleAt/extension"),
+					e.checkWrites(t, "CreateRule", "ReorderPolicy"),
 				),
 			},
 			{
 				// Change a number and move the line, in one edit: one apply, one
-				// placement, one entry in the plan.
+				// reorder, one entry in the plan.
 				PreConfig:        e.truncate(),
 				Config:           policyD(e, moved()...),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{onlyPolicy("allow_admins")}},
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "block_pastebin,block_tor,[engineering:github,ssh_bastion],default_deny,allow_admins"),
 					keep("allow_admins"),
-					e.checkWrites(t, "PlaceRule/extension"),
+					e.checkWrites(t, "ReorderPolicy"),
 				),
 			},
 			{
@@ -275,7 +289,7 @@ func TestPolicyD_Lifecycle(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{onlyPolicy("engineering")}},
 				Check: resource.ComposeTestCheckFunc(
 					keep("github"),
-					e.checkWrites(t, "UpdateRule/core"),
+					e.checkWrites(t, "UpdateRule"),
 				),
 			},
 			{
@@ -288,12 +302,11 @@ func TestPolicyD_Lifecycle(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{onlyPolicy("allow_admins", "allow_admins2")}},
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "block_pastebin,block_tor,[engineering:github,ssh_bastion],default_deny,allow_admins2"),
-					e.checkWrites(t, "DeleteRule/core", "CreateRuleAt/extension"),
+					e.checkWrites(t, "DeleteRule", "CreateRule"),
 				),
 			},
 			{
-				// Swap two rules of a section: one container places both, so it
-				// parks one to free its spot.
+				// Swap two rules of a section: one reorder.
 				Config: policyD(e, rd("block_pastebin", 15), rd("block_tor", 20),
 					sd("engineering", 30, rd("ssh_bastion", 10), rd("github", 20).with("block")),
 					rd("default_deny", 40), rd("allow_admins2", 50)),
@@ -316,7 +329,7 @@ func TestPolicyD_Lifecycle(t *testing.T) {
 }
 
 func TestPolicyD_Sections(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	ids := map[string]string{}
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -336,7 +349,7 @@ func TestPolicyD_Sections(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "allow_admins,[engineering:github],[ops:ssh_bastion]"),
 					e.keepsID("web", "ssh_bastion", ids),
-					e.checkWrites(t, "CreateSectionAt/extension", "PlaceRule/extension"),
+					e.checkWrites(t, "CreateSection", "ReorderPolicy"),
 				),
 			},
 			{
@@ -347,7 +360,7 @@ func TestPolicyD_Sections(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "allow_admins,ssh_bastion,[engineering:github],[ops:]"),
 					e.keepsID("web", "ssh_bastion", ids),
-					e.checkWrites(t, "PlaceRule/extension"),
+					e.checkWrites(t, "ReorderPolicy"),
 				),
 			},
 			{
@@ -356,7 +369,7 @@ func TestPolicyD_Sections(t *testing.T) {
 				Config:    policyD(e, rd("allow_admins", 10), rd("ssh_bastion", 20), sd("engineering", 30, rd("github", 10))),
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "allow_admins,ssh_bastion,[engineering:github]"),
-					e.checkWrites(t, "DeleteSection/core"),
+					e.checkWrites(t, "DeleteSection"),
 				),
 			},
 			{
@@ -364,7 +377,7 @@ func TestPolicyD_Sections(t *testing.T) {
 				Config:    policyD(e, rd("allow_admins", 10), rd("ssh_bastion", 20)),
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "allow_admins,ssh_bastion"),
-					e.checkWrites(t, "DeleteRule/core", "DeleteSection/core"),
+					e.checkWrites(t, "DeleteRule", "DeleteSection"),
 				),
 			},
 		},
@@ -374,7 +387,7 @@ func TestPolicyD_Sections(t *testing.T) {
 // Removing a section while its rules stay: they move to the top level and the
 // section, empty by then, is deleted, all in one apply and with the ids kept.
 func TestPolicyD_DeleteSectionKeepRules(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	ids := map[string]string{}
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -390,7 +403,7 @@ func TestPolicyD_DeleteSectionKeepRules(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "allow_admins,github,ssh_bastion"),
 					e.keepsID("web", "github", ids),
-					e.checkWrites(t, "PlaceRule/extension", "PlaceRule/extension", "DeleteSection/core"),
+					e.checkWrites(t, "ReorderPolicy", "DeleteSection"),
 				),
 			},
 		},
@@ -405,7 +418,7 @@ func TestPolicyD_WrittenOutOfOrder(t *testing.T) {
 		"section":   {sd("s", 10, rd("y", 20), rd("x", 10))},
 	} {
 		t.Run(name, func(t *testing.T) {
-			e := newEnv(t, positionsExt...)
+			e := newEnv(t)
 			resource.UnitTest(t, resource.TestCase{
 				ProtoV6ProviderFactories: factories,
 				Steps: []resource.TestStep{{
@@ -419,10 +432,10 @@ func TestPolicyD_WrittenOutOfOrder(t *testing.T) {
 }
 
 // Moving a line to its new place and changing its number is one edit, one apply,
-// one placement call and one entry in the plan. This is what lets the order of
+// one reorder call and one entry in the plan. This is what lets the order of
 // the lines be enforced: the author never needs a second apply to satisfy it.
 func TestPolicyD_MoveAndRenumber(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	moved := []itemD{rd("block_tor", 20), sd("engineering", 30, rd("github", 10), rd("ssh_bastion", 20)), rd("default_deny", 40), rd("allow_admins", 50)}
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -438,7 +451,7 @@ func TestPolicyD_MoveAndRenumber(t *testing.T) {
 				}},
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", "block_tor,[engineering:github,ssh_bastion],default_deny,allow_admins"),
-					e.checkWrites(t, "PlaceRule/extension"),
+					e.checkWrites(t, "ReorderPolicy"),
 				),
 			},
 			{
@@ -466,7 +479,7 @@ func TestPolicyD_MoveAndRenumber(t *testing.T) {
 // with a rule of its own are the policy's strays: it owns everything in it, so
 // apply deletes them.
 func TestPolicyD_Strays(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	cfg := policyD(e, targetD()...)
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -475,19 +488,18 @@ func TestPolicyD_Strays(t *testing.T) {
 			{Config: cfg},
 			{
 				PreConfig: func() {
-					pos := func(n int64) *int64 { return &n }
 					must := func(err error) {
 						if err != nil {
 							t.Fatal(err)
 						}
 					}
-					_, err := e.client.CreateRuleAt("web", mockapi.RuleInput{Name: "ui_rule", Action: "allow", Enabled: true}, "", pos(25))
+					_, err := e.client.CreateRule("web", mockapi.RuleInput{Description: "ui_rule", Action: "allow", Enabled: true}, "")
 					must(err)
-					_, err = e.client.CreateRuleAt("web", mockapi.RuleInput{Name: "ui_eng", Action: "allow", Enabled: true}, e.idOf("web", "engineering"), pos(15))
+					_, err = e.client.CreateRule("web", mockapi.RuleInput{Description: "ui_eng", Action: "allow", Enabled: true}, e.idOf("web", "engineering"))
 					must(err)
-					sec, err := e.client.CreateSectionAt("web", mockapi.SectionInput{Name: "ui_section"}, pos(35))
+					sec, err := e.client.CreateSection("web", mockapi.SectionInput{Description: "ui_section"})
 					must(err)
-					_, err = e.client.CreateRuleAt("web", mockapi.RuleInput{Name: "ui_in_section", Action: "allow", Enabled: true}, sec.ID, pos(10))
+					_, err = e.client.CreateRule("web", mockapi.RuleInput{Description: "ui_in_section", Action: "allow", Enabled: true}, sec.ID)
 					must(err)
 					e.truncate()()
 				},
@@ -497,16 +509,19 @@ func TestPolicyD_Strays(t *testing.T) {
 				}},
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", targetOrderD),
-					e.checkWrites(t, "DeleteRule/core", "DeleteRule/core", "DeleteRule/core", "DeleteSection/core"),
+					e.checkWrites(t, "DeleteRule", "DeleteRule", "DeleteRule", "DeleteSection"),
 				),
 			},
 		},
 	})
 }
 
-// A rule changed in the UI is drift in the plan, one entry, and apply puts it back.
+// A rule changed in the UI is drift in the plan, one entry, and apply puts it
+// back. So is a rule dragged to another place: the server knows only the order,
+// and the plan shows the one that moved, with a position of its own between its
+// new neighbours.
 func TestPolicyD_Drift(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	cfg := policyD(e, targetD()...)
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -515,13 +530,13 @@ func TestPolicyD_Drift(t *testing.T) {
 			{Config: cfg},
 			{
 				PreConfig: func() {
-					in := mockapi.RuleInput{Name: "allow_admins", Action: "block", Enabled: true}
+					in := mockapi.RuleInput{Description: "allow_admins", Action: "block", Enabled: true}
 					if _, err := e.client.UpdateRule("web", e.idOf("web", "allow_admins"), in); err != nil {
 						t.Fatal(err)
 					}
-					if _, err := e.client.PlaceRule("web", e.idOf("web", "default_deny"), "", 45); err != nil {
-						t.Fatal(err)
-					}
+					uiReorder(t, e, func(es []mockapi.PositionEntry) []mockapi.PositionEntry {
+						return moveToFront(es, e.idOf("web", "default_deny"))
+					})
 					e.truncate()()
 				},
 				Config: cfg,
@@ -530,14 +545,44 @@ func TestPolicyD_Drift(t *testing.T) {
 				}},
 				Check: resource.ComposeTestCheckFunc(
 					e.checkOrder("web", targetOrderD),
-					e.checkWrites(t, "UpdateRule/core", "PlaceRule/extension"),
+					e.checkWrites(t, "UpdateRule", "ReorderPolicy"),
 				),
 			},
 		},
 	})
 }
 
-// A rule deleted in the UI is created again by the container, at its position.
+// uiReorder reorders the live policy as someone dragging items in the UI would:
+// directly on the server, not through Terraform.
+func uiReorder(t *testing.T, e env, edit func([]mockapi.PositionEntry) []mockapi.PositionEntry) {
+	t.Helper()
+	p, err := e.client.Snapshot("web")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var entries []mockapi.PositionEntry
+	for _, it := range p.Items {
+		entries = append(entries, mockapi.PositionEntry{Type: it.Type, ID: it.ID, SectionID: it.SectionID})
+	}
+	if err := e.client.ReorderPolicy("web", edit(entries)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// moveToFront moves an item, and the rules of a section, to the start.
+func moveToFront(entries []mockapi.PositionEntry, id string) []mockapi.PositionEntry {
+	var moved, rest []mockapi.PositionEntry
+	for _, e := range entries {
+		if e.ID == id || (e.SectionID != "" && e.SectionID == id) {
+			moved = append(moved, e)
+		} else {
+			rest = append(rest, e)
+		}
+	}
+	return append(moved, rest...)
+}
+
+// A rule deleted in the UI is created again by the container, and put in its place.
 // Its id is new, so the plan shows it: placements carries the id, not only the
 // name and position.
 func TestPolicyD_RuleDeletedInTheUI(t *testing.T) {
@@ -546,7 +591,7 @@ func TestPolicyD_RuleDeletedInTheUI(t *testing.T) {
 		"inside the section": {"github", "engineering"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			e := newEnv(t, positionsExt...)
+			e := newEnv(t)
 			cfg := policyD(e, targetD()...)
 			resource.UnitTest(t, resource.TestCase{
 				ProtoV6ProviderFactories: factories,
@@ -567,7 +612,7 @@ func TestPolicyD_RuleDeletedInTheUI(t *testing.T) {
 						}},
 						Check: resource.ComposeTestCheckFunc(
 							e.checkOrder("web", targetOrderD),
-							e.checkWrites(t, "CreateRuleAt/extension"),
+							e.checkWrites(t, "CreateRule", "ReorderPolicy"),
 						),
 					},
 				},
@@ -576,10 +621,10 @@ func TestPolicyD_RuleDeletedInTheUI(t *testing.T) {
 	}
 }
 
-// A rule moved into the position another item is leaving: it is created at a
-// free position and placed once the other has moved.
+// A new rule takes the number another item had, and that item takes another:
+// the numbers are the configuration's own, so nothing collides.
 func TestPolicyD_TieDuringApply(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
 		CheckDestroy:             destroyLeavesEmpty(e),
@@ -599,9 +644,9 @@ func TestPolicyD_TieDuringApply(t *testing.T) {
 }
 
 // A rule leaves a section for the top level while the section gives its old
-// position to another rule: the one apply parks and places them.
+// number to another rule: one reorder does both.
 func TestPolicyD_MoveOutAndReusePosition(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
 		CheckDestroy:             destroyLeavesEmpty(e),
@@ -617,25 +662,30 @@ func TestPolicyD_MoveOutAndReusePosition(t *testing.T) {
 }
 
 func TestPolicyD_SchemaErrors(t *testing.T) {
+	const r = `rule = { name = "a", description = "d", action = "allow", position = 10 }`
 	cases := map[string]struct{ items, want string }{
-		"nothing in an item":                  {`{ }`, `Item must hold exactly one thing`},
-		"a rule and a section in one item":    {`{ rule = { name = "a", action = "allow", position = 10 }, section = { name = "s", position = 20 } }`, `Item must hold exactly one thing`},
-		"a rule needs a name":                 {`{ rule = { action = "allow", position = 10 } }`, `(?s)name.*is required`},
-		"a rule needs an action":              {`{ rule = { name = "a", position = 10 } }`, `(?s)action.*is required`},
-		"a rule needs a position":             {`{ rule = { name = "a", action = "allow" } }`, `(?s)position.*is required`},
-		"an action must be allow or block":    {`{ rule = { name = "a", action = "permit", position = 10 } }`, `(?s)allow.*block`},
-		"a position starts at one":            {`{ rule = { name = "a", action = "allow", position = 0 } }`, `(?s)position.*at least 1`},
-		"a section needs a name":              {`{ section = { position = 10 } }`, `(?s)name.*is required`},
-		"a section needs a position":          {`{ section = { name = "s" } }`, `(?s)position.*is required`},
-		"two rules, one name":                 {`{ rule = { name = "a", action = "allow", position = 10 } }, { rule = { name = "a", action = "block", position = 20 } }`, `Name used twice`},
-		"a rule and a section, one name":      {`{ rule = { name = "a", action = "allow", position = 10 } }, { section = { name = "a", position = 20 } }`, `Name used twice`},
-		"two rules, one position":             {`{ rule = { name = "a", action = "allow", position = 10 } }, { rule = { name = "b", action = "block", position = 10 } }`, `Position used twice`},
-		"a rule in a section needs an action": {`{ section = { name = "s", position = 10, rules = [{ name = "a", position = 10 }] } }`, `(?s)action.*is required`},
+		"nothing in an item":                   {`{ }`, `Item must hold exactly one thing`},
+		"a rule and a section in one item":     {`{ ` + r + `, section = { name = "s", description = "d", position = 20 } }`, `Item must hold exactly one thing`},
+		"a rule needs a name":                  {`{ rule = { description = "d", action = "allow", position = 10 } }`, `(?s)name.*is required`},
+		"a rule needs a description":           {`{ rule = { name = "a", action = "allow", position = 10 } }`, `(?s)description.*is required`},
+		"a description is not empty":           {`{ rule = { name = "a", description = "", action = "allow", position = 10 } }`, `Description is empty`},
+		"a rule needs an action":               {`{ rule = { name = "a", description = "d", position = 10 } }`, `(?s)action.*is required`},
+		"a rule needs a position":              {`{ rule = { name = "a", description = "d", action = "allow" } }`, `(?s)position.*is required`},
+		"an action must be allow or block":     {`{ rule = { name = "a", description = "d", action = "permit", position = 10 } }`, `(?s)allow.*block`},
+		"a position starts at one":             {`{ rule = { name = "a", description = "d", action = "allow", position = 0 } }`, `(?s)position.*at least 1`},
+		"a section needs a name":               {`{ section = { description = "d", position = 10 } }`, `(?s)name.*is required`},
+		"a section needs a description":        {`{ section = { name = "s", position = 10 } }`, `(?s)description.*is required`},
+		"a section's description is not empty": {`{ section = { name = "s", description = "", position = 10 } }`, `Description is empty`},
+		"a section needs a position":           {`{ section = { name = "s", description = "d" } }`, `(?s)position.*is required`},
+		"two rules, one name":                  {`{ ` + r + ` }, { rule = { name = "a", description = "e", action = "block", position = 20 } }`, `Name used twice`},
+		"a rule and a section, one name":       {`{ ` + r + ` }, { section = { name = "a", description = "e", position = 20 } }`, `Name used twice`},
+		"two rules, one position":              {`{ ` + r + ` }, { rule = { name = "b", description = "e", action = "block", position = 10 } }`, `Position used twice`},
+		"a rule in a section needs an action":  {`{ section = { name = "s", description = "d", position = 10, rules = [{ name = "a", description = "d", position = 10 }] } }`, `(?s)action.*is required`},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			e := newEnv(t, positionsExt...)
-			cfg := e.provider(positionsExt...) + "resource \"orderpoc_policy_d\" \"web\" {\n  policy = \"web\"\n  items = [" + tc.items + "]\n}\n"
+			e := newEnv(t)
+			cfg := e.provider() + "resource \"orderpoc_policy_d\" \"web\" {\n  policy = \"web\"\n  items = [" + tc.items + "]\n}\n"
 			resource.UnitTest(t, resource.TestCase{
 				ProtoV6ProviderFactories: factories,
 				Steps:                    []resource.TestStep{{Config: cfg, PlanOnly: true, ExpectError: regexp.MustCompile(tc.want)}},
@@ -651,7 +701,7 @@ func TestPolicyD_Management(t *testing.T) {
 		return policyD(e, rd("a", 10))
 	}
 	t.Run("a policy resource when managing sections", func(t *testing.T) {
-		e := newEnv(t, positionsExt...)
+		e := newEnv(t)
 		resource.UnitTest(t, resource.TestCase{
 			ProtoV6ProviderFactories: factories,
 			Steps: []resource.TestStep{{
@@ -660,7 +710,7 @@ func TestPolicyD_Management(t *testing.T) {
 		})
 	})
 	t.Run("a section resource when managing the policy", func(t *testing.T) {
-		e := newEnv(t, positionsExt...)
+		e := newEnv(t)
 		cfg := strings.Replace(sectionsD(e, sd("s", 0, rd("a", 10))), `management = "sections"`, `management = "policy"`, 1)
 		resource.UnitTest(t, resource.TestCase{
 			ProtoV6ProviderFactories: factories,
@@ -670,9 +720,9 @@ func TestPolicyD_Management(t *testing.T) {
 		})
 	})
 	t.Run("two policy resources for one policy", func(t *testing.T) {
-		e := newEnv(t, positionsExt...)
+		e := newEnv(t)
 		cfg := policyD(e, rd("a", 10)) +
-			"resource \"orderpoc_policy_d\" \"again\" {\n  policy = \"web\"\n  items = [{ rule = { name = \"b\", action = \"allow\", position = 10 } }]\n}\n"
+			"resource \"orderpoc_policy_d\" \"again\" {\n  policy = \"web\"\n  items = [{ rule = { name = \"b\", description = \"b\", action = \"allow\", position = 10 } }]\n}\n"
 		resource.UnitTest(t, resource.TestCase{
 			ProtoV6ProviderFactories: factories,
 			Steps:                    []resource.TestStep{{Config: cfg, PlanOnly: true, ExpectError: regexp.MustCompile(`Two policy resources for one policy`)}},
@@ -682,8 +732,7 @@ func TestPolicyD_Management(t *testing.T) {
 
 // Managing some sections only: the rest of the policy is left alone.
 func TestPolicyD_ManagingSections(t *testing.T) {
-	e := newEnv(t, positionsExt...)
-	pos := func(n int64) *int64 { return &n }
+	e := newEnv(t)
 	ids := map[string]string{}
 	eng := func(rules ...itemD) itemD { return sd("engineering", 0, rules...) }
 	resource.UnitTest(t, resource.TestCase{
@@ -694,14 +743,14 @@ func TestPolicyD_ManagingSections(t *testing.T) {
 				// The policy already has a top-level rule and a section of its
 				// own; managing two sections leaves them alone.
 				PreConfig: func() {
-					if _, err := e.client.CreateRuleAt("web", mockapi.RuleInput{Name: "ui_top", Action: "block", Enabled: true}, "", pos(10)); err != nil {
+					if _, err := e.client.CreateRule("web", mockapi.RuleInput{Description: "ui_top", Action: "block", Enabled: true}, ""); err != nil {
 						t.Fatal(err)
 					}
-					sec, err := e.client.CreateSectionAt("web", mockapi.SectionInput{Name: "legacy"}, pos(20))
+					sec, err := e.client.CreateSection("web", mockapi.SectionInput{Description: "legacy"})
 					if err != nil {
 						t.Fatal(err)
 					}
-					if _, err := e.client.CreateRuleAt("web", mockapi.RuleInput{Name: "legacy_rule", Action: "allow", Enabled: true}, sec.ID, pos(10)); err != nil {
+					if _, err := e.client.CreateRule("web", mockapi.RuleInput{Description: "legacy_rule", Action: "allow", Enabled: true}, sec.ID); err != nil {
 						t.Fatal(err)
 					}
 				},
@@ -715,8 +764,8 @@ func TestPolicyD_ManagingSections(t *testing.T) {
 				),
 			},
 			{
-				// One entry in the plan for an insert, and the new rule goes
-				// straight to its position.
+				// One entry in the plan for an insert; the new rule is created at the
+				// end of the section and put in place by one reorder of the section.
 				PreConfig: e.truncate(),
 				Config:    sectionsD(e, eng(rd("github", 10), rd("audit", 15), rd("ssh_bastion", 20)), sd("finance", 0, rd("payroll", 10))),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
@@ -725,17 +774,17 @@ func TestPolicyD_ManagingSections(t *testing.T) {
 				}},
 				Check: resource.ComposeTestCheckFunc(
 					e.checkSection("web", "engineering", "github,audit,ssh_bastion"),
-					e.checkWrites(t, "CreateRuleAt/extension"),
+					e.checkWrites(t, "CreateRule", "ReorderSection"),
 				),
 			},
 			{
 				// A rule made in a managed section is deleted, and one made at the
 				// top level is not.
 				PreConfig: func() {
-					if _, err := e.client.CreateRuleAt("web", mockapi.RuleInput{Name: "ui_eng", Action: "allow", Enabled: true}, e.idOf("web", "engineering"), pos(12)); err != nil {
+					if _, err := e.client.CreateRule("web", mockapi.RuleInput{Description: "ui_eng", Action: "allow", Enabled: true}, e.idOf("web", "engineering")); err != nil {
 						t.Fatal(err)
 					}
-					if _, err := e.client.CreateRuleAt("web", mockapi.RuleInput{Name: "ui_top2", Action: "allow", Enabled: true}, "", nil); err != nil {
+					if _, err := e.client.CreateRule("web", mockapi.RuleInput{Description: "ui_top2", Action: "allow", Enabled: true}, ""); err != nil {
 						t.Fatal(err)
 					}
 					e.truncate()()
@@ -748,7 +797,7 @@ func TestPolicyD_ManagingSections(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					e.checkSection("web", "engineering", "github,audit,ssh_bastion"),
 					e.checkTopLevel("web", "ui_top", "ui_top2"),
-					e.checkWrites(t, "DeleteRule/core"),
+					e.checkWrites(t, "DeleteRule"),
 				),
 			},
 			{
@@ -757,7 +806,7 @@ func TestPolicyD_ManagingSections(t *testing.T) {
 				Config:    sectionsD(e, eng(rd("github", 10).with("block"), rd("audit", 15), rd("ssh_bastion", 20)), sd("finance", 0, rd("payroll", 10))),
 				Check: resource.ComposeTestCheckFunc(
 					e.keepsID("web", "github", ids),
-					e.checkWrites(t, "UpdateRule/core"),
+					e.checkWrites(t, "UpdateRule"),
 				),
 			},
 		},
@@ -775,19 +824,10 @@ func destroyLeavesUnmanaged(e env) resource.TestCheckFunc {
 	}
 }
 
-func TestPolicyD_NeedsPositionsExtension(t *testing.T) {
-	e := newEnv(t)
-	cfg := strings.Replace(policyD(e, targetD()...), `extensions = ["positions"]`, `extensions = []`, 1)
-	resource.UnitTest(t, resource.TestCase{
-		ProtoV6ProviderFactories: factories,
-		Steps:                    []resource.TestStep{{Config: cfg, PlanOnly: true, ExpectError: regexp.MustCompile(`needs the positions extension`)}},
-	})
-}
-
 // Importing a policy places everything in it with its content, so it matches
 // what the same configuration builds: the state of an apply and of an import agree.
 func TestPolicyD_Import(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	cfg := policyD(e, targetD()...)
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -801,7 +841,7 @@ func TestPolicyD_Import(t *testing.T) {
 // A policy whose items already exist, written inline: they are taken over by
 // name, with the ids they have, and nothing is deleted or created.
 func TestPolicyD_AdoptByImport(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	cfg := policyD(e, targetD()...)
 	ids := map[string]string{}
 	resource.UnitTest(t, resource.TestCase{
@@ -823,7 +863,7 @@ func TestPolicyD_AdoptByImport(t *testing.T) {
 }
 
 func TestPolicyD_SectionImport(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	cfg := sectionsD(e, sd("engineering", 0, rd("github", 10), rd("ssh_bastion", 20)))
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -839,7 +879,7 @@ func TestPolicyD_SectionImport(t *testing.T) {
 }
 
 func TestPolicyD_ConcurrentWrites(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	e.extraProvider = "  write_delay_ms = 30\n"
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -854,7 +894,7 @@ func TestPolicyD_ConcurrentWrites(t *testing.T) {
 }
 
 func TestPolicyD_ReadsAcrossPages(t *testing.T) {
-	e := newEnv(t, positionsExt...)
+	e := newEnv(t)
 	e.extraProvider = "  page_size_cap = 2\n"
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
@@ -866,5 +906,204 @@ func TestPolicyD_ReadsAcrossPages(t *testing.T) {
 				Check:  e.checkOrder("web", "allow_admins,block_pastebin,block_tor,[engineering:github,ssh_bastion],default_deny"),
 			},
 		},
+	})
+}
+
+// An item dragged to another place in the UI is the one entry the plan shows,
+// whatever number it is given, and one reorder puts it back.
+func TestPolicyD_UIReorder(t *testing.T) {
+	e := newEnv(t)
+	cfg := policyD(e, targetD()...)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy:             destroyLeavesEmpty(e),
+		Steps: []resource.TestStep{
+			{Config: cfg},
+			{
+				PreConfig: func() {
+					uiReorder(t, e, func(es []mockapi.PositionEntry) []mockapi.PositionEntry {
+						return moveToFront(es, e.idOf("web", "block_tor"))
+					})
+					e.truncate()()
+				},
+				Config: cfg,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_policy_d.web", plancheck.ResourceActionUpdate),
+					onlyPolicy("block_tor"),
+				}},
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", targetOrderD),
+					e.checkWrites(t, "ReorderPolicy"),
+				),
+			},
+		},
+	})
+}
+
+// The numbers are Terraform's own: renumbering without changing the order is a
+// change in the plan, one entry per number, and no call to the API.
+func TestPolicyD_RenumberMakesNoCall(t *testing.T) {
+	e := newEnv(t)
+	ids := map[string]string{}
+	renumbered := []itemD{
+		rd("allow_admins", 100), rd("block_tor", 200),
+		sd("engineering", 300, rd("github", 10), rd("ssh_bastion", 20)),
+		rd("default_deny", 400),
+	}
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy:             destroyLeavesEmpty(e),
+		Steps: []resource.TestStep{
+			{Config: policyD(e, targetD()...), Check: e.keepsID("web", "block_tor", ids)},
+			{
+				PreConfig: e.truncate(),
+				Config:    policyD(e, renumbered...),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_policy_d.web", plancheck.ResourceActionUpdate),
+					onlyPolicy("allow_admins", "block_tor", "engineering", "default_deny"),
+				}},
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", targetOrderD),
+					e.keepsID("web", "block_tor", ids),
+					e.checkWrites(t),
+				),
+			},
+			{Config: policyD(e, renumbered...), PlanOnly: true},
+		},
+	})
+}
+
+// A description edited in the UI is drift on that one item, put back by one
+// update, and the rule keeps its id: its identity is its key in Terraform, not
+// what the UI shows.
+func TestPolicyD_DescriptionEditedInTheUI(t *testing.T) {
+	e := newEnv(t)
+	cfg := policyD(e, targetD()...)
+	var id string
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy:             destroyLeavesEmpty(e),
+		Steps: []resource.TestStep{
+			{
+				Config: cfg,
+				Check: func(*terraform.State) error {
+					id = e.idOf("web", "allow_admins")
+					return nil
+				},
+			},
+			{
+				PreConfig: func() {
+					in := mockapi.RuleInput{Description: "edited in the UI", Action: "allow", Enabled: true}
+					if _, err := e.client.UpdateRule("web", id, in); err != nil {
+						t.Fatal(err)
+					}
+					e.truncate()()
+				},
+				Config: cfg,
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_policy_d.web", plancheck.ResourceActionUpdate),
+					onlyPolicy("allow_admins"),
+				}},
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", targetOrderD),
+					e.checkWrites(t, "UpdateRule"),
+					func(*terraform.State) error {
+						if got := e.idOf("web", "allow_admins"); got != id {
+							return fmt.Errorf("allow_admins has id %q, want %q: the edit made a new rule", got, id)
+						}
+						return nil
+					},
+				),
+			},
+		},
+	})
+}
+
+// The name written in the configuration is only the key Terraform files an item
+// under: what the API gets is the description, and changing it is an update in
+// place.
+func TestPolicyD_NameIsNotSentToTheAPI(t *testing.T) {
+	e := newEnv(t)
+	items := func(adminDescription string) []itemD {
+		return []itemD{
+			rd("allow_admins", 10).described(adminDescription), rd("block_tor", 20).described("Block Tor"),
+			sd("engineering", 30, rd("github", 10).described("GitHub")).described("Engineering"),
+		}
+	}
+	var id string
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		CheckDestroy:             destroyLeavesEmpty(e),
+		Steps: []resource.TestStep{
+			{
+				Config: policyD(e, items("Allow admins")...),
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", "Allow admins,Block Tor,[Engineering:GitHub]"),
+					func(*terraform.State) error {
+						id = e.idOf("web", "Allow admins")
+						return nil
+					},
+				),
+			},
+			{Config: policyD(e, items("Allow admins")...), PlanOnly: true},
+			{
+				PreConfig: e.truncate(),
+				Config:    policyD(e, items("Admins may always connect")...),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectResourceAction("orderpoc_policy_d.web", plancheck.ResourceActionUpdate),
+					onlyPolicy("allow_admins"),
+				}},
+				Check: resource.ComposeTestCheckFunc(
+					e.checkOrder("web", "Admins may always connect,Block Tor,[Engineering:GitHub]"),
+					e.checkWrites(t, "UpdateRule"),
+					func(*terraform.State) error {
+						if got := e.idOf("web", "Admins may always connect"); got != id {
+							return fmt.Errorf("the rule has id %q, want %q: a new description made a new rule", got, id)
+						}
+						return nil
+					},
+				),
+			},
+		},
+	})
+}
+
+// Importing a policy whose items have no unique description: the key of each is
+// its description, and two that share one are told apart by their ids.
+func TestPolicyD_ImportKeysByDescription(t *testing.T) {
+	e := newEnv(t)
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{{
+			PreConfig: func() {
+				for range 2 {
+					if _, err := e.client.CreateRule("web", mockapi.RuleInput{Description: "same", Action: "allow", Enabled: true}, ""); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if _, err := e.client.CreateRule("web", mockapi.RuleInput{Description: "other", Action: "block", Enabled: true}, ""); err != nil {
+					t.Fatal(err)
+				}
+			},
+			Config:        policyD(e, rd("other", 10)),
+			ResourceName:  "orderpoc_policy_d.web",
+			ImportState:   true,
+			ImportStateId: "web",
+			ImportStateCheck: func(states []*terraform.InstanceState) error {
+				var keys []string
+				for k := range states[0].Attributes {
+					if rest, ok := strings.CutPrefix(k, "placements."); ok {
+						if key, ok := strings.CutSuffix(rest, ".item_id"); ok {
+							keys = append(keys, key)
+						}
+					}
+				}
+				sort.Strings(keys)
+				if len(keys) != 3 || keys[0] != "other" || keys[1] != "same" || !strings.HasPrefix(keys[2], "same#") {
+					return fmt.Errorf("placements keys: got %v, want other, same and same#<id>", keys)
+				}
+				return nil
+			},
+		}},
 	})
 }

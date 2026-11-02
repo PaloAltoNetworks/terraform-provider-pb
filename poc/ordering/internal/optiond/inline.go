@@ -232,14 +232,6 @@ func placementsOf(nodes []node, complete bool) types.Map {
 	return types.MapValueMust(placementType, vals)
 }
 
-func wantsOfNodes(nodes []node) []want {
-	out := make([]want, 0, len(nodes))
-	for _, n := range nodes {
-		out = append(out, want{id: nodeID(n), name: n.name, kind: n.kind, pos: n.pos})
-	}
-	return out
-}
-
 // ---------------------------------------------------------------- applying
 
 func textOf(s types.String) string {
@@ -261,37 +253,26 @@ func sectionInput(n node) mockapi.SectionInput {
 	return mockapi.SectionInput{Description: textOf(n.el.description)}
 }
 
-// createRule creates a rule directly at its position, so it is never live
-// anywhere else. When another item still holds the position (one moving away
-// in this apply), it is created at a free position at the end and the
-// placement that follows moves it into place.
-func createRule(c *mockapi.Client, policy, container string, in mockapi.RuleInput, pos int64) (mockapi.Rule, error) {
-	var created mockapi.Rule
+// createRule creates a rule at the end of its container: the API puts a new
+// rule nowhere else. The ordering that follows moves it into place, in the same
+// apply.
+func createRule(c *mockapi.Client, policy, container string, in mockapi.RuleInput) (mockapi.Item, error) {
+	var created mockapi.Item
 	err := writeretry.Do(func() (err error) {
-		created, err = c.CreateRuleAt(policy, in, container, &pos)
+		created, err = c.CreateRule(policy, in, container)
 		return err
 	})
-	if errors.Is(err, mockapi.ErrPositionTaken) {
-		err = park(c, policy, container, func(temp int64) (err error) {
-			created, err = c.CreateRuleAt(policy, in, container, &temp)
-			return err
-		})
-	}
 	return created, err
 }
 
-func createSection(c *mockapi.Client, policy string, in mockapi.SectionInput, pos int64) (mockapi.Section, error) {
-	var created mockapi.Section
+// createSection creates a section at the end of the policy, empty, where it
+// affects nothing until it is placed.
+func createSection(c *mockapi.Client, policy string, in mockapi.SectionInput) (mockapi.Item, error) {
+	var created mockapi.Item
 	err := writeretry.Do(func() (err error) {
-		created, err = c.CreateSectionAt(policy, in, &pos)
+		created, err = c.CreateSection(policy, in)
 		return err
 	})
-	if errors.Is(err, mockapi.ErrPositionTaken) {
-		err = park(c, policy, "", func(temp int64) (err error) {
-			created, err = c.CreateSectionAt(policy, in, &temp)
-			return err
-		})
-	}
 	return created, err
 }
 
@@ -346,7 +327,7 @@ func applyTree(c *mockapi.Client, policy, containerID, display string, nodes []n
 			rules = append(rules, ruleAt{n, containerID})
 		case kindSection:
 			if id := nodeID(*n); id == "" {
-				sec, err := createSection(c, policy, sectionInput(*n), n.pos)
+				sec, err := createSection(c, policy, sectionInput(*n))
 				if err != nil {
 					return nodes, fmt.Errorf("creating section %q: %w", n.name, err)
 				}
@@ -375,34 +356,21 @@ func applyTree(c *mockapi.Client, policy, containerID, display string, nodes []n
 			}
 			continue
 		}
-		created, err := createRule(c, policy, r.container, in, r.n.pos)
+		created, err := createRule(c, policy, r.container, in)
 		if err != nil {
 			return nodes, fmt.Errorf("creating rule %q: %w", r.n.name, err)
 		}
 		r.n.id = types.StringValue(created.ID)
 	}
 
-	dropped := func(containerName string, now []node) map[string]bool {
-		listed := idsOf(now)
-		out := map[string]bool{}
-		for _, it := range prior.byContainer[containerName] {
-			if !listed[it.id] {
-				out[it.id] = true
-			}
-		}
-		return out
+	var err error
+	if containerID == "" {
+		err = orderPolicy(c, policy, nodes)
+	} else {
+		err = orderSection(c, policy, containerID, nodes)
 	}
-	top := wantsOfNodes(nodes)
-	if err := placeAll(c, policy, containerID, top, dropped("", nodes)); err != nil {
+	if err != nil {
 		return nodes, err
-	}
-	for _, n := range nodes {
-		if n.kind != kindSection {
-			continue
-		}
-		if err := placeAll(c, policy, nodeID(n), wantsOfNodes(n.children), dropped(n.name, n.children)); err != nil {
-			return nodes, err
-		}
 	}
 
 	if err := deleteStrays(c, policy, containerID, gone, kindSection); err != nil {
@@ -413,18 +381,7 @@ func applyTree(c *mockapi.Client, policy, containerID, display string, nodes []n
 			return nodes, err
 		}
 	}
-
-	if err := verifyPlaced(c, policy, containerID, top, display); err != nil {
-		return nodes, err
-	}
-	for _, n := range nodes {
-		if n.kind == kindSection {
-			if err := verifyPlaced(c, policy, nodeID(n), wantsOfNodes(n.children), display+", section "+n.name); err != nil {
-				return nodes, err
-			}
-		}
-	}
-	return nodes, nil
+	return nodes, verifyOrder(c, policy, containerID, display, nodes)
 }
 
 func deleteItem(c *mockapi.Client, policy, id, kind string) error {

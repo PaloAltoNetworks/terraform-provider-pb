@@ -133,8 +133,8 @@ func (m sectionModel) input() mockapi.SectionInput {
 
 func emptyPlacements() types.Map { return types.MapValueMust(placementType, map[string]attr.Value{}) }
 
-// Create makes the section empty, at the end of the top level after a gap,
-// then creates its rules.
+// Create makes the section empty, at the end of the policy, then creates its
+// rules and puts them in order.
 func (r *sectionResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan sectionModel
 	var rules types.List
@@ -143,11 +143,7 @@ func (r *sectionResource) Create(ctx context.Context, req resource.CreateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	var created mockapi.Section
-	err := park(r.client, plan.Policy.ValueString(), "", func(pos int64) (err error) {
-		created, err = r.client.CreateSectionAt(plan.Policy.ValueString(), plan.input(), &pos)
-		return err
-	})
+	created, err := createSection(r.client, plan.Policy.ValueString(), plan.input())
 	if err != nil {
 		resp.Diagnostics.AddError("Creating section", err.Error())
 		return
