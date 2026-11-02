@@ -5,247 +5,284 @@ package shared
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/netip"
 	"strconv"
 	"strings"
 
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 )
 
+const maxScopeItems = 1000
+
 // "any" and a list of ids mean opposite things and the API keeps only one, so a
-// configuration holding both is a mistake worth reporting rather than resolving.
-//
-// One block per dimension: a loop would restate which lists each dimension
-// carries, which the plan structs above already say.
+// configuration holding both is reported rather than resolved. Unknown lists
+// count as empty: they say nothing yet about a conflict.
 func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if scope.IsNull() || scope.IsUnknown() {
 		return
 	}
 	attrs := scope.Attributes()
-	requireDimension(attrs, diags)
+	deviceGroups := attrs["device_groups"].(basetypes.ObjectValue)
+	locations := attrs["locations"].(basetypes.ObjectValue)
+	privateIps := attrs["private_ips"].(basetypes.ObjectValue)
+	publicIps := attrs["public_ips"].(basetypes.ObjectValue)
+	users := attrs["users"].(basetypes.ObjectValue)
 
-	if d, ok := dimension(attrs, "device_groups"); ok {
+	// scope is minProperties: 1 in the spec, which the generator does not translate.
+	if deviceGroups.IsNull() && locations.IsNull() && privateIps.IsNull() && publicIps.IsNull() && users.IsNull() {
+		diags.AddAttributeError(path.Root("scope"), "Empty scope",
+			"scope is set but configures no dimension. Remove it to apply the rule "+
+				"everywhere, or configure at least one of users, device_groups, "+
+				"locations, public_ips or private_ips.")
+	}
+
+	// --- device_groups ---
+	if !deviceGroups.IsNull() && !deviceGroups.IsUnknown() {
 		var p deviceGroupsPlan
-		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
-		if isAny(p.IsAny) {
-			rejectIds(p.DeviceGroups, "device_groups", "device_groups", diags)
+		diags.Append(deviceGroups.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+
+		if p.IsAny.ValueBool() && !p.DeviceGroups.IsNull() && !p.DeviceGroups.IsUnknown() && len(p.DeviceGroups.Elements()) > 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("device_groups"), "Conflicting scope dimension",
+				"scope.device_groups sets is_any = true and also lists device_groups. A dimension is either "+
+					"every entity or the ones named, not both.\n\nRemove is_any to scope to the listed ids, "+
+					"or remove device_groups to apply to all.")
 		}
-		requireIds(p.IsAny, "device_groups", "device group", diags, p.DeviceGroups)
-		limitIds(p.DeviceGroups, "device_groups", "device_groups", diags)
+		if !p.IsAny.IsNull() && !p.IsAny.IsUnknown() && !p.IsAny.ValueBool() &&
+			!p.DeviceGroups.IsUnknown() && len(p.DeviceGroups.Elements()) == 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("device_groups"), "Empty scope dimension",
+				"scope.device_groups sets is_any = false but names no device group, so it would match "+
+					"nothing.\n\nName at least one, or set is_any = true to apply to all.")
+		}
+		if !p.DeviceGroups.IsUnknown() && len(p.DeviceGroups.Elements()) > maxScopeItems {
+			diags.AddAttributeError(path.Root("scope").AtName("device_groups"), "Too many scope entries",
+				fmt.Sprintf("scope.device_groups.device_groups holds %d entries. The API accepts at most %d.",
+					len(p.DeviceGroups.Elements()), maxScopeItems))
+		}
 	}
 
-	if d, ok := dimension(attrs, "locations"); ok {
+	// --- locations ---
+	if !locations.IsNull() && !locations.IsUnknown() {
 		var p locationsPlan
-		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
-		if isAny(p.IsAny) {
-			rejectIds(p.Locations, "locations", "locations", diags)
+		diags.Append(locations.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+
+		if p.IsAny.ValueBool() && !p.Locations.IsNull() && !p.Locations.IsUnknown() && len(p.Locations.Elements()) > 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("locations"), "Conflicting scope dimension",
+				"scope.locations sets is_any = true and also lists locations. A dimension is either "+
+					"every entity or the ones named, not both.\n\nRemove is_any to scope to the listed ids, "+
+					"or remove locations to apply to all.")
 		}
-		requireIds(p.IsAny, "locations", "location", diags, p.Locations)
-		limitIds(p.Locations, "locations", "locations", diags)
+		if !p.IsAny.IsNull() && !p.IsAny.IsUnknown() && !p.IsAny.ValueBool() &&
+			!p.Locations.IsUnknown() && len(p.Locations.Elements()) == 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("locations"), "Empty scope dimension",
+				"scope.locations sets is_any = false but names no location, so it would match "+
+					"nothing.\n\nName at least one, or set is_any = true to apply to all.")
+		}
+		if !p.Locations.IsUnknown() && len(p.Locations.Elements()) > maxScopeItems {
+			diags.AddAttributeError(path.Root("scope").AtName("locations"), "Too many scope entries",
+				fmt.Sprintf("scope.locations.locations holds %d entries. The API accepts at most %d.",
+					len(p.Locations.Elements()), maxScopeItems))
+		}
 	}
 
-	if d, ok := dimension(attrs, "private_ips"); ok {
+	// --- private_ips ---
+	if !privateIps.IsNull() && !privateIps.IsUnknown() {
 		var p privateIpsPlan
-		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
-		if isAny(p.IsAny) {
-			rejectIds(p.PrivateIps, "private_ips", "private_ips", diags)
+		diags.Append(privateIps.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+
+		if p.IsAny.ValueBool() && !p.PrivateIps.IsNull() && !p.PrivateIps.IsUnknown() && len(p.PrivateIps.Elements()) > 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Conflicting scope dimension",
+				"scope.private_ips sets is_any = true and also lists private_ips. A dimension is either "+
+					"every entity or the ones named, not both.\n\nRemove is_any to scope to the listed ids, "+
+					"or remove private_ips to apply to all.")
 		}
-		requireIds(p.IsAny, "private_ips", "private IP", diags, p.PrivateIps)
-		limitIds(p.PrivateIps, "private_ips", "private_ips", diags)
-		validateIps(p.PrivateIps, "private_ips", wantPrivate, diags)
-	}
-
-	if d, ok := dimension(attrs, "public_ips"); ok {
-		var p publicIpsPlan
-		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
-		if isAny(p.IsAny) {
-			rejectIds(p.PublicIps, "public_ips", "public_ips", diags)
+		if !p.IsAny.IsNull() && !p.IsAny.IsUnknown() && !p.IsAny.ValueBool() &&
+			!p.PrivateIps.IsUnknown() && len(p.PrivateIps.Elements()) == 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Empty scope dimension",
+				"scope.private_ips sets is_any = false but names no private IP, so it would match "+
+					"nothing.\n\nName at least one, or set is_any = true to apply to all.")
 		}
-		requireIds(p.IsAny, "public_ips", "public IP", diags, p.PublicIps)
-		limitIds(p.PublicIps, "public_ips", "public_ips", diags)
-		validateIps(p.PublicIps, "public_ips", wantPublic, diags)
-	}
-
-	if d, ok := dimension(attrs, "users"); ok {
-		var p usersPlan
-		diags.Append(d.As(ctx, &p, basetypes.ObjectAsOptions{})...)
-		if isAny(p.IsAny) {
-			rejectIds(p.Users, "users", "users", diags)
-			rejectIds(p.UserGroups, "users", "user_groups", diags)
+		if !p.PrivateIps.IsUnknown() && len(p.PrivateIps.Elements()) > maxScopeItems {
+			diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Too many scope entries",
+				fmt.Sprintf("scope.private_ips.private_ips holds %d entries. The API accepts at most %d.",
+					len(p.PrivateIps.Elements()), maxScopeItems))
 		}
-		requireIds(p.IsAny, "users", "user or user group", diags, p.Users, p.UserGroups)
-		limitIds(p.Users, "users", "users", diags)
-		limitIds(p.UserGroups, "users", "user_groups", diags)
-	}
-}
 
-// scope is minProperties: 1 in the spec, which the generator does not
-// translate, so nothing else catches an empty one.
-func requireDimension(attrs map[string]attr.Value, diags *diag.Diagnostics) {
-	for _, v := range attrs {
-		o, ok := v.(basetypes.ObjectValue)
-		if !ok || !o.IsNull() {
-			return
-		}
-	}
-	diags.AddAttributeError(
-		path.Root("scope"),
-		"Empty scope",
-		"scope is set but configures no dimension. Remove it to apply the rule "+
-			"everywhere, or configure at least one of users, device_groups, "+
-			"locations, public_ips or private_ips.",
-	)
-}
+		// IPv4 only, a prefix within /8../32, private addresses only, no repeats.
+		if !p.PrivateIps.IsUnknown() {
+			seen := map[string]bool{}
+			for _, e := range p.PrivateIps.Elements() {
+				v, ok := e.(types.String)
+				if !ok || v.IsNull() || v.IsUnknown() {
+					continue
+				}
+				raw := v.ValueString()
 
-func dimension(attrs map[string]attr.Value, name string) (basetypes.ObjectValue, bool) {
-	o, ok := attrs[name].(basetypes.ObjectValue)
-	if !ok || o.IsNull() || o.IsUnknown() {
-		return basetypes.ObjectValue{}, false
-	}
-	return o, true
-}
-
-func isAny(v types.Bool) bool {
-	return !v.IsNull() && !v.IsUnknown() && v.ValueBool()
-}
-
-// Unknown counts as none: the list came from a resource that does not exist
-// yet, which says nothing about whether it conflicts.
-func rejectIds(list types.Set, dimension, attribute string, diags *diag.Diagnostics) {
-	if list.IsNull() || list.IsUnknown() || len(list.Elements()) == 0 {
-		return
-	}
-	diags.AddAttributeError(
-		path.Root("scope").AtName(dimension),
-		"Conflicting scope dimension",
-		"scope."+dimension+" sets is_any = true and also lists "+attribute+
-			". A dimension is either every entity or the ones named, not both.\n\n"+
-			"Remove is_any to scope to the listed ids, or remove "+attribute+" to apply to all.",
-	)
-}
-
-const maxScopeItems = 1000
-
-// Which half of the address space a list accepts.
-const (
-	wantPublic  = false
-	wantPrivate = true
-)
-
-// is_any = false naming nothing would match no one. Skipped while any list is
-// unknown, since it may yet turn out non-empty.
-func requireIds(isAnyValue types.Bool, dimension, noun string, diags *diag.Diagnostics, lists ...types.Set) {
-	if isAnyValue.IsNull() || isAnyValue.IsUnknown() || isAnyValue.ValueBool() {
-		return
-	}
-	for _, l := range lists {
-		if l.IsUnknown() {
-			return
-		}
-		if !l.IsNull() && len(l.Elements()) > 0 {
-			return
-		}
-	}
-	diags.AddAttributeError(
-		path.Root("scope").AtName(dimension),
-		"Empty scope dimension",
-		"scope."+dimension+" sets is_any = false but names no "+noun+
-			", so it would match nothing.\n\nName at least one, or set is_any = true to apply to all.",
-	)
-}
-
-func limitIds(list types.Set, dimension, attribute string, diags *diag.Diagnostics) {
-	if list.IsNull() || list.IsUnknown() || len(list.Elements()) <= maxScopeItems {
-		return
-	}
-	diags.AddAttributeError(
-		path.Root("scope").AtName(dimension),
-		"Too many scope entries",
-		fmt.Sprintf("scope.%s.%s holds %d entries. The API accepts at most %d.",
-			dimension, attribute, len(list.Elements()), maxScopeItems),
-	)
-}
-
-// Rejects non-IPv4, a prefix outside /8../32, the wrong side of the
-// public/private split, and repeats within the list.
-func validateIps(list types.Set, dimension string, private bool, diags *diag.Diagnostics) {
-	if list.IsNull() || list.IsUnknown() {
-		return
-	}
-	seen := make(map[string]struct{}, len(list.Elements()))
-
-	for _, e := range list.Elements() {
-		v, ok := e.(types.String)
-		if !ok || v.IsNull() || v.IsUnknown() {
-			continue
-		}
-		raw := v.ValueString()
-
-		addr, bits, err := parseIPv4(raw)
-		if err != nil {
-			addIPError(dimension, raw, err.Error(), diags)
-			continue
-		}
-		if bits < minSubnet || bits > maxSubnet {
-			addIPError(dimension, raw, fmt.Sprintf("a prefix length of /%d is outside /%d../%d",
-				bits, minSubnet, maxSubnet), diags)
-			continue
-		}
-		if addr.IsPrivate() != private {
-			side, want := "private", "public_ips"
-			if private {
-				side, want = "public", "private_ips"
+				// A bare address is treated as /32, as the API does.
+				var addr netip.Addr
+				bits := 32
+				if strings.Contains(raw, "/") {
+					prefix, err := netip.ParsePrefix(raw)
+					if err != nil {
+						diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Invalid IP address",
+							"scope.private_ips lists "+strconv.Quote(raw)+": it is not a valid IPv4 CIDR.")
+						continue
+					}
+					addr, bits = prefix.Addr(), prefix.Bits()
+				} else {
+					parsed, err := netip.ParseAddr(raw)
+					if err != nil {
+						diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Invalid IP address",
+							"scope.private_ips lists "+strconv.Quote(raw)+": it is not a valid IPv4 address.")
+						continue
+					}
+					addr = parsed
+				}
+				if !addr.Is4() {
+					diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Invalid IP address",
+						"scope.private_ips lists "+strconv.Quote(raw)+": only IPv4 is supported.")
+					continue
+				}
+				if bits < 8 || bits > 32 {
+					diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Invalid IP address",
+						"scope.private_ips lists "+strconv.Quote(raw)+": "+
+							fmt.Sprintf("a prefix length of /%d is outside /8../32.", bits))
+					continue
+				}
+				if !addr.IsPrivate() {
+					diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Invalid IP address",
+						"scope.private_ips lists "+strconv.Quote(raw)+": it is a public address; put it in public_ips.")
+					continue
+				}
+				// Keyed on addr/bits like the API; a bare address and its /32 are one entry.
+				key := netip.PrefixFrom(addr, bits).String()
+				if seen[key] {
+					diags.AddAttributeError(path.Root("scope").AtName("private_ips"), "Invalid IP address",
+						"scope.private_ips lists "+strconv.Quote(raw)+": it is listed more than once.")
+					continue
+				}
+				seen[key] = true
 			}
-			addIPError(dimension, raw, "it is a "+side+" address; put it in "+want, diags)
-			continue
 		}
-		// Keyed on addr/bits like the API; a bare address and its /32 are one entry.
-		key := netip.PrefixFrom(addr, bits).String()
-		if _, dup := seen[key]; dup {
-			addIPError(dimension, raw, "it is listed more than once", diags)
-			continue
-		}
-		seen[key] = struct{}{}
 	}
-}
 
-const (
-	minSubnet = 8
-	maxSubnet = 32
-)
+	// --- public_ips ---
+	if !publicIps.IsNull() && !publicIps.IsUnknown() {
+		var p publicIpsPlan
+		diags.Append(publicIps.As(ctx, &p, basetypes.ObjectAsOptions{})...)
 
-// A bare address is treated as /32, as the API does.
-func parseIPv4(raw string) (netip.Addr, int, error) {
-	if strings.Contains(raw, "/") {
-		prefix, err := netip.ParsePrefix(raw)
-		if err != nil {
-			return netip.Addr{}, 0, errors.New("it is not a valid IPv4 CIDR")
+		if p.IsAny.ValueBool() && !p.PublicIps.IsNull() && !p.PublicIps.IsUnknown() && len(p.PublicIps.Elements()) > 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Conflicting scope dimension",
+				"scope.public_ips sets is_any = true and also lists public_ips. A dimension is either "+
+					"every entity or the ones named, not both.\n\nRemove is_any to scope to the listed ids, "+
+					"or remove public_ips to apply to all.")
 		}
-		if !prefix.Addr().Is4() {
-			return netip.Addr{}, 0, errors.New("only IPv4 is supported")
+		if !p.IsAny.IsNull() && !p.IsAny.IsUnknown() && !p.IsAny.ValueBool() &&
+			!p.PublicIps.IsUnknown() && len(p.PublicIps.Elements()) == 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Empty scope dimension",
+				"scope.public_ips sets is_any = false but names no public IP, so it would match "+
+					"nothing.\n\nName at least one, or set is_any = true to apply to all.")
 		}
-		return prefix.Addr(), prefix.Bits(), nil
-	}
-	addr, err := netip.ParseAddr(raw)
-	if err != nil {
-		return netip.Addr{}, 0, errors.New("it is not a valid IPv4 address")
-	}
-	if !addr.Is4() {
-		return netip.Addr{}, 0, errors.New("only IPv4 is supported")
-	}
-	return addr, maxSubnet, nil
-}
+		if !p.PublicIps.IsUnknown() && len(p.PublicIps.Elements()) > maxScopeItems {
+			diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Too many scope entries",
+				fmt.Sprintf("scope.public_ips.public_ips holds %d entries. The API accepts at most %d.",
+					len(p.PublicIps.Elements()), maxScopeItems))
+		}
 
-func addIPError(dimension, raw, why string, diags *diag.Diagnostics) {
-	diags.AddAttributeError(
-		path.Root("scope").AtName(dimension),
-		"Invalid IP address",
-		"scope."+dimension+" lists "+strconv.Quote(raw)+": "+why+".",
-	)
+		// IPv4 only, a prefix within /8../32, public addresses only, no repeats.
+		if !p.PublicIps.IsUnknown() {
+			seen := map[string]bool{}
+			for _, e := range p.PublicIps.Elements() {
+				v, ok := e.(types.String)
+				if !ok || v.IsNull() || v.IsUnknown() {
+					continue
+				}
+				raw := v.ValueString()
+
+				// A bare address is treated as /32, as the API does.
+				var addr netip.Addr
+				bits := 32
+				if strings.Contains(raw, "/") {
+					prefix, err := netip.ParsePrefix(raw)
+					if err != nil {
+						diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Invalid IP address",
+							"scope.public_ips lists "+strconv.Quote(raw)+": it is not a valid IPv4 CIDR.")
+						continue
+					}
+					addr, bits = prefix.Addr(), prefix.Bits()
+				} else {
+					parsed, err := netip.ParseAddr(raw)
+					if err != nil {
+						diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Invalid IP address",
+							"scope.public_ips lists "+strconv.Quote(raw)+": it is not a valid IPv4 address.")
+						continue
+					}
+					addr = parsed
+				}
+				if !addr.Is4() {
+					diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Invalid IP address",
+						"scope.public_ips lists "+strconv.Quote(raw)+": only IPv4 is supported.")
+					continue
+				}
+				if bits < 8 || bits > 32 {
+					diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Invalid IP address",
+						"scope.public_ips lists "+strconv.Quote(raw)+": "+
+							fmt.Sprintf("a prefix length of /%d is outside /8../32.", bits))
+					continue
+				}
+				if addr.IsPrivate() {
+					diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Invalid IP address",
+						"scope.public_ips lists "+strconv.Quote(raw)+": it is a private address; put it in private_ips.")
+					continue
+				}
+				// Keyed on addr/bits like the API; a bare address and its /32 are one entry.
+				key := netip.PrefixFrom(addr, bits).String()
+				if seen[key] {
+					diags.AddAttributeError(path.Root("scope").AtName("public_ips"), "Invalid IP address",
+						"scope.public_ips lists "+strconv.Quote(raw)+": it is listed more than once.")
+					continue
+				}
+				seen[key] = true
+			}
+		}
+	}
+
+	// --- users ---
+	if !users.IsNull() && !users.IsUnknown() {
+		var p usersPlan
+		diags.Append(users.As(ctx, &p, basetypes.ObjectAsOptions{})...)
+
+		if p.IsAny.ValueBool() && !p.Users.IsNull() && !p.Users.IsUnknown() && len(p.Users.Elements()) > 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("users"), "Conflicting scope dimension",
+				"scope.users sets is_any = true and also lists users. A dimension is either "+
+					"every entity or the ones named, not both.\n\nRemove is_any to scope to the listed ids, "+
+					"or remove users to apply to all.")
+		}
+		if p.IsAny.ValueBool() && !p.UserGroups.IsNull() && !p.UserGroups.IsUnknown() && len(p.UserGroups.Elements()) > 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("users"), "Conflicting scope dimension",
+				"scope.users sets is_any = true and also lists user_groups. A dimension is either "+
+					"every entity or the ones named, not both.\n\nRemove is_any to scope to the listed ids, "+
+					"or remove user_groups to apply to all.")
+		}
+		if !p.IsAny.IsNull() && !p.IsAny.IsUnknown() && !p.IsAny.ValueBool() &&
+			!p.Users.IsUnknown() && len(p.Users.Elements()) == 0 &&
+			!p.UserGroups.IsUnknown() && len(p.UserGroups.Elements()) == 0 {
+			diags.AddAttributeError(path.Root("scope").AtName("users"), "Empty scope dimension",
+				"scope.users sets is_any = false but names no user or user group, so it would match "+
+					"nothing.\n\nName at least one, or set is_any = true to apply to all.")
+		}
+		if !p.Users.IsUnknown() && len(p.Users.Elements()) > maxScopeItems {
+			diags.AddAttributeError(path.Root("scope").AtName("users"), "Too many scope entries",
+				fmt.Sprintf("scope.users.users holds %d entries. The API accepts at most %d.",
+					len(p.Users.Elements()), maxScopeItems))
+		}
+		if !p.UserGroups.IsUnknown() && len(p.UserGroups.Elements()) > maxScopeItems {
+			diags.AddAttributeError(path.Root("scope").AtName("users"), "Too many scope entries",
+				fmt.Sprintf("scope.users.user_groups holds %d entries. The API accepts at most %d.",
+					len(p.UserGroups.Elements()), maxScopeItems))
+		}
+	}
 }

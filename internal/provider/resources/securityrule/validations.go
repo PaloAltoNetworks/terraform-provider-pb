@@ -7,7 +7,6 @@ import (
 	"context"
 	"strconv"
 
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -18,10 +17,9 @@ import (
 )
 
 // Runs offline, before Configure, so nothing here may call the API.
-//
-// No ConfigValidators: resourcevalidator is presence-only and reports whenever
-// every listed path is null, with no concept of an absent parent. Every control
-// is an Optional parent, so none of it is safe here.
+// No ConfigValidators: resourcevalidator reports on every null path and has no
+// concept of an absent parent, and every control is an Optional parent.
+// An unknown value is never a violation: it may yet resolve to a valid one.
 
 // ValidateConfig reads the configuration only and never alters the plan.
 func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
@@ -58,38 +56,48 @@ func validateControls(ctx context.Context, controls basetypes.ObjectValue, diags
 	validateDNSOverHTTPS(ctx, controls, diags)
 	validateFlushBrowserData(ctx, controls, diags)
 	validateLegacyPasswordManager(ctx, controls, diags)
-	validateDomainLists(ctx, controls, diags)
-	validateSimpleControls(ctx, controls, diags)
+	validateAuthenticationServerAllowlist(ctx, controls, diags)
+	validateKerberosDelegationAllowlist(ctx, controls, diags)
+	validateRestrictExtensionHostPermissions(ctx, controls, diags)
+	validateBlockExtensionsByPermissions(ctx, controls, diags)
+	validateOpenLinksInExternalApps(ctx, controls, diags)
+	validateBrowserLock(ctx, controls, diags)
+	validateSessionRefresh(ctx, controls, diags)
 	validateBrowserSelfProtection(ctx, controls, diags)
 }
 
-// --- controls with their own shape ----------------------------------------
-
 func validateAllowedPrinters(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "allowed_printers")
-	if !ok {
+	controlValue, ok := controls.Attributes()["allowed_printers"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	action, known := knownString(c["action"])
-	if !known {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("allowed_printers")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	allowedPrinters := attrs["allowed_printers"].(basetypes.ListValue)
+	allowSaveAsPdf := attrs["allow_save_as_pdf"]
+
+	if action.IsNull() || action.IsUnknown() {
 		return
 	}
 
-	printers, listKnown := listLength(c["allowed_printers"])
-	switch {
-	case action == "allowSpecific" && listKnown && printers == 0:
+	if action.ValueString() == "allowSpecific" && !allowedPrinters.IsUnknown() && len(allowedPrinters.Elements()) == 0 {
 		diags.AddAttributeError(at.AtName("allowed_printers"), "Missing printers",
 			"allowed_printers sets action = \"allowSpecific\" but names no printers, so it "+
 				"would allow none.")
-	case action == "allowAny" && listKnown && printers > 0:
+	}
+	if action.ValueString() == "allowAny" && !allowedPrinters.IsUnknown() && len(allowedPrinters.Elements()) > 0 {
 		diags.AddAttributeError(at.AtName("allowed_printers"), "Unused printers",
 			"allowed_printers names printers while action = \"allowAny\", which allows every "+
 				"printer.")
 	}
 
-	// The API accepts this under allowAny and silently discards it, then returns
-	// nothing — so the apply fails its consistency check rather than erroring.
-	if action == "allowAny" && isSet(c["allow_save_as_pdf"]) {
+	// Under allowAny the API discards this and returns nothing, so even false fails the apply.
+	if action.ValueString() == "allowAny" && !allowSaveAsPdf.IsNull() && !allowSaveAsPdf.IsUnknown() {
 		diags.AddAttributeError(at.AtName("allow_save_as_pdf"), "Unused print option",
 			"allowed_printers.allow_save_as_pdf applies only when action = \"allowSpecific\". "+
 				"Under \"allowAny\" the API discards it and returns nothing, which fails the apply.")
@@ -97,134 +105,187 @@ func validateAllowedPrinters(ctx context.Context, controls basetypes.ObjectValue
 }
 
 func validateAllowedOrBlockedExtensions(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "allowed_or_blocked_extensions")
-	if !ok {
+	controlValue, ok := controls.Attributes()["allowed_or_blocked_extensions"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	mode, known := knownString(c["mode"])
-	if !known {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("allowed_or_blocked_extensions")
+	attrs := control.Attributes()
+	mode := attrs["mode"].(basetypes.StringValue)
+	extensions := attrs["extensions"].(basetypes.ListValue)
+	riskLevel := attrs["risk_level"]
+
+	if mode.IsNull() || mode.IsUnknown() {
 		return
 	}
 
-	extensions, listKnown := listLength(c["extensions"])
-	byList := mode == "allowByList" || mode == "blockByListOrRisk"
-
-	switch {
-	case mode == "allowByList" && listKnown && extensions == 0:
+	if mode.ValueString() == "allowByList" && !extensions.IsUnknown() && len(extensions.Elements()) == 0 {
 		diags.AddAttributeError(at.AtName("extensions"), "Missing extensions",
 			"allowed_or_blocked_extensions sets mode = \"allowByList\" but names none.")
-	case mode == "blockByListOrRisk" && listKnown && extensions == 0 && isAbsent(c["risk_level"]):
+	}
+	if mode.ValueString() == "blockByListOrRisk" && !extensions.IsUnknown() && len(extensions.Elements()) == 0 &&
+		(riskLevel.IsNull() || riskLevel.IsUnknown()) {
 		diags.AddAttributeError(at, "Nothing to block",
 			"allowed_or_blocked_extensions sets mode = \"blockByListOrRisk\" but names neither "+
 				"extensions nor a risk_level.")
-	case !byList && listKnown && extensions > 0:
+	}
+	if mode.ValueString() != "allowByList" && mode.ValueString() != "blockByListOrRisk" &&
+		!extensions.IsUnknown() && len(extensions.Elements()) > 0 {
 		diags.AddAttributeError(at.AtName("extensions"), "Unused extensions",
-			"allowed_or_blocked_extensions names extensions while mode = "+strconv.Quote(mode)+
+			"allowed_or_blocked_extensions names extensions while mode = "+strconv.Quote(mode.ValueString())+
 				", which applies to every extension.")
 	}
 
-	if mode != "blockByListOrRisk" && isSet(c["risk_level"]) {
+	if mode.ValueString() != "blockByListOrRisk" && !riskLevel.IsNull() && !riskLevel.IsUnknown() {
 		diags.AddAttributeError(at.AtName("risk_level"), "Unused risk level",
 			"allowed_or_blocked_extensions.risk_level applies only when mode = "+
-				"\"blockByListOrRisk\"; it is "+strconv.Quote(mode)+".")
+				"\"blockByListOrRisk\"; it is "+strconv.Quote(mode.ValueString())+".")
 	}
 }
 
 func validateAuthenticationFactor(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "authentication_factor")
-	if !ok {
+	controlValue, ok := controls.Attributes()["authentication_factor"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	method, known := knownString(c["method"])
-	if !known {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("authentication_factor")
+	attrs := control.Attributes()
+	method := attrs["method"].(basetypes.StringValue)
+
+	if method.IsNull() || method.IsUnknown() {
 		return
 	}
 
-	// pin_code.min_length and max_failed_attempts look required under
-	// method = "pinCode", but both carry a schema Default, so neither is ever
-	// null here and the API fills them regardless. Nothing to check.
+	// pin_code.min_length and max_failed_attempts carry schema Defaults, so neither is ever null here.
 
-	if idp, idpOK := nestedAttrs(ctx, c["identity_provider"], diags); idpOK {
-		if source, known := knownString(idp["profile_source"]); known {
-			switch {
-			case source == "custom" && isNullFor(idp["auth_profile_id"]):
+	identityProviderValue, ok := attrs["identity_provider"].(basetypes.ObjectValuable)
+	if ok && !identityProviderValue.IsNull() && !identityProviderValue.IsUnknown() {
+		identityProvider, d := identityProviderValue.ToObjectValue(ctx)
+		diags.Append(d...)
+		if !d.HasError() {
+			profileSource := identityProvider.Attributes()["profile_source"].(basetypes.StringValue)
+			authProfileId := identityProvider.Attributes()["auth_profile_id"]
+
+			if profileSource.ValueString() == "custom" && authProfileId.IsNull() {
 				diags.AddAttributeError(at.AtName("identity_provider").AtName("auth_profile_id"),
 					"Missing auth profile",
 					"authentication_factor.identity_provider.auth_profile_id is required when "+
 						"profile_source = \"custom\".")
-			case source != "custom" && isSet(idp["auth_profile_id"]):
+			}
+			if !profileSource.IsNull() && !profileSource.IsUnknown() && profileSource.ValueString() != "custom" &&
+				!authProfileId.IsNull() && !authProfileId.IsUnknown() {
 				diags.AddAttributeError(at.AtName("identity_provider").AtName("auth_profile_id"),
 					"Unused auth profile",
 					"authentication_factor.identity_provider.auth_profile_id applies only when "+
-						"profile_source = \"custom\"; it is "+strconv.Quote(source)+".")
+						"profile_source = \"custom\"; it is "+strconv.Quote(profileSource.ValueString())+".")
 			}
 		}
 	}
 
-	if passkey, passkeyOK := nestedAttrs(ctx, c["passkey"], diags); passkeyOK && method == "passkey" {
-		external, internal := passkey["external_authenticator"], passkey["internal_authenticator"]
-		if isFalse(external) && isFalse(internal) && !external.IsUnknown() && !internal.IsUnknown() {
-			diags.AddAttributeError(at.AtName("passkey"), "No authenticator selected",
-				"authentication_factor.passkey turns off both external_authenticator and "+
-					"internal_authenticator, leaving nothing to authenticate with.")
+	passkeyValue, ok := attrs["passkey"].(basetypes.ObjectValuable)
+	if ok && !passkeyValue.IsNull() && !passkeyValue.IsUnknown() {
+		passkey, d := passkeyValue.ToObjectValue(ctx)
+		diags.Append(d...)
+		if !d.HasError() && method.ValueString() == "passkey" {
+			external := passkey.Attributes()["external_authenticator"].(basetypes.BoolValue)
+			internal := passkey.Attributes()["internal_authenticator"].(basetypes.BoolValue)
+			externalOff := external.IsNull() || (!external.IsUnknown() && !external.ValueBool())
+			internalOff := internal.IsNull() || (!internal.IsUnknown() && !internal.ValueBool())
+
+			if externalOff && internalOff {
+				diags.AddAttributeError(at.AtName("passkey"), "No authenticator selected",
+					"authentication_factor.passkey turns off both external_authenticator and "+
+						"internal_authenticator, leaving nothing to authenticate with.")
+			}
 		}
 	}
 }
 
 func validateConcurrentNumberOfDevices(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "concurrent_number_of_devices")
-	if !ok {
+	controlValue, ok := controls.Attributes()["concurrent_number_of_devices"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	action, known := knownString(c["action"])
-	if !known {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("concurrent_number_of_devices")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	limitMode := attrs["limit_mode"].(basetypes.StringValue)
+	maxTotalDevices := attrs["max_total_devices"]
+	maxDesktopDevices := attrs["max_desktop_devices"]
+	maxMobileDevices := attrs["max_mobile_devices"]
+
+	if action.IsNull() || action.IsUnknown() {
 		return
 	}
 
-	limits := []string{"limit_mode", "max_total_devices", "max_desktop_devices", "max_mobile_devices"}
-	if action == "unlimited" {
-		for _, name := range limits {
-			if isSet(c[name]) {
-				diags.AddAttributeError(at.AtName(name), "Unused device limit",
-					"concurrent_number_of_devices."+name+" has no effect while action = \"unlimited\".")
-			}
+	if action.ValueString() == "unlimited" {
+		if !limitMode.IsNull() && !limitMode.IsUnknown() {
+			diags.AddAttributeError(at.AtName("limit_mode"), "Unused device limit",
+				"concurrent_number_of_devices.limit_mode has no effect while action = \"unlimited\".")
+		}
+		if !maxTotalDevices.IsNull() && !maxTotalDevices.IsUnknown() {
+			diags.AddAttributeError(at.AtName("max_total_devices"), "Unused device limit",
+				"concurrent_number_of_devices.max_total_devices has no effect while action = \"unlimited\".")
+		}
+		if !maxDesktopDevices.IsNull() && !maxDesktopDevices.IsUnknown() {
+			diags.AddAttributeError(at.AtName("max_desktop_devices"), "Unused device limit",
+				"concurrent_number_of_devices.max_desktop_devices has no effect while action = \"unlimited\".")
+		}
+		if !maxMobileDevices.IsNull() && !maxMobileDevices.IsUnknown() {
+			diags.AddAttributeError(at.AtName("max_mobile_devices"), "Unused device limit",
+				"concurrent_number_of_devices.max_mobile_devices has no effect while action = \"unlimited\".")
 		}
 		return
 	}
 
-	if isNullFor(c["limit_mode"]) {
+	if limitMode.IsNull() {
 		diags.AddAttributeError(at.AtName("limit_mode"), "Missing limit mode",
 			"concurrent_number_of_devices sets action = \"limited\" but no limit_mode, so it "+
 				"does not say what to count.")
 	}
 
-	mode, modeKnown := knownString(c["limit_mode"])
-	if !modeKnown {
-		return
-	}
-	switch mode {
-	case "byTotalDevices":
-		if isNullFor(c["max_total_devices"]) {
+	if limitMode.ValueString() == "byTotalDevices" {
+		if maxTotalDevices.IsNull() {
 			diags.AddAttributeError(at.AtName("max_total_devices"), "Missing device limit",
 				"concurrent_number_of_devices.max_total_devices is required when "+
 					"limit_mode = \"byTotalDevices\".")
 		}
-		for _, name := range []string{"max_desktop_devices", "max_mobile_devices"} {
-			if isSet(c[name]) {
-				diags.AddAttributeError(at.AtName(name), "Unused device limit",
-					"concurrent_number_of_devices."+name+" applies only when "+
-						"limit_mode = \"byDeviceType\".")
-			}
+		if !maxDesktopDevices.IsNull() && !maxDesktopDevices.IsUnknown() {
+			diags.AddAttributeError(at.AtName("max_desktop_devices"), "Unused device limit",
+				"concurrent_number_of_devices.max_desktop_devices applies only when "+
+					"limit_mode = \"byDeviceType\".")
 		}
-	case "byDeviceType":
-		for _, name := range []string{"max_desktop_devices", "max_mobile_devices"} {
-			if isNullFor(c[name]) {
-				diags.AddAttributeError(at.AtName(name), "Missing device limit",
-					"concurrent_number_of_devices."+name+" is required when "+
-						"limit_mode = \"byDeviceType\".")
-			}
+		if !maxMobileDevices.IsNull() && !maxMobileDevices.IsUnknown() {
+			diags.AddAttributeError(at.AtName("max_mobile_devices"), "Unused device limit",
+				"concurrent_number_of_devices.max_mobile_devices applies only when "+
+					"limit_mode = \"byDeviceType\".")
 		}
-		if isSet(c["max_total_devices"]) {
+	}
+
+	if limitMode.ValueString() == "byDeviceType" {
+		if maxDesktopDevices.IsNull() {
+			diags.AddAttributeError(at.AtName("max_desktop_devices"), "Missing device limit",
+				"concurrent_number_of_devices.max_desktop_devices is required when "+
+					"limit_mode = \"byDeviceType\".")
+		}
+		if maxMobileDevices.IsNull() {
+			diags.AddAttributeError(at.AtName("max_mobile_devices"), "Missing device limit",
+				"concurrent_number_of_devices.max_mobile_devices is required when "+
+					"limit_mode = \"byDeviceType\".")
+		}
+		if !maxTotalDevices.IsNull() && !maxTotalDevices.IsUnknown() {
 			diags.AddAttributeError(at.AtName("max_total_devices"), "Unused device limit",
 				"concurrent_number_of_devices.max_total_devices applies only when "+
 					"limit_mode = \"byTotalDevices\".")
@@ -233,261 +294,354 @@ func validateConcurrentNumberOfDevices(ctx context.Context, controls basetypes.O
 }
 
 func validateDNSOverHTTPS(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "dns_over_https")
-	if !ok {
+	controlValue, ok := controls.Attributes()["dns_over_https"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	action, known := knownString(c["action"])
-	if !known {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("dns_over_https")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	failureMode := attrs["failure_mode"]
+	resolverUrl := attrs["resolver_url"]
+
+	if action.IsNull() || action.IsUnknown() {
 		return
 	}
 
-	if action == "enable" && isNullFor(c["failure_mode"]) {
+	if action.ValueString() == "enable" && failureMode.IsNull() {
 		diags.AddAttributeError(at.AtName("failure_mode"), "Missing failure mode",
 			"dns_over_https sets action = \"enable\" but no failure_mode, so it does not say "+
 				"what to do when resolution fails.")
 		return
 	}
-	if action != "enable" {
-		for _, name := range []string{"failure_mode", "resolver_url"} {
-			if isSet(c[name]) {
-				diags.AddAttributeError(at.AtName(name), "Unused DNS setting",
-					"dns_over_https."+name+" has no effect while action = \"disable\".")
-			}
+
+	if action.ValueString() != "enable" {
+		if !failureMode.IsNull() && !failureMode.IsUnknown() {
+			diags.AddAttributeError(at.AtName("failure_mode"), "Unused DNS setting",
+				"dns_over_https.failure_mode has no effect while action = \"disable\".")
+		}
+		if !resolverUrl.IsNull() && !resolverUrl.IsUnknown() {
+			diags.AddAttributeError(at.AtName("resolver_url"), "Unused DNS setting",
+				"dns_over_https.resolver_url has no effect while action = \"disable\".")
 		}
 	}
 }
 
 func validateFlushBrowserData(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "flush_browser_data")
-	if !ok {
+	controlValue, ok := controls.Attributes()["flush_browser_data"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	action, known := knownString(c["action"])
-	if !known {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("flush_browser_data")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	trigger := attrs["trigger"].(basetypes.StringValue)
+	dataTypes := attrs["data_types"]
+	intervalHours := attrs["interval_hours"]
+
+	if action.IsNull() || action.IsUnknown() {
 		return
 	}
 
-	if action != "enable" {
-		for _, name := range []string{"trigger", "data_types", "interval_hours"} {
-			if isSet(c[name]) {
-				diags.AddAttributeError(at.AtName(name), "Unused flush setting",
-					"flush_browser_data."+name+" has no effect while action = \"disable\".")
-			}
+	if action.ValueString() != "enable" {
+		if !trigger.IsNull() && !trigger.IsUnknown() {
+			diags.AddAttributeError(at.AtName("trigger"), "Unused flush setting",
+				"flush_browser_data.trigger has no effect while action = \"disable\".")
+		}
+		if !dataTypes.IsNull() && !dataTypes.IsUnknown() {
+			diags.AddAttributeError(at.AtName("data_types"), "Unused flush setting",
+				"flush_browser_data.data_types has no effect while action = \"disable\".")
+		}
+		if !intervalHours.IsNull() && !intervalHours.IsUnknown() {
+			diags.AddAttributeError(at.AtName("interval_hours"), "Unused flush setting",
+				"flush_browser_data.interval_hours has no effect while action = \"disable\".")
 		}
 		return
 	}
 
-	if isNullFor(c["trigger"]) {
+	if trigger.IsNull() {
 		diags.AddAttributeError(at.AtName("trigger"), "Missing trigger",
 			"flush_browser_data is enabled but sets no trigger, so it does not say when to flush.")
 	}
 	// An empty data_types is already rejected by the schema's SizeBetween(1, 8).
 
-	trigger, triggerKnown := knownString(c["trigger"])
-	if !triggerKnown {
+	if trigger.IsNull() || trigger.IsUnknown() {
 		return
 	}
-	switch {
-	case trigger == "timePeriod" && isNullFor(c["interval_hours"]):
+	if trigger.ValueString() == "timePeriod" && intervalHours.IsNull() {
 		diags.AddAttributeError(at.AtName("interval_hours"), "Missing interval",
 			"flush_browser_data.interval_hours is required when trigger = \"timePeriod\".")
-	case trigger != "timePeriod" && isSet(c["interval_hours"]):
+	}
+	if trigger.ValueString() != "timePeriod" && !intervalHours.IsNull() && !intervalHours.IsUnknown() {
 		diags.AddAttributeError(at.AtName("interval_hours"), "Unused interval",
 			"flush_browser_data.interval_hours applies only when trigger = \"timePeriod\"; it "+
-				"is "+strconv.Quote(trigger)+".")
+				"is "+strconv.Quote(trigger.ValueString())+".")
 	}
 }
 
 func validateLegacyPasswordManager(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "legacy_password_manager")
-	if !ok {
+	controlValue, ok := controls.Attributes()["legacy_password_manager"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	action, known := knownString(c["action"])
-	if !known {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("legacy_password_manager")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	mfaRequired := attrs["mfa_required"].(basetypes.BoolValue)
+	mfaPromptFrequencyMinutes := attrs["mfa_prompt_frequency_minutes"]
+	disablePasswordExport := attrs["disable_password_export"]
+
+	if action.IsNull() || action.IsUnknown() {
 		return
 	}
 
-	if action == "disable" {
-		for _, name := range []string{"mfa_required", "mfa_prompt_frequency_minutes"} {
-			if isSet(c[name]) {
-				diags.AddAttributeError(at.AtName(name), "Unused password manager setting",
-					"legacy_password_manager."+name+" has no effect while action = \"disable\".")
-			}
+	if action.ValueString() == "disable" {
+		if !mfaRequired.IsNull() && !mfaRequired.IsUnknown() {
+			diags.AddAttributeError(at.AtName("mfa_required"), "Unused password manager setting",
+				"legacy_password_manager.mfa_required has no effect while action = \"disable\".")
+		}
+		if !mfaPromptFrequencyMinutes.IsNull() && !mfaPromptFrequencyMinutes.IsUnknown() {
+			diags.AddAttributeError(at.AtName("mfa_prompt_frequency_minutes"), "Unused password manager setting",
+				"legacy_password_manager.mfa_prompt_frequency_minutes has no effect while action = \"disable\".")
 		}
 		return
 	}
 
-	// disable_password_export is the mirror image: the API rejects it on enable.
-	if isSet(c["disable_password_export"]) {
+	// The mirror image: the API rejects disable_password_export on enable.
+	if !disablePasswordExport.IsNull() && !disablePasswordExport.IsUnknown() {
 		diags.AddAttributeError(at.AtName("disable_password_export"), "Unused export setting",
 			"legacy_password_manager.disable_password_export applies only when "+
 				"action = \"disable\".")
 	}
-	if isSet(c["mfa_prompt_frequency_minutes"]) && isFalse(c["mfa_required"]) &&
-		!c["mfa_required"].IsUnknown() {
+	mfaOff := mfaRequired.IsNull() || (!mfaRequired.IsUnknown() && !mfaRequired.ValueBool())
+	if !mfaPromptFrequencyMinutes.IsNull() && !mfaPromptFrequencyMinutes.IsUnknown() && mfaOff {
 		diags.AddAttributeError(at.AtName("mfa_prompt_frequency_minutes"), "Unused MFA interval",
 			"legacy_password_manager.mfa_prompt_frequency_minutes sets how often to re-prompt, "+
 				"so it needs mfa_required = true.")
 	}
 }
 
-// --- controls that gate one list on one action -----------------------------
-
-// domainListControls each require a list under one action and forbid it under
-// the others. Same rule, different names, so they are driven from a table
-// rather than written out nine times.
-var domainListControls = []struct {
-	control, list, requiredWhen string
-}{
-	{"authentication_server_allowlist", "included_domains", "allowList"},
-	{"kerberos_delegation_allowlist", "included_domains", "allow"},
-	{"restrict_extension_host_permissions", "included_domains", "enableForSpecificDomains"},
-	{"block_extensions_by_permissions", "blocked_permissions", "blockByPermission"},
-	{"open_links_in_external_apps", "allowed_apps", "allowSpecificApps"},
-}
-
-func validateDomainLists(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	for _, rule := range domainListControls {
-		c, at, ok := controlAttrs(ctx, controls, rule.control)
-		if !ok {
-			continue
-		}
-		action, known := knownString(c["action"])
-		if !known {
-			continue
-		}
-		n, listKnown := listLength(c[rule.list])
-		if !listKnown {
-			continue
-		}
-		switch {
-		case action == rule.requiredWhen && n == 0:
-			diags.AddAttributeError(at.AtName(rule.list), "Missing "+rule.list,
-				rule.control+" sets action = "+strconv.Quote(action)+" but names nothing in "+
-					rule.list+".")
-		case action != rule.requiredWhen && n > 0:
-			diags.AddAttributeError(at.AtName(rule.list), "Unused "+rule.list,
-				rule.control+"."+rule.list+" applies only when action = "+
-					strconv.Quote(rule.requiredWhen)+"; it is "+strconv.Quote(action)+".")
-		}
-	}
-}
-
-// --- controls whose off action takes no settings ---------------------------
-
-var offActionControls = []struct {
-	control, off string
-	fields       []string
-}{
-	{"browser_lock", "disable", []string{"idle_timeout_minutes"}},
-	{"session_refresh", "disable", []string{"max_session_duration", "on_browser_closed"}},
-	{"browser_self_protection", "disable", []string{"enforcement"}},
-}
-
-func validateSimpleControls(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	for _, rule := range offActionControls {
-		c, at, ok := controlAttrs(ctx, controls, rule.control)
-		if !ok {
-			continue
-		}
-		action, known := knownString(c["action"])
-		if !known || action != rule.off {
-			continue
-		}
-		for _, name := range rule.fields {
-			if isSet(c[name]) {
-				diags.AddAttributeError(at.AtName(name), "Unused control setting",
-					rule.control+"."+name+" has no effect while action = "+
-						strconv.Quote(rule.off)+".")
-			}
-		}
-	}
-}
-
-// The only off-action control that also requires a field when switched on.
-func validateBrowserSelfProtection(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
-	c, at, ok := controlAttrs(ctx, controls, "browser_self_protection")
-	if !ok {
+func validateAuthenticationServerAllowlist(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["authentication_server_allowlist"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
 		return
 	}
-	if action, known := knownString(c["action"]); known && action == "enable" &&
-		isNullFor(c["enforcement"]) {
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("authentication_server_allowlist")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	includedDomains := attrs["included_domains"].(basetypes.ListValue)
+
+	if action.IsNull() || action.IsUnknown() || includedDomains.IsUnknown() {
+		return
+	}
+	if action.ValueString() == "allowList" && len(includedDomains.Elements()) == 0 {
+		diags.AddAttributeError(at.AtName("included_domains"), "Missing included_domains",
+			"authentication_server_allowlist sets action = \"allowList\" but names nothing in included_domains.")
+	}
+	if action.ValueString() != "allowList" && len(includedDomains.Elements()) > 0 {
+		diags.AddAttributeError(at.AtName("included_domains"), "Unused included_domains",
+			"authentication_server_allowlist.included_domains applies only when action = \"allowList\"; it is "+
+				strconv.Quote(action.ValueString())+".")
+	}
+}
+
+func validateKerberosDelegationAllowlist(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["kerberos_delegation_allowlist"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
+		return
+	}
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("kerberos_delegation_allowlist")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	includedDomains := attrs["included_domains"].(basetypes.ListValue)
+
+	if action.IsNull() || action.IsUnknown() || includedDomains.IsUnknown() {
+		return
+	}
+	if action.ValueString() == "allow" && len(includedDomains.Elements()) == 0 {
+		diags.AddAttributeError(at.AtName("included_domains"), "Missing included_domains",
+			"kerberos_delegation_allowlist sets action = \"allow\" but names nothing in included_domains.")
+	}
+	if action.ValueString() != "allow" && len(includedDomains.Elements()) > 0 {
+		diags.AddAttributeError(at.AtName("included_domains"), "Unused included_domains",
+			"kerberos_delegation_allowlist.included_domains applies only when action = \"allow\"; it is "+
+				strconv.Quote(action.ValueString())+".")
+	}
+}
+
+func validateRestrictExtensionHostPermissions(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["restrict_extension_host_permissions"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
+		return
+	}
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("restrict_extension_host_permissions")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	includedDomains := attrs["included_domains"].(basetypes.ListValue)
+
+	if action.IsNull() || action.IsUnknown() || includedDomains.IsUnknown() {
+		return
+	}
+	if action.ValueString() == "enableForSpecificDomains" && len(includedDomains.Elements()) == 0 {
+		diags.AddAttributeError(at.AtName("included_domains"), "Missing included_domains",
+			"restrict_extension_host_permissions sets action = \"enableForSpecificDomains\" but names nothing in included_domains.")
+	}
+	if action.ValueString() != "enableForSpecificDomains" && len(includedDomains.Elements()) > 0 {
+		diags.AddAttributeError(at.AtName("included_domains"), "Unused included_domains",
+			"restrict_extension_host_permissions.included_domains applies only when action = \"enableForSpecificDomains\"; it is "+
+				strconv.Quote(action.ValueString())+".")
+	}
+}
+
+func validateBlockExtensionsByPermissions(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["block_extensions_by_permissions"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
+		return
+	}
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("block_extensions_by_permissions")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	blockedPermissions := attrs["blocked_permissions"].(basetypes.ListValue)
+
+	if action.IsNull() || action.IsUnknown() || blockedPermissions.IsUnknown() {
+		return
+	}
+	if action.ValueString() == "blockByPermission" && len(blockedPermissions.Elements()) == 0 {
+		diags.AddAttributeError(at.AtName("blocked_permissions"), "Missing blocked_permissions",
+			"block_extensions_by_permissions sets action = \"blockByPermission\" but names nothing in blocked_permissions.")
+	}
+	if action.ValueString() != "blockByPermission" && len(blockedPermissions.Elements()) > 0 {
+		diags.AddAttributeError(at.AtName("blocked_permissions"), "Unused blocked_permissions",
+			"block_extensions_by_permissions.blocked_permissions applies only when action = \"blockByPermission\"; it is "+
+				strconv.Quote(action.ValueString())+".")
+	}
+}
+
+func validateOpenLinksInExternalApps(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["open_links_in_external_apps"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
+		return
+	}
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("open_links_in_external_apps")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	allowedApps := attrs["allowed_apps"].(basetypes.ListValue)
+
+	if action.IsNull() || action.IsUnknown() || allowedApps.IsUnknown() {
+		return
+	}
+	if action.ValueString() == "allowSpecificApps" && len(allowedApps.Elements()) == 0 {
+		diags.AddAttributeError(at.AtName("allowed_apps"), "Missing allowed_apps",
+			"open_links_in_external_apps sets action = \"allowSpecificApps\" but names nothing in allowed_apps.")
+	}
+	if action.ValueString() != "allowSpecificApps" && len(allowedApps.Elements()) > 0 {
+		diags.AddAttributeError(at.AtName("allowed_apps"), "Unused allowed_apps",
+			"open_links_in_external_apps.allowed_apps applies only when action = \"allowSpecificApps\"; it is "+
+				strconv.Quote(action.ValueString())+".")
+	}
+}
+
+func validateBrowserLock(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["browser_lock"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
+		return
+	}
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("browser_lock")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	idleTimeoutMinutes := attrs["idle_timeout_minutes"]
+
+	if action.ValueString() == "disable" && !idleTimeoutMinutes.IsNull() && !idleTimeoutMinutes.IsUnknown() {
+		diags.AddAttributeError(at.AtName("idle_timeout_minutes"), "Unused control setting",
+			"browser_lock.idle_timeout_minutes has no effect while action = \"disable\".")
+	}
+}
+
+func validateSessionRefresh(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["session_refresh"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
+		return
+	}
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("session_refresh")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	maxSessionDuration := attrs["max_session_duration"]
+	onBrowserClosed := attrs["on_browser_closed"]
+
+	if action.ValueString() != "disable" {
+		return
+	}
+	if !maxSessionDuration.IsNull() && !maxSessionDuration.IsUnknown() {
+		diags.AddAttributeError(at.AtName("max_session_duration"), "Unused control setting",
+			"session_refresh.max_session_duration has no effect while action = \"disable\".")
+	}
+	if !onBrowserClosed.IsNull() && !onBrowserClosed.IsUnknown() {
+		diags.AddAttributeError(at.AtName("on_browser_closed"), "Unused control setting",
+			"session_refresh.on_browser_closed has no effect while action = \"disable\".")
+	}
+}
+
+func validateBrowserSelfProtection(ctx context.Context, controls basetypes.ObjectValue, diags *diag.Diagnostics) {
+	controlValue, ok := controls.Attributes()["browser_self_protection"].(basetypes.ObjectValuable)
+	if !ok || controlValue.IsNull() || controlValue.IsUnknown() {
+		return
+	}
+	control, d := controlValue.ToObjectValue(ctx)
+	if d.HasError() {
+		return
+	}
+	at := path.Root("controls").AtName("browser_self_protection")
+	attrs := control.Attributes()
+	action := attrs["action"].(basetypes.StringValue)
+	enforcement := attrs["enforcement"]
+
+	if action.ValueString() == "disable" && !enforcement.IsNull() && !enforcement.IsUnknown() {
+		diags.AddAttributeError(at.AtName("enforcement"), "Unused control setting",
+			"browser_self_protection.enforcement has no effect while action = \"disable\".")
+	}
+	if action.ValueString() == "enable" && enforcement.IsNull() {
 		diags.AddAttributeError(at.AtName("enforcement"), "Missing enforcement",
 			"browser_self_protection is enabled but sets no enforcement, so it does not say "+
 				"what to do.")
 	}
-}
-
-// --- helpers ---------------------------------------------------------------
-//
-// Unknown is never a violation: it may yet resolve to a compliant value.
-
-// control returns one control's attributes and its path, or false when the
-// practitioner did not configure it.
-func controlAttrs(ctx context.Context, controls basetypes.ObjectValue, name string) (map[string]attr.Value, path.Path, bool) {
-	at := path.Root("controls").AtName(name)
-	v, ok := controls.Attributes()[name]
-	if !ok {
-		return nil, at, false
-	}
-	o, ok := v.(basetypes.ObjectValuable)
-	if !ok || v.IsNull() || v.IsUnknown() {
-		return nil, at, false
-	}
-	obj, d := o.ToObjectValue(ctx)
-	if d.HasError() {
-		return nil, at, false
-	}
-	return obj.Attributes(), at, true
-}
-
-// nested reads a sub-object of a control.
-func nestedAttrs(ctx context.Context, v attr.Value, diags *diag.Diagnostics) (map[string]attr.Value, bool) {
-	o, ok := v.(basetypes.ObjectValuable)
-	if !ok || v == nil || v.IsNull() || v.IsUnknown() {
-		return nil, false
-	}
-	obj, d := o.ToObjectValue(ctx)
-	diags.Append(d...)
-	if d.HasError() {
-		return nil, false
-	}
-	return obj.Attributes(), true
-}
-
-// For rules that fire on presence: an unknown counts as absent.
-func isAbsent(v attr.Value) bool { return v == nil || v.IsNull() || v.IsUnknown() }
-
-// Definitely there.
-func isSet(v attr.Value) bool { return v != nil && !v.IsNull() && !v.IsUnknown() }
-
-// Definitely not there. Not the negation of isSet: an unknown is neither.
-func isNullFor(v attr.Value) bool { return v == nil || v.IsNull() }
-
-func knownString(v attr.Value) (string, bool) {
-	s, ok := v.(basetypes.StringValue)
-	if !ok || s.IsNull() || s.IsUnknown() {
-		return "", false
-	}
-	return s.ValueString(), true
-}
-
-// False or left out. Unknown is neither, so a rule reading it stays quiet.
-func isFalse(v attr.Value) bool {
-	b, ok := v.(basetypes.BoolValue)
-	if !ok {
-		return false
-	}
-	return b.IsNull() || (!b.IsUnknown() && !b.ValueBool())
-}
-
-// Counts entries whatever they hold; false when the list is not yet known.
-func listLength(v attr.Value) (int, bool) {
-	l, ok := v.(basetypes.ListValue)
-	if !ok || l.IsUnknown() {
-		return 0, false
-	}
-	return len(l.Elements()), true
 }

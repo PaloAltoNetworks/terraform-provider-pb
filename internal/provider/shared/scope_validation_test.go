@@ -243,6 +243,28 @@ func TestValidateScopeIPs(t *testing.T) {
 	}
 }
 
+func TestValidateScopeIPPointsAtTheOtherList(t *testing.T) {
+	ctx := context.Background()
+
+	for _, tc := range []struct {
+		dimension, ip, wantDetail string
+	}{
+		{"private_ips", "8.8.8.8", "it is a public address; put it in public_ips"},
+		{"public_ips", "10.0.0.1", "it is a private address; put it in private_ips"},
+	} {
+		t.Run(tc.dimension, func(t *testing.T) {
+			var diags diag.Diagnostics
+			shared.ValidateScope(ctx, scopeWith(t, tc.dimension, map[string]attr.Value{tc.dimension: strList(tc.ip)}), &diags)
+			if !diags.HasError() {
+				t.Fatal("expected an error, got none")
+			}
+			if !strings.Contains(diags.Errors()[0].Detail(), tc.wantDetail) {
+				t.Fatalf("detail %q does not contain %q", diags.Errors()[0].Detail(), tc.wantDetail)
+			}
+		})
+	}
+}
+
 func expectDiag(t *testing.T, ctx context.Context, scope basetypes.ObjectValue, wantErr string) {
 	t.Helper()
 	var diags diag.Diagnostics

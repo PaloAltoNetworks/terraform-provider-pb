@@ -394,6 +394,18 @@ func TestValidateDomainListControls(t *testing.T) {
 		"kerberos allow without domains": {"kerberos_delegation_allowlist", map[string]attr.Value{
 			"action": types.StringValue("allow"), "included_domains": strList(),
 		}, 1},
+		"kerberos domains unused": {"kerberos_delegation_allowlist", map[string]attr.Value{
+			"action": types.StringValue("block"), "included_domains": strList("example.com"),
+		}, 1},
+		"host permissions for specific domains without domains": {"restrict_extension_host_permissions", map[string]attr.Value{
+			"action": types.StringValue("enableForSpecificDomains"), "included_domains": strList(),
+		}, 1},
+		"host permissions for specific domains with domains": {"restrict_extension_host_permissions", map[string]attr.Value{
+			"action": types.StringValue("enableForSpecificDomains"), "included_domains": strList("example.com"),
+		}, 0},
+		"host permission domains unused": {"restrict_extension_host_permissions", map[string]attr.Value{
+			"action": types.StringValue("disable"), "included_domains": strList("example.com"),
+		}, 1},
 		"permissions required": {"block_extensions_by_permissions", map[string]attr.Value{
 			"action": types.StringValue("blockByPermission"), "blocked_permissions": strList(),
 		}, 1},
