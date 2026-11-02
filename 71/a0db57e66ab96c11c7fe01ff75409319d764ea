@@ -1,0 +1,36 @@
+poc/ordering/internal/optiond/section.go
+  s_b3fe1108e451dd::t_0e5221de5dbcce 136-137,146
+poc/ordering/internal/provider/provider_test.go
+  s_b3fe1108e451dd::t_64b715d1d20135 18,65-67,71
+poc/ordering/internal/optiond/inline.go
+  s_b3fe1108e451dd::t_0e5221de5dbcce 366
+  s_b3fe1108e451dd::t_c8ebcfb25a6d86 256-260,262,268-271,273,330,359,367-370,372,384
+poc/ordering/internal/provider/provider.go
+  s_b3fe1108e451dd::t_38f27a807e4bda 67,97,145
+  s_b3fe1108e451dd::t_11787cfd1effa4 68
+poc/ordering/internal/provider/helpers_test.go
+  s_b3fe1108e451dd::t_491ce972c8a238 50,54,62-63,66,72-76,78-89,92,109-110,113-114,151
+poc/ordering/internal/provider/policy_d_test.go
+  s_b3fe1108e451dd::t_c50305ec88f295 911-1109
+  s_b3fe1108e451dd::t_925f3fa8ac0f4c 79-82,84,86-91,107-108,117,126,128-129,164,171-172,174-175,177-183,186-189,201-203,219,259-260,269,274,281,292,305,309,332,352,363,372,380,390,406,421,435,438,454,482,496,498,500,502,512,519-522,524,533,537-539,548,555-585,594,615,624-625,627,647,649,687-688,704,713,723,735,830,844,866,882,897
+  s_b3fe1108e451dd::t_e2e7bf4d3c367e 665,667-683,725,746,749,753,767-768,777,784,787,800,809
+poc/ordering/internal/optiond/order.go
+  s_b3fe1108e451dd::t_c8ebcfb25a6d86 43,47,56,59,61,94,105,108,111,119,123,205,209,212,215
+  s_b3fe1108e451dd::t_432e4ed9a52a4d 1-42,44-46,48-55,57-58,60,62-93,95-104,106-107,109-110,112-118,120-122,124-204,206-208,210-211,213-214,216-270
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "71a0db57e66ab96c11c7fe01ff75409319d764ea",
+  "prompts": {},
+  "sessions": {
+    "s_b3fe1108e451dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3953bef4-795c-4b70-9b3a-74feb3025327",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
