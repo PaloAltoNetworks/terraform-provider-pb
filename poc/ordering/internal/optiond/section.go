@@ -36,7 +36,6 @@ func NewSectionResource() resource.Resource { return &sectionResource{} }
 type sectionModel struct {
 	ID          types.String `tfsdk:"id"`
 	Policy      types.String `tfsdk:"policy"`
-	Name        types.String `tfsdk:"name"`
 	Description types.String `tfsdk:"description"`
 	Rules       types.List   `tfsdk:"rules"`
 	Placements  types.Map    `tfsdk:"placements"`
@@ -62,8 +61,10 @@ func (r *sectionResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"name":        schema.StringAttribute{Required: true},
-			"description": schema.StringAttribute{Optional: true},
+			"description": schema.StringAttribute{
+				MarkdownDescription: "The section's description, which is what the API and the UI show. Required, and need not be unique.",
+				Required:            true,
+			},
 			"rules": rulesAttribute("The section's rules, in position order. The positions set the order, and the plan fails if " +
 				"the rules are not written in position order. Write-only: the plan shows `placements`."),
 			"placements": placementsAttr(),
@@ -87,16 +88,15 @@ func (r *sectionResource) ValidateConfig(ctx context.Context, req resource.Valid
 
 func (m sectionModel) display() string {
 	if id := m.ID.ValueString(); id != "" && !m.ID.IsUnknown() {
-		return fmt.Sprintf("orderpoc_section_d %q (%s)", m.Name.ValueString(), id)
+		return fmt.Sprintf("orderpoc_section_d %q (%s)", m.Description.ValueString(), id)
 	}
-	return fmt.Sprintf("new orderpoc_section_d %q", m.Name.ValueString())
+	return fmt.Sprintf("new orderpoc_section_d %q", m.Description.ValueString())
 }
 
 func (r *sectionResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() {
 		return
 	}
-	requirePositions(r.client, &resp.Diagnostics)
 	var plan, state sectionModel
 	var rules types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
@@ -128,7 +128,7 @@ func (r *sectionResource) ModifyPlan(ctx context.Context, req resource.ModifyPla
 }
 
 func (m sectionModel) input() mockapi.SectionInput {
-	return mockapi.SectionInput{Name: m.Name.ValueString(), Description: m.Description.ValueString()}
+	return mockapi.SectionInput{Description: m.Description.ValueString()}
 }
 
 func emptyPlacements() types.Map { return types.MapValueMust(placementType, map[string]attr.Value{}) }
@@ -180,7 +180,7 @@ func (r *sectionResource) Update(ctx context.Context, req resource.UpdateRequest
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	if !plan.Name.Equal(state.Name) || !plan.Description.Equal(state.Description) {
+	if !plan.Description.Equal(state.Description) {
 		err := writeretry.Do(func() error {
 			_, err := r.client.UpdateSection(plan.Policy.ValueString(), plan.ID.ValueString(), plan.input())
 			return err
@@ -245,8 +245,7 @@ func (r *sectionResource) readSection(policy, id string, prior types.Map) (secti
 		m := sectionModel{
 			ID:          types.StringValue(id),
 			Policy:      types.StringValue(policy),
-			Name:        types.StringValue(it.Section.Name),
-			Description: optionalString(it.Section.Description),
+			Description: types.StringValue(it.Section.Description),
 			Rules:       types.ListNull(ruleConfigType),
 		}
 		m.Placements, m.Unlisted, err = fromLive(r.client, layout, id, policy, prior)

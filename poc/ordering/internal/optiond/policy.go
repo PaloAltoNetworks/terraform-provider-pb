@@ -99,7 +99,6 @@ func (r *policyResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	if req.Plan.Raw.IsNull() {
 		return
 	}
-	requirePositions(r.client, &resp.Diagnostics)
 	var plan, state policyModel
 	var items types.List
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)

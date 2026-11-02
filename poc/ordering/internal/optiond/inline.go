@@ -18,19 +18,21 @@ import (
 
 // Everything a container lists is its own: it creates, updates and deletes it.
 // An item has no id in the configuration, so its id is carried from the state
-// by name (option A's mechanism, internal/optiona/resource.go ModifyPlan) and is
-// unknown for a new name. The name is the identity: renaming deletes and
-// creates.
+// by name and is unknown for a new name. The name exists only in Terraform, as
+// the key of `placements`, and is the identity: renaming deletes and creates.
 
 // ---------------------------------------------------------------- the prior state
 
 // priorItem is one item a container's prior placements hold.
 type priorItem struct {
-	id, name, kind string
-	container      string // "" for the top level, else the section's name
-	description    string
-	enabled        bool   // rules
-	action         string // rules
+	id, kind  string
+	key, name string // the key in `placements`, and the key without a `#id` suffix
+	container string // "" for the top level, else the section's name
+	// What the state says about it. The server knows none of position.
+	pos         types.Int64
+	description string
+	enabled     bool   // rules
+	action      string // rules
 }
 
 type placementIndex struct {
@@ -48,7 +50,7 @@ func indexPlacements(m types.Map) placementIndex {
 	if m.IsNull() || m.IsUnknown() {
 		return ix
 	}
-	add := func(container, name string, o types.Object) {
+	add := func(container, key string, o types.Object) {
 		a := o.Attributes()
 		id, ok := str(a["item_id"])
 		if !ok {
@@ -58,7 +60,8 @@ func indexPlacements(m types.Map) placementIndex {
 		if !ok {
 			kind = kindRule // a section's rules are entries without a kind
 		}
-		it := priorItem{id: id, name: name, kind: kind, container: container, enabled: true}
+		name := baseName(key)
+		it := priorItem{id: id, key: key, name: name, kind: kind, container: container, enabled: true, pos: i64(a["position"])}
 		it.description, _ = str(a["description"])
 		it.action, _ = str(a["action"])
 		if b, ok := a["enabled"].(types.Bool); ok && !b.IsNull() && !b.IsUnknown() {
@@ -78,7 +81,7 @@ func indexPlacements(m types.Map) placementIndex {
 		if !ok || o.IsNull() || o.IsUnknown() {
 			continue
 		}
-		add("", baseName(key), o)
+		add("", key, o)
 		kind, _ := str(o.Attributes()["kind"])
 		if kind != kindSection {
 			continue
@@ -86,7 +89,7 @@ func indexPlacements(m types.Map) placementIndex {
 		if rules, ok := o.Attributes()["rules"].(types.Map); ok && !rules.IsNull() && !rules.IsUnknown() {
 			for rk, rv := range rules.Elements() {
 				if ro, ok := rv.(types.Object); ok && !ro.IsNull() && !ro.IsUnknown() {
-					add(baseName(key), baseName(rk), ro)
+					add(baseName(key), rk, ro)
 				}
 			}
 		}
@@ -213,7 +216,7 @@ func placementsOf(nodes []node, complete bool) types.Map {
 	for _, n := range nodes {
 		switch n.kind {
 		case kindRule:
-			vals[n.name] = placementOf(kindRule, n.id, n.pos, n.el.description, enabledOf(n.el.enabled), n.el.action, nullRules)
+			vals[n.name] = placementOf(kindRule, n.id, types.Int64Value(n.pos), n.el.description, enabledOf(n.el.enabled), n.el.action, nullRules)
 		case kindSection:
 			rules := map[string]attr.Value{}
 			for _, ch := range n.children {
@@ -222,7 +225,7 @@ func placementsOf(nodes []node, complete bool) types.Map {
 					"description": ch.el.description, "enabled": enabledOf(ch.el.enabled), "action": ch.el.action,
 				})
 			}
-			vals[n.name] = placementOf(kindSection, n.id, n.pos, n.el.description, types.BoolNull(), types.StringNull(),
+			vals[n.name] = placementOf(kindSection, n.id, types.Int64Value(n.pos), n.el.description, types.BoolNull(), types.StringNull(),
 				types.MapValueMust(ruleEntryType, rules))
 		}
 	}
@@ -251,11 +254,11 @@ func ruleInput(n node) mockapi.RuleInput {
 	if b := n.el.enabled; !b.IsNull() && !b.IsUnknown() {
 		enabled = b.ValueBool()
 	}
-	return mockapi.RuleInput{Name: n.name, Description: textOf(n.el.description), Enabled: enabled, Action: textOf(n.el.action)}
+	return mockapi.RuleInput{Description: textOf(n.el.description), Enabled: enabled, Action: textOf(n.el.action)}
 }
 
 func sectionInput(n node) mockapi.SectionInput {
-	return mockapi.SectionInput{Name: n.name, Description: textOf(n.el.description)}
+	return mockapi.SectionInput{Description: textOf(n.el.description)}
 }
 
 // createRule creates a rule directly at its position, so it is never live

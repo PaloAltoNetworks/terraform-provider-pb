@@ -6,12 +6,18 @@
 // top level of a policy, whose items are rules and sections; orderpoc_section_d
 // is one section, whose rules are listed in `rules`. A configuration manages
 // either the whole policy (the policy resource) or only some sections (section
-// resources), as the provider's `management` setting says. It needs the mock
-// API's positions extension.
+// resources), as the provider's `management` setting says.
+//
+// The positions and the names written in the configuration exist only in
+// Terraform. The API stores rules and sections as one list with consecutive
+// positions and a description each, so the provider turns a container's
+// positions into one reorder call, and an item's name is the key Terraform
+// files it under, never sent to the API.
 package optiond
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -25,6 +31,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
+	"example.com/terraform-provider-orderpoc/internal/policytree"
 )
 
 // A container is one scope of positions: a section's rules, or the top level
@@ -86,11 +93,14 @@ var (
 func ruleAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"name": schema.StringAttribute{
-			MarkdownDescription: "The rule's name. Unique within its container; it is the rule's identity, so renaming it " +
-				"deletes the rule and creates a new one.",
+			MarkdownDescription: "The rule's name in Terraform. Unique within its container; it is the rule's identity, so " +
+				"renaming it deletes the rule and creates a new one. The API does not know it.",
 			Required: true, WriteOnly: true,
 		},
-		"description": schema.StringAttribute{MarkdownDescription: "The rule's description.", Optional: true, WriteOnly: true},
+		"description": schema.StringAttribute{
+			MarkdownDescription: "The rule's description, which is what the API and the UI show. Required, and need not be unique.",
+			Required:            true, WriteOnly: true,
+		},
 		"action": schema.StringAttribute{
 			MarkdownDescription: "`allow` or `block`.", Required: true, WriteOnly: true,
 			Validators: []validator.String{stringvalidator.OneOf("allow", "block")},
@@ -126,11 +136,15 @@ func itemsOfPolicy(desc string) schema.ListNestedAttribute {
 				Optional:            true, WriteOnly: true,
 				Attributes: map[string]schema.Attribute{
 					"name": schema.StringAttribute{
-						MarkdownDescription: "The section's name. Unique among the policy's items; renaming it deletes the " +
-							"section and its rules and creates new ones.",
+						MarkdownDescription: "The section's name in Terraform. Unique among the policy's items; renaming it " +
+							"deletes the section and its rules and creates new ones. The API does not know it.",
 						Required: true, WriteOnly: true,
 					},
-					"description": schema.StringAttribute{MarkdownDescription: "The section's description.", Optional: true, WriteOnly: true},
+					"description": schema.StringAttribute{
+						MarkdownDescription: "The section's description, which is what the API and the UI show. Required, and " +
+							"need not be unique.",
+						Required: true, WriteOnly: true,
+					},
 					"position": schema.Int64Attribute{
 						MarkdownDescription: "Where the section sits at the top level, lowest first.",
 						Required:            true, WriteOnly: true, Validators: []validator.Int64{int64validator.AtLeast(1)},
@@ -363,14 +377,20 @@ func validateList(base path.Path, els []element) diag.Diagnostics {
 				fmt.Sprintf("Each item holds exactly one of: rule or section. This one holds %d.", e.count))
 			continue
 		}
-		posPath := p.AtName("position")
+		itemPath := p
 		switch {
 		case e.direct:
 		case e.which == kindRule:
-			posPath = p.AtName("rule").AtName("position")
+			itemPath = p.AtName("rule")
 		default:
-			posPath = p.AtName("section").AtName("position")
+			itemPath = p.AtName("section")
 			d = append(d, validateList(p.AtName("section").AtName("rules"), e.children)...)
+		}
+		posPath := itemPath.AtName("position")
+		// The API requires a description and shows nothing else of the item.
+		if desc, ok := known(e.description); ok && desc == "" {
+			d.AddAttributeError(itemPath.AtName("description"), "Description is empty",
+				fmt.Sprintf("%s has an empty description. The API requires one: it is what the UI shows for the item.", e.label()))
 		}
 		// The name is the key of `placements`, so it is unique within a
 		// container.
@@ -456,59 +476,42 @@ func expectedOrder(els []element) string {
 
 // member is one live item of a container.
 type member struct {
-	id, name, kind string
-	pos            int64
+	id, description, kind string
 }
 
 // containerOf lists the live members of one container: "" is the top level.
-func containerOf(p mockapi.Policy, sectionID string) []member {
+func containerOf(t policytree.Tree, sectionID string) []member {
 	var out []member
-	for _, it := range p.Items {
-		if sectionID == "" {
+	if sectionID == "" {
+		for _, it := range t.Items {
 			if it.Section != nil {
-				out = append(out, member{it.Section.ID, it.Section.Name, kindSection, deref(it.Section.Position)})
+				out = append(out, member{it.Section.ID, it.Section.Description, kindSection})
 			} else {
-				out = append(out, member{it.Rule.ID, it.Rule.Name, kindRule, deref(it.Rule.Position)})
-			}
-			continue
-		}
-		if it.Section != nil && it.Section.ID == sectionID {
-			for _, r := range it.Section.Rules {
-				out = append(out, member{r.ID, r.Name, kindRule, deref(r.Position)})
+				out = append(out, member{it.Rule.ID, it.Rule.Description, kindRule})
 			}
 		}
+		return out
+	}
+	for _, r := range sectionRules(t, sectionID) {
+		out = append(out, member{r.ID, r.Description, kindRule})
 	}
 	return out
 }
 
-func deref(p *int64) int64 {
-	if p == nil {
-		return 0
-	}
-	return *p
-}
-
-func sectionRules(p mockapi.Policy, sectionID string) []mockapi.Rule {
-	if s := sectionOf(p, sectionID); s != nil {
+func sectionRules(t policytree.Tree, sectionID string) []policytree.Rule {
+	if s := sectionOf(t, sectionID); s != nil {
 		return s.Rules
 	}
 	return nil
 }
 
-func sectionOf(p mockapi.Policy, sectionID string) *mockapi.Section {
-	for _, it := range p.Items {
+func sectionOf(t policytree.Tree, sectionID string) *policytree.Section {
+	for _, it := range t.Items {
 		if it.Section != nil && it.Section.ID == sectionID {
 			return it.Section
 		}
 	}
 	return nil
-}
-
-func optionalString(s string) types.String {
-	if s == "" {
-		return types.StringNull()
-	}
-	return types.StringValue(s)
 }
 
 var nullRules = types.MapNull(ruleEntryType)
@@ -518,50 +521,163 @@ func objectOf(typ types.ObjectType, attrs map[string]attr.Value) types.Object {
 }
 
 // ruleEntry is a rule inside a section's placement.
-func ruleEntry(id string, pos int64, description string, enabled bool, action string) types.Object {
+func ruleEntry(id string, pos types.Int64, description string, enabled bool, action string) types.Object {
 	return objectOf(ruleEntryType, map[string]attr.Value{
-		"position": types.Int64Value(pos), "item_id": types.StringValue(id),
-		"description": optionalString(description), "enabled": types.BoolValue(enabled), "action": types.StringValue(action),
+		"position": pos, "item_id": types.StringValue(id),
+		"description": types.StringValue(description), "enabled": types.BoolValue(enabled), "action": types.StringValue(action),
 	})
 }
 
 // placementOf is one entry of `placements`.
-func placementOf(kind string, id types.String, pos int64, description types.String, enabled types.Bool, action types.String, rules types.Map) types.Object {
+func placementOf(kind string, id types.String, pos types.Int64, description types.String, enabled types.Bool, action types.String, rules types.Map) types.Object {
 	return objectOf(placementType, map[string]attr.Value{
-		"kind": types.StringValue(kind), "position": types.Int64Value(pos), "item_id": id,
+		"kind": types.StringValue(kind), "position": pos, "item_id": id,
 		"description": description, "enabled": enabled, "action": action, "rules": rules,
 	})
 }
 
+// longestIncreasing is the indexes of a longest strictly increasing run of v,
+// not necessarily next to each other.
+func longestIncreasing(v []int64) []int {
+	var tails []int // tails[k]: the index ending the best run of length k+1
+	prev := make([]int, len(v))
+	for i, x := range v {
+		k := sort.Search(len(tails), func(j int) bool { return v[tails[j]] >= x })
+		prev[i] = -1
+		if k > 0 {
+			prev[i] = tails[k-1]
+		}
+		if k == len(tails) {
+			tails = append(tails, i)
+		} else {
+			tails[k] = i
+		}
+	}
+	var out []int
+	if len(tails) > 0 {
+		for i := tails[len(tails)-1]; i >= 0; i = prev[i] {
+			out = append(out, i)
+		}
+	}
+	slices.Reverse(out)
+	return out
+}
+
+// positionsFor is the position each placed member of a container gets in
+// `placements`. The server's positions are 0, 1, 2... over the whole policy, so
+// they say nothing about the sparse numbers the configuration uses: those live
+// only in the state. The members are in their live order, so:
+//   - a member in the longest run whose state positions already increase keeps
+//     its state position, so a plan shows nothing for what is where it was;
+//   - a member out of that run was moved outside Terraform (or came from
+//     another container), and gets a position between the members around it, so
+//     the plan shows it as the one that moved. With no whole number free between
+//     them it gets none;
+//   - on import there is no state, and members are numbered 10, 20, 30...
+//
+// container is the container's key in the state: "" for the top level, else the
+// name of the section.
+func positionsFor(members []member, ix placementIndex, container string, importing bool) map[string]types.Int64 {
+	out := map[string]types.Int64{}
+	var placed []member
+	for _, m := range members {
+		if importing || ix.placed[m.id] {
+			placed = append(placed, m)
+		}
+	}
+	if importing {
+		for i, m := range placed {
+			out[m.id] = types.Int64Value(int64(i+1) * 10)
+		}
+		return out
+	}
+
+	var at []int // index in placed of each member whose state position is comparable
+	var vals []int64
+	for i, m := range placed {
+		if it := ix.byID[m.id]; it.container == container && !it.pos.IsNull() && !it.pos.IsUnknown() {
+			at, vals = append(at, i), append(vals, it.pos.ValueInt64())
+		}
+	}
+	kept := map[int]bool{}
+	for _, k := range longestIncreasing(vals) {
+		kept[at[k]] = true
+		out[placed[at[k]].id] = types.Int64Value(vals[k])
+	}
+
+	lower := int64(0)
+	for i := 0; i < len(placed); {
+		if kept[i] {
+			lower = out[placed[i].id].ValueInt64()
+			i++
+			continue
+		}
+		j := i
+		for j < len(placed) && !kept[j] {
+			j++
+		}
+		var upper int64
+		if j < len(placed) {
+			upper = out[placed[j].id].ValueInt64()
+		}
+		for n, m := range placed[i:j] {
+			out[m.id] = between(lower, upper, j < len(placed), n+1, j-i)
+		}
+		i = j
+	}
+	return out
+}
+
+// between is the j-th of k positions strictly between lower and upper, or one
+// step of 10 after lower when there is no upper.
+func between(lower, upper int64, hasUpper bool, j, k int) types.Int64 {
+	if !hasUpper {
+		return types.Int64Value(lower + int64(j)*10)
+	}
+	if upper-lower < int64(k)+1 {
+		return types.Int64Null()
+	}
+	return types.Int64Value(lower + (upper-lower)*int64(j)/int64(k+1))
+}
+
 // fromLive rebuilds a container's `placements` from the live policy. Each item
-// the prior state places takes its live name, position and content from the
-// server. An item that is no longer in the container is dropped, so the plan
-// shows it being put back. A live member the prior state does not place is
-// unlisted, and so is a live rule in a section that the prior state does not
-// place. A null prior means import: every live member is placed.
-func fromLive(c *mockapi.Client, p mockapi.Policy, sectionID, policy string, prior types.Map) (types.Map, types.Map, error) {
-	live := containerOf(p, sectionID)
+// the prior state places takes its content from the server, but keeps the key
+// and, where it has not moved, the position the state gave it: the server knows
+// neither (see positionsFor). An item that is no longer in the container is
+// dropped, so the plan shows it being put back. A live member the prior state
+// does not place is unlisted, and so is a live rule in a section that the prior
+// state does not place. A null prior means import: every live member is placed,
+// keyed by its description.
+func fromLive(c *mockapi.Client, t policytree.Tree, sectionID, policy string, prior types.Map) (types.Map, types.Map, error) {
+	live := containerOf(t, sectionID)
 	ix := indexPlacements(prior)
 	importing := prior.IsNull() || prior.IsUnknown()
 	vals := map[string]attr.Value{}
 	listed := map[string]bool{}
 	u := map[string]attr.Value{}
 
-	put := func(into map[string]attr.Value, name, id string, v attr.Value) {
-		key := name
+	// put files an item under the key the state has for it, or, with none, under
+	// its description. Two items cannot share a key: the second is told apart by
+	// its id.
+	put := func(into map[string]attr.Value, id, description string, v attr.Value) {
+		key := description
+		if it, ok := ix.byID[id]; ok {
+			key = it.key
+		}
 		if _, taken := into[key]; taken {
-			key = name + "#" + id
+			key = baseName(key) + "#" + id
 		}
 		into[key] = v
 	}
-	readRule := func(m member) (mockapi.Rule, error) {
-		v, err := c.GetRule(policy, m.id)
+	readRule := func(id string) (mockapi.Item, error) {
+		v, err := c.GetRule(policy, id)
 		if err != nil {
-			return mockapi.Rule{}, fmt.Errorf("reading rule %q: %w", m.name, err)
+			return mockapi.Item{}, fmt.Errorf("reading rule %s: %w", id, err)
 		}
-		return v.Rule, nil
+		return v, nil
 	}
 
+	top := positionsFor(live, ix, "", importing)
 	for _, m := range live {
 		if !importing && !ix.placed[m.id] {
 			continue
@@ -570,31 +686,32 @@ func fromLive(c *mockapi.Client, p mockapi.Policy, sectionID, policy string, pri
 		id := types.StringValue(m.id)
 		switch m.kind {
 		case kindRule:
-			r, err := readRule(m)
+			r, err := readRule(m.id)
 			if err != nil {
 				return types.Map{}, types.Map{}, err
 			}
-			put(vals, m.name, m.id, placementOf(kindRule, id, m.pos, optionalString(r.Description), types.BoolValue(r.Enabled),
-				types.StringValue(r.Action), nullRules))
+			put(vals, m.id, m.description, placementOf(kindRule, id, top[m.id], types.StringValue(r.Description),
+				types.BoolValue(r.IsEnabled()), types.StringValue(r.Action), nullRules))
 		case kindSection:
-			sec := sectionOf(p, m.id)
+			sec := sectionOf(t, m.id)
 			if sec == nil {
 				continue
 			}
+			inside := positionsFor(containerOf(t, m.id), ix, ix.byID[m.id].name, importing)
 			rules := map[string]attr.Value{}
 			for _, r := range sec.Rules {
 				if !importing && !ix.placed[r.ID] {
-					u[r.ID] = types.StringValue(fmt.Sprintf("rule %s (in section %s)", r.Name, m.name))
+					u[r.ID] = types.StringValue(fmt.Sprintf("rule %s (in section %s)", r.Description, m.description))
 					continue
 				}
 				listed[r.ID] = true
-				rr, err := readRule(member{id: r.ID, name: r.Name})
+				rr, err := readRule(r.ID)
 				if err != nil {
 					return types.Map{}, types.Map{}, err
 				}
-				put(rules, r.Name, r.ID, ruleEntry(r.ID, deref(r.Position), rr.Description, rr.Enabled, rr.Action))
+				put(rules, r.ID, r.Description, ruleEntry(r.ID, inside[r.ID], rr.Description, rr.IsEnabled(), rr.Action))
 			}
-			put(vals, m.name, m.id, placementOf(kindSection, id, m.pos, optionalString(sec.Description), types.BoolNull(),
+			put(vals, m.id, m.description, placementOf(kindSection, id, top[m.id], types.StringValue(sec.Description), types.BoolNull(),
 				types.StringNull(), types.MapValueMust(ruleEntryType, rules)))
 		}
 	}
@@ -602,11 +719,11 @@ func fromLive(c *mockapi.Client, p mockapi.Policy, sectionID, policy string, pri
 		if listed[m.id] {
 			continue
 		}
-		u[m.id] = types.StringValue(m.kind + " " + m.name)
+		u[m.id] = types.StringValue(m.kind + " " + m.description)
 		if m.kind == kindSection {
 			// The rules go with an unlisted section, so they are unlisted too.
-			for _, r := range sectionRules(p, m.id) {
-				u[r.ID] = types.StringValue(fmt.Sprintf("rule %s (in section %s)", r.Name, m.name))
+			for _, r := range sectionRules(t, m.id) {
+				u[r.ID] = types.StringValue(fmt.Sprintf("rule %s (in section %s)", r.Description, m.description))
 			}
 		}
 	}
