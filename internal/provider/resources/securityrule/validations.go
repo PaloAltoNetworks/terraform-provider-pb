@@ -77,8 +77,8 @@ func validateAllowedPrinters(ctx context.Context, controls basetypes.ObjectValue
 	}
 	at := path.Root("controls").AtName("allowed_printers")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	allowedPrinters := attrs["allowed_printers"].(basetypes.ListValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	allowedPrinters, _ := attrs["allowed_printers"].(basetypes.ListValue)
 	allowSaveAsPdf := attrs["allow_save_as_pdf"]
 
 	if action.IsNull() || action.IsUnknown() {
@@ -115,8 +115,8 @@ func validateAllowedOrBlockedExtensions(ctx context.Context, controls basetypes.
 	}
 	at := path.Root("controls").AtName("allowed_or_blocked_extensions")
 	attrs := control.Attributes()
-	mode := attrs["mode"].(basetypes.StringValue)
-	extensions := attrs["extensions"].(basetypes.ListValue)
+	mode, _ := attrs["mode"].(basetypes.StringValue)
+	extensions, _ := attrs["extensions"].(basetypes.ListValue)
 	riskLevel := attrs["risk_level"]
 
 	if mode.IsNull() || mode.IsUnknown() {
@@ -158,7 +158,7 @@ func validateAuthenticationFactor(ctx context.Context, controls basetypes.Object
 	}
 	at := path.Root("controls").AtName("authentication_factor")
 	attrs := control.Attributes()
-	method := attrs["method"].(basetypes.StringValue)
+	method, _ := attrs["method"].(basetypes.StringValue)
 
 	if method.IsNull() || method.IsUnknown() {
 		return
@@ -171,7 +171,7 @@ func validateAuthenticationFactor(ctx context.Context, controls basetypes.Object
 		identityProvider, d := identityProviderValue.ToObjectValue(ctx)
 		diags.Append(d...)
 		if !d.HasError() {
-			profileSource := identityProvider.Attributes()["profile_source"].(basetypes.StringValue)
+			profileSource, _ := identityProvider.Attributes()["profile_source"].(basetypes.StringValue)
 			authProfileId := identityProvider.Attributes()["auth_profile_id"]
 
 			if profileSource.ValueString() == "custom" && authProfileId.IsNull() {
@@ -195,8 +195,8 @@ func validateAuthenticationFactor(ctx context.Context, controls basetypes.Object
 		passkey, d := passkeyValue.ToObjectValue(ctx)
 		diags.Append(d...)
 		if !d.HasError() && method.ValueString() == "passkey" {
-			external := passkey.Attributes()["external_authenticator"].(basetypes.BoolValue)
-			internal := passkey.Attributes()["internal_authenticator"].(basetypes.BoolValue)
+			external, _ := passkey.Attributes()["external_authenticator"].(basetypes.BoolValue)
+			internal, _ := passkey.Attributes()["internal_authenticator"].(basetypes.BoolValue)
 			externalOff := external.IsNull() || (!external.IsUnknown() && !external.ValueBool())
 			internalOff := internal.IsNull() || (!internal.IsUnknown() && !internal.ValueBool())
 
@@ -220,8 +220,8 @@ func validateConcurrentNumberOfDevices(ctx context.Context, controls basetypes.O
 	}
 	at := path.Root("controls").AtName("concurrent_number_of_devices")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	limitMode := attrs["limit_mode"].(basetypes.StringValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	limitMode, _ := attrs["limit_mode"].(basetypes.StringValue)
 	maxTotalDevices := attrs["max_total_devices"]
 	maxDesktopDevices := attrs["max_desktop_devices"]
 	maxMobileDevices := attrs["max_mobile_devices"]
@@ -304,7 +304,7 @@ func validateDNSOverHTTPS(ctx context.Context, controls basetypes.ObjectValue, d
 	}
 	at := path.Root("controls").AtName("dns_over_https")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
 	failureMode := attrs["failure_mode"]
 	resolverUrl := attrs["resolver_url"]
 
@@ -342,8 +342,8 @@ func validateFlushBrowserData(ctx context.Context, controls basetypes.ObjectValu
 	}
 	at := path.Root("controls").AtName("flush_browser_data")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	trigger := attrs["trigger"].(basetypes.StringValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	trigger, _ := attrs["trigger"].(basetypes.StringValue)
 	dataTypes := attrs["data_types"]
 	intervalHours := attrs["interval_hours"]
 
@@ -398,8 +398,8 @@ func validateLegacyPasswordManager(ctx context.Context, controls basetypes.Objec
 	}
 	at := path.Root("controls").AtName("legacy_password_manager")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	mfaRequired := attrs["mfa_required"].(basetypes.BoolValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	mfaRequired, _ := attrs["mfa_required"].(basetypes.BoolValue)
 	mfaPromptFrequencyMinutes := attrs["mfa_prompt_frequency_minutes"]
 	disablePasswordExport := attrs["disable_password_export"]
 
@@ -444,8 +444,8 @@ func validateAuthenticationServerAllowlist(ctx context.Context, controls basetyp
 	}
 	at := path.Root("controls").AtName("authentication_server_allowlist")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	includedDomains := attrs["included_domains"].(basetypes.ListValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	includedDomains, _ := attrs["included_domains"].(basetypes.ListValue)
 
 	if action.IsNull() || action.IsUnknown() || includedDomains.IsUnknown() {
 		return
@@ -472,8 +472,8 @@ func validateKerberosDelegationAllowlist(ctx context.Context, controls basetypes
 	}
 	at := path.Root("controls").AtName("kerberos_delegation_allowlist")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	includedDomains := attrs["included_domains"].(basetypes.ListValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	includedDomains, _ := attrs["included_domains"].(basetypes.ListValue)
 
 	if action.IsNull() || action.IsUnknown() || includedDomains.IsUnknown() {
 		return
@@ -500,8 +500,8 @@ func validateRestrictExtensionHostPermissions(ctx context.Context, controls base
 	}
 	at := path.Root("controls").AtName("restrict_extension_host_permissions")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	includedDomains := attrs["included_domains"].(basetypes.ListValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	includedDomains, _ := attrs["included_domains"].(basetypes.ListValue)
 
 	if action.IsNull() || action.IsUnknown() || includedDomains.IsUnknown() {
 		return
@@ -528,8 +528,8 @@ func validateBlockExtensionsByPermissions(ctx context.Context, controls basetype
 	}
 	at := path.Root("controls").AtName("block_extensions_by_permissions")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	blockedPermissions := attrs["blocked_permissions"].(basetypes.ListValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	blockedPermissions, _ := attrs["blocked_permissions"].(basetypes.ListValue)
 
 	if action.IsNull() || action.IsUnknown() || blockedPermissions.IsUnknown() {
 		return
@@ -556,8 +556,8 @@ func validateOpenLinksInExternalApps(ctx context.Context, controls basetypes.Obj
 	}
 	at := path.Root("controls").AtName("open_links_in_external_apps")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
-	allowedApps := attrs["allowed_apps"].(basetypes.ListValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
+	allowedApps, _ := attrs["allowed_apps"].(basetypes.ListValue)
 
 	if action.IsNull() || action.IsUnknown() || allowedApps.IsUnknown() {
 		return
@@ -584,7 +584,7 @@ func validateBrowserLock(ctx context.Context, controls basetypes.ObjectValue, di
 	}
 	at := path.Root("controls").AtName("browser_lock")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
 	idleTimeoutMinutes := attrs["idle_timeout_minutes"]
 
 	if action.ValueString() == "disable" && !idleTimeoutMinutes.IsNull() && !idleTimeoutMinutes.IsUnknown() {
@@ -604,7 +604,7 @@ func validateSessionRefresh(ctx context.Context, controls basetypes.ObjectValue,
 	}
 	at := path.Root("controls").AtName("session_refresh")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
 	maxSessionDuration := attrs["max_session_duration"]
 	onBrowserClosed := attrs["on_browser_closed"]
 
@@ -632,7 +632,7 @@ func validateBrowserSelfProtection(ctx context.Context, controls basetypes.Objec
 	}
 	at := path.Root("controls").AtName("browser_self_protection")
 	attrs := control.Attributes()
-	action := attrs["action"].(basetypes.StringValue)
+	action, _ := attrs["action"].(basetypes.StringValue)
 	enforcement := attrs["enforcement"]
 
 	if action.ValueString() == "disable" && !enforcement.IsNull() && !enforcement.IsUnknown() {

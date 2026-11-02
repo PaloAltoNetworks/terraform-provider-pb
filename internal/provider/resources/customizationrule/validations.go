@@ -89,8 +89,8 @@ func validateAdminMessages(ctx context.Context, controls basetypes.ObjectValue, 
 		return
 	}
 	at := path.Root("controls").AtName("admin_messages")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	messages := control.Attributes()["messages"].(basetypes.ListValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	messages, _ := control.Attributes()["messages"].(basetypes.ListValue)
 
 	if mode.ValueString() == "enabled" && (messages.IsNull() || (!messages.IsUnknown() && len(messages.Elements()) == 0)) {
 		diags.AddAttributeError(at.AtName("messages"), "Missing messages",
@@ -113,8 +113,8 @@ func validateAdminMessages(ctx context.Context, controls basetypes.ObjectValue, 
 		if d.HasError() {
 			continue
 		}
-		externalLink := message.Attributes()["external_link"].(basetypes.StringValue)
-		externalLinkName := message.Attributes()["external_link_name"].(basetypes.StringValue)
+		externalLink, _ := message.Attributes()["external_link"].(basetypes.StringValue)
+		externalLinkName, _ := message.Attributes()["external_link_name"].(basetypes.StringValue)
 
 		// external_link names the link and external_link_name labels it; one without the other renders nothing.
 		if !externalLink.IsUnknown() && !externalLinkName.IsUnknown() && externalLink.IsNull() != externalLinkName.IsNull() {
@@ -135,8 +135,8 @@ func validateSidebar(ctx context.Context, controls basetypes.ObjectValue, diags 
 		return
 	}
 	at := path.Root("controls").AtName("sidebar")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	shortcuts := control.Attributes()["shortcuts"].(basetypes.ListValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	shortcuts, _ := control.Attributes()["shortcuts"].(basetypes.ListValue)
 
 	if action.ValueString() == "disable" && !shortcuts.IsNull() && !shortcuts.IsUnknown() && len(shortcuts.Elements()) > 0 {
 		diags.AddAttributeError(at.AtName("shortcuts"), "Unused shortcuts",
@@ -155,8 +155,8 @@ func validateAutoLaunchExternalApplications(ctx context.Context, controls basety
 		return
 	}
 	at := path.Root("controls").AtName("auto_launch_external_applications")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	rules := control.Attributes()["rules"].(basetypes.ListValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	rules, _ := control.Attributes()["rules"].(basetypes.ListValue)
 
 	if action.ValueString() == "bypassPrompt" && (rules.IsNull() || (!rules.IsUnknown() && len(rules.Elements()) == 0)) {
 		diags.AddAttributeError(at.AtName("rules"), "Missing rules",
@@ -181,8 +181,8 @@ func validateAutoLaunchExternalApplications(ctx context.Context, controls basety
 		}
 		ruleAt := at.AtName("rules").AtListIndex(i)
 		label := "auto_launch_external_applications.rules[" + strconv.Itoa(i) + "]"
-		protocol := rule.Attributes()["protocol"].(basetypes.StringValue)
-		allowedOrigins := rule.Attributes()["allowed_origins"].(basetypes.ListValue)
+		protocol, _ := rule.Attributes()["protocol"].(basetypes.StringValue)
+		allowedOrigins, _ := rule.Attributes()["allowed_origins"].(basetypes.ListValue)
 
 		if protocol.IsNull() {
 			diags.AddAttributeError(ruleAt.AtName("protocol"), "Missing protocol",
@@ -208,8 +208,8 @@ func validateAutomaticClientCertificateSelection(ctx context.Context, controls b
 		return
 	}
 	at := path.Root("controls").AtName("automatic_client_certificate_selection")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	rules := control.Attributes()["rules"].(basetypes.ListValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	rules, _ := control.Attributes()["rules"].(basetypes.ListValue)
 
 	if action.ValueString() == "enable" && (rules.IsNull() || (!rules.IsUnknown() && len(rules.Elements()) == 0)) {
 		diags.AddAttributeError(at.AtName("rules"), "Missing rules",
@@ -233,8 +233,8 @@ func validateAutomaticClientCertificateSelection(ctx context.Context, controls b
 			continue
 		}
 		label := "automatic_client_certificate_selection.rules[" + strconv.Itoa(i) + "]"
-		urlPatterns := rule.Attributes()["url_patterns"].(basetypes.ListValue)
-		filterValue := rule.Attributes()["filter"].(basetypes.ObjectValuable)
+		urlPatterns, _ := rule.Attributes()["url_patterns"].(basetypes.ListValue)
+		filterValue, _ := rule.Attributes()["filter"].(basetypes.ObjectValuable)
 
 		// An empty url_patterns is caught by the schema's own size validator.
 		if urlPatterns.IsNull() {
@@ -274,13 +274,13 @@ func validateBackgroundImage(ctx context.Context, controls basetypes.ObjectValue
 		return
 	}
 	at := path.Root("controls").AtName("background_image")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	pageMode := control.Attributes()["page_mode"].(basetypes.StringValue)
-	backgroundImageID := control.Attributes()["background_image_id"].(basetypes.StringValue)
-	backgroundColor := control.Attributes()["background_color"].(basetypes.StringValue)
-	filterMode := control.Attributes()["background_image_filter_mode"].(basetypes.StringValue)
-	filterColor := control.Attributes()["background_image_filter_color"].(basetypes.StringValue)
-	filterOpacity := control.Attributes()["background_image_filter_opacity"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	pageMode, _ := control.Attributes()["page_mode"].(basetypes.StringValue)
+	backgroundImageID, _ := control.Attributes()["background_image_id"].(basetypes.StringValue)
+	backgroundColor, _ := control.Attributes()["background_color"].(basetypes.StringValue)
+	filterMode, _ := control.Attributes()["background_image_filter_mode"].(basetypes.StringValue)
+	filterColor, _ := control.Attributes()["background_image_filter_color"].(basetypes.StringValue)
+	filterOpacity, _ := control.Attributes()["background_image_filter_opacity"].(basetypes.StringValue)
 
 	if mode.ValueString() == "defaultBackground" {
 		if !pageMode.IsNull() && !pageMode.IsUnknown() {
@@ -383,8 +383,8 @@ func validateBrandColor(ctx context.Context, controls basetypes.ObjectValue, dia
 		return
 	}
 	at := path.Root("controls").AtName("brand_color")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	color := control.Attributes()["color"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	color, _ := control.Attributes()["color"].(basetypes.StringValue)
 
 	if mode.ValueString() == "custom" && color.IsNull() {
 		diags.AddAttributeError(at.AtName("color"), "Missing color",
@@ -406,8 +406,8 @@ func validateBrowserIcon(ctx context.Context, controls basetypes.ObjectValue, di
 		return
 	}
 	at := path.Root("controls").AtName("browser_icon")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	browserIconID := control.Attributes()["browser_icon_id"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	browserIconID, _ := control.Attributes()["browser_icon_id"].(basetypes.StringValue)
 
 	if mode.ValueString() == "setBrowserIcon" && browserIconID.IsNull() {
 		diags.AddAttributeError(at.AtName("browser_icon_id"), "Missing browser_icon_id",
@@ -429,8 +429,8 @@ func validateCompanyLogo(ctx context.Context, controls basetypes.ObjectValue, di
 		return
 	}
 	at := path.Root("controls").AtName("company_logo")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	companyLogoID := control.Attributes()["company_logo_id"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	companyLogoID, _ := control.Attributes()["company_logo_id"].(basetypes.StringValue)
 
 	if mode.ValueString() == "setCompanyLogo" && companyLogoID.IsNull() {
 		diags.AddAttributeError(at.AtName("company_logo_id"), "Missing company_logo_id",
@@ -452,8 +452,8 @@ func validateCompanyName(ctx context.Context, controls basetypes.ObjectValue, di
 		return
 	}
 	at := path.Root("controls").AtName("company_name")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	name := control.Attributes()["name"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	name, _ := control.Attributes()["name"].(basetypes.StringValue)
 
 	if mode.ValueString() == "setName" && name.IsNull() {
 		diags.AddAttributeError(at.AtName("name"), "Missing name",
@@ -475,8 +475,8 @@ func validateCustomBrowserPreferences(ctx context.Context, controls basetypes.Ob
 		return
 	}
 	at := path.Root("controls").AtName("custom_browser_preferences")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	preferences := control.Attributes()["preferences"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	preferences, _ := control.Attributes()["preferences"].(basetypes.StringValue)
 
 	if mode.ValueString() == "enabled" && preferences.IsNull() {
 		diags.AddAttributeError(at.AtName("preferences"), "Missing preferences",
@@ -510,8 +510,8 @@ func validateCustomProfilePreferences(ctx context.Context, controls basetypes.Ob
 		return
 	}
 	at := path.Root("controls").AtName("custom_profile_preferences")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	preferences := control.Attributes()["preferences"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	preferences, _ := control.Attributes()["preferences"].(basetypes.StringValue)
 
 	if mode.ValueString() == "enabled" && preferences.IsNull() {
 		diags.AddAttributeError(at.AtName("preferences"), "Missing preferences",
@@ -545,10 +545,10 @@ func validateCustomNotice(ctx context.Context, controls basetypes.ObjectValue, d
 		return
 	}
 	at := path.Root("controls").AtName("custom_notice")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	frequency := control.Attributes()["frequency"].(basetypes.StringValue)
-	title := control.Attributes()["title"].(basetypes.StringValue)
-	description := control.Attributes()["description"].(basetypes.StringValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	frequency, _ := control.Attributes()["frequency"].(basetypes.StringValue)
+	title, _ := control.Attributes()["title"].(basetypes.StringValue)
+	description, _ := control.Attributes()["description"].(basetypes.StringValue)
 
 	if action.IsNull() || action.IsUnknown() {
 		return
@@ -594,8 +594,8 @@ func validateCustomTexts(ctx context.Context, controls basetypes.ObjectValue, di
 		return
 	}
 	at := path.Root("controls").AtName("custom_texts")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	overrides := control.Attributes()["overrides"].(basetypes.ListValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	overrides, _ := control.Attributes()["overrides"].(basetypes.ListValue)
 
 	if mode.ValueString() == "customizeTexts" && (overrides.IsNull() || (!overrides.IsUnknown() && len(overrides.Elements()) == 0)) {
 		diags.AddAttributeError(at.AtName("overrides"), "Missing overrides",
@@ -619,10 +619,10 @@ func validateCustomTexts(ctx context.Context, controls basetypes.ObjectValue, di
 		if d.HasError() {
 			continue
 		}
-		title := override.Attributes()["title"].(basetypes.StringValue)
-		description := override.Attributes()["description"].(basetypes.StringValue)
+		title, _ := override.Attributes()["title"].(basetypes.StringValue)
+		description, _ := override.Attributes()["description"].(basetypes.StringValue)
 		link := override.Attributes()["link"]
-		trigger := override.Attributes()["trigger"].(basetypes.StringValue)
+		trigger, _ := override.Attributes()["trigger"].(basetypes.StringValue)
 
 		if title.IsNull() && description.IsNull() && link.IsNull() {
 			diags.AddAttributeError(at.AtName("overrides").AtListIndex(i), "Empty override",
@@ -654,11 +654,11 @@ func validateDefaultSearchProvider(ctx context.Context, controls basetypes.Objec
 		return
 	}
 	at := path.Root("controls").AtName("default_search_provider")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	provider := control.Attributes()["provider"].(basetypes.StringValue)
-	providerName := control.Attributes()["provider_name"].(basetypes.StringValue)
-	searchURL := control.Attributes()["search_url"].(basetypes.StringValue)
-	recommended := control.Attributes()["recommended"].(basetypes.BoolValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	provider, _ := control.Attributes()["provider"].(basetypes.StringValue)
+	providerName, _ := control.Attributes()["provider_name"].(basetypes.StringValue)
+	searchURL, _ := control.Attributes()["search_url"].(basetypes.StringValue)
+	recommended, _ := control.Attributes()["recommended"].(basetypes.BoolValue)
 
 	if action.IsNull() || action.IsUnknown() {
 		return
@@ -728,12 +728,12 @@ func validateDeploymentUpgrade(ctx context.Context, controls basetypes.ObjectVal
 		return
 	}
 	at := path.Root("controls").AtName("deployment_upgrade")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	versionUpdateDelayDays := control.Attributes()["version_update_delay_days"].(basetypes.Int64Value)
-	majorReleaseDelayDays := control.Attributes()["major_release_delay_days"].(basetypes.Int64Value)
-	patchDelayDays := control.Attributes()["patch_delay_days"].(basetypes.Int64Value)
-	gracePeriodHours := control.Attributes()["grace_period_hours"].(basetypes.Int64Value)
-	expediteCriticalSecurityUpdates := control.Attributes()["expedite_critical_security_updates"].(basetypes.BoolValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	versionUpdateDelayDays, _ := control.Attributes()["version_update_delay_days"].(basetypes.Int64Value)
+	majorReleaseDelayDays, _ := control.Attributes()["major_release_delay_days"].(basetypes.Int64Value)
+	patchDelayDays, _ := control.Attributes()["patch_delay_days"].(basetypes.Int64Value)
+	gracePeriodHours, _ := control.Attributes()["grace_period_hours"].(basetypes.Int64Value)
+	expediteCriticalSecurityUpdates, _ := control.Attributes()["expedite_critical_security_updates"].(basetypes.BoolValue)
 	pinnedVersions := control.Attributes()["pinned_versions"]
 	forceRollback := control.Attributes()["force_rollback"]
 
@@ -856,8 +856,8 @@ func validateEnterpriseBrowserPolicies(ctx context.Context, controls basetypes.O
 		return
 	}
 	at := path.Root("controls").AtName("enterprise_browser_policies")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	policies := control.Attributes()["policies"].(basetypes.ListValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	policies, _ := control.Attributes()["policies"].(basetypes.ListValue)
 
 	if mode.ValueString() == "enabled" && (policies.IsNull() || (!policies.IsUnknown() && len(policies.Elements()) == 0)) {
 		diags.AddAttributeError(at.AtName("policies"), "Missing policies",
@@ -880,7 +880,7 @@ func validateEnterpriseBrowserPolicies(ctx context.Context, controls basetypes.O
 		if d.HasError() {
 			continue
 		}
-		value := policy.Attributes()["value"].(basetypes.StringValue)
+		value, _ := policy.Attributes()["value"].(basetypes.StringValue)
 		if value.IsNull() || value.IsUnknown() || json.Valid([]byte(value.ValueString())) {
 			continue
 		}
@@ -901,7 +901,7 @@ func validateExtensionForceInstall(ctx context.Context, controls basetypes.Objec
 		return
 	}
 	at := path.Root("controls").AtName("extension_force_install")
-	extensions := control.Attributes()["extensions"].(basetypes.ListValue)
+	extensions, _ := control.Attributes()["extensions"].(basetypes.ListValue)
 
 	if extensions.IsNull() || extensions.IsUnknown() {
 		return
@@ -918,10 +918,10 @@ func validateExtensionForceInstall(ctx context.Context, controls basetypes.Objec
 		}
 		extensionAt := at.AtName("extensions").AtListIndex(i)
 		label := "extension_force_install.extensions[" + strconv.Itoa(i) + "]"
-		id := extension.Attributes()["id"].(basetypes.StringValue)
-		source := extension.Attributes()["source"].(basetypes.StringValue)
-		sourceURL := extension.Attributes()["source_url"].(basetypes.StringValue)
-		customConfiguration := extension.Attributes()["custom_configuration"].(basetypes.StringValue)
+		id, _ := extension.Attributes()["id"].(basetypes.StringValue)
+		source, _ := extension.Attributes()["source"].(basetypes.StringValue)
+		sourceURL, _ := extension.Attributes()["source_url"].(basetypes.StringValue)
+		customConfiguration, _ := extension.Attributes()["custom_configuration"].(basetypes.StringValue)
 
 		if !id.IsNull() && !id.IsUnknown() {
 			if first, duplicate := firstIndexOfID[id.ValueString()]; duplicate {
@@ -966,8 +966,8 @@ func validateHomePage(ctx context.Context, controls basetypes.ObjectValue, diags
 		return
 	}
 	at := path.Root("controls").AtName("home_page")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	customURL := control.Attributes()["custom_url"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	customURL, _ := control.Attributes()["custom_url"].(basetypes.StringValue)
 
 	if mode.ValueString() == "customUrl" && customURL.IsNull() {
 		diags.AddAttributeError(at.AtName("custom_url"), "Missing custom_url",
@@ -993,9 +993,9 @@ func validateIdentityProviderSyncedShortcuts(ctx context.Context, controls baset
 		return
 	}
 	at := path.Root("controls").AtName("identity_provider_synced_shortcuts")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	idpProvider := control.Attributes()["idp_provider"].(basetypes.StringValue)
-	idpAppsProviderID := control.Attributes()["idp_apps_provider_id"].(basetypes.StringValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	idpProvider, _ := control.Attributes()["idp_provider"].(basetypes.StringValue)
+	idpAppsProviderID, _ := control.Attributes()["idp_apps_provider_id"].(basetypes.StringValue)
 
 	if action.IsNull() || action.IsUnknown() {
 		return
@@ -1047,9 +1047,9 @@ func validateInternalNetworkDetection(ctx context.Context, controls basetypes.Ob
 		return
 	}
 	at := path.Root("controls").AtName("internal_network_detection")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	agentDetection := control.Attributes()["agent_detection"].(basetypes.BoolValue)
-	hostDetectionValue := control.Attributes()["host_detection"].(basetypes.ObjectValuable)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	agentDetection, _ := control.Attributes()["agent_detection"].(basetypes.BoolValue)
+	hostDetectionValue, _ := control.Attributes()["host_detection"].(basetypes.ObjectValuable)
 
 	if action.ValueString() == "disabled" && !hostDetectionValue.IsNull() && !hostDetectionValue.IsUnknown() {
 		diags.AddAttributeError(at.AtName("host_detection"), "Unused host_detection",
@@ -1089,8 +1089,8 @@ func validateManagedShortcuts(ctx context.Context, controls basetypes.ObjectValu
 		return
 	}
 	at := path.Root("controls").AtName("managed_shortcuts")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	shortcuts := control.Attributes()["shortcuts"].(basetypes.ListValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	shortcuts, _ := control.Attributes()["shortcuts"].(basetypes.ListValue)
 
 	if mode.ValueString() == "setShortcuts" && (shortcuts.IsNull() || (!shortcuts.IsUnknown() && len(shortcuts.Elements()) == 0)) {
 		diags.AddAttributeError(at.AtName("shortcuts"), "Missing shortcuts",
@@ -1112,8 +1112,8 @@ func validateNewTabPage(ctx context.Context, controls basetypes.ObjectValue, dia
 		return
 	}
 	at := path.Root("controls").AtName("new_tab_page")
-	pageType := control.Attributes()["page_type"].(basetypes.StringValue)
-	customURL := control.Attributes()["custom_url"].(basetypes.StringValue)
+	pageType, _ := control.Attributes()["page_type"].(basetypes.StringValue)
+	customURL, _ := control.Attributes()["custom_url"].(basetypes.StringValue)
 
 	if pageType.ValueString() == "customUrl" && customURL.IsNull() {
 		diags.AddAttributeError(at.AtName("custom_url"), "Missing custom_url",
@@ -1135,8 +1135,8 @@ func validateOnBrowserStartup(ctx context.Context, controls basetypes.ObjectValu
 		return
 	}
 	at := path.Root("controls").AtName("on_browser_startup")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	urlsToOpen := control.Attributes()["urls_to_open"].(basetypes.ListValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	urlsToOpen, _ := control.Attributes()["urls_to_open"].(basetypes.ListValue)
 
 	if action.IsNull() || action.IsUnknown() || urlsToOpen.IsUnknown() {
 		return
@@ -1164,8 +1164,8 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 		return
 	}
 	at := path.Root("controls").AtName("onboarding_wizard")
-	enabled := control.Attributes()["enabled"].(basetypes.BoolValue)
-	stepsValue := control.Attributes()["steps"].(basetypes.ObjectValuable)
+	enabled, _ := control.Attributes()["enabled"].(basetypes.BoolValue)
+	stepsValue, _ := control.Attributes()["steps"].(basetypes.ObjectValuable)
 
 	if enabled.IsNull() || enabled.IsUnknown() {
 		return
@@ -1196,7 +1196,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	complete := true
 
 	welcomeEnabled := basetypes.NewBoolUnknown()
-	welcomeValue := steps.Attributes()["welcome"].(basetypes.ObjectValuable)
+	welcomeValue, _ := steps.Attributes()["welcome"].(basetypes.ObjectValuable)
 	if welcomeValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("welcome"), "Missing step",
@@ -1204,13 +1204,13 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !welcomeValue.IsUnknown() {
 		welcome, d := welcomeValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			welcomeEnabled = welcome.Attributes()["enabled"].(basetypes.BoolValue)
+			welcomeEnabled, _ = welcome.Attributes()["enabled"].(basetypes.BoolValue)
 			if welcomeEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("welcome").AtName("enabled"), "Missing step setting",
 					"onboarding_wizard.steps.welcome.enabled is required.")
 			}
-			linkValue := welcome.Attributes()["link"].(basetypes.ObjectValuable)
+			linkValue, _ := welcome.Attributes()["link"].(basetypes.ObjectValuable)
 			if !linkValue.IsNull() && !linkValue.IsUnknown() {
 				link, d := linkValue.ToObjectValue(ctx)
 				if !d.HasError() {
@@ -1228,7 +1228,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	}
 
 	customizeEnabled := basetypes.NewBoolUnknown()
-	customizeValue := steps.Attributes()["customize"].(basetypes.ObjectValuable)
+	customizeValue, _ := steps.Attributes()["customize"].(basetypes.ObjectValuable)
 	if customizeValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("customize"), "Missing step",
@@ -1236,7 +1236,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !customizeValue.IsUnknown() {
 		customize, d := customizeValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			customizeEnabled = customize.Attributes()["enabled"].(basetypes.BoolValue)
+			customizeEnabled, _ = customize.Attributes()["enabled"].(basetypes.BoolValue)
 			if customizeEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("customize").AtName("enabled"), "Missing step setting",
@@ -1246,7 +1246,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	}
 
 	importEnabled := basetypes.NewBoolUnknown()
-	importValue := steps.Attributes()["import"].(basetypes.ObjectValuable)
+	importValue, _ := steps.Attributes()["import"].(basetypes.ObjectValuable)
 	if importValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("import"), "Missing step",
@@ -1254,7 +1254,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !importValue.IsUnknown() {
 		importStep, d := importValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			importEnabled = importStep.Attributes()["enabled"].(basetypes.BoolValue)
+			importEnabled, _ = importStep.Attributes()["enabled"].(basetypes.BoolValue)
 			if importEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("import").AtName("enabled"), "Missing step setting",
@@ -1264,7 +1264,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	}
 
 	policyEnabled := basetypes.NewBoolUnknown()
-	policyValue := steps.Attributes()["policy"].(basetypes.ObjectValuable)
+	policyValue, _ := steps.Attributes()["policy"].(basetypes.ObjectValuable)
 	if policyValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("policy"), "Missing step",
@@ -1272,7 +1272,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !policyValue.IsUnknown() {
 		policy, d := policyValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			policyEnabled = policy.Attributes()["enabled"].(basetypes.BoolValue)
+			policyEnabled, _ = policy.Attributes()["enabled"].(basetypes.BoolValue)
 			if policyEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("policy").AtName("enabled"), "Missing step setting",
@@ -1282,7 +1282,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	}
 
 	extensionEnabled := basetypes.NewBoolUnknown()
-	extensionValue := steps.Attributes()["extension"].(basetypes.ObjectValuable)
+	extensionValue, _ := steps.Attributes()["extension"].(basetypes.ObjectValuable)
 	if extensionValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("extension"), "Missing step",
@@ -1290,7 +1290,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !extensionValue.IsUnknown() {
 		extension, d := extensionValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			extensionEnabled = extension.Attributes()["enabled"].(basetypes.BoolValue)
+			extensionEnabled, _ = extension.Attributes()["enabled"].(basetypes.BoolValue)
 			if extensionEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("extension").AtName("enabled"), "Missing step setting",
@@ -1300,7 +1300,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	}
 
 	restrictionEnabled := basetypes.NewBoolUnknown()
-	restrictionValue := steps.Attributes()["restriction"].(basetypes.ObjectValuable)
+	restrictionValue, _ := steps.Attributes()["restriction"].(basetypes.ObjectValuable)
 	if restrictionValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("restriction"), "Missing step",
@@ -1308,7 +1308,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !restrictionValue.IsUnknown() {
 		restriction, d := restrictionValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			restrictionEnabled = restriction.Attributes()["enabled"].(basetypes.BoolValue)
+			restrictionEnabled, _ = restriction.Attributes()["enabled"].(basetypes.BoolValue)
 			if restrictionEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("restriction").AtName("enabled"), "Missing step setting",
@@ -1318,7 +1318,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	}
 
 	mobileEnabled := basetypes.NewBoolUnknown()
-	mobileValue := steps.Attributes()["mobile"].(basetypes.ObjectValuable)
+	mobileValue, _ := steps.Attributes()["mobile"].(basetypes.ObjectValuable)
 	if mobileValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("mobile"), "Missing step",
@@ -1326,7 +1326,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !mobileValue.IsUnknown() {
 		mobile, d := mobileValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			mobileEnabled = mobile.Attributes()["enabled"].(basetypes.BoolValue)
+			mobileEnabled, _ = mobile.Attributes()["enabled"].(basetypes.BoolValue)
 			if mobileEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("mobile").AtName("enabled"), "Missing step setting",
@@ -1336,7 +1336,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	}
 
 	passwordManagerEnabled := basetypes.NewBoolUnknown()
-	passwordManagerValue := steps.Attributes()["password_manager"].(basetypes.ObjectValuable)
+	passwordManagerValue, _ := steps.Attributes()["password_manager"].(basetypes.ObjectValuable)
 	if passwordManagerValue.IsNull() {
 		complete = false
 		diags.AddAttributeError(at.AtName("steps").AtName("password_manager"), "Missing step",
@@ -1344,7 +1344,7 @@ func validateOnboardingWizard(ctx context.Context, controls basetypes.ObjectValu
 	} else if !passwordManagerValue.IsUnknown() {
 		passwordManager, d := passwordManagerValue.ToObjectValue(ctx)
 		if !d.HasError() {
-			passwordManagerEnabled = passwordManager.Attributes()["enabled"].(basetypes.BoolValue)
+			passwordManagerEnabled, _ = passwordManager.Attributes()["enabled"].(basetypes.BoolValue)
 			if passwordManagerEnabled.IsNull() {
 				complete = false
 				diags.AddAttributeError(at.AtName("steps").AtName("password_manager").AtName("enabled"), "Missing step setting",
@@ -1381,9 +1381,9 @@ func validateProfileSync(ctx context.Context, controls basetypes.ObjectValue, di
 		return
 	}
 	at := path.Root("controls").AtName("profile_sync")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	syncMode := control.Attributes()["sync_mode"].(basetypes.StringValue)
-	syncTypes := control.Attributes()["sync_types"].(basetypes.ListValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	syncMode, _ := control.Attributes()["sync_mode"].(basetypes.StringValue)
+	syncTypes, _ := control.Attributes()["sync_types"].(basetypes.ListValue)
 
 	if mode.IsNull() || mode.IsUnknown() {
 		return
@@ -1432,8 +1432,8 @@ func validateProxyAutoConfigurationPacFile(ctx context.Context, controls basetyp
 		return
 	}
 	at := path.Root("controls").AtName("proxy_auto_configuration_pac_file")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	pacFileID := control.Attributes()["pac_file_id"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	pacFileID, _ := control.Attributes()["pac_file_id"].(basetypes.StringValue)
 
 	if mode.ValueString() == "setPacFile" && pacFileID.IsNull() {
 		diags.AddAttributeError(at.AtName("pac_file_id"), "Missing pac_file_id",
@@ -1451,8 +1451,8 @@ func validateSearchEngineContentFiltering(ctx context.Context, controls basetype
 		return
 	}
 	at := path.Root("controls").AtName("search_engine_content_filtering")
-	action := control.Attributes()["action"].(basetypes.StringValue)
-	engines := control.Attributes()["engines"].(basetypes.ListValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
+	engines, _ := control.Attributes()["engines"].(basetypes.ListValue)
 
 	if action.IsNull() || action.IsUnknown() {
 		return
@@ -1481,7 +1481,7 @@ func validateSearchEngineContentFiltering(ctx context.Context, controls basetype
 		if d.HasError() {
 			continue
 		}
-		name := engine.Attributes()["name"].(basetypes.StringValue)
+		name, _ := engine.Attributes()["name"].(basetypes.StringValue)
 		if name.IsNull() || name.IsUnknown() {
 			continue
 		}
@@ -1506,8 +1506,8 @@ func validateThemeColor(ctx context.Context, controls basetypes.ObjectValue, dia
 		return
 	}
 	at := path.Root("controls").AtName("theme_color")
-	mode := control.Attributes()["mode"].(basetypes.StringValue)
-	color := control.Attributes()["color"].(basetypes.StringValue)
+	mode, _ := control.Attributes()["mode"].(basetypes.StringValue)
+	color, _ := control.Attributes()["color"].(basetypes.StringValue)
 
 	if mode.ValueString() == "custom" && color.IsNull() {
 		diags.AddAttributeError(at.AtName("color"), "Missing color",
@@ -1534,7 +1534,7 @@ func validateHistoryCollectionScope(ctx context.Context, controls, scope basetyp
 	if d.HasError() {
 		return
 	}
-	action := control.Attributes()["action"].(basetypes.StringValue)
+	action, _ := control.Attributes()["action"].(basetypes.StringValue)
 	if action.IsNull() || action.IsUnknown() || action.ValueString() == "disable" {
 		return
 	}
@@ -1563,9 +1563,9 @@ func validateHistoryCollectionScope(ctx context.Context, controls, scope basetyp
 	if d.HasError() {
 		return
 	}
-	isAny := users.Attributes()["is_any"].(basetypes.BoolValue)
-	userIDs := users.Attributes()["users"].(basetypes.SetValue)
-	userGroupIDs := users.Attributes()["user_groups"].(basetypes.SetValue)
+	isAny, _ := users.Attributes()["is_any"].(basetypes.BoolValue)
+	userIDs, _ := users.Attributes()["users"].(basetypes.SetValue)
+	userGroupIDs, _ := users.Attributes()["user_groups"].(basetypes.SetValue)
 
 	if isAny.ValueBool() {
 		diags.AddAttributeError(at.AtName("users").AtName("is_any"),
@@ -1594,7 +1594,7 @@ func validateHistoryCollectionScope(ctx context.Context, controls, scope basetyp
 	if d.HasError() {
 		return
 	}
-	deviceGroupIDs := deviceGroups.Attributes()["device_groups"].(basetypes.SetValue)
+	deviceGroupIDs, _ := deviceGroups.Attributes()["device_groups"].(basetypes.SetValue)
 	if !deviceGroupIDs.IsUnknown() && len(deviceGroupIDs.Elements()) > 0 {
 		diags.AddAttributeError(at.AtName("device_groups").AtName("device_groups"),
 			"History collection takes no device groups",
