@@ -274,7 +274,7 @@ func TestValidateFileTypeFilter(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateFileTypeFilter(fileProtectionWithFilter(tc.filter), "file_download", &diags)
+			validateFileDownloadTypeFilter(fileProtectionWithFilter(tc.filter), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -816,6 +816,55 @@ func TestValidateTracking(t *testing.T) {
 				"log_level": types.StringUnknown(), "should_log_query_params": types.BoolValue(true),
 			}),
 		},
+		// Import writes what GET returns: false for every unused boolean.
+		"booleans read back as false while off": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level":                types.StringValue("off"),
+				"session_recording":        types.BoolValue(false),
+				"data_snippet":             types.BoolValue(false),
+				"evidence_storage":         types.BoolValue(false),
+				"should_log_gen_ai_prompt": types.BoolValue(false),
+				"should_log_query_params":  types.BoolValue(false),
+			}),
+		},
+		"booleans read back as false while anonymized": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level":                types.StringValue("anonymized"),
+				"data_snippet":             types.BoolValue(false),
+				"evidence_storage":         types.BoolValue(false),
+				"should_log_gen_ai_prompt": types.BoolValue(false),
+				"should_log_query_params":  types.BoolValue(false),
+			}),
+		},
+		"query params false while enhanced": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("enhanced"), "should_log_query_params": types.BoolValue(false),
+			}),
+		},
+		"query params true while enhanced": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("enhanced"), "should_log_query_params": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"gen ai prompt true while off": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "should_log_gen_ai_prompt": types.BoolValue(true),
+			}),
+			wantErrors: 2, // unused while off, and no gen_aiprompt control
+		},
+		"evidence storage true while off": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "evidence_storage": types.BoolValue(true),
+			}),
+			wantErrors: 2, // unused while off, and no data profile
+		},
+		"data snippet true while off": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(true),
+			}),
+			wantErrors: 2, // unused while off, and no data profile
+		},
 	}
 
 	for name, tc := range cases {
@@ -932,6 +981,17 @@ func TestValidateTrackingContentScanning(t *testing.T) {
 }
 
 // --- pre-login -------------------------------------------------------------
+
+// preloginRule bundles validatePrelogin's inputs so each case can break one of them.
+type preloginRule struct {
+	mode          basetypes.StringValue
+	scope         basetypes.ObjectValue
+	applications  basetypes.ObjectValue
+	access        basetypes.ObjectValue
+	loginControls basetypes.ObjectValue
+	dataControls  basetypes.ObjectValue
+	tracking      basetypes.ObjectValue
+}
 
 // preloginBase is the minimal rule the constraints accept: saas any, allow, no
 // logging. Each case below breaks exactly one thing.
@@ -1091,7 +1151,36 @@ func TestValidatePrelogin(t *testing.T) {
 		"another tracking field": {
 			mutate: func(r *preloginRule) {
 				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(false),
+					"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(true),
+				})
+			},
+			wantErrors: 1,
+		},
+		"a string tracking field": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{
+					"log_level": types.StringValue("off"), "evidence_type": types.StringValue("screenshot"),
+				})
+			},
+			wantErrors: 1,
+		},
+		// GET returns these as false for a pre-login rule, so import has to accept them.
+		"tracking booleans read back as false": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{
+					"log_level":                types.StringValue("off"),
+					"session_recording":        types.BoolValue(false),
+					"data_snippet":             types.BoolValue(false),
+					"evidence_storage":         types.BoolValue(false),
+					"should_log_gen_ai_prompt": types.BoolValue(false),
+					"should_log_query_params":  types.BoolValue(false),
+				})
+			},
+		},
+		"data_snippet true": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{
+					"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(true),
 				})
 			},
 			wantErrors: 1,
@@ -1104,7 +1193,8 @@ func TestValidatePrelogin(t *testing.T) {
 			rule := preloginBase(t)
 			tc.mutate(&rule)
 			var diags diag.Diagnostics
-			validatePrelogin(unauthenticated, rule, &diags)
+			validatePrelogin(unauthenticated, rule.mode, rule.scope, rule.applications, rule.access,
+				rule.loginControls, rule.dataControls, rule.tracking, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1130,7 +1220,8 @@ func TestValidatePreloginIgnoresAuthenticatedRules(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validatePrelogin(state, rule, &diags)
+			validatePrelogin(state, rule.mode, rule.scope, rule.applications, rule.access,
+				rule.loginControls, rule.dataControls, rule.tracking, &diags)
 			if errorCount(diags) != 0 {
 				t.Fatalf("errors = %v, want none", diags.Errors())
 			}
@@ -1505,6 +1596,29 @@ func TestValidateClipboard(t *testing.T) {
 			})},
 			wantErrors: 1,
 		},
+		"exclude_omnibox read back as false under allow": {
+			set: map[string]attr.Value{"data_out": side(map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"),
+				"exclude_omnibox": types.BoolValue(false),
+			})},
+		},
+		"exclude_omnibox read back as false while inactive": {
+			set: map[string]attr.Value{
+				"data_out": active("block"),
+				"data_in": side(map[string]attr.Value{
+					"active": types.BoolValue(false), "exclude_omnibox": types.BoolValue(false),
+				}),
+			},
+		},
+		"exclude_omnibox true while inactive": {
+			set: map[string]attr.Value{
+				"data_out": active("block"),
+				"data_in": side(map[string]attr.Value{
+					"active": types.BoolValue(false), "exclude_omnibox": types.BoolValue(true),
+				}),
+			},
+			wantErrors: 1,
+		},
 		"exclude_omnibox under block": {
 			set: map[string]attr.Value{"data_out": side(map[string]attr.Value{
 				"active": types.BoolValue(true), "action": types.StringValue("block"),
@@ -1637,6 +1751,30 @@ func TestValidateMaliciousFileProtection(t *testing.T) {
 			}),
 			wantErrors: 1,
 		},
+		"detectOnly with block settings read back as false": {
+			set: enabled(map[string]attr.Value{
+				"detection_action":             types.StringValue("detectOnly"),
+				"block_on_scan_error":          types.BoolValue(false),
+				"block_oversized_files":        types.BoolValue(false),
+				"block_unsupported_file_types": types.BoolValue(false),
+			}),
+		},
+		"disabled with booleans read back as false": {
+			set: map[string]attr.Value{
+				"action":                       types.StringValue("disable"),
+				"scan_downloads":               types.BoolValue(false),
+				"scan_uploads":                 types.BoolValue(false),
+				"block_on_scan_error":          types.BoolValue(false),
+				"block_oversized_files":        types.BoolValue(false),
+				"block_unsupported_file_types": types.BoolValue(false),
+			},
+		},
+		"disabled with a boolean set to true": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "scan_downloads": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
 		"detectOnly that only reports": {
 			set: enabled(map[string]attr.Value{"detection_action": types.StringValue("detectOnly")}),
 		},
@@ -1688,6 +1826,19 @@ func TestValidateScreenshot(t *testing.T) {
 		"exception under block": {
 			set: map[string]attr.Value{
 				"action": types.StringValue("block"), "allow_browser_snipping_tool": types.BoolValue(true),
+			},
+			wantErrors: 1,
+		},
+		"exceptions read back as false under block": {
+			set: map[string]attr.Value{
+				"action":                           types.StringValue("block"),
+				"allow_browser_snipping_tool":      types.BoolValue(false),
+				"allow_specific_screen_share_apps": types.BoolValue(false),
+			},
+		},
+		"share apps exception under allow": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"), "allow_specific_screen_share_apps": types.BoolValue(true),
 			},
 			wantErrors: 1,
 		},
@@ -1836,6 +1987,12 @@ func TestValidateSimpleControls(t *testing.T) {
 			},
 			wantErrors: 1,
 		},
+		"read_only_webpage disabled with login forms read back as false": {
+			control: "read_only_webpage",
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "allow_login_forms": types.BoolValue(false),
+			},
+		},
 		"read_only_webpage disabled with a dialog": {
 			control: "read_only_webpage",
 			set: map[string]attr.Value{
@@ -1964,7 +2121,7 @@ func TestValidateFileDirection(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateFileDirection(tc.fileProtection, "file_download", "before_download", &diags)
+			validateFileDownload(tc.fileProtection, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
