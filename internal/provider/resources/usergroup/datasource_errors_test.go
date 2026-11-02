@@ -91,6 +91,22 @@ func TestDataSourceReadErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("a failing members request is an error, not an empty user_ids", func(t *testing.T) {
+		t.Parallel()
+		srv, api := newScripted(t, map[string]reply{
+			"GET /v1/user-groups/g1":         {http.StatusOK, recordedResponse},
+			"GET /v1/user-groups/g1/members": {http.StatusBadRequest, `bad preview header`},
+		})
+
+		resp, got := readDataSource(t, &DataSource{client: api}, "g1")
+
+		wantError(t, errorText(resp.Diagnostics), "Reading User Group failed", "g1", "400")
+		if !got.UserIds.IsNull() {
+			t.Errorf("user_ids = %v, want it unset after a failed read", got.UserIds)
+		}
+		wantCalls(t, srv, "GET /v1/user-groups/g1", "GET /v1/user-groups/g1/members")
+	})
+
 	t.Run("an empty id is rejected without a request", func(t *testing.T) {
 		t.Parallel()
 		srv, api := newScripted(t, nil)
