@@ -22,16 +22,41 @@ import (
 func StateFromAPI(ctx context.Context, api Response, current gen.UserGroupModel, diags *diag.Diagnostics) gen.UserGroupModel {
 	m := current
 
-	members := api.UserIds
-	if members == nil {
-		members = []string{} // a nil slice reflects to null, not to an empty set
-	}
-	ids, d := types.SetValueFrom(ctx, types.StringType, members)
-	diags.Append(d...)
+	ids := memberSet(ctx, api, diags)
 
 	m.Id = types.StringValue(api.Id)
 	m.Name = types.StringValue(api.Name)
 	m.UserIds = ids
 
 	return m
+}
+
+// memberSet is shared by the resource and the data source so both report the same
+// user_ids for a group.
+func memberSet(ctx context.Context, api Response, diags *diag.Diagnostics) types.Set {
+	members := api.UserIds
+	if members == nil {
+		members = []string{} // a nil slice reflects to null, not to an empty set
+	}
+	ids, d := types.SetValueFrom(ctx, types.StringType, members)
+	diags.Append(d...)
+	return ids
+}
+
+// DataSourceModel is the data source's state. The generated model has no members
+// because the group GET carries none, so user_ids is added here and in Schema.
+type DataSourceModel struct {
+	Id      types.String `tfsdk:"id"`
+	Name    types.String `tfsdk:"name"`
+	UserIds types.Set    `tfsdk:"user_ids"`
+}
+
+// DataSourceStateFromAPI builds the data source's state. Separate from the
+// resource's because the model is a different type, and there is nothing to fold into.
+func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagnostics) DataSourceModel {
+	return DataSourceModel{
+		Id:      types.StringValue(api.Id),
+		Name:    types.StringValue(api.Name),
+		UserIds: memberSet(ctx, api, diags),
+	}
 }

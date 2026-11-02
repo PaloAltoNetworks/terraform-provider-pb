@@ -32,6 +32,8 @@ data_sources:
         - configurationVersion
         - provider
         - metadata
+        - createdAt
+        - lastUpdated
       attributes:
         aliases:
           userGroupId: id

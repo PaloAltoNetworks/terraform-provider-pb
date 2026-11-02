@@ -12,20 +12,10 @@ import (
 func UserGroupDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"created_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Created at",
-				MarkdownDescription: "Created at",
-			},
 			"id": schema.StringAttribute{
 				Required:            true,
 				Description:         "The ID of the user group to retrieve",
 				MarkdownDescription: "The ID of the user group to retrieve",
-			},
-			"last_updated": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Last updated",
-				MarkdownDescription: "Last updated",
 			},
 			"name": schema.StringAttribute{
 				Computed:            true,
@@ -37,8 +27,6 @@ func UserGroupDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type UserGroupModel struct {
-	CreatedAt   types.String `tfsdk:"created_at"`
-	Id          types.String `tfsdk:"id"`
-	LastUpdated types.String `tfsdk:"last_updated"`
-	Name        types.String `tfsdk:"name"`
+	Id   types.String `tfsdk:"id"`
+	Name types.String `tfsdk:"name"`
 }
