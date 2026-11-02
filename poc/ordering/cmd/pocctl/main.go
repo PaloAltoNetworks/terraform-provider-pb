@@ -18,27 +18,25 @@ import (
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
 )
 
-const usage = `usage: pocctl [-data FILE] [-ext LIST] <command> [args]
+const usage = `usage: pocctl [-data FILE] <command> [args]
 
 Global flags:
   -data FILE   mock API data file (default $ORDERPOC_DATA_FILE, then orderpoc.data.json)
-  -ext LIST    comma-separated extensions the "server" supports (default: none,
-               i.e. today's API; -ext all enables every extension)
 
 Commands:
   policies                              list policy names
-  list <policy> [-json]                 print the live order as a tree
-  create-rule <policy> -name N -action allow|block [-description D] [-disabled]
-              [-section ID] [-where top|bottom|before|after] [-anchor ID] [-position N]
-  create-section <policy> -name N [-description D]
-              [-where top|bottom|before|after] [-anchor ID] [-position N]
-  move <policy> <id> -where top|bottom|before|after [-anchor ID] [-section ID]
-  place <policy> <id> -position N [-section ID]   (position-ordered policies)
-  delete <policy> <id>                  delete a rule or section
-  convert <policy>                      switch a policy to position ordering
-
--position switches create-* to the positions extension; without it, the
-placement flags are today's API create-time directive.
+  list <policy> [-json]                 print the policy as the API stores it
+  create-rule <policy> -description D -action allow|block [-disabled] [-section ID]
+                                        add a rule at the end of the policy, or of a section
+  create-section <policy> -description D
+                                        add an empty section at the end of the policy
+  reorder-policy <policy> ENTRY...      set the order of the whole policy. ENTRY is
+                                        section:ID, rule:ID (top level) or rule:ID@SECTION_ID.
+                                        Every item must be listed, and a rule's section must
+                                        be the one directly above it
+  reorder-section <policy> <section id> RULE_ID...
+                                        set the rules of a section; a rule from elsewhere moves in
+  delete <policy> <id>                  delete a rule or an empty section
 `
 
 func main() {
@@ -52,7 +50,6 @@ func run(args []string, out io.Writer) error {
 	global := flag.NewFlagSet("pocctl", flag.ContinueOnError)
 	global.Usage = func() { fmt.Fprint(os.Stderr, usage) }
 	dataFile := global.String("data", "", "")
-	extList := global.String("ext", "", "")
 	if err := global.Parse(args); err != nil {
 		return err
 	}
@@ -62,7 +59,7 @@ func run(args []string, out io.Writer) error {
 		return fmt.Errorf("missing command")
 	}
 
-	client, err := newClient(*dataFile, *extList)
+	client, err := newClient(*dataFile)
 	if err != nil {
 		return err
 	}
@@ -84,42 +81,26 @@ func run(args []string, out io.Writer) error {
 		return cmdCreateRule(client, cmdArgs, out)
 	case "create-section":
 		return cmdCreateSection(client, cmdArgs, out)
-	case "move":
-		return cmdMove(client, cmdArgs)
-	case "place":
-		return cmdPlace(client, cmdArgs)
+	case "reorder-policy":
+		return cmdReorderPolicy(client, cmdArgs)
+	case "reorder-section":
+		return cmdReorderSection(client, cmdArgs)
 	case "delete":
 		return cmdDelete(client, cmdArgs)
-	case "convert":
-		policy, _, err := positional(cmdArgs, 1, "convert <policy>")
-		if err != nil {
-			return err
-		}
-		return client.ConvertToPositionOrdering(policy[0])
 	default:
 		global.Usage()
 		return fmt.Errorf("unknown command %q", cmd)
 	}
 }
 
-func newClient(dataFile, extList string) (*mockapi.Client, error) {
+func newClient(dataFile string) (*mockapi.Client, error) {
 	if dataFile == "" {
 		dataFile = os.Getenv("ORDERPOC_DATA_FILE")
 	}
 	if dataFile == "" {
 		dataFile = "orderpoc.data.json"
 	}
-	var ext []mockapi.Extension
-	switch extList {
-	case "all":
-		ext = mockapi.KnownExtensions()
-	case "":
-	default:
-		for _, e := range strings.Split(extList, ",") {
-			ext = append(ext, mockapi.Extension(strings.TrimSpace(e)))
-		}
-	}
-	return mockapi.New(mockapi.Options{DataFile: dataFile, Extensions: ext})
+	return mockapi.New(mockapi.Options{DataFile: dataFile})
 }
 
 // positional splits off n leading positional arguments, leaving the flags.
@@ -158,95 +139,47 @@ func cmdList(c *mockapi.Client, args []string, out io.Writer) error {
 	return nil
 }
 
-// PrintTree renders a policy in evaluation order. Index is the flat 1..N
-// position the real API reports; the bracketed number is the stored sparse
-// position of a position-ordered policy.
+// PrintTree renders a policy in evaluation order, one row per item with its
+// stored position (0, 1, 2... over the whole policy) and its description.
 func PrintTree(out io.Writer, p mockapi.Policy) {
-	fmt.Fprintf(out, "policy %q (%s ordering)\n", p.Name, p.Ordering)
+	fmt.Fprintf(out, "policy %q\n", p.Name)
 	if len(p.Items) == 0 {
 		fmt.Fprintln(out, "  (empty)")
 		return
 	}
 	tw := tabwriter.NewWriter(out, 0, 2, 2, ' ', 0)
-	idx := 0
-	pos := func(v *int64) string {
-		if v == nil {
-			return ""
-		}
-		return fmt.Sprintf("[%d]", *v)
-	}
-	rule := func(indent string, r mockapi.Rule) {
-		idx++
-		state := r.Action
-		if !r.Enabled {
-			state += " (disabled)"
-		}
-		fmt.Fprintf(tw, "  %d\t%srule\t%s\t%s\t%s\t%s\n", idx, indent, pos(r.Position), r.Name, state, r.ID)
-	}
 	for _, it := range p.Items {
-		if it.Section == nil {
-			rule("", *it.Rule)
+		if it.Type == mockapi.TypeSection {
+			fmt.Fprintf(tw, "  %d\tsection\t%s\t\t%s\n", it.Position, it.Description, it.ID)
 			continue
 		}
-		idx++
-		fmt.Fprintf(tw, "  %d\tsection\t%s\t%s\t\t%s\n", idx, pos(it.Section.Position), it.Section.Name, it.Section.ID)
-		for _, r := range it.Section.Rules {
-			rule("  ", r)
+		indent := ""
+		if it.SectionID != "" {
+			indent = "  "
 		}
+		state := it.Action
+		if !it.IsEnabled() {
+			state += " (disabled)"
+		}
+		fmt.Fprintf(tw, "  %d\t%srule\t%s\t%s\t%s\n", it.Position, indent, it.Description, state, it.ID)
 	}
 	_ = tw.Flush()
 }
 
-type placementFlags struct {
-	where, anchor, section *string
-	position               *int64
-}
-
-func addPlacement(fs *flag.FlagSet, withSection bool) placementFlags {
-	pf := placementFlags{
-		where:    fs.String("where", "", ""),
-		anchor:   fs.String("anchor", "", ""),
-		position: fs.Int64("position", 0, ""),
-	}
-	if withSection {
-		pf.section = fs.String("section", "", "")
-	} else {
-		empty := ""
-		pf.section = &empty
-	}
-	return pf
-}
-
-func (pf placementFlags) manual() *mockapi.Placement {
-	if *pf.where == "" && *pf.anchor == "" && *pf.section == "" {
-		return nil
-	}
-	return &mockapi.Placement{Where: mockapi.Where(*pf.where), Anchor: *pf.anchor, SectionID: *pf.section}
-}
-
 func cmdCreateRule(c *mockapi.Client, args []string, out io.Writer) error {
-	pos, flags, err := positional(args, 1, "create-rule <policy> -name N -action allow|block ...")
+	pos, flags, err := positional(args, 1, "create-rule <policy> -description D -action allow|block ...")
 	if err != nil {
 		return err
 	}
 	fs := flag.NewFlagSet("create-rule", flag.ContinueOnError)
-	name := fs.String("name", "", "")
-	action := fs.String("action", "", "")
 	desc := fs.String("description", "", "")
+	action := fs.String("action", "", "")
 	disabled := fs.Bool("disabled", false, "")
-	pf := addPlacement(fs, true)
+	section := fs.String("section", "", "")
 	if err := fs.Parse(flags); err != nil {
 		return err
 	}
-	in := mockapi.RuleInput{Name: *name, Description: *desc, Enabled: !*disabled, Action: *action}
-
-	var r mockapi.Rule
-	if *pf.position != 0 {
-		p := *pf.position
-		r, err = c.CreateRuleAt(pos[0], in, *pf.section, &p)
-	} else {
-		r, err = c.CreateRule(pos[0], in, pf.manual())
-	}
+	r, err := c.CreateRule(pos[0], mockapi.RuleInput{Description: *desc, Enabled: !*disabled, Action: *action}, *section)
 	if err != nil {
 		return err
 	}
@@ -255,26 +188,16 @@ func cmdCreateRule(c *mockapi.Client, args []string, out io.Writer) error {
 }
 
 func cmdCreateSection(c *mockapi.Client, args []string, out io.Writer) error {
-	pos, flags, err := positional(args, 1, "create-section <policy> -name N ...")
+	pos, flags, err := positional(args, 1, "create-section <policy> -description D")
 	if err != nil {
 		return err
 	}
 	fs := flag.NewFlagSet("create-section", flag.ContinueOnError)
-	name := fs.String("name", "", "")
 	desc := fs.String("description", "", "")
-	pf := addPlacement(fs, false)
 	if err := fs.Parse(flags); err != nil {
 		return err
 	}
-	in := mockapi.SectionInput{Name: *name, Description: *desc}
-
-	var s mockapi.Section
-	if *pf.position != 0 {
-		p := *pf.position
-		s, err = c.CreateSectionAt(pos[0], in, &p)
-	} else {
-		s, err = c.CreateSection(pos[0], in, pf.manual())
-	}
+	s, err := c.CreateSection(pos[0], mockapi.SectionInput{Description: *desc})
 	if err != nil {
 		return err
 	}
@@ -282,45 +205,47 @@ func cmdCreateSection(c *mockapi.Client, args []string, out io.Writer) error {
 	return nil
 }
 
-func cmdMove(c *mockapi.Client, args []string) error {
-	pos, flags, err := positional(args, 2, "move <policy> <id> -where top|bottom|before|after [-anchor ID] [-section ID]")
-	if err != nil {
-		return err
+// parseEntry reads section:ID, rule:ID or rule:ID@SECTION_ID.
+func parseEntry(arg string) (mockapi.PositionEntry, error) {
+	kind, rest, ok := strings.Cut(arg, ":")
+	if !ok || rest == "" {
+		return mockapi.PositionEntry{}, fmt.Errorf("entry %q: want section:ID, rule:ID or rule:ID@SECTION_ID", arg)
 	}
-	fs := flag.NewFlagSet("move", flag.ContinueOnError)
-	pf := addPlacement(fs, true)
-	if err := fs.Parse(flags); err != nil {
-		return err
+	id, section, _ := strings.Cut(rest, "@")
+	switch kind {
+	case "section":
+		if section != "" {
+			return mockapi.PositionEntry{}, fmt.Errorf("entry %q: a section is not in a section", arg)
+		}
+		return mockapi.PositionEntry{Type: mockapi.TypeSection, ID: id}, nil
+	case "rule":
+		return mockapi.PositionEntry{Type: mockapi.TypeRule, ID: id, SectionID: section}, nil
 	}
-	if *pf.where == "" {
-		return fmt.Errorf("move needs -where")
-	}
-	return c.Move(pos[0], []mockapi.Move{{Subject: pos[1], Target: *pf.manual()}})
+	return mockapi.PositionEntry{}, fmt.Errorf("entry %q: want section:ID, rule:ID or rule:ID@SECTION_ID", arg)
 }
 
-func cmdPlace(c *mockapi.Client, args []string) error {
-	pos, flags, err := positional(args, 2, "place <policy> <id> -position N [-section ID]")
+func cmdReorderPolicy(c *mockapi.Client, args []string) error {
+	pos, rest, err := positional(args, 1, "reorder-policy <policy> ENTRY...")
 	if err != nil {
 		return err
 	}
-	fs := flag.NewFlagSet("place", flag.ContinueOnError)
-	position := fs.Int64("position", 0, "")
-	section := fs.String("section", "", "")
-	if err := fs.Parse(flags); err != nil {
-		return err
-	}
-	if *position == 0 {
-		return fmt.Errorf("place needs -position")
-	}
-	if strings.HasPrefix(pos[1], "0SR") {
-		if *section != "" {
-			return fmt.Errorf("a section cannot be placed inside a section")
+	var entries []mockapi.PositionEntry
+	for _, a := range rest {
+		e, err := parseEntry(a)
+		if err != nil {
+			return err
 		}
-		_, err = c.PlaceSection(pos[0], pos[1], *position)
+		entries = append(entries, e)
+	}
+	return c.ReorderPolicy(pos[0], entries)
+}
+
+func cmdReorderSection(c *mockapi.Client, args []string) error {
+	pos, rest, err := positional(args, 2, "reorder-section <policy> <section id> RULE_ID...")
+	if err != nil {
 		return err
 	}
-	_, err = c.PlaceRule(pos[0], pos[1], *section, *position)
-	return err
+	return c.ReorderSection(pos[0], pos[1], rest)
 }
 
 func cmdDelete(c *mockapi.Client, args []string) error {
