@@ -1,0 +1,20 @@
+internal/provider/resources/usergroup/datasource_acc_test.go
+  s_68954c5c96eb04::t_9f7e49c25e3b4c 7-8,43-56,60
+  s_68954c5c96eb04::t_5b10f31705a37d 57-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f55c26f0168b28d40de6c6f3aaee5f154ae8c6aa",
+  "prompts": {},
+  "sessions": {
+    "s_68954c5c96eb04": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8cc5bf93-816e-41f0-8376-3e7e7499e67c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
