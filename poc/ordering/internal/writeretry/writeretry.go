@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MPL-2.0
 
 // Package writeretry retries writes the API rejected because another write to
-// the same policy was in progress. The options that spread one policy over
-// many resources (B and C) need it: Terraform applies those resources in
-// parallel. Each rejected attempt is still recorded in the call log, which is
-// how the cost of this is measured.
+// the same policy was in progress. Terraform applies resources in parallel, so
+// the resources of one policy write to it at the same time. Each rejected
+// attempt is still recorded in the call log, which is how the cost of this is
+// measured.
 package writeretry
 
 import (
