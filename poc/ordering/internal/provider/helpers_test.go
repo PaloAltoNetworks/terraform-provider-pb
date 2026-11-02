@@ -5,7 +5,9 @@ package provider_test
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -21,6 +23,22 @@ import (
 
 var factories = map[string]func() (tfprotov6.ProviderServer, error){
 	"orderpoc": providerserver.NewProtocol6WithError(provider.New("test")()),
+}
+
+func readFile(p string) (string, error) {
+	b, err := os.ReadFile(p)
+	return string(b), err
+}
+
+// The extension switch is removed with the mock API's extensions.
+var positionsExt = []mockapi.Extension{mockapi.ExtPositions}
+
+// actionFor is the action a test rule gets, by its name.
+func actionFor(name string) string {
+	if strings.HasPrefix(name, "block_") || strings.HasSuffix(name, "_deny") {
+		return "block"
+	}
+	return "allow"
 }
 
 // env is one test's private mock API: a data file, the provider block that
@@ -133,7 +151,7 @@ func (e env) writes(t *testing.T) []string {
 		op := regexp.MustCompile(`"op":"(\w+)"`).FindStringSubmatch(l)[1]
 		tier := regexp.MustCompile(`"tier":"(\w+)"`).FindStringSubmatch(l)[1]
 		// A write the API rejected as concurrent changed nothing; it is the
-		// cost of parallel applies, counted separately by rejectedWrites.
+		// cost of parallel applies.
 		if strings.Contains(l, "another write to this policy is in progress") {
 			continue
 		}
@@ -142,9 +160,24 @@ func (e env) writes(t *testing.T) []string {
 	return out
 }
 
-// rejectedWrites counts writes the API rejected as concurrent since the log was
-// last truncated: what option B's retries had to absorb.
-func (e env) rejectedWrites() int {
-	raw, _ := readFile(e.callLog)
-	return strings.Count(raw, "another write to this policy is in progress")
+// truncate is a PreConfig: each step's writes are then exactly what that
+// step's apply did.
+func (e env) truncate() func() { return func() { _ = os.WriteFile(e.callLog, nil, 0o644) } }
+
+func (e env) checkWrites(t *testing.T, want ...string) resource.TestCheckFunc {
+	return func(*terraform.State) error {
+		if got := e.writes(t); !reflect.DeepEqual(got, want) {
+			return fmt.Errorf("API writes:\n  got  %v\n  want %v", got, want)
+		}
+		return nil
+	}
+}
+
+func destroyLeavesEmpty(e env) resource.TestCheckFunc {
+	return func(*terraform.State) error {
+		if got, _ := e.order("web"); got != "" {
+			return fmt.Errorf("destroy left %s", got)
+		}
+		return nil
+	}
 }

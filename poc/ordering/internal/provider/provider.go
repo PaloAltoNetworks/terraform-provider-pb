@@ -1,9 +1,8 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-// Package provider is the orderpoc Terraform provider. Each PoC option adds
-// its own resources here (orderpoc_<type>_<option>); none are shared between
-// options. All of them talk to the same mock API.
+// Package provider is the orderpoc Terraform provider: option D's resources,
+// talking to the mock API.
 package provider
 
 import (
@@ -22,9 +21,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"example.com/terraform-provider-orderpoc/internal/mockapi"
-	"example.com/terraform-provider-orderpoc/internal/optiona"
-	"example.com/terraform-provider-orderpoc/internal/optionb"
-	"example.com/terraform-provider-orderpoc/internal/optionc"
 	"example.com/terraform-provider-orderpoc/internal/optiond"
 )
 
@@ -192,15 +188,8 @@ func (p *orderpocProvider) Configure(ctx context.Context, req provider.Configure
 	resp.DataSourceData = client
 }
 
-// Each option registers its resources here as it is built.
 func (p *orderpocProvider) Resources(context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
-		optiona.NewPolicyResource,
-		optionb.NewRuleResource,
-		optionb.NewSectionResource,
-		optionb.NewPolicyOrderResource,
-		optionc.NewRuleResource,
-		optionc.NewSectionResource,
 		optiond.NewSectionResource,
 		optiond.NewPolicyResource,
 	}
