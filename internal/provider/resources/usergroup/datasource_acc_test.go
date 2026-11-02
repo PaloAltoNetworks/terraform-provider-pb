@@ -4,6 +4,8 @@
 package usergroup_test
 
 import (
+	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -34,6 +36,24 @@ data "pb_user_group" "test" {
 					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("name"), knownvalue.StringExact(name)),
 					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("user_ids"), members(ids...)),
 				},
+			},
+		},
+	})
+}
+
+// An id that names no group is an error that says so, not an empty group.
+func TestAccUserGroupDataSource_unknownID(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+data "pb_user_group" "test" {
+  id = %q
+}
+`, randomID()),
+				ExpectError: regexp.MustCompile(`(?i)user group not found`),
 			},
 		},
 	})
