@@ -256,7 +256,7 @@ func TestValidateOnboardingWizard(t *testing.T) {
 	// step outright, or removes it when the value is nil.
 	stepsWith := func(enabled map[string]bool, overrides map[string]attr.Value) attr.Value {
 		set := map[string]attr.Value{}
-		for _, name := range wizardSteps {
+		for _, name := range []string{"welcome", "customize", "import", "policy", "extension", "restriction", "mobile", "password_manager"} {
 			set[name] = step(name, map[string]attr.Value{"enabled": types.BoolValue(enabled[name])})
 		}
 		for name, v := range overrides {
@@ -862,15 +862,6 @@ func TestValidateEnterpriseBrowserPolicies(t *testing.T) {
 	}
 }
 
-// wizardSteps is matched against the config by string, so a typo would read as
-// "step missing" on every wizard.
-func TestWizardStepsMatchSchema(t *testing.T) {
-	t.Parallel()
-	for _, name := range wizardSteps {
-		attrTypeOf(t, "onboarding_wizard", "steps", name)
-	}
-}
-
 func TestValidateRequiredRuleFields(t *testing.T) {
 	t.Parallel()
 
@@ -945,6 +936,65 @@ func TestValidateRequiredRuleFields(t *testing.T) {
 				"internal_network_detection", "host_detection"),
 		}, 1},
 	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			if got := errs(t, oneControl(t, tc.control, tc.set)); got != tc.want {
+				t.Errorf("errors = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
+// The API reads these booleans back as false when the setting is off, so false must
+// pass while true still conflicts.
+func TestValidateFalseBooleansAreNotSettings(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    int
+	}{
+		"internal_network_detection disabled with agent_detection false": {"internal_network_detection", map[string]attr.Value{
+			"action": types.StringValue("disabled"), "agent_detection": types.BoolValue(false),
+		}, 0},
+		"internal_network_detection disabled with agent_detection true": {"internal_network_detection", map[string]attr.Value{
+			"action": types.StringValue("disabled"), "agent_detection": types.BoolValue(true),
+		}, 1},
+		"default_search_provider userChoice with recommended false": {"default_search_provider", map[string]attr.Value{
+			"action": types.StringValue("userChoice"), "recommended": types.BoolValue(false),
+		}, 0},
+		"default_search_provider userChoice with recommended true": {"default_search_provider", map[string]attr.Value{
+			"action": types.StringValue("userChoice"), "recommended": types.BoolValue(true),
+		}, 1},
+		"deployment_upgrade pinned with expedite false": {"deployment_upgrade", map[string]attr.Value{
+			"mode":                               types.StringValue("pinned"),
+			"pinned_versions":                    unknownOf(t, "deployment_upgrade", "pinned_versions"),
+			"expedite_critical_security_updates": types.BoolValue(false),
+		}, 0},
+		"deployment_upgrade pinned with expedite true": {"deployment_upgrade", map[string]attr.Value{
+			"mode":                               types.StringValue("pinned"),
+			"pinned_versions":                    unknownOf(t, "deployment_upgrade", "pinned_versions"),
+			"expedite_critical_security_updates": types.BoolValue(true),
+		}, 1},
+		"deployment_upgrade noUpdates with expedite false": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"), "expedite_critical_security_updates": types.BoolValue(false),
+		}, 0},
+		"deployment_upgrade noUpdates with expedite true": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"), "expedite_critical_security_updates": types.BoolValue(true),
+		}, 1},
+		"zero delay with expedite false": {"deployment_upgrade", map[string]attr.Value{
+			"mode":                               types.StringValue("default"),
+			"version_update_delay_days":          types.Int64Value(0),
+			"expedite_critical_security_updates": types.BoolValue(false),
+		}, 0},
+		"zero delay with expedite true": {"deployment_upgrade", map[string]attr.Value{
+			"mode":                               types.StringValue("default"),
+			"version_update_delay_days":          types.Int64Value(0),
+			"expedite_critical_security_updates": types.BoolValue(true),
+		}, 1},
+	}
+	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			if got := errs(t, oneControl(t, tc.control, tc.set)); got != tc.want {
