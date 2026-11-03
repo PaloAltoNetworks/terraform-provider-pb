@@ -1,0 +1,19 @@
+internal/provider/resources/customizationrule/schema_test.go
+  s_580ba02e52f02c::t_22d6ec6bb3e93e 101,104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "168da5fb0f2fe53d9f33d310a147b47f4b23ddb4",
+  "prompts": {},
+  "sessions": {
+    "s_580ba02e52f02c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b079354e-85f7-4e13-b067-ef4e7c2fa2f4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
