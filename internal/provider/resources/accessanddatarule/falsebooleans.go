@@ -111,3 +111,19 @@ func (t *Tracking) UnmarshalJSON(data []byte) error {
 	restoreFalse(&t.EvidenceStorage)
 	return nil
 }
+
+// A pre-login rule rejects dataSnippet and evidenceStorage even as false, so the
+// false restored above must not reach state, or generated config could never apply.
+func (r *Response) UnmarshalJSON(data []byte) error {
+	type plain Response
+	var v plain
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	*r = Response(v)
+	if r.AuthenticationState != nil && *r.AuthenticationState == "unauthenticated" && r.Tracking != nil {
+		r.Tracking.DataSnippet = nil
+		r.Tracking.EvidenceStorage = nil
+	}
+	return nil
+}

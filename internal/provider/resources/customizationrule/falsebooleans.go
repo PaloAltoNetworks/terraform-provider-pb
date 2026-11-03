@@ -10,9 +10,8 @@ import "encoding/json"
 // configuration that says false — the apply then fails with
 // "was cty.False, but now null".
 //
-// Measured, not assumed: every other boolean on this resource round-trips both
-// values. Restoring it here, at the decode boundary, keeps state.go reflecting
-// a complete struct rather than reasoning about which fields the API drops.
+// Only under action "enabled": with "disabled" the API rejects agentDetection
+// even as false, so a restored false would make imported config unappliable.
 func (c *InternalNetworkDetectionControl) UnmarshalJSON(b []byte) error {
 	type plain InternalNetworkDetectionControl // avoids recursing into this method
 	var v plain
@@ -20,7 +19,7 @@ func (c *InternalNetworkDetectionControl) UnmarshalJSON(b []byte) error {
 		return err
 	}
 	*c = InternalNetworkDetectionControl(v)
-	if c.AgentDetection == nil {
+	if c.Action == "enabled" && c.AgentDetection == nil {
 		falseValue := false
 		c.AgentDetection = &falseValue
 	}

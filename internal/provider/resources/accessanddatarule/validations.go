@@ -21,8 +21,8 @@ import (
 
 // Runs offline, before Configure, so nothing here may call the API.
 //
-// Unknown is never a violation: it may yet resolve to a compliant value. A
-// boolean the API reads back as false is never a violation either; only true is.
+// Unknown is never a violation: it may yet resolve to a compliant value. A false
+// boolean counts as set, because the API rejects false wherever it rejects true.
 //
 // Every object is converted to its generated typed value before it is read, so
 // attribute names are checked by the compiler and a schema mismatch is an error.
@@ -622,7 +622,7 @@ func validateTracking(ctx context.Context, trackingObject, dataControlsObject, a
 				"is a form of logging, so the rule would record nothing.")
 	}
 
-	if levelKnown && level != "on" && shouldLogQueryParams.ValueBool() {
+	if levelKnown && level != "on" && !shouldLogQueryParams.IsNull() && !shouldLogQueryParams.IsUnknown() {
 		diags.AddAttributeError(at.AtName("should_log_query_params"), "Unused tracking setting",
 			"tracking.should_log_query_params applies only when log_level is \"on\", but log_level is "+
 				strconv.Quote(level)+".")
@@ -632,11 +632,12 @@ func validateTracking(ctx context.Context, trackingObject, dataControlsObject, a
 			"tracking.evidence_type applies only when log_level is \"enhanced\", but log_level is "+
 				strconv.Quote(level)+".")
 	}
-	if levelKnown && level != "on" && level != "enhanced" && shouldLogGenAiPrompt.ValueBool() {
+	if levelKnown && level != "on" && level != "enhanced" && !shouldLogGenAiPrompt.IsNull() && !shouldLogGenAiPrompt.IsUnknown() {
 		diags.AddAttributeError(at.AtName("should_log_gen_ai_prompt"), "Unused tracking setting",
 			"tracking.should_log_gen_ai_prompt applies only when log_level is \"on\" or \"enhanced\", "+
 				"but log_level is "+strconv.Quote(level)+".")
 	}
+	// The exception: the API accepts these two as false at every level, and falsebooleans.go restores the false.
 	if levelKnown && level != "on" && level != "enhanced" && dataSnippet.ValueBool() {
 		diags.AddAttributeError(at.AtName("data_snippet"), "Unused tracking setting",
 			"tracking.data_snippet applies only when log_level is \"on\" or \"enhanced\", "+
@@ -661,7 +662,7 @@ func validateTracking(ctx context.Context, trackingObject, dataControlsObject, a
 		dlpProfileMissing = dataControls.DlpProfileId.IsNull()
 	}
 
-	if shouldLogGenAiPrompt.ValueBool() && genAiPromptMissing {
+	if !shouldLogGenAiPrompt.IsNull() && !shouldLogGenAiPrompt.IsUnknown() && genAiPromptMissing {
 		diags.AddAttributeError(at.AtName("should_log_gen_ai_prompt"), "Missing GenAI prompt control",
 			"tracking.should_log_gen_ai_prompt logs the prompts the gen_aiprompt data control "+
 				"inspects, so it needs data_controls.gen_aiprompt to be configured.")
@@ -1003,12 +1004,12 @@ func validatePreloginTracking(ctx context.Context, trackingObject basetypes.Obje
 		diags.AddAttributeError(at.AtName("session_recording"), "Session recording on a pre-login rule",
 			"tracking.session_recording must be false when authentication_state = \"unauthenticated\".")
 	}
-	if tracking.DataSnippet.ValueBool() {
+	if !tracking.DataSnippet.IsNull() && !tracking.DataSnippet.IsUnknown() {
 		diags.AddAttributeError(at.AtName("data_snippet"), "Tracking setting on a pre-login rule",
 			"a pre-login rule may only set tracking.log_level to \"off\" and tracking."+
 				"session_recording to false. Remove tracking.data_snippet.")
 	}
-	if tracking.EvidenceStorage.ValueBool() {
+	if !tracking.EvidenceStorage.IsNull() && !tracking.EvidenceStorage.IsUnknown() {
 		diags.AddAttributeError(at.AtName("evidence_storage"), "Tracking setting on a pre-login rule",
 			"a pre-login rule may only set tracking.log_level to \"off\" and tracking."+
 				"session_recording to false. Remove tracking.evidence_storage.")
@@ -1018,12 +1019,12 @@ func validatePreloginTracking(ctx context.Context, trackingObject basetypes.Obje
 			"a pre-login rule may only set tracking.log_level to \"off\" and tracking."+
 				"session_recording to false. Remove tracking.evidence_type.")
 	}
-	if tracking.ShouldLogGenAiPrompt.ValueBool() {
+	if !tracking.ShouldLogGenAiPrompt.IsNull() && !tracking.ShouldLogGenAiPrompt.IsUnknown() {
 		diags.AddAttributeError(at.AtName("should_log_gen_ai_prompt"), "Tracking setting on a pre-login rule",
 			"a pre-login rule may only set tracking.log_level to \"off\" and tracking."+
 				"session_recording to false. Remove tracking.should_log_gen_ai_prompt.")
 	}
-	if tracking.ShouldLogQueryParams.ValueBool() {
+	if !tracking.ShouldLogQueryParams.IsNull() && !tracking.ShouldLogQueryParams.IsUnknown() {
 		diags.AddAttributeError(at.AtName("should_log_query_params"), "Tracking setting on a pre-login rule",
 			"a pre-login rule may only set tracking.log_level to \"off\" and tracking."+
 				"session_recording to false. Remove tracking.should_log_query_params.")
@@ -1517,7 +1518,7 @@ func validateClipboardDataOut(ctx context.Context, dataOutObject basetypes.Objec
 			diags.AddAttributeError(at.AtName("action"), "Unused clipboard setting",
 				"data_controls.clipboard.data_out.action has no effect while active = false.")
 		}
-		if excludeOmnibox.ValueBool() {
+		if !excludeOmnibox.IsNull() && !excludeOmnibox.IsUnknown() {
 			diags.AddAttributeError(at.AtName("exclude_omnibox"), "Unused clipboard setting",
 				"data_controls.clipboard.data_out.exclude_omnibox has no effect while active = false.")
 		}
@@ -1543,7 +1544,7 @@ func validateClipboardDataOut(ctx context.Context, dataOutObject basetypes.Objec
 		return
 	}
 
-	if action.ValueString() != "block" && excludeOmnibox.ValueBool() {
+	if action.ValueString() != "block" && !excludeOmnibox.IsNull() && !excludeOmnibox.IsUnknown() {
 		diags.AddAttributeError(at.AtName("exclude_omnibox"), "Unused clipboard exclusion",
 			"data_controls.clipboard.data_out.exclude_omnibox exempts the address bar from a block, so it "+
 				"applies only when action = \"block\".")
@@ -1600,7 +1601,7 @@ func validateClipboardDataIn(ctx context.Context, dataInObject basetypes.ObjectV
 			diags.AddAttributeError(at.AtName("action"), "Unused clipboard setting",
 				"data_controls.clipboard.data_in.action has no effect while active = false.")
 		}
-		if excludeOmnibox.ValueBool() {
+		if !excludeOmnibox.IsNull() && !excludeOmnibox.IsUnknown() {
 			diags.AddAttributeError(at.AtName("exclude_omnibox"), "Unused clipboard setting",
 				"data_controls.clipboard.data_in.exclude_omnibox has no effect while active = false.")
 		}
@@ -1626,7 +1627,7 @@ func validateClipboardDataIn(ctx context.Context, dataInObject basetypes.ObjectV
 		return
 	}
 
-	if action.ValueString() != "block" && excludeOmnibox.ValueBool() {
+	if action.ValueString() != "block" && !excludeOmnibox.IsNull() && !excludeOmnibox.IsUnknown() {
 		diags.AddAttributeError(at.AtName("exclude_omnibox"), "Unused clipboard exclusion",
 			"data_controls.clipboard.data_in.exclude_omnibox exempts the address bar from a block, so it "+
 				"applies only when action = \"block\".")
@@ -1707,23 +1708,23 @@ func validateMaliciousFileProtection(ctx context.Context, dataControlsObject bas
 			diags.AddAttributeError(at.AtName("scan_configuration_id"), "Unused control setting",
 				"data_controls.malicious_file_protection.scan_configuration_id has no effect while action = \"disable\".")
 		}
-		if scanDownloads.ValueBool() {
+		if !scanDownloads.IsNull() && !scanDownloads.IsUnknown() {
 			diags.AddAttributeError(at.AtName("scan_downloads"), "Unused control setting",
 				"data_controls.malicious_file_protection.scan_downloads has no effect while action = \"disable\".")
 		}
-		if scanUploads.ValueBool() {
+		if !scanUploads.IsNull() && !scanUploads.IsUnknown() {
 			diags.AddAttributeError(at.AtName("scan_uploads"), "Unused control setting",
 				"data_controls.malicious_file_protection.scan_uploads has no effect while action = \"disable\".")
 		}
-		if blockOnScanError.ValueBool() {
+		if !blockOnScanError.IsNull() && !blockOnScanError.IsUnknown() {
 			diags.AddAttributeError(at.AtName("block_on_scan_error"), "Unused control setting",
 				"data_controls.malicious_file_protection.block_on_scan_error has no effect while action = \"disable\".")
 		}
-		if blockOversizedFiles.ValueBool() {
+		if !blockOversizedFiles.IsNull() && !blockOversizedFiles.IsUnknown() {
 			diags.AddAttributeError(at.AtName("block_oversized_files"), "Unused control setting",
 				"data_controls.malicious_file_protection.block_oversized_files has no effect while action = \"disable\".")
 		}
-		if blockUnsupportedFileTypes.ValueBool() {
+		if !blockUnsupportedFileTypes.IsNull() && !blockUnsupportedFileTypes.IsUnknown() {
 			diags.AddAttributeError(at.AtName("block_unsupported_file_types"), "Unused control setting",
 				"data_controls.malicious_file_protection.block_unsupported_file_types has no effect while action = \"disable\".")
 		}
@@ -1774,17 +1775,17 @@ func validateMaliciousFileProtection(ctx context.Context, dataControlsObject bas
 
 	// detectOnly reports without stopping anything, so the block-on-* settings have nothing to act on.
 	if detectionAction.ValueString() == "detectOnly" {
-		if blockOnScanError.ValueBool() {
+		if !blockOnScanError.IsNull() && !blockOnScanError.IsUnknown() {
 			diags.AddAttributeError(at.AtName("block_on_scan_error"), "Blocking under detect-only",
 				"data_controls.malicious_file_protection.block_on_scan_error blocks a file, but "+
 					"detection_action = \"detectOnly\" only reports.")
 		}
-		if blockOversizedFiles.ValueBool() {
+		if !blockOversizedFiles.IsNull() && !blockOversizedFiles.IsUnknown() {
 			diags.AddAttributeError(at.AtName("block_oversized_files"), "Blocking under detect-only",
 				"data_controls.malicious_file_protection.block_oversized_files blocks a file, but "+
 					"detection_action = \"detectOnly\" only reports.")
 		}
-		if blockUnsupportedFileTypes.ValueBool() {
+		if !blockUnsupportedFileTypes.IsNull() && !blockUnsupportedFileTypes.IsUnknown() {
 			diags.AddAttributeError(at.AtName("block_unsupported_file_types"), "Blocking under detect-only",
 				"data_controls.malicious_file_protection.block_unsupported_file_types blocks a file, but "+
 					"detection_action = \"detectOnly\" only reports.")
@@ -1845,12 +1846,12 @@ func validateScreenshot(ctx context.Context, dataControlsObject basetypes.Object
 	}
 
 	if action.ValueString() != "allowSpecific" {
-		if allowBrowserSnippingTool.ValueBool() {
+		if !allowBrowserSnippingTool.IsNull() && !allowBrowserSnippingTool.IsUnknown() {
 			diags.AddAttributeError(at.AtName("allow_browser_snipping_tool"), "Unused screenshot exception",
 				"data_controls.screenshot.allow_browser_snipping_tool carves out an exception, so it applies only "+
 					"when action = \"allowSpecific\"; it is "+strconv.Quote(action.ValueString())+".")
 		}
-		if allowSpecificScreenShareApps.ValueBool() {
+		if !allowSpecificScreenShareApps.IsNull() && !allowSpecificScreenShareApps.IsUnknown() {
 			diags.AddAttributeError(at.AtName("allow_specific_screen_share_apps"), "Unused screenshot exception",
 				"data_controls.screenshot.allow_specific_screen_share_apps carves out an exception, so it applies only "+
 					"when action = \"allowSpecific\"; it is "+strconv.Quote(action.ValueString())+".")
@@ -2066,7 +2067,7 @@ func validateSimpleControls(ctx context.Context, dataControlsObject basetypes.Ob
 		action := readOnlyWebpage.Action
 		customDialogText := readOnlyWebpage.CustomDialogText__________
 
-		if action.ValueString() == "disable" && readOnlyWebpage.AllowLoginForms.ValueBool() {
+		if action.ValueString() == "disable" && !readOnlyWebpage.AllowLoginForms.IsNull() && !readOnlyWebpage.AllowLoginForms.IsUnknown() {
 			diags.AddAttributeError(at.AtName("allow_login_forms"), "Unused control setting",
 				"data_controls.read_only_webpage.allow_login_forms has no effect while action = \"disable\".")
 		}

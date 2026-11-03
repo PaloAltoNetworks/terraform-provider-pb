@@ -817,29 +817,39 @@ func TestValidateTracking(t *testing.T) {
 			}),
 		},
 		// Import writes what GET returns: false for every unused boolean.
-		"booleans read back as false while off": {
+		"read-back false booleans while off": {
 			tracking: trackingWith(t, map[string]attr.Value{
-				"log_level":                types.StringValue("off"),
-				"session_recording":        types.BoolValue(false),
-				"data_snippet":             types.BoolValue(false),
-				"evidence_storage":         types.BoolValue(false),
-				"should_log_gen_ai_prompt": types.BoolValue(false),
-				"should_log_query_params":  types.BoolValue(false),
+				"log_level":         types.StringValue("off"),
+				"session_recording": types.BoolValue(false),
+				"data_snippet":      types.BoolValue(false),
+				"evidence_storage":  types.BoolValue(false),
 			}),
 		},
-		"booleans read back as false while anonymized": {
+		"read-back false booleans while anonymized": {
 			tracking: trackingWith(t, map[string]attr.Value{
-				"log_level":                types.StringValue("anonymized"),
-				"data_snippet":             types.BoolValue(false),
-				"evidence_storage":         types.BoolValue(false),
-				"should_log_gen_ai_prompt": types.BoolValue(false),
-				"should_log_query_params":  types.BoolValue(false),
+				"log_level":         types.StringValue("anonymized"),
+				"session_recording": types.BoolValue(false),
+				"data_snippet":      types.BoolValue(false),
+				"evidence_storage":  types.BoolValue(false),
 			}),
+		},
+		"query params false while off": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(false),
+			}),
+			wantErrors: 1,
+		},
+		"gen ai prompt false while off and without the control": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "should_log_gen_ai_prompt": types.BoolValue(false),
+			}),
+			wantErrors: 2,
 		},
 		"query params false while enhanced": {
 			tracking: trackingWith(t, map[string]attr.Value{
 				"log_level": types.StringValue("enhanced"), "should_log_query_params": types.BoolValue(false),
 			}),
+			wantErrors: 1,
 		},
 		"query params true while enhanced": {
 			tracking: trackingWith(t, map[string]attr.Value{
@@ -1165,17 +1175,21 @@ func TestValidatePrelogin(t *testing.T) {
 			wantErrors: 1,
 		},
 		// GET returns these as false for a pre-login rule, so import has to accept them.
-		"tracking booleans read back as false": {
+		"tracking as read back": {
 			mutate: func(r *preloginRule) {
 				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level":                types.StringValue("off"),
-					"session_recording":        types.BoolValue(false),
-					"data_snippet":             types.BoolValue(false),
-					"evidence_storage":         types.BoolValue(false),
-					"should_log_gen_ai_prompt": types.BoolValue(false),
-					"should_log_query_params":  types.BoolValue(false),
+					"log_level":         types.StringValue("off"),
+					"session_recording": types.BoolValue(false),
 				})
 			},
+		},
+		"data_snippet false": {
+			mutate: func(r *preloginRule) {
+				r.tracking = trackingWith(t, map[string]attr.Value{
+					"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(false),
+				})
+			},
+			wantErrors: 1,
 		},
 		"data_snippet true": {
 			mutate: func(r *preloginRule) {
@@ -1596,19 +1610,21 @@ func TestValidateClipboard(t *testing.T) {
 			})},
 			wantErrors: 1,
 		},
-		"exclude_omnibox read back as false under allow": {
+		"exclude_omnibox false under allow": {
 			set: map[string]attr.Value{"data_out": side(map[string]attr.Value{
 				"active": types.BoolValue(true), "action": types.StringValue("allow"),
 				"exclude_omnibox": types.BoolValue(false),
 			})},
+			wantErrors: 1,
 		},
-		"exclude_omnibox read back as false while inactive": {
+		"exclude_omnibox false while inactive": {
 			set: map[string]attr.Value{
 				"data_out": active("block"),
 				"data_in": side(map[string]attr.Value{
 					"active": types.BoolValue(false), "exclude_omnibox": types.BoolValue(false),
 				}),
 			},
+			wantErrors: 1,
 		},
 		"exclude_omnibox true while inactive": {
 			set: map[string]attr.Value{
@@ -1751,15 +1767,16 @@ func TestValidateMaliciousFileProtection(t *testing.T) {
 			}),
 			wantErrors: 1,
 		},
-		"detectOnly with block settings read back as false": {
+		"detectOnly with block settings false": {
 			set: enabled(map[string]attr.Value{
 				"detection_action":             types.StringValue("detectOnly"),
 				"block_on_scan_error":          types.BoolValue(false),
 				"block_oversized_files":        types.BoolValue(false),
 				"block_unsupported_file_types": types.BoolValue(false),
 			}),
+			wantErrors: 3,
 		},
-		"disabled with booleans read back as false": {
+		"disabled with booleans false": {
 			set: map[string]attr.Value{
 				"action":                       types.StringValue("disable"),
 				"scan_downloads":               types.BoolValue(false),
@@ -1768,6 +1785,7 @@ func TestValidateMaliciousFileProtection(t *testing.T) {
 				"block_oversized_files":        types.BoolValue(false),
 				"block_unsupported_file_types": types.BoolValue(false),
 			},
+			wantErrors: 5,
 		},
 		"disabled with a boolean set to true": {
 			set: map[string]attr.Value{
@@ -1829,12 +1847,13 @@ func TestValidateScreenshot(t *testing.T) {
 			},
 			wantErrors: 1,
 		},
-		"exceptions read back as false under block": {
+		"exceptions false under block": {
 			set: map[string]attr.Value{
 				"action":                           types.StringValue("block"),
 				"allow_browser_snipping_tool":      types.BoolValue(false),
 				"allow_specific_screen_share_apps": types.BoolValue(false),
 			},
+			wantErrors: 2,
 		},
 		"share apps exception under allow": {
 			set: map[string]attr.Value{
@@ -1987,11 +2006,12 @@ func TestValidateSimpleControls(t *testing.T) {
 			},
 			wantErrors: 1,
 		},
-		"read_only_webpage disabled with login forms read back as false": {
+		"read_only_webpage disabled with login forms false": {
 			control: "read_only_webpage",
 			set: map[string]attr.Value{
 				"action": types.StringValue("disable"), "allow_login_forms": types.BoolValue(false),
 			},
+			wantErrors: 1,
 		},
 		"read_only_webpage disabled with a dialog": {
 			control: "read_only_webpage",

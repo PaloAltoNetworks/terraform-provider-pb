@@ -688,8 +688,7 @@ func validateDefaultSearchProvider(ctx context.Context, searchProviderObject bas
 			diags.AddAttributeError(at.AtName("search_url"), "Unused search setting",
 				"default_search_provider.search_url has no effect while action = "+strconv.Quote(action.ValueString())+".")
 		}
-		// false is what the API reports when the setting is not in use.
-		if recommended.ValueBool() {
+		if !recommended.IsNull() && !recommended.IsUnknown() {
 			diags.AddAttributeError(at.AtName("recommended"), "Unused search setting",
 				"default_search_provider.recommended has no effect while action = "+strconv.Quote(action.ValueString())+".")
 		}
@@ -795,7 +794,7 @@ func validateDeploymentUpgrade(ctx context.Context, deploymentUpgradeObject base
 			diags.AddAttributeError(at.AtName("patch_delay_days"), "Unused upgrade setting",
 				"deployment_upgrade.patch_delay_days has no effect while mode = \"pinned\".")
 		}
-		if expediteCriticalSecurityUpdates.ValueBool() {
+		if !expediteCriticalSecurityUpdates.IsNull() && !expediteCriticalSecurityUpdates.IsUnknown() {
 			diags.AddAttributeError(at.AtName("expedite_critical_security_updates"), "Unused upgrade setting",
 				"deployment_upgrade.expedite_critical_security_updates has no effect while mode = \"pinned\".")
 		}
@@ -826,7 +825,7 @@ func validateDeploymentUpgrade(ctx context.Context, deploymentUpgradeObject base
 			diags.AddAttributeError(at.AtName("force_rollback"), "Unused upgrade setting",
 				"deployment_upgrade.force_rollback has no effect while mode = \"noUpdates\".")
 		}
-		if expediteCriticalSecurityUpdates.ValueBool() {
+		if !expediteCriticalSecurityUpdates.IsNull() && !expediteCriticalSecurityUpdates.IsUnknown() {
 			diags.AddAttributeError(at.AtName("expedite_critical_security_updates"), "Unused upgrade setting",
 				"deployment_upgrade.expedite_critical_security_updates has no effect while mode = \"noUpdates\".")
 		}
@@ -838,12 +837,12 @@ func validateDeploymentUpgrade(ctx context.Context, deploymentUpgradeObject base
 
 	// A delay of zero takes updates immediately, so there is nothing left to expedite.
 	if !versionUpdateDelayDays.IsNull() && !versionUpdateDelayDays.IsUnknown() && versionUpdateDelayDays.ValueInt64() == 0 &&
-		expediteCriticalSecurityUpdates.ValueBool() {
+		!expediteCriticalSecurityUpdates.IsNull() && !expediteCriticalSecurityUpdates.IsUnknown() {
 		diags.AddAttributeError(at.AtName("expedite_critical_security_updates"), "Nothing to expedite",
 			"deployment_upgrade.expedite_critical_security_updates has no effect while version_update_delay_days = 0.")
 	}
 	if !patchDelayDays.IsNull() && !patchDelayDays.IsUnknown() && patchDelayDays.ValueInt64() == 0 &&
-		expediteCriticalSecurityUpdates.ValueBool() {
+		!expediteCriticalSecurityUpdates.IsNull() && !expediteCriticalSecurityUpdates.IsUnknown() {
 		diags.AddAttributeError(at.AtName("expedite_critical_security_updates"), "Nothing to expedite",
 			"deployment_upgrade.expedite_critical_security_updates has no effect while patch_delay_days = 0.")
 	}
@@ -1068,8 +1067,7 @@ func validateInternalNetworkDetection(ctx context.Context, networkDetectionObjec
 		diags.AddAttributeError(at.AtName("host_detection"), "Unused host_detection",
 			"internal_network_detection.host_detection has no effect while action = \"disabled\".")
 	}
-	// false is what the API reports, and falsebooleans.go restores, when agent detection is off.
-	if action.ValueString() == "disabled" && agentDetection.ValueBool() {
+	if action.ValueString() == "disabled" && !agentDetection.IsNull() && !agentDetection.IsUnknown() {
 		diags.AddAttributeError(at.AtName("agent_detection"), "Unused agent_detection",
 			"internal_network_detection.agent_detection has no effect while action = \"disabled\".")
 	}

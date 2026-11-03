@@ -945,9 +945,9 @@ func TestValidateRequiredRuleFields(t *testing.T) {
 	}
 }
 
-// The API reads these booleans back as false when the setting is off, so false must
-// pass while true still conflicts.
-func TestValidateFalseBooleansAreNotSettings(t *testing.T) {
+// Measured on staging: the API rejects each of these even as false in these modes
+// ("must not be set"), so false must fail at plan time rather than at apply.
+func TestValidateRejectsFalseWhereTheAPIDoes(t *testing.T) {
 	t.Parallel()
 
 	cases := map[string]struct {
@@ -957,13 +957,13 @@ func TestValidateFalseBooleansAreNotSettings(t *testing.T) {
 	}{
 		"internal_network_detection disabled with agent_detection false": {"internal_network_detection", map[string]attr.Value{
 			"action": types.StringValue("disabled"), "agent_detection": types.BoolValue(false),
-		}, 0},
+		}, 1},
 		"internal_network_detection disabled with agent_detection true": {"internal_network_detection", map[string]attr.Value{
 			"action": types.StringValue("disabled"), "agent_detection": types.BoolValue(true),
 		}, 1},
 		"default_search_provider userChoice with recommended false": {"default_search_provider", map[string]attr.Value{
 			"action": types.StringValue("userChoice"), "recommended": types.BoolValue(false),
-		}, 0},
+		}, 1},
 		"default_search_provider userChoice with recommended true": {"default_search_provider", map[string]attr.Value{
 			"action": types.StringValue("userChoice"), "recommended": types.BoolValue(true),
 		}, 1},
@@ -971,7 +971,7 @@ func TestValidateFalseBooleansAreNotSettings(t *testing.T) {
 			"mode":                               types.StringValue("pinned"),
 			"pinned_versions":                    unknownOf(t, "deployment_upgrade", "pinned_versions"),
 			"expedite_critical_security_updates": types.BoolValue(false),
-		}, 0},
+		}, 1},
 		"deployment_upgrade pinned with expedite true": {"deployment_upgrade", map[string]attr.Value{
 			"mode":                               types.StringValue("pinned"),
 			"pinned_versions":                    unknownOf(t, "deployment_upgrade", "pinned_versions"),
@@ -979,7 +979,7 @@ func TestValidateFalseBooleansAreNotSettings(t *testing.T) {
 		}, 1},
 		"deployment_upgrade noUpdates with expedite false": {"deployment_upgrade", map[string]attr.Value{
 			"mode": types.StringValue("noUpdates"), "expedite_critical_security_updates": types.BoolValue(false),
-		}, 0},
+		}, 1},
 		"deployment_upgrade noUpdates with expedite true": {"deployment_upgrade", map[string]attr.Value{
 			"mode": types.StringValue("noUpdates"), "expedite_critical_security_updates": types.BoolValue(true),
 		}, 1},
@@ -987,7 +987,7 @@ func TestValidateFalseBooleansAreNotSettings(t *testing.T) {
 			"mode":                               types.StringValue("default"),
 			"version_update_delay_days":          types.Int64Value(0),
 			"expedite_critical_security_updates": types.BoolValue(false),
-		}, 0},
+		}, 1},
 		"zero delay with expedite true": {"deployment_upgrade", map[string]attr.Value{
 			"mode":                               types.StringValue("default"),
 			"version_update_delay_days":          types.Int64Value(0),
