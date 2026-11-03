@@ -1,0 +1,21 @@
+internal/provider/resources/accessanddatarule/validations_copies_test.go
+  s_580ba02e52f02c::t_1353962c862d9d 195-197
+  s_580ba02e52f02c::t_145ce865ee3ded 1-14,16-50,64-194,198-877
+  s_580ba02e52f02c::t_62940d16a50a7d 15,51-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "890b9ad06d91c55c45a124f857dbdb885a773ed5",
+  "prompts": {},
+  "sessions": {
+    "s_580ba02e52f02c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b079354e-85f7-4e13-b067-ef4e7c2fa2f4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
