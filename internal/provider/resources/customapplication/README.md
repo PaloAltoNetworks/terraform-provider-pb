@@ -17,7 +17,7 @@ as one application.
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan`: planned model → request |
 | `state.go` | `StateFromAPI`: response → state |
-| `resource.go` | the `core.Definition` |
+| `resource.go` | the definition of the resource |
 
 Tests: `schema_test.go`, `body_test.go` and `state_test.go` need no credentials;
 `resource_test.go` holds the acceptance tests and is in `package customapplication_test`.
