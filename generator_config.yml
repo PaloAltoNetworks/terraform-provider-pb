@@ -47,6 +47,11 @@ data_sources:
         - configurationVersion
         - provider
         - metadata
+        # Audit fields are not configuration, and pb_user_group ignores its own the same way.
+        - createdAt
+        - createdBy
+        - updatedAt
+        - updatedBy
       attributes:
         aliases:
           device-group-id: id

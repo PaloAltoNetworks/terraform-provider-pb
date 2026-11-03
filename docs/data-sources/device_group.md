@@ -32,13 +32,9 @@ data "pb_device_group" "example" {
 ### Read-Only
 
 - `attributes` (Attributes) (see [below for nested schema](#nestedatt--attributes))
-- `created_at` (String) Created at timestamp
-- `created_by` (String) Created by user
 - `devices` (List of String) Device IDs in this group
 - `name` (String) Device group name
 - `platform` (String) Device group platform
-- `updated_at` (String) Updated at timestamp
-- `updated_by` (String) Updated by user
 
 <a id="nestedatt--attributes"></a>
 ### Nested Schema for `attributes`

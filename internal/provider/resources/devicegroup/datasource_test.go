@@ -33,17 +33,12 @@ func TestDataSourceStateFromAPI_topLevelFields(t *testing.T) {
 
 	got := dataSourceStateFrom(t, Response{
 		Id: "dg1", Name: "laptops", Platform: "Desktop Browser",
-		CreatedBy: "creator", UpdatedBy: "updater", CreatedAt: "2026-01-01T00:00:00Z", UpdatedAt: "2026-02-02T00:00:00Z",
 	})
 
 	for field, pair := range map[string][2]types.String{
-		"id":         {got.Id, types.StringValue("dg1")},
-		"name":       {got.Name, types.StringValue("laptops")},
-		"platform":   {got.Platform, types.StringValue("Desktop Browser")},
-		"created_by": {got.CreatedBy, types.StringValue("creator")},
-		"updated_by": {got.UpdatedBy, types.StringValue("updater")},
-		"created_at": {got.CreatedAt, types.StringValue("2026-01-01T00:00:00Z")},
-		"updated_at": {got.UpdatedAt, types.StringValue("2026-02-02T00:00:00Z")},
+		"id":       {got.Id, types.StringValue("dg1")},
+		"name":     {got.Name, types.StringValue("laptops")},
+		"platform": {got.Platform, types.StringValue("Desktop Browser")},
 	} {
 		if !pair[0].Equal(pair[1]) {
 			t.Errorf("%s = %s, want %s", field, pair[0], pair[1])
@@ -143,7 +138,6 @@ func dataSourceConfig(t *testing.T, id string) tfsdk.Config {
 	st := tfsdk.State{Schema: resp.Schema, Raw: tftypes.NewValue(resp.Schema.Type().TerraformType(ctx), nil)}
 	m := dsgen.DeviceGroupModel{
 		Id: types.StringValue(id), Name: types.StringNull(), Platform: types.StringNull(),
-		CreatedBy: types.StringNull(), UpdatedBy: types.StringNull(), CreatedAt: types.StringNull(), UpdatedAt: types.StringNull(),
 		Devices: types.ListNull(types.StringType), Attributes: dsgen.NewAttributesValueNull(),
 	}
 	if d := st.Set(ctx, &m); d.HasError() {

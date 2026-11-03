@@ -57,7 +57,7 @@ configuration to fill gaps from.
 | Disabled checks | absent: GET omits a check stored with `enabled = false` |
 | `attributes` | an object even when no check is enabled, so `attributes.screen_lock` reads as null rather than failing |
 | `devices` | the ids of devices whose browsers report a match, `[]` when none |
-| `created_by`, `updated_by`, `created_at`, `updated_at` | returned here; the resource ignores them |
+| `created_by`, `updated_by`, `created_at`, `updated_at` | ignored, as in the resource: they are audit fields, not configuration |
 | Unknown `id` | an error naming the id, not an empty result |
 
 ### Schema

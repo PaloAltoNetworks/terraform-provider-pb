@@ -35,10 +35,6 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 		Id:         types.StringValue(api.Id),
 		Name:       types.StringValue(api.Name),
 		Platform:   types.StringValue(api.Platform),
-		CreatedBy:  types.StringValue(api.CreatedBy),
-		UpdatedBy:  types.StringValue(api.UpdatedBy),
-		CreatedAt:  types.StringValue(api.CreatedAt),
-		UpdatedAt:  types.StringValue(api.UpdatedAt),
 		Attributes: dsgen.NewAttributesValueNull(),
 	}
 
