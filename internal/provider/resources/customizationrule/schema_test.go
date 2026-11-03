@@ -96,6 +96,13 @@ func TestRequestDesktopMobileSiteRulesMayBeEmpty(t *testing.T) {
 	if !ok {
 		t.Fatal("controls.request_desktop_mobile_site.rules is not a list nested attribute")
 	}
+	// A failed lookup in schema.go would write an empty attribute back over rules, so check its fields survived.
+	if _, ok := rules.NestedObject.Attributes["domain"]; !ok {
+		t.Fatal("controls.request_desktop_mobile_site.rules has no domain attribute; the override in schema.go replaced or lost it")
+	}
+	if _, ok := rules.NestedObject.Attributes["mode"]; !ok {
+		t.Fatal("controls.request_desktop_mobile_site.rules has no mode attribute; the override in schema.go replaced or lost it")
+	}
 
 	empty := types.ListValueMust(rules.NestedObject.Type(), []attr.Value{})
 	resp := &validator.ListResponse{}
