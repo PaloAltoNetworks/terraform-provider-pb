@@ -1,0 +1,19 @@
+docs/resources/device_group.md
+  s_133720c265b2ba::t_dde04de3fe23eb 103,135,172,180,189,199,224,245,293,318,328,375,418,428,431,438,448,451,501,535,551,573-574,609,618,654,664
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0df27b8583947b0dd5a82afd04a1745bd492c0cb",
+  "prompts": {},
+  "sessions": {
+    "s_133720c265b2ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb3fc531-c95a-40e1-980a-ff95a1f8ffc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
