@@ -6,7 +6,9 @@ package customizationrule
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_customization_rule"
@@ -32,6 +34,14 @@ func Schema(ctx context.Context) schema.Schema {
 		"controls.brand_color.color",
 		"controls.new_tab_page.custom_url",
 	)
+
+	// The spec says at least one rule, but the API accepts and returns [] and the
+	// baseline rule carries it, so importing that rule would fail its own validator.
+	controls, _ := s.Attributes["controls"].(schema.SingleNestedAttribute)
+	requestDesktopMobileSite, _ := controls.Attributes["request_desktop_mobile_site"].(schema.SingleNestedAttribute)
+	rules, _ := requestDesktopMobileSite.Attributes["rules"].(schema.ListNestedAttribute)
+	rules.Validators = []validator.List{listvalidator.SizeAtMost(1000)}
+	requestDesktopMobileSite.Attributes["rules"] = rules
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.

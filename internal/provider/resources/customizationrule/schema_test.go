@@ -7,7 +7,10 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	fwschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
@@ -72,5 +75,41 @@ func TestGenuinelyOptionalAttributes(t *testing.T) {
 			t.Errorf("controls.%s.%s is Computed: the handler only returns it when a value "+
 				"is stored, so Computed leaves the plan holding an unknown", c.control, c.attr)
 		}
+	}
+}
+
+// The API accepts and returns an empty request_desktop_mobile_site.rules, so the
+// schema must too, or importing the baseline rule fails validation.
+func TestRequestDesktopMobileSiteRulesMayBeEmpty(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	controls, ok := Schema(ctx).Attributes["controls"].(fwschema.SingleNestedAttribute)
+	if !ok {
+		t.Fatal("controls is not a single nested attribute")
+	}
+	requestDesktopMobileSite, ok := controls.Attributes["request_desktop_mobile_site"].(fwschema.SingleNestedAttribute)
+	if !ok {
+		t.Fatal("controls.request_desktop_mobile_site is not a single nested attribute")
+	}
+	rules, ok := requestDesktopMobileSite.Attributes["rules"].(fwschema.ListNestedAttribute)
+	if !ok {
+		t.Fatal("controls.request_desktop_mobile_site.rules is not a list nested attribute")
+	}
+	// A failed lookup in schema.go would write an empty attribute back over rules, so check its fields survived.
+	if _, ok := rules.NestedObject.Attributes["domain"]; !ok {
+		t.Fatal(`Attribute "controls.request_desktop_mobile_site.rules.domain" doesn't exist`)
+	}
+	if _, ok := rules.NestedObject.Attributes["mode"]; !ok {
+		t.Fatal(`Attribute "controls.request_desktop_mobile_site.rules.mode" doesn't exist`)
+	}
+
+	empty := types.ListValueMust(rules.NestedObject.Type(), []attr.Value{})
+	resp := &validator.ListResponse{}
+	for _, v := range rules.Validators {
+		v.ValidateList(ctx, validator.ListRequest{Path: path.Root("rules"), ConfigValue: empty}, resp)
+	}
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("rules = [] was rejected: %v", resp.Diagnostics.Errors())
 	}
 }

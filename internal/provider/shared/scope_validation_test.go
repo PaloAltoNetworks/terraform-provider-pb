@@ -243,6 +243,28 @@ func TestValidateScopeIPs(t *testing.T) {
 	}
 }
 
+func TestValidateScopeIPPointsAtTheOtherList(t *testing.T) {
+	ctx := context.Background()
+
+	for _, tc := range []struct {
+		dimension, ip, wantDetail string
+	}{
+		{"private_ips", "8.8.8.8", "it is a public address; put it in public_ips"},
+		{"public_ips", "10.0.0.1", "it is a private address; put it in private_ips"},
+	} {
+		t.Run(tc.dimension, func(t *testing.T) {
+			var diags diag.Diagnostics
+			shared.ValidateScope(ctx, scopeWith(t, tc.dimension, map[string]attr.Value{tc.dimension: strList(tc.ip)}), &diags)
+			if !diags.HasError() {
+				t.Fatal("expected an error, got none")
+			}
+			if !strings.Contains(diags.Errors()[0].Detail(), tc.wantDetail) {
+				t.Fatalf("detail %q does not contain %q", diags.Errors()[0].Detail(), tc.wantDetail)
+			}
+		})
+	}
+}
+
 func expectDiag(t *testing.T, ctx context.Context, scope basetypes.ObjectValue, wantErr string) {
 	t.Helper()
 	var diags diag.Diagnostics
@@ -283,4 +305,36 @@ func TestValidateScopeRequiresADimension(t *testing.T) {
 		return m
 	}())
 	expectDiag(t, ctx, oneUnknown, "")
+}
+
+// A renamed dimension must fail loudly. Read by key, "users" would come back
+// null and its conflicting is_any + users would pass without a word.
+func TestValidateScopeRejectsAMismatchedObject(t *testing.T) {
+	ctx := context.Background()
+
+	attrTypes := map[string]attr.Type{}
+	attrs := map[string]attr.Value{}
+	for dim, typ := range dimensionAttrs {
+		attrTypes[dim] = types.ObjectType{AttrTypes: typ}
+		attrs[dim] = types.ObjectNull(typ)
+	}
+	conflicting := types.ObjectValueMust(dimensionAttrs["users"], map[string]attr.Value{
+		"is_any":      types.BoolValue(true),
+		"users":       strList("u1"),
+		"user_groups": types.SetNull(types.StringType),
+	})
+	attrs["device_groups"] = types.ObjectValueMust(dimensionAttrs["device_groups"], map[string]attr.Value{
+		"is_any":        types.BoolValue(true),
+		"device_groups": types.SetNull(types.StringType),
+	})
+	delete(attrTypes, "users")
+	delete(attrs, "users")
+	attrTypes["userz"] = types.ObjectType{AttrTypes: dimensionAttrs["users"]}
+	attrs["userz"] = conflicting
+
+	var diags diag.Diagnostics
+	shared.ValidateScope(ctx, types.ObjectValueMust(attrTypes, attrs), &diags)
+	if !diags.HasError() {
+		t.Fatal("expected an error for a scope object that does not match the schema, got none")
+	}
 }

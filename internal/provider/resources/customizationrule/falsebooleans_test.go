@@ -75,3 +75,17 @@ func TestInternalNetworkDetectionDecodesEverythingElse(t *testing.T) {
 		t.Errorf("expected_ip_addresses = %v, want one entry", c.HostDetection.ExpectedIpAddresses)
 	}
 }
+
+// With action "disabled" the API rejects agentDetection even as false, so a
+// restored false would make imported configuration fail at the next apply.
+func TestAgentDetectionNotRestoredWhenDisabled(t *testing.T) {
+	t.Parallel()
+
+	var c InternalNetworkDetectionControl
+	if err := json.Unmarshal([]byte(`{"action":"disabled"}`), &c); err != nil {
+		t.Fatalf("unmarshal: %s", err)
+	}
+	if c.AgentDetection != nil {
+		t.Errorf("agent_detection = %v, want nil", *c.AgentDetection)
+	}
+}
