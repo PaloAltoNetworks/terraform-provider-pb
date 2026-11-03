@@ -98,9 +98,12 @@ Optional:
 <a id="nestedatt--attributes--browser_brand--brands"></a>
 ### Nested Schema for `attributes.browser_brand.brands`
 
-Optional:
+Required:
 
 - `brand` (String) Browser brand
+
+Optional:
+
 - `min_version` (String)
 
 
@@ -132,7 +135,7 @@ Optional:
 <a id="nestedatt--attributes--client_certificate--issuer_certificates"></a>
 ### Nested Schema for `attributes.client_certificate.issuer_certificates`
 
-Optional:
+Required:
 
 - `dn` (Attributes) (see [below for nested schema](#nestedatt--attributes--client_certificate--issuer_certificates--dn))
 - `raw` (String)
@@ -218,10 +221,13 @@ Optional:
 <a id="nestedatt--attributes--device_management--systems"></a>
 ### Nested Schema for `attributes.device_management.systems`
 
+Required:
+
+- `name` (String) Device management system type
+
 Optional:
 
 - `domains` (List of String)
-- `name` (String) Device management system type
 
 
 
@@ -240,9 +246,12 @@ Optional:
 <a id="nestedatt--attributes--device_manufacturer--selected_vendors"></a>
 ### Nested Schema for `attributes.device_manufacturer.selected_vendors`
 
-Optional:
+Required:
 
 - `manufacturer` (String) Device manufacturer
+
+Optional:
+
 - `models` (List of String) Optional list of specific device models from this manufacturer
 
 
@@ -313,19 +322,25 @@ Optional:
 <a id="nestedatt--attributes--file_existence--mac_os"></a>
 ### Nested Schema for `attributes.file_existence.mac_os`
 
-Optional:
+Required:
 
 - `path` (String) Full path to the file on macOS
+
+Optional:
+
 - `team_identifier` (String) Apple Team Identifier to validate the file signature
 
 
 <a id="nestedatt--attributes--file_existence--win"></a>
 ### Nested Schema for `attributes.file_existence.win`
 
+Required:
+
+- `path` (String) Full path to the file on Windows
+
 Optional:
 
 - `certificate_thumbprint` (String) Certificate thumbprint to validate the file signature
-- `path` (String) Full path to the file on Windows
 
 
 
@@ -369,10 +384,13 @@ Optional:
 <a id="nestedatt--attributes--mobile_device_management--systems"></a>
 ### Nested Schema for `attributes.mobile_device_management.systems`
 
+Required:
+
+- `name` (String)
+
 Optional:
 
 - `configuration_value` (String)
-- `name` (String)
 
 
 
@@ -604,18 +622,24 @@ Optional:
 <a id="nestedatt--attributes--registry--reg_keys"></a>
 ### Nested Schema for `attributes.registry.reg_keys`
 
-Optional:
+Required:
 
 - `path` (String)
+
+Optional:
+
 - `values` (Attributes List) (see [below for nested schema](#nestedatt--attributes--registry--reg_keys--values))
 
 <a id="nestedatt--attributes--registry--reg_keys--values"></a>
 ### Nested Schema for `attributes.registry.reg_keys.values`
 
+Required:
+
+- `name` (String)
+
 Optional:
 
 - `data` (String)
-- `name` (String)
 - `type` (String) Registry value type
 
 
@@ -649,19 +673,25 @@ Optional:
 <a id="nestedatt--attributes--running_processes--mac_os"></a>
 ### Nested Schema for `attributes.running_processes.mac_os`
 
-Optional:
+Required:
 
 - `name` (String) Process name or path on macOS
+
+Optional:
+
 - `team_identifier` (String) Apple Team Identifier to validate the process signature
 
 
 <a id="nestedatt--attributes--running_processes--win"></a>
 ### Nested Schema for `attributes.running_processes.win`
 
+Required:
+
+- `name` (String) Process name or path on Windows
+
 Optional:
 
 - `certificate_thumbprint` (String) Certificate thumbprint to validate the process signature
-- `name` (String) Process name or path on Windows
 
 
 
