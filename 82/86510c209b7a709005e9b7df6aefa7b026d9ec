@@ -1,0 +1,19 @@
+internal/provider/resources/devicegroup/state_test.go
+  s_25bbcb1956a783::t_7f0e083ab15665 296-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8286510c209b7a709005e9b7df6aefa7b026d9ec",
+  "prompts": {},
+  "sessions": {
+    "s_25bbcb1956a783": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "17a0ae02-79c7-4446-988c-afcd84251d6a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
