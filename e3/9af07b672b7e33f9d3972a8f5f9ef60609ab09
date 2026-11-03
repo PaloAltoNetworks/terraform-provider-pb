@@ -1,0 +1,14 @@
+internal/provider/resources/devicegroup/resource.go
+  h_01ae12f2708ecd 83-84,143-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e39af07b672b7e33f9d3972a8f5f9ef60609ab09",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
