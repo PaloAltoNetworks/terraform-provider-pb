@@ -77,7 +77,9 @@ func TestSchema_postureChecksAreOptional(t *testing.T) {
 			t.Errorf("attributes.%s.enabled is not Required: the API rejects a check without it", name)
 		}
 		walkNested(name, nested.Attributes, func(path string, a schema.Attribute) {
-			if a.IsOptional() && !a.IsComputed() {
+			_, isList := a.(schema.ListNestedAttribute)
+			_, isScalarList := a.(schema.ListAttribute)
+			if a.IsOptional() && !a.IsComputed() && !isList && !isScalarList {
 				t.Errorf("attributes.%s is plain Optional, want Optional+Computed as generated", path)
 			}
 		})

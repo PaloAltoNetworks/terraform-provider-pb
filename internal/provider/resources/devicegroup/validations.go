@@ -42,12 +42,8 @@ const maxRegistryKeys = 10
 // csZtaScores is in the order the API keeps them when more than one is sent.
 var csZtaScores = []string{"basic_score", "overall_score", "breakdown_scores"}
 
-// requiredFields are required by the API once their parent is set, but soften_conditionally_required.py leaves them Optional+Computed, so the plan checks them.
+// requiredFields are required by the API once their parent is set, but soften_conditionally_required.py leaves them Optional+Computed, so the plan checks them; fields inside a list element are Required in the schema, so Terraform checks those.
 var requiredFields = []string{
-	"browser_brand.brands.brand",
-	"client_certificate.issuer_certificates.dn",
-	"client_certificate.issuer_certificates.raw",
-	"client_certificate.issuer_certificates.serial_number",
 	"cs_zta_score.breakdown_scores.os_score",
 	"cs_zta_score.breakdown_scores.os_score.max",
 	"cs_zta_score.breakdown_scores.os_score.min",
@@ -56,13 +52,8 @@ var requiredFields = []string{
 	"cs_zta_score.breakdown_scores.sensor_score.min",
 	"cs_zta_score.overall_score.max",
 	"cs_zta_score.overall_score.min",
-	"device_management.systems.name",
-	"device_manufacturer.selected_vendors.manufacturer",
 	"endpoint_protection.last_definition_update.enabled",
 	"endpoint_protection.last_definition_update.timeframe",
-	"file_existence.mac_os.path",
-	"file_existence.win.path",
-	"mobile_device_management.systems.name",
 	"mobile_os_version.android.any",
 	"mobile_os_version.android.os",
 	"mobile_os_version.android.os.enabled",
@@ -77,10 +68,6 @@ var requiredFields = []string{
 	"os_version.mac_os.versions.major",
 	"os_version.windows.versions.enabled",
 	"os_version.windows.versions.major",
-	"registry.reg_keys.path",
-	"registry.reg_keys.values.name",
-	"running_processes.mac_os.name",
-	"running_processes.win.name",
 }
 
 func init() {

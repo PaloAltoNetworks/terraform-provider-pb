@@ -321,3 +321,47 @@ func TestUnknownsToNull_nestedInsideListElement(t *testing.T) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 }
+
+// The server never stores an empty list, so a list configured as [] reads back null; state keeps the [] or the apply is inconsistent.
+func TestStateFromAPI_configuredEmptyListsAreKept(t *testing.T) {
+	t.Parallel()
+
+	const configured = `{
+		"firewall": {"enabled": true, "negate": false, "anyVendor": true, "specificVendors": []},
+		"deviceManagement": {"enabled": true, "negate": false, "systems": [{"name": "Azure AD", "domains": []}]},
+		"serialNumber": {"enabled": true, "negate": false, "serials": ["a"]}
+	}`
+	const fromAPI = `{
+		"firewall": {"enabled": true, "negate": false, "anyVendor": true},
+		"deviceManagement": {"enabled": true, "negate": false, "systems": [{"name": "Azure AD"}]},
+		"serialNumber": {"enabled": true, "negate": false, "serials": ["a"]}
+	}`
+
+	got := stateFrom(t, Response{Id: "g1", Attributes: decodeAttributes(t, fromAPI)}, gen.DeviceGroupModel{Attributes: plannedAttributes(t, configured)})
+
+	assertAttributesEqual(t, got.Attributes, plannedAttributes(t, configured))
+}
+
+func TestStateFromAPI_unconfiguredListStaysNull(t *testing.T) {
+	t.Parallel()
+
+	const js = `{"firewall": {"enabled": true, "negate": false, "anyVendor": true}}`
+
+	got := stateFrom(t, Response{Id: "g1", Attributes: decodeAttributes(t, js)}, gen.DeviceGroupModel{Attributes: plannedAttributes(t, js)})
+
+	if v := attrAt(t, got.Attributes, "firewall.specific_vendors"); !v.IsNull() {
+		t.Errorf("specific_vendors = %s, want null", v)
+	}
+}
+
+// A [] in state does not hide values someone added outside Terraform.
+func TestStateFromAPI_valuesFromAPIOverrideConfiguredEmptyList(t *testing.T) {
+	t.Parallel()
+
+	const configured = `{"firewall": {"enabled": true, "negate": false, "anyVendor": false, "specificVendors": []}}`
+	const fromAPI = `{"firewall": {"enabled": true, "negate": false, "anyVendor": false, "specificVendors": ["Agnitum Ltd."]}}`
+
+	got := stateFrom(t, Response{Id: "g1", Attributes: decodeAttributes(t, fromAPI)}, gen.DeviceGroupModel{Attributes: plannedAttributes(t, configured)})
+
+	assertAttributesEqual(t, got.Attributes, plannedAttributes(t, fromAPI))
+}

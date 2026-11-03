@@ -51,12 +51,46 @@ func attributesState(ctx context.Context, apiValue *Attributes, current gen.Attr
 		if d.HasError() {
 			return gen.NewAttributesValueNull()
 		}
+		checks = keepEmptyLists(ctx, obj, planned, diags).Attributes()
 		keepDisabledChecks(ctx, checks, planned.Attributes(), diags)
 	}
 
 	stateValue, d := gen.NewAttributesValue(attrTypes, checks)
 	diags.Append(d...)
 	return stateValue
+}
+
+// The server never stores an empty list, so a list configured as [] reads back null; current's [] is kept where the response has none.
+func keepEmptyLists(ctx context.Context, apiObj, current basetypes.ObjectValue, diags *diag.Diagnostics) basetypes.ObjectValue {
+	apiRaw, err := apiObj.ToTerraformValue(ctx)
+	var curRaw tftypes.Value
+	if err == nil {
+		curRaw, err = current.ToTerraformValue(ctx)
+	}
+	if err == nil {
+		apiRaw, err = tftypes.Transform(apiRaw, func(p *tftypes.AttributePath, x tftypes.Value) (tftypes.Value, error) {
+			if !x.IsNull() || !x.Type().Is(tftypes.List{}) {
+				return x, nil
+			}
+			if at, rest, walkErr := tftypes.WalkAttributePath(curRaw, p); walkErr == nil && len(rest.Steps()) == 0 {
+				if cur, ok := at.(tftypes.Value); ok && cur.IsKnown() && !cur.IsNull() && cur.Type().Equal(x.Type()) {
+					var items []tftypes.Value
+					if cur.As(&items) == nil && len(items) == 0 {
+						return cur, nil
+					}
+				}
+			}
+			return x, nil
+		})
+	}
+	if err == nil {
+		var v attr.Value
+		if v, err = apiObj.Type(ctx).ValueFromTerraform(ctx, apiRaw); err == nil {
+			return v.(basetypes.ObjectValue)
+		}
+	}
+	diags.AddError("Keeping configured empty lists", err.Error())
+	return apiObj
 }
 
 // GET omits a check stored with enabled = false, so a configured disabled check is copied back from current.

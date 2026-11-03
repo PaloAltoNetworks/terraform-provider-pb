@@ -64,8 +64,6 @@ var requiredCases = []struct {
 	steps                []any
 	wantPath, wantText   string
 }{
-	{"list entry field", "Desktop Browser", `{"registry":{"enabled":true,"regKeys":[{"path":"HKEY_USERS\\x"}]}}`,
-		[]any{"registry", "reg_keys", 0, "path"}, "attributes.registry.reg_keys[0].path", "path is required in each reg_keys entry"},
 	{"object field", "Desktop Browser", `{"endpointProtection":{"enabled":true,"lastDefinitionUpdate":{"enabled":true,"timeframe":"1 week"}}}`,
 		[]any{"endpoint_protection", "last_definition_update", "timeframe"}, "attributes.endpoint_protection.last_definition_update.timeframe", "timeframe is required in last_definition_update"},
 	{"field in a list under an object", "Desktop Browser", `{"osVersion":{"enabled":true,"windows":{"versions":[{"enabled":true,"major":"10"}]}}}`,
