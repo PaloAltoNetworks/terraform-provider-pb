@@ -5,6 +5,7 @@ package accessanddatarule
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -992,211 +993,135 @@ func TestValidateTrackingContentScanning(t *testing.T) {
 
 // --- pre-login -------------------------------------------------------------
 
-// preloginRule bundles validatePrelogin's inputs so each case can break one of them.
-type preloginRule struct {
-	mode          basetypes.StringValue
-	scope         basetypes.ObjectValue
-	applications  basetypes.ObjectValue
-	access        basetypes.ObjectValue
-	loginControls basetypes.ObjectValue
-	dataControls  basetypes.ObjectValue
-	tracking      basetypes.ObjectValue
-}
+// Each test below varies one of validatePrelogin's inputs and passes the minimal
+// accepted rule (saas any, allow, no logging) for the rest.
 
-// preloginBase is the minimal rule the constraints accept: saas any, allow, no
-// logging. Each case below breaks exactly one thing.
-func preloginBase(t *testing.T) preloginRule {
-	t.Helper()
-	ctx := context.Background()
-	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
-	saasTypes := gen.SaasValue{}.AttributeTypes(ctx)
-
-	return preloginRule{
-		mode:  types.StringValue("active"),
-		scope: types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx)),
-		applications: objectWith(t, appTypes, map[string]attr.Value{
-			"saas": objectWith(t, saasTypes, map[string]attr.Value{
-				"access_mode": types.StringValue("any"),
-			}),
-		}),
-		access:        accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")}),
-		loginControls: types.ObjectNull(loginControlTypes()),
-		dataControls:  types.ObjectNull(dataControlTypes()),
-		tracking:      trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")}),
-	}
-}
-
-func TestValidatePrelogin(t *testing.T) {
+func TestValidatePreloginMode(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	unauthenticated := types.StringValue("unauthenticated")
+	baseScope := types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx))
+	baseApplications := objectWith(t, gen.ApplicationsValue{}.AttributeTypes(ctx), map[string]attr.Value{
+		"saas": objectWith(t, gen.SaasValue{}.AttributeTypes(ctx), map[string]attr.Value{
+			"access_mode": types.StringValue("any"),
+		}),
+	})
+	baseAccess := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	baseLoginControls := types.ObjectNull(loginControlTypes())
+	baseDataControls := types.ObjectNull(dataControlTypes())
+	baseTracking := trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")})
 
-	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
-	saasTypes := gen.SaasValue{}.AttributeTypes(ctx)
-	privateTypes := gen.PrivateValue{}.AttributeTypes(ctx)
+	cases := map[string]struct {
+		mode       basetypes.StringValue
+		wantErrors int
+	}{
+		"the minimal rule":      {mode: types.StringValue("active")},
+		"monitor mode":          {mode: types.StringValue("monitor"), wantErrors: 1},
+		"disabled mode is fine": {mode: types.StringValue("disabled")},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePrelogin(ctx, unauthenticated, tc.mode, baseScope, baseApplications, baseAccess,
+				baseLoginControls, baseDataControls, baseTracking, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidatePreloginScope(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	unauthenticated := types.StringValue("unauthenticated")
+	baseMode := types.StringValue("active")
+	baseApplications := objectWith(t, gen.ApplicationsValue{}.AttributeTypes(ctx), map[string]attr.Value{
+		"saas": objectWith(t, gen.SaasValue{}.AttributeTypes(ctx), map[string]attr.Value{
+			"access_mode": types.StringValue("any"),
+		}),
+	})
+	baseAccess := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	baseLoginControls := types.ObjectNull(loginControlTypes())
+	baseDataControls := types.ObjectNull(dataControlTypes())
+	baseTracking := trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")})
 	scopeTypes := gen.ScopeValue{}.AttributeTypes(ctx)
 	usersTypes := gen.UsersValue{}.AttributeTypes(ctx)
 
 	cases := map[string]struct {
-		mutate     func(*preloginRule)
+		scope      basetypes.ObjectValue
 		wantErrors int
 	}{
-		"the minimal rule": {mutate: func(*preloginRule) {}},
 		"with a scope": {
-			mutate: func(r *preloginRule) {
-				r.scope = objectWith(t, scopeTypes, map[string]attr.Value{
-					"users": objectWith(t, usersTypes, map[string]attr.Value{
-						"users": types.SetValueMust(types.StringType,
-							[]attr.Value{types.StringValue("0UR01KT760SEQG867237CP0YZEJYC")}),
-					}),
-				})
-			},
+			scope: objectWith(t, scopeTypes, map[string]attr.Value{
+				"users": objectWith(t, usersTypes, map[string]attr.Value{
+					"users": types.SetValueMust(types.StringType,
+						[]attr.Value{types.StringValue("0UR01KT760SEQG867237CP0YZEJYC")}),
+				}),
+			}),
 			wantErrors: 1,
 		},
 		"an all-any scope is not a scope": {
-			mutate: func(r *preloginRule) {
-				r.scope = objectWith(t, scopeTypes, map[string]attr.Value{
-					"users": objectWith(t, usersTypes, map[string]attr.Value{
-						"is_any": types.BoolValue(true),
-						"users":  types.SetValueMust(types.StringType, nil),
-					}),
-				})
-			},
+			scope: objectWith(t, scopeTypes, map[string]attr.Value{
+				"users": objectWith(t, usersTypes, map[string]attr.Value{
+					"is_any": types.BoolValue(true),
+					"users":  types.SetValueMust(types.StringType, nil),
+				}),
+			}),
 		},
-		"monitor mode": {
-			mutate:     func(r *preloginRule) { r.mode = types.StringValue("monitor") },
-			wantErrors: 1,
-		},
-		"disabled mode is fine": {
-			mutate: func(r *preloginRule) { r.mode = types.StringValue("disabled") },
-		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePrelogin(ctx, unauthenticated, baseMode, tc.scope, baseApplications, baseAccess,
+				baseLoginControls, baseDataControls, baseTracking, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidatePreloginRuleApplications(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	unauthenticated := types.StringValue("unauthenticated")
+	baseMode := types.StringValue("active")
+	baseScope := types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx))
+	baseAccess := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	baseLoginControls := types.ObjectNull(loginControlTypes())
+	baseDataControls := types.ObjectNull(dataControlTypes())
+	baseTracking := trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")})
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	saasTypes := gen.SaasValue{}.AttributeTypes(ctx)
+	privateTypes := gen.PrivateValue{}.AttributeTypes(ctx)
+
+	cases := map[string]struct {
+		applications basetypes.ObjectValue
+		wantErrors   int
+	}{
 		"a private application": {
-			mutate: func(r *preloginRule) {
-				r.applications = objectWith(t, appTypes, map[string]attr.Value{
-					"saas": objectWith(t, saasTypes, map[string]attr.Value{
-						"access_mode": types.StringValue("any"),
-					}),
-					"private": objectWith(t, privateTypes, map[string]attr.Value{
-						"access_mode": types.StringValue("any"),
-					}),
-				})
-			},
+			applications: objectWith(t, appTypes, map[string]attr.Value{
+				"saas":    objectWith(t, saasTypes, map[string]attr.Value{"access_mode": types.StringValue("any")}),
+				"private": objectWith(t, privateTypes, map[string]attr.Value{"access_mode": types.StringValue("any")}),
+			}),
 			wantErrors: 1,
 		},
 		"no saas and no groups": {
-			mutate: func(r *preloginRule) {
-				r.applications = objectWith(t, appTypes, map[string]attr.Value{
-					"saas": objectWith(t, saasTypes, map[string]attr.Value{
-						"access_mode": types.StringValue("none"),
-					}),
-				})
-			},
+			applications: objectWith(t, appTypes, map[string]attr.Value{
+				"saas": objectWith(t, saasTypes, map[string]attr.Value{"access_mode": types.StringValue("none")}),
+			}),
 			wantErrors: 1,
 		},
 		"tenant conditions": {
-			mutate: func(r *preloginRule) {
-				r.applications = objectWith(t, appTypes, map[string]attr.Value{
-					"saas": objectWith(t, saasTypes, map[string]attr.Value{
-						"access_mode": types.StringValue("any"),
-					}),
-					"tenant_conditions": knownObject(t, appTypes["tenant_conditions"]),
-				})
-			},
-			wantErrors: 1,
-		},
-		"a prompt action": {
-			mutate: func(r *preloginRule) {
-				r.access = accessWith(t, map[string]attr.Value{"action": types.StringValue("prompt")})
-			},
-			wantErrors: 1,
-		},
-		"mfa required": {
-			mutate: func(r *preloginRule) {
-				r.access = accessWith(t, map[string]attr.Value{
-					"action": types.StringValue("allow"), "mfa_required": types.BoolValue(true),
-				})
-			},
-			wantErrors: 1,
-		},
-		"mfa_required false is the schema default, not a violation": {
-			mutate: func(r *preloginRule) {
-				r.access = accessWith(t, map[string]attr.Value{
-					"action": types.StringValue("allow"), "mfa_required": types.BoolValue(false),
-				})
-			},
-		},
-		"login controls": {
-			mutate: func(r *preloginRule) {
-				r.loginControls = objectWith(t, loginControlTypes(), nil)
-			},
-			wantErrors: 1,
-		},
-		"data controls": {
-			mutate: func(r *preloginRule) {
-				r.dataControls = objectWith(t, dataControlTypes(), nil)
-			},
-			wantErrors: 1,
-		},
-		"logging on": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("on")})
-			},
-			wantErrors: 1,
-		},
-		"session recording": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level": types.StringValue("off"), "session_recording": types.BoolValue(true),
-				})
-			},
-			wantErrors: 1,
-		},
-		"a false session_recording round-trips from GET": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level": types.StringValue("off"), "session_recording": types.BoolValue(false),
-				})
-			},
-		},
-		"another tracking field": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(true),
-				})
-			},
-			wantErrors: 1,
-		},
-		"a string tracking field": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level": types.StringValue("off"), "evidence_type": types.StringValue("screenshot"),
-				})
-			},
-			wantErrors: 1,
-		},
-		// GET returns these as false for a pre-login rule, so import has to accept them.
-		"tracking as read back": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level":         types.StringValue("off"),
-					"session_recording": types.BoolValue(false),
-				})
-			},
-		},
-		"data_snippet false": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(false),
-				})
-			},
-			wantErrors: 1,
-		},
-		"data_snippet true": {
-			mutate: func(r *preloginRule) {
-				r.tracking = trackingWith(t, map[string]attr.Value{
-					"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(true),
-				})
-			},
+			applications: objectWith(t, appTypes, map[string]attr.Value{
+				"saas":              objectWith(t, saasTypes, map[string]attr.Value{"access_mode": types.StringValue("any")}),
+				"tenant_conditions": knownObject(t, appTypes["tenant_conditions"]),
+			}),
 			wantErrors: 1,
 		},
 	}
@@ -1204,11 +1129,182 @@ func TestValidatePrelogin(t *testing.T) {
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			rule := preloginBase(t)
-			tc.mutate(&rule)
 			var diags diag.Diagnostics
-			validatePrelogin(context.Background(), unauthenticated, rule.mode, rule.scope, rule.applications, rule.access,
-				rule.loginControls, rule.dataControls, rule.tracking, &diags)
+			validatePrelogin(ctx, unauthenticated, baseMode, baseScope, tc.applications, baseAccess,
+				baseLoginControls, baseDataControls, baseTracking, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidatePreloginRuleAccess(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	unauthenticated := types.StringValue("unauthenticated")
+	baseMode := types.StringValue("active")
+	baseScope := types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx))
+	baseApplications := objectWith(t, gen.ApplicationsValue{}.AttributeTypes(ctx), map[string]attr.Value{
+		"saas": objectWith(t, gen.SaasValue{}.AttributeTypes(ctx), map[string]attr.Value{
+			"access_mode": types.StringValue("any"),
+		}),
+	})
+	baseLoginControls := types.ObjectNull(loginControlTypes())
+	baseDataControls := types.ObjectNull(dataControlTypes())
+	baseTracking := trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")})
+
+	cases := map[string]struct {
+		access     basetypes.ObjectValue
+		wantErrors int
+	}{
+		"a prompt action": {
+			access:     accessWith(t, map[string]attr.Value{"action": types.StringValue("prompt")}),
+			wantErrors: 1,
+		},
+		"mfa required": {
+			access: accessWith(t, map[string]attr.Value{
+				"action": types.StringValue("allow"), "mfa_required": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"mfa_required false is the schema default, not a violation": {
+			access: accessWith(t, map[string]attr.Value{
+				"action": types.StringValue("allow"), "mfa_required": types.BoolValue(false),
+			}),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePrelogin(ctx, unauthenticated, baseMode, baseScope, baseApplications, tc.access,
+				baseLoginControls, baseDataControls, baseTracking, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidatePreloginRuleControls(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	unauthenticated := types.StringValue("unauthenticated")
+	baseMode := types.StringValue("active")
+	baseScope := types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx))
+	baseApplications := objectWith(t, gen.ApplicationsValue{}.AttributeTypes(ctx), map[string]attr.Value{
+		"saas": objectWith(t, gen.SaasValue{}.AttributeTypes(ctx), map[string]attr.Value{
+			"access_mode": types.StringValue("any"),
+		}),
+	})
+	baseAccess := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	baseTracking := trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("off")})
+
+	cases := map[string]struct {
+		loginControls basetypes.ObjectValue
+		dataControls  basetypes.ObjectValue
+		wantErrors    int
+	}{
+		"login controls": {
+			loginControls: objectWith(t, loginControlTypes(), nil),
+			dataControls:  types.ObjectNull(dataControlTypes()),
+			wantErrors:    1,
+		},
+		"data controls": {
+			loginControls: types.ObjectNull(loginControlTypes()),
+			dataControls:  objectWith(t, dataControlTypes(), nil),
+			wantErrors:    1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePrelogin(ctx, unauthenticated, baseMode, baseScope, baseApplications, baseAccess,
+				tc.loginControls, tc.dataControls, baseTracking, &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidatePreloginRuleTracking(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	unauthenticated := types.StringValue("unauthenticated")
+	baseMode := types.StringValue("active")
+	baseScope := types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx))
+	baseApplications := objectWith(t, gen.ApplicationsValue{}.AttributeTypes(ctx), map[string]attr.Value{
+		"saas": objectWith(t, gen.SaasValue{}.AttributeTypes(ctx), map[string]attr.Value{
+			"access_mode": types.StringValue("any"),
+		}),
+	})
+	baseAccess := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	baseLoginControls := types.ObjectNull(loginControlTypes())
+	baseDataControls := types.ObjectNull(dataControlTypes())
+
+	cases := map[string]struct {
+		tracking   basetypes.ObjectValue
+		wantErrors int
+	}{
+		"logging on": {
+			tracking:   trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("on")}),
+			wantErrors: 1,
+		},
+		"session recording": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "session_recording": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"a false session_recording round-trips from GET": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "session_recording": types.BoolValue(false),
+			}),
+		},
+		"another tracking field": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+		"a string tracking field": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "evidence_type": types.StringValue("screenshot"),
+			}),
+			wantErrors: 1,
+		},
+		// GET returns these as false for a pre-login rule, so import has to accept them.
+		"tracking as read back": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level":         types.StringValue("off"),
+				"session_recording": types.BoolValue(false),
+			}),
+		},
+		"data_snippet false": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(false),
+			}),
+			wantErrors: 1,
+		},
+		"data_snippet true": {
+			tracking: trackingWith(t, map[string]attr.Value{
+				"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(true),
+			}),
+			wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePrelogin(ctx, unauthenticated, baseMode, baseScope, baseApplications, baseAccess,
+				baseLoginControls, baseDataControls, tc.tracking, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1220,11 +1316,18 @@ func TestValidatePrelogin(t *testing.T) {
 // that does not opt in.
 func TestValidatePreloginIgnoresAuthenticatedRules(t *testing.T) {
 	t.Parallel()
-
-	rule := preloginBase(t)
-	rule.mode = types.StringValue("monitor")
-	rule.loginControls = objectWith(t, loginControlTypes(), nil)
-	rule.tracking = trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("enhanced")})
+	ctx := context.Background()
+	mode := types.StringValue("monitor")
+	scope := types.ObjectNull(gen.ScopeValue{}.AttributeTypes(ctx))
+	applications := objectWith(t, gen.ApplicationsValue{}.AttributeTypes(ctx), map[string]attr.Value{
+		"saas": objectWith(t, gen.SaasValue{}.AttributeTypes(ctx), map[string]attr.Value{
+			"access_mode": types.StringValue("any"),
+		}),
+	})
+	access := accessWith(t, map[string]attr.Value{"action": types.StringValue("allow")})
+	loginControls := objectWith(t, loginControlTypes(), nil)
+	dataControls := types.ObjectNull(dataControlTypes())
+	tracking := trackingWith(t, map[string]attr.Value{"log_level": types.StringValue("enhanced")})
 
 	for name, state := range map[string]basetypes.StringValue{
 		"authenticated": types.StringValue("authenticated"),
@@ -1234,8 +1337,8 @@ func TestValidatePreloginIgnoresAuthenticatedRules(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validatePrelogin(context.Background(), state, rule.mode, rule.scope, rule.applications, rule.access,
-				rule.loginControls, rule.dataControls, rule.tracking, &diags)
+			validatePrelogin(ctx, state, mode, scope, applications, access,
+				loginControls, dataControls, tracking, &diags)
 			if errorCount(diags) != 0 {
 				t.Fatalf("errors = %v, want none", diags.Errors())
 			}
@@ -2169,5 +2272,1520 @@ func TestValidateTrackingReportsASchemaMismatch(t *testing.T) {
 
 	if !diags.HasError() {
 		t.Fatal("a tracking object missing data_snippet produced no error")
+	}
+}
+
+// --- each copy of a duplicated check --------------------------------------
+//
+// The validations are written out once per copy (file_download and file_upload,
+// data_out and data_in, each login control, each application segment), so each
+// copy gets its own cases: a fix to one copy must not hide a gap in another.
+
+func TestValidateFileUploadChecks(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	fileProtectionTypes := gen.FileProtectionValue{}.AttributeTypes(ctx)
+	fileUploadType, ok := fileProtectionTypes["file_upload"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_protection.file_upload is not an object")
+	}
+	beforeUploadType, ok := fileUploadType.AttrTypes["before_upload"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_upload.before_upload is not an object")
+	}
+	userPromptType, ok := beforeUploadType.AttrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_upload.before_upload.user_prompt is not an object")
+	}
+	dialog := knownObject(t, fileUploadType.AttrTypes["custom_dialog_text"])
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"block with an active prompt is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("block"),
+				"before_upload": objectWith(t, beforeUploadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("warnAndAllow"),
+					}),
+				}),
+			},
+			wantErrors: 1, summary: "Prompt on a blocked transfer",
+		},
+		"allow with an active prompt is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"before_upload": objectWith(t, beforeUploadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("warnAndAllow"),
+					}),
+				}),
+			},
+		},
+		"block with a prompt of mode none is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("block"),
+				"before_upload": objectWith(t, beforeUploadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("none"),
+					}),
+				}),
+			},
+		},
+		"duration under mode none is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"before_upload": objectWith(t, beforeUploadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+					}),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"duration under warnAndAllow is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"before_upload": objectWith(t, beforeUploadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+					}),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"duration under adminApproval is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"before_upload": objectWith(t, beforeUploadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+					}),
+				}),
+			},
+		},
+		"dialog under allow without a prompt is rejected": {
+			set:        map[string]attr.Value{"action": types.StringValue("allow"), "custom_dialog_text": dialog},
+			wantErrors: 1, summary: "Unused dialog text",
+		},
+		"dialog under block is accepted": {
+			set: map[string]attr.Value{"action": types.StringValue("block"), "custom_dialog_text": dialog},
+		},
+		"dialog under allow with an active prompt is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"), "custom_dialog_text": dialog,
+				"before_upload": objectWith(t, beforeUploadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("warnAndAllow"),
+					}),
+				}),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateFileUpload(ctx, objectWith(t, fileProtectionTypes, map[string]attr.Value{
+				"file_upload": objectWith(t, fileUploadType.AttrTypes, tc.set),
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateFileDownloadPromptDuration(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	fileProtectionTypes := gen.FileProtectionValue{}.AttributeTypes(ctx)
+	fileDownloadType, ok := fileProtectionTypes["file_download"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_protection.file_download is not an object")
+	}
+	beforeDownloadType, ok := fileDownloadType.AttrTypes["before_download"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_download.before_download is not an object")
+	}
+	userPromptType, ok := beforeDownloadType.AttrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_download.before_download.user_prompt is not an object")
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"duration under mode none is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"before_download": objectWith(t, beforeDownloadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+					}),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"duration under warnAndAllow is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"before_download": objectWith(t, beforeDownloadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+					}),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"duration under adminApproval is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"before_download": objectWith(t, beforeDownloadType.AttrTypes, map[string]attr.Value{
+					"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+						"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+					}),
+				}),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateFileDownload(ctx, objectWith(t, fileProtectionTypes, map[string]attr.Value{
+				"file_download": objectWith(t, fileDownloadType.AttrTypes, tc.set),
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateFileUploadTypeFilterChecks(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	fileProtectionTypes := gen.FileProtectionValue{}.AttributeTypes(ctx)
+	fileUploadType, ok := fileProtectionTypes["file_upload"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_protection.file_upload is not an object")
+	}
+	filterType, ok := fileUploadType.AttrTypes["file_type_filter"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("file_upload.file_type_filter is not an object")
+	}
+
+	cases := map[string]struct {
+		filter     attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"filter omitted is accepted": {filter: nullOf(t, fileUploadType.AttrTypes["file_type_filter"])},
+		"neither list named is rejected": {
+			filter: objectWith(t, filterType.AttrTypes, nil), wantErrors: 1, summary: "Empty file type filter",
+		},
+		"predefined_types named is accepted": {
+			filter: objectWith(t, filterType.AttrTypes, map[string]attr.Value{"predefined_types": strings1("documents")}),
+		},
+		"custom_extensions named is accepted": {
+			filter: objectWith(t, filterType.AttrTypes, map[string]attr.Value{"custom_extensions": strings1("pdf")}),
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateFileUploadTypeFilter(ctx, objectWith(t, fileProtectionTypes, map[string]attr.Value{
+				"file_upload": objectWith(t, fileUploadType.AttrTypes, map[string]attr.Value{"file_type_filter": tc.filter}),
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateApplicationSegmentsEachSegment(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	privateType, ok := appTypes["private"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("applications.private is not an object")
+	}
+	nonWebType, ok := appTypes["non_web"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("applications.non_web is not an object")
+	}
+	localDesktopType, ok := appTypes["local_desktop"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("applications.local_desktop is not an object")
+	}
+	groupsType, ok := appTypes["application_groups"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("applications.application_groups is not an object")
+	}
+
+	cases := map[string]struct {
+		segment    string
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"private specific without a selection is rejected": {
+			segment: "private", set: map[string]attr.Value{"access_mode": types.StringValue("specific")},
+			wantErrors: 1, summary: "Missing application selection",
+		},
+		"private specific with a selection is accepted": {
+			segment: "private", set: map[string]attr.Value{
+				"access_mode": types.StringValue("specific"), "specific": knownObject(t, privateType.AttrTypes["specific"]),
+			},
+		},
+		"private any with a selection is rejected": {
+			segment: "private", set: map[string]attr.Value{
+				"access_mode": types.StringValue("any"), "specific": knownObject(t, privateType.AttrTypes["specific"]),
+			},
+			wantErrors: 1, summary: "Unused application selection",
+		},
+		"private any without a selection is accepted": {
+			segment: "private", set: map[string]attr.Value{"access_mode": types.StringValue("any")},
+		},
+		"non_web specific without a selection is rejected": {
+			segment: "non_web", set: map[string]attr.Value{"access_mode": types.StringValue("specific")},
+			wantErrors: 1, summary: "Missing application selection",
+		},
+		"non_web specific with a selection is accepted": {
+			segment: "non_web", set: map[string]attr.Value{
+				"access_mode": types.StringValue("specific"), "specific": knownObject(t, nonWebType.AttrTypes["specific"]),
+			},
+		},
+		"non_web any with a selection is rejected": {
+			segment: "non_web", set: map[string]attr.Value{
+				"access_mode": types.StringValue("any"), "specific": knownObject(t, nonWebType.AttrTypes["specific"]),
+			},
+			wantErrors: 1, summary: "Unused application selection",
+		},
+		"non_web any without a selection is accepted": {
+			segment: "non_web", set: map[string]attr.Value{"access_mode": types.StringValue("any")},
+		},
+		"local_desktop specific without a selection is rejected": {
+			segment: "local_desktop", set: map[string]attr.Value{"access_mode": types.StringValue("specific")},
+			wantErrors: 1, summary: "Missing application selection",
+		},
+		"local_desktop specific with a selection is accepted": {
+			segment: "local_desktop", set: map[string]attr.Value{
+				"access_mode": types.StringValue("specific"), "specific": knownObject(t, localDesktopType.AttrTypes["specific"]),
+			},
+		},
+		"local_desktop any with a selection is rejected": {
+			segment: "local_desktop", set: map[string]attr.Value{
+				"access_mode": types.StringValue("any"), "specific": knownObject(t, localDesktopType.AttrTypes["specific"]),
+			},
+			wantErrors: 1, summary: "Unused application selection",
+		},
+		"local_desktop any without a selection is accepted": {
+			segment: "local_desktop", set: map[string]attr.Value{"access_mode": types.StringValue("any")},
+		},
+		"application_groups specific without a selection is rejected": {
+			segment: "application_groups", set: map[string]attr.Value{"access_mode": types.StringValue("specific")},
+			wantErrors: 1, summary: "Missing application selection",
+		},
+		"application_groups specific with a selection is accepted": {
+			segment: "application_groups", set: map[string]attr.Value{
+				"access_mode": types.StringValue("specific"), "specific": knownObject(t, groupsType.AttrTypes["specific"]),
+			},
+		},
+		"application_groups any with a selection is rejected": {
+			segment: "application_groups", set: map[string]attr.Value{
+				"access_mode": types.StringValue("any"), "specific": knownObject(t, groupsType.AttrTypes["specific"]),
+			},
+			wantErrors: 1, summary: "Unused application selection",
+		},
+		"application_groups any without a selection is accepted": {
+			segment: "application_groups", set: map[string]attr.Value{"access_mode": types.StringValue("any")},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			segmentType, ok := appTypes[tc.segment].(basetypes.ObjectType)
+			if !ok {
+				t.Fatalf("applications.%s is not an object", tc.segment)
+			}
+			var diags diag.Diagnostics
+			validateApplicationSegments(ctx, objectWith(t, appTypes, map[string]attr.Value{
+				tc.segment: objectWith(t, segmentType.AttrTypes, tc.set),
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateAccessRedirectDialogAndPromptDuration(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	accessTypes := gen.AccessValue{}.AttributeTypes(ctx)
+	userPromptType, ok := accessTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("access.user_prompt is not an object")
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"redirect dialog text under allow is rejected": {
+			set: map[string]attr.Value{
+				"action":                       types.StringValue("allow"),
+				"enforce_redirect_dialog_text": knownObject(t, accessTypes["enforce_redirect_dialog_text"]),
+			},
+			wantErrors: 1, summary: "Unused access setting",
+		},
+		"redirect dialog text under redirect is accepted": {
+			set: map[string]attr.Value{
+				"action":                       types.StringValue("redirect"),
+				"enforce_redirect":             knownObject(t, accessTypes["enforce_redirect"]),
+				"enforce_redirect_dialog_text": knownObject(t, accessTypes["enforce_redirect_dialog_text"]),
+			},
+		},
+		"prompt duration under mode none is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("prompt"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"prompt duration under warnAndAllow is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("prompt"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateAccess(ctx, objectWith(t, accessTypes, tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidatePreloginApplicationsEachSegment(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	saasType, ok := appTypes["saas"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("applications.saas is not an object")
+	}
+	saasAny := objectWith(t, saasType.AttrTypes, map[string]attr.Value{"access_mode": types.StringValue("any")})
+
+	cases := map[string]struct {
+		segment    string
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"private any is rejected": {
+			segment: "private", set: map[string]attr.Value{"access_mode": types.StringValue("any")},
+			wantErrors: 1, summary: "Non-SaaS application on a pre-login rule",
+		},
+		"private none is accepted": {
+			segment: "private", set: map[string]attr.Value{"access_mode": types.StringValue("none")},
+		},
+		"non_web any is rejected": {
+			segment: "non_web", set: map[string]attr.Value{"access_mode": types.StringValue("any")},
+			wantErrors: 1, summary: "Non-SaaS application on a pre-login rule",
+		},
+		"non_web none with manual connection is rejected": {
+			segment: "non_web", set: map[string]attr.Value{
+				"access_mode": types.StringValue("none"), "allow_manual_connection": types.BoolValue(true),
+			},
+			wantErrors: 1, summary: "Non-SaaS application on a pre-login rule",
+		},
+		"non_web none is accepted": {
+			segment: "non_web", set: map[string]attr.Value{
+				"access_mode": types.StringValue("none"), "allow_manual_connection": types.BoolValue(false),
+			},
+		},
+		"local_desktop any is rejected": {
+			segment: "local_desktop", set: map[string]attr.Value{"access_mode": types.StringValue("any")},
+			wantErrors: 1, summary: "Non-SaaS application on a pre-login rule",
+		},
+		"local_desktop none is accepted": {
+			segment: "local_desktop", set: map[string]attr.Value{"access_mode": types.StringValue("none")},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			segmentType, ok := appTypes[tc.segment].(basetypes.ObjectType)
+			if !ok {
+				t.Fatalf("applications.%s is not an object", tc.segment)
+			}
+			var diags diag.Diagnostics
+			validatePreloginApplications(ctx, objectWith(t, appTypes, map[string]attr.Value{
+				"saas":     saasAny,
+				tc.segment: objectWith(t, segmentType.AttrTypes, tc.set),
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidatePreloginWebClassifications(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
+	saasType, ok := appTypes["saas"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("applications.saas is not an object")
+	}
+	specificType, ok := saasType.AttrTypes["specific"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("applications.saas.specific is not an object")
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"web classifications are rejected": {
+			set:        map[string]attr.Value{"web_classifications": strings1("news")},
+			wantErrors: 1, summary: "Web classifications on a pre-login rule",
+		},
+		"application ids alone are accepted": {
+			set: map[string]attr.Value{
+				"application_ids": types.SetValueMust(types.StringType, []attr.Value{types.StringValue("0AP01M6E61QG5221RZ0ZKYCQTCAAB")}),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePreloginApplications(ctx, objectWith(t, appTypes, map[string]attr.Value{
+				"saas": objectWith(t, saasType.AttrTypes, map[string]attr.Value{
+					"access_mode": types.StringValue("specific"),
+					"specific":    objectWith(t, specificType.AttrTypes, tc.set),
+				}),
+			}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidatePreloginAccessEachExtra(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	accessTypes := gen.AccessValue{}.AttributeTypes(ctx)
+
+	cases := map[string]struct {
+		field      string
+		value      attr.Value
+		wantErrors int
+	}{
+		"action alone is accepted":       {},
+		"mfa_required false is accepted": {field: "mfa_required", value: types.BoolValue(false)},
+		"address_bar_label is rejected":  {field: "address_bar_label", value: types.StringValue("custom"), wantErrors: 1},
+		"authentication_duration_minutes is rejected": {
+			field: "authentication_duration_minutes", value: types.StringValue("60"), wantErrors: 1,
+		},
+		"custom_dialog_text is rejected": {
+			field: "custom_dialog_text", value: knownObject(t, accessTypes["custom_dialog_text"]), wantErrors: 1,
+		},
+		"custom_label is rejected": {
+			field: "custom_label", value: knownObject(t, accessTypes["custom_label"]), wantErrors: 1,
+		},
+		"enforce_redirect is rejected": {
+			field: "enforce_redirect", value: knownObject(t, accessTypes["enforce_redirect"]), wantErrors: 1,
+		},
+		"enforce_redirect_dialog_text is rejected": {
+			field: "enforce_redirect_dialog_text", value: knownObject(t, accessTypes["enforce_redirect_dialog_text"]), wantErrors: 1,
+		},
+		"mfa_required true is rejected": {field: "mfa_required", value: types.BoolValue(true), wantErrors: 1},
+		"open_in_prisma_browser is rejected": {
+			field: "open_in_prisma_browser", value: knownObject(t, accessTypes["open_in_prisma_browser"]), wantErrors: 1,
+		},
+		"user_prompt is rejected": {
+			field: "user_prompt", value: knownObject(t, accessTypes["user_prompt"]), wantErrors: 1,
+		},
+		"webpage_frame is rejected": {
+			field: "webpage_frame", value: knownObject(t, accessTypes["webpage_frame"]), wantErrors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			set := map[string]attr.Value{"action": types.StringValue("allow")}
+			if tc.field != "" {
+				set[tc.field] = tc.value
+			}
+			var diags diag.Diagnostics
+			validatePreloginAccess(ctx, objectWith(t, accessTypes, set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				if diags.Errors()[0].Summary() != "Access control on a pre-login rule" {
+					t.Fatalf("summary = %q, want %q", diags.Errors()[0].Summary(), "Access control on a pre-login rule")
+				}
+				if !strings.Contains(diags.Errors()[0].Detail(), "access."+tc.field) {
+					t.Errorf("detail %q does not name access.%s", diags.Errors()[0].Detail(), tc.field)
+				}
+			}
+		})
+	}
+}
+
+func TestValidatePreloginTrackingEachSetting(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	trackingTypes := gen.TrackingValue{}.AttributeTypes(ctx)
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"off with session recording false is accepted": {
+			set: map[string]attr.Value{"log_level": types.StringValue("off"), "session_recording": types.BoolValue(false)},
+		},
+		"log level on is rejected": {
+			set:        map[string]attr.Value{"log_level": types.StringValue("on")},
+			wantErrors: 1, summary: "Logging on a pre-login rule",
+		},
+		"session recording true is rejected": {
+			set:        map[string]attr.Value{"log_level": types.StringValue("off"), "session_recording": types.BoolValue(true)},
+			wantErrors: 1, summary: "Session recording on a pre-login rule",
+		},
+		"data_snippet false is rejected": {
+			set:        map[string]attr.Value{"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(false)},
+			wantErrors: 1, summary: "Tracking setting on a pre-login rule",
+		},
+		"evidence_storage false is rejected": {
+			set:        map[string]attr.Value{"log_level": types.StringValue("off"), "evidence_storage": types.BoolValue(false)},
+			wantErrors: 1, summary: "Tracking setting on a pre-login rule",
+		},
+		"evidence_type is rejected": {
+			set:        map[string]attr.Value{"log_level": types.StringValue("off"), "evidence_type": types.StringValue("screenshot")},
+			wantErrors: 1, summary: "Tracking setting on a pre-login rule",
+		},
+		"should_log_gen_ai_prompt false is rejected": {
+			set:        map[string]attr.Value{"log_level": types.StringValue("off"), "should_log_gen_ai_prompt": types.BoolValue(false)},
+			wantErrors: 1, summary: "Tracking setting on a pre-login rule",
+		},
+		"should_log_query_params false is rejected": {
+			set:        map[string]attr.Value{"log_level": types.StringValue("off"), "should_log_query_params": types.BoolValue(false)},
+			wantErrors: 1, summary: "Tracking setting on a pre-login rule",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validatePreloginTracking(ctx, objectWith(t, trackingTypes, tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateLoginControlsUserPromptDuration(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	formPromptType, ok := loginControlTypesFor(t, "form_login")["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("form_login.user_prompt is not an object")
+	}
+	idpPromptType, ok := loginControlTypesFor(t, "idp_login")["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("idp_login.user_prompt is not an object")
+	}
+	socialPromptType, ok := loginControlTypesFor(t, "social_login")["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("social_login.user_prompt is not an object")
+	}
+	passkeyPromptType, ok := loginControlTypesFor(t, "passkey_login")["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("passkey_login.user_prompt is not an object")
+	}
+
+	cases := map[string]struct {
+		control    string
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"form_login duration under mode none is rejected": {
+			control: "form_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, formPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+			})},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"form_login duration 0 is rejected": {
+			control: "form_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, formPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("0"),
+			})},
+			wantErrors: 1, summary: "Unsupported prompt duration",
+		},
+		"form_login duration 60 under warnAndAllow is accepted": {
+			control: "form_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, formPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+			})},
+		},
+		"idp_login duration under mode none is rejected": {
+			control: "idp_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, idpPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+			})},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"idp_login duration 0 is rejected": {
+			control: "idp_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, idpPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("0"),
+			})},
+			wantErrors: 1, summary: "Unsupported prompt duration",
+		},
+		"idp_login duration 60 under warnAndAllow is accepted": {
+			control: "idp_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, idpPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+			})},
+		},
+		"social_login duration under mode none is rejected": {
+			control: "social_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, socialPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+			})},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"social_login duration 0 is rejected": {
+			control: "social_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, socialPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("0"),
+			})},
+			wantErrors: 1, summary: "Unsupported prompt duration",
+		},
+		"social_login duration 60 under warnAndAllow is accepted": {
+			control: "social_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, socialPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+			})},
+		},
+		"passkey_login duration under mode none is rejected": {
+			control: "passkey_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, passkeyPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+			})},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"passkey_login duration 0 is rejected": {
+			control: "passkey_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, passkeyPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("0"),
+			})},
+			wantErrors: 1, summary: "Unsupported prompt duration",
+		},
+		"passkey_login duration 60 under warnAndAllow is accepted": {
+			control: "passkey_login",
+			set: map[string]attr.Value{"user_prompt": objectWith(t, passkeyPromptType.AttrTypes, map[string]attr.Value{
+				"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+			})},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			switch tc.control {
+			case "form_login":
+				validateFormLogin(ctx, loginControlsWith(t, "form_login", tc.set), &diags)
+			case "idp_login":
+				validateIdpLogin(ctx, loginControlsWith(t, "idp_login", tc.set), &diags)
+			case "social_login":
+				validateSocialLogin(ctx, loginControlsWith(t, "social_login", tc.set), &diags)
+			case "passkey_login":
+				validatePasskeyLogin(ctx, loginControlsWith(t, "passkey_login", tc.set), &diags)
+			}
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateIdpAndSocialLoginAllowAllExtras(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	idpTypes := loginControlTypesFor(t, "idp_login")
+	socialTypes := loginControlTypesFor(t, "social_login")
+
+	cases := map[string]struct {
+		control    string
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"idp_login allowAll with a prompt is rejected": {
+			control: "idp_login",
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "user_prompt": knownObject(t, idpTypes["user_prompt"]),
+			},
+			wantErrors: 1, summary: "Unused idp_login setting",
+		},
+		"idp_login allowAll with a dialog is rejected": {
+			control: "idp_login",
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "custom_dialog_text": knownObject(t, idpTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1, summary: "Unused idp_login setting",
+		},
+		"idp_login blockSpecific with a prompt and a dialog is accepted": {
+			control: "idp_login",
+			set: map[string]attr.Value{
+				"action": types.StringValue("blockSpecific"), "providers": strings1("okta.com"),
+				"user_prompt":        knownObject(t, idpTypes["user_prompt"]),
+				"custom_dialog_text": knownObject(t, idpTypes["custom_dialog_text"]),
+			},
+		},
+		"social_login allowAll with a prompt is rejected": {
+			control: "social_login",
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "user_prompt": knownObject(t, socialTypes["user_prompt"]),
+			},
+			wantErrors: 1, summary: "Unused social_login setting",
+		},
+		"social_login allowAll with a dialog is rejected": {
+			control: "social_login",
+			set: map[string]attr.Value{
+				"action": types.StringValue("allowAll"), "custom_dialog_text": knownObject(t, socialTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1, summary: "Unused social_login setting",
+		},
+		"social_login blockSpecific with a prompt and a dialog is accepted": {
+			control: "social_login",
+			set: map[string]attr.Value{
+				"action": types.StringValue("blockSpecific"), "providers": strings1("google"),
+				"user_prompt":        knownObject(t, socialTypes["user_prompt"]),
+				"custom_dialog_text": knownObject(t, socialTypes["custom_dialog_text"]),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			switch tc.control {
+			case "idp_login":
+				validateIdpLogin(ctx, loginControlsWith(t, "idp_login", tc.set), &diags)
+			case "social_login":
+				validateSocialLogin(ctx, loginControlsWith(t, "social_login", tc.set), &diags)
+			}
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateClipboardEachDirection(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	clipboardTypes := dataControlTypesFor(t, "clipboard")
+	dataOutType, ok := clipboardTypes["data_out"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("clipboard.data_out is not an object")
+	}
+	dataOutPromptType, ok := dataOutType.AttrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("clipboard.data_out.user_prompt is not an object")
+	}
+	dataInType, ok := clipboardTypes["data_in"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("clipboard.data_in is not an object")
+	}
+	dataInPromptType, ok := dataInType.AttrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("clipboard.data_in.user_prompt is not an object")
+	}
+
+	cases := map[string]struct {
+		direction  string
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"data_out inactive with a prompt is rejected": {
+			direction:  "data_out",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "user_prompt": knownObject(t, dataOutType.AttrTypes["user_prompt"])},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_out inactive with a dialog is rejected": {
+			direction:  "data_out",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "custom_dialog_text": knownObject(t, dataOutType.AttrTypes["custom_dialog_text"])},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_out inactive with an action is rejected": {
+			direction:  "data_out",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "action": types.StringValue("block")},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_out inactive with exclude_omnibox is rejected": {
+			direction:  "data_out",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "exclude_omnibox": types.BoolValue(false)},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_out inactive alone is accepted": {
+			direction: "data_out",
+			set:       map[string]attr.Value{"active": types.BoolValue(false)},
+		},
+		"data_out active without an action is rejected": {
+			direction:  "data_out",
+			set:        map[string]attr.Value{"active": types.BoolValue(true)},
+			wantErrors: 1, summary: "Missing clipboard action",
+		},
+		"data_out exclude_omnibox under allow is rejected": {
+			direction: "data_out",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"), "exclude_omnibox": types.BoolValue(true),
+			},
+			wantErrors: 1, summary: "Unused clipboard exclusion",
+		},
+		"data_out exclude_omnibox under block is accepted": {
+			direction: "data_out",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("block"), "exclude_omnibox": types.BoolValue(true),
+			},
+		},
+		"data_out prompt duration under mode none is rejected": {
+			direction: "data_out",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("block"),
+				"user_prompt": objectWith(t, dataOutPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"data_out prompt duration under warnAndAllow is rejected": {
+			direction: "data_out",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("block"),
+				"user_prompt": objectWith(t, dataOutPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"data_out prompt duration under adminApproval is accepted": {
+			direction: "data_out",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("block"),
+				"user_prompt": objectWith(t, dataOutPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+		},
+		"data_out prompt on the other action is rejected": {
+			direction: "data_out",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, dataOutPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused clipboard prompt",
+		},
+		"data_in inactive with a prompt is rejected": {
+			direction:  "data_in",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "user_prompt": knownObject(t, dataInType.AttrTypes["user_prompt"])},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_in inactive with a dialog is rejected": {
+			direction:  "data_in",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "custom_dialog_text": knownObject(t, dataInType.AttrTypes["custom_dialog_text"])},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_in inactive with an action is rejected": {
+			direction:  "data_in",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "action": types.StringValue("block")},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_in inactive with exclude_omnibox is rejected": {
+			direction:  "data_in",
+			set:        map[string]attr.Value{"active": types.BoolValue(false), "exclude_omnibox": types.BoolValue(false)},
+			wantErrors: 1, summary: "Unused clipboard setting",
+		},
+		"data_in inactive alone is accepted": {
+			direction: "data_in",
+			set:       map[string]attr.Value{"active": types.BoolValue(false)},
+		},
+		"data_in active without an action is rejected": {
+			direction:  "data_in",
+			set:        map[string]attr.Value{"active": types.BoolValue(true)},
+			wantErrors: 1, summary: "Missing clipboard action",
+		},
+		"data_in exclude_omnibox under allow is rejected": {
+			direction: "data_in",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"), "exclude_omnibox": types.BoolValue(true),
+			},
+			wantErrors: 1, summary: "Unused clipboard exclusion",
+		},
+		"data_in exclude_omnibox under block is accepted": {
+			direction: "data_in",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("block"), "exclude_omnibox": types.BoolValue(true),
+			},
+		},
+		"data_in prompt duration under mode none is rejected": {
+			direction: "data_in",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, dataInPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("none"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"data_in prompt duration under warnAndAllow is rejected": {
+			direction: "data_in",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, dataInPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"data_in prompt duration under adminApproval is accepted": {
+			direction: "data_in",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, dataInPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+		},
+		"data_in prompt on the other action is rejected": {
+			direction: "data_in",
+			set: map[string]attr.Value{
+				"active": types.BoolValue(true), "action": types.StringValue("block"),
+				"user_prompt": objectWith(t, dataInPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused clipboard prompt",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			switch tc.direction {
+			case "data_out":
+				validateClipboardDataOut(ctx, objectWith(t, dataOutType.AttrTypes, tc.set), &diags)
+			case "data_in":
+				validateClipboardDataIn(ctx, objectWith(t, dataInType.AttrTypes, tc.set), &diags)
+			}
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateMaliciousFileProtectionDisabledSettings(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	controlTypes := dataControlTypesFor(t, "malicious_file_protection")
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"disable alone is accepted": {
+			set: map[string]attr.Value{"action": types.StringValue("disable")},
+		},
+		"disable with detection_action is rejected": {
+			set:        map[string]attr.Value{"action": types.StringValue("disable"), "detection_action": types.StringValue("detectOnly")},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+		"disable with provider is rejected": {
+			set:        map[string]attr.Value{"action": types.StringValue("disable"), "provider": types.StringValue("wildfire")},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+		"disable with scan_configuration_id is rejected": {
+			set:        map[string]attr.Value{"action": types.StringValue("disable"), "scan_configuration_id": types.StringValue("some-id")},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+		"disable with custom_dialog_text is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "custom_dialog_text": knownObject(t, controlTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateMaliciousFileProtection(ctx, dataControlsWith(t, "malicious_file_protection", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateScreenshotPrompt(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	userPromptType, ok := dataControlTypesFor(t, "screenshot")["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("screenshot.user_prompt is not an object")
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"prompt under block is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("block"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt",
+		},
+		"duration under warnAndAllow is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"duration under adminApproval is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateScreenshot(ctx, dataControlsWith(t, "screenshot", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateDataMaskingDisabledSettingsAndPrompt(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	userPromptType, ok := dataControlTypesFor(t, "webpage_data_masking")["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("webpage_data_masking.user_prompt is not an object")
+	}
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"disable alone is accepted": {
+			set: map[string]attr.Value{"action": types.StringValue("disable")},
+		},
+		"disable with mask_type is rejected": {
+			set:        map[string]attr.Value{"action": types.StringValue("disable"), "mask_type": types.StringValue("maskAll")},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+		"disable with visible_character_count is rejected": {
+			set:        map[string]attr.Value{"action": types.StringValue("disable"), "visible_character_count": types.StringValue("4")},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+		// The prompt is reported both as an unused setting and as an unused prompt.
+		"disable with a prompt is rejected twice": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 2, summary: "Unused prompt",
+		},
+		"enable with a prompt duration under warnAndAllow is rejected": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"enable with a prompt duration under adminApproval is accepted": {
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"),
+				"user_prompt": objectWith(t, userPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateDataMasking(ctx, dataControlsWith(t, "webpage_data_masking", tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
+	}
+}
+
+func TestValidateSimpleControlsDialogsPromptsAndSelectors(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	typingGuardTypes := dataControlTypesFor(t, "typing_guard")
+	typingGuardPromptType, ok := typingGuardTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("typing_guard.user_prompt is not an object")
+	}
+	livePageScanningTypes := dataControlTypesFor(t, "live_page_scanning")
+	printPromptType, ok := dataControlTypesFor(t, "print")["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("print.user_prompt is not an object")
+	}
+	selectorsType, ok := dataControlTypesFor(t, "web_user_interaction")["selectors"].(basetypes.ListType)
+	if !ok {
+		t.Fatal("web_user_interaction.selectors is not a list")
+	}
+	selectorTypes := gen.SelectorsValue{}.AttributeTypes(ctx)
+	selectorAttrs := make(map[string]attr.Value, len(selectorTypes))
+	for name, typ := range selectorTypes {
+		selectorAttrs[name] = nullOf(t, typ)
+	}
+	selectors := types.ListValueMust(selectorsType.ElemType, []attr.Value{gen.NewSelectorsValueMust(selectorTypes, selectorAttrs)})
+
+	cases := map[string]struct {
+		control    string
+		set        map[string]attr.Value
+		wantErrors int
+		summary    string
+	}{
+		"typing_guard disable with a dialog is rejected": {
+			control: "typing_guard",
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "custom_dialog_text": knownObject(t, typingGuardTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+		"typing_guard enable with a dialog is accepted": {
+			control: "typing_guard",
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "custom_dialog_text": knownObject(t, typingGuardTypes["custom_dialog_text"]),
+			},
+		},
+		"typing_guard prompt duration under warnAndAllow is rejected": {
+			control: "typing_guard",
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"),
+				"user_prompt": objectWith(t, typingGuardPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"typing_guard prompt duration under adminApproval is accepted": {
+			control: "typing_guard",
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"),
+				"user_prompt": objectWith(t, typingGuardPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+		},
+		"live_page_scanning disable with a dialog is rejected": {
+			control: "live_page_scanning",
+			set: map[string]attr.Value{
+				"action": types.StringValue("disable"), "custom_dialog_text": knownObject(t, livePageScanningTypes["custom_dialog_text"]),
+			},
+			wantErrors: 1, summary: "Unused control setting",
+		},
+		"live_page_scanning enable with a dialog is accepted": {
+			control: "live_page_scanning",
+			set: map[string]attr.Value{
+				"action": types.StringValue("enable"), "custom_dialog_text": knownObject(t, livePageScanningTypes["custom_dialog_text"]),
+			},
+		},
+		"print block with a prompt is rejected": {
+			control: "print",
+			set: map[string]attr.Value{
+				"action": types.StringValue("block"),
+				"user_prompt": objectWith(t, printPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt",
+		},
+		"print allow with a prompt duration under warnAndAllow is rejected": {
+			control: "print",
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, printPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("warnAndAllow"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+			wantErrors: 1, summary: "Unused prompt duration",
+		},
+		"print allow with a prompt duration under adminApproval is accepted": {
+			control: "print",
+			set: map[string]attr.Value{
+				"action": types.StringValue("allow"),
+				"user_prompt": objectWith(t, printPromptType.AttrTypes, map[string]attr.Value{
+					"mode": types.StringValue("adminApproval"), "duration_minutes": types.StringValue("60"),
+				}),
+			},
+		},
+		"web_user_interaction disable with selectors is rejected": {
+			control:    "web_user_interaction",
+			set:        map[string]attr.Value{"action": types.StringValue("disable"), "selectors": selectors},
+			wantErrors: 1, summary: "Unused selectors",
+		},
+		"web_user_interaction enable with selectors is accepted": {
+			control: "web_user_interaction",
+			set:     map[string]attr.Value{"action": types.StringValue("enable"), "selectors": selectors},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateSimpleControls(ctx, dataControlsWith(t, tc.control, tc.set), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+			if tc.wantErrors > 0 {
+				found := false
+				for _, e := range diags.Errors() {
+					if e.Summary() == tc.summary {
+						found = true
+					}
+				}
+				if !found {
+					t.Fatalf("no error with summary %q among %v", tc.summary, diags.Errors())
+				}
+			}
+		})
 	}
 }
