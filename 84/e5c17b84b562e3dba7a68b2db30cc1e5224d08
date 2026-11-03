@@ -1,0 +1,19 @@
+internal/provider/resources/customapplication/README.md
+  s_1a0ceed89d6cf5::t_f54ee559f997b5 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "84e5c17b84b562e3dba7a68b2db30cc1e5224d08",
+  "prompts": {},
+  "sessions": {
+    "s_1a0ceed89d6cf5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "46b8024c-3dc5-45e8-b1b6-484363f1ee8f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

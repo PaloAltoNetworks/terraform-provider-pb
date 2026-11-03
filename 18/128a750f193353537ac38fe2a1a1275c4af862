@@ -1,0 +1,21 @@
+poc/ordering/internal/policytree/read.go
+  s_b3fe1108e451dd::t_0b4d9cfac16f34 24-61,65,75,79-82,86,89,91,95,104,107,109-115,118-119,123,130,133,135-136,138,145,150,153,174
+poc/ordering/internal/policytree/read_test.go
+  s_b3fe1108e451dd::t_a35e8b63c44c61 31-32,36-37,52-55,57,66,72,77,82-83,85-87,90-94,139,147,151-152,155,159-187,193,200-201,204-207,230-234,238-244,278-287,297,307-342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "18128a750f193353537ac38fe2a1a1275c4af862",
+  "prompts": {},
+  "sessions": {
+    "s_b3fe1108e451dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3953bef4-795c-4b70-9b3a-74feb3025327",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+poc/ordering/examples/option-d/policy/main.tf
+  s_b3fe1108e451dd::t_23ce1a0e172fd8 9-16,19,31,33-34,37-39,41-42,46
+poc/ordering/examples/option-d/sections/main.tf
+  s_b3fe1108e451dd::t_23ce1a0e172fd8 5-7,9-12,19-20,22-23,28-29,31
+poc/ordering/examples/smoke/main.tf
+  s_b3fe1108e451dd::t_23ce1a0e172fd8 11-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "37472ce61da41c605bf7e910e508f5b08d2ccbe5",
+  "prompts": {},
+  "sessions": {
+    "s_b3fe1108e451dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3953bef4-795c-4b70-9b3a-74feb3025327",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

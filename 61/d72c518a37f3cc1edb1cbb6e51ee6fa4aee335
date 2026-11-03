@@ -1,0 +1,21 @@
+poc/ordering/docs/option-d.md
+  s_b3fe1108e451dd::t_8be12b6359ef8a 17-18,21-23,25-26,30,37-38,40-41,46,50-64,73,111-121,134-145,149,153,162,166,168,178-183,186-187,189,197,213-214,223,225-231,233,237,242-244,247-249,255-256
+poc/ordering/internal/writeretry/writeretry.go
+  s_b3fe1108e451dd::t_3a1f4f22393b94 5-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "61d72c518a37f3cc1edb1cbb6e51ee6fa4aee335",
+  "prompts": {},
+  "sessions": {
+    "s_b3fe1108e451dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3953bef4-795c-4b70-9b3a-74feb3025327",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
