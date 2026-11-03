@@ -73,7 +73,7 @@ TYPES = {
 #             probed.
 URLS_LIMIT = (
     " The per-application limit is configurable per tenant (default: 100, "
-    "maximum: 15000)."
+    "maximum: 5000)."
 )
 URLS_DESCRIPTIONS = {
     "custom": (
@@ -82,8 +82,7 @@ URLS_DESCRIPTIONS = {
         "wildcard (for example `*://example.com/*`). It does store each url "
         "lowercased and trimmed, with a `www.` host stored as plain and any query "
         "string or fragment dropped, so write it in that form: a url written any "
-        "other way reads back differently and the apply reports an inconsistent "
-        "result." + URLS_LIMIT
+        "other way is rejected at plan time." + URLS_LIMIT
     ),
     "private": (
         "URL patterns for the application. The server does not complete a partial "
@@ -101,6 +100,11 @@ def flattened_urls(type_name):
     return {
         "type": "array",
         "uniqueItems": True,
+        # UrlsInput's limits, which flattening would otherwise drop. The spec in
+        # this repo still says maxItems 15000; cloud-apps lowered it to 5000
+        # (TW-52588). Drop the override once apispec.yml is refreshed.
+        "minItems": 1,
+        "maxItems": 5000,
         "description": URLS_DESCRIPTIONS[type_name],
         "items": {"type": "string"},
     }

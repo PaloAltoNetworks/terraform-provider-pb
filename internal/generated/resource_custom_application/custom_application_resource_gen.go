@@ -55,9 +55,10 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 			"urls": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Required:            true,
-				Description:         "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way reads back differently and the apply reports an inconsistent result. The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
-				MarkdownDescription: "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way reads back differently and the apply reports an inconsistent result. The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
+				Description:         "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
+				MarkdownDescription: "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
 				Validators: []validator.List{
+					listvalidator.SizeBetween(1, 5000),
 					listvalidator.UniqueValues(),
 				},
 			},
