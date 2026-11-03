@@ -5,6 +5,7 @@ package customizationrule
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -1023,5 +1024,903 @@ func TestValidateControlsReportsAMismatchedControl(t *testing.T) {
 	validateControls(ctx, types.ObjectValueMust(ctlTypes, attrs), &diags)
 	if !diags.HasError() {
 		t.Fatal("expected an error for a control that does not match its generated type, got none")
+	}
+}
+
+// Each control is its own code now, so each check gets a violating case and a
+// passing case of its own; one control's tests no longer cover another's copy.
+
+func TestValidateModeGatedControls(t *testing.T) {
+	t.Parallel()
+
+	message := listOf(t, []map[string]attr.Value{{
+		"title": types.StringValue("t"), "description": types.StringValue("d"),
+	}}, "admin_messages", "messages")
+	sidebarShortcuts := listOf(t, []map[string]attr.Value{{}}, "sidebar", "shortcuts")
+	managedShortcuts := listOf(t, []map[string]attr.Value{{}}, "managed_shortcuts", "shortcuts")
+
+	cases := map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    []string
+	}{
+		"admin_messages enabled without messages": {"admin_messages", map[string]attr.Value{
+			"mode": types.StringValue("enabled"),
+		}, []string{"Missing messages"}},
+		"admin_messages enabled with messages": {"admin_messages", map[string]attr.Value{
+			"mode": types.StringValue("enabled"), "messages": message,
+		}, nil},
+		"admin_messages disabled with messages": {"admin_messages", map[string]attr.Value{
+			"mode": types.StringValue("disabled"), "messages": message,
+		}, []string{"Unused messages"}},
+		"admin_messages disabled alone": {"admin_messages", map[string]attr.Value{
+			"mode": types.StringValue("disabled"),
+		}, nil},
+
+		"sidebar disable with shortcuts": {"sidebar", map[string]attr.Value{
+			"action": types.StringValue("disable"), "shortcuts": sidebarShortcuts,
+		}, []string{"Unused shortcuts"}},
+		"sidebar enable with shortcuts": {"sidebar", map[string]attr.Value{
+			"action": types.StringValue("enable"), "shortcuts": sidebarShortcuts,
+		}, nil},
+		"sidebar disable alone": {"sidebar", map[string]attr.Value{
+			"action": types.StringValue("disable"),
+		}, nil},
+
+		"brand_color custom without color": {"brand_color", map[string]attr.Value{
+			"mode": types.StringValue("custom"),
+		}, []string{"Missing color"}},
+		"brand_color custom with color": {"brand_color", map[string]attr.Value{
+			"mode": types.StringValue("custom"), "color": types.StringValue("#102A43"),
+		}, nil},
+		"brand_color default with color": {"brand_color", map[string]attr.Value{
+			"mode": types.StringValue("default"), "color": types.StringValue("#102A43"),
+		}, []string{"Unused color"}},
+		"brand_color default alone": {"brand_color", map[string]attr.Value{
+			"mode": types.StringValue("default"),
+		}, nil},
+
+		"browser_icon setBrowserIcon without id": {"browser_icon", map[string]attr.Value{
+			"mode": types.StringValue("setBrowserIcon"),
+		}, []string{"Missing browser_icon_id"}},
+		"browser_icon setBrowserIcon with id": {"browser_icon", map[string]attr.Value{
+			"mode": types.StringValue("setBrowserIcon"), "browser_icon_id": types.StringValue("x"),
+		}, nil},
+		"browser_icon usePrismaBrowserIcon with id": {"browser_icon", map[string]attr.Value{
+			"mode": types.StringValue("usePrismaBrowserIcon"), "browser_icon_id": types.StringValue("x"),
+		}, []string{"Unused browser_icon_id"}},
+		"browser_icon usePrismaBrowserIcon alone": {"browser_icon", map[string]attr.Value{
+			"mode": types.StringValue("usePrismaBrowserIcon"),
+		}, nil},
+
+		"company_logo setCompanyLogo without id": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("setCompanyLogo"),
+		}, []string{"Missing company_logo_id"}},
+		"company_logo setCompanyLogo with id": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("setCompanyLogo"), "company_logo_id": types.StringValue("x"),
+		}, nil},
+		"company_logo noCompanyLogo with id": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("noCompanyLogo"), "company_logo_id": types.StringValue("x"),
+		}, []string{"Unused company_logo_id"}},
+		"company_logo noCompanyLogo alone": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("noCompanyLogo"),
+		}, nil},
+
+		"custom_browser_preferences enabled without preferences": {"custom_browser_preferences", map[string]attr.Value{
+			"mode": types.StringValue("enabled"),
+		}, []string{"Missing preferences"}},
+		"custom_browser_preferences disabled with preferences": {"custom_browser_preferences", map[string]attr.Value{
+			"mode": types.StringValue("disabled"), "preferences": types.StringValue(`{"a":1}`),
+		}, []string{"Unused preferences"}},
+		"custom_browser_preferences disabled alone": {"custom_browser_preferences", map[string]attr.Value{
+			"mode": types.StringValue("disabled"),
+		}, nil},
+
+		"custom_profile_preferences enabled without preferences": {"custom_profile_preferences", map[string]attr.Value{
+			"mode": types.StringValue("enabled"),
+		}, []string{"Missing preferences"}},
+		"custom_profile_preferences enabled with preferences": {"custom_profile_preferences", map[string]attr.Value{
+			"mode": types.StringValue("enabled"), "preferences": types.StringValue(`{"a":1}`),
+		}, nil},
+		"custom_profile_preferences disabled with preferences": {"custom_profile_preferences", map[string]attr.Value{
+			"mode": types.StringValue("disabled"), "preferences": types.StringValue(`{"a":1}`),
+		}, []string{"Unused preferences"}},
+		"custom_profile_preferences disabled alone": {"custom_profile_preferences", map[string]attr.Value{
+			"mode": types.StringValue("disabled"),
+		}, nil},
+
+		"home_page customUrl without url": {"home_page", map[string]attr.Value{
+			"mode": types.StringValue("customUrl"),
+		}, []string{"Missing custom_url"}},
+		"home_page customUrl with url": {"home_page", map[string]attr.Value{
+			"mode": types.StringValue("customUrl"), "custom_url": types.StringValue("https://e.com"),
+		}, nil},
+		"home_page default alone": {"home_page", map[string]attr.Value{
+			"mode": types.StringValue("default"),
+		}, nil},
+
+		"managed_shortcuts setShortcuts without shortcuts": {"managed_shortcuts", map[string]attr.Value{
+			"mode": types.StringValue("setShortcuts"),
+		}, []string{"Missing shortcuts"}},
+		"managed_shortcuts setShortcuts with shortcuts": {"managed_shortcuts", map[string]attr.Value{
+			"mode": types.StringValue("setShortcuts"), "shortcuts": managedShortcuts,
+		}, nil},
+		"managed_shortcuts noShortcuts with shortcuts": {"managed_shortcuts", map[string]attr.Value{
+			"mode": types.StringValue("noShortcuts"), "shortcuts": managedShortcuts,
+		}, []string{"Unused shortcuts"}},
+		"managed_shortcuts noShortcuts alone": {"managed_shortcuts", map[string]attr.Value{
+			"mode": types.StringValue("noShortcuts"),
+		}, nil},
+
+		"new_tab_page customUrl without url": {"new_tab_page", map[string]attr.Value{
+			"page_type": types.StringValue("customUrl"),
+		}, []string{"Missing custom_url"}},
+		"new_tab_page customUrl with url": {"new_tab_page", map[string]attr.Value{
+			"page_type": types.StringValue("customUrl"), "custom_url": types.StringValue("https://e.com"),
+		}, nil},
+		"new_tab_page default with url": {"new_tab_page", map[string]attr.Value{
+			"page_type": types.StringValue("default"), "custom_url": types.StringValue("https://e.com"),
+		}, []string{"Unused custom_url"}},
+		"new_tab_page default alone": {"new_tab_page", map[string]attr.Value{
+			"page_type": types.StringValue("default"),
+		}, nil},
+
+		"internal_network_detection disabled with host_detection": {"internal_network_detection", map[string]attr.Value{
+			"action": types.StringValue("disabled"),
+			"host_detection": sub(t, map[string]attr.Value{
+				"fqdn":                  types.StringValue("e.com"),
+				"expected_ip_addresses": types.ListValueMust(types.StringType, []attr.Value{types.StringValue("10.0.0.1")}),
+			}, "internal_network_detection", "host_detection"),
+		}, []string{"Unused host_detection"}},
+		"internal_network_detection disabled alone": {"internal_network_detection", map[string]attr.Value{
+			"action": types.StringValue("disabled"),
+		}, nil},
+
+		"profile_sync disabled with sync_types": {"profile_sync", map[string]attr.Value{
+			"mode":       types.StringValue("disabled"),
+			"sync_types": types.ListValueMust(types.StringType, []attr.Value{types.StringValue("bookmarks")}),
+		}, []string{"Unused sync setting"}},
+		"profile_sync disabled alone": {"profile_sync", map[string]attr.Value{
+			"mode": types.StringValue("disabled"),
+		}, nil},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateControls(context.Background(), oneControl(t, tc.control, tc.set), &diags)
+			got := []string{}
+			for _, e := range diags.Errors() {
+				got = append(got, e.Summary())
+			}
+			slices.Sort(got)
+			want := append([]string{}, tc.want...)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("errors = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestValidateRuleListControls(t *testing.T) {
+	t.Parallel()
+
+	origins := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("https://e.com")})
+	autoLaunchRule := listOf(t, []map[string]attr.Value{{
+		"protocol": types.StringValue("msteams"), "allowed_origins": origins,
+	}}, "auto_launch_external_applications", "rules")
+	certRule := listOf(t, []map[string]attr.Value{{
+		"url_patterns": origins,
+		"filter": sub(t, map[string]attr.Value{
+			"issuer": sub(t, map[string]attr.Value{"common_name": types.StringValue("c")},
+				"automatic_client_certificate_selection", "rules", "filter", "issuer"),
+		}, "automatic_client_certificate_selection", "rules", "filter"),
+	}}, "automatic_client_certificate_selection", "rules")
+	override := listOf(t, []map[string]attr.Value{{
+		"trigger": types.StringValue("Account Protection | Failed Login"), "title": types.StringValue("t"),
+	}}, "custom_texts", "overrides")
+	policy := listOf(t, []map[string]attr.Value{{
+		"policy": types.StringValue("X"), "value": types.StringValue("true"),
+	}}, "enterprise_browser_policies", "policies")
+
+	cases := map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    []string
+	}{
+		"auto launch bypassPrompt without rules": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("bypassPrompt"),
+		}, []string{"Missing rules"}},
+		"auto launch alwaysPromptUser with rules": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("alwaysPromptUser"), "rules": autoLaunchRule,
+		}, []string{"Unused rules"}},
+		"auto launch alwaysPromptUser alone": {"auto_launch_external_applications", map[string]attr.Value{
+			"action": types.StringValue("alwaysPromptUser"),
+		}, nil},
+
+		"cert selection enable without rules": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("enable"),
+		}, []string{"Missing rules"}},
+		"cert selection enable with rules": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("enable"), "rules": certRule,
+		}, nil},
+		"cert selection disable with rules": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("disable"), "rules": certRule,
+		}, []string{"Unused rules"}},
+		"cert selection disable alone": {"automatic_client_certificate_selection", map[string]attr.Value{
+			"action": types.StringValue("disable"),
+		}, nil},
+
+		"custom_texts customizeTexts without overrides": {"custom_texts", map[string]attr.Value{
+			"mode": types.StringValue("customizeTexts"),
+		}, []string{"Missing overrides"}},
+		"custom_texts customizeTexts with overrides": {"custom_texts", map[string]attr.Value{
+			"mode": types.StringValue("customizeTexts"), "overrides": override,
+		}, nil},
+		"custom_texts useDefaultTexts with overrides": {"custom_texts", map[string]attr.Value{
+			"mode": types.StringValue("useDefaultTexts"), "overrides": override,
+		}, []string{"Unused overrides"}},
+		"custom_texts useDefaultTexts alone": {"custom_texts", map[string]attr.Value{
+			"mode": types.StringValue("useDefaultTexts"),
+		}, nil},
+
+		"enterprise policies enabled without policies": {"enterprise_browser_policies", map[string]attr.Value{
+			"mode": types.StringValue("enabled"),
+		}, []string{"Missing policies"}},
+		"enterprise policies enabled with policies": {"enterprise_browser_policies", map[string]attr.Value{
+			"mode": types.StringValue("enabled"), "policies": policy,
+		}, nil},
+		"enterprise policies disabled with policies": {"enterprise_browser_policies", map[string]attr.Value{
+			"mode": types.StringValue("disabled"), "policies": policy,
+		}, []string{"Unused policies"}},
+		"enterprise policies disabled alone": {"enterprise_browser_policies", map[string]attr.Value{
+			"mode": types.StringValue("disabled"),
+		}, nil},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateControls(context.Background(), oneControl(t, tc.control, tc.set), &diags)
+			got := []string{}
+			for _, e := range diags.Errors() {
+				got = append(got, e.Summary())
+			}
+			slices.Sort(got)
+			want := append([]string{}, tc.want...)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("errors = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestValidateBackgroundImagePerMode(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    []string
+	}{
+		"defaultBackground alone": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("defaultBackground"),
+		}, nil},
+		"defaultBackground with background_image_id": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("defaultBackground"), "background_image_id": types.StringValue("x"),
+		}, []string{"Unused background setting"}},
+		"defaultBackground with background_color": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("defaultBackground"), "background_color": types.StringValue("#102A43"),
+		}, []string{"Unused background setting"}},
+		"defaultBackground with filter mode": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("defaultBackground"), "background_image_filter_mode": types.StringValue("custom"),
+		}, []string{"Unused background setting"}},
+		"defaultBackground with filter color": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("defaultBackground"), "background_image_filter_color": types.StringValue("#000000"),
+		}, []string{"Unused background setting"}},
+		"defaultBackground with filter opacity": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("defaultBackground"), "background_image_filter_opacity": types.StringValue("50"),
+		}, []string{"Unused background setting"}},
+
+		"setImage with image id": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setImage"), "background_image_id": types.StringValue("x"),
+		}, nil},
+		"setImage without image id": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setImage"),
+		}, []string{"Missing background setting"}},
+		"setImage with background_color": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setImage"), "background_image_id": types.StringValue("x"),
+			"background_color": types.StringValue("#102A43"),
+		}, []string{"Unused background setting"}},
+		"setImage custom filter complete": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setImage"), "background_image_id": types.StringValue("x"),
+			"background_image_filter_mode":    types.StringValue("custom"),
+			"background_image_filter_color":   types.StringValue("#000000"),
+			"background_image_filter_opacity": types.StringValue("50"),
+		}, nil},
+		"setImage custom filter without color": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setImage"), "background_image_id": types.StringValue("x"),
+			"background_image_filter_mode":    types.StringValue("custom"),
+			"background_image_filter_opacity": types.StringValue("50"),
+		}, []string{"Missing filter setting"}},
+		"setImage filter opacity without custom filter mode": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setImage"), "background_image_id": types.StringValue("x"),
+			"background_image_filter_opacity": types.StringValue("50"),
+		}, []string{"Unused filter setting"}},
+
+		"setFillColor with background_image_id": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setFillColor"), "background_color": types.StringValue("#102A43"),
+			"background_image_id": types.StringValue("x"),
+		}, []string{"Unused background setting"}},
+		"setFillColor with filter mode": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setFillColor"), "background_color": types.StringValue("#102A43"),
+			"background_image_filter_mode": types.StringValue("default"),
+		}, []string{"Unused background setting"}},
+		"setFillColor with filter opacity": {"background_image", map[string]attr.Value{
+			"mode": types.StringValue("setFillColor"), "background_color": types.StringValue("#102A43"),
+			"background_image_filter_opacity": types.StringValue("50"),
+		}, []string{"Unused background setting"}},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateControls(context.Background(), oneControl(t, tc.control, tc.set), &diags)
+			got := []string{}
+			for _, e := range diags.Errors() {
+				got = append(got, e.Summary())
+			}
+			slices.Sort(got)
+			want := append([]string{}, tc.want...)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("errors = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestValidateNoticeAndSearchProviderUnusedSettings(t *testing.T) {
+	t.Parallel()
+
+	cases := map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    []string
+	}{
+		"notice doNotShowNotice alone": {"custom_notice", map[string]attr.Value{
+			"action": types.StringValue("doNotShowNotice"),
+		}, nil},
+		"notice doNotShowNotice with frequency": {"custom_notice", map[string]attr.Value{
+			"action": types.StringValue("doNotShowNotice"), "frequency": types.StringValue("onlyOnce"),
+		}, []string{"Unused notice setting"}},
+		"notice doNotShowNotice with description": {"custom_notice", map[string]attr.Value{
+			"action": types.StringValue("doNotShowNotice"), "description": types.StringValue("d"),
+		}, []string{"Unused notice setting"}},
+
+		"search provider disable alone": {"default_search_provider", map[string]attr.Value{
+			"action": types.StringValue("disable"),
+		}, nil},
+		"search provider disable with provider_name": {"default_search_provider", map[string]attr.Value{
+			"action": types.StringValue("disable"), "provider_name": types.StringValue("Acme"),
+		}, []string{"Unused search setting"}},
+		"search provider disable with search_url": {"default_search_provider", map[string]attr.Value{
+			"action": types.StringValue("disable"), "search_url": types.StringValue("https://acme.test/?q={searchTerms}"),
+		}, []string{"Unused search setting"}},
+		"search provider built-in with search_url": {"default_search_provider", map[string]attr.Value{
+			"action": types.StringValue("enable"), "provider": types.StringValue("Google"),
+			"search_url": types.StringValue("https://acme.test/?q={searchTerms}"),
+		}, []string{"Unused custom provider setting"}},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateControls(context.Background(), oneControl(t, tc.control, tc.set), &diags)
+			got := []string{}
+			for _, e := range diags.Errors() {
+				got = append(got, e.Summary())
+			}
+			slices.Sort(got)
+			want := append([]string{}, tc.want...)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("errors = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+// Every mode forbids its own subset, and each forbidden field is its own check.
+func TestValidateDeploymentUpgradeForbiddenFieldsPerMode(t *testing.T) {
+	t.Parallel()
+
+	pinned := sub(t, map[string]attr.Value{
+		"mac": types.StringValue("1.0.0"), "windows": types.StringValue("1.0.0"),
+	}, "deployment_upgrade", "pinned_versions")
+	rollback := sub(t, map[string]attr.Value{
+		"mac": types.BoolValue(true), "windows": types.BoolValue(true),
+	}, "deployment_upgrade", "force_rollback")
+	days := types.Int64Value(7)
+	unused := []string{"Unused upgrade setting"}
+
+	cases := map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    []string
+	}{
+		"default with version delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("default"), "version_update_delay_days": days,
+		}, nil},
+		"default with major delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("default"), "major_release_delay_days": days,
+		}, unused},
+		"default with patch delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("default"), "patch_delay_days": days,
+		}, unused},
+		"default with pinned versions": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("default"), "pinned_versions": pinned,
+		}, unused},
+
+		"lts alone": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("lts"),
+		}, nil},
+		"lts with version delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("lts"), "version_update_delay_days": days,
+		}, unused},
+		"lts with pinned versions": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("lts"), "pinned_versions": pinned,
+		}, unused},
+		"lts with force_rollback": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("lts"), "force_rollback": rollback,
+		}, unused},
+
+		"pinned with force_rollback": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("pinned"), "pinned_versions": pinned, "force_rollback": rollback,
+		}, nil},
+		"pinned with version delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("pinned"), "pinned_versions": pinned, "version_update_delay_days": days,
+		}, unused},
+		"pinned with major delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("pinned"), "pinned_versions": pinned, "major_release_delay_days": days,
+		}, unused},
+		"pinned with patch delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("pinned"), "pinned_versions": pinned, "patch_delay_days": days,
+		}, unused},
+
+		"noUpdates alone": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"),
+		}, nil},
+		"noUpdates with version delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"), "version_update_delay_days": days,
+		}, unused},
+		"noUpdates with major delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"), "major_release_delay_days": days,
+		}, unused},
+		"noUpdates with patch delay": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"), "patch_delay_days": days,
+		}, unused},
+		"noUpdates with pinned versions": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"), "pinned_versions": pinned,
+		}, unused},
+		"noUpdates with force_rollback": {"deployment_upgrade", map[string]attr.Value{
+			"mode": types.StringValue("noUpdates"), "force_rollback": rollback,
+		}, unused},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateControls(context.Background(), oneControl(t, tc.control, tc.set), &diags)
+			got := []string{}
+			for _, e := range diags.Errors() {
+				got = append(got, e.Summary())
+			}
+			slices.Sort(got)
+			want := append([]string{}, tc.want...)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("errors = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+// Each of the eight steps is written out separately, so each is tested separately.
+func TestValidateOnboardingWizardEachStep(t *testing.T) {
+	t.Parallel()
+
+	// Every step present with enabled set, welcome on, so a passing case shows something.
+	welcomeOn := sub(t, map[string]attr.Value{"enabled": types.BoolValue(true)}, "onboarding_wizard", "steps", "welcome")
+	welcomeWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "welcome")
+	customizeOff := sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)}, "onboarding_wizard", "steps", "customize")
+	customizeWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "customize")
+	importStepOn := sub(t, map[string]attr.Value{"enabled": types.BoolValue(true)}, "onboarding_wizard", "steps", "import")
+	importStepOff := sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)}, "onboarding_wizard", "steps", "import")
+	importStepWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "import")
+	policyOn := sub(t, map[string]attr.Value{"enabled": types.BoolValue(true)}, "onboarding_wizard", "steps", "policy")
+	policyOff := sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)}, "onboarding_wizard", "steps", "policy")
+	policyWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "policy")
+	extensionOn := sub(t, map[string]attr.Value{"enabled": types.BoolValue(true)}, "onboarding_wizard", "steps", "extension")
+	extensionOff := sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)}, "onboarding_wizard", "steps", "extension")
+	extensionWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "extension")
+	restrictionOn := sub(t, map[string]attr.Value{"enabled": types.BoolValue(true)}, "onboarding_wizard", "steps", "restriction")
+	restrictionOff := sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)}, "onboarding_wizard", "steps", "restriction")
+	restrictionWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "restriction")
+	mobileOn := sub(t, map[string]attr.Value{"enabled": types.BoolValue(true)}, "onboarding_wizard", "steps", "mobile")
+	mobileOff := sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)}, "onboarding_wizard", "steps", "mobile")
+	mobileWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "mobile")
+	passwordManagerOn := sub(t, map[string]attr.Value{"enabled": types.BoolValue(true)}, "onboarding_wizard", "steps", "password_manager")
+	passwordManagerOff := sub(t, map[string]attr.Value{"enabled": types.BoolValue(false)}, "onboarding_wizard", "steps", "password_manager")
+	passwordManagerWithoutEnabled := sub(t, map[string]attr.Value{}, "onboarding_wizard", "steps", "password_manager")
+	welcomeWithLinkWithoutLabel := sub(t, map[string]attr.Value{
+		"enabled": types.BoolValue(true),
+		"link":    sub(t, map[string]attr.Value{"url": types.StringValue("https://e.com")}, "onboarding_wizard", "steps", "welcome", "link"),
+	}, "onboarding_wizard", "steps", "welcome")
+	welcomeWithCompleteLink := sub(t, map[string]attr.Value{
+		"enabled": types.BoolValue(true),
+		"link":    sub(t, map[string]attr.Value{"label": types.StringValue("Docs"), "url": types.StringValue("https://e.com")}, "onboarding_wizard", "steps", "welcome", "link"),
+	}, "onboarding_wizard", "steps", "welcome")
+
+	cases := map[string]struct {
+		control string
+		set     map[string]attr.Value
+		want    []string
+	}{
+		"welcome missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"welcome without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeWithoutEnabled,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"welcome with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"customize missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"customize without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeWithoutEnabled,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"customize with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"import missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"import without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepWithoutEnabled,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"import with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOn,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"policy missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"policy without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyWithoutEnabled,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"policy with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOn,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"extension missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"extension without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionWithoutEnabled,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"extension with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOn,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"restriction missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"restriction without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionWithoutEnabled,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"restriction with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOn,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"mobile missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"mobile without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileWithoutEnabled,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"mobile with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOn,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"password_manager missing": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":     welcomeOn,
+				"customize":   customizeOff,
+				"import":      importStepOff,
+				"policy":      policyOff,
+				"extension":   extensionOff,
+				"restriction": restrictionOff,
+				"mobile":      mobileOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step"}},
+		"password_manager without enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerWithoutEnabled,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing step setting"}},
+		"password_manager with enabled": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeOn,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOn,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+		"welcome link without label": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeWithLinkWithoutLabel,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, []string{"Missing link setting"}},
+		"welcome link complete": {"onboarding_wizard", map[string]attr.Value{
+			"enabled": types.BoolValue(true),
+			"steps": sub(t, map[string]attr.Value{
+				"welcome":          welcomeWithCompleteLink,
+				"customize":        customizeOff,
+				"import":           importStepOff,
+				"policy":           policyOff,
+				"extension":        extensionOff,
+				"restriction":      restrictionOff,
+				"mobile":           mobileOff,
+				"password_manager": passwordManagerOff,
+			}, "onboarding_wizard", "steps"),
+		}, nil},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateControls(context.Background(), oneControl(t, tc.control, tc.set), &diags)
+			got := []string{}
+			for _, e := range diags.Errors() {
+				got = append(got, e.Summary())
+			}
+			slices.Sort(got)
+			want := append([]string{}, tc.want...)
+			slices.Sort(want)
+			if !slices.Equal(got, want) {
+				t.Errorf("errors = %q, want %q", got, want)
+			}
+		})
 	}
 }
