@@ -5,6 +5,7 @@ package devicegroup
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -86,7 +87,10 @@ func keepEmptyLists(ctx context.Context, apiObj, current basetypes.ObjectValue, 
 	if err == nil {
 		var v attr.Value
 		if v, err = apiObj.Type(ctx).ValueFromTerraform(ctx, apiRaw); err == nil {
-			return v.(basetypes.ObjectValue)
+			if obj, ok := v.(basetypes.ObjectValue); ok {
+				return obj
+			}
+			err = fmt.Errorf("got %T, want an object", v)
 		}
 	}
 	diags.AddError("Keeping configured empty lists", err.Error())
