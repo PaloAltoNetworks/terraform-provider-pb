@@ -1,0 +1,26 @@
+poc/ordering/internal/provider/provider.go
+  s_b3fe1108e451dd::t_52557e624dcdd7 4-5
+poc/ordering/internal/provider/helpers_test.go
+  s_b3fe1108e451dd::t_57c58a5d8118e8 28-32,36-43
+  s_b3fe1108e451dd::t_2503ca56503320 154
+  s_b3fe1108e451dd::t_1f270e9db6d878 8
+  s_b3fe1108e451dd::t_f470c491e6c860 10
+  s_b3fe1108e451dd::t_220d606655b273 163-182
+  s_b3fe1108e451dd::t_bfbb56e564d91e 33-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "9482df1495630dd6ffb246d80130785aac1546d4",
+  "prompts": {},
+  "sessions": {
+    "s_b3fe1108e451dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3953bef4-795c-4b70-9b3a-74feb3025327",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

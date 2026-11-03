@@ -1,0 +1,21 @@
+poc/ordering/cmd/pocctl/main_test.go
+  s_b3fe1108e451dd::t_0d53e07fdf0b1b 1-99
+poc/ordering/cmd/pocctl/main.go
+  s_b3fe1108e451dd::t_b48a8a683747ce 21,28-39,62,84-87,96,103,142-143,145,152-153,156-158,160-164,170,176,178,182,191,200,208-222,224,227-228,232-236,238-245,248
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "56a81d24bd8f96c74a33809e3d27622611ba39c3",
+  "prompts": {},
+  "sessions": {
+    "s_b3fe1108e451dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3953bef4-795c-4b70-9b3a-74feb3025327",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
