@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_access_and_data_rule"
@@ -26,7 +25,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	m.Mode = types.StringValue(api.Mode)
 	m.Applications = applicationsState(ctx, api.Applications, diags)
 	m.Description = core.StringOrNull(api.Description) // convert "" to null
-	m.AuthenticationState = authenticateStateTerraformState(api.AuthenticationState)
+	m.AuthenticationState = core.StringOrNull(api.AuthenticationState)
 	m.Tracking = trackingState(ctx, api.Tracking, diags)
 	m.Scope = scopeState(ctx, api.Scope, diags)
 	m.LoginControls = loginControlsState(ctx, api.LoginControls, diags)
@@ -57,15 +56,6 @@ func applicationsState(ctx context.Context, apiValue *ApplicationsAPI, diags *di
 	stateValue, d := gen.NewApplicationsValue(attrTypes, obj.Attributes())
 	diags.Append(d...)
 	return stateValue
-}
-
-// Absence is how the API encodes "authenticated". Works only while the
-// attribute stays Computed and this always returns a value.
-func authenticateStateTerraformState(apiValue *string) basetypes.StringValue {
-	if authenticationState := core.StringOrNull(apiValue); !authenticationState.IsNull() {
-		return authenticationState
-	}
-	return types.StringValue("authenticated")
 }
 
 // The tfsdk tags in types.go carry the mapping; NewAccessValue puts the plain
@@ -143,7 +133,7 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 		Name:                types.StringValue(api.Name),
 		Mode:                types.StringValue(api.Mode),
 		Description:         core.StringOrNull(api.Description),
-		AuthenticationState: authenticateStateTerraformState(api.AuthenticationState),
+		AuthenticationState: core.StringOrNull(api.AuthenticationState),
 	}
 
 	m.Access = dataSourceAccessState(ctx, api.Access, diags)

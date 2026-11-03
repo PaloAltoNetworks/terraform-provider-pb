@@ -20,6 +20,10 @@ func Schema(ctx context.Context) schema.Schema {
 
 	// TODO: core.Optional for attributes that must be clearable.
 
+	// State reads an empty description as null, so "" would not match the
+	// configuration after apply.
+	core.RejectEmpty(&s, "description")
+
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")

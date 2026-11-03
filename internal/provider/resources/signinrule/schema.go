@@ -26,6 +26,10 @@ func Schema(ctx context.Context) schema.Schema {
 	// StateFromAPI already normalises the API's "" back to null.
 	core.Optional(&s, "description")
 
+	// State reads an empty description as null, so "" would not match the
+	// configuration after apply.
+	core.RejectEmpty(&s, "description")
+
 	// id only, and deliberately not priority. The server reassigns priority
 	// whenever the rule moves, so anchoring it to prior state plans a stale
 	// value that the apply then contradicts ("inconsistent result after

@@ -64,18 +64,18 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 					check("name", knownvalue.StringExact(name)),
 					check("mode", knownvalue.StringExact("active")),
 					check("description", knownvalue.StringExact("first")),
-					// Never configured; reconstructed from an absent field.
-					check("authentication_state", knownvalue.StringExact("authenticated")),
+					// Never configured, and absent from the read.
+					check("authentication_state", knownvalue.Null()),
 					// Verbatim, not normalised: the provider sends strict_mode.
 					check("applications.saas.specific.urls",
 						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("*://example.com/*")})),
 					check("data_controls.camera.action", knownvalue.StringExact("block")),
 					// Unconfigured: the API fills every dimension with "any".
 					check("scope", emptyScope()),
-					// Never configured. The API returns mfaRequired only when
-					// true, and the schema default makes the plan hold false.
+					// Never configured, and the API returns mfaRequired only
+					// when true.
 					check("data_controls.file_protection.file_download.before_download.mfa_required",
-						knownvalue.Bool(false)),
+						knownvalue.Null()),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
@@ -614,9 +614,9 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 				check("data_controls.webpage_watermarking", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_type_filter", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_size_limit", knownvalue.Null()),
-				// Never configured: absent from the read, false in the plan.
+				// Never configured: absent from the read.
 				check("data_controls.file_protection.file_download.before_download.mfa_required",
-					knownvalue.Bool(false)),
+					knownvalue.Null()),
 				check("data_controls.file_protection.file_download.before_download.user_prompt.mode",
 					knownvalue.StringExact("adminApproval")),
 			),
@@ -649,13 +649,12 @@ func TestAccAccessAndDataRule_loginControls(t *testing.T) {
       action             = "blockSpecificDomains"
       domains            = ["@corp.example"]
       mfa_required       = true
-      account_protection = false
       custom_dialog_text = {
         title         = "No form login"
         external_link = { label = "Why", url = "https://example.com/why" }
       }
     }
-    passkey_login = { action = "allow", mfa_required = false }
+    passkey_login = { action = "allow" }
     idp_login = {
       action      = "allowSpecific"
       providers   = ["okta.com"]
@@ -750,13 +749,12 @@ func TestAccAccessAndDataRule_preLogin(t *testing.T) {
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
-			// Switching back: the API stops reporting it.
+			// Switching back is omitting it: a PUT without authenticationState
+			// makes the rule authenticated again, and the API stops reporting it.
 			{
-				Config: configRule(name, `
-  authentication_state = "authenticated"
-`),
+				Config: configRule(name, ``),
 				ConfigStateChecks: []statecheck.StateCheck{
-					check("authentication_state", knownvalue.StringExact("authenticated")),
+					check("authentication_state", knownvalue.Null()),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},

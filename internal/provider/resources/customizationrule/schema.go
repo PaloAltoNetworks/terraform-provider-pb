@@ -33,6 +33,20 @@ func Schema(ctx context.Context) schema.Schema {
 		"controls.new_tab_page.custom_url",
 	)
 
+	// Each of these would not match the configuration after apply: the API
+	// stores them as unset or trimmed, and state reads an empty description as
+	// null. Measured on staging.
+	core.RejectEmpty(&s,
+		"description",
+		"controls.custom_texts.overrides.title",
+		"controls.custom_texts.overrides.description",
+	)
+	core.RejectFalse(&s, "controls.internal_network_detection.agent_detection")
+	core.RejectUntrimmed(&s,
+		"controls.managed_shortcuts.shortcuts.name",
+		"controls.sidebar.shortcuts.name",
+	)
+
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")

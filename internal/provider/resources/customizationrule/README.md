@@ -86,10 +86,9 @@ on) were never reached, so nothing is known about them either way.
 ### One boolean is reported only when false is omitted
 
 `internal_network_detection.agent_detection` sent as `false` comes back with
-the key absent; sent as `true` it is echoed. That needs reconstructing at
-decode — the `falsebooleans.go` approach from `access_and_data_rule` — or the
-apply fails with `was cty.False, but now null`. It is a decode fixup, not a
-schema change.
+the key absent; sent as `true` it is echoed. Omitting it means the same as
+`false`, so `schema.go` rejects `false` with `core.RejectFalse` rather than
+reconstructing it at decode.
 
 ### The delay days are an enum
 

@@ -67,12 +67,13 @@ later as a conversion that silently drops the value.
 
 ## Where fixups go
 
-Decode-time compensation is behaviour, so it lives in its own file:
+A decode-time fixup is only for a difference in **shape**: the API returns the
+same information in a different structure from the one it accepts. It is
+behaviour, so it lives in its own file:
 
-- `falsebooleans.go` — `UnmarshalJSON` restoring booleans the API omits when
-  false. Without it, every apply fails `was cty.False, but now null`.
-- `dlpprofile.go` — folds a read-expanded `{id, name}` object back into the
-  id-only attribute the schema exposes.
+- `dlpprofile.go` folds a read-expanded `{id, name}` object back into the id-only
+  attribute the schema exposes.
+- `shared/entityrefs.go` collapses read-expanded `{id, name}` lists back to ids.
 
 Both follow the same shape:
 
@@ -89,8 +90,17 @@ func (d *DataControls) UnmarshalJSON(b []byte) error {
 }
 ```
 
-Compensate at the decode boundary, not in `state.go`. State writing should see
-a complete struct and do nothing clever, which is what keeps it reflectable.
+Fix up at the decode boundary, not in `state.go`. State writing should see a
+complete struct and do nothing clever, which is what keeps it reflectable.
+
+### Not for normalized values
+
+Do not use a fixup, or copy the configured value over the response in
+`state.go`, to hide a value the API **normalizes**. Normalizing means the API
+stores something other than what it was sent: `false` comes back absent, `""`
+comes back null, `"Example.com"` comes back `"example.com"`. Reject the value
+that is not normalized at plan time instead. `implement-resource-validations`
+covers how.
 
 ## Checklist
 
@@ -100,5 +110,6 @@ a complete struct and do nothing clever, which is what keeps it reflectable.
 - [ ] Scalar types match the spec's declared types
 - [ ] Read/write split only where cloud-apps shows a real difference
 - [ ] `types.go` contains no functions
+- [ ] Fixups only for shape differences; normalized values are rejected by validation
 - [ ] A unit test per fixup, going through `json.Unmarshal` — a Go literal never
       calls `UnmarshalJSON`

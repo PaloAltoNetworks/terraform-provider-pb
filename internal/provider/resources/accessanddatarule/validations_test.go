@@ -5,10 +5,12 @@ package accessanddatarule
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -446,6 +448,24 @@ func TestValidateConfig(t *testing.T) {
 		}
 	})
 
+	t.Run("authentication_state authenticated", func(t *testing.T) {
+		t.Parallel()
+		diags := run(t, map[string]tftypes.Value{"authentication_state": tftypes.NewValue(tftypes.String, "authenticated")})
+		if errorCount(diags) != 1 || diags.Errors()[0].Summary() != "Value stored as unset" {
+			t.Fatalf("errors = %v, want one \"Value stored as unset\"", diags.Errors())
+		}
+	})
+
+	t.Run("authentication_state unauthenticated", func(t *testing.T) {
+		t.Parallel()
+		diags := run(t, map[string]tftypes.Value{"authentication_state": tftypes.NewValue(tftypes.String, "unauthenticated")})
+		for _, e := range diags.Errors() {
+			if e.Summary() == "Value stored as unset" {
+				t.Fatalf("unauthenticated rejected: %v", e)
+			}
+		}
+	})
+
 	t.Run("empty login_controls", func(t *testing.T) {
 		t.Parallel()
 		diags := run(t, map[string]tftypes.Value{"login_controls": emptyBlock(t, "login_controls")})
@@ -582,10 +602,12 @@ func TestValidateApplicationSegmentsManualConnection(t *testing.T) {
 		applications basetypes.ObjectValue
 		wantErrors   int
 	}{
-		"manual connection with no access":  {applications: nonWeb("none", types.BoolValue(true)), wantErrors: 1},
-		"manual connection with any access": {applications: nonWeb("any", types.BoolValue(true))},
-		"no manual connection":              {applications: nonWeb("none", types.BoolValue(false))},
-		"unknown manual connection":         {applications: nonWeb("none", types.BoolUnknown())},
+		"manual connection with no access":    {applications: nonWeb("none", types.BoolValue(true)), wantErrors: 1},
+		"manual connection with any access":   {applications: nonWeb("any", types.BoolValue(true))},
+		"false manual connection, no access":  {applications: nonWeb("none", types.BoolValue(false)), wantErrors: 1},
+		"false manual connection, any access": {applications: nonWeb("any", types.BoolValue(false))},
+		"omitted manual connection":           {applications: nonWeb("none", types.BoolNull())},
+		"unknown manual connection":           {applications: nonWeb("none", types.BoolUnknown())},
 	}
 
 	for name, tc := range cases {
@@ -720,7 +742,7 @@ func TestValidateAccessCustomLabel(t *testing.T) {
 	}
 }
 
-func TestValidateAccessAutoRedirectToPrismaBrowser(t *testing.T) {
+func TestValidateAccessOpenInPrismaBrowser(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	browserTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx)
@@ -741,7 +763,8 @@ func TestValidateAccessAutoRedirectToPrismaBrowser(t *testing.T) {
 	}{
 		"auto without redirect": {access(types.BoolValue(false), types.BoolValue(true)), 1},
 		"auto with redirect":    {access(types.BoolValue(true), types.BoolValue(true)), 0},
-		"neither":               {access(types.BoolValue(false), types.BoolValue(false)), 0},
+		"redirect only":         {access(types.BoolValue(true), types.BoolValue(false)), 0},
+		"neither":               {access(types.BoolValue(false), types.BoolValue(false)), 1},
 		"unknown redirect":      {access(types.BoolUnknown(), types.BoolValue(true)), 0},
 	}
 
@@ -859,6 +882,16 @@ func TestValidateTrackingNeedsGenAiPromptControl(t *testing.T) {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
 		})
+	}
+
+	// The API rejects false without the control too.
+	off := trackingWith(t, map[string]attr.Value{
+		"log_level": types.StringValue("on"), "should_log_gen_ai_prompt": types.BoolValue(false),
+	})
+	var diags diag.Diagnostics
+	validateTracking(off, types.ObjectNull(dcTypes), allow, &diags)
+	if errorCount(diags) != 1 {
+		t.Fatalf("false without gen_aiprompt: errors = %v, want one", diags.Errors())
 	}
 }
 
@@ -1484,6 +1517,10 @@ func TestValidateClipboard(t *testing.T) {
 				"data_out": side(map[string]attr.Value{"active": types.BoolValue(false)}),
 				"data_in":  side(map[string]attr.Value{"active": types.BoolValue(false)}),
 			},
+			wantErrors: 2, // each inactive direction is stored as unset
+		},
+		"empty clipboard": {
+			set:        map[string]attr.Value{},
 			wantErrors: 1,
 		},
 		"inactive but configured": {
@@ -1492,7 +1529,7 @@ func TestValidateClipboard(t *testing.T) {
 					"active": types.BoolValue(false), "action": types.StringValue("block"),
 				}),
 			},
-			wantErrors: 2, // the stray action, and nothing active
+			wantErrors: 1, // the inactive direction is stored as unset
 		},
 		"active without an action": {
 			set:        map[string]attr.Value{"data_out": side(map[string]attr.Value{"active": types.BoolValue(true)})},
@@ -1910,6 +1947,37 @@ func TestValidateFileDirection(t *testing.T) {
 			"file_download": objectWith(t, dlType.AttrTypes, set),
 		})
 	}
+	nestedType := func(name string) map[string]attr.Type {
+		o, ok := dlType.AttrTypes[name].(basetypes.ObjectType)
+		if !ok {
+			t.Fatalf("%s is not an object", name)
+		}
+		return o.AttrTypes
+	}
+	hashes := func(h string) attr.Value {
+		return objectWith(t, nestedType("file_sha256filter"), map[string]attr.Value{
+			"operator": types.StringValue("in"),
+			"hashes":   types.ListValueMust(types.StringType, []attr.Value{types.StringValue(h)}),
+		})
+	}
+	size := func(value int64, unit string) attr.Value {
+		return objectWith(t, nestedType("file_size_limit"), map[string]attr.Value{
+			"operator": types.StringValue("lessThan"), "value": types.Int64Value(value), "unit": types.StringValue(unit),
+		})
+	}
+	extensions := func(e ...string) attr.Value {
+		values := make([]attr.Value, 0, len(e))
+		for _, x := range e {
+			values = append(values, types.StringValue(x))
+		}
+		return objectWith(t, nestedType("file_type_filter"), map[string]attr.Value{
+			"operator": types.StringValue("in"), "custom_extensions": types.ListValueMust(types.StringType, values),
+		})
+	}
+	allow := func(name string, v attr.Value) basetypes.ObjectValue {
+		return download(map[string]attr.Value{"action": types.StringValue("allow"), name: v})
+	}
+	const hash = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
 
 	cases := map[string]struct {
 		fileProtection basetypes.ObjectValue
@@ -1958,6 +2026,21 @@ func TestValidateFileDirection(t *testing.T) {
 				"custom_dialog_text": knownObject(t, dlType.AttrTypes["custom_dialog_text"]),
 			}),
 		},
+		"prompt with mode none": {
+			fileProtection: download(map[string]attr.Value{
+				"action": types.StringValue("allow"), "before_download": withPrompt("none"),
+			}),
+			wantErrors: 1,
+		},
+		"lowercase hash":                    {fileProtection: allow("file_sha256filter", hashes(hash))},
+		"uppercase hash":                    {fileProtection: allow("file_sha256filter", hashes(strings.ToUpper(hash))), wantErrors: 1},
+		"size in its largest unit":          {fileProtection: allow("file_size_limit", size(1, "MB"))},
+		"size not divisible":                {fileProtection: allow("file_size_limit", size(1536, "KB"))},
+		"size convertible to a larger unit": {fileProtection: allow("file_size_limit", size(1024, "KB")), wantErrors: 1},
+		"size convertible two units up":     {fileProtection: allow("file_size_limit", size(1048576, "B")), wantErrors: 1},
+		"size in GB":                        {fileProtection: allow("file_size_limit", size(2048, "GB"))},
+		"own extension":                     {fileProtection: allow("file_type_filter", extensions("xyz"))},
+		"predefined type as an extension":   {fileProtection: allow("file_type_filter", extensions("xyz", "word")), wantErrors: 1},
 	}
 
 	for name, tc := range cases {
@@ -1967,6 +2050,64 @@ func TestValidateFileDirection(t *testing.T) {
 			validateFileDirection(tc.fileProtection, "file_download", "before_download", &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidateURLs(t *testing.T) {
+	t.Parallel()
+	at := path.Root("applications").AtName("saas").AtName("specific").AtName("urls")
+
+	cases := map[string]struct {
+		url       string
+		wantError bool
+	}{
+		"normalized":        {url: "*://example.com/*"},
+		"uppercase host":    {url: "*://Example.COM/*", wantError: true},
+		"uppercase path":    {url: "https://example.com/Path", wantError: true},
+		"www host":          {url: "*://www.example.org/*", wantError: true},
+		"www in the path":   {url: "https://example.org/www.html"},
+		"surrounding space": {url: " https://example.com/", wantError: true},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var diags diag.Diagnostics
+			validateURLs(types.ListValueMust(types.StringType, []attr.Value{types.StringValue(tc.url)}), at, &diags)
+			if got := diags.HasError(); got != tc.wantError {
+				t.Fatalf("error = %v, want %v: %v", got, tc.wantError, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestValidatePrintPromptModeNone(t *testing.T) {
+	t.Parallel()
+	attrTypes := dataControlTypes()
+	printType, ok := attrTypes["print"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("print is not an object")
+	}
+	promptType, ok := printType.AttrTypes["user_prompt"].(basetypes.ObjectType)
+	if !ok {
+		t.Fatal("print.user_prompt is not an object")
+	}
+
+	for mode, wantErrors := range map[string]int{"none": 1, "warnAndAllow": 0} {
+		t.Run(mode, func(t *testing.T) {
+			t.Parallel()
+			dataControls := objectWith(t, attrTypes, map[string]attr.Value{
+				"print": objectWith(t, printType.AttrTypes, map[string]attr.Value{
+					"action":      types.StringValue("allow"),
+					"user_prompt": objectWith(t, promptType.AttrTypes, map[string]attr.Value{"mode": types.StringValue(mode)}),
+				}),
+			})
+			var diags diag.Diagnostics
+			validateSimpleControls(dataControls, &diags)
+			if got := errorCount(diags); got != wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, wantErrors, diags.Errors())
 			}
 		})
 	}

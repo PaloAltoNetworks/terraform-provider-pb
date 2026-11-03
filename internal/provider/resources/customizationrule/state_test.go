@@ -22,7 +22,7 @@ import (
 //
 // Note what is *not* here: internalNetworkDetection has no agentDetection,
 // even though the rule was created with agentDetection=false. The API returns
-// that one only when true, which is what falsebooleans.go compensates for.
+// that one only when true; schema.go now rejects false in configuration.
 const recordedResponse = `{
   "controls": {
     "extensionForceInstall": {
@@ -216,10 +216,10 @@ func TestStateFromAPI(t *testing.T) {
 		t.Errorf("steps has %d attributes, want 8", len(steps))
 	}
 
-	// falsebooleans.go: absent from the response, false in state.
+	// Absent from the response stays null: schema.go rejects false in config.
 	ind := nested(t, m.Controls, "internal_network_detection")
-	if got := ind["agent_detection"]; !got.Equal(types.BoolValue(false)) {
-		t.Errorf("internal_network_detection.agent_detection = %v, want false restored at decode", got)
+	if got := ind["agent_detection"]; !got.IsNull() {
+		t.Errorf("internal_network_detection.agent_detection = %v, want null", got)
 	}
 
 	// A list of objects.

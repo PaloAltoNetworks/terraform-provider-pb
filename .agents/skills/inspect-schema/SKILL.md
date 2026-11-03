@@ -99,11 +99,11 @@ Reading the handler answers question 1. Probe only to confirm a reading you are
 unsure of, or to catch these two, which the handler alone will not tell you:
 
 **Which booleans vanish when false.** Set every boolean true, read back; then
-false, read back. One that disappears is reported only when true, and the
-absence has to be reconstructed at decode or every apply fails with
-`was cty.False, but now null`. This is a **decode-time fixup**
-(`falsebooleans.go`), not a schema change — it is not an answer to either
-question, so note it in the task file rather than reporting it.
+false, read back. One that disappears is reported only when true, and every
+apply that sets it to false fails with `was cty.False, but now null`. If
+omitting it also comes back absent, reject `false` with `core.RejectFalse` (see
+`implement-resource-validations`). It is not an answer to either question, so
+note it in the task file rather than reporting it.
 
 **Whether the control is reachable at all.** A 4xx on every write is a
 question-2 answer.

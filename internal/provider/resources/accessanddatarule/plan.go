@@ -17,13 +17,6 @@ import (
 // (core.Optional strips Computed, and this would put the old value back), and
 // rewrite the body for any attribute the API normalises rather than stores.
 
-func getAuthenticationStatePlan(plan, state types.String) types.String {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
-	}
-	return plan
-}
-
 func getDescriptionPlan(plan, state types.String) types.String {
 	if plan.IsUnknown() || plan.IsNull() {
 		return state

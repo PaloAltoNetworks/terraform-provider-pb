@@ -20,5 +20,9 @@ func Schema(ctx context.Context) schema.Schema {
 	// it whenever anything above the section moves.
 	core.UseStateForUnknown(&s, "id")
 
+	// The API trims name on update (not on create), so untrimmed would not
+	// match the configuration after the next rename. Measured on staging.
+	core.RejectUntrimmed(&s, "name")
+
 	return s
 }

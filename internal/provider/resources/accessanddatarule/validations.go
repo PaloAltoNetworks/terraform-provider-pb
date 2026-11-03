@@ -5,6 +5,7 @@ package accessanddatarule
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -42,6 +43,12 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	// The API stores "authenticated" as unset; omitting it means the same.
+	if s, known := knownString(config.AuthenticationState); known && s == "authenticated" {
+		storedAsUnset(path.Root("authentication_state"), `authentication_state = "authenticated"`,
+			"authentication_state", &resp.Diagnostics)
 	}
 
 	scope, d := config.Scope.ToObjectValue(ctx)
@@ -270,14 +277,21 @@ func validateApplicationSegments(applications basetypes.ObjectValue, diags *diag
 					"apply to the named applications, or remove the specific block.")
 		}
 
+		if name == "saas" {
+			if specific, ok := nested(segment, "specific"); ok {
+				validateURLs(specific.Attributes()["urls"], at.AtName("specific").AtName("urls"), diags)
+			}
+		}
 		if name != "non_web" {
 			continue
 		}
-		if mode == "none" && isTrue(attrs["allow_manual_connection"]) {
+		// false as well as true: the API drops the field under "none", so either
+		// value would come back null and fail the apply.
+		if mode == "none" && isSet(attrs["allow_manual_connection"]) {
 			diags.AddAttributeError(at.AtName("allow_manual_connection"),
 				"Manual connection without non-web access",
-				"applications.non_web sets allow_manual_connection = true while access_mode = \"none\", "+
-					"so no non-web application is in scope to connect to.")
+				"applications.non_web sets allow_manual_connection while access_mode = \"none\", "+
+					"so no non-web application is in scope to connect to. Remove allow_manual_connection.")
 		}
 	}
 }
@@ -330,16 +344,13 @@ func validateAccess(access basetypes.ObjectValue, diags *diag.Diagnostics) {
 				"applies only when mfa_required = true.")
 	}
 
-	if browser, ok := nested(access, "open_in_prisma_browser"); ok {
-		browserAttrs := browser.Attributes()
-		if isTrue(browserAttrs["auto_redirect_to_prisma_browser"]) &&
-			isFalse(browserAttrs["redirect_to_prisma_browser"]) {
-			diags.AddAttributeError(at.AtName("open_in_prisma_browser").AtName("auto_redirect_to_prisma_browser"),
-				"Automatic redirect without redirect",
-				"access.open_in_prisma_browser sets auto_redirect_to_prisma_browser = true while "+
-					"redirect_to_prisma_browser = false. The first automates the second; it cannot "+
-					"happen on its own.")
-		}
+	// The API drops the whole object when redirect_to_prisma_browser is false.
+	if browser, ok := nested(access, "open_in_prisma_browser"); ok && isFalse(browser.Attributes()["redirect_to_prisma_browser"]) {
+		diags.AddAttributeError(at.AtName("open_in_prisma_browser").AtName("redirect_to_prisma_browser"),
+			"Value stored as unset",
+			"The API stores access.open_in_prisma_browser with redirect_to_prisma_browser = false as unset, "+
+				"so it would not match this configuration after apply. Remove open_in_prisma_browser "+
+				"to get the same result.")
 	}
 
 	// Both directions turn on the literal value "custom", so an unknown
@@ -403,7 +414,7 @@ func validateTracking(tracking, dataControls, access basetypes.ObjectValue, diag
 	onlyAtLevels("data_snippet", logLevelOn, logLevelEnhanced)
 	onlyAtLevels("evidence_storage", logLevelOn, logLevelEnhanced)
 
-	if isTrue(attrs["should_log_gen_ai_prompt"]) && isAbsentIn(dataControls, "gen_aiprompt") {
+	if isSet(attrs["should_log_gen_ai_prompt"]) && isAbsentIn(dataControls, "gen_aiprompt") {
 		diags.AddAttributeError(at.AtName("should_log_gen_ai_prompt"), "Missing GenAI prompt control",
 			"tracking.should_log_gen_ai_prompt logs the prompts the gen_aiprompt data control "+
 				"inspects, so it needs data_controls.gen_aiprompt to be configured.")
@@ -967,7 +978,7 @@ func validateClipboard(dataControls basetypes.ObjectValue, diags *diag.Diagnosti
 	// A prompt is only meaningful on the restrictive action, and which that is
 	// depends on the direction: blocking a copy-out can be bypassed, and an
 	// allowed paste-in can be warned about.
-	anyActive, allKnown := false, true
+	anyConfigured, anyActive, allKnown := false, false, true
 	for _, direction := range []struct{ name, promptAction string }{
 		{"data_out", "block"},
 		{"data_in", "allow"},
@@ -976,6 +987,7 @@ func validateClipboard(dataControls basetypes.ObjectValue, diags *diag.Diagnosti
 		if !ok {
 			continue
 		}
+		anyConfigured = true
 		validateClipboardDirection(side, at.AtName(direction.name), direction.name, direction.promptAction, diags)
 
 		active := side.Attributes()["active"]
@@ -987,7 +999,7 @@ func validateClipboard(dataControls basetypes.ObjectValue, diags *diag.Diagnosti
 		}
 	}
 
-	if !anyActive && allKnown {
+	if !anyConfigured && !anyActive && allKnown {
 		diags.AddAttributeError(at, "Clipboard control does nothing",
 			"data_controls.clipboard sets active = false in both directions, so it governs "+
 				"nothing. Set data_in.active or data_out.active to true, or remove the control.")
@@ -998,14 +1010,8 @@ func validateClipboardDirection(side basetypes.ObjectValue, at path.Path, name, 
 	attrs := side.Attributes()
 	full := "clipboard." + name
 
-	if isFalse(attrs["active"]) && !attrs["active"].IsUnknown() {
-		for _, field := range []string{"action", "exclude_omnibox", "user_prompt", "custom_dialog_text"} {
-			if !isSet(attrs[field]) {
-				continue
-			}
-			diags.AddAttributeError(at.AtName(field), "Unused clipboard setting",
-				"data_controls."+full+"."+field+" has no effect while active = false.")
-		}
+	if isFalse(attrs["active"]) {
+		storedAsUnset(at.AtName("active"), "data_controls."+full+" with active = false", "data_controls."+full, diags)
 		return
 	}
 	if !isTrue(attrs["active"]) {
@@ -1026,6 +1032,7 @@ func validateClipboardDirection(side basetypes.ObjectValue, at path.Path, name, 
 			"data_controls."+full+".exclude_omnibox exempts the address bar from a block, so it "+
 				"applies only when action = \"block\".")
 	}
+	rejectNonePrompt(side, at, "data_controls."+full, diags)
 	if prompt, ok := nested(side, "user_prompt"); ok {
 		if mode, modeKnown := knownString(prompt.Attributes()["mode"]); modeKnown && mode != "none" &&
 			action != promptAction {
@@ -1041,12 +1048,7 @@ func validateClipboardDirection(side basetypes.ObjectValue, at path.Path, name, 
 		if !modeKnown {
 			return
 		}
-		if mode == "none" {
-			diags.AddAttributeError(at.AtName("user_prompt").AtName("duration_minutes"),
-				"Unused prompt duration",
-				"data_controls."+full+".user_prompt sets duration_minutes while mode = \"none\", "+
-					"which shows no prompt.")
-		} else if mode != "adminApproval" {
+		if mode != "none" && mode != "adminApproval" {
 			diags.AddAttributeError(at.AtName("user_prompt").AtName("duration_minutes"),
 				"Unused prompt duration",
 				"data_controls."+full+".user_prompt.duration_minutes is the window an approval "+
@@ -1261,6 +1263,7 @@ func validateSimpleControls(dataControls basetypes.ObjectValue, diags *diag.Diag
 	if control, ok := nested(dataControls, "print"); ok {
 		at := path.Root("data_controls").AtName("print")
 		dataPromptOnly(control, at, "print", "allow", diags)
+		rejectNonePrompt(control, at, "data_controls.print", diags)
 	}
 
 	// A dialog explains a block, so an allow has nothing to explain.
@@ -1319,9 +1322,12 @@ func validateFileDirection(fileProtection basetypes.ObjectValue, direction, befo
 		}
 	}
 
+	validateFileFilters(side, at, "data_controls."+full, diags)
+
 	prompt := basetypes.ObjectValue{}
 	hasPrompt := false
 	if beforeBlock, ok := nested(side, before); ok {
+		rejectNonePrompt(beforeBlock, at.AtName(before), "data_controls."+full+"."+before, diags)
 		prompt, hasPrompt = nested(beforeBlock, "user_prompt")
 	}
 
@@ -1334,11 +1340,7 @@ func validateFileDirection(fileProtection basetypes.ObjectValue, direction, befo
 		promptAt := at.AtName(before).AtName("user_prompt")
 		if !isAbsent(promptAttrs["duration_minutes"]) {
 			if mode, modeKnown := knownString(promptAttrs["mode"]); modeKnown {
-				if mode == "none" {
-					diags.AddAttributeError(promptAt.AtName("duration_minutes"), "Unused prompt duration",
-						"data_controls."+full+"."+before+".user_prompt sets duration_minutes while "+
-							"mode = \"none\", which shows no prompt.")
-				} else if mode != "adminApproval" {
+				if mode != "none" && mode != "adminApproval" {
 					diags.AddAttributeError(promptAt.AtName("duration_minutes"), "Unused prompt duration",
 						"data_controls."+full+"."+before+".user_prompt.duration_minutes is the window "+
 							"an approval lasts, so it applies only when mode = \"adminApproval\".")
@@ -1360,5 +1362,103 @@ func validateFileDirection(fileProtection basetypes.ObjectValue, direction, befo
 		diags.AddAttributeError(at.AtName("custom_dialog_text"), "Unused dialog text",
 			"data_controls."+full+".custom_dialog_text is shown when a transfer is blocked or "+
 				"prompted, but action = "+strconv.Quote(action)+" and no prompt is configured.")
+	}
+}
+
+// --- values the API normalizes -----------------------------------------------
+
+// Each check rejects a value the API accepts but stores differently, so the
+// apply would fail with "Provider produced inconsistent result after apply".
+// The message names the value to write instead. Measured on staging.
+
+func storedAsUnset(at path.Path, what, remove string, diags *diag.Diagnostics) {
+	diags.AddAttributeError(at, "Value stored as unset",
+		"The API stores "+what+" as unset, so it would not match this configuration after apply. "+
+			"Remove "+remove+" to get the same result.")
+}
+
+func storedAs(at path.Path, what, use string, diags *diag.Diagnostics) {
+	diags.AddAttributeError(at, "Value stored differently",
+		"The API stores "+what+" as "+use+", so it would not match this configuration after apply. "+
+			"Write "+use+" instead.")
+}
+
+func rejectNonePrompt(control basetypes.ObjectValue, at path.Path, full string, diags *diag.Diagnostics) {
+	prompt, ok := nested(control, "user_prompt")
+	if !ok {
+		return
+	}
+	if mode, known := knownString(prompt.Attributes()["mode"]); known && mode == "none" {
+		storedAsUnset(at.AtName("user_prompt").AtName("mode"), full+".user_prompt with mode = \"none\"",
+			full+".user_prompt", diags)
+	}
+}
+
+// The API lowercases a URL and strips a leading www. from its host.
+func validateURLs(v attr.Value, at path.Path, diags *diag.Diagnostics) {
+	urls, ok := knownStrings(v)
+	if !ok {
+		return
+	}
+	for _, raw := range urls {
+		normalized := strings.ToLower(strings.TrimSpace(raw))
+		if scheme, rest, found := strings.Cut(normalized, "://"); found {
+			normalized = scheme + "://" + strings.TrimPrefix(rest, "www.")
+		}
+		if normalized != raw {
+			storedAs(at, strconv.Quote(raw), strconv.Quote(normalized), diags)
+		}
+	}
+}
+
+// Matched against customExtensions by the API, which moves a match into
+// predefinedTypes. From the FileTypeFilter enum in apispec.yml.
+var predefinedFileTypes = []string{
+	"documents", "multimedia", "webPages", "sourceCode", "archives", "word",
+	"excel", "powerpoint", "other", "video", "audio", "image",
+}
+
+var fileSizeUnits = []string{"B", "KB", "MB", "GB"}
+
+func validateFileFilters(side basetypes.ObjectValue, at path.Path, full string, diags *diag.Diagnostics) {
+	if filter, ok := nested(side, "file_sha256filter"); ok {
+		hashes, known := knownStrings(filter.Attributes()["hashes"])
+		for _, h := range hashes {
+			if known && h != strings.ToLower(h) {
+				storedAs(at.AtName("file_sha256filter").AtName("hashes"), full+".file_sha256filter hash "+strconv.Quote(h),
+					strconv.Quote(strings.ToLower(h)), diags)
+			}
+		}
+	}
+
+	if filter, ok := nested(side, "file_type_filter"); ok {
+		extensions, known := knownStrings(filter.Attributes()["custom_extensions"])
+		for _, e := range extensions {
+			if known && slices.Contains(predefinedFileTypes, e) {
+				diags.AddAttributeError(at.AtName("file_type_filter").AtName("custom_extensions"), "Value stored differently",
+					"The API moves "+strconv.Quote(e)+" from "+full+".file_type_filter.custom_extensions to "+
+						"predefined_types, so it would not match this configuration after apply. "+
+						"List it in predefined_types instead.")
+			}
+		}
+	}
+
+	// The API converts to the largest unit that divides the value exactly.
+	if limit, ok := nested(side, "file_size_limit"); ok {
+		attrs := limit.Attributes()
+		value, valueOK := attrs["value"].(basetypes.Int64Value)
+		unit, unitKnown := knownString(attrs["unit"])
+		if !valueOK || value.IsNull() || value.IsUnknown() || !unitKnown || value.ValueInt64() <= 0 {
+			return
+		}
+		n, i := value.ValueInt64(), slices.Index(fileSizeUnits, unit)
+		for i >= 0 && i < len(fileSizeUnits)-1 && n%1024 == 0 {
+			n, i = n/1024, i+1
+		}
+		if i >= 0 && fileSizeUnits[i] != unit {
+			storedAs(at.AtName("file_size_limit"),
+				fmt.Sprintf("%s.file_size_limit %d %s", full, value.ValueInt64(), unit),
+				fmt.Sprintf("value = %d, unit = %q", n, fileSizeUnits[i]), diags)
+		}
 	}
 }

@@ -205,7 +205,6 @@ func validateIps(list types.Set, dimension string, private bool, diags *diag.Dia
 			addIPError(dimension, raw, "it is a "+side+" address; put it in "+want, diags)
 			continue
 		}
-		// Keyed on addr/bits like the API; a bare address and its /32 are one entry.
 		key := netip.PrefixFrom(addr, bits).String()
 		if _, dup := seen[key]; dup {
 			addIPError(dimension, raw, "it is listed more than once", diags)
@@ -220,7 +219,8 @@ const (
 	maxSubnet = 32
 )
 
-// A bare address is treated as /32, as the API does.
+// A bare address is rejected: the API stores it as /32, so it would not match
+// the configuration after apply.
 func parseIPv4(raw string) (netip.Addr, int, error) {
 	if strings.Contains(raw, "/") {
 		prefix, err := netip.ParsePrefix(raw)
@@ -239,7 +239,7 @@ func parseIPv4(raw string) (netip.Addr, int, error) {
 	if !addr.Is4() {
 		return netip.Addr{}, 0, errors.New("only IPv4 is supported")
 	}
-	return addr, maxSubnet, nil
+	return netip.Addr{}, 0, fmt.Errorf("the API stores a bare address as %s/32; write %s/32", raw, raw)
 }
 
 func addIPError(dimension, raw, why string, diags *diag.Diagnostics) {
