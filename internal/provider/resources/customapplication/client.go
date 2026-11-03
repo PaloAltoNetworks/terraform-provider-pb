@@ -5,6 +5,7 @@ package customapplication
 
 import (
 	"context"
+	"net/url"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
@@ -33,7 +34,7 @@ func (a API) Create(ctx context.Context, body Body) (string, error) {
 
 func (a API) Read(ctx context.Context, id string) (Response, error) {
 	var out Response
-	raw, err := a.http.Do(ctx, "GET", endpoint+"/"+id, nil)
+	raw, err := a.http.Do(ctx, "GET", endpoint+"/"+url.PathEscape(id), nil)
 	if err != nil {
 		return out, err
 	}
@@ -44,11 +45,11 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 // this endpoint. The schema Default makes an unconfigured description plan "",
 // so a removed description is sent as "" and cleared.
 func (a API) Update(ctx context.Context, id string, body Body) error {
-	_, err := a.http.Do(ctx, "PATCH", endpoint+"/"+id, body)
+	_, err := a.http.Do(ctx, "PATCH", endpoint+"/"+url.PathEscape(id), body)
 	return err
 }
 
 func (a API) Delete(ctx context.Context, id string) error {
-	_, err := a.http.Do(ctx, "DELETE", endpoint+"/"+id, nil)
+	_, err := a.http.Do(ctx, "DELETE", endpoint+"/"+url.PathEscape(id), nil)
 	return err
 }
