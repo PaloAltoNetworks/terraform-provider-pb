@@ -25,12 +25,17 @@ func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag
 	if scope.IsNull() || scope.IsUnknown() {
 		return
 	}
-	attrs := scope.Attributes()
-	deviceGroups, _ := attrs["device_groups"].(basetypes.ObjectValue)
-	locations, _ := attrs["locations"].(basetypes.ObjectValue)
-	privateIps, _ := attrs["private_ips"].(basetypes.ObjectValue)
-	publicIps, _ := attrs["public_ips"].(basetypes.ObjectValue)
-	users, _ := attrs["users"].(basetypes.ObjectValue)
+	var plan ScopePlan
+	d := scope.As(ctx, &plan, basetypes.ObjectAsOptions{})
+	diags.Append(d...)
+	if d.HasError() {
+		return
+	}
+	deviceGroups := plan.DeviceGroups
+	locations := plan.Locations
+	privateIps := plan.PrivateIps
+	publicIps := plan.PublicIps
+	users := plan.Users
 
 	// scope is minProperties: 1 in the spec, which the generator does not translate.
 	if deviceGroups.IsNull() && locations.IsNull() && privateIps.IsNull() && publicIps.IsNull() && users.IsNull() {

@@ -560,3 +560,32 @@ func TestValidateControlsAcceptsUnknownControls(t *testing.T) {
 		})
 	}
 }
+
+// A control object that does not match its generated type must fail loudly.
+// Read by key, the renamed action would come back null and every check on
+// browser_self_protection would be skipped without a word.
+func TestValidateControlsRejectsAMismatchedControl(t *testing.T) {
+	ctx := context.Background()
+	ctlTypes := gen.ControlsValue{}.AttributeTypes(ctx)
+
+	renamed := types.ObjectValueMust(
+		map[string]attr.Type{"actoin": types.StringType, "enforcement": types.StringType},
+		map[string]attr.Value{"actoin": types.StringValue("enable"), "enforcement": types.StringNull()},
+	)
+	attrs := make(map[string]attr.Value, len(ctlTypes))
+	for name, typ := range ctlTypes {
+		attrs[name] = nullOf(t, typ)
+	}
+	attrs["browser_self_protection"] = renamed
+	attrTypes := make(map[string]attr.Type, len(ctlTypes))
+	for name, typ := range ctlTypes {
+		attrTypes[name] = typ
+	}
+	attrTypes["browser_self_protection"] = renamed.Type(ctx)
+
+	var diags diag.Diagnostics
+	validateControls(ctx, types.ObjectValueMust(attrTypes, attrs), &diags)
+	if !diags.HasError() {
+		t.Fatal("expected an error for a control that does not match its generated type, got none")
+	}
+}
