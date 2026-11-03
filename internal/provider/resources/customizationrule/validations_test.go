@@ -252,11 +252,11 @@ func TestValidateOnboardingWizard(t *testing.T) {
 	step := func(name string, set map[string]attr.Value) attr.Value {
 		return sub(t, set, "onboarding_wizard", "steps", name)
 	}
-	// All eight steps, off unless enabled names them. overrides replaces a
+	// Every step the schema defines, off unless enabled names them. overrides replaces a
 	// step outright, or removes it when the value is nil.
 	stepsWith := func(enabled map[string]bool, overrides map[string]attr.Value) attr.Value {
 		set := map[string]attr.Value{}
-		for _, name := range []string{"welcome", "customize", "import", "policy", "extension", "restriction", "mobile", "password_manager"} {
+		for name := range (gen.StepsValue{}).AttributeTypes(context.Background()) {
 			set[name] = step(name, map[string]attr.Value{"enabled": types.BoolValue(enabled[name])})
 		}
 		for name, v := range overrides {
@@ -1001,5 +1001,27 @@ func TestValidateFalseBooleansAreNotSettings(t *testing.T) {
 				t.Errorf("errors = %d, want %d", got, tc.want)
 			}
 		})
+	}
+}
+
+// A control whose shape does not match its generated type is reported, not
+// silently skipped: here admin_messages is missing its messages attribute, which a
+// string-key read would have taken as null and accepted under mode = "disabled".
+func TestValidateControlsReportsAMismatchedControl(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	ctlTypes := gen.ControlsValue{}.AttributeTypes(ctx)
+	attrs := oneControl(t, "sidebar", map[string]attr.Value{"action": types.StringValue("enable")}).Attributes()
+	ctlTypes["admin_messages"] = basetypes.ObjectType{AttrTypes: map[string]attr.Type{"mode": types.StringType}}
+	attrs["admin_messages"] = types.ObjectValueMust(
+		map[string]attr.Type{"mode": types.StringType},
+		map[string]attr.Value{"mode": types.StringValue("disabled")},
+	)
+
+	var diags diag.Diagnostics
+	validateControls(ctx, types.ObjectValueMust(ctlTypes, attrs), &diags)
+	if !diags.HasError() {
+		t.Fatal("expected an error for a control that does not match its generated type, got none")
 	}
 }
