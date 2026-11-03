@@ -112,7 +112,7 @@ func TestValidateLoginControls(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateLoginControls(tc.loginControls, &diags)
+			validateLoginControls(context.Background(), tc.loginControls, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -131,7 +131,7 @@ func TestValidateLoginControlsAcceptsAnUnknownControl(t *testing.T) {
 	})
 
 	var diags diag.Diagnostics
-	validateLoginControls(loginControls, &diags)
+	validateLoginControls(context.Background(), loginControls, &diags)
 
 	if errorCount(diags) != 0 {
 		t.Errorf("errors = %v, want none: an unknown control may yet be set", diags.Errors())
@@ -169,7 +169,7 @@ func TestValidateDataControls(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateDataControls(tc.dataControls, &diags)
+			validateDataControls(context.Background(), tc.dataControls, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -189,7 +189,7 @@ func TestValidateDataControlsDiscountsDlpProfileId(t *testing.T) {
 	})
 
 	var diags diag.Diagnostics
-	validateDataControls(dataControls, &diags)
+	validateDataControls(context.Background(), dataControls, &diags)
 
 	if errorCount(diags) != 1 {
 		t.Fatalf("errors = %v, want exactly one: dlp_profile_id alone configures no control", diags.Errors())
@@ -208,7 +208,7 @@ func TestValidateDataControlsFileProtection(t *testing.T) {
 	t.Run("neither direction configured", func(t *testing.T) {
 		t.Parallel()
 		var diags diag.Diagnostics
-		validateDataControls(withFileProtection(objectWith(t, fpTypes, nil)), &diags)
+		validateDataControls(context.Background(), withFileProtection(objectWith(t, fpTypes, nil)), &diags)
 
 		if errorCount(diags) != 1 {
 			t.Fatalf("errors = %v, want exactly one", diags.Errors())
@@ -222,7 +222,7 @@ func TestValidateDataControlsFileProtection(t *testing.T) {
 		})
 
 		var diags diag.Diagnostics
-		validateDataControls(withFileProtection(fp), &diags)
+		validateDataControls(context.Background(), withFileProtection(fp), &diags)
 
 		if errorCount(diags) != 0 {
 			t.Fatalf("errors = %v, want none", diags.Errors())
@@ -274,7 +274,7 @@ func TestValidateFileTypeFilter(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateFileDownloadTypeFilter(fileProtectionWithFilter(tc.filter), &diags)
+			validateFileDownloadTypeFilter(context.Background(), fileProtectionWithFilter(tc.filter), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -314,7 +314,7 @@ func TestValidateTenantConditions(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateTenantConditions(applicationsWith(tc.tenantConditions), &diags)
+			validateTenantConditions(context.Background(), applicationsWith(tc.tenantConditions), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -556,7 +556,7 @@ func TestValidateApplicationSegments(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateApplicationSegments(tc.applications, &diags)
+			validateApplicationSegments(context.Background(), tc.applications, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -592,7 +592,7 @@ func TestValidateApplicationSegmentsManualConnection(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateApplicationSegments(tc.applications, &diags)
+			validateApplicationSegments(context.Background(), tc.applications, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -676,7 +676,7 @@ func TestValidateAccess(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateAccess(tc.access, &diags)
+			validateAccess(context.Background(), tc.access, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -708,7 +708,7 @@ func TestValidateAccessCustomLabel(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateAccess(accessWith(t, map[string]attr.Value{
+			validateAccess(context.Background(), accessWith(t, map[string]attr.Value{
 				"action":            types.StringValue("allow"),
 				"address_bar_label": tc.label,
 				"custom_label":      tc.customText,
@@ -749,7 +749,7 @@ func TestValidateAccessAutoRedirectToPrismaBrowser(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateAccess(tc.access, &diags)
+			validateAccess(context.Background(), tc.access, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -871,7 +871,7 @@ func TestValidateTracking(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateTracking(tc.tracking, noControls, allow, &diags)
+			validateTracking(context.Background(), tc.tracking, noControls, allow, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -903,7 +903,7 @@ func TestValidateTrackingNeedsGenAiPromptControl(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateTracking(tracking, tc.dataControls, allow, &diags)
+			validateTracking(context.Background(), tracking, tc.dataControls, allow, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -931,7 +931,7 @@ func TestValidateTrackingAnonymizedIsNotOn(t *testing.T) {
 			})
 
 			var diags diag.Diagnostics
-			validateTracking(tracking, withControl, allow, &diags)
+			validateTracking(context.Background(), tracking, withControl, allow, &diags)
 
 			if got := errorCount(diags); got != wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, wantErrors, diags.Errors())
@@ -972,7 +972,7 @@ func TestValidateTrackingContentScanning(t *testing.T) {
 				"log_level": types.StringValue(tc.logLevel), "data_snippet": types.BoolValue(true),
 			})
 			var diags diag.Diagnostics
-			validateTracking(tracking, tc.dataControls, access, &diags)
+			validateTracking(context.Background(), tracking, tc.dataControls, access, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1193,7 +1193,7 @@ func TestValidatePrelogin(t *testing.T) {
 			rule := preloginBase(t)
 			tc.mutate(&rule)
 			var diags diag.Diagnostics
-			validatePrelogin(unauthenticated, rule.mode, rule.scope, rule.applications, rule.access,
+			validatePrelogin(context.Background(), unauthenticated, rule.mode, rule.scope, rule.applications, rule.access,
 				rule.loginControls, rule.dataControls, rule.tracking, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
@@ -1220,7 +1220,7 @@ func TestValidatePreloginIgnoresAuthenticatedRules(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validatePrelogin(state, rule.mode, rule.scope, rule.applications, rule.access,
+			validatePrelogin(context.Background(), state, rule.mode, rule.scope, rule.applications, rule.access,
 				rule.loginControls, rule.dataControls, rule.tracking, &diags)
 			if errorCount(diags) != 0 {
 				t.Fatalf("errors = %v, want none", diags.Errors())
@@ -1333,7 +1333,7 @@ func TestValidateFormLogin(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateFormLogin(loginControlsWith(t, "form_login", tc.set), &diags)
+			validateFormLogin(context.Background(), loginControlsWith(t, "form_login", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1379,7 +1379,7 @@ func TestValidateIdpLogin(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateIdpLogin(loginControlsWith(t, "idp_login", tc.set), &diags)
+			validateIdpLogin(context.Background(), loginControlsWith(t, "idp_login", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1440,7 +1440,7 @@ func TestValidateSocialLogin(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateSocialLogin(loginControlsWith(t, "social_login", tc.set), &diags)
+			validateSocialLogin(context.Background(), loginControlsWith(t, "social_login", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1479,7 +1479,7 @@ func TestValidatePasskeyLogin(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validatePasskeyLogin(loginControlsWith(t, "passkey_login", tc.set), &diags)
+			validatePasskeyLogin(context.Background(), loginControlsWith(t, "passkey_login", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1520,7 +1520,7 @@ func TestValidateLoginUserPromptRejectsZero(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateFormLogin(loginControlsWith(t, "form_login", map[string]attr.Value{
+			validateFormLogin(context.Background(), loginControlsWith(t, "form_login", map[string]attr.Value{
 				"action": types.StringValue("allowAll"), "user_prompt": tc.prompt,
 			}), &diags)
 			if got := errorCount(diags); got != tc.wantErrors+1 { // +1: a prompt under allowAll is itself unused
@@ -1631,7 +1631,7 @@ func TestValidateClipboard(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateClipboard(dataControlsWith(t, "clipboard", tc.set), &diags)
+			validateClipboard(context.Background(), dataControlsWith(t, "clipboard", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1677,7 +1677,7 @@ func TestValidateClipboardPromptDirection(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateClipboard(dataControlsWith(t, "clipboard", map[string]attr.Value{
+			validateClipboard(context.Background(), dataControlsWith(t, "clipboard", map[string]attr.Value{
 				tc.direction: side(tc.action),
 			}), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
@@ -1784,7 +1784,7 @@ func TestValidateMaliciousFileProtection(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateMaliciousFileProtection(dataControlsWith(t, "malicious_file_protection", tc.set), &diags)
+			validateMaliciousFileProtection(context.Background(), dataControlsWith(t, "malicious_file_protection", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1854,7 +1854,7 @@ func TestValidateScreenshot(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateScreenshot(dataControlsWith(t, "screenshot", tc.set), &diags)
+			validateScreenshot(context.Background(), dataControlsWith(t, "screenshot", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1904,7 +1904,7 @@ func TestValidateWatermarking(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateWatermarking(dataControlsWith(t, "webpage_watermarking", tc.set), &diags)
+			validateWatermarking(context.Background(), dataControlsWith(t, "webpage_watermarking", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -1948,7 +1948,7 @@ func TestValidateDataMasking(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateDataMasking(dataControlsWith(t, "webpage_data_masking", tc.set), &diags)
+			validateDataMasking(context.Background(), dataControlsWith(t, "webpage_data_masking", tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -2031,7 +2031,7 @@ func TestValidateSimpleControls(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateSimpleControls(dataControlsWith(t, tc.control, tc.set), &diags)
+			validateSimpleControls(context.Background(), dataControlsWith(t, tc.control, tc.set), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -2121,10 +2121,33 @@ func TestValidateFileDirection(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateFileDownload(tc.fileProtection, &diags)
+			validateFileDownload(context.Background(), tc.fileProtection, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
 		})
+	}
+}
+
+// An object that does not match the generated schema must fail loudly, not
+// read as null and skip every check on it.
+func TestValidateTrackingReportsASchemaMismatch(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	attrTypes := gen.TrackingValue{}.AttributeTypes(ctx)
+	delete(attrTypes, "data_snippet")
+	tracking := objectWith(t, attrTypes, map[string]attr.Value{
+		"log_level": types.StringValue("off"),
+	})
+
+	var diags diag.Diagnostics
+	validateTracking(ctx, tracking,
+		types.ObjectNull(gen.DataControlsValue{}.AttributeTypes(ctx)),
+		types.ObjectNull(gen.AccessValue{}.AttributeTypes(ctx)),
+		&diags)
+
+	if !diags.HasError() {
+		t.Fatal("a tracking object missing data_snippet produced no error")
 	}
 }
