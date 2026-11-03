@@ -1,0 +1,27 @@
+provider_code_spec.json
+  s_28c18bbcae307c::t_356eac91b8dc56 18186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "92c1355efd76b41d619307576a311ce3c79038d0",
+  "prompts": {},
+  "sessions": {
+    "s_23a5d78ddad22f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4936d43-d6c9-4510-8739-d3b60796a7c2",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    },
+    "s_28c18bbcae307c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7e7bb44a-3937-46e4-9dcb-e9e1ccdc6395",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
