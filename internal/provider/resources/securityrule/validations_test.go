@@ -189,6 +189,28 @@ func TestValidateConcurrentNumberOfDevices(t *testing.T) {
 		"unlimited alone": {map[string]attr.Value{
 			"action": types.StringValue("unlimited"),
 		}, 0},
+		"unlimited with a limit mode": {map[string]attr.Value{
+			"action": types.StringValue("unlimited"), "limit_mode": types.StringValue("byTotalDevices"),
+		}, 1},
+		"unlimited with a desktop limit": {map[string]attr.Value{
+			"action": types.StringValue("unlimited"), "max_desktop_devices": types.Int64Value(2),
+		}, 1},
+		"unlimited with a mobile limit": {map[string]attr.Value{
+			"action": types.StringValue("unlimited"), "max_mobile_devices": types.Int64Value(1),
+		}, 1},
+		"byTotalDevices with a mobile limit": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byTotalDevices"),
+			"max_total_devices": types.Int64Value(3), "max_mobile_devices": types.Int64Value(1),
+		}, 1},
+		"byDeviceType missing the desktop limit": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
+			"max_mobile_devices": types.Int64Value(1),
+		}, 1},
+		"byDeviceType with a total": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
+			"max_desktop_devices": types.Int64Value(2), "max_mobile_devices": types.Int64Value(1),
+			"max_total_devices": types.Int64Value(3),
+		}, 1},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -225,6 +247,15 @@ func TestValidateFlushBrowserData(t *testing.T) {
 		}, 1},
 		"enabled without a trigger": {map[string]attr.Value{
 			"action": types.StringValue("enable"), "data_types": strList("browsingHistory"),
+		}, 1},
+		"disabled alone": {map[string]attr.Value{
+			"action": types.StringValue("disable"),
+		}, 0},
+		"disabled with data types": {map[string]attr.Value{
+			"action": types.StringValue("disable"), "data_types": strList("browsingHistory"),
+		}, 1},
+		"disabled with an interval": {map[string]attr.Value{
+			"action": types.StringValue("disable"), "interval_hours": types.Int64Value(24),
 		}, 1},
 		// An empty data_types is the schema's SizeBetween(1, 8) to reject,
 		// not ours.
@@ -409,6 +440,12 @@ func TestValidateDomainListControls(t *testing.T) {
 		"permissions required": {"block_extensions_by_permissions", map[string]attr.Value{
 			"action": types.StringValue("blockByPermission"), "blocked_permissions": strList(),
 		}, 1},
+		"permissions named": {"block_extensions_by_permissions", map[string]attr.Value{
+			"action": types.StringValue("blockByPermission"), "blocked_permissions": strList("tabs"),
+		}, 0},
+		"permissions unused": {"block_extensions_by_permissions", map[string]attr.Value{
+			"action": types.StringValue("grantAll"), "blocked_permissions": strList("tabs"),
+		}, 1},
 		"apps required": {"open_links_in_external_apps", map[string]attr.Value{
 			"action": types.StringValue("allowSpecificApps"), "allowed_apps": strList(),
 		}, 1},
@@ -443,6 +480,12 @@ func TestValidateOffActionControls(t *testing.T) {
 		"session_refresh disabled with settings": {"session_refresh", map[string]attr.Value{
 			"action": types.StringValue("disable"), "on_browser_closed": types.BoolValue(true),
 		}, 1},
+		"session_refresh disabled with a max duration": {"session_refresh", map[string]attr.Value{
+			"action": types.StringValue("disable"), "max_session_duration": types.StringValue("8h"),
+		}, 1},
+		"session_refresh enabled with a max duration": {"session_refresh", map[string]attr.Value{
+			"action": types.StringValue("enable"), "max_session_duration": types.StringValue("8h"),
+		}, 0},
 		"self protection enabled without enforcement": {"browser_self_protection", map[string]attr.Value{
 			"action": types.StringValue("enable"),
 		}, 1},
@@ -480,9 +523,21 @@ func TestValidateDNSOverHTTPSAndPasswordManager(t *testing.T) {
 		"dns disabled with settings": {"dns_over_https", map[string]attr.Value{
 			"action": types.StringValue("disable"), "resolver_url": types.StringValue("https://x/dns"),
 		}, 1},
+		"dns disabled with a failure mode": {"dns_over_https", map[string]attr.Value{
+			"action": types.StringValue("disable"), "failure_mode": types.StringValue("blockOnFailure"),
+		}, 1},
+		"dns disabled alone": {"dns_over_https", map[string]attr.Value{
+			"action": types.StringValue("disable"),
+		}, 0},
 		"password manager disabled with mfa": {"legacy_password_manager", map[string]attr.Value{
 			"action": types.StringValue("disable"), "mfa_required": types.BoolValue(true),
 		}, 1},
+		"password manager disabled with an mfa interval": {"legacy_password_manager", map[string]attr.Value{
+			"action": types.StringValue("disable"), "mfa_prompt_frequency_minutes": types.Int64Value(5),
+		}, 1},
+		"password manager disabled with export blocked": {"legacy_password_manager", map[string]attr.Value{
+			"action": types.StringValue("disable"), "disable_password_export": types.BoolValue(true),
+		}, 0},
 		"export only applies to disable": {"legacy_password_manager", map[string]attr.Value{
 			"action": types.StringValue("enable"), "disable_password_export": types.BoolValue(true),
 		}, 1},
