@@ -14,6 +14,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatarule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customapplication"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customizationrule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customizationsection"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/devicegroup"
@@ -39,6 +40,7 @@ var resources = []func() resource.Resource{
 	// pbgen:begin resources
 	accessanddatarule.NewResource,
 	accessanddatasection.NewResource,
+	customapplication.NewResource,
 	customizationrule.NewResource,
 	customizationsection.NewResource,
 	devicegroup.NewResource,
