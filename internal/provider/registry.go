@@ -16,6 +16,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customizationrule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customizationsection"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/devicegroup"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/securityrule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/securitysection"
@@ -40,6 +41,7 @@ var resources = []func() resource.Resource{
 	accessanddatasection.NewResource,
 	customizationrule.NewResource,
 	customizationsection.NewResource,
+	devicegroup.NewResource,
 	policypositions.NewResource,
 	securityrule.NewResource,
 	securitysection.NewResource,

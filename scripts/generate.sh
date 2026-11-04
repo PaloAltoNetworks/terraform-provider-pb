@@ -26,7 +26,7 @@ export PATH="$HOME/go/bin:$PATH"
 # number each step prints is derived from a running counter, so steps never need
 # renumbering by hand. A mismatch between TOTAL_STEPS and the number of step()
 # calls is caught at the end.
-TOTAL_STEPS=19
+TOTAL_STEPS=20
 STEP=0
 step() {
   STEP=$((STEP + 1))
@@ -124,6 +124,10 @@ step "drop defaults the API does not honour…"
 # API does not return the same value, the apply fails its consistency check on a
 # configuration that never mentioned the attribute.
 "$PY" "$TRANSFORMS/strip_unreliable_defaults.py" "$IR" "$IR"
+
+step "make device group fields plain Optional…"
+# The server never fills a field the practitioner omits, so Computed leaves an omitted field unknown. A field with a default keeps it.
+"$PY" "$TRANSFORMS/optionalize_device_group_fields.py" "$IR" "$IR"
 
 step "soften conditionally-required attributes…"
 # OpenAPI required means "required if the object is present"; Terraform Required
