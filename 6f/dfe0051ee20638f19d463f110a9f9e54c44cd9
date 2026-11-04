@@ -1,0 +1,19 @@
+internal/provider/resources/devicegroup/README.md
+  s_f1447ce827b181::t_39bcc854817840 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6fdfe0051ee20638f19d463f110a9f9e54c44cd9",
+  "prompts": {},
+  "sessions": {
+    "s_f1447ce827b181": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2f56a36c-7037-4c5d-aed5-d70f582392de",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

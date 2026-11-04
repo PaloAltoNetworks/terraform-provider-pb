@@ -1,0 +1,36 @@
+internal/provider/resources/devicegroup/README.md
+  s_8477d0c88347a7::t_ef358c78a7d431 53-61,73-74
+docs/resources/device_group.md
+  s_8477d0c88347a7::t_1bf354ae4a3d52 175,183,192,202,302,436,444,447-450,459,467,470-473,525,556-559,578,582-584,600,604-607
+scripts/generate.sh
+  s_8477d0c88347a7::t_7e5ce09cc116f0 128-130
+  s_8477d0c88347a7::t_3cf5da8082b3d1 131
+internal/generated/resource_device_group/device_group_resource_gen.go
+  s_8477d0c88347a7::t_7e5ce09cc116f0 183,186,194,199,202,210,239,242,439,442,695,701,710,719,735,741,750,759,834,902,939,942,984,987
+internal/provider/resources/devicegroup/schema_test.go
+  s_8477d0c88347a7::t_9c8fc45dd7e34b 80-81,87-90
+  s_8477d0c88347a7::t_0af2e275f773d0 91-92
+internal/provider/resources/devicegroup/state.go
+  s_8477d0c88347a7::t_1a1910e1786533 104
+  s_8477d0c88347a7::t_5f03bad1940d64 56,101
+provider_code_spec.json
+  s_8477d0c88347a7::t_7e5ce09cc116f0 22047,22123,22129,22135,22141,22185,22204,22209,22214,22220,22229,22234,22240,22278,22283,22289,22468,22517,22522,22528,22597,22624,22652,22731,22819,22824,22830,22836,22842,22848,22854,22873,22878,22884,22890,22896,22902,22908,22984,22989,23004,23011,23042,23063,23082,23088,23103,23123,23129,23135,23157,23186,23192,23198,23277,23289,23369,23396
+scripts/transforms/optionalize_device_group_fields.py
+  s_8477d0c88347a7::t_7e5ce09cc116f0 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "70a331f2112d8f4655d29ab7038eb2e46bbb3a4f",
+  "prompts": {},
+  "sessions": {
+    "s_8477d0c88347a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9c2a1df4-f1da-4d11-8b45-7450af11eb35",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
