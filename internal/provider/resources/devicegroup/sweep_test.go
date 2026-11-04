@@ -22,9 +22,6 @@ func TestMain(m *testing.M) {
 	resource.TestMain(m)
 }
 
-// tw54735Prefix covers the groups the probe scripts for this resource created by hand, which do not carry the acceptance prefix.
-const tw54735Prefix = "tw54735-"
-
 func init() {
 	resource.AddTestSweepers(typeName, &resource.Sweeper{
 		Name: typeName,
@@ -70,7 +67,7 @@ func sweepGroups(string) error {
 		}
 
 		for _, g := range got.Data {
-			if !strings.HasPrefix(g.Name, acctest.NamePrefix) && !strings.HasPrefix(g.Name, tw54735Prefix) {
+			if !strings.HasPrefix(g.Name, acctest.NamePrefix) {
 				continue
 			}
 			if err := api.Delete(ctx, g.Id); err != nil {
