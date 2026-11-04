@@ -42,34 +42,6 @@ const maxRegistryKeys = 10
 // csZtaScores is in the order the API keeps them when more than one is sent.
 var csZtaScores = []string{"basic_score", "overall_score", "breakdown_scores"}
 
-// requiredFields are required by the API once their parent is set, but soften_conditionally_required.py leaves them Optional+Computed, so the plan checks them; fields inside a list element are Required in the schema, so Terraform checks those.
-var requiredFields = []string{
-	"cs_zta_score.breakdown_scores.os_score",
-	"cs_zta_score.breakdown_scores.os_score.max",
-	"cs_zta_score.breakdown_scores.os_score.min",
-	"cs_zta_score.breakdown_scores.sensor_score",
-	"cs_zta_score.breakdown_scores.sensor_score.max",
-	"cs_zta_score.breakdown_scores.sensor_score.min",
-	"cs_zta_score.overall_score.max",
-	"cs_zta_score.overall_score.min",
-	"endpoint_protection.last_definition_update.enabled",
-	"endpoint_protection.last_definition_update.timeframe",
-	"mobile_os_version.android.any",
-	"mobile_os_version.android.os",
-	"mobile_os_version.android.os.enabled",
-	"mobile_os_version.android.os.version",
-	"mobile_os_version.ios.any",
-	"mobile_os_version.ios.os",
-	"mobile_os_version.ios.os.enabled",
-	"mobile_os_version.ios.os.version",
-	"os_password.complexity.enabled",
-	"os_version.linux.versions.enabled",
-	"os_version.mac_os.versions.enabled",
-	"os_version.mac_os.versions.major",
-	"os_version.windows.versions.enabled",
-	"os_version.windows.versions.major",
-}
-
 func init() {
 	attrTypes := gen.AttributesValue{}.AttributeTypes(context.Background())
 	for _, checks := range platformChecks {
@@ -107,9 +79,6 @@ func validate(ctx context.Context, m gen.DeviceGroupModel, diags *diag.Diagnosti
 	if platform, ok := knownString(m.Platform); ok {
 		validatePlatform(platform, checks, at, diags)
 	}
-	for _, field := range requiredFields {
-		validateRequired(ctx, checks, strings.Split(field, "."), at, "attributes", diags)
-	}
 	if reg, ok := fieldsOf(ctx, checks["registry"]); ok {
 		validateRegistry(ctx, reg, at.AtName("registry"), diags)
 	}
@@ -125,29 +94,6 @@ func validate(ctx context.Context, m gen.DeviceGroupModel, diags *diag.Diagnosti
 	}
 	if dm, ok := fieldsOf(ctx, checks["device_manufacturer"]); ok {
 		validateManufacturers(ctx, dm["selected_vendors"], at.AtName("device_manufacturer").AtName("selected_vendors"), diags)
-	}
-}
-
-// validateRequired walks names through objects and every list entry, and reports the last name where its parent is set but it is null.
-func validateRequired(ctx context.Context, fields map[string]attr.Value, names []string, at path.Path, parent string, diags *diag.Diagnostics) {
-	name, v := names[0], fields[names[0]]
-	if len(names) == 1 {
-		if isNullFor(v) {
-			diags.AddAttributeError(at.AtName(name), "Missing required attribute",
-				fmt.Sprintf("%s is required in %s. The API rejects the request without it.", name, parent))
-		}
-		return
-	}
-	if l, ok := v.(basetypes.ListValue); ok && !l.IsNull() && !l.IsUnknown() {
-		for i, e := range l.Elements() {
-			if entry, ok := fieldsOf(ctx, e); ok {
-				validateRequired(ctx, entry, names[1:], at.AtName(name).AtListIndex(i), "each "+name+" entry", diags)
-			}
-		}
-		return
-	}
-	if nested, ok := fieldsOf(ctx, v); ok {
-		validateRequired(ctx, nested, names[1:], at.AtName(name), name, diags)
 	}
 }
 

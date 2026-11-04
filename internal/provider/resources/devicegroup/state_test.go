@@ -206,28 +206,6 @@ func TestStateFromAPI_disabledCheckKeptFromConfig(t *testing.T) {
 	assertAttributesEqual(t, got.Attributes, plannedAttributes(t, configured))
 }
 
-// A field inside a check is Optional+Computed, so one left out of a disabled check plans unknown; state must not keep it unknown.
-func TestStateFromAPI_disabledCheckUnknownFieldsBecomeNull(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-
-	configured := plannedAttributes(t, `{"registry": {"enabled": false, "negate": false}}`)
-	obj, _ := configured.ToObjectValue(ctx)
-	checks := obj.Attributes()
-	registry := as[basetypes.ObjectValue](t, checks["registry"])
-	fields := registry.Attributes()
-	fields["reg_keys"] = types.ListUnknown(as[types.ListType](t, registry.AttributeTypes(ctx)["reg_keys"]).ElemType)
-	checks["registry"] = types.ObjectValueMust(registry.AttributeTypes(ctx), fields)
-	planned, d := gen.NewAttributesValue(obj.AttributeTypes(ctx), checks)
-	if d.HasError() {
-		t.Fatalf("building planned attributes: %v", d)
-	}
-
-	got := stateFrom(t, Response{Id: "g1", Attributes: &Attributes{}}, gen.DeviceGroupModel{Attributes: planned})
-
-	assertAttributesEqual(t, got.Attributes, plannedAttributes(t, `{"registry": {"enabled": false, "negate": false}}`))
-}
-
 // Only a check configured as disabled is restored: an enabled one missing from GET is drift and must show.
 func TestStateFromAPI_enabledCheckMissingFromAPIIsDrift(t *testing.T) {
 	t.Parallel()
@@ -291,34 +269,6 @@ func TestIsDisabled(t *testing.T) {
 		if got := isDisabled(tc.check); got != tc.want {
 			t.Errorf("%s: isDisabled = %v, want %v", name, got, tc.want)
 		}
-	}
-}
-
-// An unknown nested inside a known list element must become null, while known siblings stay.
-func TestUnknownsToNull_nestedInsideListElement(t *testing.T) {
-	t.Parallel()
-	ctx := context.Background()
-
-	elemType := types.ObjectType{AttrTypes: map[string]attr.Type{"path": types.StringType, "name": types.StringType}}
-	elem := types.ObjectValueMust(elemType.AttrTypes, map[string]attr.Value{"path": types.StringValue("p"), "name": types.StringUnknown()})
-	in := types.ObjectValueMust(
-		map[string]attr.Type{"enabled": types.BoolType, "reg_keys": types.ListType{ElemType: elemType}, "other": types.StringType},
-		map[string]attr.Value{"enabled": types.BoolValue(false), "reg_keys": types.ListValueMust(elemType, []attr.Value{elem}), "other": types.StringUnknown()},
-	)
-
-	var diags diag.Diagnostics
-	got := unknownsToNull(ctx, in, &diags)
-
-	if diags.HasError() {
-		t.Fatalf("unexpected diagnostics: %v", diags)
-	}
-	wantElem := types.ObjectValueMust(elemType.AttrTypes, map[string]attr.Value{"path": types.StringValue("p"), "name": types.StringNull()})
-	want := types.ObjectValueMust(
-		map[string]attr.Type{"enabled": types.BoolType, "reg_keys": types.ListType{ElemType: elemType}, "other": types.StringType},
-		map[string]attr.Value{"enabled": types.BoolValue(false), "reg_keys": types.ListValueMust(elemType, []attr.Value{wantElem}), "other": types.StringNull()},
-	)
-	if !got.Equal(want) {
-		t.Fatalf("got %v, want %v", got, want)
 	}
 }
 

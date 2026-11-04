@@ -172,7 +172,7 @@ Optional:
 <a id="nestedatt--attributes--cs_zta_score--breakdown_scores"></a>
 ### Nested Schema for `attributes.cs_zta_score.breakdown_scores`
 
-Optional:
+Required:
 
 - `os_score` (Attributes) (see [below for nested schema](#nestedatt--attributes--cs_zta_score--breakdown_scores--os_score))
 - `sensor_score` (Attributes) (see [below for nested schema](#nestedatt--attributes--cs_zta_score--breakdown_scores--sensor_score))
@@ -180,7 +180,7 @@ Optional:
 <a id="nestedatt--attributes--cs_zta_score--breakdown_scores--os_score"></a>
 ### Nested Schema for `attributes.cs_zta_score.breakdown_scores.os_score`
 
-Optional:
+Required:
 
 - `max` (Number)
 - `min` (Number)
@@ -189,7 +189,7 @@ Optional:
 <a id="nestedatt--attributes--cs_zta_score--breakdown_scores--sensor_score"></a>
 ### Nested Schema for `attributes.cs_zta_score.breakdown_scores.sensor_score`
 
-Optional:
+Required:
 
 - `max` (Number)
 - `min` (Number)
@@ -199,7 +199,7 @@ Optional:
 <a id="nestedatt--attributes--cs_zta_score--overall_score"></a>
 ### Nested Schema for `attributes.cs_zta_score.overall_score`
 
-Optional:
+Required:
 
 - `max` (Number)
 - `min` (Number)
@@ -299,7 +299,7 @@ Optional:
 <a id="nestedatt--attributes--endpoint_protection--last_definition_update"></a>
 ### Nested Schema for `attributes.endpoint_protection.last_definition_update`
 
-Optional:
+Required:
 
 - `enabled` (Boolean)
 - `timeframe` (String) Definition update timeframe
@@ -433,7 +433,7 @@ Optional:
 <a id="nestedatt--attributes--mobile_os_version--android"></a>
 ### Nested Schema for `attributes.mobile_os_version.android`
 
-Optional:
+Required:
 
 - `any` (Boolean)
 - `os` (Attributes List) (see [below for nested schema](#nestedatt--attributes--mobile_os_version--android--os))
@@ -441,19 +441,22 @@ Optional:
 <a id="nestedatt--attributes--mobile_os_version--android--os"></a>
 ### Nested Schema for `attributes.mobile_os_version.android.os`
 
-Optional:
+Required:
 
 - `enabled` (Boolean)
+- `version` (String)
+
+Optional:
+
 - `latest` (Boolean)
 - `min_security_patch` (String)
-- `version` (String)
 
 
 
 <a id="nestedatt--attributes--mobile_os_version--ios"></a>
 ### Nested Schema for `attributes.mobile_os_version.ios`
 
-Optional:
+Required:
 
 - `any` (Boolean)
 - `os` (Attributes List) (see [below for nested schema](#nestedatt--attributes--mobile_os_version--ios--os))
@@ -461,12 +464,15 @@ Optional:
 <a id="nestedatt--attributes--mobile_os_version--ios--os"></a>
 ### Nested Schema for `attributes.mobile_os_version.ios.os`
 
-Optional:
+Required:
 
 - `enabled` (Boolean)
+- `version` (String)
+
+Optional:
+
 - `latest` (Boolean)
 - `min_security_patch` (String)
-- `version` (String)
 
 
 
@@ -516,7 +522,7 @@ Optional:
 <a id="nestedatt--attributes--os_password--complexity"></a>
 ### Nested Schema for `attributes.os_password.complexity`
 
-Optional:
+Required:
 
 - `enabled` (Boolean)
 
@@ -547,10 +553,13 @@ Optional:
 <a id="nestedatt--attributes--os_version--linux--versions"></a>
 ### Nested Schema for `attributes.os_version.linux.versions`
 
+Required:
+
+- `enabled` (Boolean)
+
 Optional:
 
 - `distro` (String) Linux distribution
-- `enabled` (Boolean)
 - `min_version` (String) Minimum Linux version (e.g., "20.04" for Ubuntu, "33" for Fedora)
 
 
@@ -566,10 +575,13 @@ Optional:
 <a id="nestedatt--attributes--os_version--mac_os--versions"></a>
 ### Nested Schema for `attributes.os_version.mac_os.versions`
 
-Optional:
+Required:
 
 - `enabled` (Boolean)
 - `major` (String)
+
+Optional:
+
 - `min_minor_version` (String)
 
 
@@ -585,11 +597,14 @@ Optional:
 <a id="nestedatt--attributes--os_version--windows--versions"></a>
 ### Nested Schema for `attributes.os_version.windows.versions`
 
+Required:
+
+- `enabled` (Boolean)
+- `major` (String)
+
 Optional:
 
 - `editions` (List of String)
-- `enabled` (Boolean)
-- `major` (String)
 - `min_build_number` (String)
 
 

@@ -77,13 +77,17 @@ func TestSchema_postureChecksAreOptional(t *testing.T) {
 			t.Errorf("attributes.%s.enabled is not Required: the API rejects a check without it", name)
 		}
 		walkNested(name, nested.Attributes, func(path string, a schema.Attribute) {
-			_, isList := a.(schema.ListNestedAttribute)
-			_, isScalarList := a.(schema.ListAttribute)
-			if a.IsOptional() && !a.IsComputed() && !isList && !isScalarList {
-				t.Errorf("attributes.%s is plain Optional, want Optional+Computed as generated", path)
+			if a.IsOptional() && a.IsComputed() && !hasBoolDefault(a) {
+				t.Errorf("attributes.%s is Optional+Computed without a default, so an omitted value plans unknown", path)
 			}
 		})
 	}
+}
+
+// hasBoolDefault reports whether a is a bool with a default, the only kind of field that stays Computed.
+func hasBoolDefault(a schema.Attribute) bool {
+	b, ok := a.(schema.BoolAttribute)
+	return ok && b.Default != nil
 }
 
 func walkNested(prefix string, attrs map[string]schema.Attribute, visit func(path string, a schema.Attribute)) {

@@ -22044,7 +22044,7 @@
                               {
                                 "name": "min_version",
                                 "string": {
-                                  "computed_optional_required": "computed_optional"
+                                  "computed_optional_required": "optional"
                                 }
                               }
                             ]
@@ -22120,25 +22120,25 @@
                                     {
                                       "name": "cn",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     },
                                     {
                                       "name": "l",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     },
                                     {
                                       "name": "o",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     },
                                     {
                                       "name": "ou",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     }
                                   ]
@@ -22182,7 +22182,7 @@
                       {
                         "name": "basic_score",
                         "string": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "description": "Predefined basic ZTA score levels",
                           "validators": [
                             {
@@ -22201,23 +22201,23 @@
                       {
                         "name": "breakdown_scores",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "os_score",
                               "single_nested": {
-                                "computed_optional_required": "computed_optional",
+                                "computed_optional_required": "required",
                                 "attributes": [
                                   {
                                     "name": "max",
                                     "int64": {
-                                      "computed_optional_required": "computed_optional"
+                                      "computed_optional_required": "required"
                                     }
                                   },
                                   {
                                     "name": "min",
                                     "int64": {
-                                      "computed_optional_required": "computed_optional"
+                                      "computed_optional_required": "required"
                                     }
                                   }
                                 ]
@@ -22226,18 +22226,18 @@
                             {
                               "name": "sensor_score",
                               "single_nested": {
-                                "computed_optional_required": "computed_optional",
+                                "computed_optional_required": "required",
                                 "attributes": [
                                   {
                                     "name": "max",
                                     "int64": {
-                                      "computed_optional_required": "computed_optional"
+                                      "computed_optional_required": "required"
                                     }
                                   },
                                   {
                                     "name": "min",
                                     "int64": {
-                                      "computed_optional_required": "computed_optional"
+                                      "computed_optional_required": "required"
                                     }
                                   }
                                 ]
@@ -22275,18 +22275,18 @@
                       {
                         "name": "overall_score",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "max",
                               "int64": {
-                                "computed_optional_required": "computed_optional"
+                                "computed_optional_required": "required"
                               }
                             },
                             {
                               "name": "min",
                               "int64": {
-                                "computed_optional_required": "computed_optional"
+                                "computed_optional_required": "required"
                               }
                             }
                           ]
@@ -22465,7 +22465,7 @@
                       {
                         "name": "any_vendor",
                         "bool": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "description": "Whether to accept any disk encryption vendor"
                         }
                       },
@@ -22514,18 +22514,18 @@
                       {
                         "name": "last_definition_update",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "enabled",
                               "bool": {
-                                "computed_optional_required": "computed_optional"
+                                "computed_optional_required": "required"
                               }
                             },
                             {
                               "name": "timeframe",
                               "string": {
-                                "computed_optional_required": "computed_optional",
+                                "computed_optional_required": "required",
                                 "description": "Definition update timeframe",
                                 "validators": [
                                   {
@@ -22594,7 +22594,7 @@
                               {
                                 "name": "team_identifier",
                                 "string": {
-                                  "computed_optional_required": "computed_optional",
+                                  "computed_optional_required": "optional",
                                   "description": "Apple Team Identifier to validate the file signature"
                                 }
                               }
@@ -22621,7 +22621,7 @@
                               {
                                 "name": "certificate_thumbprint",
                                 "string": {
-                                  "computed_optional_required": "computed_optional",
+                                  "computed_optional_required": "optional",
                                   "description": "Certificate thumbprint to validate the file signature"
                                 }
                               },
@@ -22649,7 +22649,7 @@
                       {
                         "name": "any_vendor",
                         "bool": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "description": "Whether to accept any firewall vendor"
                         }
                       },
@@ -22728,7 +22728,7 @@
                               {
                                 "name": "configuration_value",
                                 "string": {
-                                  "computed_optional_required": "computed_optional"
+                                  "computed_optional_required": "optional"
                                 }
                               },
                               {
@@ -22816,42 +22816,42 @@
                       {
                         "name": "android",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "any",
                               "bool": {
-                                "computed_optional_required": "computed_optional"
+                                "computed_optional_required": "required"
                               }
                             },
                             {
                               "name": "os",
                               "list_nested": {
-                                "computed_optional_required": "computed_optional",
+                                "computed_optional_required": "required",
                                 "nested_object": {
                                   "attributes": [
                                     {
                                       "name": "enabled",
                                       "bool": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     },
                                     {
                                       "name": "latest",
                                       "bool": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     },
                                     {
                                       "name": "min_security_patch",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     },
                                     {
                                       "name": "version",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     }
                                   ]
@@ -22870,42 +22870,42 @@
                       {
                         "name": "ios",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "any",
                               "bool": {
-                                "computed_optional_required": "computed_optional"
+                                "computed_optional_required": "required"
                               }
                             },
                             {
                               "name": "os_",
                               "list_nested": {
-                                "computed_optional_required": "computed_optional",
+                                "computed_optional_required": "required",
                                 "nested_object": {
                                   "attributes": [
                                     {
                                       "name": "enabled",
                                       "bool": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     },
                                     {
                                       "name": "latest",
                                       "bool": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     },
                                     {
                                       "name": "min_security_patch",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     },
                                     {
                                       "name": "version",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     }
                                   ]
@@ -22981,12 +22981,12 @@
                       {
                         "name": "complexity",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "enabled",
                               "bool": {
-                                "computed_optional_required": "computed_optional"
+                                "computed_optional_required": "required"
                               }
                             }
                           ]
@@ -23001,14 +23001,14 @@
                       {
                         "name": "max_age",
                         "int64": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "description": "Maximum password age in days"
                         }
                       },
                       {
                         "name": "min_length",
                         "int64": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "description": "Minimum password length in characters"
                         }
                       },
@@ -23039,7 +23039,7 @@
                       {
                         "name": "linux",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "any",
@@ -23060,7 +23060,7 @@
                                     {
                                       "name": "distro",
                                       "string": {
-                                        "computed_optional_required": "computed_optional",
+                                        "computed_optional_required": "optional",
                                         "description": "Linux distribution",
                                         "validators": [
                                           {
@@ -23079,13 +23079,13 @@
                                     {
                                       "name": "enabled",
                                       "bool": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     },
                                     {
                                       "name": "min_version",
                                       "string": {
-                                        "computed_optional_required": "computed_optional",
+                                        "computed_optional_required": "optional",
                                         "description": "Minimum Linux version (e.g., \"20.04\" for Ubuntu, \"33\" for Fedora)"
                                       }
                                     }
@@ -23100,7 +23100,7 @@
                       {
                         "name": "mac_os_",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "any",
@@ -23120,19 +23120,19 @@
                                     {
                                       "name": "enabled",
                                       "bool": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     },
                                     {
                                       "name": "major",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     },
                                     {
                                       "name": "min_minor_version",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     }
                                   ]
@@ -23154,7 +23154,7 @@
                       {
                         "name": "windows",
                         "single_nested": {
-                          "computed_optional_required": "computed_optional",
+                          "computed_optional_required": "optional",
                           "attributes": [
                             {
                               "name": "any",
@@ -23183,19 +23183,19 @@
                                     {
                                       "name": "enabled",
                                       "bool": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     },
                                     {
                                       "name": "major",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "required"
                                       }
                                     },
                                     {
                                       "name": "min_build_number",
                                       "string": {
-                                        "computed_optional_required": "computed_optional"
+                                        "computed_optional_required": "optional"
                                       }
                                     }
                                   ]
@@ -23274,7 +23274,7 @@
                                       {
                                         "name": "data",
                                         "string": {
-                                          "computed_optional_required": "computed_optional"
+                                          "computed_optional_required": "optional"
                                         }
                                       },
                                       {
@@ -23286,7 +23286,7 @@
                                       {
                                         "name": "type_",
                                         "string": {
-                                          "computed_optional_required": "computed_optional",
+                                          "computed_optional_required": "optional",
                                           "description": "Registry value type",
                                           "validators": [
                                             {
@@ -23366,7 +23366,7 @@
                               {
                                 "name": "team_identifier",
                                 "string": {
-                                  "computed_optional_required": "computed_optional",
+                                  "computed_optional_required": "optional",
                                   "description": "Apple Team Identifier to validate the process signature"
                                 }
                               }
@@ -23393,7 +23393,7 @@
                               {
                                 "name": "certificate_thumbprint",
                                 "string": {
-                                  "computed_optional_required": "computed_optional",
+                                  "computed_optional_required": "optional",
                                   "description": "Certificate thumbprint to validate the process signature"
                                 }
                               },

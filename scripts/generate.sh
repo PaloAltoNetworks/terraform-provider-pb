@@ -119,15 +119,15 @@ step "make device group attributes and each posture check plain Optional…"
 # than a controls container. Fields inside a check keep what the generator gave them.
 "$PY" "$TRANSFORMS/optionalize_device_group_attributes.py" "$IR" "$IR"
 
-step "make device group lists plain Optional…"
-# The server never fills a list or stores an empty one, so a Computed list cannot be cleared: omitted, it keeps its prior value.
-"$PY" "$TRANSFORMS/optionalize_device_group_lists.py" "$IR" "$IR"
-
 step "drop defaults the API does not honour…"
 # A spec `default` becomes a Terraform Default and lands in the plan. Where the
 # API does not return the same value, the apply fails its consistency check on a
 # configuration that never mentioned the attribute.
 "$PY" "$TRANSFORMS/strip_unreliable_defaults.py" "$IR" "$IR"
+
+step "make device group fields plain Optional…"
+# The server never fills a field the practitioner omits, so Computed leaves an omitted field unknown. A field with a default keeps it.
+"$PY" "$TRANSFORMS/optionalize_device_group_fields.py" "$IR" "$IR"
 
 step "soften conditionally-required attributes…"
 # OpenAPI required means "required if the object is present"; Terraform Required

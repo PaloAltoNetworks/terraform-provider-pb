@@ -50,16 +50,15 @@ leaves `devices` out. The data source returns it.
 `scripts/transforms/optionalize_device_group_attributes.py`. A check left out is
 null in the plan, and removing one disables it.
 
-The fields inside a check stay Optional+Computed as generated, so a default
-cloud-apps adds later is accepted rather than failing the apply. The cost is
-that removing a field inside a check, such as `firewall.specific_vendors`, plans
-no change: Terraform keeps the prior value. It is cleared on the next apply that
-changes the group, because the field then plans unknown and is not sent. A
-field left out of a disabled check plans unknown and is stored as null.
-
-Under an Optional+Computed parent, `soften_conditionally_required.py` turns
-the fields the API requires into Optional+Computed too, and `core.Lint` forbids
-Required there. `validations.go` checks those fields at plan time instead.
+Every field inside a check is plain Optional too, set by
+`scripts/transforms/optionalize_device_group_fields.py`, except the ones with a
+default, which the framework requires to be Computed. The server never fills a
+field that was left out, apart from the defaults below, so an omitted field plans
+null. Removing a field, such as `firewall.specific_vendors`, therefore plans a
+change and clears it on the server, and a field left out of a disabled check is
+null in state with nothing to resolve. Because those fields are plain Optional,
+`soften_conditionally_required.py` leaves the ones the API requires Required, so
+Terraform rejects `reg_keys = [{}]` itself and `validations.go` does not repeat it.
 
 Today the server fills in only these:
 
@@ -71,7 +70,8 @@ Today the server fills in only these:
 Three lists read back as `[]` when omitted: `os_version.windows.versions[].editions`,
 `registry.reg_keys[].values` and `device_manufacturer.selected_vendors[].models`.
 The server never stores an empty list, so `[]` on read always means "not set"
-and is decoded as null.
+and is decoded as null. A list configured as `[]` reads back null, so `state.go`
+keeps the configured `[]` where the response has none.
 
 There is no `ModifyPlan`. `id` is the only Computed top-level attribute, and
 `UseStateForUnknown` keeps it stable. The nested `false` defaults come from the
