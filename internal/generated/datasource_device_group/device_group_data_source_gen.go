@@ -1146,16 +1146,6 @@ func DeviceGroupDataSourceSchema(ctx context.Context) schema.Schema {
 				},
 				Computed: true,
 			},
-			"created_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Created at timestamp",
-				MarkdownDescription: "Created at timestamp",
-			},
-			"created_by": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Created by user",
-				MarkdownDescription: "Created by user",
-			},
 			"devices": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Computed:            true,
@@ -1177,30 +1167,16 @@ func DeviceGroupDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Device group platform",
 				MarkdownDescription: "Device group platform",
 			},
-			"updated_at": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Updated at timestamp",
-				MarkdownDescription: "Updated at timestamp",
-			},
-			"updated_by": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Updated by user",
-				MarkdownDescription: "Updated by user",
-			},
 		},
 	}
 }
 
 type DeviceGroupModel struct {
 	Attributes AttributesValue `tfsdk:"attributes"`
-	CreatedAt  types.String    `tfsdk:"created_at"`
-	CreatedBy  types.String    `tfsdk:"created_by"`
 	Devices    types.List      `tfsdk:"devices"`
 	Id         types.String    `tfsdk:"id"`
 	Name       types.String    `tfsdk:"name"`
 	Platform   types.String    `tfsdk:"platform"`
-	UpdatedAt  types.String    `tfsdk:"updated_at"`
-	UpdatedBy  types.String    `tfsdk:"updated_by"`
 }
 
 var _ basetypes.ObjectTypable = AttributesType{}

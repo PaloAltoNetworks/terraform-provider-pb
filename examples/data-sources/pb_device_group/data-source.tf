@@ -1,0 +1,7 @@
+data "pb_device_group" "example" {
+  id = "<id>"
+}
+
+# The data source returns the group as the API stores it, including devices: the
+# ids of devices whose browsers report a match. Disabled checks are absent, and a
+# check that is not enabled reads as null, such as attributes.screen_lock.

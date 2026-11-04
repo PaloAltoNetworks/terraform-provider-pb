@@ -17,16 +17,19 @@ device must pass to belong to it. Rules reference it by `id`.
 | `client.go` | the four HTTP calls; an empty id is rejected and the id is path-escaped |
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan`: planned model → request |
-| `state.go` | `StateFromAPI`: response → state |
+| `state.go` | `StateFromAPI` and `DataSourceStateFromAPI`: response → state |
 | `resource.go` | the lifecycle: create, read, update, delete and import by `id` |
+| `datasource.go` | the singular data source |
 | `validations.go` | plan-time rules, listed under Plan-time validation |
 | `errors.go` | hints appended to vague API errors |
 
 Tests: `schema_test.go`, `types_test.go`, `body_test.go`, `state_test.go`,
-`validations_test.go`, `errors_test.go` and `resource_crud_test.go` (the
-lifecycle against an in-memory API) need no credentials;
-`resource_test.go` holds the acceptance tests and `sweep_test.go` the sweeper
-for `tf-acc-test` groups, both in `package devicegroup_test`.
+`validations_test.go`, `errors_test.go`, `resource_crud_test.go` (the
+lifecycle against an in-memory API), `datasource_test.go` and
+`datasource_errors_test.go` need no credentials; `resource_test.go` and
+`datasource_acc_test.go` hold the acceptance tests and `sweep_test.go` the
+sweeper for `tf-acc-test` groups, all in
+`package devicegroup_test`.
 
 The general guide to adding a resource or an attribute is in the repository's
 `CONTRIBUTING.md`. What follows is only what is specific to this one.
@@ -43,6 +46,19 @@ There is no member list to write. Each browser evaluates its own device
 against the group's enabled checks and reports the groups it matches. The
 request body has no `devices` field (one sent is ignored), so the resource
 leaves `devices` out. The data source returns it.
+
+### Data source
+
+The data source shows the group exactly as GET returns it, because it has no
+configuration to fill gaps from.
+
+| Topic | Behaviour |
+| --- | --- |
+| Disabled checks | absent: GET omits a check stored with `enabled = false` |
+| `attributes` | an object even when no check is enabled, so `attributes.screen_lock` reads as null rather than failing |
+| `devices` | the ids of devices whose browsers report a match, `[]` when none |
+| `created_by`, `updated_by`, `created_at`, `updated_at` | ignored, as in the resource: they are audit fields, not configuration |
+| Unknown `id` | an error naming the id, not an empty result |
 
 ### Schema
 

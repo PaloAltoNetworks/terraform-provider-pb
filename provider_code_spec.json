@@ -7165,20 +7165,6 @@
             }
           },
           {
-            "name": "created_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Created at timestamp"
-            }
-          },
-          {
-            "name": "created_by",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Created by user"
-            }
-          },
-          {
             "name": "devices",
             "list": {
               "computed_optional_required": "computed",
@@ -7200,20 +7186,6 @@
             "string": {
               "computed_optional_required": "computed",
               "description": "Device group platform"
-            }
-          },
-          {
-            "name": "updated_at",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Updated at timestamp"
-            }
-          },
-          {
-            "name": "updated_by",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Updated by user"
             }
           }
         ]

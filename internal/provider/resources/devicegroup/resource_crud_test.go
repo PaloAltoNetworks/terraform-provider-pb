@@ -25,9 +25,10 @@ import (
 
 // groupServer is an in-memory device-group API with the staging behaviour the lifecycle depends on: a duplicate name is a 409 on create and a bare 400 on update, PUT replaces the group, GET leaves out checks stored with enabled = false, and deleting a group in use is a bare 400.
 type groupServer struct {
-	mu     sync.Mutex
-	groups map[string]Body
-	nextID int
+	mu      sync.Mutex
+	groups  map[string]Body
+	devices map[string][]string
+	nextID  int
 
 	creates []Body
 	puts    map[string][]Body
@@ -41,7 +42,7 @@ type groupServer struct {
 
 func newGroupServer(t *testing.T) (*groupServer, *Resource) {
 	t.Helper()
-	s := &groupServer{groups: map[string]Body{}, puts: map[string][]Body{}, fail: map[string]int{}}
+	s := &groupServer{groups: map[string]Body{}, devices: map[string][]string{}, puts: map[string][]Body{}, fail: map[string]int{}}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/v1/device-groups", s.collection)
@@ -108,7 +109,7 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 
 	switch r.Method {
 	case http.MethodGet:
-		fmt.Fprint(w, getJSON(id, g))
+		fmt.Fprint(w, getJSON(id, g, s.devices[id]))
 	case http.MethodPut:
 		var b Body
 		if json.NewDecoder(r.Body).Decode(&b) != nil {
@@ -138,7 +139,7 @@ func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {
 }
 
 // getJSON renders a stored group the way GET does: attributes always present, and disabled checks left out.
-func getJSON(id string, b Body) string {
+func getJSON(id string, b Body, devices []string) string {
 	checks := map[string]map[string]any{}
 	if b.Attributes != nil {
 		raw, _ := json.Marshal(b.Attributes)
@@ -150,8 +151,12 @@ func getJSON(id string, b Body) string {
 		}
 	}
 	attrs, _ := json.Marshal(checks)
-	return fmt.Sprintf(`{"id":%q,"name":%q,"platform":%q,"createdBy":"a","updatedBy":"a","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","attributes":%s,"devices":[]}`,
-		id, b.Name, b.Platform, attrs)
+	if devices == nil {
+		devices = []string{}
+	}
+	devs, _ := json.Marshal(devices)
+	return fmt.Sprintf(`{"id":%q,"name":%q,"platform":%q,"createdBy":"a","updatedBy":"a","createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z","attributes":%s,"devices":%s}`,
+		id, b.Name, b.Platform, attrs, devs)
 }
 
 func resourceSchema(t *testing.T) resource.SchemaResponse {

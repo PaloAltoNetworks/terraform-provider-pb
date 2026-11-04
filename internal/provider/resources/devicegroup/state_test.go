@@ -64,7 +64,7 @@ func stateFrom(t *testing.T, api Response, current gen.DeviceGroupModel) gen.Dev
 }
 
 // attrAt walks a dotted path of object attributes, taking element 0 at each list.
-func attrAt(t *testing.T, v gen.AttributesValue, dotted string) attr.Value {
+func attrAt(t *testing.T, v basetypes.ObjectValuable, dotted string) attr.Value {
 	t.Helper()
 	obj, d := v.ToObjectValue(context.Background())
 	if d.HasError() {
