@@ -1,3 +1,0 @@
-kind: feature
-body: 'New resource `pb_custom_application`: a named set of url patterns that policy rules can target as one application. Every url is sent with `strict_mode` true, so the server does not complete partial urls; write each one in the stored form (lowercase, no `www.`, no query string or fragment). A category cannot be cleared once set, so removing it is rejected at plan time. Tags are not managed yet.'
-time: 2026-10-20T21:00:00.000000+03:00
