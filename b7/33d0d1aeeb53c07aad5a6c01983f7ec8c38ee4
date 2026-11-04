@@ -1,0 +1,23 @@
+generator_config.yml
+  s_8477d0c88347a7::t_044439ab1b1920 50-54
+internal/provider/resources/devicegroup/README.md
+  s_8477d0c88347a7::t_044439ab1b1920 60
+internal/provider/resources/devicegroup/datasource_test.go
+  s_8477d0c88347a7::t_9c468a0cd57fe3 39-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b733d0d1aeeb53c07aad5a6c01983f7ec8c38ee4",
+  "prompts": {},
+  "sessions": {
+    "s_8477d0c88347a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9c2a1df4-f1da-4d11-8b45-7450af11eb35",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
