@@ -7,8 +7,11 @@ import (
 	"context"
 	"errors"
 
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
@@ -19,12 +22,11 @@ import (
 const Label = "Access And Data Rule"
 
 var (
-	_ resource.Resource                     = (*Resource)(nil)
-	_ resource.ResourceWithConfigure        = (*Resource)(nil)
-	_ resource.ResourceWithConfigValidators = (*Resource)(nil)
-	_ resource.ResourceWithImportState      = (*Resource)(nil)
-	_ resource.ResourceWithModifyPlan       = (*Resource)(nil)
-	_ resource.ResourceWithValidateConfig   = (*Resource)(nil)
+	_ resource.Resource                   = (*Resource)(nil)
+	_ resource.ResourceWithConfigure      = (*Resource)(nil)
+	_ resource.ResourceWithImportState    = (*Resource)(nil)
+	_ resource.ResourceWithModifyPlan     = (*Resource)(nil)
+	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -65,36 +67,30 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 
-	id, err := r.client.Create(ctx, body)
+	written, err := r.client.Create(ctx, body)
 	if err != nil {
 		core.Failed(&resp.Diagnostics, "creating", Label, "", err)
 		return
 	}
 
-	api, err := r.client.Read(ctx, id)
+	read, err := r.client.Read(ctx, written.Id)
 	if err != nil {
-		core.OrphanedAfterCreate(&resp.Diagnostics, Label, id, err)
+		core.OrphanedAfterCreate(&resp.Diagnostics, Label, written.Id, err)
 		return
 	}
 
-	// Fold into the plan, not a zero model, so write-only attributes survive.
-	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	diags := resp.State.Set(ctx, &state)
-	resp.Diagnostics.Append(diags...)
+	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var data gen.AccessAndDataRuleModel
-	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
+	var prior gen.AccessAndDataRuleModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	id := data.Id.ValueString()
-	output, err := r.client.Read(ctx, id)
+	id := prior.Id.ValueString()
+	read, err := r.client.Read(ctx, id)
 	if errors.Is(err, client.ErrNotFound) {
 		core.DropFromState(ctx, &resp.State, Label, id)
 		return
@@ -104,11 +100,38 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
-	state := StateFromAPI(ctx, output, data, &resp.Diagnostics)
+	readState := StateFromAPI(ctx, read, prior, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	readRaw, diags := core.ResolvedRaw(ctx, tfsdk.Plan{Schema: resp.State.Schema, Raw: req.State.Raw}, &readState)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	// An import starts from an id alone, with nothing to keep. A state that already equals the read
+	// needs no dry run either.
+	if prior.Name.IsNull() || readRaw.Equal(req.State.Raw) {
+		resp.State.Raw = readRaw
+		return
+	}
+
+	// State and read differ: either a configured value the server stores differently (a default it
+	// omits), which stays, or a change made outside Terraform, which shows as drift. A dry run of the
+	// prior state tells them apart.
+	body := BodyFromPlan(ctx, prior, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resolved, err := r.client.DryRunUpdate(ctx, id, body)
+	if err != nil {
+		resp.Diagnostics.AddWarning("Could not check the stored rule against the dry run",
+			"Values the server stores differently from how they are configured may show as changes. "+err.Error())
+		resp.State.Raw = readRaw
+		return
+	}
+	r.reconcileState(ctx, req.State.Raw, prior, resolved, read, &resp.State, &resp.Diagnostics)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -127,23 +150,19 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	// The id comes from prior state: it is Computed, so the plan may carry it as
 	// unknown, and an update cannot change it.
 	id := current.Id.ValueString()
-	if err := r.client.Update(ctx, id, body); err != nil {
+	written, err := r.client.Update(ctx, id, body)
+	if err != nil {
 		core.Failed(&resp.Diagnostics, "updating", Label, id, err)
 		return
 	}
 
-	api, err := r.client.Read(ctx, id)
+	read, err := r.client.Read(ctx, id)
 	if err != nil {
 		core.StaleAfterUpdate(&resp.Diagnostics, Label, id, err)
 		return
 	}
 
-	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	diags := resp.State.Set(ctx, &state)
-	resp.Diagnostics.Append(diags...)
+	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
 }
 
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -170,36 +189,45 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // ImportIgnores lists attributes an import cannot recover — the ones the API
 // accepts and never returns. The import acceptance test reads it.
 //
-// There are none. Everything the API drops from the read is reconstructed at
-// decode: dlp_profile_id out of the expanded dlpProfile, authentication_state
-// out of an absent field, and the mfaRequired booleans out of their absence.
+// There are none. dlp_profile_id is recovered from the expanded dlpProfile and
+// authentication_state from an absent field. A configured value the server does
+// not store (a default it omits) is not recoverable, and an import of it shows
+// one update that changes nothing on the server.
 func ImportIgnores() []string { return nil }
 
-// ModifyPlan settles what the provider can predict before Terraform prints the
-// diff. Left out, every Optional+Computed attribute the practitioner did not
-// configure plans as "(known after apply)" — noise at best, and for an
-// attribute the API echoes back unchanged, a diff that never converges.
-//
-// The per-attribute decisions are in plan.go.
+// ModifyPlan plans every value from the server's dry run (plan.go). A configuration
+// that still holds unknown values is not sent: its computed values stay unknown,
+// and Terraform plans again during apply, when they are known.
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	// Nothing to merge against on create, and nothing to merge into on destroy.
-	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
+	if req.Plan.Raw.IsNull() || !r.dryRunEnabled(req) {
+		return
+	}
+	r.resolvePlanWithDryRun(ctx, req, resp)
+}
+
+// reconcileState writes state from the read, keeping each planned value the server confirmed it
+// stored as promised (core.Reconcile). planned is the plan after a write, or the prior state on
+// refresh; resolved is the write's response, or a dry run of the prior state.
+func (r *Resource) reconcileState(ctx context.Context, plannedRaw tftypes.Value, current gen.AccessAndDataRuleModel, resolved, read Response, state *tfsdk.State, diags *diag.Diagnostics) {
+	resolvedState := StateFromAPI(ctx, resolved, current, diags)
+	readState := StateFromAPI(ctx, read, current, diags)
+	if diags.HasError() {
 		return
 	}
 
-	var plan, state gen.AccessAndDataRuleModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	if resp.Diagnostics.HasError() {
+	holder := tfsdk.Plan{Schema: state.Schema, Raw: plannedRaw}
+	resolvedRaw, d := core.ResolvedRaw(ctx, holder, &resolvedState)
+	diags.Append(d...)
+	readRaw, d := core.ResolvedRaw(ctx, holder, &readState)
+	diags.Append(d...)
+	if diags.HasError() {
 		return
 	}
 
-	plan.AuthenticationState = getAuthenticationStatePlan(plan.AuthenticationState, state.AuthenticationState)
-	plan.Description = getDescriptionPlan(plan.Description, state.Description)
-	plan.Scope = getScopePlan(plan.Scope, state.Scope)
-
-	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
+	reconciled, err := core.Reconcile(plannedRaw, resolvedRaw, readRaw)
+	if err != nil {
+		diags.AddError("Could not reconcile the stored rule with the plan", err.Error())
+		return
+	}
+	state.Raw = reconciled
 }

@@ -28,7 +28,53 @@ The general guide to adding a resource or an attribute is in the repository's
 
 ## What is specific to this resource
 
-TODO: the things the next reader will not guess. Write-only attributes,
-server-recomputed values, fields that read back as `""`, anything the API does
-differently here than elsewhere. Delete the heading if there is genuinely
-nothing.
+### Planning from the server's dry run
+
+Every plan is resolved by the server. `ModifyPlan` sends the configuration with `?dryRun=true` (POST on
+create, PUT on update); the server validates the rule and returns it fully resolved, saving nothing. The
+merge and state logic is generic and lives in `internal/core/dryrun.go`; it names no field.
+
+- **Plan.** Every value the configuration leaves out comes from the dry run. A configured value is never
+  changed. The request is built from the configuration, not the plan, so removing a line resets it.
+- **Config with unknown values** (a reference to a resource not created yet): no dry run, and every
+  computed value stays `(known after apply)`. Terraform plans again during apply, when the dry run runs.
+  This is why the schema carries no defaults (`scripts/transforms/strip_unreliable_defaults.py`).
+- **Apply.** The write's response is the resolved rule; the GET after it is the state. A configured value
+  the server stores differently from how it is written (a default it omits, such as
+  `data_out = { active = false }` or `mfa_required = false`) stays as written when the GET matches what
+  the server promised (`core.Reconcile`).
+- **Refresh.** When state and the GET differ, a dry run of the state tells a kept default from a change
+  made outside Terraform, which then shows as drift. When they are equal, no extra request is made.
+- **Import** has nothing to keep, so a configured default the server omits shows one update that changes
+  nothing on the server.
+- **Errors.** Any dry-run failure fails the plan with the server's message, which uses API names
+  (`fileProtection.fileDownload`, not `data_controls.file_protection.file_download`).
+
+What this changes for practitioners: rule logic is checked by `terraform plan`, not `terraform validate`
+(which runs without credentials), and plans need the network.
+
+#### Mapping the resolved rule to the GET shape
+
+`resolved.go` turns the resolved rule into the GET shape. It holds the permanent shape mapping (ids,
+urls, `dlpProfile`, empty description, absent authentication state) and one method per server gap,
+each named after the gap and deleted when it is fixed. The gaps are where the dry run echoes the request
+instead of resolving it (scope, applications) or renders a section differently from GET (pre-login
+access). `validations.go` keeps only the checks that guard those echoed sections, each naming its gap.
+
+`setFileProtectionApplyOn` in `body.go` is the one place the provider reaches inside a control: an
+omitted `applyOn` is rejected alongside filters, so the request sets it. It goes when the server derives
+`applyOn` from the filters.
+
+#### Values the server stores in another form: write the stored form for now
+
+The server rewrites some values when it stores them, and today's dry run returns what was sent, so the response
+and the read disagree. The provider does not map these. Until the server fix lands, write the stored form, or
+the apply fails with "Provider produced inconsistent result after apply":
+
+- **IPs** in `scope.public_ips` and `scope.private_ips`: write the prefix length, `8.8.8.8/32` and not `8.8.8.8`.
+- **SaaS URLs** in `applications.saas.specific.urls`: the provider sends `strict_mode = true`, but the server
+  still drops `www.` and lowercases the host, so write them that way.
+
+Once the dry run returns the stored form (the server renders `scope` and `applications` the way GET does),
+either form works with no provider change: the write response and the read agree, so `core.Reconcile` keeps
+what was written in state. The plan shows the written form, not the stored one.

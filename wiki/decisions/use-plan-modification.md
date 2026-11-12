@@ -18,3 +18,5 @@ Use plan modification to decide the planned value of every computed attribute ou
 <br/>This solves all three. A value we set explicitly is known, so it does not render as `(known after apply)`. An attribute the practitioner removed from the configuration can be reset to its default instead of silently keeping the prior-state value. And a coupled attribute can be planned from the new value of whatever it is coupled to, instead of from a prior value that is about to stop being valid.
 
 For where the plan modification runs, see `wiki/decisions/use-resource-level-plan-modifiers.md`.
+
+> Superseded for rules that support the server dry run: see `wiki/decisions/use-the-dry-run-for-plans.md`. Those resources plan computed values from the dry run, not by hand.

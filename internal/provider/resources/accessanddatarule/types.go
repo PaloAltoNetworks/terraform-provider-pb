@@ -193,7 +193,7 @@ type SaasAPI struct {
 
 type SaasSpecificAPI struct {
 	ApplicationIds     shared.EntityRefs `json:"applicationIds,omitempty" tfsdk:"application_ids"`
-	Urls               []string          `json:"urls,omitempty" tfsdk:"urls"`
+	Urls               UrlPatterns       `json:"urls,omitempty" tfsdk:"urls"`
 	WebClassifications []string          `json:"webClassifications,omitempty" tfsdk:"web_classifications"`
 }
 

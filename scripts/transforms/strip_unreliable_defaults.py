@@ -34,6 +34,13 @@ UNRELIABLE = {
     },
 }
 
+# Resources planned from the server's dry run. The dry run supplies every value
+# the server fills in, so no static default is ever right: one would put a value
+# in the plan before the server is asked, and on a configuration that still holds
+# unknown values, Terraform's second plan during apply would then contradict it.
+# Every default in these resources is dropped.
+RESOLVED_BY_DRY_RUN = {"access_and_data_rule"}
+
 KINDS = ("bool", "string", "int64", "float64", "number", "list", "set", "map",
          "single_nested", "list_nested", "set_nested", "object")
 
@@ -60,6 +67,20 @@ def find(attrs, parts):
     return None
 
 
+def strip_all(attrs):
+    """Drop `default` from every attribute under attrs, at any depth."""
+    count = 0
+    for attr in attrs or []:
+        kind = kind_of(attr)
+        if kind is None:
+            continue
+        body = attr[kind]
+        if body.pop("default", None) is not None:
+            count += 1
+        count += strip_all(children(body))
+    return count
+
+
 def main(src, dst):
     ir = json.load(open(src))
     by_name = {r["name"]: r for r in ir.get("resources", [])}
@@ -78,6 +99,13 @@ def main(src, dst):
                 continue
             if body.pop("default", None) is not None:
                 stripped += 1
+
+    for resource in sorted(RESOLVED_BY_DRY_RUN):
+        res = by_name.get(resource)
+        if res is None:
+            missing.append(resource)
+            continue
+        stripped += strip_all(res["schema"]["attributes"])
 
     # A path that no longer resolves means the schema moved and the entry is
     # silently doing nothing. Fail rather than regenerate a plan that breaks.

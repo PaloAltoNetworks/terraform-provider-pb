@@ -73,16 +73,16 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 					// Unconfigured: the API fills every dimension with "any".
 					check("scope", emptyScope()),
 					// Never configured. The API returns mfaRequired only when
-					// true, and the schema default makes the plan hold false.
+					// true, and the dry run says so, so the plan and state are null.
 					check("data_controls.file_protection.file_download.before_download.mfa_required",
-						knownvalue.Bool(false)),
+						knownvalue.Null()),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
 				// the way the plan expressed it.
 				ConfigPlanChecks: resource.ConfigPlanChecks{
-					// Unconfigured scope is known only after apply.
-					PreApply:             []plancheck.PlanCheck{plancheck.ExpectUnknownValue(address, tfjsonpath.New("scope"))},
+					// Unconfigured scope is planned from the dry run.
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectKnownValue(address, tfjsonpath.New("scope"), emptyScope())},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
@@ -390,7 +390,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 	// different description. Everything the configuration pins moves, and the
 	// plan must propose putting all of it back.
 	drifted := "drifted out of band"
-	return api.Update(ctx, id, accessanddatarule.Body{
+	_, err = api.Update(ctx, id, accessanddatarule.Body{
 		Name:        got.Name,
 		Mode:        got.Mode,
 		Description: &drifted,
@@ -404,6 +404,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 		Access:   accessanddatarule.Access{Action: "allow"},
 		Tracking: accessanddatarule.Tracking{LogLevel: "off"},
 	})
+	return err
 }
 
 // The server normalises a url unless strict_mode is true, and a rewritten url
@@ -614,9 +615,9 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 				check("data_controls.webpage_watermarking", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_type_filter", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_size_limit", knownvalue.Null()),
-				// Never configured: absent from the read, false in the plan.
+				// Never configured: absent from the dry run and the read alike.
 				check("data_controls.file_protection.file_download.before_download.mfa_required",
-					knownvalue.Bool(false)),
+					knownvalue.Null()),
 				check("data_controls.file_protection.file_download.before_download.user_prompt.mode",
 					knownvalue.StringExact("adminApproval")),
 			),

@@ -12380,9 +12380,6 @@
                         "name": "auto_redirect",
                         "bool": {
                           "computed_optional_required": "computed_optional",
-                          "default": {
-                            "static": false
-                          },
                           "description": "When true, the added URL opens automatically from the inform page after a few seconds, without an explicit user action."
                         }
                       },
@@ -12557,9 +12554,6 @@
                   "name": "mfa_required",
                   "bool": {
                     "computed_optional_required": "computed_optional",
-                    "default": {
-                      "static": false
-                    },
                     "description": "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule."
                   }
                 },
@@ -12572,9 +12566,6 @@
                         "name": "auto_redirect_to_prisma_browser",
                         "bool": {
                           "computed_optional_required": "computed_optional",
-                          "default": {
-                            "static": false
-                          },
                           "description": "When true, redirection happens automatically without an interstitial dialog. Only valid when redirectToPrismaBrowser is true."
                         }
                       },
@@ -12748,9 +12739,6 @@
                         "name": "mode",
                         "string": {
                           "computed_optional_required": "computed_optional",
-                          "default": {
-                            "static": "warnAndAllow"
-                          },
                           "description": "What the user sees when the access restriction triggers.",
                           "validators": [
                             {
@@ -14234,9 +14222,6 @@
                                     "name": "mfa_required",
                                     "bool": {
                                       "computed_optional_required": "computed_optional",
-                                      "default": {
-                                        "static": false
-                                      },
                                       "description": "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule."
                                     }
                                   },
@@ -14517,9 +14502,6 @@
                                     "name": "unit",
                                     "string": {
                                       "computed_optional_required": "computed_optional",
-                                      "default": {
-                                        "static": "KB"
-                                      },
                                       "description": "Unit for value \u2014 bytes, kilobytes, megabytes, or gigabytes.",
                                       "validators": [
                                         {
@@ -14687,9 +14669,6 @@
                                     "name": "mfa_required",
                                     "bool": {
                                       "computed_optional_required": "computed_optional",
-                                      "default": {
-                                        "static": false
-                                      },
                                       "description": "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule."
                                     }
                                   },
@@ -14963,9 +14942,6 @@
                                     "name": "unit",
                                     "string": {
                                       "computed_optional_required": "computed_optional",
-                                      "default": {
-                                        "static": "KB"
-                                      },
                                       "description": "Unit for value \u2014 bytes, kilobytes, megabytes, or gigabytes.",
                                       "validators": [
                                         {
@@ -16635,9 +16611,6 @@
                               "name": "density_level",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": "standard"
-                                },
                                 "description": "Density of the watermark. Defaults to standard.",
                                 "validators": [
                                   {
@@ -16657,9 +16630,6 @@
                               "name": "logo_color",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": "white"
-                                },
                                 "description": "Color of the watermark logo. Defaults to white.",
                                 "validators": [
                                   {
@@ -16679,9 +16649,6 @@
                               "name": "opacity_percentage",
                               "int64": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": 25
-                                },
                                 "description": "Opacity of the watermark as a percentage. Defaults to 25.",
                                 "validators": [
                                   {
@@ -16701,9 +16668,6 @@
                               "name": "rotation_degrees",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": "0"
-                                },
                                 "description": "Rotation angle of the watermark in degrees. Defaults to \"0\".",
                                 "validators": [
                                   {
@@ -18060,9 +18024,6 @@
                   "name": "session_recording",
                   "bool": {
                     "computed_optional_required": "computed_optional",
-                    "default": {
-                      "static": false
-                    },
                     "description": "Whether session recording is enabled"
                   }
                 },
