@@ -37,7 +37,10 @@ type fields struct {
 
 func rawOf(t *testing.T, s schema.Schema, f fields) tftypes.Value {
 	t.Helper()
-	typ := s.Type().TerraformType(context.Background()).(tftypes.Object)
+	typ, ok := s.Type().TerraformType(context.Background()).(tftypes.Object)
+	if !ok {
+		t.Fatal("the schema does not describe an object")
+	}
 	return tftypes.NewValue(typ, map[string]tftypes.Value{
 		"id": f.id, "name": f.name, "note": f.note, "tracking": f.tracking,
 	})
@@ -77,7 +80,11 @@ func attr(t *testing.T, v tftypes.Value, path ...string) tftypes.Value {
 	if err != nil {
 		t.Fatalf("walking %v: %v", path, err)
 	}
-	return got.(tftypes.Value)
+	value, ok := got.(tftypes.Value)
+	if !ok {
+		t.Fatalf("walking %v: got %T, want a tftypes.Value", path, got)
+	}
+	return value
 }
 
 func TestMergeResolvedFillsUnconfiguredComputedParent(t *testing.T) {

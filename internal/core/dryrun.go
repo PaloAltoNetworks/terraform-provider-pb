@@ -45,8 +45,7 @@ func MergeResolved(ctx context.Context, config tfsdk.Config, plan *tfsdk.Plan, r
 			return planned, nil
 		}
 
-		attr, err := plan.Schema.AttributeAtTerraformPath(ctx, path)
-		if err != nil || !attr.IsComputed() {
+		if !isComputedAt(ctx, plan, path) {
 			return planned, nil
 		}
 
@@ -97,6 +96,13 @@ func Reconcile(planned, resolved, read tftypes.Value) (tftypes.Value, error) {
 		}
 		return plannedHere, nil
 	})
+}
+
+// isComputedAt reports whether the plan's schema declares the attribute at path as Computed. A path the
+// schema does not describe is not Computed.
+func isComputedAt(ctx context.Context, plan *tfsdk.Plan, path *tftypes.AttributePath) bool {
+	attr, err := plan.Schema.AttributeAtTerraformPath(ctx, path)
+	return err == nil && attr.IsComputed()
 }
 
 // valueAt reads the value at path, reporting false when the path cannot be followed.

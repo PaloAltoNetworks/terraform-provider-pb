@@ -93,12 +93,19 @@ func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string)
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(resolved)
 	}))
-	t.Cleanup(f.Server.Close)
+	t.Cleanup(f.Close)
 	return f
 }
 
 func (f *fakeServer) resource() *Resource {
 	return &Resource{client: API{http: client.New(f.URL, "token")}}
+}
+
+// isComputedAt reports whether the schema declares the attribute at path as Computed. A path the schema
+// does not describe is not Computed.
+func isComputedAt(s schema.Schema, path *tftypes.AttributePath) bool {
+	attr, err := s.AttributeAtTerraformPath(context.Background(), path)
+	return err == nil && attr.IsComputed()
 }
 
 // proposedPlan is what Terraform hands ModifyPlan on a create: the configuration, with every Computed
@@ -110,8 +117,7 @@ func proposedPlan(t *testing.T, s schema.Schema, config tftypes.Value) tftypes.V
 		if len(path.Steps()) == 0 || !value.IsNull() {
 			return value, nil
 		}
-		attr, err := s.AttributeAtTerraformPath(context.Background(), path)
-		if err != nil || !attr.IsComputed() {
+		if !isComputedAt(s, path) {
 			return value, nil
 		}
 		return tftypes.NewValue(value.Type(), tftypes.UnknownValue), nil
@@ -159,7 +165,11 @@ func at(t *testing.T, root tftypes.Value, steps ...string) tftypes.Value {
 	if err != nil {
 		t.Fatalf("walking %v: %v", steps, err)
 	}
-	return got.(tftypes.Value)
+	value, ok := got.(tftypes.Value)
+	if !ok {
+		t.Fatalf("walking %v: got %T, want a tftypes.Value", steps, got)
+	}
+	return value
 }
 
 func minimalParts() planParts {
@@ -220,8 +230,7 @@ func proposedUpdatePlan(t *testing.T, s schema.Schema, config, prior tftypes.Val
 		if len(path.Steps()) == 0 || !value.IsNull() {
 			return value, nil
 		}
-		attr, err := s.AttributeAtTerraformPath(context.Background(), path)
-		if err != nil || !attr.IsComputed() {
+		if !isComputedAt(s, path) {
 			return value, nil
 		}
 		if before, _, err := tftypes.WalkAttributePath(prior, path); err == nil {
