@@ -7,6 +7,8 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 )
 
 // fakePrivate is private state kept in a map. The framework's own type cannot be built in a test, so
@@ -36,4 +38,13 @@ func (failingPrivate) SetKey(context.Context, string, []byte) diag.Diagnostics {
 	var d diag.Diagnostics
 	d.AddError("Uninitialized ProviderData", "ProviderData must be initialized before it is used.")
 	return d
+}
+
+// record stores the fingerprint of v, as an apply would.
+func (p fakePrivate) record(key string, v any) {
+	core.RecordHash(context.Background(), p, key, v)
+}
+
+func (p fakePrivate) matches(key string, v any) bool {
+	return core.HashMatches(context.Background(), p, key, v)
 }

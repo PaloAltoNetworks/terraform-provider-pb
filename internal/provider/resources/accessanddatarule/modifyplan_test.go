@@ -35,6 +35,7 @@ type fakeServer struct {
 	writes           atomic.Int32
 	acceptWrites     bool
 	failWrites       bool
+	failDryRuns      bool
 	resolvedControls map[string]any
 	stored           string
 }
@@ -58,6 +59,10 @@ func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string)
 		}
 		if dryRun {
 			f.dryRuns.Add(1)
+			if f.failDryRuns {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
 		} else {
 			f.writes.Add(1)
 			if f.failWrites {

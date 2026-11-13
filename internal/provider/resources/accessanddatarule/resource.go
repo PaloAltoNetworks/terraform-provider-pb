@@ -91,7 +91,13 @@ func (r *Resource) create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 }
 
+// Read hands its own response's private state to both reading and writing records: the framework
+// pre-fills it with what is stored, and Read's request carries the same object.
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	r.read(ctx, req, resp, resp.Private)
+}
+
+func (r *Resource) read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse, private core.PrivateState) {
 	var prior gen.AccessAndDataRuleModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
 	if resp.Diagnostics.HasError() {
@@ -109,6 +115,15 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
+	// The state was written from this very GET, and the check that kept or rejected each configured
+	// value then still holds: there is nothing to compare and no dry run to make. The framework has
+	// pre-filled the state and the private state, so returning keeps both.
+	importing := prior.Name.IsNull()
+	fingerprint := read.fingerprint()
+	if !importing && core.HashMatches(ctx, private, core.AppliedReadKey, fingerprint) {
+		return
+	}
+
 	readState := StateFromAPI(ctx, read, prior, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
@@ -119,28 +134,32 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
-	// An import starts from an id alone, with nothing to keep. A state that already equals the read
-	// needs no dry run either.
-	if prior.Name.IsNull() || readRaw.Equal(req.State.Raw) {
+	switch {
+	case importing || readRaw.Equal(req.State.Raw):
+		// An import starts from an id alone, with nothing to keep. A state that already equals the
+		// read needs no dry run either.
 		resp.State.Raw = readRaw
-		return
+	default:
+		// State and read differ: either a configured value the server stores differently (a default it
+		// omits), which stays, or a change made outside Terraform, which shows as drift. A dry run of
+		// the prior state tells them apart.
+		body := BodyFromPlan(ctx, prior, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		resolved, err := r.client.DryRunUpdate(ctx, id, body)
+		if err != nil {
+			resp.Diagnostics.AddWarning("Could not check the stored rule against the dry run",
+				"Values the server stores differently from how they are configured may show as changes. "+err.Error())
+			resp.State.Raw = readRaw
+			break
+		}
+		r.reconcileState(ctx, req.State.Raw, prior, resolved, read, &resp.State, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
 	}
-
-	// State and read differ: either a configured value the server stores differently (a default it
-	// omits), which stays, or a change made outside Terraform, which shows as drift. A dry run of the
-	// prior state tells them apart.
-	body := BodyFromPlan(ctx, prior, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resolved, err := r.client.DryRunUpdate(ctx, id, body)
-	if err != nil {
-		resp.Diagnostics.AddWarning("Could not check the stored rule against the dry run",
-			"Values the server stores differently from how they are configured may show as changes. "+err.Error())
-		resp.State.Raw = readRaw
-		return
-	}
-	r.reconcileState(ctx, req.State.Raw, prior, resolved, read, &resp.State, &resp.Diagnostics)
+	recordRefresh(ctx, private, importing, req.State.Raw, resp.State.Raw, fingerprint, &resp.Diagnostics)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {

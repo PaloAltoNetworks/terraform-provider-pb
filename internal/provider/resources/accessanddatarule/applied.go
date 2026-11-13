@@ -8,6 +8,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
@@ -40,4 +41,25 @@ func recordApplied(ctx context.Context, private core.PrivateSetter, config tfsdk
 	}
 	diags.Append(core.RecordHash(ctx, private, core.AppliedConfigKey, body)...)
 	diags.Append(core.RecordHash(ctx, private, core.AppliedReadKey, read.fingerprint())...)
+}
+
+// recordRefresh keeps the records in step with what a refresh just decided. before and after are the
+// state going in and the state coming out.
+//
+//   - The state changed: the rule differs from what the last apply wrote, whether someone changed it
+//     outside Terraform or an import filled the state in. The request the configuration asked for
+//     then no longer describes the rule, so the config record goes and the next plan dry-runs. An
+//     import also records the GET it was filled from. Otherwise the read record stays as it was, and
+//     the next refresh looks again until an apply writes both. A refresh whose dry run failed takes
+//     the GET as it is, which also changes the state, so it lands here and records no read.
+//   - The state is unchanged: this GET is the one the state was written from.
+func recordRefresh(ctx context.Context, private core.PrivateState, importing bool, before, after tftypes.Value, fingerprint Response, diags *diag.Diagnostics) {
+	if after.Equal(before) {
+		diags.Append(core.RecordHash(ctx, private, core.AppliedReadKey, fingerprint)...)
+		return
+	}
+	diags.Append(core.ForgetHash(ctx, private, core.AppliedConfigKey)...)
+	if importing {
+		diags.Append(core.RecordHash(ctx, private, core.AppliedReadKey, fingerprint)...)
+	}
 }
