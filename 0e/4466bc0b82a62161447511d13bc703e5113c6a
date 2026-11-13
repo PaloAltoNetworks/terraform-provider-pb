@@ -1,0 +1,23 @@
+internal/provider/shared/policyorder_api.go
+  s_5bb2d1b638653c::t_87308df52d837b 1-46
+internal/provider/shared/policyorder_api_test.go
+  s_5bb2d1b638653c::t_87308df52d837b 1-77
+internal/provider/shared/policyorder_apply.go
+  s_5bb2d1b638653c::t_87308df52d837b 73-74,309,433
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "0e4466bc0b82a62161447511d13bc703e5113c6a",
+  "prompts": {},
+  "sessions": {
+    "s_5bb2d1b638653c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0133cc5-0236-41da-856b-e883d11cb62a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
