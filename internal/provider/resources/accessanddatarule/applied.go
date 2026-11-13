@@ -53,13 +53,23 @@ func recordApplied(ctx context.Context, private core.PrivateSetter, config tfsdk
 //     the next refresh looks again until an apply writes both. A refresh whose dry run failed takes
 //     the GET as it is, which also changes the state, so it lands here and records no read.
 //   - The state is unchanged: this GET is the one the state was written from.
-func recordRefresh(ctx context.Context, private core.PrivateState, importing bool, before, after tftypes.Value, fingerprint Response, diags *diag.Diagnostics) {
+func recordRefresh(ctx context.Context, private core.PrivateState, keys appliedKeys, importing bool, before, after tftypes.Value, fingerprint Response, diags *diag.Diagnostics) {
 	if after.Equal(before) {
-		diags.Append(core.RecordHash(ctx, private, core.AppliedReadKey, fingerprint)...)
+		diags.Append(core.RecordHash(ctx, private, keys.read, fingerprint)...)
 		return
 	}
-	diags.Append(core.ForgetHash(ctx, private, core.AppliedConfigKey)...)
+	diags.Append(core.ForgetHash(ctx, private, keys.config)...)
 	if importing {
-		diags.Append(core.RecordHash(ctx, private, core.AppliedReadKey, fingerprint)...)
+		diags.Append(core.RecordHash(ctx, private, keys.read, fingerprint)...)
 	}
+}
+
+// appliedKeys are the private-state keys of one rule's two records. The rule resource has one rule and
+// uses the keys of core; a container has many and gives each its own (inlineKeys).
+type appliedKeys struct{ config, read string }
+
+var resourceKeys = appliedKeys{config: core.AppliedConfigKey, read: core.AppliedReadKey}
+
+func inlineKeys(name string) appliedKeys {
+	return appliedKeys{config: core.AppliedKey(core.AppliedConfigKey, name), read: core.AppliedKey(core.AppliedReadKey, name)}
 }
