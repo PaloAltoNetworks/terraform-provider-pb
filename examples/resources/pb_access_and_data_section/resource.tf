@@ -10,7 +10,7 @@ resource "pb_access_and_data_section" "contractors" {
   name = "Contractors"
 
   rules = [
-    {// Contractors: GitHub
+    { // Contractors: GitHub
       tf_name  = "github"
       position = 10
       name     = "Contractors: GitHub"
@@ -30,7 +30,7 @@ resource "pb_access_and_data_section" "contractors" {
       access   = { action = "allow" }
       tracking = { log_level = "on" }
     },
-    {// Contractors: everything else
+    { // Contractors: everything else
       tf_name  = "everything_else"
       position = 20
       name     = "Contractors: everything else"

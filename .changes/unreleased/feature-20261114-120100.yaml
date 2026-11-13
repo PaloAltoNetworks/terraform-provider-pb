@@ -1,0 +1,3 @@
+kind: feature
+body: 'New provider setting `policy_management`, per policy type (`access_and_data`, `sign_in`, `security`, `customization`): `policy` (the default) or `sections`. It decides whether a policy is managed by one policy resource or by section resources. Only `access_and_data` has an effect so far.'
+time: 2026-11-14T12:01:00.000000+02:00

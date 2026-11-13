@@ -46,11 +46,11 @@ func (m policyManagementModel) policyTypes() []struct {
 var containerPolicyTypes = map[string]bool{shared.PolicyAccessAndData: true}
 
 func policyManagementAttribute() schema.SingleNestedAttribute {
-	typeAttribute := func(display, resource string) schema.StringAttribute {
+	typeAttribute := func(display, resource, note string) schema.StringAttribute {
 		return schema.StringAttribute{
 			MarkdownDescription: fmt.Sprintf("How %s is managed. `%s` (the default): one `pb_%s_policy` resource owns the whole policy, and a `pb_%s_section` resource is an error. "+
-				"`%s`: `pb_%s_section` resources each own one section and its rules, and a `pb_%s_policy` resource is an error; top-level rules and sections no resource manages are left alone.",
-				display, shared.ManagePolicy, resource, resource, shared.ManageSections, resource, resource),
+				"`%s`: `pb_%s_section` resources each own one section and its rules, and a `pb_%s_policy` resource is an error; top-level rules and sections no resource manages are left alone.%s",
+				display, shared.ManagePolicy, resource, resource, shared.ManageSections, resource, resource, note),
 			Optional:   true,
 			Validators: []validator.String{stringvalidator.OneOf(shared.ManagePolicy, shared.ManageSections)},
 		}
@@ -60,10 +60,11 @@ func policyManagementAttribute() schema.SingleNestedAttribute {
 			"Only `access_and_data` has an effect today; the others are accepted so the block does not change shape when their resources arrive.",
 		Optional: true,
 		Attributes: map[string]schema.Attribute{
-			"access_and_data": typeAttribute("the access and data policy", "access_and_data"),
-			"sign_in":         typeAttribute("the sign-in policy", "sign_in"),
-			"security":        typeAttribute("the security policy", "security"),
-			"customization":   typeAttribute("the customization policy", "customization"),
+			"access_and_data": typeAttribute("the access and data policy", "access_and_data",
+				" `pb_access_and_data_policy` is not available yet, so `sections` is how the rules of this policy are managed for now."),
+			"sign_in":       typeAttribute("the sign-in policy", "sign_in", ""),
+			"security":      typeAttribute("the security policy", "security", ""),
+			"customization": typeAttribute("the customization policy", "customization", ""),
 		},
 	}
 }
