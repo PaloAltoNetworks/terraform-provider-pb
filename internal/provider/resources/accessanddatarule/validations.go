@@ -29,28 +29,34 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	ValidateRuleAt(ctx, path.Empty(), config, &resp.Diagnostics)
+}
 
+// ValidateRuleAt runs the checks of a rule that sits at base: the root of the configuration for the
+// rule resource, or an element of a container's list of rules.
+func ValidateRuleAt(ctx context.Context, base path.Path, config gen.AccessAndDataRuleModel, diags *diag.Diagnostics) {
 	// Server gap "Scope is echoed, not resolved": is_any together with a list is stored as one of
 	// the two without an error.
 	scope, d := config.Scope.ToObjectValue(ctx)
-	resp.Diagnostics.Append(d...)
+	diags.Append(d...)
 	if d.HasError() {
 		return
 	}
-	shared.ValidateScope(ctx, scope, &resp.Diagnostics)
+	shared.ValidateScopeAt(ctx, base.AtName("scope"), scope, diags)
 
 	applications, d := config.Applications.ToObjectValue(ctx)
-	resp.Diagnostics.Append(d...)
+	diags.Append(d...)
 	if d.HasError() {
 		return
 	}
-	validateTenantConditions(ctx, applications, &resp.Diagnostics)
-	validateApplicationSegments(ctx, applications, &resp.Diagnostics)
+	applicationsPath := base.AtName("applications")
+	validateTenantConditions(ctx, applicationsPath, applications, diags)
+	validateApplicationSegments(ctx, applicationsPath, applications, diags)
 }
 
 // validateTenantConditions rejects an empty tenant_conditions block, which the server drops without
 // an error. Server gap "Applications are echoed, not resolved: other differences"; delete with it.
-func validateTenantConditions(ctx context.Context, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
+func validateTenantConditions(ctx context.Context, applicationsPath path.Path, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if applicationsObject.IsNull() || applicationsObject.IsUnknown() {
 		return
 	}
@@ -76,7 +82,7 @@ func validateTenantConditions(ctx context.Context, applicationsObject basetypes.
 		tenantConditions.Microsoft365.IsNull() &&
 		tenantConditions.Openai.IsNull() &&
 		tenantConditions.Slack.IsNull() {
-		diags.AddAttributeError(path.Root("applications").AtName("tenant_conditions"), "Empty tenant conditions",
+		diags.AddAttributeError(applicationsPath.AtName("tenant_conditions"), "Empty tenant conditions",
 			"applications.tenant_conditions is set but names no provider. Remove the block, or "+
 				"configure at least one of aws, claudeai, github, google, google_cloud_console, "+
 				"microsoft365, openai or slack.")
@@ -89,15 +95,15 @@ func validateTenantConditions(ctx context.Context, applicationsObject basetypes.
 // The server keeps the access mode and drops the block without an error, and because the dry run
 // echoes applications (server gap "Applications are echoed, not resolved: omitted segments"), the
 // plan cannot see the drop. Delete with that gap.
-func validateApplicationSegments(ctx context.Context, applications basetypes.ObjectValue, diags *diag.Diagnostics) {
-	validateSaasSegment(ctx, applications, diags)
-	validatePrivateSegment(ctx, applications, diags)
-	validateNonWebSegment(ctx, applications, diags)
-	validateLocalDesktopSegment(ctx, applications, diags)
-	validateApplicationGroupsSegment(ctx, applications, diags)
+func validateApplicationSegments(ctx context.Context, applicationsPath path.Path, applications basetypes.ObjectValue, diags *diag.Diagnostics) {
+	validateSaasSegment(ctx, applicationsPath, applications, diags)
+	validatePrivateSegment(ctx, applicationsPath, applications, diags)
+	validateNonWebSegment(ctx, applicationsPath, applications, diags)
+	validateLocalDesktopSegment(ctx, applicationsPath, applications, diags)
+	validateApplicationGroupsSegment(ctx, applicationsPath, applications, diags)
 }
 
-func validateSaasSegment(ctx context.Context, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
+func validateSaasSegment(ctx context.Context, applicationsPath path.Path, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if applicationsObject.IsNull() || applicationsObject.IsUnknown() {
 		return
 	}
@@ -114,7 +120,7 @@ func validateSaasSegment(ctx context.Context, applicationsObject basetypes.Objec
 	if d.HasError() {
 		return
 	}
-	at := path.Root("applications").AtName("saas")
+	at := applicationsPath.AtName("saas")
 	accessMode := saas.AccessMode
 	specific := saas.Specific____
 	if accessMode.IsNull() || accessMode.IsUnknown() {
@@ -129,7 +135,7 @@ func validateSaasSegment(ctx context.Context, applicationsObject basetypes.Objec
 	}
 }
 
-func validatePrivateSegment(ctx context.Context, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
+func validatePrivateSegment(ctx context.Context, applicationsPath path.Path, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if applicationsObject.IsNull() || applicationsObject.IsUnknown() {
 		return
 	}
@@ -146,7 +152,7 @@ func validatePrivateSegment(ctx context.Context, applicationsObject basetypes.Ob
 	if d.HasError() {
 		return
 	}
-	at := path.Root("applications").AtName("private")
+	at := applicationsPath.AtName("private")
 	accessMode := private.AccessMode
 	specific := private.Specific___
 	if accessMode.IsNull() || accessMode.IsUnknown() {
@@ -161,7 +167,7 @@ func validatePrivateSegment(ctx context.Context, applicationsObject basetypes.Ob
 	}
 }
 
-func validateNonWebSegment(ctx context.Context, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
+func validateNonWebSegment(ctx context.Context, applicationsPath path.Path, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if applicationsObject.IsNull() || applicationsObject.IsUnknown() {
 		return
 	}
@@ -178,7 +184,7 @@ func validateNonWebSegment(ctx context.Context, applicationsObject basetypes.Obj
 	if d.HasError() {
 		return
 	}
-	at := path.Root("applications").AtName("non_web")
+	at := applicationsPath.AtName("non_web")
 	accessMode := nonWeb.AccessMode
 	specific := nonWeb.Specific__
 	if accessMode.IsNull() || accessMode.IsUnknown() {
@@ -193,7 +199,7 @@ func validateNonWebSegment(ctx context.Context, applicationsObject basetypes.Obj
 	}
 }
 
-func validateLocalDesktopSegment(ctx context.Context, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
+func validateLocalDesktopSegment(ctx context.Context, applicationsPath path.Path, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if applicationsObject.IsNull() || applicationsObject.IsUnknown() {
 		return
 	}
@@ -210,7 +216,7 @@ func validateLocalDesktopSegment(ctx context.Context, applicationsObject basetyp
 	if d.HasError() {
 		return
 	}
-	at := path.Root("applications").AtName("local_desktop")
+	at := applicationsPath.AtName("local_desktop")
 	accessMode := localDesktop.AccessMode
 	specific := localDesktop.Specific_
 	if accessMode.IsNull() || accessMode.IsUnknown() {
@@ -225,7 +231,7 @@ func validateLocalDesktopSegment(ctx context.Context, applicationsObject basetyp
 	}
 }
 
-func validateApplicationGroupsSegment(ctx context.Context, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
+func validateApplicationGroupsSegment(ctx context.Context, applicationsPath path.Path, applicationsObject basetypes.ObjectValue, diags *diag.Diagnostics) {
 	if applicationsObject.IsNull() || applicationsObject.IsUnknown() {
 		return
 	}
@@ -242,7 +248,7 @@ func validateApplicationGroupsSegment(ctx context.Context, applicationsObject ba
 	if d.HasError() {
 		return
 	}
-	at := path.Root("applications").AtName("application_groups")
+	at := applicationsPath.AtName("application_groups")
 	accessMode := applicationGroups.AccessMode
 	specific := applicationGroups.Specific
 	if accessMode.IsNull() || accessMode.IsUnknown() {

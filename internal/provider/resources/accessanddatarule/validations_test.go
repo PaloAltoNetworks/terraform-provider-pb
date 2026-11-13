@@ -9,6 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -107,7 +108,7 @@ func TestValidateTenantConditions(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateTenantConditions(context.Background(), applicationsWith(tc.tenantConditions), &diags)
+			validateTenantConditions(context.Background(), path.Root("applications"), applicationsWith(tc.tenantConditions), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -262,7 +263,7 @@ func TestValidateApplicationSegments(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			var diags diag.Diagnostics
-			validateApplicationSegments(context.Background(), tc.applications, &diags)
+			validateApplicationSegments(context.Background(), path.Root("applications"), tc.applications, &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}
@@ -375,7 +376,7 @@ func TestValidateApplicationSegmentsEachSegment(t *testing.T) {
 				t.Fatalf("applications.%s is not an object", tc.segment)
 			}
 			var diags diag.Diagnostics
-			validateApplicationSegments(ctx, objectWith(t, appTypes, map[string]attr.Value{
+			validateApplicationSegments(ctx, path.Root("applications"), objectWith(t, appTypes, map[string]attr.Value{
 				tc.segment: objectWith(t, segmentType.AttrTypes, tc.set),
 			}), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
