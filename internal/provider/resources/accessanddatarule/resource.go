@@ -230,14 +230,11 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // one update that changes nothing on the server.
 func ImportIgnores() []string { return nil }
 
-// ModifyPlan plans every value from the server's dry run (plan.go). A configuration
-// that still holds unknown values is not sent: its computed values stay unknown,
-// and Terraform plans again during apply, when they are known.
+// ModifyPlan plans every value from the server's dry run (plan.go), except for a rule that has not
+// changed since the last apply. A configuration that still holds unknown values is not sent: its
+// computed values stay unknown, and Terraform plans again during apply, when they are known.
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	if req.Plan.Raw.IsNull() || !r.dryRunEnabled(req) {
-		return
-	}
-	r.resolvePlanWithDryRun(ctx, req, resp)
+	r.modifyPlan(ctx, req, resp, req.Private)
 }
 
 // reconcileState writes state from the read, keeping each planned value the server confirmed it

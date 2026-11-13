@@ -35,7 +35,8 @@ create, PUT on update); the server validates the rule and returns it fully resol
 merge and state logic is generic and lives in `internal/core/dryrun.go`; it names no field.
 
 - **Plan.** Every value the configuration leaves out comes from the dry run. A configured value is never
-  changed. The request is built from the configuration, not the plan, so removing a line resets it.
+  changed. The request is built from the configuration, not the plan, so removing a line resets it. A rule
+  that has not changed since the last apply makes no request (see "Skipping the dry run" below).
 - **Config with unknown values** (a reference to a resource not created yet): no dry run, and every
   computed value stays `(known after apply)`. Terraform plans again during apply, when the dry run runs.
   This is why the schema carries no defaults (`scripts/transforms/strip_unreliable_defaults.py`).
@@ -44,7 +45,8 @@ merge and state logic is generic and lives in `internal/core/dryrun.go`; it name
   `data_out = { active = false }` or `mfa_required = false`) stays as written when the GET matches what
   the server promised (`core.Reconcile`).
 - **Refresh.** When state and the GET differ, a dry run of the state tells a kept default from a change
-  made outside Terraform, which then shows as drift. When they are equal, no extra request is made.
+  made outside Terraform, which then shows as drift. When they are equal, or the GET is the one already
+  checked, no extra request is made.
 - **Import** has nothing to keep, so a configured default the server omits shows one update that changes
   nothing on the server.
 - **Errors.** Any dry-run failure fails the plan with the server's message, which uses API names
@@ -52,6 +54,38 @@ merge and state logic is generic and lives in `internal/core/dryrun.go`; it name
 
 What this changes for practitioners: rule logic is checked by `terraform plan`, not `terraform validate`
 (which runs without credentials), and plans need the network.
+
+#### Skipping the dry run for a rule that has not changed
+
+Every apply leaves two fingerprints in private state, which the user never sees and Terraform saves only
+at an `apply`:
+
+- `config_sha256`: the request the configuration asks for.
+- `read_sha256`: the GET the state was last written from. Priority and section are left out, because state
+  holds neither and both change when another rule is inserted or moved.
+
+**Plan.** No dry run when the request built from the configuration still has the recorded fingerprint and
+the plan equals the state. The fingerprint is what notices a removed line: Terraform proposes the prior
+value for it, so the plan equals the state, but the request changed, so the dry run runs and resets the
+value to the server's default.
+
+**Refresh.** No dry run when the GET still has the recorded fingerprint, because the earlier answer ("a kept
+default, not drift") still holds. This spares a rule that configures a value the server leaves out
+(`data_out = { active = false }`) a request on every plan.
+
+**Without a matching record the provider does what it did before records existed: it dry-runs.** A missing
+or unreadable record costs a request, never a wrong plan. A record that cannot be written is a warning.
+
+| Situation | What happens | Until |
+| --- | --- | --- |
+| After `terraform import` | The refresh records the GET. The plan dry-runs on every plan. | The next apply that changes the rule, even a description. A rule that never changes keeps this cost. |
+| The rule changed outside Terraform | The refresh dry-runs and forgets `config_sha256`, so the next plan dry-runs and resets an unconfigured value. | An apply writes both records. A plan alone saves nothing, so every plan repeats it until then. |
+| The server returns the rule differently, with no real change | The refresh dry-runs, finds no drift and records the new GET. | The next `terraform apply`, even one that reports "No changes", saves it. |
+| A plan with unknown configuration values | No dry run, as before. | Terraform plans again during apply. |
+| `terraform plan -refresh=false` | The skip needs the plan to equal the state. | n/a |
+
+What Terraform does with private state, which this relies on, is in
+`wiki/decisions/use-the-dry-run-for-plans.md`.
 
 #### Mapping the resolved rule to the GET shape
 

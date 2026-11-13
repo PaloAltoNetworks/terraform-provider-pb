@@ -175,7 +175,7 @@ func modifyPlanOnCreate(t *testing.T, server *fakeServer, config gen.AccessAndDa
 		State:  tfsdk.State{Schema: s, Raw: tftypes.NewValue(s.Type().TerraformType(ctx), nil)},
 	}
 	resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: plan}}
-	server.resource().ModifyPlan(ctx, req, &resp)
+	server.resource().modifyPlan(ctx, req, &resp, fakePrivate{})
 	return resp.Plan.Raw, resp
 }
 
@@ -291,11 +291,11 @@ func TestModifyPlanDryRunResetsAValueRemovedFromTheConfig(t *testing.T) {
 	}
 
 	resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: plan}}
-	newFakeServer(t, nil, "").resource().ModifyPlan(ctx, resource.ModifyPlanRequest{
+	newFakeServer(t, nil, "").resource().modifyPlan(ctx, resource.ModifyPlanRequest{
 		Config: tfsdk.Config{Schema: s, Raw: configRaw},
 		Plan:   tfsdk.Plan{Schema: s, Raw: plan},
 		State:  tfsdk.State{Schema: s, Raw: priorRaw},
-	}, &resp)
+	}, &resp, fakePrivate{})
 
 	if resp.Diagnostics.HasError() {
 		t.Fatal(resp.Diagnostics)
@@ -388,11 +388,11 @@ func TestModifyPlanLeavesThePlanAloneWhenTheRuleIsGone(t *testing.T) {
 	plan := proposedPlan(t, s, configRaw)
 
 	resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: plan}}
-	r.ModifyPlan(ctx, resource.ModifyPlanRequest{
+	r.modifyPlan(ctx, resource.ModifyPlanRequest{
 		Config: tfsdk.Config{Schema: s, Raw: configRaw},
 		Plan:   tfsdk.Plan{Schema: s, Raw: plan},
 		State:  tfsdk.State{Schema: s, Raw: priorRaw},
-	}, &resp)
+	}, &resp, fakePrivate{})
 
 	if resp.Diagnostics.HasError() {
 		t.Fatalf("want no error for a rule that is gone, got %v", resp.Diagnostics)
