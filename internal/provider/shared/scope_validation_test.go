@@ -11,6 +11,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
@@ -336,5 +337,38 @@ func TestValidateScopeRejectsAMismatchedObject(t *testing.T) {
 	shared.ValidateScope(ctx, types.ObjectValueMust(attrTypes, attrs), &diags)
 	if !diags.HasError() {
 		t.Fatal("expected an error for a scope object that does not match the schema, got none")
+	}
+}
+
+func TestValidateScopeAtReportsUnderTheBasePath(t *testing.T) {
+	both := scopeWith(t, "device_groups", map[string]attr.Value{
+		"is_any":        types.BoolValue(true),
+		"device_groups": types.SetValueMust(types.StringType, []attr.Value{types.StringValue("dg-1")}),
+	})
+
+	var atRoot diag.Diagnostics
+	shared.ValidateScope(context.Background(), both, &atRoot)
+	if len(atRoot.Errors()) != 1 {
+		t.Fatalf("want one error, got %v", atRoot)
+	}
+	rootPath := func(d diag.Diagnostic) string {
+		withPath, ok := d.(diag.DiagnosticWithPath)
+		if !ok {
+			t.Fatalf("want a diagnostic with a path, got %T", d)
+		}
+		return withPath.Path().String()
+	}
+	if got := rootPath(atRoot.Errors()[0]); got != "scope.device_groups" {
+		t.Errorf("at the root: got %s", got)
+	}
+
+	var nested diag.Diagnostics
+	base := path.Root("rules").AtListIndex(2).AtName("scope")
+	shared.ValidateScopeAt(context.Background(), base, both, &nested)
+	if len(nested.Errors()) != 1 {
+		t.Fatalf("want one error, got %v", nested)
+	}
+	if got := rootPath(nested.Errors()[0]); got != "rules[2].scope.device_groups" {
+		t.Errorf("under a container: got %s", got)
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
@@ -60,6 +61,28 @@ func MergeResolved(ctx context.Context, config tfsdk.Config, plan *tfsdk.Plan, r
 		return
 	}
 	plan.Raw = merged
+}
+
+// Propose is what Terraform proposes as the plan of a resource, for a value held where Terraform makes no
+// proposal of its own, such as a rule written inside a list: the configuration, with each Computed
+// attribute the configuration leaves null taking its prior value, or unknown when there is no prior
+// (the value is new). The framework does this for every resource, before ModifyPlan.
+//
+// prior is the zero tftypes.Value when there is none.
+func Propose(ctx context.Context, s schema.Schema, config, prior tftypes.Value) (tftypes.Value, error) {
+	holder := tfsdk.Plan{Schema: s}
+	hasPrior := prior.Type() != nil && !prior.IsNull()
+	return tftypes.Transform(config, func(path *tftypes.AttributePath, configured tftypes.Value) (tftypes.Value, error) {
+		if len(path.Steps()) == 0 || !configured.IsNull() || !isComputedAt(ctx, &holder, path) {
+			return configured, nil
+		}
+		if hasPrior {
+			if priorHere, ok := valueAt(prior, path); ok && priorHere.Type().Equal(configured.Type()) {
+				return priorHere, nil
+			}
+		}
+		return tftypes.NewValue(configured.Type(), tftypes.UnknownValue), nil
+	})
 }
 
 // Reconcile decides state from what the server read back.

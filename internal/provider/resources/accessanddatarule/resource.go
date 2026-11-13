@@ -159,7 +159,7 @@ func (r *Resource) read(ctx context.Context, req resource.ReadRequest, resp *res
 			return
 		}
 	}
-	recordRefresh(ctx, private, importing, req.State.Raw, resp.State.Raw, fingerprint, &resp.Diagnostics)
+	recordRefresh(ctx, private, resourceKeys, importing, req.State.Raw, resp.State.Raw, fingerprint, &resp.Diagnostics)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {

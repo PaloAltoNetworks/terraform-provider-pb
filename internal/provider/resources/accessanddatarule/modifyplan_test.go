@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -38,6 +39,29 @@ type fakeServer struct {
 	failDryRuns      bool
 	resolvedControls map[string]any
 	stored           string
+
+	mu       sync.Mutex
+	requests []capturedRequest
+}
+
+// capturedRequest is a write or a dry run the server received.
+type capturedRequest struct {
+	method, path string
+	dryRun       bool
+	body         map[string]any
+}
+
+// requestsTo returns what the server received with the method, in order.
+func (f *fakeServer) requestsTo(method string) []capturedRequest {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []capturedRequest
+	for _, r := range f.requests {
+		if r.method == method {
+			out = append(out, r)
+		}
+	}
+	return out
 }
 
 func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string) *fakeServer {
@@ -75,6 +99,9 @@ func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string)
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
 			t.Errorf("decoding the request: %v", err)
 		}
+		f.mu.Lock()
+		f.requests = append(f.requests, capturedRequest{method: r.Method, path: r.URL.Path, dryRun: dryRun, body: request})
+		f.mu.Unlock()
 
 		id := any(client.DryRunSentinelID)
 		switch {

@@ -87,6 +87,29 @@ or unreadable record costs a request, never a wrong plan. A record that cannot b
 What Terraform does with private state, which this relies on, is in
 `wiki/decisions/use-the-dry-run-for-plans.md`.
 
+### Rules written inline in a container
+
+A policy's `items` and a section's `rules` hold rules written inline instead of as resources of their own. An
+inline rule is this resource's schema without `id`, plus `tf_name` and `position`, which exist only in
+Terraform. `inline.go` and `inline_rules.go` do for it what the resource does, with the same pieces:
+
+| | |
+| --- | --- |
+| `InlineAttributes` | the schema of one inline rule, made by `core.WriteOnly`: write-only, no Computed, and a list wherever the rule has a set (the framework has no write-only sets) |
+| `ContentType` | what `placements` holds for a rule: the rule as the server stores it, without its `id` |
+| `Inline.Plan` | `ModifyPlan` for one rule: the same dry run, merge and skip, with the records named by `tf_name` |
+| `Inline.Writer` | create, update and delete, leaving the two records after each write. A create is sent with `positioning` at the bottom of its container, never an update |
+| `Inline.Read` | refresh for one rule |
+| `ValidateInline` | `ValidateConfig` for one rule, under its path in the configuration |
+
+The configuration is read as the rule's own model: `core.ConvertRaw` turns what the container's configuration
+holds back into the generated schema's type (lists into sets, `tf_name` and `position` dropped, `id` null). A
+write sends the request the configuration asks for, which is the one the dry run showed. The dry run is sent
+without `positioning`, which does not change what the rule is.
+
+Each rule keeps its own two records in private state, under `core.AppliedKey(key, tf_name)`. A record of a rule
+that was removed stays and is never read, because a rule that is new has no prior state to compare with.
+
 #### Mapping the resolved rule to the GET shape
 
 `resolved.go` turns the resolved rule into the GET shape. It holds the permanent shape mapping (ids,

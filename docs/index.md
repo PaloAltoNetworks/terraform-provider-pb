@@ -13,7 +13,13 @@ Manage Prisma Browser configuration.
 
 ```terraform
 provider "pb" {
-  # example configuration here
+  # Every policy type is managed as a whole policy unless it is set to "sections".
+  policy_management = {
+    access_and_data = "policy"
+    sign_in         = "policy"
+    security        = "policy"
+    customization   = "policy"
+  }
 }
 ```
 
@@ -26,5 +32,16 @@ provider "pb" {
 - `client_id` (String) Service-account client ID. May also be set via the `PB_CLIENT_ID` environment variable.
 - `client_secret` (String, Sensitive) Service-account client secret. May also be set via the `PB_CLIENT_SECRET` environment variable.
 - `endpoint` (String) API endpoint. May also be set via the `PB_ENDPOINT` environment variable. Defaults to `https://api.sase.paloaltonetworks.com/seb-api`.
+- `policy_management` (Attributes) How much of each policy this configuration manages, per policy type. Every attribute defaults to `policy`. Only `access_and_data` has an effect today; the others are accepted so the block does not change shape when their resources arrive. (see [below for nested schema](#nestedatt--policy_management))
 - `skip_credentials_validation` (Boolean) Skip verifying the credentials when the provider is configured.
 - `tsg_id` (String) Tenant Service Group ID. May also be set via the `PB_TSG_ID` environment variable.
+
+<a id="nestedatt--policy_management"></a>
+### Nested Schema for `policy_management`
+
+Optional:
+
+- `access_and_data` (String) How the access and data policy is managed. `policy` (the default): one `pb_access_and_data_policy` resource owns the whole policy, and a `pb_access_and_data_section` resource is an error. `sections`: `pb_access_and_data_section` resources each own one section and its rules, and a `pb_access_and_data_policy` resource is an error; top-level rules and sections no resource manages are left alone.
+- `customization` (String) How the customization policy is managed. `policy` (the default): one `pb_customization_policy` resource owns the whole policy, and a `pb_customization_section` resource is an error. `sections`: `pb_customization_section` resources each own one section and its rules, and a `pb_customization_policy` resource is an error; top-level rules and sections no resource manages are left alone.
+- `security` (String) How the security policy is managed. `policy` (the default): one `pb_security_policy` resource owns the whole policy, and a `pb_security_section` resource is an error. `sections`: `pb_security_section` resources each own one section and its rules, and a `pb_security_policy` resource is an error; top-level rules and sections no resource manages are left alone.
+- `sign_in` (String) How the sign-in policy is managed. `policy` (the default): one `pb_sign_in_policy` resource owns the whole policy, and a `pb_sign_in_section` resource is an error. `sections`: `pb_sign_in_section` resources each own one section and its rules, and a `pb_sign_in_policy` resource is an error; top-level rules and sections no resource manages are left alone.

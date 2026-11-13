@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/float64planmodifier"
@@ -15,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
 // Overrides applied to a generated schema, and why they are needed.
@@ -60,6 +62,97 @@ func Optional(s *schema.Schema, paths ...string) {
 func UseStateForUnknown(s *schema.Schema, paths ...string) {
 	for _, p := range paths {
 		edit(s, p, useStateForUnknown)
+	}
+}
+
+// WriteOnly returns a copy of attrs in which every attribute, and every attribute nested below one, is
+// write-only: Terraform reads it from the configuration and never stores it in the plan or the state.
+//
+// The framework allows nothing else under a write-only nested attribute, so the copy follows its
+// rules:
+//   - Computed is cleared, and the plan modifiers and defaults that only make sense with it are
+//     dropped. An attribute that is only Computed has no configuration to read, so it is left out.
+//   - There are no write-only sets. A set of values becomes a list of them, capped at
+//     writeOnlyListMax because a size validator of a set cannot be carried over to a list. Any other
+//     validator of a set is dropped, and the server's dry run reports what it would have caught.
+//   - A generated custom type is dropped from a nested attribute, because it names the types of the
+//     children, which a set that became a list no longer has. The copy has the plain object type.
+//   - A set of nested attributes cannot hold write-only attributes, so it panics, as every override
+//     here does for a shape it cannot handle.
+//
+// Use it on a generated schema's attributes to describe the same thing written inline, in a list that
+// is itself write-only. Take the attributes from a fresh call of the generated schema function: the
+// copy shares what it does not change, such as validators, with its source. A value written in the
+// copy converts back to the generated schema's type with ConvertRaw.
+func WriteOnly(attrs map[string]schema.Attribute) map[string]schema.Attribute {
+	out := make(map[string]schema.Attribute, len(attrs))
+	for name, a := range attrs {
+		if a.IsComputed() && !a.IsOptional() && !a.IsRequired() {
+			continue
+		}
+		out[name] = writeOnly(a)
+	}
+	return out
+}
+
+// writeOnlyListMax is the largest size the generated set validators allow.
+const writeOnlyListMax = 1000
+
+func writeOnly(a schema.Attribute) schema.Attribute {
+	switch v := a.(type) {
+	case schema.StringAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.BoolAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.Int64Attribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.Float64Attribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.NumberAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.ListAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.SetAttribute:
+		return schema.ListAttribute{
+			ElementType:         v.ElementType,
+			Required:            v.Required,
+			Optional:            v.Optional,
+			Sensitive:           v.Sensitive,
+			WriteOnly:           true,
+			Description:         v.Description,
+			MarkdownDescription: v.MarkdownDescription,
+			DeprecationMessage:  v.DeprecationMessage,
+			Validators:          []validator.List{listvalidator.SizeAtMost(writeOnlyListMax)},
+		}
+	case schema.MapAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.ObjectAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		return v
+	case schema.SingleNestedAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		v.Attributes = WriteOnly(v.Attributes)
+		return v
+	case schema.ListNestedAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		v.NestedObject.CustomType = nil
+		v.NestedObject.Attributes = WriteOnly(v.NestedObject.Attributes)
+		return v
+	case schema.MapNestedAttribute:
+		v.WriteOnly, v.Computed, v.Default, v.PlanModifiers, v.CustomType = true, false, nil, nil, nil
+		v.NestedObject.CustomType = nil
+		v.NestedObject.Attributes = WriteOnly(v.NestedObject.Attributes)
+		return v
+	default:
+		panic(fmt.Sprintf("core.WriteOnly: unsupported attribute type %T. The framework does not allow "+
+			"write-only attributes inside a set of nested attributes", a))
 	}
 }
 

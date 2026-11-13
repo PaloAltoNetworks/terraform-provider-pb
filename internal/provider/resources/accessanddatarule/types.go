@@ -38,6 +38,22 @@ type Body struct {
 	DataControls        *DataControls     `json:"dataControls,omitempty" tfsdk:"data_controls"`
 	LoginControls       *LoginControls    `json:"loginControls,omitempty" tfsdk:"login_controls"`
 	Tracking            Tracking          `json:"tracking" tfsdk:"tracking"`
+
+	// Positioning is where a new rule goes. It is sent on create only, never on an update, and the
+	// API does not return it, so it has no attribute.
+	Positioning *Positioning `json:"positioning,omitempty" tfsdk:"-"`
+}
+
+// Positioning is the API's placement directive of a rule being created.
+type Positioning struct {
+	Target PositioningTarget `json:"target"`
+}
+
+// PositioningTarget places a rule at the bottom of a container: the section named by SectionID, or
+// the top level of the policy when it is empty.
+type PositioningTarget struct {
+	Position  string  `json:"position"`
+	SectionID *string `json:"sectionId,omitempty"`
 }
 
 // Response is the GET body. Almost everything is a pointer because the by-id

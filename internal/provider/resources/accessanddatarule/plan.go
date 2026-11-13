@@ -48,18 +48,8 @@ func (r *Resource) modifyPlan(ctx context.Context, req resource.ModifyPlanReques
 	r.resolvePlanWithDryRun(ctx, req, resp, plan, body)
 }
 
-// unchangedSinceApply is true when the dry run would only repeat the answer the last apply got: the
-// request the configuration asks for is the one the last apply wrote, and the plan is the state. A
-// plan that equals the state is a plan of a rule that exists, so a create never skips.
-//
-// The plan alone cannot tell: a removed line changes the request while the plan stays equal to the
-// state, because Terraform proposes the prior value for it. A record is missing after an import, and
-// Read deletes it when the rule changed outside Terraform, so both dry-run.
-//
-// The plan differs from the state when a configured value changed outside Terraform, and when a plan
-// runs without a refresh (terraform plan -refresh=false).
 func unchangedSinceApply(ctx context.Context, req resource.ModifyPlanRequest, private core.PrivateGetter, body Body) bool {
-	return core.HashMatches(ctx, private, core.AppliedConfigKey, body) && req.Plan.Raw.Equal(req.State.Raw)
+	return core.UnchangedSinceApply(ctx, private, core.AppliedConfigKey, body, req.Plan.Raw, req.State.Raw)
 }
 
 // resolvePlanWithDryRun sends the request to the server's dry run and writes the resolved values
