@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 // A resource that plans from the server's dry run can skip it for a rule that has not changed since
@@ -86,6 +87,26 @@ func HashMatches(ctx context.Context, p PrivateGetter, key string, v any) bool {
 	want, err := hashOf(v)
 	return err == nil && stored == want
 }
+
+// UnchangedSinceApply is true when a dry run would only repeat the answer the last apply got: the
+// request the configuration asks for is the one the last apply wrote (the record under key), and the
+// plan is the state. A plan that equals the state is a plan of something that exists, so a create
+// never skips.
+//
+// The plan alone cannot tell: a removed line changes the request while the plan stays equal to the
+// state, because Terraform proposes the prior value for it. A record is missing after an import, and
+// the refresh deletes it when the rule changed outside Terraform, so both dry-run. The plan differs
+// from the state when a configured value changed outside Terraform, and when a plan runs without a
+// refresh (terraform plan -refresh=false).
+func UnchangedSinceApply(ctx context.Context, p PrivateGetter, key string, request any, plan, state tftypes.Value) bool {
+	return HashMatches(ctx, p, key, request) && plan.Equal(state)
+}
+
+// AppliedKey is the key of the record base for one rule among several in a container: private state
+// holds one record per key, and a container keeps one per rule, named by the rule's tf_name. A record
+// of a rule that was removed stays behind and is never read again, since a rule that is new has no
+// state to compare with.
+func AppliedKey(base, name string) string { return base + "/" + name }
 
 // ForgetHash removes the record under key.
 func ForgetHash(ctx context.Context, p PrivateSetter, key string) diag.Diagnostics {

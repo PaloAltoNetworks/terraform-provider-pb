@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 )
@@ -188,5 +189,39 @@ func TestRecordingFailsOnlyWithAWarning(t *testing.T) {
 				t.Errorf("want one warning, got %v", d)
 			}
 		})
+	}
+}
+
+func TestUnchangedSinceApply(t *testing.T) {
+	ctx := context.Background()
+	p := memoryPrivate{}
+	request := map[string]string{"name": "a"}
+	same := tftypes.NewValue(tftypes.String, "x")
+	other := tftypes.NewValue(tftypes.String, "y")
+
+	if core.UnchangedSinceApply(ctx, p, core.AppliedConfigKey, request, same, same) {
+		t.Error("no record yet: it must not skip")
+	}
+	core.RecordHash(ctx, p, core.AppliedConfigKey, request)
+	if !core.UnchangedSinceApply(ctx, p, core.AppliedConfigKey, request, same, same) {
+		t.Error("same request and plan equal to the state: skip")
+	}
+	if core.UnchangedSinceApply(ctx, p, core.AppliedConfigKey, map[string]string{"name": "b"}, same, same) {
+		t.Error("a changed request must not skip")
+	}
+	if core.UnchangedSinceApply(ctx, p, core.AppliedConfigKey, request, same, other) {
+		t.Error("a plan that differs from the state must not skip")
+	}
+	if core.UnchangedSinceApply(ctx, p, core.AppliedKey(core.AppliedConfigKey, "other-rule"), request, same, same) {
+		t.Error("a record belongs to one rule: another rule's key has none")
+	}
+}
+
+func TestAppliedKeyGivesEachRuleItsOwnRecord(t *testing.T) {
+	if core.AppliedKey(core.AppliedConfigKey, "a") == core.AppliedKey(core.AppliedConfigKey, "b") {
+		t.Fatal("two rules must not share a key")
+	}
+	if core.AppliedKey(core.AppliedConfigKey, "a") == core.AppliedConfigKey {
+		t.Fatal("a rule's key must differ from the resource's own")
 	}
 }
