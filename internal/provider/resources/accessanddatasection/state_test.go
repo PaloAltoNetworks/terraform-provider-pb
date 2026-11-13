@@ -10,8 +10,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_section"
 )
 
 // Shaped from SectionDetailed in apispec.yml, not captured from a tenant.
@@ -44,7 +42,7 @@ func TestStateFromAPI(t *testing.T) {
 
 	api := decodeResponse(t)
 	var diags diag.Diagnostics
-	got := StateFromAPI(context.Background(), api, gen.AccessAndDataSectionModel{}, &diags)
+	got := StateFromAPI(context.Background(), api, Model{}, &diags)
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags.Errors())
 	}
@@ -61,7 +59,7 @@ func TestStateFromAPI(t *testing.T) {
 func TestStateFromAPIOverwritesStaleValues(t *testing.T) {
 	t.Parallel()
 
-	current := gen.AccessAndDataSectionModel{
+	current := Model{
 		Id:   types.StringValue("0SR01M39JXX5K01FQZ9KTW439EGMB"),
 		Name: types.StringValue("the name terraform last saw"),
 	}
