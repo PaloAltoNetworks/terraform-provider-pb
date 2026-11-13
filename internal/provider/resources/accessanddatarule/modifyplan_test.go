@@ -25,9 +25,17 @@ import (
 // fakeServer answers like staging (captured in the plan's "Server gaps"). A dry run repeats the
 // request's applications, scope and authenticationState, renders access with mfaRequired, returns a
 // fixed resolved tracking, and keeps of dataControls only resolvedControls. A GET returns stored.
+//
+// A real write (not a dry run) fails the test, which guards the plan and refresh tests against a
+// request they should not make. A test of Create or Update sets acceptWrites; failWrites then makes
+// the server answer them with an error.
 type fakeServer struct {
 	*httptest.Server
 	dryRuns          atomic.Int32
+	writes           atomic.Int32
+	acceptWrites     bool
+	failWrites       bool
+	failDryRuns      bool
 	resolvedControls map[string]any
 	stored           string
 }
@@ -43,12 +51,25 @@ func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string)
 			_, _ = w.Write([]byte(f.stored))
 			return
 		}
-		if r.URL.Query().Get("dryRun") != "true" {
+		dryRun := r.URL.Query().Get("dryRun") == "true"
+		if !dryRun && !f.acceptWrites {
 			t.Errorf("unexpected request %s %s", r.Method, r.URL)
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		f.dryRuns.Add(1)
+		if dryRun {
+			f.dryRuns.Add(1)
+			if f.failDryRuns {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+		} else {
+			f.writes.Add(1)
+			if f.failWrites {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+		}
 
 		var request map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
@@ -56,8 +77,11 @@ func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string)
 		}
 
 		id := any(client.DryRunSentinelID)
-		if r.Method == http.MethodPut {
+		switch {
+		case r.Method == http.MethodPut:
 			id = r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:]
+		case !dryRun:
+			id = "0RL01"
 		}
 		access, _ := request["access"].(map[string]any)
 		if _, ok := access["mfaRequired"]; !ok && access != nil {
@@ -151,7 +175,7 @@ func modifyPlanOnCreate(t *testing.T, server *fakeServer, config gen.AccessAndDa
 		State:  tfsdk.State{Schema: s, Raw: tftypes.NewValue(s.Type().TerraformType(ctx), nil)},
 	}
 	resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: plan}}
-	server.resource().ModifyPlan(ctx, req, &resp)
+	server.resource().modifyPlan(ctx, req, &resp, fakePrivate{})
 	return resp.Plan.Raw, resp
 }
 
@@ -267,11 +291,11 @@ func TestModifyPlanDryRunResetsAValueRemovedFromTheConfig(t *testing.T) {
 	}
 
 	resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: plan}}
-	newFakeServer(t, nil, "").resource().ModifyPlan(ctx, resource.ModifyPlanRequest{
+	newFakeServer(t, nil, "").resource().modifyPlan(ctx, resource.ModifyPlanRequest{
 		Config: tfsdk.Config{Schema: s, Raw: configRaw},
 		Plan:   tfsdk.Plan{Schema: s, Raw: plan},
 		State:  tfsdk.State{Schema: s, Raw: priorRaw},
-	}, &resp)
+	}, &resp, fakePrivate{})
 
 	if resp.Diagnostics.HasError() {
 		t.Fatal(resp.Diagnostics)
@@ -364,11 +388,11 @@ func TestModifyPlanLeavesThePlanAloneWhenTheRuleIsGone(t *testing.T) {
 	plan := proposedPlan(t, s, configRaw)
 
 	resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: plan}}
-	r.ModifyPlan(ctx, resource.ModifyPlanRequest{
+	r.modifyPlan(ctx, resource.ModifyPlanRequest{
 		Config: tfsdk.Config{Schema: s, Raw: configRaw},
 		Plan:   tfsdk.Plan{Schema: s, Raw: plan},
 		State:  tfsdk.State{Schema: s, Raw: priorRaw},
-	}, &resp)
+	}, &resp, fakePrivate{})
 
 	if resp.Diagnostics.HasError() {
 		t.Fatalf("want no error for a rule that is gone, got %v", resp.Diagnostics)

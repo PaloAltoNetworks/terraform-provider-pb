@@ -56,6 +56,12 @@ func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, r
 }
 
 func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	r.create(ctx, req, resp, resp.Private)
+}
+
+// create takes the private state as an interface because the framework's own type cannot be built in
+// a test. The same goes for update, read and modifyPlan.
+func (r *Resource) create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse, private core.PrivateSetter) {
 	var plan gen.AccessAndDataRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
@@ -80,9 +86,18 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 
 	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	if !resp.Diagnostics.HasError() {
+		recordApplied(ctx, private, req.Config, read, &resp.Diagnostics)
+	}
 }
 
+// Read hands its own response's private state to both reading and writing records: the framework
+// pre-fills it with what is stored, and Read's request carries the same object.
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
+	r.read(ctx, req, resp, resp.Private)
+}
+
+func (r *Resource) read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse, private core.PrivateState) {
 	var prior gen.AccessAndDataRuleModel
 	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
 	if resp.Diagnostics.HasError() {
@@ -100,6 +115,15 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
+	// The state was written from this very GET, and the check that kept or rejected each configured
+	// value then still holds: there is nothing to compare and no dry run to make. The framework has
+	// pre-filled the state and the private state, so returning keeps both.
+	importing := prior.Name.IsNull()
+	fingerprint := read.fingerprint()
+	if !importing && core.HashMatches(ctx, private, core.AppliedReadKey, fingerprint) {
+		return
+	}
+
 	readState := StateFromAPI(ctx, read, prior, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
@@ -110,31 +134,39 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
-	// An import starts from an id alone, with nothing to keep. A state that already equals the read
-	// needs no dry run either.
-	if prior.Name.IsNull() || readRaw.Equal(req.State.Raw) {
+	switch {
+	case importing || readRaw.Equal(req.State.Raw):
+		// An import starts from an id alone, with nothing to keep. A state that already equals the
+		// read needs no dry run either.
 		resp.State.Raw = readRaw
-		return
+	default:
+		// State and read differ: either a configured value the server stores differently (a default it
+		// omits), which stays, or a change made outside Terraform, which shows as drift. A dry run of
+		// the prior state tells them apart.
+		body := BodyFromPlan(ctx, prior, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		resolved, err := r.client.DryRunUpdate(ctx, id, body)
+		if err != nil {
+			resp.Diagnostics.AddWarning("Could not check the stored rule against the dry run",
+				"Values the server stores differently from how they are configured may show as changes. "+err.Error())
+			resp.State.Raw = readRaw
+			break
+		}
+		r.reconcileState(ctx, req.State.Raw, prior, resolved, read, &resp.State, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
 	}
-
-	// State and read differ: either a configured value the server stores differently (a default it
-	// omits), which stays, or a change made outside Terraform, which shows as drift. A dry run of the
-	// prior state tells them apart.
-	body := BodyFromPlan(ctx, prior, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resolved, err := r.client.DryRunUpdate(ctx, id, body)
-	if err != nil {
-		resp.Diagnostics.AddWarning("Could not check the stored rule against the dry run",
-			"Values the server stores differently from how they are configured may show as changes. "+err.Error())
-		resp.State.Raw = readRaw
-		return
-	}
-	r.reconcileState(ctx, req.State.Raw, prior, resolved, read, &resp.State, &resp.Diagnostics)
+	recordRefresh(ctx, private, importing, req.State.Raw, resp.State.Raw, fingerprint, &resp.Diagnostics)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	r.update(ctx, req, resp, resp.Private)
+}
+
+func (r *Resource) update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse, private core.PrivateSetter) {
 	var plan, current gen.AccessAndDataRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
@@ -163,6 +195,9 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	}
 
 	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	if !resp.Diagnostics.HasError() {
+		recordApplied(ctx, private, req.Config, read, &resp.Diagnostics)
+	}
 }
 
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -195,14 +230,11 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // one update that changes nothing on the server.
 func ImportIgnores() []string { return nil }
 
-// ModifyPlan plans every value from the server's dry run (plan.go). A configuration
-// that still holds unknown values is not sent: its computed values stay unknown,
-// and Terraform plans again during apply, when they are known.
+// ModifyPlan plans every value from the server's dry run (plan.go), except for a rule that has not
+// changed since the last apply. A configuration that still holds unknown values is not sent: its
+// computed values stay unknown, and Terraform plans again during apply, when they are known.
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	if req.Plan.Raw.IsNull() || !r.dryRunEnabled(req) {
-		return
-	}
-	r.resolvePlanWithDryRun(ctx, req, resp)
+	r.modifyPlan(ctx, req, resp, req.Private)
 }
 
 // reconcileState writes state from the read, keeping each planned value the server confirmed it
