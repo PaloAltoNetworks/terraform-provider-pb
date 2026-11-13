@@ -56,6 +56,12 @@ func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, r
 }
 
 func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	r.create(ctx, req, resp, resp.Private)
+}
+
+// create takes the private state as an interface because the framework's own type cannot be built in
+// a test. The same goes for update, read and modifyPlan.
+func (r *Resource) create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse, private core.PrivateSetter) {
 	var plan gen.AccessAndDataRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
@@ -80,6 +86,9 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 
 	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	if !resp.Diagnostics.HasError() {
+		recordApplied(ctx, private, req.Config, read, &resp.Diagnostics)
+	}
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -135,6 +144,10 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	r.update(ctx, req, resp, resp.Private)
+}
+
+func (r *Resource) update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse, private core.PrivateSetter) {
 	var plan, current gen.AccessAndDataRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
@@ -163,6 +176,9 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	}
 
 	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	if !resp.Diagnostics.HasError() {
+		recordApplied(ctx, private, req.Config, read, &resp.Diagnostics)
+	}
 }
 
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
