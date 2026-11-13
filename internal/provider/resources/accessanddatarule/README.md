@@ -1,36 +1,45 @@
-# `pb_access_and_data_rule`
+# Access-and-data rules
 
-TODO: one sentence on what this resource is.
+An access-and-data rule is not a resource of its own: a rule exists only inside a section, and
+`pb_access_and_data_section` holds it. This package is what that resource, and later the policy resource,
+build on: the rule's request and response types, the generated schema, the dry-run planning, and the adapter
+that plans, writes and reads one rule held inside a container (`inline*.go`). The data source
+`pb_access_and_data_rule` (a single rule by id) is here too, because it reads the same endpoint.
 
 | | |
 | --- | --- |
 | Endpoint | `/v1/policy/access-and-data/rules` |
-| Resource | `pb_access_and_data_rule` |
-| Data source | `pb_access_and_data_rule` (same endpoint, so it lives here) |
+| Resource | none: see `pb_access_and_data_section` |
+| Data source | `pb_access_and_data_rule` |
 
 ## Files
 
 | File | Contents |
 | --- | --- |
-| `types.go` | `Body` (request) and `Response` (GET) |
-| `client.go` | the four HTTP calls, implementing `core.API` |
-| `schema.go` | generated schema plus overrides |
-| `body.go` | `BodyFromPlan`: planned model → request |
-| `state.go` | `StateFromAPI`: response → state |
-| `resource.go` | the `core.Definition` |
+| `types.go` | `Body` (request, with `positioning` on create only) and `Response` (GET) |
+| `client.go` | the HTTP calls, with and without the dry run |
+| `schema.go` | the generated schema plus overrides; the adapter takes the inline schema from it |
+| `body.go` | `BodyFromPlan`: the rule model → request |
+| `state.go` | `StateFromAPI`: response → the rule model |
+| `resolved.go` | the resolved rule of a dry run or a write → the GET shape |
+| `validations.go` | the checks the dry run does not do, at any path (`ValidateRuleAt`) |
+| `applied.go` | the fingerprints that let a plan and a refresh skip the dry run |
+| `inline.go`, `inline_rules.go` | the adapter for a rule inside a container |
 | `datasource.go` | the singular data source |
 
-Tests: `schema_test.go`, `body_test.go` and `state_test.go` need no credentials;
-`resource_test.go` holds the acceptance tests and is in `package accessanddatarule_test`.
+Tests: `helpers_test.go` has the fake server and the fixtures. `inline_test.go` and `inline_scenarios_test.go`
+cover planning, writing and refreshing a rule against that fake server. `body_test.go`, `state_test.go`,
+`resolved_test.go` and `validations_test.go` need no server at all. The acceptance tests of the rule's
+attributes are in `accessanddatasection/rules_attributes_test.go`, where the rule is the only one in a section.
 
 The general guide to adding a resource or an attribute is in the repository's
-`CONTRIBUTING.md`. What follows is only what is specific to this one.
+`CONTRIBUTING.md`. What follows is only what is specific to rules.
 
-## What is specific to this resource
+## What is specific to rules
 
 ### Planning from the server's dry run
 
-Every plan is resolved by the server. `ModifyPlan` sends the configuration with `?dryRun=true` (POST on
+Every plan of a rule is resolved by the server. `Inline.Plan` sends the rule's configuration with `?dryRun=true` (POST on
 create, PUT on update); the server validates the rule and returns it fully resolved, saving nothing. The
 merge and state logic is generic and lives in `internal/core/dryrun.go`; it names no field.
 
@@ -89,18 +98,18 @@ What Terraform does with private state, which this relies on, is in
 
 ### Rules written inline in a container
 
-A policy's `items` and a section's `rules` hold rules written inline instead of as resources of their own. An
-inline rule is this resource's schema without `id`, plus `tf_name` and `position`, which exist only in
-Terraform. `inline.go` and `inline_rules.go` do for it what the resource does, with the same pieces:
+A policy's `items` and a section's `rules` hold rules written inline, since a rule has no resource of its own.
+An inline rule is the rule schema (`schema.go`) without `id`, plus `tf_name` and `position`, which exist only
+in Terraform. `inline.go` and `inline_rules.go` do everything described above for it, with the same pieces:
 
 | | |
 | --- | --- |
 | `InlineAttributes` | the schema of one inline rule, made by `core.WriteOnly`: write-only, no Computed, and a list wherever the rule has a set (the framework has no write-only sets) |
 | `ContentType` | what `placements` holds for a rule: the rule as the server stores it, without its `id` |
-| `Inline.Plan` | `ModifyPlan` for one rule: the same dry run, merge and skip, with the records named by `tf_name` |
+| `Inline.Plan` | planning one rule: the dry run, the merge and the skip described above, with the records named by `tf_name` |
 | `Inline.Writer` | create, update and delete, leaving the two records after each write. A create is sent with `positioning` at the bottom of its container, never an update |
-| `Inline.Read` | refresh for one rule |
-| `ValidateInline` | `ValidateConfig` for one rule, under its path in the configuration |
+| `Inline.Read` | refreshing one rule |
+| `ValidateInline` | the rule's own checks, under its path in the configuration |
 
 The configuration is read as the rule's own model: `core.ConvertRaw` turns what the container's configuration
 holds back into the generated schema's type (lists into sets, `tf_name` and `position` dropped, `id` null). A

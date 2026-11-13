@@ -7,11 +7,9 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 )
 
 // The two records an apply leaves in private state (core.AppliedConfigKey and core.AppliedReadKey)
@@ -25,22 +23,6 @@ func (r Response) fingerprint() Response {
 	r.Priority = 0
 	r.Section = nil
 	return r
-}
-
-// recordApplied keeps what this apply wrote: the request the configuration asks for, and the GET
-// that state was written from. It runs after a write that succeeded, so a failure to record is a
-// warning (core.RecordHash).
-func recordApplied(ctx context.Context, private core.PrivateSetter, config tfsdk.Config, read Response, diags *diag.Diagnostics) {
-	var model gen.AccessAndDataRuleModel
-	var bodyDiags diag.Diagnostics
-	bodyDiags.Append(config.Get(ctx, &model)...)
-	body := BodyFromPlan(ctx, model, &bodyDiags)
-	if bodyDiags.HasError() {
-		diags.AddWarning("Could not record the applied rule", "The next plan makes an extra dry run. "+bodyDiags.Errors()[0].Detail())
-		return
-	}
-	diags.Append(core.RecordHash(ctx, private, core.AppliedConfigKey, body)...)
-	diags.Append(core.RecordHash(ctx, private, core.AppliedReadKey, read.fingerprint())...)
 }
 
 // recordRefresh keeps the records in step with what a refresh just decided. before and after are the
@@ -64,11 +46,9 @@ func recordRefresh(ctx context.Context, private core.PrivateState, keys appliedK
 	}
 }
 
-// appliedKeys are the private-state keys of one rule's two records. The rule resource has one rule and
-// uses the keys of core; a container has many and gives each its own (inlineKeys).
+// appliedKeys are the private-state keys of one rule's two records. A container has many rules and gives each
+// its own (inlineKeys).
 type appliedKeys struct{ config, read string }
-
-var resourceKeys = appliedKeys{config: core.AppliedConfigKey, read: core.AppliedReadKey}
 
 func inlineKeys(name string) appliedKeys {
 	return appliedKeys{config: core.AppliedKey(core.AppliedConfigKey, name), read: core.AppliedKey(core.AppliedReadKey, name)}

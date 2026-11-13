@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -141,7 +142,12 @@ func contentOrFail(ctx context.Context, raw tftypes.Value, diags *diag.Diagnosti
 type Writer struct {
 	in      Inline
 	private core.PrivateSetter
+	diags   diag.Diagnostics
 }
+
+// Diagnostics are the warnings of the writes so far: a record that could not be kept, which costs the next
+// plan a dry run and nothing else. The container shows them once the apply is done.
+func (w *Writer) Diagnostics() diag.Diagnostics { return w.diags }
 
 var _ shared.RuleWriter = (*Writer)(nil)
 
@@ -214,7 +220,7 @@ func (w *Writer) DeleteRule(ctx context.Context, id string) error {
 // afterWrite reads the rule back, decides the content the state holds (core.Reconcile keeps a planned
 // value the server confirmed it stored as promised), and records what this apply wrote.
 func (w *Writer) afterWrite(ctx context.Context, name, id string, body Body, planned tftypes.Value, written Response) (types.Object, error) {
-	read, err := w.in.api.Read(ctx, id)
+	read, err := w.readBack(ctx, id)
 	if err != nil {
 		return types.ObjectNull(shapesOf(ctx).contentType.AttrTypes), fmt.Errorf("reading rule %s back after writing it: %w", id, err)
 	}
@@ -231,15 +237,35 @@ func (w *Writer) afterWrite(ctx context.Context, name, id string, body Body, pla
 	}
 
 	keys := inlineKeys(name)
-	diags.Append(core.RecordHash(ctx, w.private, keys.config, body)...)
-	diags.Append(core.RecordHash(ctx, w.private, keys.read, read.fingerprint())...)
-	// A record that cannot be kept is a warning in private state, and costs the next plan a dry run.
+	w.diags.Append(core.RecordHash(ctx, w.private, keys.config, body)...)
+	w.diags.Append(core.RecordHash(ctx, w.private, keys.read, read.fingerprint())...)
 	content, d := contentFromRaw(ctx, reconciled)
 	diags.Append(d...)
 	if diags.HasError() {
 		return types.ObjectNull(shapesOf(ctx).contentType.AttrTypes), errors.New(diags.Errors()[0].Detail())
 	}
 	return content, nil
+}
+
+// readBackAttempts is how many times a rule is read after it was written before it is reported missing, and
+// readBackDelay the wait between them. The API has answered 404 for a rule it had just created, so a rule
+// that was written is looked for again before the write is called a failure.
+const readBackAttempts = 3
+
+var readBackDelay = 300 * time.Millisecond
+
+func (w *Writer) readBack(ctx context.Context, id string) (Response, error) {
+	for attempt := 1; ; attempt++ {
+		read, err := w.in.api.Read(ctx, id)
+		if !errors.Is(err, client.ErrNotFound) || attempt == readBackAttempts {
+			return read, err
+		}
+		select {
+		case <-ctx.Done():
+			return read, ctx.Err()
+		case <-time.After(readBackDelay):
+		}
+	}
 }
 
 // reconcileRaw decides a rule's raw value from the read, keeping each planned value the server confirmed

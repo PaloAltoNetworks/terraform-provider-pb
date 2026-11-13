@@ -9,6 +9,9 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
+// Label names the rule in diagnostics.
+const Label = "Access And Data Rule"
+
 const endpoint = "/v1/policy/access-and-data/rules"
 
 // API is the HTTP layer: four calls, each a request and a decode, and nothing
