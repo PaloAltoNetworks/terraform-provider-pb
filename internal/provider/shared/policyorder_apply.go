@@ -27,15 +27,27 @@ type OrderAPI interface {
 	PutSectionOrder(ctx context.Context, sectionID string, ruleIDs []string) error
 }
 
-// OrderAdapter creates, updates and deletes the rules and sections of one policy family.
-type OrderAdapter interface {
-	// CreateRule creates a rule at the bottom of its container, sectionID being "" for the top level. The ordering that follows puts it in place.
-	CreateRule(ctx context.Context, n OrderNode, sectionID string) (string, error)
-	UpdateRule(ctx context.Context, n OrderNode, id string) error
+// RuleWriter creates, updates and deletes the rules of one policy family. Create and update return the
+// rule's content as it is stored after the write, which is what the state must hold; a null content
+// keeps the planned one.
+type RuleWriter interface {
+	// CreateRule creates a rule at the bottom of its container, sectionID being "" for the top level. The ordering that follows puts it in place. When the rule was created but the call failed after that, it returns the id with the error, so the rule can be cleaned up.
+	CreateRule(ctx context.Context, n OrderNode, sectionID string) (string, types.Object, error)
+	UpdateRule(ctx context.Context, n OrderNode, id string) (types.Object, error)
 	DeleteRule(ctx context.Context, id string) error
+}
+
+// SectionWriter creates, updates and deletes the sections of one policy family.
+type SectionWriter interface {
 	CreateSection(ctx context.Context, n OrderNode) (string, error)
 	UpdateSection(ctx context.Context, n OrderNode, id string) error
 	DeleteSection(ctx context.Context, id string) error
+}
+
+// OrderAdapter writes the rules and the sections of one policy family.
+type OrderAdapter interface {
+	RuleWriter
+	SectionWriter
 }
 
 // OrderTarget is one policy and what it takes to write to it.
@@ -385,20 +397,32 @@ func upsertSection(ctx context.Context, t OrderTarget, n *OrderNode, prior Place
 func upsertRule(ctx context.Context, t OrderTarget, r ruleAt, prior PlacementIndex) error {
 	id := r.n.ResolvedID()
 	if id == "" {
-		created, err := t.Adapter.CreateRule(ctx, *r.n, r.container)
+		created, content, err := t.Adapter.CreateRule(ctx, *r.n, r.container)
+		if created != "" {
+			r.n.ID = types.StringValue(created)
+		}
 		if err != nil {
 			return fmt.Errorf("creating rule %q: %w", r.n.Name, err)
 		}
-		r.n.ID = types.StringValue(created)
+		keepStored(r.n, content)
 		return nil
 	}
 	if it, ok := prior.ByID[id]; ok && it.Content.Equal(r.n.Content) {
 		return nil
 	}
-	if err := t.Adapter.UpdateRule(ctx, *r.n, id); err != nil {
+	content, err := t.Adapter.UpdateRule(ctx, *r.n, id)
+	if err != nil {
 		return fmt.Errorf("updating rule %q: %w", r.n.Name, err)
 	}
+	keepStored(r.n, content)
 	return nil
+}
+
+// keepStored replaces a rule's planned content with what the write left stored.
+func keepStored(n *OrderNode, stored types.Object) {
+	if !stored.IsNull() {
+		n.Content = stored
+	}
 }
 
 // DeleteOrderContents deletes the rules and then the sections among ids that are in the container, for when the container is destroyed or a create failed. ids are the items it placed and the ones it found unlisted. Writers to the policy take turns.

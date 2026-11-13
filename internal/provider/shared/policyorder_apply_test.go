@@ -66,6 +66,38 @@ func TestApplyCreatesEverythingAndPutsItInOrder(t *testing.T) {
 	}
 }
 
+func TestApplyKeepsWhatTheWriteStoredAsTheContent(t *testing.T) {
+	f := newFakePolicy()
+	f.storedAction = "block"
+	state := apply(t, f, items(ruleItem("a", "allow", 10)), none, nil)
+
+	content, _ := placementAt(t, state, "a").Attributes()["content"].(types.Object)
+	if got := str(t, content.Attributes()["action"]); got != "block" {
+		t.Errorf("the state must hold the stored content, not the planned one: got %q", got)
+	}
+}
+
+func TestApplyKeepsTheIDOfARuleThatWasCreatedBeforeTheFailure(t *testing.T) {
+	f := newFakePolicy()
+	f.failAfterCreate = true
+	nodes, _ := nodesOf(items(ruleItem("a", "allow", 10)), none)
+
+	got, err := shared.ApplyOrder(t.Context(), target(f), "", "the policy", nodes, shared.IndexPlacements(none), nil)
+	if err == nil {
+		t.Fatal("want the failure")
+	}
+	ids := shared.PlannedIDs(got)
+	if len(ids) != 1 {
+		t.Fatalf("the created rule's id must survive so that it can be cleaned up, got %v", ids)
+	}
+	if err := shared.DeleteOrderContents(t.Context(), target(f), "", ids); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := f.layout(), "*Default"; got != want {
+		t.Errorf("the half-created rule is deleted: got %s, want %s", got, want)
+	}
+}
+
 func TestApplyWhenNothingChangedWritesNothing(t *testing.T) {
 	f := newFakePolicy()
 	cfg := items(ruleItem("a", "allow", 10), sectionItem("s", 20, rule("x", "allow", 10)))

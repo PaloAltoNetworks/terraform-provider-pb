@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
@@ -29,6 +30,10 @@ type fakePolicy struct {
 	// beforePut runs at the start of every PutPolicyOrder, to change the policy between a read and a write.
 	beforePut func(f *fakePolicy)
 	puts      int
+	// failAfterCreate makes a create fail after the rule exists, as when the read back fails.
+	failAfterCreate bool
+	// storedAction, when set, is the action a created or updated rule is stored with whatever was planned.
+	storedAction string
 	// afterSectionPut runs at the end of every PutSectionOrder, to change the policy after a write.
 	afterSectionPut func(f *fakePolicy)
 }
@@ -155,7 +160,7 @@ func (f *fakePolicy) PutSectionOrder(_ context.Context, sectionID string, ruleID
 	return nil
 }
 
-func (f *fakePolicy) CreateRule(_ context.Context, n shared.OrderNode, sectionID string) (string, error) {
+func (f *fakePolicy) CreateRule(_ context.Context, n shared.OrderNode, sectionID string) (string, types.Object, error) {
 	r := fakeRow{id: f.newID("r"), name: n.Name, kind: shared.OrderEntryRule, sectionID: sectionID, action: actionOf(n)}
 	if sectionID == "" {
 		f.insertTopLevel(r)
@@ -169,7 +174,17 @@ func (f *fakePolicy) CreateRule(_ context.Context, n shared.OrderNode, sectionID
 		f.rows = slices.Insert(f.rows, last+1, r)
 	}
 	f.record("create-rule %s", n.Name)
-	return r.id, nil
+	if f.failAfterCreate {
+		return r.id, types.ObjectNull(contentType.AttrTypes), errors.New("could not read the rule back")
+	}
+	return r.id, f.stored(n), nil
+}
+
+func (f *fakePolicy) stored(n shared.OrderNode) types.Object {
+	if f.storedAction == "" {
+		return n.Content
+	}
+	return types.ObjectValueMust(contentType.AttrTypes, map[string]attr.Value{"action": types.StringValue(f.storedAction)})
 }
 
 func actionOf(n shared.OrderNode) string {
@@ -177,14 +192,14 @@ func actionOf(n shared.OrderNode) string {
 	return s.ValueString()
 }
 
-func (f *fakePolicy) UpdateRule(_ context.Context, n shared.OrderNode, id string) error {
+func (f *fakePolicy) UpdateRule(_ context.Context, n shared.OrderNode, id string) (types.Object, error) {
 	for i := range f.rows {
 		if f.rows[i].id == id {
 			f.rows[i].action = actionOf(n)
 		}
 	}
 	f.record("update-rule %s", n.Name)
-	return nil
+	return f.stored(n), nil
 }
 
 func (f *fakePolicy) DeleteRule(_ context.Context, id string) error {
