@@ -1,7 +1,7 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-package accessanddatarule_test
+package accessanddatasection_test
 
 import (
 	"context"
@@ -20,10 +20,10 @@ func TestMain(m *testing.M) {
 	resource.TestMain(m)
 }
 
-// Both sweepers for this policy family are registered here, not one per
-// resource package. Sweepers are registered per test binary, so a dependency
-// naming a sweeper in another package is never found — the rule sweeper has to
-// live alongside the section sweeper for the ordering to hold.
+// Both sweepers for this policy family are registered here, not one per package. Sweepers are registered
+// per test binary, so a dependency naming a sweeper in another package is never found, and the rule
+// sweeper has to live alongside the section sweeper for the ordering to hold. A rule exists only inside a
+// section now, so this is the package that owns both.
 //
 // Rules go first: a section still holding them cannot be deleted.
 func init() {

@@ -54,7 +54,7 @@ testacc:
 # are using them fails those tests.
 sweep:
 	TF_ACC=1 go test -v -timeout 30m -p 1 \
-		./internal/provider/resources/accessanddatarule \
+		./internal/provider/resources/accessanddatasection \
 		./internal/provider/resources/signinrule \
 		./internal/provider/resources/securityrule \
 		./internal/provider/resources/customizationrule \

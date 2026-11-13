@@ -280,6 +280,8 @@ type rule struct {
 	tfName   string
 	position int
 	action   string
+	// title is the rule's name for the API, when it must be something other than the default.
+	title string
 }
 
 func (r rule) hcl(section string) string {
@@ -287,10 +289,14 @@ func (r rule) hcl(section string) string {
 	if action == "" {
 		action = "allow"
 	}
+	title := r.title
+	if title == "" {
+		title = section + "-" + r.tfName
+	}
 	return fmt.Sprintf(`{
       tf_name  = %[1]q
       position = %[2]d
-      name     = "%[3]s-%[1]s"
+      name     = %[3]q
       mode     = "active"
       applications = {
         saas = {
@@ -304,7 +310,7 @@ func (r rule) hcl(section string) string {
       }
       access   = { action = %[4]q }
       tracking = { log_level = "off" }
-    }`, r.tfName, r.position, section, action)
+    }`, r.tfName, r.position, title, action)
 }
 
 func configRules(name string, rules ...rule) string {
@@ -382,7 +388,7 @@ func TestAccAccessAndDataSection_rules(t *testing.T) {
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: configRules(name, rule{"first", 10, ""}, rule{"second", 20, ""}),
+				Config: configRules(name, rule{tfName: "first", position: 10}, rule{tfName: "second", position: 20}),
 				ConfigStateChecks: []statecheck.StateCheck{
 					placement("first", "item_id"), placement("second", "item_id"),
 					statecheck.ExpectKnownValue(address, tfjsonpath.New("placements").AtMapKey("second").AtMapKey("position"), knownvalue.Int64Exact(20)),
@@ -392,7 +398,7 @@ func TestAccAccessAndDataSection_rules(t *testing.T) {
 			},
 			{
 				// Swap by writing them in the other order.
-				Config: configRules(name, rule{"second", 10, ""}, rule{"first", 20, ""}),
+				Config: configRules(name, rule{tfName: "second", position: 10}, rule{tfName: "first", position: 20}),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -401,13 +407,13 @@ func TestAccAccessAndDataSection_rules(t *testing.T) {
 			},
 			{
 				// Renumbering keeps the order.
-				Config:           configRules(name, rule{"second", 100, ""}, rule{"first", 200, ""}),
+				Config:           configRules(name, rule{tfName: "second", position: 100}, rule{tfName: "first", position: 200}),
 				Check:            checkOrder(t, name, "second", "first"),
 				ConfigPlanChecks: emptyAfter,
 			},
 			{
 				// Edit one rule's content, add one in the middle, drop one.
-				Config:           configRules(name, rule{"second", 100, "block"}, rule{"third", 150, ""}),
+				Config:           configRules(name, rule{tfName: "second", position: 100, action: "block"}, rule{tfName: "third", position: 150}),
 				Check:            checkOrder(t, name, "second", "third"),
 				ConfigPlanChecks: emptyAfter,
 			},
@@ -433,7 +439,7 @@ resource "pb_access_and_data_section" %[1]q {
 // A rule moved by someone in the UI shows as a change of its position, and the next apply puts it back.
 func TestAccAccessAndDataSection_orderDrift(t *testing.T) {
 	name := acctest.RandName()
-	config := configRules(name, rule{"first", 10, ""}, rule{"second", 20, ""})
+	config := configRules(name, rule{tfName: "first", position: 10}, rule{tfName: "second", position: 20})
 	var id string
 
 	resource.Test(t, resource.TestCase{
@@ -469,7 +475,7 @@ func TestAccAccessAndDataSection_orderDrift(t *testing.T) {
 // A rule made in the section outside Terraform is unlisted: the plan warns and the next apply deletes it.
 func TestAccAccessAndDataSection_unlisted(t *testing.T) {
 	name := acctest.RandName()
-	config := configRules(name, rule{"first", 10, ""})
+	config := configRules(name, rule{tfName: "first", position: 10})
 	var id string
 
 	resource.Test(t, resource.TestCase{
@@ -480,19 +486,8 @@ func TestAccAccessAndDataSection_unlisted(t *testing.T) {
 			{Config: config, Check: captureID(&id)},
 			{
 				PreConfig: func() {
-					body := map[string]any{
-						"name": name + "-made-in-the-ui", "mode": "active",
-						"applications": map[string]any{
-							"saas":              map[string]any{"accessMode": "specific", "specific": map[string]any{"urls": []map[string]any{{"url": "*://example.com/*", "strict_mode": true}}}},
-							"private":           map[string]any{"accessMode": "none"},
-							"nonWeb":            map[string]any{"accessMode": "none"},
-							"localDesktop":      map[string]any{"accessMode": "none"},
-							"applicationGroups": map[string]any{"accessMode": "none"},
-						},
-						"access":      map[string]any{"action": "allow"},
-						"tracking":    map[string]any{"logLevel": "off"},
-						"positioning": map[string]any{"target": map[string]any{"position": "bottom", "sectionId": id}},
-					}
+					body := ruleJSON(name+"-made-in-the-ui", "allow")
+					body["positioning"] = map[string]any{"target": map[string]any{"position": "bottom", "sectionId": id}}
 					if _, err := acctest.APIClient(t).Do(context.Background(), "POST", shared.AccessAndDataPath+"/rules", body); err != nil {
 						t.Fatalf("making a rule in the section out of band: %v", err)
 					}
@@ -524,7 +519,7 @@ func TestAccAccessAndDataSection_twoSections(t *testing.T) {
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: configs([]rule{{"a", 10, ""}, {"b", 20, ""}}, []rule{{"c", 10, ""}, {"d", 20, ""}}),
+				Config: configs([]rule{{tfName: "a", position: 10}, {tfName: "b", position: 20}}, []rule{{tfName: "c", position: 10}, {tfName: "d", position: 20}}),
 				Check: resource.ComposeTestCheckFunc(
 					checkOrderAt(t, addrOne, one, "a", "b"),
 					checkOrderAt(t, addrTwo, two, "c", "d"),
@@ -532,12 +527,130 @@ func TestAccAccessAndDataSection_twoSections(t *testing.T) {
 				ConfigPlanChecks: resource.ConfigPlanChecks{PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
 			},
 			{
-				Config: configs([]rule{{"a", 10, ""}}, []rule{{"c", 10, ""}, {"b", 15, ""}, {"d", 20, ""}}),
+				Config: configs([]rule{{tfName: "a", position: 10}}, []rule{{tfName: "c", position: 10}, {tfName: "b", position: 15}, {tfName: "d", position: 20}}),
 				Check: resource.ComposeTestCheckFunc(
 					checkOrderAt(t, addrOne, one, "a"),
 					checkOrderAt(t, addrTwo, two, "c", "b", "d"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}},
+			},
+		},
+	})
+}
+
+// An import places every rule the section holds, keyed by its name. A configuration takes them over when
+// each rule's tf_name is that name, and then the imported state is the applied one.
+func TestAccAccessAndDataSection_importAdoptsRules(t *testing.T) {
+	name := acctest.RandName()
+	first, second := name+"-first", name+"-second"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{Config: configRules(name, rule{tfName: first, title: first, position: 10}, rule{tfName: second, title: second, position: 20})},
+			{
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// ruleJSON is a minimal valid rule as the API takes it, for the tests that make or change a rule behind
+// Terraform's back.
+func ruleJSON(title, action string) map[string]any {
+	return map[string]any{
+		"name": title, "mode": "active",
+		"applications": map[string]any{
+			"saas":              map[string]any{"accessMode": "specific", "specific": map[string]any{"urls": []map[string]any{{"url": "*://example.com/*", "strict_mode": true}}}},
+			"private":           map[string]any{"accessMode": "none"},
+			"nonWeb":            map[string]any{"accessMode": "none"},
+			"localDesktop":      map[string]any{"accessMode": "none"},
+			"applicationGroups": map[string]any{"accessMode": "none"},
+		},
+		"access":   map[string]any{"action": action},
+		"tracking": map[string]any{"logLevel": "off"},
+	}
+}
+
+// liveRuleID is the id of the rule with the title in the section, read through the API.
+func liveRuleID(t *testing.T, sectionID, title string) string {
+	t.Helper()
+	tree, err := shared.ReadLiveTree(context.Background(), shared.NewPolicyAPI(acctest.APIClient(t), shared.AccessAndDataPath))
+	if err != nil || tree.Section(sectionID) == nil {
+		t.Fatalf("reading the section %s: %v", sectionID, err)
+	}
+	for _, r := range tree.Section(sectionID).Rules {
+		if r.Name == title {
+			return r.ID
+		}
+	}
+	t.Fatalf("no rule %q in the section %s", title, sectionID)
+	return ""
+}
+
+// A rule deleted outside Terraform is created again, in its place.
+func TestAccAccessAndDataSection_ruleDisappears(t *testing.T) {
+	name := acctest.RandName()
+	config := configRules(name, rule{tfName: "first", position: 10}, rule{tfName: "second", position: 20})
+	var id string
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{Config: config, Check: captureID(&id)},
+			{
+				PreConfig: func() {
+					rules := "/rules/" + liveRuleID(t, id, name+"-first")
+					if _, err := acctest.APIClient(t).Do(context.Background(), "DELETE", shared.AccessAndDataPath+rules, nil); err != nil {
+						t.Fatalf("deleting a rule out of band: %v", err)
+					}
+				},
+				Config: config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+				Check: checkOrder(t, name, "first", "second"),
+			},
+		},
+	})
+}
+
+// A rule changed outside Terraform shows as a change of its content, and the next apply puts it back.
+func TestAccAccessAndDataSection_ruleDrift(t *testing.T) {
+	name := acctest.RandName()
+	config := configRules(name, rule{tfName: "first", position: 10})
+	var id string
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{Config: config, Check: captureID(&id)},
+			{
+				PreConfig: func() {
+					title := name + "-first"
+					path := shared.AccessAndDataPath + "/rules/" + liveRuleID(t, id, title)
+					if _, err := acctest.APIClient(t).Do(context.Background(), "PUT", path, ruleJSON(title, "block")); err != nil {
+						t.Fatalf("changing a rule out of band: %v", err)
+					}
+				},
+				Config: config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
+						plancheck.ExpectKnownValue(address,
+							tfjsonpath.New("placements").AtMapKey("first").AtMapKey("content").AtMapKey("access").AtMapKey("action"), knownvalue.StringExact("allow")),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})

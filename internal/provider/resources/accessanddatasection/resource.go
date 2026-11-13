@@ -78,12 +78,13 @@ func (ruleAdapter) DeleteSection(context.Context, string) error { return errNoSe
 
 // target is the policy and what it takes to write the rules of this section to it. private is where the
 // rules' records of what was applied are kept.
-func (r *Resource) target(private core.PrivateSetter) shared.OrderTarget {
+func (r *Resource) target(private core.PrivateSetter) (shared.OrderTarget, *accessanddatarule.Writer) {
+	writer := accessanddatarule.NewInline(r.http).Writer(private)
 	return shared.OrderTarget{
 		Policy:  policy,
 		API:     shared.NewPolicyAPI(r.http, shared.AccessAndDataPath),
-		Adapter: ruleAdapter{accessanddatarule.NewInline(r.http).Writer(private)},
-	}
+		Adapter: ruleAdapter{writer},
+	}, writer
 }
 
 func display(name types.String) string {
@@ -226,7 +227,9 @@ func (r *Resource) create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 	state := StateFromAPI(ctx, section, plan, &resp.Diagnostics)
 
-	applied, err := shared.ApplyOrder(ctx, r.target(private), id, display(plan.Name), nodes, none, nil)
+	target, writer := r.target(private)
+	applied, err := shared.ApplyOrder(ctx, target, id, display(plan.Name), nodes, none, nil)
+	resp.Diagnostics.Append(writer.Diagnostics()...)
 	if err != nil {
 		// What was created is kept in the state, which Terraform marks tainted, so that the next apply deletes it.
 		state.Placements = placementTypes(ctx).PlacementsOf(created(applied), true)
@@ -343,7 +346,9 @@ func (r *Resource) update(ctx context.Context, req resource.UpdateRequest, resp 
 	}
 
 	gone := shared.OrderStrays(current.Unlisted, shared.PlannedIDs(nodes))
-	applied, err := shared.ApplyOrder(ctx, r.target(private), id, display(plan.Name), nodes, prior, gone)
+	target, writer := r.target(private)
+	applied, err := shared.ApplyOrder(ctx, target, id, display(plan.Name), nodes, prior, gone)
+	resp.Diagnostics.Append(writer.Diagnostics()...)
 	if err != nil {
 		core.Failed(&resp.Diagnostics, "updating the rules of", Label, id, err)
 		return
@@ -370,7 +375,8 @@ func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp 
 	// The rules go first: the API does not delete a section that still holds rules.
 	id := current.Id.ValueString()
 	owned := shared.OwnedIDs(current.Placements, current.Unlisted)
-	if err := shared.DeleteOrderContents(ctx, r.target(discardPrivate{}), id, owned); err != nil {
+	target, _ := r.target(discardPrivate{})
+	if err := shared.DeleteOrderContents(ctx, target, id, owned); err != nil {
 		core.Failed(&resp.Diagnostics, "deleting the rules of", Label, id, err)
 		return
 	}
