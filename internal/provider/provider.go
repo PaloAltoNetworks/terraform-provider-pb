@@ -23,6 +23,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 var (
@@ -50,6 +51,7 @@ type Model struct {
 	Endpoint                  types.String `tfsdk:"endpoint"`
 	AuthURL                   types.String `tfsdk:"auth_url"`
 	SkipCredentialsValidation types.Bool   `tfsdk:"skip_credentials_validation"`
+	PolicyManagement          types.Object `tfsdk:"policy_management"`
 }
 
 func (p *PBProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -86,6 +88,7 @@ func (p *PBProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *p
 				MarkdownDescription: "Skip verifying the credentials when the provider is configured.",
 				Optional:            true,
 			},
+			"policy_management": policyManagementAttribute(),
 		},
 	}
 }
@@ -120,6 +123,13 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	modes, diags := policyManagementModes(ctx, data.PolicyManagement)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(policyManagementWarnings(modes)...)
 
 	creds, err := ResolveCredentials(ctx,
 		data.ClientID.ValueString(),
@@ -158,6 +168,7 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 	_ = data.SkipCredentialsValidation
 
 	c := client.New(creds.Endpoint, token)
+	shared.SetPolicyManagement(c, modes)
 	resp.ResourceData = c
 	resp.DataSourceData = c
 	resp.ActionData = c
