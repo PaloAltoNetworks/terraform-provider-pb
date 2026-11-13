@@ -116,14 +116,33 @@ type Page struct {
 // Paging is walked here rather than exposed: a data source returning only the
 // first page would silently omit the rest, and HCL cannot ask for the next one.
 func (c ListClient) ListRules(ctx context.Context, query url.Values) ([]Item, Page, error) {
-	var (
-		rules []Item
-		p     Page
-	)
+	var rules []Item
+	p, err := c.walk(ctx, query, "100", func(item Item) {
+		if item.Type == "Rule" {
+			rules = append(rules, item)
+		}
+	})
+	if err != nil {
+		return nil, Page{}, err
+	}
+	return rules, p, nil
+}
+
+// ListRows returns every row of the policy, rules and sections, in policy order.
+func (c ListClient) ListRows(ctx context.Context) ([]Item, error) {
+	var rows []Item
+	if _, err := c.walk(ctx, nil, "200", func(item Item) { rows = append(rows, item) }); err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+func (c ListClient) walk(ctx context.Context, query url.Values, limit string, each func(Item)) (Page, error) {
+	var p Page
 	if query == nil {
 		query = url.Values{}
 	}
-	query.Set("limit", "100")
+	query.Set("limit", limit)
 
 	for {
 		if p.Cursor != "" {
@@ -131,21 +150,19 @@ func (c ListClient) ListRules(ctx context.Context, query url.Values) ([]Item, Pa
 		}
 		raw, err := c.HTTP.Do(ctx, "GET", c.Base+"?"+query.Encode(), nil)
 		if err != nil {
-			return nil, Page{}, err
+			return Page{}, err
 		}
 		var got page
 		if err := json.Unmarshal(raw, &got); err != nil {
-			return nil, Page{}, err
+			return Page{}, err
 		}
 		for _, item := range got.Data {
-			if item.Type == "Rule" {
-				rules = append(rules, item)
-			}
+			each(item)
 		}
 
 		p = Page{HasNextPage: got.PageInfo.HasNextPage, Cursor: got.PageInfo.Cursor}
 		if !p.HasNextPage || p.Cursor == "" {
-			return rules, p, nil
+			return p, nil
 		}
 	}
 }

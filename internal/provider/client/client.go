@@ -121,7 +121,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 		return raw, ErrNotFound
 	}
 	if resp.StatusCode >= 400 {
-		return raw, fmt.Errorf("%s %s -> %d: %s", method, path, resp.StatusCode, string(raw))
+		return raw, newAPIError(method, path, resp.StatusCode, raw)
 	}
 	return raw, nil
 }
