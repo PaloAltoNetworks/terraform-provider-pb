@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -153,11 +152,12 @@ func TestValidateConfig(t *testing.T) {
 		for name, v := range overrides {
 			members[name] = v
 		}
-		resp := &resource.ValidateConfigResponse{}
-		(&Resource{}).ValidateConfig(ctx, resource.ValidateConfigRequest{
-			Config: tfsdk.Config{Schema: schema, Raw: tftypes.NewValue(schemaType, members)},
-		}, resp)
-		return resp.Diagnostics
+		var model gen.AccessAndDataRuleModel
+		diags := tfsdk.Config{Schema: schema, Raw: tftypes.NewValue(schemaType, members)}.Get(ctx, &model)
+		if !diags.HasError() {
+			ValidateRuleAt(ctx, path.Empty(), model, &diags)
+		}
+		return diags
 	}
 
 	t.Run("everything omitted", func(t *testing.T) {

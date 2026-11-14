@@ -1,0 +1,3 @@
+kind: feature
+body: '`pb_access_and_data_section` now owns the rules in it. `rules` takes them inline (write-only, Terraform 1.11 or later), each with a `tf_name` and a `position`; the section creates, updates, deletes and orders them in the same apply, and a plan shows `placements` keyed by `tf_name`. A section resource needs the provider setting `policy_management.access_and_data = "sections"`. The resource `pb_access_and_data_rule` is removed: its data source stays.'
+time: 2026-11-14T12:00:00.000000+02:00

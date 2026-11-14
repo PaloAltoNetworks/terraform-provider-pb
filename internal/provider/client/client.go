@@ -30,10 +30,12 @@ type Client struct {
 	BaseURL string // e.g. https://api.sase.paloaltonetworks.com/seb-api
 	Token   string // bearer JWT
 	HTTP    *http.Client
+	// RetryDelay is the wait before the first retry of a gateway error, doubled for each one after.
+	RetryDelay time.Duration
 }
 
 func New(baseURL, token string) *Client {
-	return &Client{BaseURL: baseURL, Token: token, HTTP: &http.Client{Timeout: 30 * time.Second}}
+	return &Client{BaseURL: baseURL, Token: token, HTTP: &http.Client{Timeout: 30 * time.Second}, RetryDelay: DefaultRetryDelay}
 }
 
 // FetchToken performs an OAuth2 client-credentials exchange and returns the
@@ -88,24 +90,74 @@ func FetchToken(ctx context.Context, authURL, clientID, clientSecret, tsgID stri
 // the caller to decode into a typed response. A 404 is reported as ErrNotFound;
 // any other non-2xx as an error carrying the response body.
 //
+// A gateway error (502, 503, 504) is retried, but only for a request that changes nothing: a GET, or
+// a dry run. The API sits behind a gateway that drops a connection now and then, and a plan or an
+// apply should not fail on it. A write is never retried, since the gateway may have passed it on.
+//
 // headers are extra request headers, for the preview operations that must be
 // opted into with x-prisma-browser-preview.
 func (c *Client) Do(ctx context.Context, method, path string, body any, headers ...Header) ([]byte, error) {
-	var reader io.Reader
+	var payload []byte
 	if body != nil {
 		b, err := json.Marshal(body)
 		if err != nil {
 			return nil, err
 		}
-		reader = bytes.NewReader(b)
+		payload = b
+	}
+
+	delay := c.RetryDelay
+	for attempt := 1; ; attempt++ {
+		raw, status, err := c.send(ctx, method, path, payload, headers)
+		if err != nil {
+			return nil, err
+		}
+		if attempt < maxAttempts && isTransient(status) && changesNothing(method, path) {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(delay):
+			}
+			delay *= 2
+			continue
+		}
+		if status == http.StatusNotFound {
+			return raw, ErrNotFound
+		}
+		if status >= 400 {
+			return raw, newAPIError(method, path, status, raw)
+		}
+		return raw, nil
+	}
+}
+
+// maxAttempts is how many times a request that changes nothing is sent before a gateway error is
+// reported.
+const maxAttempts = 3
+
+// DefaultRetryDelay is the wait before the first retry. It doubles for each one after.
+const DefaultRetryDelay = 300 * time.Millisecond
+
+func isTransient(status int) bool {
+	return status == http.StatusBadGateway || status == http.StatusServiceUnavailable || status == http.StatusGatewayTimeout
+}
+
+func changesNothing(method, path string) bool {
+	return method == http.MethodGet || strings.Contains(path, "dryRun=true")
+}
+
+func (c *Client) send(ctx context.Context, method, path string, payload []byte, headers []Header) ([]byte, int, error) {
+	var reader io.Reader
+	if payload != nil {
+		reader = bytes.NewReader(payload)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, c.BaseURL+withDraftVersion(method, path), reader)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Accept", "application/json")
-	if body != nil {
+	if payload != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
 	for _, h := range headers {
@@ -113,17 +165,11 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(resp.Body)
-	if resp.StatusCode == http.StatusNotFound {
-		return raw, ErrNotFound
-	}
-	if resp.StatusCode >= 400 {
-		return raw, newAPIError(method, path, resp.StatusCode, raw)
-	}
-	return raw, nil
+	return raw, resp.StatusCode, nil
 }
 
 // Writes land in the tenant's draft configuration version, and the active

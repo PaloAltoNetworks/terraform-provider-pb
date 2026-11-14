@@ -70,8 +70,8 @@ var (
 	policyLocks   = map[string]*sync.Mutex{}
 )
 
-// lockPolicy makes the caller the only writer to the policy in this process, because the API does not serialize writes to one policy. It returns the function that releases it.
-func lockPolicy(policy string) func() {
+// LockPolicy makes the caller the only writer to the policy in this process, because the API does not serialize writes to one policy, and returns the function that releases it. ApplyOrder and DeleteOrderContents take it themselves, so a caller must not hold it while calling them. A resource takes it around its own writes to the policy, such as creating the section it owns.
+func LockPolicy(policy string) func() {
 	policyLocksMu.Lock()
 	mu := policyLocks[policy]
 	if mu == nil {
@@ -306,7 +306,7 @@ type ruleAt struct {
 
 // ApplyOrder makes a container hold exactly its nodes and returns the nodes with the ids of what it created. containerID is "" for the top level of the policy, else the section resource's own id. prior is what the container placed before, and gone is the unlisted items the plan showed. Writers to the policy take turns. The writes go in an order that never leaves an item live in a wrong place: delete what is no longer listed (rules now, sections once empty), create sections empty, update what changed, create rules at the bottom of their container, put every item in place, delete the sections.
 func ApplyOrder(ctx context.Context, t OrderTarget, containerID, display string, nodes []OrderNode, prior PlacementIndex, gone map[string]string) ([]OrderNode, error) {
-	defer lockPolicy(t.Policy)()
+	defer LockPolicy(t.Policy)()
 	nodes = cloneNodes(nodes)
 	keep := idsOf(nodes)
 
@@ -430,7 +430,7 @@ func DeleteOrderContents(ctx context.Context, t OrderTarget, containerID string,
 	if len(ids) == 0 {
 		return nil
 	}
-	defer lockPolicy(t.Policy)()
+	defer LockPolicy(t.Policy)()
 	layout, err := ReadLiveTree(ctx, t.API)
 	if err != nil {
 		return err

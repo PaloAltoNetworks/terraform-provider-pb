@@ -12,7 +12,7 @@ Every server change could silently break that copy, and it showed up as "Provide
 The policy rule endpoints accept `?dryRun=true` on POST and PUT. The server validates and resolves the rule and returns it without saving.
 
 ## The decision
-Rules whose endpoints support the dry run plan from it, always. The provider keeps no copy of server rules. It keeps only:
+Rules whose endpoints support the dry run plan from it, always. Since a rule is written inside a container (`wiki/decisions/own-rules-in-a-container.md`), "the rule" below is each rule of a section or a policy, planned one by one, and the records of private state are kept per rule, named by its `tf_name`. The provider keeps no copy of server rules. It keeps only:
 - generic machinery that works by path (`internal/core/dryrun.go`);
 - shape mapping from the resolved rule to the GET shape (references, urls), which is about whole sections, never about fields inside controls;
 - one method per known server gap, each deleted when its gap is fixed.

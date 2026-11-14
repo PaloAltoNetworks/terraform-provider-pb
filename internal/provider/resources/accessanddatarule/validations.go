@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
@@ -22,15 +21,6 @@ import (
 // failed apply. Each check names the server gap whose fix deletes it.
 //
 // Runs offline, before Configure, so nothing here may call the API. Unknown is never a violation.
-
-func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var config gen.AccessAndDataRuleModel
-	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	ValidateRuleAt(ctx, path.Empty(), config, &resp.Diagnostics)
-}
 
 // ValidateRuleAt runs the checks of a rule that sits at base: the root of the configuration for the
 // rule resource, or an element of a container's list of rules.

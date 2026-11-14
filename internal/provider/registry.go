@@ -38,7 +38,6 @@ import (
 
 var resources = []func() resource.Resource{
 	// pbgen:begin resources
-	accessanddatarule.NewResource,
 	accessanddatasection.NewResource,
 	customapplication.NewResource,
 	customizationrule.NewResource,
