@@ -13,7 +13,7 @@ settable attribute; `id` is server-assigned.
 | File | Contents |
 | --- | --- |
 | `types.go` | `Body` (request) and `Response` (GET) |
-| `client.go` | the four HTTP calls, implementing `core.API` |
+| `client.go` | the four HTTP calls, plus listing, ordering and deleting the section's rules |
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan`: planned model → request |
 | `state.go` | `StateFromAPI`: response → state |
@@ -53,6 +53,21 @@ stale silently, corrects itself on the next refresh, and never shows as drift. A
 reference to it would read a wrong number without anything saying so. Anyone
 managing order already declares `priority` on `pb_policy_positions`, where it is
 Required.
+
+**`items` owns the rules inside the section.** Apply lists the policy, deletes
+every rule in the section that is not listed, and sends the section-scoped
+`PUT .../sections/{id}/positions` (cloud-apps MR !40736). A listed rule that sits
+at the top level or in another section moves in. Two details:
+
+- A rule the last apply listed and this one does not is **kept**, at the end, not
+  deleted. It is on its way out: `pb_policy_positions` or another section lists
+  it now and moves it, and the section PUT rejects a body that leaves out a rule
+  still in the section. Which ids the last apply listed is kept in private state
+  (`listed`), because `Read` writes out-of-band rules into `items`, so prior
+  state cannot tell.
+- Out-of-band rules go last in state, so the plan shows one removal rather than
+  every later index changing. `items[].name` is a label: it is never sent, and
+  never overwritten for a rule already listed.
 
 **There is no `ModifyPlan`.** Nothing to pin — `name` is Required, `id` is
 Computed and handled by `UseStateForUnknown`.

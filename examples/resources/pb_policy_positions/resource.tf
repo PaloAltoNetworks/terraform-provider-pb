@@ -1,46 +1,16 @@
 resource "pb_policy_positions" "sign_in" {
   policy_type = "sign-in"
 
-  # Only the ids listed here are managed. Anything else in the policy keeps its
-  # place and is never reported as drift.
+  # The complete top level of the policy, first evaluated first. A standalone
+  # rule or a section that exists in the policy but is not listed here is
+  # deleted on apply. The baseline rule is handled by the provider.
   #
-  # `priority` counts across rules and sections together, lowest first, and must
-  # run 1..N with no gaps — that is how the API numbers positions. The order the
-  # blocks appear in does not matter.
-  #
-  # `description` is a label for the plan, so a moved block can be told apart by
-  # more than its id. Reusing the name of the rule or section keeps it in sync.
-  rule {
-    priority    = 1
-    id          = pb_sign_in_rule.deny_contractors.id
-    description = pb_sign_in_rule.deny_contractors.name
-  }
-
-  # A rule written inside a section belongs to it. Moving it in or out is moving
-  # the block; there is no membership attribute to set.
-  section {
-    priority    = 2
-    id          = pb_sign_in_section.corp.id
-    description = pb_sign_in_section.corp.name
-
-    rule {
-      priority    = 3
-      id          = pb_sign_in_rule.allow_corp.id
-      description = pb_sign_in_rule.allow_corp.name
-    }
-  }
+  # Reference each rule and section, so Terraform creates and deletes them
+  # before it applies the order. `name` is a label for the plan; referencing the
+  # real name keeps it in sync.
+  items = [
+    { type = "rule", id = pb_sign_in_rule.deny_contractors.id, name = pb_sign_in_rule.deny_contractors.name },
+    { type = "section", id = pb_sign_in_section.corp.id, name = pb_sign_in_section.corp.name },
+    { type = "rule", id = pb_sign_in_rule.allow_partners.id, name = pb_sign_in_rule.allow_partners.name },
+  ]
 }
-
-# Generated from a list, which is what the block form makes possible.
-#
-# resource "pb_policy_positions" "from_list" {
-#   policy_type = "sign-in"
-#
-#   dynamic "rule" {
-#     for_each = var.ordered_rule_ids
-#     content {
-#       priority = rule.key + 1
-#       id       = rule.value
-#     }
-#   }
-# }

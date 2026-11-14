@@ -5,13 +5,16 @@ package signinsection
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_section"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
@@ -26,10 +29,6 @@ var (
 
 func NewResource() resource.Resource { return &Resource{} }
 
-// Resource owns the lifecycle: it reads the plan, sequences the calls, and
-// writes state. The HTTP is in client.go and the conversions are in body.go and
-// state.go, so what is left here is the sequencing — which is where anything
-// specific to this resource belongs.
 type Resource struct {
 	client API
 }
@@ -51,7 +50,7 @@ func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, r
 }
 
 func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var plan gen.SignInSectionModel
+	var plan Model
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -68,23 +67,44 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 
+	if !r.order(ctx, id, plan.Items, nil, &resp.Diagnostics) {
+		// Saved so the section is not orphaned; the error taints it.
+		orphan := Model{Id: types.StringValue(id), Name: plan.Name, Items: []ItemModel{}}
+		resp.Diagnostics.Append(resp.State.Set(ctx, &orphan)...)
+		return
+	}
+
 	api, err := r.client.Read(ctx, id)
 	if err != nil {
 		core.OrphanedAfterCreate(&resp.Diagnostics, Label, id, err)
 		return
 	}
+	live, err := r.client.RulesInSection(ctx, id)
+	if err != nil {
+		core.OrphanedAfterCreate(&resp.Diagnostics, Label, id, err)
+		return
+	}
 
-	// Fold into the plan, not a zero model, so write-only attributes survive.
-	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	state := StateFromAPI(ctx, api, onlyListed(live, plan.Items), plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	diags := resp.State.Set(ctx, &state)
-	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+
+	listed := []string{}
+	for _, it := range plan.Items {
+		listed = append(listed, it.Id.ValueString())
+	}
+	listedJSON, err := json.Marshal(listed)
+	if err != nil {
+		resp.Diagnostics.AddError("Writing private state", err.Error())
+		return
+	}
+	resp.Diagnostics.Append(resp.Private.SetKey(ctx, listedKey, listedJSON)...)
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var current gen.SignInSectionModel
+	var current Model
 	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -100,8 +120,13 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		core.Failed(&resp.Diagnostics, "reading", Label, id, err)
 		return
 	}
+	live, err := r.client.RulesInSection(ctx, id)
+	if err != nil {
+		core.Failed(&resp.Diagnostics, "reading", Label, id, err)
+		return
+	}
 
-	state := StateFromAPI(ctx, api, current, &resp.Diagnostics)
+	state := StateFromAPI(ctx, api, live, current, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -109,7 +134,7 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var plan, current gen.SignInSectionModel
+	var plan, current Model
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
 	if resp.Diagnostics.HasError() {
@@ -129,22 +154,109 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
+	var listedBefore []string
+	raw, d := req.Private.GetKey(ctx, listedKey)
+	resp.Diagnostics.Append(d...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if raw != nil {
+		if err := json.Unmarshal(raw, &listedBefore); err != nil {
+			resp.Diagnostics.AddError("Reading private state", err.Error())
+			return
+		}
+	}
+	if !r.order(ctx, id, plan.Items, listedBefore, &resp.Diagnostics) {
+		return
+	}
+
 	api, err := r.client.Read(ctx, id)
 	if err != nil {
 		core.StaleAfterUpdate(&resp.Diagnostics, Label, id, err)
 		return
 	}
+	live, err := r.client.RulesInSection(ctx, id)
+	if err != nil {
+		core.StaleAfterUpdate(&resp.Diagnostics, Label, id, err)
+		return
+	}
 
-	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	state := StateFromAPI(ctx, api, onlyListed(live, plan.Items), plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	diags := resp.State.Set(ctx, &state)
-	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+
+	listed := []string{}
+	for _, it := range plan.Items {
+		listed = append(listed, it.Id.ValueString())
+	}
+	listedJSON, err := json.Marshal(listed)
+	if err != nil {
+		resp.Diagnostics.AddError("Writing private state", err.Error())
+		return
+	}
+	resp.Diagnostics.Append(resp.Private.SetKey(ctx, listedKey, listedJSON)...)
+}
+
+// order deletes the section's out-of-band rules and puts the rest in the order items lists them.
+func (r *Resource) order(ctx context.Context, id string, items []ItemModel, listedBefore []string, diags *diag.Diagnostics) bool {
+	live, err := r.client.RulesInSection(ctx, id)
+	if err != nil {
+		core.Failed(diags, "reading", Label, id, err)
+		return false
+	}
+
+	body, outOfBand := PositionsFromPlan(items, listedBefore, live)
+	for _, rule := range outOfBand {
+		tflog.Info(ctx, "deleting out-of-band rule", map[string]any{"section": id, "id": rule.Id, "name": rule.Name})
+		err := r.client.DeleteRule(ctx, rule.Id)
+		if err != nil && !errors.Is(err, client.ErrNotFound) {
+			core.Failed(diags, "deleting out-of-band rule", Label, rule.Id, err)
+			return false
+		}
+	}
+
+	if len(outOfBand) > 0 {
+		live, err = r.client.RulesInSection(ctx, id)
+		if err != nil {
+			core.Failed(diags, "reading", Label, id, err)
+			return false
+		}
+	}
+
+	if len(body.Positions) == 0 || Converged(body, live) {
+		return true
+	}
+	if err := r.client.PutPositions(ctx, id, body); err != nil {
+		core.Failed(diags, "reordering", Label, id, err)
+		return false
+	}
+	return true
+}
+
+// Kept in private state because Read writes out-of-band rules into items, so
+// prior state cannot tell what the configuration listed.
+const listedKey = "listed"
+
+// A rule this apply stopped listing can still be in the section, waiting for
+// the resource that lists it now; state must match the plan, so it is left out.
+func onlyListed(live []PolicyItem, items []ItemModel) []PolicyItem {
+	listed := map[string]bool{}
+	for _, it := range items {
+		listed[it.Id.ValueString()] = true
+	}
+	var out []PolicyItem
+	for _, l := range live {
+		if listed[l.Id] {
+			out = append(out, l)
+		}
+	}
+	return out
 }
 
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
-	var current gen.SignInSectionModel
+	var current Model
 	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -164,8 +276,5 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
 }
 
-// Nothing to ignore: the API returns every attribute it accepts.
+// Nothing to ignore when items[].name references each rule's name, which is what an import reads.
 func ImportIgnores() []string { return nil }
-
-// No ModifyPlan: there are no Optional+Computed attributes to pin, and priority
-// must not be pinned because the server recomputes it.

@@ -252,7 +252,8 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 func configBasic(name string) string {
 	return fmt.Sprintf(`
 resource "pb_customization_section" "test" {
-  name = %[1]q
+  name  = %[1]q
+  items = []
 }
 `, name)
 }
@@ -262,7 +263,8 @@ resource "pb_customization_section" "test" {
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_customization_section" "test" {
-  name = "%[1]s-updated"
+  name  = "%[1]s-updated"
+  items = []
 }
 `, name)
 }

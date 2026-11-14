@@ -252,7 +252,8 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 func configBasic(name string) string {
 	return fmt.Sprintf(`
 resource "pb_sign_in_section" "test" {
-  name = %[1]q
+  name  = %[1]q
+  items = []
 }
 `, name)
 }
@@ -262,7 +263,150 @@ resource "pb_sign_in_section" "test" {
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
 resource "pb_sign_in_section" "test" {
-  name = "%[1]s-updated"
+  name  = "%[1]s-updated"
+  items = []
 }
 `, name)
+}
+
+// items orders the section's rules, pulls them in from the top level, and
+// deletes a rule added to the section outside Terraform.
+func TestAccSignInSection_items(t *testing.T) {
+	name := acctest.RandName()
+	var id, oob string
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configItems(name, `
+    { id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+`),
+				Check: checkSectionOrder(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configItems(name, `
+    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkSectionOrder(t, "pb_sign_in_rule.b", "pb_sign_in_rule.a"),
+					captureID(&id),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				PreConfig: func() {
+					var err error
+					oob, err = createRuleInSection(context.Background(), acctest.APIClient(t), id, name+"-oob")
+					if err != nil {
+						t.Fatalf("adding an out-of-band rule to the section: %v", err)
+					}
+				},
+				Config: configItems(name, `
+    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					checkSectionOrder(t, "pb_sign_in_rule.b", "pb_sign_in_rule.a"),
+					func(*terraform.State) error {
+						_, err := acctest.APIClient(t).Do(context.Background(), "GET", "/v1/policy/sign-in/rules/"+oob, nil)
+						if !errors.Is(err, client.ErrNotFound) {
+							return fmt.Errorf("out-of-band rule %s survived the apply (err=%v)", oob, err)
+						}
+						return nil
+					},
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
+// Rules chained with depends_on: the API fails some concurrent rule creates.
+func configItems(name, items string) string {
+	return fmt.Sprintf(`
+resource "pb_sign_in_rule" "a" {
+  name   = "%[1]s-a"
+  mode   = "active"
+  action = "allow"
+  scope  = { users = { is_any = true } }
+}
+
+resource "pb_sign_in_rule" "b" {
+  name       = "%[1]s-b"
+  mode       = "active"
+  action     = "allow"
+  scope      = { users = { is_any = true } }
+  depends_on = [pb_sign_in_rule.a]
+}
+
+resource "pb_sign_in_section" "test" {
+  name  = %[1]q
+  items = [%[2]s  ]
+}
+`, name, items)
+}
+
+func checkSectionOrder(t *testing.T, rules ...string) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		sectionId := s.RootModule().Resources[address].Primary.ID
+		live, err := signinsection.NewAPI(acctest.APIClient(t)).RulesInSection(context.Background(), sectionId)
+		if err != nil {
+			return err
+		}
+		var got []string
+		for _, l := range live {
+			got = append(got, l.Id)
+		}
+		var want []string
+		for _, r := range rules {
+			want = append(want, s.RootModule().Resources[r].Primary.ID)
+		}
+		if fmt.Sprint(got) != fmt.Sprint(want) {
+			return fmt.Errorf("section holds %v, want %v (%v)", got, want, rules)
+		}
+		return nil
+	}
+}
+
+// Creates a rule at the top level, then moves it to the end of the section with the section PUT.
+func createRuleInSection(ctx context.Context, c *client.Client, sectionId, name string) (string, error) {
+	raw, err := c.Do(ctx, "POST", "/v1/policy/sign-in/rules", map[string]any{
+		"name":   name,
+		"mode":   "active",
+		"action": "allow",
+		"scope":  map[string]any{"users": map[string]any{"isAny": true}},
+	})
+	if err != nil {
+		return "", err
+	}
+	var created client.IDResponse
+	if err := client.Decode(raw, &created); err != nil {
+		return "", err
+	}
+
+	api := signinsection.NewAPI(c)
+	live, err := api.RulesInSection(ctx, sectionId)
+	if err != nil {
+		return created.Id, err
+	}
+	body := signinsection.PositionsBody{Positions: []string{}}
+	for _, l := range live {
+		body.Positions = append(body.Positions, l.Id)
+	}
+	body.Positions = append(body.Positions, created.Id)
+	return created.Id, api.PutPositions(ctx, sectionId, body)
 }

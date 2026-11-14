@@ -1,147 +1,72 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-package policypositions_test
+package policypositions
 
 import (
-	"context"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-
-	pp "github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
 )
 
-func described(priority int64, id, description string) pp.RuleModel {
-	r := ruleBlock(priority, id)
-	r.Description = types.StringValue(description)
-	return r
-}
+// A listed item keeps its label; an unlisted one is out-of-band, goes last
+// whatever its live position, and shows the API's name. A section's rules and
+// the baseline are not part of items.
+func TestStateFromAPI(t *testing.T) {
+	t.Parallel()
 
-// A description is client-side only, so the live policy never has one. Every one
-// in the state has to come from the configuration, at all three levels.
-func TestStateFromAPICarriesDescriptions(t *testing.T) {
-	current := pp.Model{
-		Rule: []pp.RuleModel{described(3, "c", "top rule")},
-		Section: []pp.SectionModel{{
-			Priority:    types.Int64Value(1),
-			Id:          types.StringValue("s"),
-			Description: types.StringValue("the section"),
-			Rule:        []pp.RuleModel{described(2, "b", "nested rule")},
-		}},
-	}
-	live := []pp.PolicyItem{liveSection("s"), liveRule("b", "s"), liveRule("c", "")}
-
-	got := pp.StateFromAPI(live, current)
-
-	if len(got.Rule) != 1 || len(got.Section) != 1 || len(got.Section[0].Rule) != 1 {
-		t.Fatalf("unexpected shape: %d top rules, %d sections", len(got.Rule), len(got.Section))
-	}
-	if d := got.Rule[0].Description.ValueString(); d != "top rule" {
-		t.Errorf("top-level rule description = %q, want %q", d, "top rule")
-	}
-	if d := got.Section[0].Description.ValueString(); d != "the section" {
-		t.Errorf("section description = %q, want %q", d, "the section")
-	}
-	if d := got.Section[0].Rule[0].Description.ValueString(); d != "nested rule" {
-		t.Errorf("nested rule description = %q, want %q", d, "nested rule")
-	}
-}
-
-// The whole point of the attribute: when two rules swap, the label stays with
-// the rule and only the priority changes.
-func TestStateFromAPIDescriptionFollowsID(t *testing.T) {
-	current := pp.Model{Rule: []pp.RuleModel{
-		described(1, "a", "block file download"),
-		described(2, "b", "allow internal tools"),
-	}}
-	live := []pp.PolicyItem{liveRule("b", ""), liveRule("a", "")}
-
-	got := pp.StateFromAPI(live, current).Rule
-
-	want := []pp.RuleModel{
-		described(1, "b", "allow internal tools"),
-		described(2, "a", "block file download"),
-	}
-	if diff := cmp.Diff(want, got); diff != "" {
-		t.Errorf("rules (-want +got):\n%s", diff)
-	}
-}
-
-// Optional: a block without a description has to come back null. An empty
-// string would be a change from the configuration and a plan diff forever.
-func TestStateFromAPIDescriptionNullWhenUnset(t *testing.T) {
-	current := pp.Model{
-		Rule: []pp.RuleModel{ruleBlock(2, "r")},
-		Section: []pp.SectionModel{{
-			Priority: types.Int64Value(1),
-			Id:       types.StringValue("s"),
-			Rule:     []pp.RuleModel{ruleBlock(3, "n")},
-		}},
-	}
-	live := []pp.PolicyItem{liveSection("s"), liveRule("n", "s"), liveRule("r", "")}
-
-	got := pp.StateFromAPI(live, current)
-
-	if !got.Rule[0].Description.IsNull() {
-		t.Errorf("top-level rule description = %v, want null", got.Rule[0].Description)
-	}
-	if !got.Section[0].Description.IsNull() {
-		t.Errorf("section description = %v, want null", got.Section[0].Description)
-	}
-	if !got.Section[0].Rule[0].Description.IsNull() {
-		t.Errorf("nested rule description = %v, want null", got.Section[0].Rule[0].Description)
-	}
-}
-
-// Nesting comes from the live policy, so a rule someone moved into a section
-// comes back nested. Its description is looked up by id, not by where the
-// configuration had put it.
-func TestStateFromAPIDescriptionSurvivesRelocation(t *testing.T) {
-	current := pp.Model{
-		Rule: []pp.RuleModel{described(2, "r", "moved rule")},
-		Section: []pp.SectionModel{{
-			Priority: types.Int64Value(1),
-			Id:       types.StringValue("s"),
-		}},
-	}
-	live := []pp.PolicyItem{liveSection("s"), liveRule("r", "s")}
-
-	got := pp.StateFromAPI(live, current)
-
-	if len(got.Rule) != 0 || len(got.Section[0].Rule) != 1 {
-		t.Fatalf("rule did not relocate: %d top rules, %d nested", len(got.Rule), len(got.Section[0].Rule))
-	}
-	if d := got.Section[0].Rule[0].Description.ValueString(); d != "moved rule" {
-		t.Errorf("relocated rule description = %q, want %q", d, "moved rule")
-	}
-}
-
-// The description is for the practitioner. If it reached the request body, the
-// API would reject an unknown field, or worse accept it silently.
-func TestBodyIgnoresDescription(t *testing.T) {
-	live := []pp.PolicyItem{liveRule("a", ""), liveRule("b", "")}
-	plain := pp.Model{
+	current := Model{
 		PolicyType: types.StringValue("sign-in"),
-		Rule:       []pp.RuleModel{ruleBlock(1, "b"), ruleBlock(2, "a")},
+		Items: []ItemModel{
+			{Type: types.StringValue("rule"), Id: types.StringValue("0RLa"), Name: types.StringValue("label a")},
+			{Type: types.StringValue("section"), Id: types.StringValue("0SRs"), Name: types.StringValue("label s")},
+		},
 	}
-	labelled := pp.Model{
-		PolicyType: types.StringValue("sign-in"),
-		Rule:       []pp.RuleModel{described(1, "b", "second"), described(2, "a", "first")},
+	live := []PolicyItem{
+		{Type: TypeRule, Id: "0RLoob", Name: "created in the dashboard"},
+		{Type: TypeSection, Id: "0SRs", Name: "real s"},
+		{Type: TypeRule, Id: "0RLin", Name: "inside", Section: &SectionRef{Id: "0SRs"}},
+		{Type: TypeRule, Id: "0RLa", Name: "real a"},
+		{Type: TypeRule, Id: "0RLbaseline", Name: "Default rule", IsBaseline: true},
 	}
 
-	var diags diag.Diagnostics
-	want, ok := pp.BodyFromPlan(context.Background(), plain, live, &diags)
-	if !ok {
-		t.Fatalf("plain plan rejected: %v", diags)
+	got := StateFromAPI(live, current)
+
+	if got.Id.ValueString() != "sign-in" || got.PolicyType.ValueString() != "sign-in" {
+		t.Errorf("id and policy_type: got %s %s, want sign-in", got.Id, got.PolicyType)
 	}
-	got, ok := pp.BodyFromPlan(context.Background(), labelled, live, &diags)
-	if !ok {
-		t.Fatalf("labelled plan rejected: %v", diags)
+	want := []ItemModel{
+		{Type: types.StringValue("section"), Id: types.StringValue("0SRs"), Name: types.StringValue("label s")},
+		{Type: types.StringValue("rule"), Id: types.StringValue("0RLa"), Name: types.StringValue("label a")},
+		{Type: types.StringValue("rule"), Id: types.StringValue("0RLoob"), Name: types.StringValue("created in the dashboard")},
 	}
-	if diff := cmp.Diff(want, got); diff != "" {
-		t.Errorf("description changed the request (-plain +labelled):\n%s", diff)
+	if len(got.Items) != len(want) {
+		t.Fatalf("items: got %d, want %d: %+v", len(got.Items), len(want), got.Items)
+	}
+	for i := range want {
+		if !got.Items[i].Type.Equal(want[i].Type) || !got.Items[i].Id.Equal(want[i].Id) || !got.Items[i].Name.Equal(want[i].Name) {
+			t.Errorf("items[%d]: got %s %s %s, want %s %s %s", i,
+				got.Items[i].Type, got.Items[i].Id, got.Items[i].Name, want[i].Type, want[i].Id, want[i].Name)
+		}
+	}
+}
+
+// After import there is no prior items, so everything is unknown and keeps the live order.
+func TestStateFromAPIAfterImport(t *testing.T) {
+	t.Parallel()
+
+	current := Model{PolicyType: types.StringValue("sign-in"), Items: []ItemModel{}}
+	live := []PolicyItem{
+		{Type: TypeRule, Id: "0RLb", Name: "b"},
+		{Type: TypeRule, Id: "0RLa", Name: "a"},
+	}
+
+	got := StateFromAPI(live, current)
+
+	if len(got.Items) != 2 || got.Items[0].Id.ValueString() != "0RLb" || got.Items[1].Id.ValueString() != "0RLa" {
+		t.Errorf("items: got %+v, want b then a", got.Items)
+	}
+	if got.Items[0].Name.ValueString() != "b" {
+		t.Errorf("name: got %s, want the API's name", got.Items[0].Name)
 	}
 }

@@ -8,17 +8,33 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_customization_section"
 )
 
-// Assigned unconditionally: preferring what Terraform holds would hide a
-// rename made in the dashboard.
-func StateFromAPI(_ context.Context, api Response, current gen.CustomizationSectionModel, _ *diag.Diagnostics) gen.CustomizationSectionModel {
-	m := current
+// id and name are assigned unconditionally: preferring the value Terraform
+// already holds would hide a rename made in the dashboard. A rule current
+// already lists keeps its name, which is a label; one it does not list is
+// out-of-band and goes last, so the plan shows it as one removal rather than
+// as every later index changing.
+func StateFromAPI(_ context.Context, api Response, live []PolicyItem, current Model, _ *diag.Diagnostics) Model {
+	names := map[string]types.String{}
+	for _, it := range current.Items {
+		names[it.Id.ValueString()] = it.Name
+	}
 
-	m.Id = types.StringValue(api.Id)
-	m.Name = types.StringValue(api.Name)
+	items := []ItemModel{}
+	outOfBand := []ItemModel{}
+	for _, l := range live {
+		name, known := names[l.Id]
+		if !known {
+			outOfBand = append(outOfBand, ItemModel{Id: types.StringValue(l.Id), Name: types.StringValue(l.Name)})
+			continue
+		}
+		items = append(items, ItemModel{Id: types.StringValue(l.Id), Name: name})
+	}
 
-	return m
+	return Model{
+		Id:    types.StringValue(api.Id),
+		Name:  types.StringValue(api.Name),
+		Items: append(items, outOfBand...),
+	}
 }
