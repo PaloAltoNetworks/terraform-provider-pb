@@ -102,6 +102,23 @@ func TestDoRetriesADryRun(t *testing.T) {
 	}
 }
 
+// A 503 is retried like a 502, and each wait is twice the one before: with 30ms, 30ms and then 60ms.
+// A sleep is never shorter than asked, so the lower bound does not make the test flaky.
+func TestDoRetriesAServiceUnavailableWithWaitsThatDouble(t *testing.T) {
+	c, count := gateway(t, 503, 503, 200)
+	c.RetryDelay = 30 * time.Millisecond
+	start := time.Now()
+	if _, err := c.Do(t.Context(), "GET", "/v1/x", nil); err != nil {
+		t.Fatalf("a GET that succeeds on the third try is a success: %v", err)
+	}
+	if *count != 3 {
+		t.Errorf("got %d requests, want 3", *count)
+	}
+	if waited := time.Since(start); waited < 90*time.Millisecond {
+		t.Errorf("the waits are 30ms and 60ms, got %v in all", waited)
+	}
+}
+
 func TestDoNeverRetriesAWrite(t *testing.T) {
 	for _, method := range []string{"POST", "PUT", "PATCH", "DELETE"} {
 		c, count := gateway(t, 502, 200)

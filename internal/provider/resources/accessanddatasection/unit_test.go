@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -52,10 +53,21 @@ func newFakePolicy(t *testing.T) *fakePolicy {
 		w.Header().Set("Content-Type", "application/json")
 
 		const sections = "/v1/policy/access-and-data/sections"
+		const rules = "/v1/policy/access-and-data/rules"
 		id := strings.TrimPrefix(r.URL.Path, sections+"/")
 		switch {
 		case r.Method == http.MethodGet && r.URL.Path == "/v1/policy/access-and-data":
 			_ = json.NewEncoder(w).Encode(map[string]any{"data": f.listing(), "pageInfo": map[string]any{"hasNextPage": false}})
+		case r.Method == http.MethodPost && r.URL.Path == rules:
+			f.next++
+			_ = json.NewEncoder(w).Encode(map[string]any{"id": "0RL0" + string(rune('0'+f.next))})
+		case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, rules+"/"):
+			// The rule was written, but reading it back fails: what a create that stops half way looks like.
+			w.WriteHeader(http.StatusInternalServerError)
+		case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, rules+"/"):
+			ruleID := strings.TrimPrefix(r.URL.Path, rules+"/")
+			f.rows = slices.DeleteFunc(f.rows, func(row map[string]any) bool { return row["id"] == ruleID })
+			w.WriteHeader(http.StatusNoContent)
 		case r.Method == http.MethodPost && r.URL.Path == sections:
 			f.next++
 			newID := "0SC0" + string(rune('0'+f.next))
