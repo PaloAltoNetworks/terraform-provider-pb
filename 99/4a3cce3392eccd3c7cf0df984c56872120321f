@@ -1,0 +1,38 @@
+internal/provider/resources/accessanddatasection/body.go
+  s_5bb2d1b638653c::t_b9bf2efd47ee11 12-14
+internal/provider/resources/accessanddatasection/body_test.go
+  s_5bb2d1b638653c::t_b9bf2efd47ee11 22,27,34,43
+internal/provider/resources/accessanddatasection/state_test.go
+  s_5bb2d1b638653c::t_b9bf2efd47ee11 45,62
+internal/provider/resources/accessanddatasection/schema.go
+  s_5bb2d1b638653c::t_b9bf2efd47ee11 10,14-15,18-23,30-56
+internal/provider/resources/accessanddatasection/model.go
+  s_5bb2d1b638653c::t_b9bf2efd47ee11 1-17
+internal/provider/resources/accessanddatasection/state.go
+  s_5bb2d1b638653c::t_b9bf2efd47ee11 13-16
+internal/provider/resources/accessanddatasection/resource.go
+  s_5bb2d1b638653c::t_ad40bc985221d4 74-77
+  s_5bb2d1b638653c::t_c5bf4b3ffe9447 9,11,14-15,19-20,27-31,36-38,40-41,57-58,61-73,78-119,121-122,127-205,210-216,222,227,229-235,238-251,255-259,266,276-282,285-310,315-319,325-327,332-333,335-342,345-346,348,352-354,357-360,364,370,372-380,393-394
+internal/provider/resources/accessanddatasection/unit_test.go
+  s_5bb2d1b638653c::t_5fc1e6abfbb2d5 62,70,90,92,96-97
+  s_5bb2d1b638653c::t_2a1db8be106128 1-61,63-69,71-89,91,93-95,98-419
+  s_5bb2d1b638653c::t_885398cd30648e 420-457
+internal/provider/resources/accessanddatasection/types.go
+  s_5bb2d1b638653c::t_b9bf2efd47ee11 6-7,10-22,29-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "994a3cce3392eccd3c7cf0df984c56872120321f",
+  "prompts": {},
+  "sessions": {
+    "s_5bb2d1b638653c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0133cc5-0236-41da-856b-e883d11cb62a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

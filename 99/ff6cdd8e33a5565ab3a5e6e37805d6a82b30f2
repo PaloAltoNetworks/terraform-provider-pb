@@ -1,0 +1,21 @@
+internal/provider/client/client.go
+  s_5bb2d1b638653c::t_cd25be63891615 33-34,38,93-96,100,106-152,156,160,168,172
+internal/provider/client/apierror_test.go
+  s_5bb2d1b638653c::t_cd25be63891615 7,13,68-144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "99ff6cdd8e33a5565ab3a5e6e37805d6a82b30f2",
+  "prompts": {},
+  "sessions": {
+    "s_5bb2d1b638653c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0133cc5-0236-41da-856b-e883d11cb62a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+wiki/decisions/use-the-dry-run-for-plans.md
+  s_5bb2d1b638653c::t_a6e0efbbda712b 15
+docs/resources/access_and_data_section.md
+  s_5bb2d1b638653c::t_a6e0efbbda712b 28,48
+.changes/unreleased/feature-20261114-120100.yaml
+  s_5bb2d1b638653c::t_a066adb062c903 1-3
+.changes/unreleased/feature-20261114-120000.yaml
+  s_5bb2d1b638653c::t_a066adb062c903 1-3
+internal/provider/policymanagement.go
+  s_5bb2d1b638653c::t_a066adb062c903 49,52-53,63-67
+wiki/decisions/own-rules-in-a-container.md
+  s_5bb2d1b638653c::t_a6e0efbbda712b 1-28
+examples/resources/pb_access_and_data_section/resource.tf
+  s_5bb2d1b638653c::t_a6e0efbbda712b 13,33
+docs/index.md
+  s_5bb2d1b638653c::t_a6e0efbbda712b 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "079a31caa8e97a34aff4f1e15fbe1674c198883b",
+  "prompts": {},
+  "sessions": {
+    "s_5bb2d1b638653c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0133cc5-0236-41da-856b-e883d11cb62a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
