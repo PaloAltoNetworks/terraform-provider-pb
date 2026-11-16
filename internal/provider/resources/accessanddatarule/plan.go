@@ -60,7 +60,14 @@ func (r *Resource) resolvePlanWithDryRun(ctx context.Context, req resource.Modif
 		return
 	}
 	if err != nil {
-		core.Failed(&resp.Diagnostics, "dry-running", Label, id, err)
+		// The server rejecting the rule fails the plan with its message.
+		if client.IsRejection(err) {
+			core.Failed(&resp.Diagnostics, "dry-running", Label, id, err)
+			return
+		}
+		// The dry run could not run: keep the plan as proposed, as Read does on refresh.
+		resp.Diagnostics.AddWarning("Could not resolve the plan with the server's dry run",
+			"Computed values stay unknown until apply. "+err.Error())
 		return
 	}
 

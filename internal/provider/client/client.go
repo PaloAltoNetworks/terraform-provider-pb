@@ -23,6 +23,31 @@ import (
 // can drop the resource from state (errors.Is(err, client.ErrNotFound)).
 var ErrNotFound = errors.New("not found")
 
+// StatusError is what Do returns for a non-2xx response other than 404, with the same message as before.
+type StatusError struct {
+	Method     string
+	Path       string
+	StatusCode int
+	Body       string
+}
+
+func (e *StatusError) Error() string {
+	return fmt.Sprintf("%s %s -> %d: %s", e.Method, e.Path, e.StatusCode, e.Body)
+}
+
+// IsRejection reports whether err is the server rejecting the request itself: a 4xx other than 401, 403, 408 and 429.
+func IsRejection(err error) bool {
+	var se *StatusError
+	if !errors.As(err, &se) {
+		return false
+	}
+	switch se.StatusCode {
+	case http.StatusUnauthorized, http.StatusForbidden, http.StatusRequestTimeout, http.StatusTooManyRequests:
+		return false
+	}
+	return se.StatusCode >= 400 && se.StatusCode < 500
+}
+
 // Header is one extra request header for Do.
 type Header struct{ Key, Value string }
 
@@ -86,7 +111,7 @@ func FetchToken(ctx context.Context, authURL, clientID, clientSecret, tsgID stri
 // single transport every resource's typed API client is built on: it marshals the
 // (optional) typed request body, sends it, and hands back the response bytes for
 // the caller to decode into a typed response. A 404 is reported as ErrNotFound;
-// any other non-2xx as an error carrying the response body.
+// any other non-2xx as a *StatusError carrying the response body.
 //
 // headers are extra request headers, for the preview operations that must be
 // opted into with x-prisma-browser-preview.
@@ -121,7 +146,7 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 		return raw, ErrNotFound
 	}
 	if resp.StatusCode >= 400 {
-		return raw, fmt.Errorf("%s %s -> %d: %s", method, path, resp.StatusCode, string(raw))
+		return raw, &StatusError{Method: method, Path: path, StatusCode: resp.StatusCode, Body: string(raw)}
 	}
 	return raw, nil
 }

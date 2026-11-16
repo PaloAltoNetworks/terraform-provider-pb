@@ -30,6 +30,9 @@ type fakeServer struct {
 	dryRuns          atomic.Int32
 	resolvedControls map[string]any
 	stored           string
+	// dryRunStatus, when set, is the status every dry run answers with.
+	dryRunStatus int
+	dryRunBody   string
 }
 
 func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string) *fakeServer {
@@ -49,6 +52,11 @@ func newFakeServer(t *testing.T, resolvedControls map[string]any, stored string)
 			return
 		}
 		f.dryRuns.Add(1)
+		if f.dryRunStatus != 0 {
+			w.WriteHeader(f.dryRunStatus)
+			_, _ = w.Write([]byte(f.dryRunBody))
+			return
+		}
 
 		var request map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
@@ -320,6 +328,111 @@ func TestModifyPlanDryRunReducesPreloginAccess(t *testing.T) {
 	}
 	if mfa := at(t, plan, "access", "mfa_required"); !mfa.IsKnown() || !mfa.IsNull() {
 		t.Errorf("access.mfa_required = %v, want null: GET reports only the action of a pre-login rule", mfa)
+	}
+}
+
+// A dry run that could not run warns and leaves the plan as Terraform proposed it.
+func TestModifyPlanContinuesWithAWarningWhenTheDryRunCannotRun(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name   string
+		status int // 0: the connection is refused
+	}{
+		{"server error", http.StatusInternalServerError},
+		{"bad gateway", http.StatusBadGateway},
+		{"unauthorized", http.StatusUnauthorized},
+		{"forbidden", http.StatusForbidden},
+		{"throttled", http.StatusTooManyRequests},
+		{"connection refused", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			ctx := context.Background()
+			s := Schema(ctx)
+
+			server := newFakeServer(t, nil, "")
+			server.dryRunStatus, server.dryRunBody = tc.status, "unavailable"
+			if tc.status == 0 {
+				server.Close()
+			}
+			config := planFor(t, minimalParts())
+
+			plan, resp := modifyPlanOnCreate(t, server, config)
+
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("a dry run that could not run must not fail the plan, got %v", resp.Diagnostics)
+			}
+			if resp.Diagnostics.WarningsCount() != 1 {
+				t.Errorf("warnings = %v, want exactly one", resp.Diagnostics.Warnings())
+			}
+			proposed := proposedPlan(t, s, rawFrom(t, s, config))
+			if !plan.Equal(proposed) {
+				t.Error("the plan must stay as Terraform proposed it when the dry run could not run")
+			}
+			if at(t, plan, "tracking", "should_log_query_params").IsKnown() {
+				t.Error("tracking.should_log_query_params must stay unknown until apply")
+			}
+		})
+	}
+}
+
+// The same on an update, where the proposed plan carries prior state.
+func TestModifyPlanContinuesWithAWarningWhenTheDryRunOfAnUpdateCannotRun(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	s := Schema(ctx)
+
+	prior := planFor(t, minimalParts())
+	prior.Id = types.StringValue("0RL01")
+	priorRaw := rawFrom(t, s, prior)
+	configRaw := rawFrom(t, s, planFor(t, minimalParts()))
+	plan := proposedUpdatePlan(t, s, configRaw, priorRaw)
+
+	server := newFakeServer(t, nil, "")
+	server.dryRunStatus, server.dryRunBody = http.StatusServiceUnavailable, "unavailable"
+	resp := resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: plan}}
+	server.resource().ModifyPlan(ctx, resource.ModifyPlanRequest{
+		Config: tfsdk.Config{Schema: s, Raw: configRaw},
+		Plan:   tfsdk.Plan{Schema: s, Raw: plan},
+		State:  tfsdk.State{Schema: s, Raw: priorRaw},
+	}, &resp)
+
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("a dry run that could not run must not fail the plan, got %v", resp.Diagnostics)
+	}
+	if resp.Diagnostics.WarningsCount() != 1 {
+		t.Errorf("warnings = %v, want exactly one", resp.Diagnostics.Warnings())
+	}
+	if !resp.Plan.Raw.Equal(plan) {
+		t.Error("the plan must stay as Terraform proposed it when the dry run could not run")
+	}
+}
+
+// A rule the server rejects fails the plan with the server's message.
+func TestModifyPlanFailsWhenTheServerRejectsTheRule(t *testing.T) {
+	t.Parallel()
+
+	for _, status := range []int{http.StatusBadRequest, http.StatusUnprocessableEntity} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			t.Parallel()
+
+			server := newFakeServer(t, nil, "")
+			server.dryRunStatus = status
+			server.dryRunBody = "at least one of dataIn.active or dataOut.active must be true"
+
+			_, resp := modifyPlanOnCreate(t, server, planFor(t, minimalParts()))
+
+			if !resp.Diagnostics.HasError() {
+				t.Fatal("a rule the server rejects must fail the plan")
+			}
+			if !strings.Contains(resp.Diagnostics.Errors()[0].Detail(), server.dryRunBody) {
+				t.Errorf("error = %q, want the server's message", resp.Diagnostics.Errors()[0].Detail())
+			}
+			if resp.Diagnostics.WarningsCount() != 0 {
+				t.Errorf("warnings = %v, want none", resp.Diagnostics.Warnings())
+			}
+		})
 	}
 }
 

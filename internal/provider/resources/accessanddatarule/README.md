@@ -47,8 +47,12 @@ merge and state logic is generic and lives in `internal/core/dryrun.go`; it name
   made outside Terraform, which then shows as drift. When they are equal, no extra request is made.
 - **Import** has nothing to keep, so a configured default the server omits shows one update that changes
   nothing on the server.
-- **Errors.** Any dry-run failure fails the plan with the server's message, which uses API names
-  (`fileProtection.fileDownload`, not `data_controls.file_protection.file_download`).
+- **Errors.** A rule the server rejects (a 4xx other than authentication, timeout and throttling) fails
+  the plan with the server's message, which uses API names (`fileProtection.fileDownload`, not
+  `data_controls.file_protection.file_download`). A dry run that could not run (network error, timeout,
+  authentication, throttling, a server error) adds a warning instead, and the plan stays as Terraform
+  proposed it: computed values are `(known after apply)` and the apply still checks everything
+  (`client.IsRejection`).
 
 What this changes for practitioners: rule logic is checked by `terraform plan`, not `terraform validate`
 (which runs without credentials), and plans need the network.
