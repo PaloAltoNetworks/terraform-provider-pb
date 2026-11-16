@@ -7,6 +7,7 @@ import (
 	"context"
 	"strconv"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -22,6 +23,19 @@ import (
 // failed apply. Each check names the server gap whose fix deletes it.
 //
 // Runs offline, before Configure, so nothing here may call the API. Unknown is never a violation.
+
+// Not tied to a server gap: runs in terraform validate and when the dry run is skipped. Safe only under the Required applications.
+func (r *Resource) ConfigValidators(_ context.Context) []resource.ConfigValidator {
+	return []resource.ConfigValidator{
+		resourcevalidator.AtLeastOneOf(
+			path.MatchRoot("applications").AtName("saas"),
+			path.MatchRoot("applications").AtName("private"),
+			path.MatchRoot("applications").AtName("non_web"),
+			path.MatchRoot("applications").AtName("local_desktop"),
+			path.MatchRoot("applications").AtName("application_groups"),
+		),
+	}
+}
 
 func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var config gen.AccessAndDataRuleModel

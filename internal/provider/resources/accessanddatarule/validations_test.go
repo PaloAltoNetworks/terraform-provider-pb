@@ -75,6 +75,79 @@ func objectWith(t *testing.T, attrTypes map[string]attr.Type, set map[string]att
 
 func errorCount(diags diag.Diagnostics) int { return len(diags.Errors()) }
 
+// The declarative half, exercised through the real entry point rather than by
+// inspecting the returned validators: the point of the test is that the path
+// expressions resolve against the actual schema, which only running them shows.
+func TestConfigValidatorsRequireAnApplicationSegment(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	schema := Schema(ctx)
+	schemaType, ok := schema.Type().TerraformType(ctx).(tftypes.Object)
+	if !ok {
+		t.Fatalf("schema type is %T, want an object", schema.Type().TerraformType(ctx))
+	}
+	appsType, ok := schemaType.AttributeTypes["applications"].(tftypes.Object)
+	if !ok {
+		t.Fatalf("applications is %T, want an object", schemaType.AttributeTypes["applications"])
+	}
+
+	nullMembers := func(o tftypes.Object) map[string]tftypes.Value {
+		m := make(map[string]tftypes.Value, len(o.AttributeTypes))
+		for name, typ := range o.AttributeTypes {
+			m[name] = tftypes.NewValue(typ, nil)
+		}
+		return m
+	}
+
+	config := func(applications tftypes.Value) tfsdk.Config {
+		members := nullMembers(schemaType)
+		members["applications"] = applications
+		return tfsdk.Config{Schema: schema, Raw: tftypes.NewValue(schemaType, members)}
+	}
+
+	run := func(t *testing.T, cfg tfsdk.Config) diag.Diagnostics {
+		t.Helper()
+		var diags diag.Diagnostics
+		for _, v := range (&Resource{}).ConfigValidators(ctx) {
+			resp := &resource.ValidateConfigResponse{}
+			v.ValidateResource(ctx, resource.ValidateConfigRequest{Config: cfg}, resp)
+			diags.Append(resp.Diagnostics...)
+		}
+		return diags
+	}
+
+	t.Run("no segment configured", func(t *testing.T) {
+		t.Parallel()
+		diags := run(t, config(tftypes.NewValue(appsType, nullMembers(appsType))))
+
+		if errorCount(diags) != 1 {
+			t.Fatalf("errors = %v, want exactly one: applications names no segment", diags.Errors())
+		}
+	})
+
+	t.Run("saas configured", func(t *testing.T) {
+		t.Parallel()
+		members := nullMembers(appsType)
+		members["saas"] = tftypes.NewValue(appsType.AttributeTypes["saas"], tftypes.UnknownValue)
+
+		if diags := run(t, config(tftypes.NewValue(appsType, members))); errorCount(diags) != 0 {
+			t.Fatalf("errors = %v, want none", diags.Errors())
+		}
+	})
+
+	// tenant_conditions is not a segment: a rule that narrows by tenant still has
+	// to say which applications it applies to.
+	t.Run("tenant_conditions alone is not a segment", func(t *testing.T) {
+		t.Parallel()
+		members := nullMembers(appsType)
+		members["tenant_conditions"] = tftypes.NewValue(appsType.AttributeTypes["tenant_conditions"], tftypes.UnknownValue)
+
+		if diags := run(t, config(tftypes.NewValue(appsType, members))); errorCount(diags) != 1 {
+			t.Fatalf("errors = %v, want exactly one", diags.Errors())
+		}
+	})
+}
+
 func TestValidateTenantConditions(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
