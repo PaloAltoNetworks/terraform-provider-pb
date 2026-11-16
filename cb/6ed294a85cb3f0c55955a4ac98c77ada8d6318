@@ -1,0 +1,32 @@
+internal/provider/client/client_test.go
+  s_64518397f9aa60::t_e91d2f98e855ec 1-53,55-72
+  s_64518397f9aa60::t_d41c0d563c31ea 54
+internal/provider/resources/accessanddatarule/plan.go
+  s_64518397f9aa60::t_e91d2f98e855ec 64-67,69-70
+  s_64518397f9aa60::t_d41c0d563c31ea 63,68
+internal/provider/resources/accessanddatarule/modifyplan_test.go
+  s_64518397f9aa60::t_530fbceea2f493 34-35,55-59,335-379,381-411,413-437
+  s_64518397f9aa60::t_d41c0d563c31ea 33,334,380,412
+  s_64518397f9aa60::t_f9eecde855c5fc 438
+internal/provider/resources/accessanddatarule/README.md
+  s_64518397f9aa60::t_2f9423d2aa0a4f 50-55
+internal/provider/client/client.go
+  s_64518397f9aa60::t_d41c0d563c31ea 26,38
+  s_64518397f9aa60::t_e91d2f98e855ec 27-37,39-50,114,149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cb6ed294a85cb3f0c55955a4ac98c77ada8d6318",
+  "prompts": {},
+  "sessions": {
+    "s_64518397f9aa60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "52a9ce9f-6427-40bb-a12e-7499c97ffb1e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
