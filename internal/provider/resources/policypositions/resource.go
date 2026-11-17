@@ -187,7 +187,8 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 }
 
 // A no-op: removing the resource stops Terraform managing the order.
-func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
+func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, resp *resource.DeleteResponse) {
+	resp.Diagnostics.AddWarning("Policy deleted from state", "removed from state only, the live policy is unchanged")
 }
 
 // Empty items, so the Read that follows treats every live item as unknown and keeps the live order.
