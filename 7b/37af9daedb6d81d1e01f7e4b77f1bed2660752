@@ -1,0 +1,23 @@
+internal/provider/resources/accessanddatarule/validations.go
+  s_64518397f9aa60::t_95e90d369ba20b 10,28-38
+  s_64518397f9aa60::t_d41c0d563c31ea 27
+  s_64518397f9aa60::t_4f7c1b90d46363 39
+internal/provider/resources/accessanddatarule/validations_test.go
+  s_64518397f9aa60::t_95e90d369ba20b 78-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7b37af9daedb6d81d1e01f7e4b77f1bed2660752",
+  "prompts": {},
+  "sessions": {
+    "s_64518397f9aa60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "52a9ce9f-6427-40bb-a12e-7499c97ffb1e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
