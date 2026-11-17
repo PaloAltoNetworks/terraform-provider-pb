@@ -22,7 +22,7 @@ package accessanddatarule
 func (r *Response) toGetShape() {
 	r.Scope.ResolveEchoedScope()
 	r.fillOmittedSegments()
-	r.fillSaasSpecificLists()
+	r.dropEmptySaasSpecificLists() // TW-58085: temporary, see emptysaaslists.go
 	r.resolveAllowManualConnection()
 	r.reducePreloginAccess()
 }
@@ -48,24 +48,6 @@ func (r *Response) fillOmittedSegments() {
 	}
 	if apps.ApplicationGroups == nil {
 		apps.ApplicationGroups = &ApplicationGroupsAPI{AccessMode: "none"}
-	}
-}
-
-// fillSaasSpecificLists covers "Applications: SaaS specific lists are omitted". GET always returns
-// the three lists of a specific SaaS segment, empty when nothing is in them.
-func (r *Response) fillSaasSpecificLists() {
-	if r.Applications == nil || r.Applications.Saas == nil || r.Applications.Saas.Specific == nil {
-		return
-	}
-	specific := r.Applications.Saas.Specific
-	if specific.ApplicationIds == nil {
-		specific.ApplicationIds = []string{}
-	}
-	if specific.Urls == nil {
-		specific.Urls = UrlPatterns{}
-	}
-	if specific.WebClassifications == nil {
-		specific.WebClassifications = []string{}
 	}
 }
 
