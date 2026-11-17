@@ -11,9 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -232,7 +229,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "When true, the added URL opens automatically from the inform page after a few seconds, without an explicit user action.",
 								MarkdownDescription: "When true, the added URL opens automatically from the inform page after a few seconds, without an explicit user action.",
-								Default:             booldefault.StaticBool(false),
 							},
 							"url": schema.StringAttribute{
 								Optional:            true,
@@ -321,7 +317,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
 						MarkdownDescription: "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
-						Default:             booldefault.StaticBool(false),
 					},
 					"open_in_prisma_browser": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -330,7 +325,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "When true, redirection happens automatically without an interstitial dialog. Only valid when redirectToPrismaBrowser is true.",
 								MarkdownDescription: "When true, redirection happens automatically without an interstitial dialog. Only valid when redirectToPrismaBrowser is true.",
-								Default:             booldefault.StaticBool(false),
 							},
 							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
@@ -448,7 +442,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										"adminApproval",
 									),
 								},
-								Default: stringdefault.StaticString("warnAndAllow"),
 							},
 						},
 						CustomType: UserPromptType{
@@ -1421,7 +1414,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Computed:            true,
 												Description:         "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
 												MarkdownDescription: "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
-												Default:             booldefault.StaticBool(false),
 											},
 											"user_prompt": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
@@ -1614,7 +1606,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														"GB",
 													),
 												},
-												Default: stringdefault.StaticString("KB"),
 											},
 											"value": schema.Int64Attribute{
 												Optional:            true,
@@ -1717,7 +1708,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Computed:            true,
 												Description:         "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
 												MarkdownDescription: "Whether the user must complete an MFA challenge before the control's restricted action is allowed. The MFA method (pinCode / identityProvider) is configured globally on the Browser Security Authentication Factor control and is not set per-rule.",
-												Default:             booldefault.StaticBool(false),
 											},
 											"user_prompt": schema.SingleNestedAttribute{
 												Attributes: map[string]schema.Attribute{
@@ -1904,7 +1894,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														"GB",
 													),
 												},
-												Default: stringdefault.StaticString("KB"),
 											},
 											"value": schema.Int64Attribute{
 												Optional:            true,
@@ -2948,7 +2937,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												"high",
 											),
 										},
-										Default: stringdefault.StaticString("standard"),
 									},
 									"logo_color": schema.StringAttribute{
 										Optional:            true,
@@ -2961,7 +2949,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												"standard",
 											),
 										},
-										Default: stringdefault.StaticString("white"),
 									},
 									"opacity_percentage": schema.Int64Attribute{
 										Optional:            true,
@@ -2971,7 +2958,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Validators: []validator.Int64{
 											int64validator.Between(0, 100),
 										},
-										Default: int64default.StaticInt64(25),
 									},
 									"rotation_degrees": schema.StringAttribute{
 										Optional:            true,
@@ -2985,7 +2971,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												"-45",
 											),
 										},
-										Default: stringdefault.StaticString("0"),
 									},
 									"show_company_logo": schema.BoolAttribute{
 										Optional:            true,
@@ -3905,7 +3890,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether session recording is enabled",
 						MarkdownDescription: "Whether session recording is enabled",
-						Default:             booldefault.StaticBool(false),
 					},
 					"should_log_gen_ai_prompt": schema.BoolAttribute{
 						Optional:            true,

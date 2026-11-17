@@ -396,3 +396,33 @@ func usersToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type, dia
 	}
 	return plan
 }
+
+// ResolveEchoedScope covers the server gap "Scope is echoed, not resolved": a dry run or write
+// response repeats the request's scope, so a dimension the request left out is missing and a sent
+// dimension lacks the empty lists GET adds. GET always returns all five dimensions, with isAny true
+// exactly when the dimension has no members. Delete this when the response scope is built the way
+// GET builds it.
+func (s *ScopeAPI) ResolveEchoedScope() {
+	s.DeviceGroups.DeviceGroups = orEmpty(s.DeviceGroups.DeviceGroups)
+	s.DeviceGroups.IsAny = len(s.DeviceGroups.DeviceGroups) == 0
+
+	s.Locations.Locations = orEmpty(s.Locations.Locations)
+	s.Locations.IsAny = len(s.Locations.Locations) == 0
+
+	s.PrivateIps.PrivateIps = orEmpty(s.PrivateIps.PrivateIps)
+	s.PrivateIps.IsAny = len(s.PrivateIps.PrivateIps) == 0
+
+	s.PublicIps.PublicIps = orEmpty(s.PublicIps.PublicIps)
+	s.PublicIps.IsAny = len(s.PublicIps.PublicIps) == 0
+
+	s.Users.Users = orEmpty(s.Users.Users)
+	s.Users.UserGroups = orEmpty(s.Users.UserGroups)
+	s.Users.IsAny = len(s.Users.Users) == 0 && len(s.Users.UserGroups) == 0
+}
+
+func orEmpty(refs EntityRefs) EntityRefs {
+	if refs == nil {
+		return EntityRefs{}
+	}
+	return refs
+}

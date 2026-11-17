@@ -4,36 +4,85 @@
 package accessanddatarule
 
 import (
+	"context"
+	"errors"
+
+	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// Hold an Optional+Computed attribute at its prior value when the plan says
-// nothing about it. Computed-only attributes are skipped: the server owns those,
-// and pinning one plans a value the apply contradicts.
-//
-// TODO: delete the helper for any attribute made clearable in schema.go
-// (core.Optional strips Computed, and this would put the old value back), and
-// rewrite the body for any attribute the API normalises rather than stores.
-
-func getAuthenticationStatePlan(plan, state types.String) types.String {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
-	}
-	return plan
+// dryRunEnabled is true when the configuration can be sent to the server's dry run. A configuration
+// that still holds unknown values cannot be, so its computed values stay unknown until Terraform
+// plans again during apply, when they are known.
+func (r *Resource) dryRunEnabled(req resource.ModifyPlanRequest) bool {
+	return r.client.http != nil && req.Config.Raw.IsFullyKnown()
 }
 
-func getDescriptionPlan(plan, state types.String) types.String {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
+// resolvePlanWithDryRun sends the configuration to the server's dry run and writes the resolved
+// values into every Computed attribute the configuration left null. The body is built from the
+// config, not the plan: the plan carries prior state for unset attributes, which would mean
+// "keep" where a full replace means "reset to the default".
+func (r *Resource) resolvePlanWithDryRun(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	var config, plan gen.AccessAndDataRuleModel
+	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
 	}
-	return plan
-}
 
-func getScopePlan(plan, state gen.ScopeValue) gen.ScopeValue {
-	if plan.IsUnknown() || plan.IsNull() {
-		return state
+	body := BodyFromPlan(ctx, config, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
 	}
-	return plan
+
+	creating := req.State.Raw.IsNull()
+	id := ""
+	var api Response
+	var err error
+	if creating {
+		api, err = r.client.DryRunCreate(ctx, body)
+	} else {
+		var state gen.AccessAndDataRuleModel
+		resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		id = state.Id.ValueString()
+		api, err = r.client.DryRunUpdate(ctx, id, body)
+	}
+	// The rule was deleted outside Terraform and the plan runs without a refresh. There is nothing
+	// to resolve against; the plan stays as Terraform proposed it, as it did before the dry run.
+	if errors.Is(err, client.ErrNotFound) {
+		return
+	}
+	if err != nil {
+		// The server rejecting the rule fails the plan with its message.
+		if client.IsRejection(err) {
+			core.Failed(&resp.Diagnostics, "dry-running", Label, id, err)
+			return
+		}
+		// The dry run could not run: keep the plan as proposed, as Read does on refresh.
+		resp.Diagnostics.AddWarning("Could not resolve the plan with the server's dry run",
+			"Computed values stay unknown until apply. "+err.Error())
+		return
+	}
+
+	resolved := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if creating {
+		resolved.Id = types.StringUnknown()
+	}
+
+	raw, diags := core.ResolvedRaw(ctx, resp.Plan, &resolved)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	core.MergeResolved(ctx, req.Config, &resp.Plan, raw, &resp.Diagnostics)
 }

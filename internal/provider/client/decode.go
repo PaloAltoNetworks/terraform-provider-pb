@@ -11,6 +11,9 @@ type IDResponse struct {
 	Id string `json:"id"`
 }
 
+// DryRunSentinelID is the id a dry-run POST returns, since no real id exists yet.
+const DryRunSentinelID = "<computed>"
+
 // Decode unmarshals a response body, unwrapping the {data: ...} envelope some
 // endpoints use and others do not.
 func Decode(raw []byte, into any) error {
