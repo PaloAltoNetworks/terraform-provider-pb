@@ -1,0 +1,45 @@
+docs/guides/getting-started.md
+  s_c1fd71f117f6be::t_f230a3c523736b 1-142
+deploy/registry/.terraform.lock.hcl
+  s_a0edd1f11926f6::t_04a04812ab14c3 1-26
+deploy/registry/docs.sh
+  s_a0edd1f11926f6::t_ba129f6c8690e9 1-36
+deploy/registry/index.html
+  s_a0edd1f11926f6::t_9f10a6bebf4f44 1-9
+deploy/registry/release.sh
+  s_a0edd1f11926f6::t_18fe973869829a 1-73
+deploy/registry/gen_registry.py
+  s_c1fd71f117f6be::t_59e1f153d36a3e 1-82
+deploy/registry/install.md
+  s_c1fd71f117f6be::t_ba4e206de810a5 1-29
+deploy/registry/main.tf
+  s_c1fd71f117f6be::t_1f77edb24660c3 1-205
+deploy/registry/mkdocs.yml
+  s_c1fd71f117f6be::t_75faa4ee922c25 1-80
+templates/guides/getting-started.md.tmpl
+  s_c1fd71f117f6be::t_b0084d4424a869 1-142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ceedea87fa24e5145ff077a2054d2730704ad5f0",
+  "prompts": {},
+  "sessions": {
+    "s_a0edd1f11926f6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a3debd52-36aa-4cec-829c-95a5ff88d328",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    },
+    "s_c1fd71f117f6be": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "32229923-e5fc-4af8-aa60-63aec195a396",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
