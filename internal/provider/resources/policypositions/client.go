@@ -73,8 +73,8 @@ func (a API) DeleteRule(ctx context.Context, policyType, id string) error {
 	return err
 }
 
-// deleteRules=true: without it the API moves the section's rules to the top level.
+// Without deleteRules the API moves the section's rules to the top level, so a listed rule survives.
 func (a API) DeleteSection(ctx context.Context, policyType, id string) error {
-	_, err := a.http.Do(ctx, "DELETE", policyPath(policyType)+"/sections/"+id+"?deleteRules=true", nil)
+	_, err := a.http.Do(ctx, "DELETE", policyPath(policyType)+"/sections/"+id, nil)
 	return err
 }

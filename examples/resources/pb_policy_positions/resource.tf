@@ -1,3 +1,9 @@
+# The policy always exists, so the resource is imported, never created.
+import {
+  to = pb_policy_positions.sign_in
+  id = "sign-in"
+}
+
 resource "pb_policy_positions" "sign_in" {
   policy_type = "sign-in"
 

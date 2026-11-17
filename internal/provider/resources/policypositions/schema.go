@@ -24,7 +24,11 @@ func Schema(_ context.Context) schema.Schema {
 			"exists in the policy but is not listed is deleted on apply. The order of the rules inside a " +
 			"section is owned by that section's resource, and the policy's baseline rule is handled " +
 			"internally. Destroying this resource stops Terraform managing the order; it does not change " +
-			"the live policy.",
+			"the live policy.\n\n" +
+			"The policy always exists, so this resource cannot be created: import it with an `import` block " +
+			"(`id` is the policy type). The plan then shows every live rule and section the configuration " +
+			"leaves out before any is deleted. Declare one `pb_policy_positions` per policy type, and never " +
+			"import the same type into two resources: they would delete each other's rules on every apply.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "The resource identifier, equal to `policy_type`.",

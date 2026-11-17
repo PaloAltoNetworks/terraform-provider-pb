@@ -27,6 +27,7 @@ var (
 	_ resource.ResourceWithConfigure      = (*Resource)(nil)
 	_ resource.ResourceWithImportState    = (*Resource)(nil)
 	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
+	_ resource.ResourceWithModifyPlan     = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -51,18 +52,43 @@ func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, r
 	r.client = API{http: c}
 }
 
-func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var plan Model
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
+// The policy always exists, once per type, so the resource is only ever imported. Creating it would
+// delete every live item the config leaves out without the plan showing them.
+func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if !req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
 		return
 	}
 
-	state, ok := r.apply(ctx, plan, &resp.Diagnostics)
-	if !ok {
+	var policyType types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("policy_type"), &policyType)...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	resp.Diagnostics.AddError(cannotCreateSummary, cannotCreateDetail(policyType))
+}
+
+func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var policyType types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("policy_type"), &policyType)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.AddError(cannotCreateSummary, cannotCreateDetail(policyType))
+}
+
+const cannotCreateSummary = "pb_policy_positions cannot be created"
+
+func cannotCreateDetail(policyType types.String) string {
+	id := "<policy type>"
+	if !policyType.IsNull() && !policyType.IsUnknown() {
+		id = policyType.ValueString()
+	}
+	return fmt.Sprintf("The policy already exists, so its order can only be imported, and then managed. "+
+		"Importing first makes the plan show every live rule and section the configuration leaves out, "+
+		"before any of them is deleted. Add an import block next to the resource:\n\n"+
+		"  import {\n    to = pb_policy_positions.<name>\n    id = %q\n  }\n\n"+
+		"Declare one pb_policy_positions per policy type, and never import the same type twice: "+
+		"two resources for one policy delete each other's rules.", id)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -88,7 +114,7 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 		return Model{}, false
 	}
 
-	rules, sections := OutOfBand(plan.Items, live)
+	_, sections := OutOfBand(plan.Items, live)
 	for _, s := range sections {
 		tflog.Info(ctx, "deleting out-of-band section", map[string]any{"id": s.Id, "name": s.Name})
 		err := r.client.DeleteSection(ctx, policyType, s.Id)
@@ -97,6 +123,17 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 			return Model{}, false
 		}
 	}
+
+	// The deleted sections' rules are standalone now, so list again before choosing which rules to delete.
+	if len(sections) > 0 {
+		live, err = r.client.ListOrder(ctx, policyType)
+		if err != nil {
+			core.Failed(diags, "reading", Label, policyType, err)
+			return Model{}, false
+		}
+	}
+
+	rules, _ := OutOfBand(plan.Items, live)
 	for _, rule := range rules {
 		tflog.Info(ctx, "deleting out-of-band rule", map[string]any{"id": rule.Id, "name": rule.Name})
 		err := r.client.DeleteRule(ctx, policyType, rule.Id)
@@ -106,7 +143,7 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 		}
 	}
 
-	if len(rules) > 0 || len(sections) > 0 {
+	if len(rules) > 0 {
 		live, err = r.client.ListOrder(ctx, policyType)
 		if err != nil {
 			core.Failed(diags, "reading", Label, policyType, err)

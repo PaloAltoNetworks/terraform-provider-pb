@@ -5,6 +5,11 @@ sections. One resource per policy. The rules inside a section are ordered by tha
 section's resource (`pb_sign_in_section` and its three siblings).
 
 ```hcl
+import {
+  to = pb_policy_positions.sign_in
+  id = "sign-in"
+}
+
 resource "pb_policy_positions" "sign_in" {
   policy_type = "sign-in"
   items = [
@@ -14,12 +19,28 @@ resource "pb_policy_positions" "sign_in" {
 }
 ```
 
+## Import only, never create
+
+The policy always exists, exactly once per type, so there is nothing to create.
+`ModifyPlan` rejects a create at plan time, and `Create` returns the same error in
+case it is ever reached. Allowing it would delete every live item the config
+leaves out on the first apply, while the plan shows only `+ items = [...]`,
+because those items are not in state yet. After an import they are, so each one
+the config leaves out shows as `- { ... }` before anything is deleted.
+
+One resource per policy type, and the provider cannot enforce it: each resource is
+planned without seeing the others, and Terraform accepts two `import` blocks with
+the same `id` (measured: `2 to import`). Two resources for one policy delete each
+other's rules on every apply.
+
 ## How apply works
 
 1. List the live policy (`GET /v1/policy/<type>`).
-2. Delete every standalone rule and every section that is not in `items`. A
-   section is deleted with `deleteRules=true`: without it the API moves its rules
-   to the top level, where they would be deleted one by one anyway.
+2. Delete every section that is not in `items`, without `deleteRules`, so the API
+   moves its rules to the top level. List the policy again, then delete every
+   standalone rule that is not in `items`. A rule listed in `items` that was inside
+   a deleted section survives this way; `deleteRules=true` would delete it with the
+   section.
 3. Send `PUT /v1/policy/<type>/positions`. That endpoint takes the **whole**
    policy, so `BodyFromPlan` fills each section with its live rules and puts the
    baseline rule last. A rule listed in `items` is sent at the top level even if

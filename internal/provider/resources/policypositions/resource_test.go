@@ -15,6 +15,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -202,6 +203,26 @@ func TestAccPolicyPositions_Import(t *testing.T) {
 	})
 }
 
+// Without an import block the resource would be created, which the plan rejects before anything runs.
+func TestAccPolicyPositions_CreateRejected(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+resource "pb_policy_positions" "test" {
+  policy_type = %q
+  items       = []
+}
+`, policyType),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`pb_policy_positions cannot be created`),
+			},
+		},
+	})
+}
+
 // A rule moves out of a section to the top level. The section resource keeps
 // it in the section for this resource to take, and nothing is deleted.
 func TestAccPolicyPositions_MoveOutOfSection(t *testing.T) {
@@ -239,6 +260,113 @@ func TestAccPolicyPositions_MoveOutOfSection(t *testing.T) {
 	})
 }
 
+// A section leaves Terraform in the same apply that promotes one of its rules to
+// the top level. The removed blocks forget the section and rule c without
+// destroying them, so this resource is what deletes them: the section goes, c
+// (listed nowhere) goes, and b survives with its id.
+func TestAccPolicyPositions_PromoteOutOfRemovedSection(t *testing.T) {
+	name := acctest.RandName()
+	var ruleB, ruleC, sectionS string
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			{
+				Config: ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + ruleConfig("c", name+"-c", "pb_sign_in_rule.b") + fmt.Sprintf(`
+resource "pb_sign_in_section" "s" {
+  name  = "%[1]s-s"
+  items = [
+    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { id = pb_sign_in_rule.c.id, name = pb_sign_in_rule.c.name },
+  ]
+}
+
+import {
+  to = pb_policy_positions.test
+  id = "sign-in"
+}
+
+resource "pb_policy_positions" "test" {
+  policy_type = %[2]q
+  items = [
+    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
+  ]
+}
+`, name, policyType),
+				Check: resource.ComposeTestCheckFunc(
+					checkInSection(t, "pb_sign_in_rule.b", "pb_sign_in_section.s"),
+					checkInSection(t, "pb_sign_in_rule.c", "pb_sign_in_section.s"),
+					func(s *terraform.State) error {
+						ruleB = s.RootModule().Resources["pb_sign_in_rule.b"].Primary.ID
+						ruleC = s.RootModule().Resources["pb_sign_in_rule.c"].Primary.ID
+						sectionS = s.RootModule().Resources["pb_sign_in_section.s"].Primary.ID
+						return nil
+					},
+				),
+			},
+			{
+				Config: ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + fmt.Sprintf(`
+removed {
+  from = pb_sign_in_section.s
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = pb_sign_in_rule.c
+  lifecycle {
+    destroy = false
+  }
+}
+
+import {
+  to = pb_policy_positions.test
+  id = "sign-in"
+}
+
+resource "pb_policy_positions" "test" {
+  policy_type = %[1]q
+  items = [
+    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+  ]
+}
+`, policyType),
+				Check: resource.ComposeTestCheckFunc(
+					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
+					resource.TestCheckResourceAttrWith("pb_sign_in_rule.b", "id", func(id string) error {
+						if id != ruleB {
+							return fmt.Errorf("pb_sign_in_rule.b was recreated: id %s, was %s", id, ruleB)
+						}
+						return nil
+					}),
+					func(*terraform.State) error {
+						c := acctest.APIClient(t)
+						if err := exists(context.Background(), c, "/sections/"+sectionS); !errors.Is(err, client.ErrNotFound) {
+							return fmt.Errorf("section %s survived the apply (err=%v)", sectionS, err)
+						}
+						if err := exists(context.Background(), c, "/rules/"+ruleC); !errors.Is(err, client.ErrNotFound) {
+							return fmt.Errorf("rule %s, listed nowhere, survived the apply (err=%v)", ruleC, err)
+						}
+						return nil
+					},
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("pb_sign_in_rule.b", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
 func ruleConfig(key, name, dependsOn string) string {
 	deps := ""
 	if dependsOn != "" {
@@ -262,6 +390,11 @@ resource "pb_sign_in_section" "s" {
   depends_on = [pb_sign_in_rule.b]
 }
 
+import {
+  to = pb_policy_positions.test
+  id = "sign-in"
+}
+
 resource "pb_policy_positions" "test" {
   policy_type = %[2]q
   items = [%[3]s  ]
@@ -277,6 +410,11 @@ resource "pb_sign_in_section" "s" {
   depends_on = [pb_sign_in_rule.b]
 }
 
+import {
+  to = pb_policy_positions.test
+  id = "sign-in"
+}
+
 resource "pb_policy_positions" "test" {
   policy_type = %[2]q
   items = [%[3]s  ]
@@ -290,6 +428,11 @@ resource "pb_sign_in_section" "s" {
   name       = "%[1]s-s"
   items      = [%[2]s  ]
   depends_on = [pb_sign_in_rule.b]
+}
+
+import {
+  to = pb_policy_positions.test
+  id = "sign-in"
 }
 
 resource "pb_policy_positions" "test" {
