@@ -260,11 +260,10 @@ func TestAccPolicyPositions_MoveOutOfSection(t *testing.T) {
 	})
 }
 
-// A section leaves Terraform in the same apply that promotes one of its rules to
-// the top level. The removed blocks forget the section and rule c without
-// destroying them, so this resource is what deletes them: the section goes, c
-// (listed nowhere) goes, and b survives with its id.
-func TestAccPolicyPositions_PromoteOutOfRemovedSection(t *testing.T) {
+// A section is removed from the configuration while one of its rules moves to the top level and
+// the other is removed too. The promoted rule must survive with its id, whichever of this resource
+// and the section's own destroy runs first.
+func TestAccPolicyPositions_RemoveSectionPromoteRule(t *testing.T) {
 	name := acctest.RandName()
 	var ruleB, ruleC, sectionS string
 
@@ -297,6 +296,7 @@ resource "pb_policy_positions" "test" {
 }
 `, name, policyType),
 				Check: resource.ComposeTestCheckFunc(
+					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_section.s"),
 					checkInSection(t, "pb_sign_in_rule.b", "pb_sign_in_section.s"),
 					checkInSection(t, "pb_sign_in_rule.c", "pb_sign_in_section.s"),
 					func(s *terraform.State) error {
@@ -306,23 +306,12 @@ resource "pb_policy_positions" "test" {
 						return nil
 					},
 				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 			{
 				Config: ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + fmt.Sprintf(`
-removed {
-  from = pb_sign_in_section.s
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = pb_sign_in_rule.c
-  lifecycle {
-    destroy = false
-  }
-}
-
 import {
   to = pb_policy_positions.test
   id = "sign-in"
@@ -336,6 +325,15 @@ resource "pb_policy_positions" "test" {
   ]
 }
 `, policyType),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("pb_sign_in_section.s", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("pb_sign_in_rule.c", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("pb_sign_in_rule.b", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 				Check: resource.ComposeTestCheckFunc(
 					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
 					resource.TestCheckResourceAttrWith("pb_sign_in_rule.b", "id", func(id string) error {
@@ -350,11 +348,64 @@ resource "pb_policy_positions" "test" {
 							return fmt.Errorf("section %s survived the apply (err=%v)", sectionS, err)
 						}
 						if err := exists(context.Background(), c, "/rules/"+ruleC); !errors.Is(err, client.ErrNotFound) {
-							return fmt.Errorf("rule %s, listed nowhere, survived the apply (err=%v)", ruleC, err)
+							return fmt.Errorf("rule %s survived the apply (err=%v)", ruleC, err)
 						}
 						return nil
 					},
 				),
+			},
+		},
+	})
+}
+
+// A section created outside Terraform holds a rule the configuration lists at the top level. This
+// resource deletes the section, and the rule must survive with its id, not go down with it.
+func TestAccPolicyPositions_PromoteOutOfUnmanagedSection(t *testing.T) {
+	name := acctest.RandName()
+	var ruleB, corp string
+	config := ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + fmt.Sprintf(`
+import {
+  to = pb_policy_positions.test
+  id = "sign-in"
+}
+
+resource "pb_policy_positions" "test" {
+  policy_type = %q
+  items = [
+    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+  ]
+}
+`, policyType)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkRulesDestroyed(t),
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeTestCheckFunc(
+					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
+					func(s *terraform.State) error {
+						ruleB = s.RootModule().Resources["pb_sign_in_rule.b"].Primary.ID
+						return nil
+					},
+				),
+			},
+			{
+				PreConfig: func() {
+					c := acctest.APIClient(t)
+					var err error
+					corp, err = createSection(context.Background(), c, name+"-corp")
+					if err != nil {
+						t.Fatalf("creating out-of-band section: %v", err)
+					}
+					if err := moveIntoSection(context.Background(), c, corp, ruleB); err != nil {
+						t.Fatalf("moving %s into out-of-band section %s: %v", ruleB, corp, err)
+					}
+				},
+				Config: config,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectResourceAction("pb_sign_in_rule.b", plancheck.ResourceActionNoop),
@@ -362,6 +413,22 @@ resource "pb_policy_positions" "test" {
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
+				Check: resource.ComposeTestCheckFunc(
+					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
+					resource.TestCheckResourceAttrWith("pb_sign_in_rule.b", "id", func(id string) error {
+						if id != ruleB {
+							return fmt.Errorf("pb_sign_in_rule.b was recreated: id %s, was %s", id, ruleB)
+						}
+						return nil
+					}),
+					func(*terraform.State) error {
+						err := exists(context.Background(), acctest.APIClient(t), "/sections/"+corp)
+						if !errors.Is(err, client.ErrNotFound) {
+							return fmt.Errorf("out-of-band section %s survived the apply (err=%v)", corp, err)
+						}
+						return nil
+					},
+				),
 			},
 		},
 	})
@@ -541,6 +608,14 @@ func createRule(ctx context.Context, c *client.Client, name string) (string, err
 		return "", err
 	}
 	return out.Id, nil
+}
+
+// moveIntoSection sets the section's rules, moving them in from wherever they sit in the policy.
+func moveIntoSection(ctx context.Context, c *client.Client, sectionId string, ruleIds ...string) error {
+	_, err := c.Do(ctx, "PUT", "/v1/policy/"+policyType+"/sections/"+sectionId+"/positions", map[string]any{
+		"positions": ruleIds,
+	})
+	return err
 }
 
 func createSection(ctx context.Context, c *client.Client, name string) (string, error) {
