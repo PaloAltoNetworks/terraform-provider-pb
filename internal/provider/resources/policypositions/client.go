@@ -13,8 +13,6 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// Two calls, not the usual four: nothing is created or destroyed here.
-
 const (
 	// Only affects how many round trips a large policy costs.
 	pageSize = 200
@@ -30,8 +28,7 @@ func NewAPI(c *client.Client) API { return API{http: c} }
 
 func policyPath(policyType string) string { return "/v1/policy/" + policyType }
 
-// The whole list is needed: a move anchors on a sibling, so a partial view could
-// anchor against the wrong one.
+// The whole list is needed: PUT positions rejects a body that leaves anything out.
 func (a API) ListOrder(ctx context.Context, policyType string) ([]PolicyItem, error) {
 	var out []PolicyItem
 	cursor := ""
@@ -66,16 +63,18 @@ func (a API) ListOrder(ctx context.Context, policyType string) ([]PolicyItem, er
 	}
 }
 
-// Applied atomically: if one move fails none are. The returned count is for
-// logging only and must not reach state.
-func (a API) Move(ctx context.Context, policyType string, body Body) (int64, error) {
-	raw, err := a.http.Do(ctx, "PATCH", policyPath(policyType)+"/positions", body)
-	if err != nil {
-		return 0, err
-	}
-	var out Response
-	if err := client.Decode(raw, &out); err != nil {
-		return 0, err
-	}
-	return out.ItemsUpdated, nil
+func (a API) Put(ctx context.Context, policyType string, body Body) error {
+	_, err := a.http.Do(ctx, "PUT", policyPath(policyType)+"/positions", body)
+	return err
+}
+
+func (a API) DeleteRule(ctx context.Context, policyType, id string) error {
+	_, err := a.http.Do(ctx, "DELETE", policyPath(policyType)+"/rules/"+id, nil)
+	return err
+}
+
+// Without deleteRules the API moves the section's rules to the top level, so a listed rule survives.
+func (a API) DeleteSection(ctx context.Context, policyType, id string) error {
+	_, err := a.http.Do(ctx, "DELETE", policyPath(policyType)+"/sections/"+id, nil)
+	return err
 }

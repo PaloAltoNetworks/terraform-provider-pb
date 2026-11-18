@@ -13,22 +13,22 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
-// Hand-written, and the only one in the repo that is. CONTRIBUTING's rule is
-// about not editing generator output; there is none here, because positions is
-// not a spec entity with CRUD and pbgen will not scaffold it.
+// Hand-written: positions is not a spec entity with CRUD, so there is nothing to generate from.
 
-// PolicyTypes are the policies that have a positions endpoint.
 var PolicyTypes = []string{"sign-in", "security", "access-and-data", "customization"}
 
 func Schema(_ context.Context) schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Pins the relative order of a declared subset of a policy's rules and " +
-			"sections. A policy is an ordered list where position 1 is evaluated first. Only the ids " +
-			"listed in `positions` are managed: rules the configuration does not mention are left where " +
-			"they are and are never reported as drift, so a policy can be adopted incrementally. Set a " +
-			"rule's `section_id` to move it into that section, or omit it to move the rule back to top " +
-			"level: membership and order are applied together in one atomic request. Destroying the resource stops Terraform managing the order; it does not change " +
-			"the live policy.",
+		MarkdownDescription: "Owns the order of the top level of a policy: its standalone rules and its " +
+			"sections. `items` is the complete top level, in evaluation order. A rule or section that " +
+			"exists in the policy but is not listed is deleted on apply. The order of the rules inside a " +
+			"section is owned by that section's resource, and the policy's baseline rule is handled " +
+			"internally. Destroying this resource stops Terraform managing the order; it does not change " +
+			"the live policy.\n\n" +
+			"The policy always exists, so this resource cannot be created: import it with an `import` block " +
+			"(`id` is the policy type). The plan then shows every live rule and section the configuration " +
+			"leaves out before any is deleted. Declare one `pb_policy_positions` per policy type, and never " +
+			"import the same type into two resources: they would delete each other's rules on every apply.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "The resource identifier, equal to `policy_type`.",
@@ -37,11 +37,9 @@ func Schema(_ context.Context) schema.Schema {
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
-
-			// Changing the policy is a different resource, not an edit.
 			"policy_type": schema.StringAttribute{
-				MarkdownDescription: "The policy whose ordering is managed. One of `sign-in`, " +
-					"`security`, `access-and-data`, `customization`.",
+				MarkdownDescription: "The policy whose order is managed. One of `sign-in`, `security`, " +
+					"`access-and-data`, `customization`.",
 				Required: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -50,83 +48,31 @@ func Schema(_ context.Context) schema.Schema {
 					stringvalidator.OneOf(PolicyTypes...),
 				},
 			},
-		},
-
-		Blocks: map[string]schema.Block{
-			// rule is a set, section is a list, and the difference matters in a
-			// plan. Ordering is `priority`, so block order carries no meaning;
-			// a list of rules would be matched by index, and inserting one would
-			// render as every later rule changing identity. A set matches by
-			// content, so an inserted rule is an addition and nothing else moves.
-			//
-			// A section cannot be a set for the same reason: the hash covers its
-			// nested rules, so adding or removing one makes it a different
-			// element and the whole section renders as removed and re-added. A
-			// list matches it by position and shows the nested change in place.
-			// Sections are few and rarely reordered, so index matching costs
-			// little here.
-			//
-			// A rule written inside a section belongs to it: membership is the
-			// nesting, so there is no section_id to get wrong and no type to
-			// state.
-			"rule":    ruleBlock("A rule at the top level of the policy."),
-			"section": sectionBlock(),
-		},
-	}
-}
-
-// Identical at both levels, so one definition serves the top level and the
-// inside of a section.
-func ruleBlock(description string) schema.SetNestedBlock {
-	return schema.SetNestedBlock{
-		MarkdownDescription: description + " The id must already exist in the live policy — this " +
-			"resource orders rules, it does not create them.",
-		NestedObject: schema.NestedBlockObject{
-			Attributes: map[string]schema.Attribute{
-				"priority": priorityAttribute(),
-				"id": schema.StringAttribute{
-					MarkdownDescription: "The rule id.",
-					Required:            true,
-				},
-				"description": schema.StringAttribute{
-					MarkdownDescription: "A label for this rule, shown in the plan so a moved rule can be told apart " +
-						"by more than its id. Client-side only: it is never sent to the API.",
-					Optional: true,
+			"items": schema.ListNestedAttribute{
+				MarkdownDescription: "Every standalone rule and section of the policy, first evaluated first.",
+				Required:            true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"type": schema.StringAttribute{
+							MarkdownDescription: "`rule` or `section`.",
+							Required:            true,
+							Validators: []validator.String{
+								stringvalidator.OneOf("rule", "section"),
+							},
+						},
+						"id": schema.StringAttribute{
+							MarkdownDescription: "The id of the rule or section.",
+							Required:            true,
+						},
+						"name": schema.StringAttribute{
+							MarkdownDescription: "A label shown in the plan, so a moved item can be told apart by more " +
+								"than its id. Never sent to the API. Reference the rule's or section's `name` to show " +
+								"its real name.",
+							Required: true,
+						},
+					},
 				},
 			},
 		},
-	}
-}
-
-func sectionBlock() schema.ListNestedBlock {
-	return schema.ListNestedBlock{
-		MarkdownDescription: "A section whose position is managed, and the rules inside it.",
-		NestedObject: schema.NestedBlockObject{
-			Attributes: map[string]schema.Attribute{
-				"priority": priorityAttribute(),
-				"id": schema.StringAttribute{
-					MarkdownDescription: "The section id.",
-					Required:            true,
-				},
-				"description": schema.StringAttribute{
-					MarkdownDescription: "A label for this section, shown in the plan so a moved section can be told " +
-						"apart by more than its id. Client-side only: it is never sent to the API.",
-					Optional: true,
-				},
-			},
-			Blocks: map[string]schema.Block{
-				"rule": ruleBlock("A rule inside this section."),
-			},
-		},
-	}
-}
-
-// One number across every block, rule and section alike.
-func priorityAttribute() schema.Int64Attribute {
-	return schema.Int64Attribute{
-		MarkdownDescription: "Where this item sits in the policy, lowest first. Counts across rules " +
-			"and sections together, and must run `1`..`N` with no gaps and no duplicates — that is how " +
-			"the API numbers positions, so any other scale is a value it cannot hold.",
-		Required: true,
 	}
 }

@@ -10,8 +10,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_section"
 )
 
 // Shaped from SectionDetailed in apispec.yml, not captured from a tenant.
@@ -44,7 +42,7 @@ func TestStateFromAPI(t *testing.T) {
 
 	api := decodeResponse(t)
 	var diags diag.Diagnostics
-	got := StateFromAPI(context.Background(), api, gen.AccessAndDataSectionModel{}, &diags)
+	got := StateFromAPI(context.Background(), api, nil, Model{}, &diags)
 	if diags.HasError() {
 		t.Fatalf("unexpected diagnostics: %v", diags.Errors())
 	}
@@ -61,15 +59,48 @@ func TestStateFromAPI(t *testing.T) {
 func TestStateFromAPIOverwritesStaleValues(t *testing.T) {
 	t.Parallel()
 
-	current := gen.AccessAndDataSectionModel{
+	current := Model{
 		Id:   types.StringValue("0SR01M39JXX5K01FQZ9KTW439EGMB"),
 		Name: types.StringValue("the name terraform last saw"),
 	}
 
 	var diags diag.Diagnostics
-	got := StateFromAPI(context.Background(), decodeResponse(t), current, &diags)
+	got := StateFromAPI(context.Background(), decodeResponse(t), nil, current, &diags)
 
 	if got.Name.ValueString() == "the name terraform last saw" {
 		t.Error("name was kept from state: a rename made outside Terraform would never show as drift")
+	}
+}
+
+// A listed rule keeps its label; an unlisted one is out-of-band, goes last
+// whatever its live position, and shows the API's name.
+func TestStateFromAPIItems(t *testing.T) {
+	t.Parallel()
+
+	current := Model{Items: []ItemModel{
+		{Id: types.StringValue("0RLa"), Name: types.StringValue("label a")},
+		{Id: types.StringValue("0RLb"), Name: types.StringValue("label b")},
+	}}
+	live := []PolicyItem{
+		{Type: "Rule", Id: "0RLoob", Name: "created in the dashboard"},
+		{Type: "Rule", Id: "0RLb", Name: "real b"},
+		{Type: "Rule", Id: "0RLa", Name: "real a"},
+	}
+
+	var diags diag.Diagnostics
+	got := StateFromAPI(context.Background(), decodeResponse(t), live, current, &diags)
+
+	want := []ItemModel{
+		{Id: types.StringValue("0RLb"), Name: types.StringValue("label b")},
+		{Id: types.StringValue("0RLa"), Name: types.StringValue("label a")},
+		{Id: types.StringValue("0RLoob"), Name: types.StringValue("created in the dashboard")},
+	}
+	if len(got.Items) != len(want) {
+		t.Fatalf("items: got %d, want %d: %+v", len(got.Items), len(want), got.Items)
+	}
+	for i := range want {
+		if !got.Items[i].Id.Equal(want[i].Id) || !got.Items[i].Name.Equal(want[i].Name) {
+			t.Errorf("items[%d]: got %s %s, want %s %s", i, got.Items[i].Id, got.Items[i].Name, want[i].Id, want[i].Name)
+		}
 	}
 }

@@ -11,7 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_section"
 )
 
 // Asserted as JSON: the mistakes worth catching are encoding mistakes.
@@ -20,19 +19,19 @@ func TestBodyFromPlan(t *testing.T) {
 
 	for _, tc := range []struct {
 		name string
-		plan gen.SecuritySectionModel
+		plan Model
 		want string
 	}{
 		{
 			name: "name only",
-			plan: gen.SecuritySectionModel{Name: types.StringValue("engineering")},
+			plan: Model{Name: types.StringValue("engineering")},
 			want: `{"name":"engineering"}`,
 		},
 		{
 			// SectionPatchRequest is additionalProperties:false, so sending id
 			// is a 400.
 			name: "server-owned attributes are never sent",
-			plan: gen.SecuritySectionModel{
+			plan: Model{
 				Name: types.StringValue("engineering"),
 				Id:   types.StringValue("0SR01M39JXX5K01FQZ9KTW439EGMB"),
 			},
@@ -41,7 +40,7 @@ func TestBodyFromPlan(t *testing.T) {
 		{
 			// Unknown must not reach the payload as the framework's own struct.
 			name: "unknown id",
-			plan: gen.SecuritySectionModel{
+			plan: Model{
 				Name: types.StringValue("engineering"),
 				Id:   types.StringUnknown(),
 			},
@@ -57,5 +56,58 @@ func TestBodyFromPlan(t *testing.T) {
 			}
 			testkit.AssertBodyJSON(t, body, tc.want)
 		})
+	}
+}
+
+func TestPositionsFromPlan(t *testing.T) {
+	t.Parallel()
+
+	items := []ItemModel{
+		{Id: types.StringValue("0RLb"), Name: types.StringValue("b")},
+		{Id: types.StringValue("0RLa"), Name: types.StringValue("a")},
+	}
+	listedBefore := []string{"0RLa", "0RLleaving"}
+	live := []PolicyItem{
+		{Type: "Rule", Id: "0RLa"},
+		{Type: "Rule", Id: "0RLoob"},
+		{Type: "Rule", Id: "0RLleaving"},
+	}
+
+	body, outOfBand := PositionsFromPlan(items, listedBefore, live)
+
+	testkit.AssertBodyJSON(t, body, `{"positions":["0RLb","0RLa","0RLleaving"]}`)
+	if len(outOfBand) != 1 || outOfBand[0].Id != "0RLoob" {
+		t.Errorf("out-of-band: got %+v, want only 0RLoob", outOfBand)
+	}
+}
+
+// On create, and after an import, nothing was listed before, so every unlisted rule is out-of-band.
+func TestPositionsFromPlanWithoutPrior(t *testing.T) {
+	t.Parallel()
+
+	items := []ItemModel{{Id: types.StringValue("0RLa"), Name: types.StringValue("a")}}
+	live := []PolicyItem{{Type: "Rule", Id: "0RLoob"}}
+
+	body, outOfBand := PositionsFromPlan(items, nil, live)
+
+	testkit.AssertBodyJSON(t, body, `{"positions":["0RLa"]}`)
+	if len(outOfBand) != 1 || outOfBand[0].Id != "0RLoob" {
+		t.Errorf("out-of-band: got %+v, want only 0RLoob", outOfBand)
+	}
+}
+
+func TestConverged(t *testing.T) {
+	t.Parallel()
+
+	live := []PolicyItem{{Type: "Rule", Id: "0RLa"}, {Type: "Rule", Id: "0RLb"}}
+
+	if !Converged(PositionsBody{Positions: []string{"0RLa", "0RLb"}}, live) {
+		t.Error("same order: want converged")
+	}
+	if Converged(PositionsBody{Positions: []string{"0RLb", "0RLa"}}, live) {
+		t.Error("swapped: want not converged")
+	}
+	if Converged(PositionsBody{Positions: []string{"0RLa", "0RLb", "0RLc"}}, live) {
+		t.Error("a rule that is not in the section yet: want not converged")
 	}
 }

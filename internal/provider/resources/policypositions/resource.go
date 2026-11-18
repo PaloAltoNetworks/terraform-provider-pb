@@ -5,11 +5,13 @@ package policypositions
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -18,7 +20,6 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// Label names the resource in diagnostics.
 const Label = "Policy Positions"
 
 var (
@@ -26,16 +27,11 @@ var (
 	_ resource.ResourceWithConfigure      = (*Resource)(nil)
 	_ resource.ResourceWithImportState    = (*Resource)(nil)
 	_ resource.ResourceWithValidateConfig = (*Resource)(nil)
+	_ resource.ResourceWithModifyPlan     = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
 
-// Create and Update both just apply the declared order: nothing is created.
-//
-// ImportState takes the policy type as its id and adopts every item in the
-// policy. The managed subset is a Terraform-side idea, so there is nothing
-// recording which ids someone chose — importing everything and deleting the
-// blocks you do not want is the closest thing to it.
 type Resource struct {
 	client API
 }
@@ -56,19 +52,43 @@ func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, r
 	r.client = API{http: c}
 }
 
-func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
-	var plan Model
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
+// The policy always exists, once per type, so the resource is only ever imported. Creating it would
+// delete every live item the config leaves out without the plan showing them.
+func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if !req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
 		return
 	}
 
-	positions, ok := r.apply(ctx, plan, &resp.Diagnostics)
-	if !ok {
+	var policyType types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("policy_type"), &policyType)...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
-	diags := resp.State.Set(ctx, &positions)
-	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.AddError(cannotCreateSummary, cannotCreateDetail(policyType))
+}
+
+func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+	var policyType types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("policy_type"), &policyType)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.AddError(cannotCreateSummary, cannotCreateDetail(policyType))
+}
+
+const cannotCreateSummary = "pb_policy_positions cannot be created"
+
+func cannotCreateDetail(policyType types.String) string {
+	id := "<policy type>"
+	if !policyType.IsNull() && !policyType.IsUnknown() {
+		id = policyType.ValueString()
+	}
+	return fmt.Sprintf("The policy already exists, so its order can only be imported, and then managed. "+
+		"Importing first makes the plan show every live rule and section the configuration leaves out, "+
+		"before any of them is deleted. Add an import block next to the resource:\n\n"+
+		"  import {\n    to = pb_policy_positions.<name>\n    id = %q\n  }\n\n"+
+		"Declare one pb_policy_positions per policy type, and never import the same type twice: "+
+		"two resources for one policy delete each other's rules.", id)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -78,17 +98,13 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
-	positions, ok := r.apply(ctx, plan, &resp.Diagnostics)
+	state, ok := r.apply(ctx, plan, &resp.Diagnostics)
 	if !ok {
 		return
 	}
-	diags := resp.State.Set(ctx, &positions)
-	resp.Diagnostics.Append(diags...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-// The live order is fetched first to name a missing id before the API rejects
-// the batch opaquely, to know each item's current container, and to skip the
-// PATCH entirely when nothing has to move.
 func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostics) (Model, bool) {
 	policyType := plan.PolicyType.ValueString()
 
@@ -98,25 +114,50 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 		return Model{}, false
 	}
 
-	body, ok := BodyFromPlan(ctx, plan, live, diags)
-	if !ok {
-		return Model{}, false
+	_, sections := OutOfBand(plan.Items, live)
+	for _, s := range sections {
+		tflog.Info(ctx, "deleting out-of-band section", map[string]any{"id": s.Id, "name": s.Name})
+		err := r.client.DeleteSection(ctx, policyType, s.Id)
+		if err != nil && !errors.Is(err, client.ErrNotFound) {
+			core.Failed(diags, "deleting out-of-band section", Label, s.Id, err)
+			return Model{}, false
+		}
 	}
 
-	if !Converged(Items(plan), live) {
-		moved, err := r.client.Move(ctx, policyType, body)
+	// The deleted sections' rules are standalone now, so list again before choosing which rules to delete.
+	if len(sections) > 0 {
+		live, err = r.client.ListOrder(ctx, policyType)
 		if err != nil {
+			core.Failed(diags, "reading", Label, policyType, err)
+			return Model{}, false
+		}
+	}
+
+	rules, _ := OutOfBand(plan.Items, live)
+	for _, rule := range rules {
+		tflog.Info(ctx, "deleting out-of-band rule", map[string]any{"id": rule.Id, "name": rule.Name})
+		err := r.client.DeleteRule(ctx, policyType, rule.Id)
+		if err != nil && !errors.Is(err, client.ErrNotFound) {
+			core.Failed(diags, "deleting out-of-band rule", Label, rule.Id, err)
+			return Model{}, false
+		}
+	}
+
+	if len(rules) > 0 {
+		live, err = r.client.ListOrder(ctx, policyType)
+		if err != nil {
+			core.Failed(diags, "reading", Label, policyType, err)
+			return Model{}, false
+		}
+	}
+
+	body := BodyFromPlan(plan.Items, live)
+	if !Converged(body, live) {
+		if err := r.client.Put(ctx, policyType, body); err != nil {
 			core.Failed(diags, "reordering", Label, policyType, err)
 			return Model{}, false
 		}
 
-		tflog.Debug(ctx, "reordered policy", map[string]any{
-			"policy_type":                policyType,
-			"move_operations_sent":       len(body.Moves),
-			"affected_rules_or_sections": moved,
-		})
-
-		// Where they landed, not where they were asked to land.
 		live, err = r.client.ListOrder(ctx, policyType)
 		if err != nil {
 			core.StaleAfterUpdate(diags, Label, policyType, err)
@@ -124,9 +165,7 @@ func (r *Resource) apply(ctx context.Context, plan Model, diags *diag.Diagnostic
 		}
 	}
 
-	state := StateFromAPI(live, plan)
-	state.Id = types.StringValue(policyType)
-	return state, true
+	return StateFromAPI(live, plan), true
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -147,120 +186,56 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-// A no-op: removing the resource stops Terraform managing the order. There is no
-// earlier arrangement to restore.
-func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, _ *resource.DeleteResponse) {
+// A no-op: removing the resource stops Terraform managing the order.
+func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, resp *resource.DeleteResponse) {
+	resp.Diagnostics.AddWarning("Policy deleted from state", "removed from state only, the live policy is unchanged")
 }
 
+// Empty items, so the Read that follows treats every live item as unknown and keeps the live order.
 func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	policyType := req.ID
 	if !slices.Contains(PolicyTypes, policyType) {
 		resp.Diagnostics.AddError(
 			"Unknown policy type",
-			fmt.Sprintf("Import the policy type, one of %s. Got %q.\n\n  terraform import %s.example sign-in",
-				strings.Join(PolicyTypes, ", "), policyType, "pb_policy_positions"))
+			fmt.Sprintf("Import the policy type, one of %s. Got %q.\n\n  terraform import pb_policy_positions.example sign-in",
+				strings.Join(PolicyTypes, ", "), policyType))
 		return
 	}
-
-	live, err := r.client.ListOrder(ctx, policyType)
-	if err != nil {
-		core.Failed(&resp.Diagnostics, "reading", Label, policyType, err)
-		return
-	}
-
-	// The baseline rule cannot be moved, so importing it would produce a
-	// configuration that fails on the first apply.
-	baseline := TrailingBaselineID(live)
 
 	state := Model{
 		Id:         types.StringValue(policyType),
 		PolicyType: types.StringValue(policyType),
+		Items:      []ItemModel{},
 	}
-	sections := make(map[string]int) // section id -> index in state.Section
-
-	for _, it := range live {
-		if it.Id == baseline {
-			continue
-		}
-		// The server's own number, not a synthetic one: priority mirrors the
-		// API's position, and inventing a scale would show as a diff on a policy
-		// nobody touched.
-		entry := RuleModel{
-			Priority: types.Int64Value(it.Position),
-			Id:       types.StringValue(it.Id),
-		}
-
-		switch {
-		case it.Type == TypeSection:
-			sections[it.Id] = len(state.Section)
-			state.Section = append(state.Section, SectionModel{Priority: entry.Priority, Id: entry.Id})
-		case it.Section != nil:
-			// The policy is in position order, so a section always precedes its
-			// rules and the lookup cannot miss.
-			if i, ok := sections[it.Section.Id]; ok {
-				state.Section[i].Rule = append(state.Section[i].Rule, entry)
-			}
-		default:
-			state.Rule = append(state.Rule, entry)
-		}
-	}
-
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
-func (r Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var data Model
+func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	var items types.List
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("items"), &items)...)
+	if resp.Diagnostics.HasError() || items.IsNull() || items.IsUnknown() {
+		return
+	}
 
-	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
-
+	var elements []ItemModel
+	resp.Diagnostics.Append(items.ElementsAs(ctx, &elements, false)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	rulesAndSections := CombineRulesAndSections(data.Rule, data.Section)
-	err := ValidateSequentialPriority(rulesAndSections)
-	if err != nil {
-		resp.Diagnostics.AddError(
-			"Invalid priority",
-			err.Error(),
-		)
-	}
 
-}
-
-func CombineRulesAndSections(rules []RuleModel, sections []SectionModel) []PolicyItem {
-	rulesAndSections := make([]PolicyItem, 0, len(rules)+len(sections))
-	for _, rule := range rules {
-		rulesAndSections = append(rulesAndSections, PolicyItem{Type: "Rule", Position: rule.Priority.ValueInt64()})
-	}
-	for _, section := range sections {
-		rulesAndSections = append(rulesAndSections, PolicyItem{Type: "Section", Position: section.Priority.ValueInt64()})
-		for _, rule := range section.Rule {
-			rulesAndSections = append(rulesAndSections, PolicyItem{Type: "Rule", Position: rule.Priority.ValueInt64()})
+	seen := map[string]int{}
+	for i, it := range elements {
+		if it.Id.IsNull() || it.Id.IsUnknown() {
+			continue
 		}
-	}
-	return rulesAndSections
-}
-
-// ValidateSequentialPriority checks that priorities strictly range from 1 to N without gaps or duplicates.
-func ValidateSequentialPriority(items []PolicyItem) error {
-	n := int64(len(items))
-	if n == 0 {
-		return nil
-	}
-
-	seen := make([]bool, n+1) // 1-indexed slice to track seen priorities
-	for _, item := range items {
-		p := item.Position
-
-		if p < 1 || p > n {
-			return fmt.Errorf("invalid priority %d for item: must be between 1 and %d", p, n)
+		id := it.Id.ValueString()
+		if first, dup := seen[id]; dup {
+			resp.Diagnostics.AddAttributeError(
+				path.Root("items").AtListIndex(i).AtName("id"),
+				"Duplicate item",
+				fmt.Sprintf("%s is already listed at items[%d]. Each rule and section can appear once.", id, first))
+			continue
 		}
-		if seen[p] {
-			return fmt.Errorf("duplicate priority %d found on %s", p, item.Type)
-		}
-
-		seen[p] = true
+		seen[id] = i
 	}
-
-	return nil
 }
