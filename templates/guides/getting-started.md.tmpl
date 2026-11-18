@@ -104,11 +104,6 @@ You can remove those lines; it makes no difference to the plan.
 Terraform only writes `generated.tf` when the file does not exist yet. If the plan reports errors in the
 generated configuration, fix them in `generated.tf` and run `terraform plan` again, without the flag.
 
-Known issue in 0.1.0-alpha: access-and-data rules can fail with errors such as
-`Attribute applications.saas.specific.web_classifications list must contain at least 1 elements ... got: 0`.
-Delete the empty-list lines it names (`application_ids = []`, `urls = []`, `web_classifications = []`)
-from `generated.tf` and run `terraform plan` again.
-
 ## 4. Review the plan
 
 ```shell
