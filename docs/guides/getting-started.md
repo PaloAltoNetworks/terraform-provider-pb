@@ -101,6 +101,79 @@ For every import block, Terraform reads the object through the provider and writ
 `resource` block into `generated.tf`. Attributes that are not set on the object are written as `null`.
 You can remove those lines; it makes no difference to the plan.
 
+For a sign-in policy with a rule `Block contractors` at the top, then a section
+`Engineering sign-in rules` holding the rule `Allow engineers`, `generated.tf` looks like this
+(the `Allow engineers` rule block is left out; it has the same shape as the first one):
+
+```terraform
+# __generated__ by Terraform
+# Please review these resources and move them into your main configuration files.
+
+# __generated__ by Terraform from "0RL01M7P6YGH40PDWF5AEZD36S82C"
+resource "pb_sign_in_rule" "block_contractors" {
+  action      = "block"
+  description = null
+  mode        = "active"
+  name        = "Block contractors"
+  scope = {
+    device_groups = {
+      device_groups = []
+      is_any        = true
+    }
+    locations = {
+      is_any    = true
+      locations = []
+    }
+    private_ips = {
+      is_any      = true
+      private_ips = []
+    }
+    public_ips = {
+      is_any     = true
+      public_ips = []
+    }
+    users = {
+      is_any      = true
+      user_groups = []
+      users       = []
+    }
+  }
+}
+
+# __generated__ by Terraform from "0SR01M757FTH0XDXVS9BT1MFH05H4"
+resource "pb_sign_in_section" "engineering_sign_in_rules" {
+  items = [
+    {
+      id   = "0RL01M7NSMN6681A2W3EV4GTZZQ64"
+      name = "Allow engineers"
+    },
+  ]
+  name = "Engineering sign-in rules"
+}
+
+# __generated__ by Terraform from "sign-in"
+resource "pb_policy_positions" "sign_in_positions" {
+  items = [
+    {
+      id   = "0RL01M7P6YGH40PDWF5AEZD36S82C"
+      name = "Block contractors"
+      type = "rule"
+    },
+    {
+      id   = "0SR01M757FTH0XDXVS9BT1MFH05H4"
+      name = "Engineering sign-in rules"
+      type = "section"
+    },
+  ]
+  policy_type = "sign-in"
+}
+```
+
+The generated `items` hold literal ids. Replacing them with references, for example
+`id = pb_sign_in_rule.block_contractors.id` and `name = pb_sign_in_rule.block_contractors.name`,
+lets Terraform create and delete rules before it applies the order, and keeps each `name` in step
+with the rule it labels.
+
 Terraform only writes `generated.tf` when the file does not exist yet. If the plan reports errors in the
 generated configuration, fix them in `generated.tf` and run `terraform plan` again, without the flag.
 
