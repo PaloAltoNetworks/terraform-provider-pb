@@ -64,12 +64,12 @@ func TestToGetShape(t *testing.T) {
 			},
 		},
 		{
-			name:     "Applications: SaaS specific lists are omitted",
-			resolved: `{"applications":{"saas":{"accessMode":"specific","specific":{"applicationIds":[],"urls":[{"url":"*://example.com/*","strict_mode":true}]}}}}`,
+			name:     "TW-58085 SaaS specific lists: empty lists become absent",
+			resolved: `{"applications":{"saas":{"accessMode":"specific","specific":{"applicationIds":[],"urls":[{"url":"*://example.com/*","strict_mode":true}],"webClassifications":[]}}}}`,
 			check: func(t *testing.T, got Response) {
 				specific := got.Applications.Saas.Specific
-				if specific.WebClassifications == nil || len(specific.WebClassifications) != 0 {
-					t.Errorf("web classifications = %#v, want an empty list", specific.WebClassifications)
+				if specific.ApplicationIds != nil || specific.WebClassifications != nil {
+					t.Errorf("application ids = %#v, web classifications = %#v, want both absent", specific.ApplicationIds, specific.WebClassifications)
 				}
 				if !reflect.DeepEqual(specific.Urls, UrlPatterns{"*://example.com/*"}) {
 					t.Errorf("urls = %v, want the configured pattern", specific.Urls)

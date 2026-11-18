@@ -30,7 +30,11 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 	if err != nil {
 		return out, err
 	}
-	return out, client.Decode(raw, &out)
+	if err := client.Decode(raw, &out); err != nil {
+		return out, err
+	}
+	out.dropEmptySaasSpecificLists() // TW-58085: temporary, see emptysaaslists.go
+	return out, nil
 }
 
 // Update returns the resolved rule the server stored, in the GET shape.

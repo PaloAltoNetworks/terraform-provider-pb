@@ -65,6 +65,13 @@ each named after the gap and deleted when it is fixed. The gaps are where the dr
 instead of resolving it (scope, applications) or renders a section differently from GET (pre-login
 access). `validations.go` keeps only the checks that guard those echoed sections, each naming its gap.
 
+#### Temporary: empty SaaS lists (TW-58085)
+
+GET returns an unset `applicationIds`, `urls` or `webClassifications` of a specific SaaS segment as `[]`, which
+writes and the provider's validation reject (TW-57646). `emptysaaslists.go` turns an empty one into null, on
+every read and on every write response, so an import generates no `= []`. It is deleted, with the two call
+lines marked TW-58085 in `client.go` and `resolved.go`, once GET omits unset lists. TW-58085 says how to check.
+
 `setFileProtectionApplyOn` in `body.go` is the one place the provider reaches inside a control: an
 omitted `applyOn` is rejected alongside filters, so the request sets it. It goes when the server derives
 `applyOn` from the filters.

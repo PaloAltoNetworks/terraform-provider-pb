@@ -17,7 +17,7 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 )
 
-// storedRule is a GET body in the shape staging returns, with dataControls left to each case.
+// storedRule is a GET body in the shape staging returns (TW-58085: unset SaaS lists as []), with dataControls left to each case.
 func storedRule(dataControls string) string {
 	return `{"id":"0RL01","name":"example","mode":"active","description":"",
 		"scope":{"users":{"isAny":true,"users":[],"userGroups":[]},"deviceGroups":{"isAny":true,"deviceGroups":[]},
@@ -40,6 +40,7 @@ func priorState(t *testing.T, stored string, dataControls *DataControls) gen.Acc
 	if err := json.Unmarshal([]byte(stored), &read); err != nil {
 		t.Fatal(err)
 	}
+	read.dropEmptySaasSpecificLists() // TW-58085: temporary, API.Read does the same
 	var diags diag.Diagnostics
 	prior := StateFromAPI(context.Background(), read, planFor(t, minimalParts()), &diags)
 	if dataControls != nil {

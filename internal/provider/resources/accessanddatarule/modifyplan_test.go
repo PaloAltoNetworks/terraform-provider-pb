@@ -218,8 +218,8 @@ func TestModifyPlanDryRunMapsTheEchoedSections(t *testing.T) {
 		t.Fatal(resp.Diagnostics)
 	}
 	webClassifications := at(t, plan, "applications", "saas", "specific", "web_classifications")
-	if !webClassifications.IsKnown() || webClassifications.IsNull() {
-		t.Errorf("web_classifications = %v, want a known empty list", webClassifications)
+	if !webClassifications.IsKnown() || !webClassifications.IsNull() {
+		t.Errorf("web_classifications = %v, want a known null: the list is unset", webClassifications)
 	}
 	if mode := at(t, plan, "applications", "private", "access_mode"); !mode.Equal(tftypes.NewValue(tftypes.String, "none")) {
 		t.Errorf("applications.private.access_mode = %v, want none for an omitted segment", mode)
