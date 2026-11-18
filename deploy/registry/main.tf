@@ -8,8 +8,15 @@
 terraform {
   required_version = ">= 1.5"
 
-  # State lives outside the repo: terraform init -backend-config="path=$HOME/Desktop/pb-terraform-registry.tfstate"
-  backend "local" {}
+  # The state bucket was created by hand (versioned), since this configuration cannot create its own backend.
+  backend "s3" {
+    bucket       = "pb-terraform-registry-tfstate-dev-us"
+    key          = "registry/terraform.tfstate"
+    region       = "us-east-1"
+    profile      = "aws-talon-dev-us"
+    encrypt      = true
+    use_lockfile = true
+  }
 
   required_providers {
     aws = {
