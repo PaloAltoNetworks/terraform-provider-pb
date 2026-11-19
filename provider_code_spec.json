@@ -488,7 +488,7 @@
                             },
                             {
                               "name": "web_classifications",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed",
                                 "element_type": {
                                   "string": {}
@@ -13137,7 +13137,7 @@
                             },
                             {
                               "name": "web_classifications",
-                              "list": {
+                              "set": {
                                 "computed_optional_required": "computed_optional",
                                 "element_type": {
                                   "string": {}
@@ -13148,20 +13148,10 @@
                                     "custom": {
                                       "imports": [
                                         {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
                                         }
                                       ],
-                                      "schema_definition": "listvalidator.SizeBetween(1, 100)"
-                                    }
-                                  },
-                                  {
-                                    "custom": {
-                                      "imports": [
-                                        {
-                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-                                        }
-                                      ],
-                                      "schema_definition": "listvalidator.UniqueValues()"
+                                      "schema_definition": "setvalidator.SizeBetween(1, 100)"
                                     }
                                   }
                                 ]

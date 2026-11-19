@@ -443,7 +443,7 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										Description:         "URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
 										MarkdownDescription: "URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).",
 									},
-									"web_classifications": schema.ListAttribute{
+									"web_classifications": schema.SetAttribute{
 										ElementType:         types.StringType,
 										Computed:            true,
 										Description:         "Array of web classifications (URL categories) for content filtering",
@@ -12412,12 +12412,12 @@ func (t Specific____Type) ValueFromObject(ctx context.Context, in basetypes.Obje
 		return nil, diags
 	}
 
-	webClassificationsVal, ok := webClassificationsAttribute.(basetypes.ListValue)
+	webClassificationsVal, ok := webClassificationsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`web_classifications expected to be basetypes.ListValue, was: %T`, webClassificationsAttribute))
+			fmt.Sprintf(`web_classifications expected to be basetypes.SetValue, was: %T`, webClassificationsAttribute))
 	}
 
 	if diags.HasError() {
@@ -12541,12 +12541,12 @@ func NewSpecific____Value(attributeTypes map[string]attr.Type, attributes map[st
 		return NewSpecific____ValueUnknown(), diags
 	}
 
-	webClassificationsVal, ok := webClassificationsAttribute.(basetypes.ListValue)
+	webClassificationsVal, ok := webClassificationsAttribute.(basetypes.SetValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`web_classifications expected to be basetypes.ListValue, was: %T`, webClassificationsAttribute))
+			fmt.Sprintf(`web_classifications expected to be basetypes.SetValue, was: %T`, webClassificationsAttribute))
 	}
 
 	if diags.HasError() {
@@ -12631,7 +12631,7 @@ var _ basetypes.ObjectValuable = Specific____Value{}
 type Specific____Value struct {
 	ApplicationIds     basetypes.SetValue  `tfsdk:"application_ids"`
 	Urls               basetypes.ListValue `tfsdk:"urls"`
-	WebClassifications basetypes.ListValue `tfsdk:"web_classifications"`
+	WebClassifications basetypes.SetValue  `tfsdk:"web_classifications"`
 	state              attr.ValueState
 }
 
@@ -12647,7 +12647,7 @@ func (v Specific____Value) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["urls"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
-	attrTypes["web_classifications"] = basetypes.ListType{
+	attrTypes["web_classifications"] = basetypes.SetType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
 
@@ -12730,7 +12730,7 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"urls": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"web_classifications": basetypes.ListType{
+			"web_classifications": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
@@ -12756,21 +12756,21 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"urls": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"web_classifications": basetypes.ListType{
+			"web_classifications": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
 	}
 
-	var webClassificationsVal basetypes.ListValue
+	var webClassificationsVal basetypes.SetValue
 	switch {
 	case v.WebClassifications.IsUnknown():
-		webClassificationsVal = types.ListUnknown(types.StringType)
+		webClassificationsVal = types.SetUnknown(types.StringType)
 	case v.WebClassifications.IsNull():
-		webClassificationsVal = types.ListNull(types.StringType)
+		webClassificationsVal = types.SetNull(types.StringType)
 	default:
 		var d diag.Diagnostics
-		webClassificationsVal, d = types.ListValue(types.StringType, v.WebClassifications.Elements())
+		webClassificationsVal, d = types.SetValue(types.StringType, v.WebClassifications.Elements())
 		diags.Append(d...)
 	}
 
@@ -12782,7 +12782,7 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"urls": basetypes.ListType{
 				ElemType: types.StringType,
 			},
-			"web_classifications": basetypes.ListType{
+			"web_classifications": basetypes.SetType{
 				ElemType: types.StringType,
 			},
 		}), diags
@@ -12795,7 +12795,7 @@ func (v Specific____Value) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"urls": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"web_classifications": basetypes.ListType{
+		"web_classifications": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}
@@ -12865,7 +12865,7 @@ func (v Specific____Value) AttributeTypes(ctx context.Context) map[string]attr.T
 		"urls": basetypes.ListType{
 			ElemType: types.StringType,
 		},
-		"web_classifications": basetypes.ListType{
+		"web_classifications": basetypes.SetType{
 			ElemType: types.StringType,
 		},
 	}

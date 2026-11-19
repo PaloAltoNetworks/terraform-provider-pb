@@ -448,7 +448,7 @@ func TestAccAccessAndDataRule_applications(t *testing.T) {
 					knownvalue.StringExact("https://b.test/path/*"),
 				})),
 				check("applications.saas.specific.web_classifications",
-					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("Abortion")})),
+					knownvalue.SetExact([]knownvalue.Check{knownvalue.StringExact("Abortion")})),
 				check("applications.tenant_conditions", knownvalue.Null()),
 			),
 			// Back to any: the specific selection must clear, not linger.

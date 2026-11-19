@@ -250,7 +250,7 @@ Read-Only:
 
 - `application_ids` (Set of String)
 - `urls` (List of String) URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).
-- `web_classifications` (List of String) Array of web classifications (URL categories) for content filtering
+- `web_classifications` (Set of String) Array of web classifications (URL categories) for content filtering
 
 
 
