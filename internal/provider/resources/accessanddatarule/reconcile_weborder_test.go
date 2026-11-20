@@ -1,7 +1,7 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-package core_test
+package accessanddatarule_test
 
 import (
 	"testing"
