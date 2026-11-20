@@ -546,7 +546,7 @@ func TestStateFromAPIApplicationsSpecific(t *testing.T) {
 		t.Errorf("applications.saas.specific.application_ids = %v, want %v", specific["application_ids"], wantIds)
 	}
 
-	wantClassifications := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("news")})
+	wantClassifications := types.SetValueMust(types.StringType, []attr.Value{types.StringValue("news")})
 	if !specific["web_classifications"].Equal(wantClassifications) {
 		t.Errorf("applications.saas.specific.web_classifications = %v, want %v",
 			specific["web_classifications"], wantClassifications)

@@ -4,7 +4,7 @@
 
 """Mark the shared id/address arrays as Terraform sets.
 
-These schemas hold identifiers — pulids, IP addresses, country codes. Order
+These schemas hold identifiers — pulids, IP addresses, country codes, URL category names. Order
 carries no meaning and every one is already `uniqueItems: true`, so nothing a
 practitioner can write distinguishes two orderings. The server treats them the
 same way and sorts what it returns: scope.locations sent as
@@ -34,6 +34,7 @@ UNORDERED = {
     "PulidArray": "a collection of unique pulids; order carries no meaning",
     "IPArray": "a collection of unique IP addresses or CIDRs",
     "CountryCodeArray": "a collection of unique country codes",
+    "WebClassifications": "a collection of unique URL categories; the server reads them back in storage order",
 }
 
 
