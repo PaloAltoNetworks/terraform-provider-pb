@@ -52,7 +52,10 @@ Then run `terraform init`.
 
 ## 2. Export the policy as import blocks
 
-Get an access token, then call the export endpoint and save the response as `import.tf`:
+Get an access token, then call the export endpoint and save the response as `import.tf`.
+
+Note: the export endpoint is not in the public Prisma Browser API reference yet. It was added
+for this provider, and its path and output may change before the provider's first stable release.
 
 ```shell
 TOKEN=$(curl -s -u "$PB_CLIENT_ID:$PB_CLIENT_SECRET" \
