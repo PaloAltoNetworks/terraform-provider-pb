@@ -26,7 +26,9 @@ cd "$REPO_ROOT"
 git rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null || { echo "tag $TAG does not exist: git tag $TAG <commit>"; exit 1; }
 
 # A published version must never change: users' .terraform.lock.hcl pins its checksums.
-if aws s3 ls "s3://$BUCKET/releases/$VERSION/" >/dev/null 2>&1; then
+# list-objects-v2 prints 0 for an empty prefix and fails on any other error, which set -e turns into an exit.
+PUBLISHED="$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "releases/$VERSION/" --max-keys 1 --query KeyCount --output text)"
+if [ "$PUBLISHED" != "0" ]; then
   echo "$VERSION is already published; tag a new version instead"
   exit 1
 fi
@@ -55,8 +57,14 @@ git worktree add --quiet --detach "$WORK/src" "$TAG"
 DIST="$WORK/src/dist"
 
 EXISTING_VERSIONS=""
-if aws s3 cp --quiet "s3://$BUCKET/v1/providers/paloaltonetworks/pb/versions" "$WORK/versions.json"; then
+VERSIONS_KEY="v1/providers/paloaltonetworks/pb/versions"
+if aws s3api head-object --bucket "$BUCKET" --key "$VERSIONS_KEY" >/dev/null 2>"$WORK/head.err"; then
+  aws s3 cp --quiet "s3://$BUCKET/$VERSIONS_KEY" "$WORK/versions.json"
   EXISTING_VERSIONS="$WORK/versions.json"
+elif ! grep -q "(404)" "$WORK/head.err"; then
+  # Anything but a 404 would publish an index missing every earlier version.
+  cat "$WORK/head.err" >&2
+  exit 1
 fi
 (cd "$WORK/src" && python3 -I "$SCRIPT_DIR/gen_registry.py" "$DIST" "$WORK/key/public" "$FINGERPRINT" "$EXISTING_VERSIONS" "$WORK/registry")
 
