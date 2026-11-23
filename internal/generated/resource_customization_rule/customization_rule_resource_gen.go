@@ -37,7 +37,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Message body displayed on the new tab page",
 											MarkdownDescription: "Message body displayed on the new tab page",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 1000),
+												stringvalidator.UTF8LengthBetween(1, 1000),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -47,7 +47,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Optional URL linked from the message. Must be provided together with externalLinkName.",
 											MarkdownDescription: "Optional URL linked from the message. Must be provided together with externalLinkName.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 2000),
+												stringvalidator.UTF8LengthBetween(1, 2000),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -57,7 +57,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Optional link name for the message URL. Must be provided together with externalLink.",
 											MarkdownDescription: "Optional link name for the message URL. Must be provided together with externalLink.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 15),
+												stringvalidator.UTF8LengthBetween(1, 15),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -67,7 +67,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Message title displayed on the new tab page",
 											MarkdownDescription: "Message title displayed on the new tab page",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 80),
+												stringvalidator.UTF8LengthBetween(1, 80),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -140,7 +140,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "External application protocol scheme",
 											MarkdownDescription: "External application protocol scheme",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 256),
+												stringvalidator.UTF8LengthBetween(1, 256),
 											},
 										},
 									},
@@ -194,7 +194,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer common name (CN)",
 															MarkdownDescription: "Issuer common name (CN)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -204,7 +204,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer location (L)",
 															MarkdownDescription: "Issuer location (L)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -214,7 +214,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer organization (O)",
 															MarkdownDescription: "Issuer organization (O)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -224,7 +224,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer organizational unit (OU)",
 															MarkdownDescription: "Issuer organizational unit (OU)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -247,7 +247,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject common name (CN)",
 															MarkdownDescription: "Subject common name (CN)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -257,7 +257,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject location (L)",
 															MarkdownDescription: "Subject location (L)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -267,7 +267,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject organization (O)",
 															MarkdownDescription: "Subject organization (O)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -277,7 +277,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject organizational unit (OU)",
 															MarkdownDescription: "Subject organizational unit (OU)",
 															Validators: []validator.String{
-																stringvalidator.LengthAtLeast(1),
+																stringvalidator.UTF8LengthAtLeast(1),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -407,7 +407,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Background image asset identifier. Set `backgroundImageId` to the value returned by POST /assets/background-image.",
 								MarkdownDescription: "Background image asset identifier. Set `backgroundImageId` to the value returned by POST /assets/background-image.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 100),
+									stringvalidator.UTF8LengthBetween(1, 100),
 								},
 							},
 							"invert_logo_color": schema.BoolAttribute{
@@ -491,7 +491,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Browser icon asset identifier. Set `browserIconId` to the value returned by POST /assets/browser-icon.",
 								MarkdownDescription: "Browser icon asset identifier. Set `browserIconId` to the value returned by POST /assets/browser-icon.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 100),
+									stringvalidator.UTF8LengthBetween(1, 100),
 								},
 							},
 							"mode": schema.StringAttribute{
@@ -523,7 +523,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Company logo asset identifier. Set `companyLogoId` to the value returned by POST /assets/company-logo.",
 								MarkdownDescription: "Company logo asset identifier. Set `companyLogoId` to the value returned by POST /assets/company-logo.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 100),
+									stringvalidator.UTF8LengthBetween(1, 100),
 								},
 							},
 							"mode": schema.StringAttribute{
@@ -566,7 +566,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Company name displayed in browser surfaces. Rejects CR, LF, and other control characters while allowing spaces and unicode.",
 								MarkdownDescription: "Company name displayed in browser surfaces. Rejects CR, LF, and other control characters while allowing spaces and unicode.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 100),
+									stringvalidator.UTF8LengthBetween(1, 100),
 								},
 							},
 						},
@@ -598,7 +598,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom browser preferences as a JSON object (e.g. '{\"spellcheck.dictionaries\":[\"en-US\"]}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								MarkdownDescription: "Custom browser preferences as a JSON object (e.g. '{\"spellcheck.dictionaries\":[\"en-US\"]}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtLeast(1),
+									stringvalidator.UTF8LengthAtLeast(1),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -631,7 +631,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Notice description.",
 								MarkdownDescription: "Notice description.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 360),
+									stringvalidator.UTF8LengthBetween(1, 360),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -657,7 +657,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Notice title.",
 								MarkdownDescription: "Notice title.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 60),
+									stringvalidator.UTF8LengthBetween(1, 60),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -690,7 +690,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom profile preferences as a JSON object (e.g. '{\"homepage\":\"https://example.com\"}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								MarkdownDescription: "Custom profile preferences as a JSON object (e.g. '{\"homepage\":\"https://example.com\"}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtLeast(1),
+									stringvalidator.UTF8LengthAtLeast(1),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -726,7 +726,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Replacement body text for the selected trigger",
 											MarkdownDescription: "Replacement body text for the selected trigger",
 											Validators: []validator.String{
-												stringvalidator.LengthAtMost(5000),
+												stringvalidator.UTF8LengthAtMost(5000),
 											},
 										},
 										"link": schema.SingleNestedAttribute{
@@ -737,7 +737,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 													Description:         "Link text displayed to the end user",
 													MarkdownDescription: "Link text displayed to the end user",
 													Validators: []validator.String{
-														stringvalidator.LengthBetween(1, 30),
+														stringvalidator.UTF8LengthBetween(1, 30),
 													},
 												},
 												"url": schema.StringAttribute{
@@ -746,7 +746,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 													Description:         "Link destination URL",
 													MarkdownDescription: "Link destination URL",
 													Validators: []validator.String{
-														stringvalidator.LengthBetween(1, 2000),
+														stringvalidator.UTF8LengthBetween(1, 2000),
 													},
 												},
 											},
@@ -766,7 +766,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Replacement title for the selected trigger",
 											MarkdownDescription: "Replacement title for the selected trigger",
 											Validators: []validator.String{
-												stringvalidator.LengthAtMost(80),
+												stringvalidator.UTF8LengthAtMost(80),
 											},
 										},
 										"trigger": schema.StringAttribute{
@@ -775,7 +775,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Trigger whose default text is overridden",
 											MarkdownDescription: "Trigger whose default text is overridden",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(5, 256),
+												stringvalidator.UTF8LengthBetween(5, 256),
 											},
 										},
 									},
@@ -850,7 +850,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Default search provider URL template. Must be an http(s) URL (or a \"{google:baseURL}\" built-in template) containing the {searchTerms} placeholder.",
 								MarkdownDescription: "Default search provider URL template. Must be an http(s) URL (or a \"{google:baseURL}\" built-in template) containing the {searchTerms} placeholder.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(2000),
+									stringvalidator.UTF8LengthAtMost(2000),
 									stringvalidator.RegexMatches(regexp.MustCompile("^(?:https?://|\\{google:baseURL\\})"), ""),
 								},
 							},
@@ -968,7 +968,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Pinned macOS browser version",
 										MarkdownDescription: "Pinned macOS browser version",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 50),
+											stringvalidator.UTF8LengthBetween(1, 50),
 											stringvalidator.RegexMatches(regexp.MustCompile("^\\d+(\\.\\d+){0,3}$"), ""),
 										},
 									},
@@ -978,7 +978,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Pinned Windows browser version",
 										MarkdownDescription: "Pinned Windows browser version",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 50),
+											stringvalidator.UTF8LengthBetween(1, 50),
 											stringvalidator.RegexMatches(regexp.MustCompile("^\\d+(\\.\\d+){0,3}$"), ""),
 										},
 									},
@@ -1064,7 +1064,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Policy name from the Chromium policy catalog",
 											MarkdownDescription: "Policy name from the Chromium policy catalog",
 											Validators: []validator.String{
-												stringvalidator.LengthAtLeast(1),
+												stringvalidator.UTF8LengthAtLeast(1),
 											},
 										},
 										"value": schema.StringAttribute{
@@ -1109,7 +1109,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Custom extension configuration JSON",
 											MarkdownDescription: "Custom extension configuration JSON",
 											Validators: []validator.String{
-												stringvalidator.LengthAtMost(65536),
+												stringvalidator.UTF8LengthAtMost(65536),
 											},
 										},
 										"id": schema.StringAttribute{
@@ -1149,7 +1149,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Custom extension package URL. Required when source is customURL. Must not be set when source is chromeWebstore.",
 											MarkdownDescription: "Custom extension package URL. Required when source is customURL. Must not be set when source is chromeWebstore.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 											},
 										},
 									},
@@ -1207,7 +1207,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom Home Page URL. An http(s) URL or a schemeless host.",
 								MarkdownDescription: "Custom Home Page URL. An http(s) URL or a schemeless host.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(2000),
+									stringvalidator.UTF8LengthAtMost(2000),
 									stringvalidator.RegexMatches(regexp.MustCompile("^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://|[^\\s:/?#]+\\.[^\\s:/?#]+)"), ""),
 								},
 							},
@@ -1342,7 +1342,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Internal-only FQDN to resolve.",
 										MarkdownDescription: "Internal-only FQDN to resolve.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtLeast(1),
+											stringvalidator.UTF8LengthAtLeast(1),
 										},
 									},
 								},
@@ -1388,7 +1388,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Shortcut display name",
 											MarkdownDescription: "Shortcut display name",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 256),
+												stringvalidator.UTF8LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -1404,7 +1404,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Shortcut icon asset identifier",
 											MarkdownDescription: "Shortcut icon asset identifier",
 											Validators: []validator.String{
-												stringvalidator.LengthAtMost(100),
+												stringvalidator.UTF8LengthAtMost(100),
 											},
 										},
 										"url": schema.StringAttribute{
@@ -1413,7 +1413,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Shortcut destination URL",
 											MarkdownDescription: "Shortcut destination URL",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 											},
 										},
 									},
@@ -1472,7 +1472,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom new tab page URL. An http(s) URL or a schemeless host.",
 								MarkdownDescription: "Custom new tab page URL. An http(s) URL or a schemeless host.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(2000),
+									stringvalidator.UTF8LengthAtMost(2000),
 									stringvalidator.RegexMatches(regexp.MustCompile("^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://|[^\\s:/?#]+\\.[^\\s:/?#]+)"), ""),
 								},
 							},
@@ -1690,7 +1690,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Custom description for the Welcome step.",
 												MarkdownDescription: "Custom description for the Welcome step.",
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 320),
+													stringvalidator.UTF8LengthBetween(1, 320),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -1708,7 +1708,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 														Description:         "Link label.",
 														MarkdownDescription: "Link label.",
 														Validators: []validator.String{
-															stringvalidator.LengthBetween(1, 30),
+															stringvalidator.UTF8LengthBetween(1, 30),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
@@ -1718,7 +1718,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 														Description:         "Link URL. An http(s) URL or a schemeless host.",
 														MarkdownDescription: "Link URL. An http(s) URL or a schemeless host.",
 														Validators: []validator.String{
-															stringvalidator.LengthAtMost(2000),
+															stringvalidator.UTF8LengthAtMost(2000),
 															stringvalidator.RegexMatches(regexp.MustCompile("^(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Ff][Tt][Pp])://|[^\\s:/?#]+\\.[^\\s:/?#]+)"), ""),
 														},
 													},
@@ -1739,7 +1739,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Custom title for the Welcome step.",
 												MarkdownDescription: "Custom title for the Welcome step.",
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 160),
+													stringvalidator.UTF8LengthBetween(1, 160),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -1886,7 +1886,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "PAC file asset identifier. Set `pacFileId` to the value returned by POST /assets/pac-file.",
 								MarkdownDescription: "PAC file asset identifier. Set `pacFileId` to the value returned by POST /assets/pac-file.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 100),
+									stringvalidator.UTF8LengthBetween(1, 100),
 								},
 							},
 						},
@@ -1932,7 +1932,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Match target the browser compares against visited URLs to apply the site-mode override. Accepts a hostname/domain (optionally with \"*.\" or \"*\" wildcards, including a bare \"*\" catch-all for all sites), or a \"scheme://host[:port]/path\" match pattern. Must be non-empty and contain at least one letter, digit, or \"*\". Percent-encoding, fragments, and the path/query punctuation real match patterns use are admitted; whitespace and markup/injection characters that never appear in a host or match pattern are rejected.",
 											MarkdownDescription: "Match target the browser compares against visited URLs to apply the site-mode override. Accepts a hostname/domain (optionally with \"*.\" or \"*\" wildcards, including a bare \"*\" catch-all for all sites), or a \"scheme://host[:port]/path\" match pattern. Must be non-empty and contain at least one letter, digit, or \"*\". Percent-encoding, fragments, and the path/query punctuation real match patterns use are admitted; whitespace and markup/injection characters that never appear in a host or match pattern are rejected.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 												stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9._:/*?=&%#~+@,;-]*[A-Za-z0-9*][A-Za-z0-9._:/*?=&%#~+@,;-]*$"), ""),
 											},
 										},
@@ -2072,7 +2072,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Display name of the sidebar shortcut",
 											MarkdownDescription: "Display name of the sidebar shortcut",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 256),
+												stringvalidator.UTF8LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -2088,7 +2088,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Icon asset identifier for the sidebar shortcut. Icons can currently be uploaded via the management console; a dedicated PAPI upload endpoint is planned.",
 											MarkdownDescription: "Icon asset identifier for the sidebar shortcut. Icons can currently be uploaded via the management console; a dedicated PAPI upload endpoint is planned.",
 											Validators: []validator.String{
-												stringvalidator.LengthAtMost(100),
+												stringvalidator.UTF8LengthAtMost(100),
 											},
 										},
 										"url": schema.StringAttribute{
@@ -2097,7 +2097,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Destination URL for the sidebar shortcut",
 											MarkdownDescription: "Destination URL for the sidebar shortcut",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -2221,7 +2221,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The detailed description of the rule.",
 				MarkdownDescription: "The detailed description of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(300),
+					stringvalidator.UTF8LengthAtMost(300),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -2245,7 +2245,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name or title of the rule.",
 				MarkdownDescription: "The name or title of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 300),
+					stringvalidator.UTF8LengthBetween(1, 300),
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 				},
 			},

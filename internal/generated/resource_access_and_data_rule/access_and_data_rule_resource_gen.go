@@ -87,7 +87,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Main body text.",
 								MarkdownDescription: "Main body text.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(360),
+									stringvalidator.UTF8LengthAtMost(360),
 								},
 							},
 							"external_link": schema.SingleNestedAttribute{
@@ -96,7 +96,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -106,7 +106,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "An HTTP or HTTPS URL.",
 										MarkdownDescription: "An HTTP or HTTPS URL.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(2000),
+											stringvalidator.UTF8LengthAtMost(2000),
 											stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 										},
 									},
@@ -125,7 +125,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Dialog title.",
 								MarkdownDescription: "Dialog title.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 80),
+									stringvalidator.UTF8LengthBetween(1, 80),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -208,7 +208,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Display name for the custom label.",
 								MarkdownDescription: "Display name for the custom label.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(15),
+									stringvalidator.UTF8LengthAtMost(15),
 								},
 							},
 						},
@@ -236,7 +236,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "An HTTP or HTTPS URL.",
 								MarkdownDescription: "An HTTP or HTTPS URL.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(2000),
+									stringvalidator.UTF8LengthAtMost(2000),
 									stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 								},
 							},
@@ -259,7 +259,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Main body text.",
 								MarkdownDescription: "Main body text.",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(360),
+									stringvalidator.UTF8LengthAtMost(360),
 								},
 							},
 							"external_link": schema.SingleNestedAttribute{
@@ -268,7 +268,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Optional: true,
 										Computed: true,
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -278,7 +278,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "An HTTP or HTTPS URL.",
 										MarkdownDescription: "An HTTP or HTTPS URL.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(2000),
+											stringvalidator.UTF8LengthAtMost(2000),
 											stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 										},
 									},
@@ -297,7 +297,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Dialog title.",
 								MarkdownDescription: "Dialog title.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(1, 80),
+									stringvalidator.UTF8LengthBetween(1, 80),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -334,7 +334,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -343,7 +343,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -353,7 +353,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -372,7 +372,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -482,7 +482,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Text displayed on the frame (e.g. environment classification or compliance notice).",
 								MarkdownDescription: "Text displayed on the frame (e.g. environment classification or compliance notice).",
 								Validators: []validator.String{
-									stringvalidator.LengthAtMost(255),
+									stringvalidator.UTF8LengthAtMost(255),
 								},
 							},
 						},
@@ -1079,7 +1079,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(360),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1088,7 +1088,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Optional: true,
 														Computed: true,
 														Validators: []validator.String{
-															stringvalidator.LengthBetween(1, 80),
+															stringvalidator.UTF8LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
@@ -1098,7 +1098,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
-															stringvalidator.LengthAtMost(2000),
+															stringvalidator.UTF8LengthAtMost(2000),
 															stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 														},
 													},
@@ -1117,7 +1117,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -1227,7 +1227,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(360),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1236,7 +1236,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Optional: true,
 														Computed: true,
 														Validators: []validator.String{
-															stringvalidator.LengthBetween(1, 80),
+															stringvalidator.UTF8LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
@@ -1246,7 +1246,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
-															stringvalidator.LengthAtMost(2000),
+															stringvalidator.UTF8LengthAtMost(2000),
 															stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 														},
 													},
@@ -1265,7 +1265,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -1385,7 +1385,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PATCH; reads return dlpProfile instead. Send null on PATCH to unlink the rule from any EDLP profile.",
 						MarkdownDescription: "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PATCH; reads return dlpProfile instead. Send null on PATCH to unlink the rule from any EDLP profile.",
 						Validators: []validator.String{
-							stringvalidator.LengthAtMost(64),
+							stringvalidator.UTF8LengthAtMost(64),
 						},
 					},
 					"file_protection": schema.SingleNestedAttribute{
@@ -1489,7 +1489,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(360),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1498,7 +1498,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Optional: true,
 														Computed: true,
 														Validators: []validator.String{
-															stringvalidator.LengthBetween(1, 80),
+															stringvalidator.UTF8LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
@@ -1508,7 +1508,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
-															stringvalidator.LengthAtMost(2000),
+															stringvalidator.UTF8LengthAtMost(2000),
 															stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 														},
 													},
@@ -1527,7 +1527,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -1777,7 +1777,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(360),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1786,7 +1786,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Optional: true,
 														Computed: true,
 														Validators: []validator.String{
-															stringvalidator.LengthBetween(1, 80),
+															stringvalidator.UTF8LengthBetween(1, 80),
 															stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 														},
 													},
@@ -1796,7 +1796,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 														Description:         "An HTTP or HTTPS URL.",
 														MarkdownDescription: "An HTTP or HTTPS URL.",
 														Validators: []validator.String{
-															stringvalidator.LengthAtMost(2000),
+															stringvalidator.UTF8LengthAtMost(2000),
 															stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 														},
 													},
@@ -1815,7 +1815,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Dialog title.",
 												MarkdownDescription: "Dialog title.",
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -2003,7 +2003,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -2012,7 +2012,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -2022,7 +2022,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -2041,7 +2041,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -2087,7 +2087,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -2096,7 +2096,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -2106,7 +2106,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -2125,7 +2125,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -2181,7 +2181,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -2190,7 +2190,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -2200,7 +2200,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -2219,7 +2219,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -2324,7 +2324,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -2333,7 +2333,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -2343,7 +2343,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -2362,7 +2362,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -2464,7 +2464,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -2473,7 +2473,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -2483,7 +2483,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -2502,7 +2502,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -2643,7 +2643,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -2652,7 +2652,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -2662,7 +2662,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -2681,7 +2681,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -2778,7 +2778,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Human-readable name of the element being hidden.",
 											MarkdownDescription: "Human-readable name of the element being hidden.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 256),
+												stringvalidator.UTF8LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -2788,7 +2788,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "CSS selector identifying the element to hide on the page.",
 											MarkdownDescription: "CSS selector identifying the element to hide on the page.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -3026,7 +3026,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The detailed description of the rule.",
 				MarkdownDescription: "The detailed description of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(300),
+					stringvalidator.UTF8LengthAtMost(300),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -3065,7 +3065,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -3074,7 +3074,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -3084,7 +3084,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -3103,7 +3103,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -3223,7 +3223,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -3232,7 +3232,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -3242,7 +3242,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -3261,7 +3261,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -3367,7 +3367,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -3376,7 +3376,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -3386,7 +3386,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -3405,7 +3405,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -3507,7 +3507,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(360),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -3516,7 +3516,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Optional: true,
 												Computed: true,
 												Validators: []validator.String{
-													stringvalidator.LengthBetween(1, 80),
+													stringvalidator.UTF8LengthBetween(1, 80),
 													stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 												},
 											},
@@ -3526,7 +3526,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "An HTTP or HTTPS URL.",
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 												Validators: []validator.String{
-													stringvalidator.LengthAtMost(2000),
+													stringvalidator.UTF8LengthAtMost(2000),
 													stringvalidator.RegexMatches(regexp.MustCompile("^https?://"), ""),
 												},
 											},
@@ -3545,7 +3545,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Dialog title.",
 										MarkdownDescription: "Dialog title.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 80),
+											stringvalidator.UTF8LengthBetween(1, 80),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -3673,7 +3673,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name or title of the rule.",
 				MarkdownDescription: "The name or title of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 300),
+					stringvalidator.UTF8LengthBetween(1, 300),
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 				},
 			},

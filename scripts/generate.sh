@@ -26,7 +26,7 @@ export PATH="$HOME/go/bin:$PATH"
 # number each step prints is derived from a running counter, so steps never need
 # renumbering by hand. A mismatch between TOTAL_STEPS and the number of step()
 # calls is caught at the end.
-TOTAL_STEPS=20
+TOTAL_STEPS=21
 STEP=0
 step() {
   STEP=$((STEP + 1))
@@ -135,6 +135,11 @@ step "soften conditionally-required attributes…"
 # objchange treat a server-populated object as one the practitioner deleted, which
 # triggers MarkComputedNilsAsUnknown across the whole resource.
 "$PY" "$TRANSFORMS/soften_conditionally_required.py" "$IR" "$IR"
+
+step "count string lengths in characters, as the API does…"
+# The generator emits byte-counting length validators; the API counts characters,
+# so a non-ASCII value the API accepted could fail the provider's validator.
+"$PY" "$TRANSFORMS/utf8_length_validators.py" "$IR" "$IR"
 
 step "flatten multi-line descriptions for docs rendering…"
 "$PY" "$TRANSFORMS/fix_descriptions.py" "$IR" "$IR"
