@@ -1,0 +1,55 @@
+scripts/transforms/utf8_length_validators.py
+  s_0330713eb9fae7::t_daf61ed342f001 1-55
+internal/generated/datasource_access_and_data_rules/access_and_data_rules_data_source_gen.go
+  s_0330713eb9fae7::t_6b765d7a9c8307 219
+internal/generated/datasource_customization_rules/customization_rules_data_source_gen.go
+  s_0330713eb9fae7::t_736483f922a792 134
+internal/generated/datasource_security_rules/security_rules_data_source_gen.go
+  s_0330713eb9fae7::t_29b1cf64409d40 134
+internal/generated/datasource_sign_in_rules/sign_in_rules_data_source_gen.go
+  s_0330713eb9fae7::t_f4a46f39288532 134
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  s_0330713eb9fae7::t_46bd5daae9a2fc 90,99,109,128,211,239,262,271,281,300,337,346,356,375,485,1082,1091,1101,1120,1230,1239,1249,1268,1388,1492,1501,1511,1530,1780,1789,1799,1818,2006,2015,2025,2044,2090,2099,2109,2128,2184,2193,2203,2222,2327,2336,2346,2365,2467,2476,2486,2505,2646,2655,2665,2684,2781,2791,3029,3068,3077,3087,3106,3226,3235,3245,3264,3370,3379,3389,3408,3510,3519,3529,3548,3676
+internal/generated/resource_access_and_data_section/access_and_data_section_resource_gen.go
+  s_0330713eb9fae7::t_8d2a090ba5f4eb 28
+internal/generated/resource_custom_application/custom_application_resource_gen.go
+  s_0330713eb9fae7::t_1aee2f4118a94c 42
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_0330713eb9fae7::t_0b7ce3b5d3a474 40,50,60,70,143,197,207,217,227,250,260,270,280,410,494,526,569,601,634,660,693,729,740,749,769,778,853,971,981,1067,1112,1152,1210,1345,1391,1407,1416,1475,1693,1711,1721,1742,1889,1935,2075,2091,2100,2224,2248
+internal/generated/resource_customization_section/customization_section_resource_gen.go
+  s_0330713eb9fae7::t_a138e69c93a77d 28
+internal/generated/resource_device_group/device_group_resource_gen.go
+  s_0330713eb9fae7::t_2d32dfc8568138 1285
+internal/generated/resource_private_application/private_application_resource_gen.go
+  s_0330713eb9fae7::t_28d2c67d8f7bbe 52
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_0330713eb9fae7::t_f255a9e1963d10 66,171,750,1009,1183,1851,1861,2115,2139
+internal/generated/resource_security_section/security_section_resource_gen.go
+  s_0330713eb9fae7::t_4e576e019b2b2b 28
+internal/generated/resource_sign_in_rule/sign_in_rule_resource_gen.go
+  s_0330713eb9fae7::t_df2da1e4e8ae0a 43,67
+internal/generated/resource_sign_in_section/sign_in_section_resource_gen.go
+  s_0330713eb9fae7::t_363ddea14673e0 28
+internal/provider/resources/signinrule/schema_test.go
+  s_0330713eb9fae7::t_f8cd97b6730ad1 8,11,13-14,68-97
+provider_code_spec.json
+  s_0330713eb9fae7::t_779ddd76e9c699 2726,4923,11008,11454,12195,12218,12250,12285,12364,12399,12440,12463,12495,12530,12590,12613,12645,12680,12798,13735,13758,13790,13825,13955,13978,14010,14045,14171,14294,14317,14349,14384,14734,14757,14789,14824,15115,15138,15170,15205,15274,15297,15329,15364,15450,15473,15505,15540,15691,15714,15746,15781,15904,15927,15959,15994,16183,16206,16238,16273,16390,16422,16722,16782,16805,16837,16872,17024,17047,17079,17114,17252,17275,17307,17342,17465,17488,17520,17555,17716,18065,18136,18224,18256,18288,18320,18454,18534,18566,18598,18630,18671,18703,18735,18767,18947,19070,19117,19183,19230,19290,19341,19401,19467,19491,19510,19533,19552,19649,19801,19833,19950,20008,20082,20155,20362,20419,20458,20477,20550,20806,20850,20882,20918,21111,21173,21373,21412,21431,21594,21632,21899,23439,23538,23673,23841,24667,25063,25339,26305,26337,26672,26710,26977,27042,27080,27347
+scripts/generate.sh
+  s_0330713eb9fae7::t_c0d97a3c6130d8 29,139-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4517f4a0d1519b20cb090b6cb51b1e7226029cfc",
+  "prompts": {},
+  "sessions": {
+    "s_0330713eb9fae7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "43e4cbad-655f-4537-8367-bc6d6c033251",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
