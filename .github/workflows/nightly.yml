@@ -94,6 +94,7 @@ jobs:
 
       # Without this the suite skips every acceptance test and still exits 0.
       - name: Require credentials
+        id: credentials
         env:
           PB_CLIENT_ID: ${{ secrets.PB_CLIENT_ID }}
           PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
@@ -113,6 +114,18 @@ jobs:
 
       - run: go mod download
 
+      # Sweeps run only at the edges of the run, never between tests: a sweep
+      # deletes every tf-acc-test-* object, including ones a running test owns.
+      # This one removes what a previous, interrupted run left behind.
+      - name: Sweep leftovers before the run
+        env:
+          PB_CLIENT_ID: ${{ secrets.PB_CLIENT_ID }}
+          PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
+          PB_TSG_ID: ${{ secrets.PB_TSG_ID }}
+          PB_ENDPOINT: ${{ vars.PB_ENDPOINT }}
+          PB_AUTH_URL: ${{ vars.PB_AUTH_URL }}
+        run: make sweep
+
       - name: Acceptance tests
         env:
           TF_ACC: '1'
@@ -125,6 +138,18 @@ jobs:
         # -count=1 because go test caches a passing package result, and a cached
         # "ok" would report success without contacting the API at all.
         run: go test -v -count=1 -timeout 60m ./... 2>&1 | tee test-output.txt
+
+      # Runs even when the tests failed or the job was cancelled, which is when
+      # teardown is most likely to have been skipped.
+      - name: Sweep leftovers after the run
+        if: always() && steps.credentials.outcome == 'success'
+        env:
+          PB_CLIENT_ID: ${{ secrets.PB_CLIENT_ID }}
+          PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
+          PB_TSG_ID: ${{ secrets.PB_TSG_ID }}
+          PB_ENDPOINT: ${{ vars.PB_ENDPOINT }}
+          PB_AUTH_URL: ${{ vars.PB_AUTH_URL }}
+        run: make sweep
 
       - name: Summarise
         if: always()
