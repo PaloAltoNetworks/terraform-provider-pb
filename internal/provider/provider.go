@@ -44,12 +44,11 @@ func New(version string) func() provider.Provider {
 
 // Model is the provider block.
 type Model struct {
-	ClientID                  types.String `tfsdk:"client_id"`
-	ClientSecret              types.String `tfsdk:"client_secret"`
-	TSGID                     types.String `tfsdk:"tsg_id"`
-	Endpoint                  types.String `tfsdk:"endpoint"`
-	AuthURL                   types.String `tfsdk:"auth_url"`
-	SkipCredentialsValidation types.Bool   `tfsdk:"skip_credentials_validation"`
+	ClientID     types.String `tfsdk:"client_id"`
+	ClientSecret types.String `tfsdk:"client_secret"`
+	TSGID        types.String `tfsdk:"tsg_id"`
+	Endpoint     types.String `tfsdk:"endpoint"`
+	AuthURL      types.String `tfsdk:"auth_url"`
 }
 
 func (p *PBProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -80,10 +79,6 @@ func (p *PBProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *p
 			},
 			"auth_url": schema.StringAttribute{
 				MarkdownDescription: "OAuth2 token endpoint. May also be set via the `PB_AUTH_URL` environment variable. Defaults to `" + DefaultAuthURL + "`.",
-				Optional:            true,
-			},
-			"skip_credentials_validation": schema.BoolAttribute{
-				MarkdownDescription: "Skip verifying the credentials when the provider is configured.",
 				Optional:            true,
 			},
 		},
@@ -152,10 +147,6 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 		resp.Diagnostics.AddError("Failed to Authenticate", err.Error())
 		return
 	}
-
-	// TODO: honour skip_credentials_validation by calling an identity endpoint
-	// here when it is not set.
-	_ = data.SkipCredentialsValidation
 
 	c := client.New(creds.Endpoint, token)
 	resp.ResourceData = c
