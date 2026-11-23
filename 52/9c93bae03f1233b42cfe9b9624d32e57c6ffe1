@@ -1,0 +1,21 @@
+.github/workflows/nightly.yml
+  s_631d13b5761d83::t_4b627ea12303aa 97
+  s_631d13b5761d83::t_8663c336dcd00f 142-153
+  s_631d13b5761d83::t_66e968f8cff379 117-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "529c93bae03f1233b42cfe9b9624d32e57c6ffe1",
+  "prompts": {},
+  "sessions": {
+    "s_631d13b5761d83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e6a7cec6-b8d8-4b4a-b53a-a477841c465a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
