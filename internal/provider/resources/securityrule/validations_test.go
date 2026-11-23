@@ -176,9 +176,12 @@ func TestValidateConcurrentNumberOfDevices(t *testing.T) {
 			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
 			"max_desktop_devices": types.Int64Value(2), "max_mobile_devices": types.Int64Value(1),
 		}, 0},
-		"byDeviceType missing one": {map[string]attr.Value{
+		"byDeviceType with unlimited mobiles": {map[string]attr.Value{
 			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
 			"max_desktop_devices": types.Int64Value(2),
+		}, 0},
+		"byDeviceType with neither limit": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
 		}, 1},
 		"limited without a mode": {map[string]attr.Value{
 			"action": types.StringValue("limited"),
@@ -202,10 +205,10 @@ func TestValidateConcurrentNumberOfDevices(t *testing.T) {
 			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byTotalDevices"),
 			"max_total_devices": types.Int64Value(3), "max_mobile_devices": types.Int64Value(1),
 		}, 1},
-		"byDeviceType missing the desktop limit": {map[string]attr.Value{
+		"byDeviceType with unlimited desktops": {map[string]attr.Value{
 			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
 			"max_mobile_devices": types.Int64Value(1),
-		}, 1},
+		}, 0},
 		"byDeviceType with a total": {map[string]attr.Value{
 			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
 			"max_desktop_devices": types.Int64Value(2), "max_mobile_devices": types.Int64Value(1),

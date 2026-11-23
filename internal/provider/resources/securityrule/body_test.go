@@ -166,6 +166,45 @@ func TestBodyFromPlan(t *testing.T) {
 				`"allowedPrinters":{"action":"allowSpecific","allowedPrinters":["HP LaserJet"]},` +
 				`"basicAuthenticationOverHttp":{"action":"block"}}}`,
 		},
+		{
+			// Under byDeviceType the API requires both per-type keys, and null means no limit.
+			name: "byDeviceType sends an unset limit as null",
+			plan: func() gen.SecurityRuleModel {
+				return gen.SecurityRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"concurrent_number_of_devices": control(t, "concurrent_number_of_devices", map[string]attr.Value{
+							"action":              types.StringValue("limited"),
+							"limit_mode":          types.StringValue("byDeviceType"),
+							"max_desktop_devices": types.Int64Value(2),
+						}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{"concurrentNumberOfDevices":` +
+				`{"action":"limited","limitMode":"byDeviceType","maxDesktopDevices":2,"maxMobileDevices":null}}}`,
+		},
+		{
+			name: "byTotalDevices omits the per-type limits",
+			plan: func() gen.SecurityRuleModel {
+				return gen.SecurityRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"concurrent_number_of_devices": control(t, "concurrent_number_of_devices", map[string]attr.Value{
+							"action":            types.StringValue("limited"),
+							"limit_mode":        types.StringValue("byTotalDevices"),
+							"max_total_devices": types.Int64Value(3),
+						}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{"concurrentNumberOfDevices":` +
+				`{"action":"limited","limitMode":"byTotalDevices","maxTotalDevices":3}}}`,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

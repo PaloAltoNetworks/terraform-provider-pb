@@ -271,15 +271,12 @@ func validateConcurrentNumberOfDevices(ctx context.Context, controlObject basety
 	}
 
 	if limitMode.ValueString() == "byDeviceType" {
-		if maxDesktopDevices.IsNull() {
-			diags.AddAttributeError(at.AtName("max_desktop_devices"), "Missing device limit",
-				"concurrent_number_of_devices.max_desktop_devices is required when "+
-					"limit_mode = \"byDeviceType\".")
-		}
-		if maxMobileDevices.IsNull() {
-			diags.AddAttributeError(at.AtName("max_mobile_devices"), "Missing device limit",
-				"concurrent_number_of_devices.max_mobile_devices is required when "+
-					"limit_mode = \"byDeviceType\".")
+		// A null limit means no limit for that device type, but the API rejects both null.
+		if maxDesktopDevices.IsNull() && maxMobileDevices.IsNull() {
+			diags.AddAttributeError(at, "Missing device limit",
+				"concurrent_number_of_devices sets limit_mode = \"byDeviceType\" but neither "+
+					"max_desktop_devices nor max_mobile_devices. Set at least one; leave the other "+
+					"unset for no limit on that device type.")
 		}
 		if !maxTotalDevices.IsNull() && !maxTotalDevices.IsUnknown() {
 			diags.AddAttributeError(at.AtName("max_total_devices"), "Unused device limit",

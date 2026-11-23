@@ -205,6 +205,36 @@ func TestAccSecurityRule_allowAnyPrinters(t *testing.T) {
 	})
 }
 
+// Under byDeviceType, an unset per-type limit means no limit for that device type. The provider
+// must send it as an explicit null, read the null back, and import the rule (TW-58488).
+func TestAccSecurityRule_unlimitedDeviceType(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configUnlimitedMobiles(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.concurrent_number_of_devices.max_desktop_devices", knownvalue.Int64Exact(2)),
+					check("controls.concurrent_number_of_devices.max_mobile_devices", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:            address,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: securityrule.ImportIgnores(),
+			},
+		},
+	})
+}
+
 // Dotted paths, so a nested control reads as one string. tfjsonpath.New takes
 // a single key, not a path.
 func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
@@ -348,6 +378,23 @@ resource "pb_security_rule" "test" {
       idle_timeout_minutes = 30
     }
     session_refresh = { action = "enable" }
+  }
+}
+`, name)
+}
+
+func configUnlimitedMobiles(name string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name = %[1]q
+  mode = "disabled"
+
+  controls = {
+    concurrent_number_of_devices = {
+      action              = "limited"
+      limit_mode          = "byDeviceType"
+      max_desktop_devices = 2
+    }
   }
 }
 `, name)

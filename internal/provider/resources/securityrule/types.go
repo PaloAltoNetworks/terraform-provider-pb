@@ -4,6 +4,8 @@
 package securityrule
 
 import (
+	"encoding/json"
+
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
@@ -187,6 +189,22 @@ type ConcurrentNumberOfDevicesControl struct {
 	MaxDesktopDevices *int64  `json:"maxDesktopDevices,omitempty" tfsdk:"max_desktop_devices"`
 	MaxMobileDevices  *int64  `json:"maxMobileDevices,omitempty" tfsdk:"max_mobile_devices"`
 	MaxTotalDevices   *int64  `json:"maxTotalDevices,omitempty" tfsdk:"max_total_devices"`
+}
+
+// MarshalJSON sends an unset per-type limit as null under byDeviceType: the API requires both
+// keys there, and null means no limit for that device type.
+func (c ConcurrentNumberOfDevicesControl) MarshalJSON() ([]byte, error) {
+	type plain ConcurrentNumberOfDevicesControl
+	if c.LimitMode == nil || *c.LimitMode != "byDeviceType" {
+		return json.Marshal(plain(c))
+	}
+	return json.Marshal(struct {
+		Action            string  `json:"action"`
+		LimitMode         *string `json:"limitMode"`
+		MaxDesktopDevices *int64  `json:"maxDesktopDevices"`
+		MaxMobileDevices  *int64  `json:"maxMobileDevices"`
+		MaxTotalDevices   *int64  `json:"maxTotalDevices,omitempty"`
+	}{c.Action, c.LimitMode, c.MaxDesktopDevices, c.MaxMobileDevices, c.MaxTotalDevices})
 }
 
 type CookiesControl struct {
