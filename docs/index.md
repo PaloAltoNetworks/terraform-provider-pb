@@ -26,5 +26,4 @@ provider "pb" {
 - `client_id` (String) Service-account client ID. May also be set via the `PB_CLIENT_ID` environment variable.
 - `client_secret` (String, Sensitive) Service-account client secret. May also be set via the `PB_CLIENT_SECRET` environment variable.
 - `endpoint` (String) API endpoint. May also be set via the `PB_ENDPOINT` environment variable. Defaults to `https://api.sase.paloaltonetworks.com/seb-api`.
-- `skip_credentials_validation` (Boolean) Skip verifying the credentials when the provider is configured.
 - `tsg_id` (String) Tenant Service Group ID. May also be set via the `PB_TSG_ID` environment variable.
