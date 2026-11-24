@@ -216,7 +216,7 @@ func TestAccSecurityRule_unlimitedDeviceType(t *testing.T) {
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: configUnlimitedMobiles(name),
+				Config: configDeviceLimits(name, "max_desktop_devices = 2"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("controls.concurrent_number_of_devices.max_desktop_devices", knownvalue.Int64Exact(2)),
 					check("controls.concurrent_number_of_devices.max_mobile_devices", knownvalue.Null()),
@@ -230,6 +230,70 @@ func TestAccSecurityRule_unlimitedDeviceType(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: securityrule.ImportIgnores(),
+			},
+			{
+				Config: configDeviceLimits(name, "max_desktop_devices = 2\n      max_mobile_devices  = 1"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.concurrent_number_of_devices.max_mobile_devices", knownvalue.Int64Exact(1)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Removing the limit must reach the server. With the attribute
+			// Computed, this planned no change and the old limit stayed.
+			{
+				Config: configDeviceLimits(name, "max_desktop_devices = 2"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.concurrent_number_of_devices.max_mobile_devices", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
+// The mirror of TestAccSecurityRule_unlimitedDeviceType: desktops unlimited,
+// then limited, then unlimited again.
+func TestAccSecurityRule_unlimitedDesktopDeviceType(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configDeviceLimits(name, "max_mobile_devices = 2"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.concurrent_number_of_devices.max_desktop_devices", knownvalue.Null()),
+					check("controls.concurrent_number_of_devices.max_mobile_devices", knownvalue.Int64Exact(2)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configDeviceLimits(name, "max_desktop_devices = 1\n      max_mobile_devices  = 2"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.concurrent_number_of_devices.max_desktop_devices", knownvalue.Int64Exact(1)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configDeviceLimits(name, "max_mobile_devices = 2"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.concurrent_number_of_devices.max_desktop_devices", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})
@@ -383,7 +447,8 @@ resource "pb_security_rule" "test" {
 `, name)
 }
 
-func configUnlimitedMobiles(name string) string {
+// limits is the per-type limit lines; a limit left out means no limit.
+func configDeviceLimits(name, limits string) string {
 	return fmt.Sprintf(`
 resource "pb_security_rule" "test" {
   name = %[1]q
@@ -391,13 +456,13 @@ resource "pb_security_rule" "test" {
 
   controls = {
     concurrent_number_of_devices = {
-      action              = "limited"
-      limit_mode          = "byDeviceType"
-      max_desktop_devices = 2
+      action     = "limited"
+      limit_mode = "byDeviceType"
+      %[2]s
     }
   }
 }
-`, name)
+`, name, limits)
 }
 
 func configAllowAnyPrinters(name string) string {
