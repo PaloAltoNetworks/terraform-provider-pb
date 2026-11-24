@@ -187,6 +187,26 @@ func TestBodyFromPlan(t *testing.T) {
 				`{"action":"limited","limitMode":"byDeviceType","maxDesktopDevices":2,"maxMobileDevices":null}}}`,
 		},
 		{
+			// The mirror: an omitempty on maxDesktopDevices would drop the key and the API would reject it.
+			name: "byDeviceType sends an unset desktop limit as null",
+			plan: func() gen.SecurityRuleModel {
+				return gen.SecurityRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"concurrent_number_of_devices": control(t, "concurrent_number_of_devices", map[string]attr.Value{
+							"action":             types.StringValue("limited"),
+							"limit_mode":         types.StringValue("byDeviceType"),
+							"max_mobile_devices": types.Int64Value(2),
+						}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{"concurrentNumberOfDevices":` +
+				`{"action":"limited","limitMode":"byDeviceType","maxDesktopDevices":null,"maxMobileDevices":2}}}`,
+		},
+		{
 			name: "byTotalDevices omits the per-type limits",
 			plan: func() gen.SecurityRuleModel {
 				return gen.SecurityRuleModel{

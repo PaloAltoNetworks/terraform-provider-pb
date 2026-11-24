@@ -214,6 +214,27 @@ func TestValidateConcurrentNumberOfDevices(t *testing.T) {
 			"max_desktop_devices": types.Int64Value(2), "max_mobile_devices": types.Int64Value(1),
 			"max_total_devices": types.Int64Value(3),
 		}, 1},
+		// Unknown is not null: the limit may still be set at apply, so these must not fail plan.
+		"byDeviceType with an unknown desktop limit and unlimited mobiles": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
+			"max_desktop_devices": types.Int64Unknown(),
+		}, 0},
+		"byDeviceType with both limits unknown": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
+			"max_desktop_devices": types.Int64Unknown(), "max_mobile_devices": types.Int64Unknown(),
+		}, 0},
+		"byDeviceType blocking both device types": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
+			"max_desktop_devices": types.Int64Value(0), "max_mobile_devices": types.Int64Value(0),
+		}, 1},
+		"byDeviceType blocking desktops only": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
+			"max_desktop_devices": types.Int64Value(0), "max_mobile_devices": types.Int64Value(1),
+		}, 0},
+		"byDeviceType blocking desktops with an unknown mobile limit": {map[string]attr.Value{
+			"action": types.StringValue("limited"), "limit_mode": types.StringValue("byDeviceType"),
+			"max_desktop_devices": types.Int64Value(0), "max_mobile_devices": types.Int64Unknown(),
+		}, 0},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

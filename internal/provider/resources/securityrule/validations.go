@@ -252,7 +252,7 @@ func validateConcurrentNumberOfDevices(ctx context.Context, controlObject basety
 				"does not say what to count.")
 	}
 
-	if limitMode.ValueString() == "byTotalDevices" {
+	if limitMode.ValueString() == limitModeByTotalDevices {
 		if maxTotalDevices.IsNull() {
 			diags.AddAttributeError(at.AtName("max_total_devices"), "Missing device limit",
 				"concurrent_number_of_devices.max_total_devices is required when "+
@@ -270,13 +270,23 @@ func validateConcurrentNumberOfDevices(ctx context.Context, controlObject basety
 		}
 	}
 
-	if limitMode.ValueString() == "byDeviceType" {
+	if limitMode.ValueString() == limitModeByDeviceType {
 		// A null limit means no limit for that device type, but the API rejects both null.
+		// Unknown is not null: an unknown limit may still be set at apply.
 		if maxDesktopDevices.IsNull() && maxMobileDevices.IsNull() {
 			diags.AddAttributeError(at, "Missing device limit",
 				"concurrent_number_of_devices sets limit_mode = \"byDeviceType\" but neither "+
 					"max_desktop_devices nor max_mobile_devices. Set at least one; leave the other "+
 					"unset for no limit on that device type.")
+		}
+		// 0 blocks a device type; the API rejects blocking both (apispec.yml, maxDesktopDevices).
+		desktopBlocked := !maxDesktopDevices.IsNull() && !maxDesktopDevices.IsUnknown() && maxDesktopDevices.ValueInt64() == 0
+		mobileBlocked := !maxMobileDevices.IsNull() && !maxMobileDevices.IsUnknown() && maxMobileDevices.ValueInt64() == 0
+		if desktopBlocked && mobileBlocked {
+			diags.AddAttributeError(at, "Every device blocked",
+				"concurrent_number_of_devices sets both max_desktop_devices and max_mobile_devices to 0, "+
+					"which blocks every device. At least one device type must allow 1 or more devices; "+
+					"leave a limit unset for no limit on that device type.")
 		}
 		if !maxTotalDevices.IsNull() && !maxTotalDevices.IsUnknown() {
 			diags.AddAttributeError(at.AtName("max_total_devices"), "Unused device limit",

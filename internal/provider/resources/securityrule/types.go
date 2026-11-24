@@ -183,6 +183,12 @@ type BrowserSelfProtectionControl struct {
 	Enforcement *string `json:"enforcement,omitempty" tfsdk:"enforcement"`
 }
 
+// The limit_mode values of concurrent_number_of_devices.
+const (
+	limitModeByDeviceType   = "byDeviceType"
+	limitModeByTotalDevices = "byTotalDevices"
+)
+
 type ConcurrentNumberOfDevicesControl struct {
 	Action            string  `json:"action" tfsdk:"action"`
 	LimitMode         *string `json:"limitMode,omitempty" tfsdk:"limit_mode"`
@@ -195,7 +201,7 @@ type ConcurrentNumberOfDevicesControl struct {
 // keys there, and null means no limit for that device type.
 func (c ConcurrentNumberOfDevicesControl) MarshalJSON() ([]byte, error) {
 	type plain ConcurrentNumberOfDevicesControl
-	if c.LimitMode == nil || *c.LimitMode != "byDeviceType" {
+	if c.LimitMode == nil || *c.LimitMode != limitModeByDeviceType {
 		return json.Marshal(plain(c))
 	}
 	return json.Marshal(struct {
