@@ -5,7 +5,10 @@ package securityrule
 
 import (
 	"context"
+	"strings"
 	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
@@ -20,9 +23,44 @@ func TestSchema(t *testing.T) {
 	testkit.AssertSchema(t, Schema(context.Background()))
 }
 
-// TODO: assert the specific corrections this resource depends on, so that a
-// regenerated schema which quietly reverts one fails loudly. For example:
-//
-//	if s.Attributes["description"].IsComputed() {
-//	    t.Error("description is Computed: removing it from configuration would be ignored")
-//	}
+// TestOptionalOverrides pins the core.Optional overrides in schema.go, so a
+// regenerated schema that quietly makes them Computed again fails here.
+func TestOptionalOverrides(t *testing.T) {
+	t.Parallel()
+	s := Schema(context.Background())
+
+	// Null means "no limit for this device type", so removing the line has to
+	// reach the server rather than keep the old limit in state.
+	notComputed := []string{
+		"controls.concurrent_number_of_devices.max_desktop_devices",
+		"controls.concurrent_number_of_devices.max_mobile_devices",
+	}
+	for _, p := range notComputed {
+		if attrAt(t, s, p).IsComputed() {
+			t.Errorf("%s is Computed: removing it from configuration would keep the old limit", p)
+		}
+	}
+}
+
+// TODO: assert the other corrections this resource depends on as they are added.
+
+func attrAt(t *testing.T, s schema.Schema, dotted string) schema.Attribute {
+	t.Helper()
+	parts := strings.Split(dotted, ".")
+	attrs := s.Attributes
+	for i, p := range parts {
+		a, ok := attrs[p]
+		if !ok {
+			t.Fatalf("%s: no attribute %q", dotted, p)
+		}
+		if i == len(parts)-1 {
+			return a
+		}
+		nested, ok := a.(schema.SingleNestedAttribute)
+		if !ok {
+			t.Fatalf("%s: %q is not a single nested attribute", dotted, p)
+		}
+		attrs = nested.Attributes
+	}
+	return nil
+}

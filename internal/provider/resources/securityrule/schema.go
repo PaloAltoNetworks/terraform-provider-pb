@@ -18,7 +18,15 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.SecurityRuleResourceSchema(ctx)
 
-	// TODO: core.Optional for attributes that must be clearable.
+	// TODO: core.Optional for the other attributes that must be clearable.
+
+	// Under byDeviceType a null limit means "no limit for this device type".
+	// With Computed, removing the line keeps the old value in state, plans no
+	// change, and the limit stays on the server.
+	core.Optional(&s,
+		"controls.concurrent_number_of_devices.max_desktop_devices",
+		"controls.concurrent_number_of_devices.max_mobile_devices",
+	)
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
