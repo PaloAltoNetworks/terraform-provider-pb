@@ -1,0 +1,19 @@
+internal/provider/resources/accessanddatarule/reconcile_weborder_test.go
+  s_50f71589cdc326::t_53de350f60343d 1-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "94d71a330e4c4b4bc00d7be7e7e3579e3d80cb13",
+  "prompts": {},
+  "sessions": {
+    "s_50f71589cdc326": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f5efd46e-7917-4056-b7f4-47c364aebb97",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

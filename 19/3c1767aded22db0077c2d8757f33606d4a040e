@@ -1,0 +1,61 @@
+internal/provider/shared/policyorder_apply.go
+  s_5bb2d1b638653c::t_956ade3a24e6e3 295
+  s_5bb2d1b638653c::t_8dfe3b58f15812 1-294,296-445
+internal/provider/shared/policyorder_placements.go
+  s_5bb2d1b638653c::t_956ade3a24e6e3 306
+  s_5bb2d1b638653c::t_7c51d3504e5de7 1-171,173-305,307-499
+  s_5bb2d1b638653c::t_970ffb4f181616 172
+internal/provider/shared/policyorder_fake_test.go
+  s_5bb2d1b638653c::t_4f7a3ebad1e980 32-33,152-154
+  s_5bb2d1b638653c::t_962cf403709d54 1-31,34-46,50-151,155-265
+  s_5bb2d1b638653c::t_d75b92e2839127 47-49
+internal/provider/shared/policyorder_items.go
+  s_5bb2d1b638653c::t_b4a43a522cd86d 1-280
+internal/provider/shared/policyorder_internal_test.go
+  s_5bb2d1b638653c::t_8d88fb42ef8713 1-180,183-200
+  s_5bb2d1b638653c::t_956ade3a24e6e3 181-182
+internal/provider/client/client.go
+  s_5bb2d1b638653c::t_b68c94fbaee2d6 124
+internal/provider/shared/policyorder_live_test.go
+  s_5bb2d1b638653c::t_956ade3a24e6e3 9,72-74,191-192
+  s_5bb2d1b638653c::t_c4cdb4c629307c 181
+  s_5bb2d1b638653c::t_ce2f340866c62c 1-8,10-71,75-180,182-190,193-234
+internal/provider/client/apierror.go
+  s_5bb2d1b638653c::t_a290b177251cbf 1-37
+internal/provider/shared/policyorder_items_test.go
+  s_5bb2d1b638653c::t_f0618a7fb97bf6 1-43,47-175
+  s_5bb2d1b638653c::t_d75b92e2839127 44-46
+internal/provider/shared/list.go
+  s_5bb2d1b638653c::t_7f1a4a9b90f116 119-141,145,153,157,160,165
+internal/provider/shared/policyorder_live.go
+  s_5bb2d1b638653c::t_7f1a4a9b90f116 1-156
+internal/provider/shared/policyorder_placements_test.go
+  s_5bb2d1b638653c::t_40190b8e3041ec 193-197
+  s_5bb2d1b638653c::t_b8e5f76c7b65f9 1-88,90-98,100-192,198-245
+  s_5bb2d1b638653c::t_c4cdb4c629307c 89
+  s_5bb2d1b638653c::t_6e7eb2b1d9c933 99
+internal/provider/client/apierror_test.go
+  s_5bb2d1b638653c::t_a8107b78eeabdb 1-15,18-21,23-27,29-47,49-59,61-65
+  s_5bb2d1b638653c::t_81860a7079101e 16-17,22,28,48,60
+internal/provider/shared/policyorder_apply_test.go
+  s_5bb2d1b638653c::t_cda78af17c9a3d 1-35,37-192,194,207-245,247-277
+  s_5bb2d1b638653c::t_c4cdb4c629307c 36
+  s_5bb2d1b638653c::t_4f7a3ebad1e980 193,195-197,203-206,246
+  s_5bb2d1b638653c::t_d75b92e2839127 198-202
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "193c1767aded22db0077c2d8757f33606d4a040e",
+  "prompts": {},
+  "sessions": {
+    "s_5bb2d1b638653c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0133cc5-0236-41da-856b-e883d11cb62a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

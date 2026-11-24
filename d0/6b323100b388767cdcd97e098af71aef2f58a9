@@ -1,0 +1,30 @@
+internal/core/dryrun.go
+  s_0081233544b355::t_48bb8af6dedeea 48
+  s_0081233544b355::t_04d9d5ecf3f2a6 105-107
+  s_0081233544b355::t_20db3a51dd03c6 101-104
+internal/core/dryrun_test.go
+  s_0081233544b355::t_e4d159c54bafdc 40-43
+  s_0081233544b355::t_2d56d18e5b0637 83-87
+internal/provider/resources/accessanddatarule/modifyplan_test.go
+  s_0081233544b355::t_5d0ee09dd20365 233
+  s_0081233544b355::t_036259f96f78db 104-110
+  s_0081233544b355::t_6585f7c410e0ad 120
+  s_0081233544b355::t_152c333bc2184a 168-172
+  s_0081233544b355::t_cb57283bfc741d 96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "d06b323100b388767cdcd97e098af71aef2f58a9",
+  "prompts": {},
+  "sessions": {
+    "s_0081233544b355": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d5257eb9-bc00-4ac7-84ad-bc048ec597f6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

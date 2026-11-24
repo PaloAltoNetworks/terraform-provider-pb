@@ -1,0 +1,27 @@
+internal/provider/resources/customapplication/state.go
+  s_23a5d78ddad22f::t_40d6ca5c513a74 32-42
+internal/provider/resources/customapplication/body_test.go
+  s_23a5d78ddad22f::t_53fd993db54d8b 35-36,41,54-56,122-154
+internal/provider/resources/customapplication/state_test.go
+  s_23a5d78ddad22f::t_53fd993db54d8b 105-110,113-129,131-134,136-149
+internal/provider/resources/customapplication/client.go
+  s_23a5d78ddad22f::t_40d6ca5c513a74 44-45
+internal/provider/resources/customapplication/body.go
+  s_23a5d78ddad22f::t_40d6ca5c513a74 36-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "579ebd86c59c46def6a899edccea9705e036f4c4",
+  "prompts": {},
+  "sessions": {
+    "s_23a5d78ddad22f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4936d43-d6c9-4510-8739-d3b60796a7c2",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

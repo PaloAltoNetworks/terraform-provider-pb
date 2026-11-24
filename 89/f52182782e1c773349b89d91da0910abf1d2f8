@@ -1,0 +1,18 @@
+internal/provider/client/apierror_test.go
+  h_cc304e94a9d4de 105-121
+internal/provider/resources/accessanddatasection/unit_rules_test.go
+  h_cc304e94a9d4de 1-192
+internal/provider/resources/accessanddatasection/unit_test.go
+  h_cc304e94a9d4de 11,56,61-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "89f52182782e1c773349b89d91da0910abf1d2f8",
+  "prompts": {},
+  "humans": {
+    "h_cc304e94a9d4de": {
+      "author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

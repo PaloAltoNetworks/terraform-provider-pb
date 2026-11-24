@@ -1,0 +1,22 @@
+internal/provider/resources/customapplication/client.go
+  s_7799a8f3f356c1::t_f362b9503ec88b 53
+  s_7799a8f3f356c1::t_431d853ac8c613 8
+  s_7799a8f3f356c1::t_89d012edfcce6e 37
+  s_7799a8f3f356c1::t_f496303b5adac3 48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6bb1fe22a7c474ddd7c7789645b2a4efb99de7f9",
+  "prompts": {},
+  "sessions": {
+    "s_7799a8f3f356c1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "98cafa16-648b-4b2a-925f-f2bb315420a1",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

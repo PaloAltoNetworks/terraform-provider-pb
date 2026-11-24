@@ -1,0 +1,14 @@
+internal/provider/resources/policypositions/resource.go
+  h_9c1bfad9a159fb 190-191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "be0c62950c959973fc72be37d6fe6085afb8057b",
+  "prompts": {},
+  "humans": {
+    "h_9c1bfad9a159fb": {
+      "author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

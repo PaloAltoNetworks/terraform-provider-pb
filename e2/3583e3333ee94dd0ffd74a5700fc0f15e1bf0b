@@ -1,0 +1,23 @@
+internal/provider/resources/customapplication/resource.go
+  s_23a5d78ddad22f::t_5686b41d412796 177
+  s_23a5d78ddad22f::t_9864bcc1a682ad 178
+internal/provider/resources/customapplication/resource_test.go
+  s_23a5d78ddad22f::t_87d91588116eac 10-12,196-199,202-203,215,234,247-307,464-473
+  s_23a5d78ddad22f::t_a993ebb18fd0d0 474
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e23583e3333ee94dd0ffd74a5700fc0f15e1bf0b",
+  "prompts": {},
+  "sessions": {
+    "s_23a5d78ddad22f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4936d43-d6c9-4510-8739-d3b60796a7c2",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": null
+    }
+  }
+}

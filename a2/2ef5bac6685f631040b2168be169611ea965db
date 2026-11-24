@@ -1,0 +1,57 @@
+poc/output/per-rule-edit-rule_3-mfa.txt
+  s_262ced37a13d59::t_d42e0a27bf83d9 1-313
+poc/policyresource/provider.tf
+  s_262ced37a13d59::t_2d23249fc28df6 1-20
+poc/output/policy-with-modifyplan-edit-rule_3-mfa.txt
+  s_262ced37a13d59::t_79cb1f57fa9ba0 1-346
+poc/provider/main.go
+  s_262ced37a13d59::t_feeae35cbf4643 1-31
+poc/policyresource/main.tf
+  s_262ced37a13d59::t_0b5b9a3700acea 4-6,22-24,40-42,59-61,77-79
+  s_262ced37a13d59::t_6cc1a6d70cd9bf 44-45
+  s_262ced37a13d59::t_2d23249fc28df6 1-3,7-21,25-39,43,46-58,62-76,80-95
+poc/policyresource/variables.tf
+  s_262ced37a13d59::t_2d23249fc28df6 1-27
+poc/provider/policy.go
+  s_262ced37a13d59::t_2a22c82ed832de 5,12,127-130,136-137,142,157,159,161,163,176-179,273-281,286,289,291-305,307-309,311-312,316-317,372-384,387-440
+  s_262ced37a13d59::t_da0c11d9c2ce10 6-9,23,26-27,30-31,33-34,38-72,75-91,99-103,112,124,131-135,138-141,158,160,162,164,184-191,193,249-270,283-285,287-288,306,310,313-315,318,321-367,369,371
+  s_262ced37a13d59::t_0b5b9a3700acea 10,194-205,207-226,229-247
+  s_262ced37a13d59::t_b2bf0aa3a1d962 248
+  s_262ced37a13d59::t_6cc1a6d70cd9bf 385-386
+  s_262ced37a13d59::t_feeae35cbf4643 1-4,11,13-22,24-25,28-29,32,35-37,73-74,92-98,104-111,113-123,125-126,165-175,180-183,192,206,271-272,282,290,319-320,368,370,441
+  s_262ced37a13d59::t_a5f73ba376171f 143-156,227-228
+poc/policyresource/Makefile
+  s_262ced37a13d59::t_2d23249fc28df6 1-6,8,10-16
+  s_262ced37a13d59::t_183a795932bd3d 7,9
+poc/README.md
+  s_262ced37a13d59::t_61bb0943db779b 1-5,7-21,23-24,31-32
+  s_262ced37a13d59::t_86c13e6067a9e7 6
+  s_262ced37a13d59::t_03bda309b133a7 22,25-30,33
+poc/per-rule/variables.tf
+  s_262ced37a13d59::t_508956955379ea 1-27
+poc/per-rule/provider.tf
+  s_262ced37a13d59::t_508956955379ea 1-20
+poc/per-rule/main.tf
+  s_262ced37a13d59::t_315974dcc345c3 14-16,36-38,61-63,84-86,106-108
+  s_262ced37a13d59::t_12ac36d6f38e00 21,44,68,91,114
+  s_262ced37a13d59::t_d42e0a27bf83d9 51-52
+  s_262ced37a13d59::t_508956955379ea 1-13,17-20,22-35,39-43,45-50,53-60,64-67,69-83,87-90,92-105,109-113,115-116
+poc/output/policy-no-modifyplan-edit-rule_3-mfa.txt
+  s_262ced37a13d59::t_9a92dd38b1b037 1-346
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a22ef5bac6685f631040b2168be169611ea965db",
+  "prompts": {},
+  "sessions": {
+    "s_262ced37a13d59": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e346d812-ed87-40a4-8f18-9b5e1170a04e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
