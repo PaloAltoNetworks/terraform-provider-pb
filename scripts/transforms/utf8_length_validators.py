@@ -43,10 +43,34 @@ def _walk(node, counter):
             _walk(item, counter)
 
 
+def _leftovers(node, found):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "schema_definition" and isinstance(v, str):
+                if "stringvalidator.Length" in v:
+                    found.append(v)
+            else:
+                _leftovers(v, found)
+    elif isinstance(node, list):
+        for item in node:
+            _leftovers(item, found)
+
+
 def main():
     ir = json.load(open(sys.argv[1]))
     counter = [0]
     _walk(ir, counter)
+
+    # Fail loudly: if the generator changes how it writes these validators, the
+    # renames stop matching and the byte-counting ones would come back silently.
+    found = []
+    _leftovers(ir, found)
+    if counter[0] == 0 or found:
+        print(f"switched {counter[0]} validators; byte-counting ones left: {len(found)}", file=sys.stderr)
+        for v in found[:10]:
+            print(f"  {v}", file=sys.stderr)
+        sys.exit(1)
+
     json.dump(ir, open(sys.argv[2], "w"))
     print(f"switched {counter[0]} string length validators to count characters")
 
