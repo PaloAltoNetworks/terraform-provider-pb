@@ -123,7 +123,7 @@ func (r *widgetResource) Schema(ctx context.Context, req resource.SchemaRequest,
                     stringplanmodifier.RequiresReplace(),
                 },
                 Validators: []validator.String{
-                    stringvalidator.LengthBetween(1, 255),
+                    stringvalidator.UTF8LengthBetween(1, 255),
                 },
             },
             "id": schema.StringAttribute{
@@ -335,7 +335,7 @@ stringplanmodifier.UseStateForUnknown()
 ### Validators
 
 ```go
-stringvalidator.LengthBetween(1, 255)
+stringvalidator.UTF8LengthBetween(1, 255) // counts characters, like the API; LengthBetween counts bytes
 stringvalidator.RegexMatches(regexp.MustCompile(`^[a-z0-9-]+$`), "must be lowercase alphanumeric with hyphens")
 stringvalidator.OneOf("small", "medium", "large")
 int64validator.Between(1, 100)

@@ -63,7 +63,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Chrome extension ID.",
 											MarkdownDescription: "Chrome extension ID.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(32, 32),
+												stringvalidator.UTF8LengthBetween(32, 32),
 												stringvalidator.RegexMatches(regexp.MustCompile("^[a-p]{32}$"), ""),
 											},
 										},
@@ -168,7 +168,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Authentication profile ID (a CIE GUID) used when profileSource is 'custom'. Authentication profiles are managed in Cloud Identity Engine (CIE) and are not yet listed on pan.dev. To discover the valid profiles for the tenant, call the CIE API Proxy endpoints:<br>• `GET /cie/cas/v1/auth-profiles` - returns the profile list with `profile_id`, `display_name`, `mode`, `mfa_enforceable`, and `auth_types`.<br>• `GET /cie/cas/v1/detailed-auth-profiles` - returns the full per-profile IdP configuration.<br>Use the `profile_id` value from those responses as the authProfileId here. When profileSource is 'useConfiguredAuthProfile', the tenant's globally-configured profile is used and authProfileId is not required.",
 										MarkdownDescription: "Authentication profile ID (a CIE GUID) used when profileSource is 'custom'. Authentication profiles are managed in Cloud Identity Engine (CIE) and are not yet listed on pan.dev. To discover the valid profiles for the tenant, call the CIE API Proxy endpoints:<br>• `GET /cie/cas/v1/auth-profiles` - returns the profile list with `profile_id`, `display_name`, `mode`, `mfa_enforceable`, and `auth_types`.<br>• `GET /cie/cas/v1/detailed-auth-profiles` - returns the full per-profile IdP configuration.<br>Use the `profile_id` value from those responses as the authProfileId here. When profileSource is 'useConfiguredAuthProfile', the tenant's globally-configured profile is used and authProfileId is not required.",
 										Validators: []validator.String{
-											stringvalidator.LengthBetween(1, 128),
+											stringvalidator.UTF8LengthBetween(1, 128),
 											stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 										},
 									},
@@ -747,7 +747,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "DNS-over-HTTPS resolver URL. Applies when action is 'enable'.",
 								MarkdownDescription: "DNS-over-HTTPS resolver URL. Applies when action is 'enable'.",
 								Validators: []validator.String{
-									stringvalidator.LengthBetween(9, 2048),
+									stringvalidator.UTF8LengthBetween(9, 2048),
 									stringvalidator.RegexMatches(regexp.MustCompile("^https://[^\\s<>\"#@/?]+(/[^\\s<>\"#]*)?(\\?[^\\s<>\"#]*)?$"), ""),
 								},
 							},
@@ -1006,7 +1006,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "URL match pattern in Chrome format: scheme://host[:port]/path. Allowed schemes: *, http, https. Host wildcards only as * or *. prefix. Port must be * or 0–65535. Path required (at least /*).",
 											MarkdownDescription: "URL match pattern in Chrome format: scheme://host[:port]/path. Allowed schemes: *, http, https. Host wildcards only as * or *. prefix. Port must be * or 0–65535. Path required (at least /*).",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 2048),
+												stringvalidator.UTF8LengthBetween(1, 2048),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -1180,7 +1180,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											Optional: true,
 											Computed: true,
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 256),
+												stringvalidator.UTF8LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -1848,7 +1848,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "The certificate itself, as a single base64 string.",
 											MarkdownDescription: "The certificate itself, as a single base64 string.",
 											Validators: []validator.String{
-												stringvalidator.LengthBetween(1, 1048576),
+												stringvalidator.UTF8LengthBetween(1, 1048576),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -1858,7 +1858,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Display name for the certificate.",
 											MarkdownDescription: "Display name for the certificate.",
 											Validators: []validator.String{
-												stringvalidator.LengthAtLeast(1),
+												stringvalidator.UTF8LengthAtLeast(1),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
@@ -2112,7 +2112,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The detailed description of the rule.",
 				MarkdownDescription: "The detailed description of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(300),
+					stringvalidator.UTF8LengthAtMost(300),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -2136,7 +2136,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name or title of the rule.",
 				MarkdownDescription: "The name or title of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 300),
+					stringvalidator.UTF8LengthBetween(1, 300),
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 				},
 			},

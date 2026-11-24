@@ -1282,7 +1282,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Device group name",
 				MarkdownDescription: "Device group name",
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 255),
+					stringvalidator.UTF8LengthBetween(1, 255),
 				},
 			},
 			"platform": schema.StringAttribute{

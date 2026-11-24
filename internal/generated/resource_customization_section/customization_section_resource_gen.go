@@ -25,7 +25,7 @@ func CustomizationSectionResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name of the section.",
 				MarkdownDescription: "The name of the section.",
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 255),
+					stringvalidator.UTF8LengthBetween(1, 255),
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 				},
 			},

@@ -216,7 +216,7 @@ func AccessAndDataRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Filter policy rules by rule name. Matches rule names that contain this value, case-insensitive.",
 				MarkdownDescription: "Filter policy rules by rule name. Matches rule names that contain this value, case-insensitive.",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(255),
+					stringvalidator.UTF8LengthAtMost(255),
 				},
 			},
 			"user": schema.ListAttribute{

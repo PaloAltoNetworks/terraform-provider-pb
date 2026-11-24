@@ -39,7 +39,7 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Description of the application",
 				MarkdownDescription: "Description of the application",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(2500),
+					stringvalidator.UTF8LengthAtMost(2500),
 				},
 			},
 			"id": schema.StringAttribute{

@@ -16,7 +16,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -103,6 +105,38 @@ func TestAccSignInRule_import(t *testing.T) {
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
 			{Config: configBasic(name)},
+			{
+				ResourceName:            address,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: signinrule.ImportIgnores(),
+			},
+		},
+	})
+}
+
+// Name limits are in characters, as the API counts them, not bytes (TW-58490).
+// A 300-character name padded with "é" is about 570 bytes: the API stores it,
+// and the byte-counting validators used to reject it on create and on import.
+// The tf-acc-test prefix is kept so the sweeper still finds it.
+func TestAccSignInRule_multibyteName(t *testing.T) {
+	prefix := acctest.RandName() + "-"
+	name := prefix + strings.Repeat("é", 300-utf8.RuneCountInString(prefix))
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configBasic(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("name", knownvalue.StringExact(name)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
 			{
 				ResourceName:            address,
 				ImportState:             true,

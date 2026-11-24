@@ -40,7 +40,7 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The detailed description of the rule.",
 				MarkdownDescription: "The detailed description of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthAtMost(300),
+					stringvalidator.UTF8LengthAtMost(300),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -64,7 +64,7 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name or title of the rule.",
 				MarkdownDescription: "The name or title of the rule.",
 				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 300),
+					stringvalidator.UTF8LengthBetween(1, 300),
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 				},
 			},

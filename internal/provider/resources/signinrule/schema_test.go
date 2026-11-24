@@ -5,9 +5,13 @@ package signinrule
 
 import (
 	"context"
+	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
@@ -59,5 +63,35 @@ func TestSchemaOverrides(t *testing.T) {
 	}
 	if len(id.PlanModifiers) == 0 {
 		t.Error("id is not pinned to state: it would go unknown on every plan")
+	}
+}
+
+// TestNameLengthCountsCharacters checks the limit is in characters, as the API counts it.
+// "é" is 2 bytes, so a byte-counting validator rejects a 300-character name the API accepted.
+func TestNameLengthCountsCharacters(t *testing.T) {
+	t.Parallel()
+	name, ok := Schema(context.Background()).Attributes["name"].(schema.StringAttribute)
+	if !ok {
+		t.Fatalf("name is %T, expected StringAttribute", Schema(context.Background()).Attributes["name"])
+	}
+
+	validate := func(value string) bool {
+		var failed bool
+		for _, v := range name.Validators {
+			resp := &validator.StringResponse{}
+			v.ValidateString(context.Background(), validator.StringRequest{
+				Path:        path.Root("name"),
+				ConfigValue: types.StringValue(value),
+			}, resp)
+			failed = failed || resp.Diagnostics.HasError()
+		}
+		return !failed
+	}
+
+	if !validate(strings.Repeat("é", 300)) {
+		t.Error("a 300-character name of 2-byte characters was rejected: the length is counted in bytes")
+	}
+	if validate(strings.Repeat("é", 301)) {
+		t.Error("a 301-character name was accepted: the 300-character limit is not enforced")
 	}
 }
