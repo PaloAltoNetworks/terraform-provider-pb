@@ -1,0 +1,19 @@
+internal/provider/resources/devicegroup/sweep_test.go
+  s_8477d0c88347a7::t_332b8ebe79cf1c 70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "9634927ead1747b6640ff9ee23cc75b5dad478e8",
+  "prompts": {},
+  "sessions": {
+    "s_8477d0c88347a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9c2a1df4-f1da-4d11-8b45-7450af11eb35",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+internal/provider/resources/accessanddatarule/addedfields_test.go
+  s_c967ce2b9f4d80::t_cbad3af0dbbb6d 130-156
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_c967ce2b9f4d80::t_dc49b1c4707fb7 637-638
+  s_c967ce2b9f4d80::t_02497d8d6e0023 635
+  s_c967ce2b9f4d80::t_2d64ec84499df7 660-662
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "59795e6c68aa27d47d67a12f5388b24b1867624c",
+  "prompts": {},
+  "sessions": {
+    "s_c967ce2b9f4d80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2afd1990-7a13-45c5-9ec5-e2cccd3e397f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
