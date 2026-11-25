@@ -1,0 +1,24 @@
+internal/provider/resources/securityrule/schema.go
+  s_631d13b5761d83::t_9cf963de8fe1db 23-29
+  s_631d13b5761d83::t_98bbf49ef948a1 21-22
+internal/provider/resources/securityrule/schema_test.go
+  s_631d13b5761d83::t_b1d6471208d54c 8,11
+  s_631d13b5761d83::t_3b857e0248c73c 26-66
+  s_631d13b5761d83::t_e2ecb51a9d1b49 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "454a4db335b92028ee4d5677a79f70fdbcf1f801",
+  "prompts": {},
+  "sessions": {
+    "s_631d13b5761d83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e6a7cec6-b8d8-4b4a-b53a-a477841c465a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
