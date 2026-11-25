@@ -12,18 +12,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// Plan builders for tests of a resource that plans from the server's dry run. They build the raw
-// values Terraform hands ModifyPlan and Read, without a Terraform runtime.
+// Plan builders for the raw values Terraform hands ModifyPlan and Read, without a Terraform runtime.
 
-// IsComputedAt reports whether the schema declares the attribute at path as Computed. A path the
-// schema does not describe is not Computed.
+// IsComputedAt reports whether the schema declares the attribute at path as Computed.
 func IsComputedAt(s schema.Schema, path *tftypes.AttributePath) bool {
 	attr, err := s.AttributeAtTerraformPath(context.Background(), path)
 	return err == nil && attr.IsComputed()
 }
 
-// ProposedPlan is what Terraform hands ModifyPlan on a create: the configuration, with every Computed
-// attribute the configuration left null marked unknown.
+// ProposedPlan is the plan Terraform hands ModifyPlan on a create: the config with unset Computed attributes unknown.
 func ProposedPlan(t *testing.T, s schema.Schema, config tftypes.Value) tftypes.Value {
 	t.Helper()
 
@@ -42,8 +39,7 @@ func ProposedPlan(t *testing.T, s schema.Schema, config tftypes.Value) tftypes.V
 	return plan
 }
 
-// ProposedUpdatePlan is what Terraform hands ModifyPlan on an update: the configuration, with every
-// Computed attribute the configuration left null carrying its prior-state value.
+// ProposedUpdatePlan is the plan Terraform hands ModifyPlan on an update: the config with unset Computed attributes taking their prior values.
 func ProposedUpdatePlan(t *testing.T, s schema.Schema, config, prior tftypes.Value) tftypes.Value {
 	t.Helper()
 

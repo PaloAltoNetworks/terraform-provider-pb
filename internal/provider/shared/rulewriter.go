@@ -9,13 +9,11 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// RuleWriter sends a rule's writes, dry run or not, and decodes the resolved rule every one of them
-// returns. B is the request body and R the response.
+// RuleWriter sends a rule's writes, dry run or not, and decodes the resolved rule each returns; B is the request body, R the response.
 type RuleWriter[B, R any] struct {
 	HTTP     *client.Client
 	Endpoint string
-	// ToGetShape turns a decoded write response into the shape a GET returns, so a resolved rule
-	// and a read go through the same state conversion. Nil leaves the response as decoded.
+	// ToGetShape turns a decoded write response into the GET shape; nil leaves it as decoded.
 	ToGetShape func(*R)
 }
 
@@ -29,8 +27,7 @@ func (w RuleWriter[B, R]) Update(ctx context.Context, id string, body B) (R, err
 	return w.write(ctx, "PUT", w.Endpoint+"/"+id, body)
 }
 
-// DryRunCreate asks the server to resolve a create without saving it.
-// The returned id is client.DryRunSentinelID.
+// DryRunCreate asks the server to resolve a create without saving it, returning client.DryRunSentinelID as the id.
 func (w RuleWriter[B, R]) DryRunCreate(ctx context.Context, body B) (R, error) {
 	return w.write(ctx, "POST", w.Endpoint+client.DryRunQuery, body)
 }

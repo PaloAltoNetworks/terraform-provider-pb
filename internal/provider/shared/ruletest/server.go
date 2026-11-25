@@ -1,8 +1,7 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-// Package ruletest is a fake rule server for the unit tests of a resource that plans from the
-// server's dry run. It needs no credentials, so the tests run on every pull request.
+// Package ruletest is a fake rule server for unit tests of a resource that plans from the dry run, needing no credentials.
 package ruletest
 
 import (
@@ -16,15 +15,10 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// ResolveFunc is a resource's part of the fake: it turns the request of a dry-run write into the
-// resolved rule the server would return. Server sets "id" on the result, so it need not.
+// ResolveFunc turns the request of a dry-run write into the resolved rule the server would return; Server sets its "id".
 type ResolveFunc func(request map[string]any) map[string]any
 
-// Server answers like the rule endpoints:
-//   - a GET returns Stored;
-//   - a write that is not a dry run fails the test, because planning and refreshing must not save;
-//   - a dry-run write is counted in DryRuns and answered with the resolved rule, whose id is
-//     client.DryRunSentinelID for a POST and the id in the path for a PUT.
+// Server answers a GET with Stored, fails the test on a write that is not a dry run, and counts dry runs in DryRuns.
 type Server struct {
 	*httptest.Server
 	DryRuns atomic.Int32

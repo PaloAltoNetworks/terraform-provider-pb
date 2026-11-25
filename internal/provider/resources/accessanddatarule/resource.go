@@ -162,15 +162,12 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // one update that changes nothing on the server.
 func ImportIgnores() []string { return nil }
 
-// ModifyPlan plans every value from the server's dry run (shared.DryRunRule). A configuration
-// that still holds unknown values is not sent: its computed values stay unknown,
-// and Terraform plans again during apply, when they are known.
+// ModifyPlan plans every value from the server's dry run (shared.DryRunRule).
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	r.dryRunRule().ModifyPlan(ctx, req, resp)
 }
 
-// dryRunRule is the sequencing shared with the other rules that plan from the dry run. It is built per
-// call because the client arrives in Configure.
+// dryRunRule is built per call because the client arrives in Configure.
 func (r *Resource) dryRunRule() shared.DryRunRule[gen.AccessAndDataRuleModel, Body, Response] {
 	return shared.DryRunRule[gen.AccessAndDataRuleModel, Body, Response]{
 		Label:        Label,

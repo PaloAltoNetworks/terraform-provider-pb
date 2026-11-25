@@ -18,15 +18,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// DryRunRule is the sequencing of a rule that plans from the server's dry run
-// (wiki/decisions/use-the-dry-run-for-plans.md):
-//   - ModifyPlan sends the configuration to the dry run and plans the resolved values.
-//   - ReconcileState writes state after a write, or on refresh, from the read, keeping each planned
-//     value the server confirmed it stored as promised.
-//   - Refresh dry-runs the prior state when it differs from the read, to tell a kept default from drift.
-//
-// A resource supplies only what differs per rule. M is its model, B its request body and R its
-// response; the response is in the GET shape, so a resolved rule and a read go through State alike.
+// DryRunRule is the sequencing of a rule that plans from the server's dry run; M is the model, B the request body, R the GET-shaped response.
 type DryRunRule[M, B, R any] struct {
 	// Label names the resource in diagnostics.
 	Label string
@@ -41,18 +33,12 @@ type DryRunRule[M, B, R any] struct {
 	DryRunUpdate func(ctx context.Context, id string, body B) (R, error)
 }
 
-// dryRunEnabled is true when the configuration can be sent to the server's dry run. A configuration
-// that still holds unknown values cannot be, so its computed values stay unknown until Terraform
-// plans again during apply, when they are known.
+// dryRunEnabled is false while the config holds unknown values, which stay unknown until Terraform plans again during apply.
 func (d DryRunRule[M, B, R]) dryRunEnabled(req resource.ModifyPlanRequest) bool {
 	return d.Enabled() && req.Config.Raw.IsFullyKnown()
 }
 
-// ModifyPlan sends the configuration to the server's dry run and writes the resolved values into every
-// Computed attribute the configuration left null. A destroy, and a configuration that still holds
-// unknown values, are left as proposed. The body is built from the config, not the plan: the plan
-// carries prior state for unset attributes, which would mean "keep" where a full replace means
-// "reset to the default".
+// ModifyPlan plans every Computed attribute the config leaves null from the dry run, built from the config because the plan carries prior state, which would mean "keep" instead of "reset".
 func (d DryRunRule[M, B, R]) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() || !d.dryRunEnabled(req) {
 		return
@@ -85,8 +71,7 @@ func (d DryRunRule[M, B, R]) ModifyPlan(ctx context.Context, req resource.Modify
 		id = stateID.ValueString()
 		api, err = d.DryRunUpdate(ctx, id, body)
 	}
-	// The rule was deleted outside Terraform and the plan runs without a refresh. There is nothing
-	// to resolve against; the plan stays as Terraform proposed it, as it did before the dry run.
+	// The rule was deleted outside Terraform and the plan runs without a refresh: nothing to resolve against.
 	if errors.Is(err, client.ErrNotFound) {
 		return
 	}
@@ -124,9 +109,7 @@ func (d DryRunRule[M, B, R]) ModifyPlan(ctx context.Context, req resource.Modify
 	core.MergeResolved(ctx, req.Config, &resp.Plan, raw, &resp.Diagnostics)
 }
 
-// ReconcileState writes state from the read, keeping each planned value the server confirmed it
-// stored as promised (core.Reconcile). plannedRaw is the plan after a write, or the prior state on
-// refresh; resolved is the write's response, or a dry run of the prior state.
+// ReconcileState writes state from the read via core.Reconcile; plannedRaw and resolved are the plan and write response, or on refresh the prior state and its dry run.
 func (d DryRunRule[M, B, R]) ReconcileState(ctx context.Context, plannedRaw tftypes.Value, current M, resolved, read R, state *tfsdk.State, diags *diag.Diagnostics) {
 	resolvedState := d.State(ctx, resolved, current, diags)
 	readState := d.State(ctx, read, current, diags)
@@ -151,14 +134,7 @@ func (d DryRunRule[M, B, R]) ReconcileState(ctx context.Context, plannedRaw tfty
 	state.Raw = reconciled
 }
 
-// Refresh writes state after a Read's GET. prior is the state before the refresh and read is what the
-// GET returned.
-//
-// An import starts from an id alone, with nothing to keep, and a state that already equals the read
-// needs no dry run either; both take the read. Otherwise state and read differ: either a configured
-// value the server stores differently (a default it omits), which stays, or a change made outside
-// Terraform, which shows as drift. A dry run of the prior state tells them apart. When it cannot
-// run, the read is taken with a warning.
+// Refresh writes state after a Read's GET: an import or an unchanged state takes the read, otherwise a dry run of the prior state tells a kept default from drift.
 func (d DryRunRule[M, B, R]) Refresh(ctx context.Context, id string, prior M, read R, priorState tfsdk.State, resp *resource.ReadResponse) {
 	readState := d.State(ctx, read, prior, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {

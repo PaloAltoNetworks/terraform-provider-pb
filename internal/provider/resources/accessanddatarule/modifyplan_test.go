@@ -21,9 +21,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared/ruletest"
 )
 
-// fakeServer answers like staging (captured in the plan's "Server gaps"). A dry run repeats the
-// request's applications, scope and authenticationState, renders access with mfaRequired, returns a
-// fixed resolved tracking, and keeps of dataControls only resolvedControls. A GET returns the stored rule.
+// fakeServer answers like staging (see the plan's "Server gaps"): a dry run echoes applications, scope and authenticationState and keeps of dataControls only resolvedControls.
 type fakeServer struct {
 	*ruletest.Server
 }

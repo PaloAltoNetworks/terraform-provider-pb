@@ -28,8 +28,7 @@ func ResolvedRaw(ctx context.Context, s tfsdk.Plan, model any) (tftypes.Value, d
 	return holder.Raw, diags
 }
 
-// MarkUnknown sets the value at path to unknown, whatever its type. A create plans its id this way:
-// the dry run returns a placeholder, and the real id exists only after the apply.
+// MarkUnknown sets the value at path to unknown, as a create plans its id.
 func MarkUnknown(raw tftypes.Value, path *tftypes.AttributePath) (tftypes.Value, error) {
 	return tftypes.Transform(raw, func(at *tftypes.AttributePath, value tftypes.Value) (tftypes.Value, error) {
 		if at.Equal(path) {
