@@ -32,7 +32,10 @@ The general guide to adding a resource or an attribute is in the repository's
 
 Every plan is resolved by the server. `ModifyPlan` sends the configuration with `?dryRun=true` (POST on
 create, PUT on update); the server validates the rule and returns it fully resolved, saving nothing. The
-merge and state logic is generic and lives in `internal/core/dryrun.go`; it names no field.
+merge and state logic is generic and lives in `internal/core/dryrun.go`; it names no field. The
+sequencing around it (the plan-time dry run, reconciling state after a write, the refresh-time dry run) is
+`shared.DryRunRule` in `internal/provider/shared/dryrun.go`, and the four write calls are
+`shared.RuleWriter`. This package supplies only its conversions and its `toGetShape`.
 
 - **Plan.** Every value the configuration leaves out comes from the dry run. A configured value is never
   changed. The request is built from the configuration, not the plan, so removing a line resets it.

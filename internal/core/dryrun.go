@@ -28,6 +28,17 @@ func ResolvedRaw(ctx context.Context, s tfsdk.Plan, model any) (tftypes.Value, d
 	return holder.Raw, diags
 }
 
+// MarkUnknown sets the value at path to unknown, whatever its type. A create plans its id this way:
+// the dry run returns a placeholder, and the real id exists only after the apply.
+func MarkUnknown(raw tftypes.Value, path *tftypes.AttributePath) (tftypes.Value, error) {
+	return tftypes.Transform(raw, func(at *tftypes.AttributePath, value tftypes.Value) (tftypes.Value, error) {
+		if at.Equal(path) {
+			return tftypes.NewValue(value.Type(), tftypes.UnknownValue), nil
+		}
+		return value, nil
+	})
+}
+
 // MergeResolved writes the server-resolved values into the plan.
 //
 // A Computed attribute the configuration leaves null takes the resolved value. One whose parent

@@ -10,6 +10,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
@@ -100,12 +101,12 @@ func TestReadStoresUnsetSaasListsAsNull(t *testing.T) {
 			got := refresh(t, server, imported)
 
 			for _, attr := range tt.wantNull {
-				if v := at(t, got, "applications", "saas", "specific", attr); !v.IsNull() {
+				if v := testkit.At(t, got, "applications", "saas", "specific", attr); !v.IsNull() {
 					t.Errorf("%s = %v, want null", attr, v)
 				}
 			}
 			for _, attr := range tt.wantSet {
-				if v := at(t, got, "applications", "saas", "specific", attr); !v.IsKnown() || v.IsNull() {
+				if v := testkit.At(t, got, "applications", "saas", "specific", attr); !v.IsKnown() || v.IsNull() {
 					t.Errorf("%s = %v, want the stored members", attr, v)
 				}
 			}

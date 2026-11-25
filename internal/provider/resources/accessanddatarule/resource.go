@@ -7,15 +7,13 @@ import (
 	"context"
 	"errors"
 
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 // Label names the resource in diagnostics.
@@ -79,7 +77,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 
-	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	r.dryRunRule().ReconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -100,38 +98,7 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
-	readState := StateFromAPI(ctx, read, prior, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	readRaw, diags := core.ResolvedRaw(ctx, tfsdk.Plan{Schema: resp.State.Schema, Raw: req.State.Raw}, &readState)
-	resp.Diagnostics.Append(diags...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	// An import starts from an id alone, with nothing to keep. A state that already equals the read
-	// needs no dry run either.
-	if prior.Name.IsNull() || readRaw.Equal(req.State.Raw) {
-		resp.State.Raw = readRaw
-		return
-	}
-
-	// State and read differ: either a configured value the server stores differently (a default it
-	// omits), which stays, or a change made outside Terraform, which shows as drift. A dry run of the
-	// prior state tells them apart.
-	body := BodyFromPlan(ctx, prior, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resolved, err := r.client.DryRunUpdate(ctx, id, body)
-	if err != nil {
-		resp.Diagnostics.AddWarning("Could not check the stored rule against the dry run",
-			"Values the server stores differently from how they are configured may show as changes. "+err.Error())
-		resp.State.Raw = readRaw
-		return
-	}
-	r.reconcileState(ctx, req.State.Raw, prior, resolved, read, &resp.State, &resp.Diagnostics)
+	r.dryRunRule().Refresh(ctx, id, prior, read, req.State, resp)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -162,7 +129,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
-	r.reconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	r.dryRunRule().ReconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
 }
 
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -195,39 +162,22 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // one update that changes nothing on the server.
 func ImportIgnores() []string { return nil }
 
-// ModifyPlan plans every value from the server's dry run (plan.go). A configuration
+// ModifyPlan plans every value from the server's dry run (shared.DryRunRule). A configuration
 // that still holds unknown values is not sent: its computed values stay unknown,
 // and Terraform plans again during apply, when they are known.
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	if req.Plan.Raw.IsNull() || !r.dryRunEnabled(req) {
-		return
-	}
-	r.resolvePlanWithDryRun(ctx, req, resp)
+	r.dryRunRule().ModifyPlan(ctx, req, resp)
 }
 
-// reconcileState writes state from the read, keeping each planned value the server confirmed it
-// stored as promised (core.Reconcile). planned is the plan after a write, or the prior state on
-// refresh; resolved is the write's response, or a dry run of the prior state.
-func (r *Resource) reconcileState(ctx context.Context, plannedRaw tftypes.Value, current gen.AccessAndDataRuleModel, resolved, read Response, state *tfsdk.State, diags *diag.Diagnostics) {
-	resolvedState := StateFromAPI(ctx, resolved, current, diags)
-	readState := StateFromAPI(ctx, read, current, diags)
-	if diags.HasError() {
-		return
+// dryRunRule is the sequencing shared with the other rules that plan from the dry run. It is built per
+// call because the client arrives in Configure.
+func (r *Resource) dryRunRule() shared.DryRunRule[gen.AccessAndDataRuleModel, Body, Response] {
+	return shared.DryRunRule[gen.AccessAndDataRuleModel, Body, Response]{
+		Label:        Label,
+		Enabled:      func() bool { return r.client.http != nil },
+		Body:         BodyFromPlan,
+		State:        StateFromAPI,
+		DryRunCreate: r.client.DryRunCreate,
+		DryRunUpdate: r.client.DryRunUpdate,
 	}
-
-	holder := tfsdk.Plan{Schema: state.Schema, Raw: plannedRaw}
-	resolvedRaw, d := core.ResolvedRaw(ctx, holder, &resolvedState)
-	diags.Append(d...)
-	readRaw, d := core.ResolvedRaw(ctx, holder, &readState)
-	diags.Append(d...)
-	if diags.HasError() {
-		return
-	}
-
-	reconciled, err := core.Reconcile(plannedRaw, resolvedRaw, readRaw)
-	if err != nil {
-		diags.AddError("Could not reconcile the stored rule with the plan", err.Error())
-		return
-	}
-	state.Raw = reconciled
 }
