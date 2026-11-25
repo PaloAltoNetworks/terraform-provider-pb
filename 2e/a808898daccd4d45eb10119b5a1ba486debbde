@@ -1,0 +1,47 @@
+internal/provider/resources/accessanddatarule/README.md
+  s_1e882dd925a54e::t_72c3a5e5c433ee 35-38
+internal/provider/resources/accessanddatarule/read_test.go
+  s_1e882dd925a54e::t_600c803a406939 60,87,102,137
+  s_1e882dd925a54e::t_a222151b582ac3 17,105,121,140
+internal/provider/resources/accessanddatarule/modifyplan_test.go
+  s_1e882dd925a54e::t_a222151b582ac3 18,21
+  s_1e882dd925a54e::t_600c803a406939 26,28,33,60-61,63-64,76-77,107,111,126,130,133,150,152-154,168,191,194,210,236,250,254,269-271,274,302-303,310,332,335,354,357-358
+  s_1e882dd925a54e::t_299266ffb7071f 68
+internal/provider/client/decode.go
+  s_1e882dd925a54e::t_474afdaa21ef07 17-20
+internal/provider/resources/accessanddatarule/client.go
+  s_1e882dd925a54e::t_36e44360052452 10,15,22-26,30,48,59,64
+internal/provider/shared/ruletest/server.go
+  s_1e882dd925a54e::t_299266ffb7071f 81-82
+  s_1e882dd925a54e::t_2c173499ea275b 1-80
+internal/provider/resources/accessanddatarule/emptysaaslists_test.go
+  s_1e882dd925a54e::t_a222151b582ac3 13,104,109
+internal/core/dryrun.go
+  s_1e882dd925a54e::t_474afdaa21ef07 31-41
+internal/provider/shared/dryrun.go
+  s_1e882dd925a54e::t_57688d57999b2e 1-196
+internal/provider/shared/rulewriter.go
+  s_1e882dd925a54e::t_57688d57999b2e 1-56
+internal/provider/resources/accessanddatarule/resource.go
+  s_1e882dd925a54e::t_36e44360052452 16,80,101,132,165,169,172-181
+internal/core/dryrun_test.go
+  s_1e882dd925a54e::t_72c3a5e5c433ee 325-356
+internal/core/testkit/plan.go
+  s_1e882dd925a54e::t_2c173499ea275b 1-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2ea808898daccd4d45eb10119b5a1ba486debbde",
+  "prompts": {},
+  "sessions": {
+    "s_1e882dd925a54e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d1f3a15d-b406-4cb7-bb15-03a2979d3e10",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
