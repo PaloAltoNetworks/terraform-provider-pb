@@ -23861,9 +23861,6 @@
                               "name": "force_reauthentication",
                               "bool": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": true
-                                },
                                 "description": "Whether to force re-authentication with the IdP rather than using an existing session."
                               }
                             },
@@ -23871,9 +23868,6 @@
                               "name": "incognito",
                               "bool": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": true
-                                },
                                 "description": "Whether to perform IdP authentication in an isolated browser session."
                               }
                             },
@@ -23881,9 +23875,6 @@
                               "name": "profile_source",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": "useConfiguredAuthProfile"
-                                },
                                 "description": "Whether to use the configured authentication profile or specify a custom one.",
                                 "validators": [
                                   {
@@ -23954,9 +23945,6 @@
                               "name": "max_failed_attempts",
                               "int64": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": 5
-                                },
                                 "description": "Maximum failed PIN attempts before the user is locked out. Use 0 for unlimited.",
                                 "validators": [
                                   {
@@ -23976,9 +23964,6 @@
                               "name": "min_length",
                               "int64": {
                                 "computed_optional_required": "computed_optional",
-                                "default": {
-                                  "static": 6
-                                },
                                 "description": "Required PIN length.",
                                 "validators": [
                                   {
@@ -26374,9 +26359,6 @@
                         "name": "mode",
                         "string": {
                           "computed_optional_required": "computed_optional",
-                          "default": {
-                            "static": "deviceTrustStore"
-                          },
                           "description": "Which certificate store the browser uses to validate TLS/SSL certificates.",
                           "validators": [
                             {

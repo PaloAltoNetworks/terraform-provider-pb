@@ -29,4 +29,10 @@ The mechanics:
 - After `terraform import`, a configured default the server omits shows one update that changes nothing.
 - A gap between the dry run and GET is a server bug. The provider covers it with a named, temporary method instead of field knowledge.
 
-`pb_access_and_data_rule` uses this first; see its README. Security and customization rules follow. Sign-in rules wait for the server to add the dry run.
+## Which rules use it
+- `pb_access_and_data_rule`: first, see its README for the mechanics.
+- `pb_security_rule`: see its README for what differs (no gap methods, no schema defaults).
+- `pb_customization_rule`: follows.
+- Sign-in rules wait for the server to add the dry run.
+
+A schema default the spec pairs with `required` is stripped too. The server rejects the omission, so the plan fails with the server's message instead of the provider filling the value in (`pb_security_rule`'s `trusted_certificate_authorities.mode`, `pb_access_and_data_rule`'s `access.user_prompt.mode` and `file_size_limit.unit`).

@@ -179,12 +179,9 @@ func TestAccSecurityRule_disappears(t *testing.T) {
 	})
 }
 
-// Dotted paths, so a nested control reads as one string. tfjsonpath.New takes
-// a single key, not a path.
-// allow_save_as_pdf carries a spec default of true that the API honours only
-// under action=allowSpecific. strip_unreliable_defaults.py removes it; without
-// that this configuration plans true, reads back nothing, and the apply fails
-// with "was cty.True, but now null".
+// allow_save_as_pdf has a spec default of true that the API honours only under
+// action=allowSpecific. The schema carries no default, so the dry run plans what
+// the server stores under allowAny: nothing.
 func TestAccSecurityRule_allowAnyPrinters(t *testing.T) {
 	name := acctest.RandName()
 
@@ -302,12 +299,16 @@ func TestAccSecurityRule_unlimitedDesktopDeviceType(t *testing.T) {
 // Dotted paths, so a nested control reads as one string. tfjsonpath.New takes
 // a single key, not a path.
 func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
+	return statecheck.ExpectKnownValue(address, jsonPath(attribute), want)
+}
+
+func jsonPath(attribute string) tfjsonpath.Path {
 	parts := strings.Split(attribute, ".")
 	path := tfjsonpath.New(parts[0])
 	for _, part := range parts[1:] {
 		path = path.AtMapKey(part)
 	}
-	return statecheck.ExpectKnownValue(address, path, want)
+	return path
 }
 
 // captureID records the id from state so a later step can reach the object
@@ -391,12 +392,13 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 	// Flip a control the configuration pins. PUT is a full replacement, so the
 	// rest of the body has to go back as it was.
 	got.Controls.Cast.Action = "allow"
-	return api.Update(ctx, id, securityrule.Body{
+	_, err = api.Update(ctx, id, securityrule.Body{
 		Name:        got.Name,
 		Mode:        got.Mode,
 		Description: got.Description,
 		Controls:    got.Controls,
 	})
+	return err
 }
 
 func configBasic(name string) string {
