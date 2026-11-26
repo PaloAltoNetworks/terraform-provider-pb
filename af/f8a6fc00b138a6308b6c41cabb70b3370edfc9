@@ -1,0 +1,14 @@
+internal/provider/resources/accessanddatarule/normalized_test.go
+  h_01ae12f2708ecd 1-154
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "aff8a6fc00b138a6308b6c41cabb70b3370edfc9",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
