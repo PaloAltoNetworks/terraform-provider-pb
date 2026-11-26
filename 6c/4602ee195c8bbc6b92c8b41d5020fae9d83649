@@ -1,0 +1,19 @@
+internal/provider/shared/ruletest/server.go
+  s_2e955a7290b295::t_d3a70d16942ffb 18,66-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6c4602ee195c8bbc6b92c8b41d5020fae9d83649",
+  "prompts": {},
+  "sessions": {
+    "s_2e955a7290b295": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3045fa96-2874-440b-9620-4b5a17e1dcdd",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
