@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 )
 
@@ -56,7 +57,7 @@ func refresh(t *testing.T, server *fakeServer, prior gen.AccessAndDataRuleModel)
 	t.Helper()
 	ctx := context.Background()
 	s := Schema(ctx)
-	priorRaw := rawFrom(t, s, prior)
+	priorRaw := testkit.RawFrom(t, s, prior)
 
 	resp := resource.ReadResponse{State: tfsdk.State{Schema: s, Raw: priorRaw}}
 	server.resource().Read(ctx, resource.ReadRequest{State: tfsdk.State{Schema: s, Raw: priorRaw}}, &resp)
@@ -83,7 +84,7 @@ func TestReadMakesNoDryRunWhenStateEqualsTheRead(t *testing.T) {
 
 	refresh(t, server, priorState(t, stored, nil))
 
-	if n := server.dryRuns.Load(); n != 0 {
+	if n := server.DryRuns.Load(); n != 0 {
 		t.Errorf("dry runs = %d, want none", n)
 	}
 }
@@ -98,10 +99,10 @@ func TestReadKeepsAConfiguredDefaultTheServerOmits(t *testing.T) {
 
 	got := refresh(t, server, priorState(t, stored, clipboardWithInactiveOut()))
 
-	if n := server.dryRuns.Load(); n != 1 {
+	if n := server.DryRuns.Load(); n != 1 {
 		t.Errorf("dry runs = %d, want one to tell a kept default from drift", n)
 	}
-	if active := at(t, got, "data_controls", "clipboard", "data_out", "active"); !active.Equal(tftypes.NewValue(tftypes.Bool, false)) {
+	if active := testkit.At(t, got, "data_controls", "clipboard", "data_out", "active"); !active.Equal(tftypes.NewValue(tftypes.Bool, false)) {
 		t.Errorf("data_out.active = %v, want the configured false kept", active)
 	}
 }
@@ -117,7 +118,7 @@ func TestReadShowsDriftInAKeptDefault(t *testing.T) {
 
 	got := refresh(t, server, priorState(t, stored, clipboardWithInactiveOut()))
 
-	if active := at(t, got, "data_controls", "clipboard", "data_out", "active"); !active.Equal(tftypes.NewValue(tftypes.Bool, true)) {
+	if active := testkit.At(t, got, "data_controls", "clipboard", "data_out", "active"); !active.Equal(tftypes.NewValue(tftypes.Bool, true)) {
 		t.Errorf("data_out.active = %v, want true: someone enabled it outside Terraform", active)
 	}
 }
@@ -133,10 +134,10 @@ func TestReadAfterImportTakesTheRead(t *testing.T) {
 
 	got := refresh(t, server, imported)
 
-	if n := server.dryRuns.Load(); n != 0 {
+	if n := server.DryRuns.Load(); n != 0 {
 		t.Errorf("dry runs = %d, want none: an import has nothing to keep", n)
 	}
-	if name := at(t, got, "name"); !name.Equal(tftypes.NewValue(tftypes.String, "example")) {
+	if name := testkit.At(t, got, "name"); !name.Equal(tftypes.NewValue(tftypes.String, "example")) {
 		t.Errorf("name = %v, want the read", name)
 	}
 }

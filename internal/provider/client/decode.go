@@ -14,6 +14,9 @@ type IDResponse struct {
 // DryRunSentinelID is the id a dry-run POST returns, since no real id exists yet.
 const DryRunSentinelID = "<computed>"
 
+// DryRunQuery turns a rule POST or PUT into a dry run that returns the resolved rule without saving it.
+const DryRunQuery = "?dryRun=true"
+
 // Decode unmarshals a response body, unwrapping the {data: ...} envelope some
 // endpoints use and others do not.
 func Decode(raw []byte, into any) error {

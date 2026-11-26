@@ -322,3 +322,35 @@ func TestReconcileKeepsAWrittenSetTheServerNormalised(t *testing.T) {
 		})
 	}
 }
+
+func TestMarkUnknownMarksOnlyTheValueAtThePath(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	s := dryRunSchema()
+	raw := tftypes.NewValue(s.Type().TerraformType(ctx), map[string]tftypes.Value{
+		"id":       tftypes.NewValue(tftypes.String, "<computed>"),
+		"name":     tftypes.NewValue(tftypes.String, "example"),
+		"note":     tftypes.NewValue(tftypes.String, nil),
+		"tracking": tftypes.NewValue(s.Attributes["tracking"].GetType().TerraformType(ctx), nil),
+	})
+
+	got, err := core.MarkUnknown(raw, tftypes.NewAttributePath().WithAttributeName("id"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var attrs map[string]tftypes.Value
+	if err := got.As(&attrs); err != nil {
+		t.Fatal(err)
+	}
+	if attrs["id"].IsKnown() {
+		t.Errorf("id = %v, want unknown", attrs["id"])
+	}
+	if !attrs["name"].Equal(tftypes.NewValue(tftypes.String, "example")) {
+		t.Errorf("name = %v, want it untouched", attrs["name"])
+	}
+	if !attrs["note"].IsNull() || !attrs["tracking"].IsNull() {
+		t.Errorf("note = %v and tracking = %v, want them untouched", attrs["note"], attrs["tracking"])
+	}
+}
