@@ -1,0 +1,14 @@
+.changes/unreleased/bug-20261126-092000.yaml
+  h_01ae12f2708ecd 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4adb52600b4235e431d0189baea6a27182deae1d",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
