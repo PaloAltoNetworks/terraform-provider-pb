@@ -1,0 +1,18 @@
+.changes/unreleased/bug-20261126-200000.yaml
+  h_01ae12f2708ecd 1-3
+internal/provider/resources/policypositions/README.md
+  h_01ae12f2708ecd 93-98,108-113,115-116
+internal/provider/resources/policypositions/moves.go
+  h_01ae12f2708ecd 6-9,180,183-220,222,224,226-230,232-233,235-238,240,252-278
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7107e80a9c5fdf6aaa5e76d2024b8021fabe4e5f",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
