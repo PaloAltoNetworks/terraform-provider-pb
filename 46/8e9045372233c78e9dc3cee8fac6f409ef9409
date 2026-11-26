@@ -1,0 +1,19 @@
+internal/core/testkit/plan.go
+  s_2e955a7290b295::t_7e2692d1eaac5c 17-18,31,50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "468e9045372233c78e9dc3cee8fac6f409ef9409",
+  "prompts": {},
+  "sessions": {
+    "s_2e955a7290b295": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3045fa96-2874-440b-9620-4b5a17e1dcdd",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
