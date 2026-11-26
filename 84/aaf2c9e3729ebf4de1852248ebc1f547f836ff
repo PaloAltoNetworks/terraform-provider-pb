@@ -1,0 +1,55 @@
+internal/provider/resources/securityrule/read_test.go
+  s_cad4b9ca722ad9::t_f2ad9c9a78a5ba 1-132
+internal/provider/resources/securityrule/validations.go
+  s_cad4b9ca722ad9::t_841191e22ff49a 166
+internal/provider/resources/securityrule/resource.go
+  s_cad4b9ca722ad9::t_8a43e800fba251 16,68,74,76,80,84-85,90-91,101,120-121,126,132,163,165-166,168-176
+wiki/decisions/use-the-dry-run-for-plans.md
+  s_cad4b9ca722ad9::t_6545786bf884e3 32-38
+internal/provider/resources/securityrule/resolved_test.go
+  s_cad4b9ca722ad9::t_5a2b224469ea9a 14,65
+  s_cad4b9ca722ad9::t_26ed5e26b70eb1 1-13,15-64,66-72
+internal/provider/resources/securityrule/modifyplan_test.go
+  s_cad4b9ca722ad9::t_c2af883e9178f4 36,158-159,163,166,170-171
+  s_cad4b9ca722ad9::t_8436c146459231 1-35,37-157,160-162,164-165,167-169,172-312
+internal/provider/resources/securityrule/dryrun_test.go
+  s_cad4b9ca722ad9::t_c2af883e9178f4 63-67,91
+  s_cad4b9ca722ad9::t_ed22274c1d8c5c 1-62,68-90,92-159
+.changes/unreleased/enhancement-20261126-225443.yaml
+  s_cad4b9ca722ad9::t_d6dcd7e3ed7415 1,3
+  s_cad4b9ca722ad9::t_b512a887573e1b 2
+internal/provider/resources/securityrule/README.md
+  s_cad4b9ca722ad9::t_9c09236fdba5eb 16,18,23-25,32-53,59-62,71-72,118,122-124
+  s_cad4b9ca722ad9::t_b512a887573e1b 54-58
+  s_cad4b9ca722ad9::t_8db15d8d895e9b 109-111
+.changes/unreleased/breaking-20261126-225443.yaml
+  s_cad4b9ca722ad9::t_d6dcd7e3ed7415 1-3
+internal/provider/resources/securityrule/types.go
+  s_cad4b9ca722ad9::t_731a83cd305004 37
+scripts/transforms/strip_unreliable_defaults.py
+  s_cad4b9ca722ad9::t_decd0e819c93d3 25,33
+  s_cad4b9ca722ad9::t_bc7f9fd1c55dc9 32
+internal/provider/resources/securityrule/client.go
+  s_cad4b9ca722ad9::t_3327ba1528713a 10,15,22-31,43-45,52-62
+internal/provider/resources/securityrule/body.go
+  s_cad4b9ca722ad9::t_1109b48144a03c 17-18
+internal/provider/resources/securityrule/resource_test.go
+  s_cad4b9ca722ad9::t_f64becb265fcf3 182-184,302-305,311
+  s_cad4b9ca722ad9::t_1582e7e438924b 395,401
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "84aaf2c9e3729ebf4de1852248ebc1f547f836ff",
+  "prompts": {},
+  "sessions": {
+    "s_cad4b9ca722ad9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "693b8bdf-6df3-4d01-8c14-d4b7f686f755",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}
