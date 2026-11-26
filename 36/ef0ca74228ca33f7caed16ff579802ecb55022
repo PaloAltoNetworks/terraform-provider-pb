@@ -1,0 +1,14 @@
+internal/provider/resources/accessanddatarule/generateconfig_test.go
+  h_01ae12f2708ecd 1-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "36ef0ca74228ca33f7caed16ff579802ecb55022",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
