@@ -75,6 +75,8 @@ func TestStringLimitsMatchAPI(t *testing.T) {
 		{"access.enforce_redirect_dialog_text.description", 5000},
 		{"access.open_in_prisma_browser.custom_dialog_text.description", 5000},
 		{"data_controls.print.custom_dialog_text.description", 360},
+		{"data_controls.clipboard.data_out.custom_dialog_text.title", 80},
+		{"access.custom_dialog_text.title", 80},
 	}
 	for _, c := range cases {
 		t.Run(c.path, func(t *testing.T) {
@@ -89,6 +91,7 @@ func TestStringLimitsMatchAPI(t *testing.T) {
 	}
 }
 
+// TestCustomExtensionsLimitMatchesAPI pins the longest custom_extensions list the public API accepts.
 func TestCustomExtensionsLimitMatchesAPI(t *testing.T) {
 	t.Parallel()
 	s := Schema(context.Background())
