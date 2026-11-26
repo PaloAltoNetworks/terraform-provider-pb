@@ -14,8 +14,8 @@ import (
 
 // Plan builders for the raw values Terraform hands ModifyPlan and Read, without a Terraform runtime.
 
-// IsComputedAt reports whether the schema declares the attribute at path as Computed.
-func IsComputedAt(s schema.Schema, path *tftypes.AttributePath) bool {
+// isComputedAt reports whether the schema declares the attribute at path as Computed.
+func isComputedAt(s schema.Schema, path *tftypes.AttributePath) bool {
 	attr, err := s.AttributeAtTerraformPath(context.Background(), path)
 	return err == nil && attr.IsComputed()
 }
@@ -28,7 +28,7 @@ func ProposedPlan(t *testing.T, s schema.Schema, config tftypes.Value) tftypes.V
 		if len(path.Steps()) == 0 || !value.IsNull() {
 			return value, nil
 		}
-		if !IsComputedAt(s, path) {
+		if !isComputedAt(s, path) {
 			return value, nil
 		}
 		return tftypes.NewValue(value.Type(), tftypes.UnknownValue), nil
@@ -47,7 +47,7 @@ func ProposedUpdatePlan(t *testing.T, s schema.Schema, config, prior tftypes.Val
 		if len(path.Steps()) == 0 || !value.IsNull() {
 			return value, nil
 		}
-		if !IsComputedAt(s, path) {
+		if !isComputedAt(s, path) {
 			return value, nil
 		}
 		if before, _, err := tftypes.WalkAttributePath(prior, path); err == nil {
