@@ -15,7 +15,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-// ResolveFunc turns the request of a dry-run write into the resolved rule the server would return; Server sets its "id".
+// ResolveFunc turns the request of a dry-run write into the resolved rule the server would return; Server sets its "id", and a nil result is treated as an empty rule.
 type ResolveFunc func(request map[string]any) map[string]any
 
 // Server answers a GET with Stored, fails the test on a write that is not a dry run, and counts dry runs in DryRuns.
@@ -63,6 +63,9 @@ func New(t *testing.T, stored string, resolve ResolveFunc) *Server {
 			id = r.URL.Path[strings.LastIndex(r.URL.Path, "/")+1:]
 		}
 		resolved := resolve(request)
+		if resolved == nil {
+			resolved = map[string]any{}
+		}
 		resolved["id"] = id
 
 		w.WriteHeader(http.StatusOK)
