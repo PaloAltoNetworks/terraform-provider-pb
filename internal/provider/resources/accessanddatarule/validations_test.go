@@ -153,6 +153,11 @@ func TestValidateTenantConditions(t *testing.T) {
 	ctx := context.Background()
 	appTypes := gen.ApplicationsValue{}.AttributeTypes(ctx)
 	tcTypes := gen.TenantConditionsValue{}.AttributeTypes(ctx)
+	appsType, ok := tcTypes["apps"].(types.MapType)
+	if !ok {
+		t.Fatalf("apps is %T, not a map", tcTypes["apps"])
+	}
+	appConditionType := appsType.ElemType
 
 	applicationsWith := func(tenantConditions attr.Value) basetypes.ObjectValue {
 		return objectWith(t, appTypes, map[string]attr.Value{"tenant_conditions": tenantConditions})
@@ -173,6 +178,26 @@ func TestValidateTenantConditions(t *testing.T) {
 			tenantConditions: objectWith(t, tcTypes, map[string]attr.Value{
 				"google": unknownOf(t, tcTypes["google"]),
 			}),
+		},
+		"only apps configured": {
+			tenantConditions: objectWith(t, tcTypes, map[string]attr.Value{
+				"apps": types.MapValueMust(appConditionType, map[string]attr.Value{
+					"zoom": gen.NewAppsValueMust(gen.AppsValue{}.AttributeTypes(ctx), map[string]attr.Value{
+						"domains": types.ListValueMust(types.StringType, []attr.Value{types.StringValue("corp.zoom.us")}),
+					}),
+				}),
+			}),
+		},
+		"apps unknown": {
+			tenantConditions: objectWith(t, tcTypes, map[string]attr.Value{
+				"apps": unknownOf(t, tcTypes["apps"]),
+			}),
+		},
+		"apps empty": {
+			tenantConditions: objectWith(t, tcTypes, map[string]attr.Value{
+				"apps": types.MapValueMust(appConditionType, map[string]attr.Value{}),
+			}),
+			wantErrors: 1,
 		},
 	}
 

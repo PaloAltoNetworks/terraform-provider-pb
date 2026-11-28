@@ -5,6 +5,7 @@ package accessanddatarule
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -154,16 +155,17 @@ func TestBodyFromPlan(t *testing.T) {
 			}`,
 		},
 		{
-			// The read-only dlpProfile must never be sent back.
+			// The read-only profile must never be sent back.
 			name: "dlp profile is sent as the id alone",
 			plan: func(t *testing.T) gen.AccessAndDataRuleModel {
 				return planFor(t, planParts{
 					applications: &ApplicationsAPI{Saas: &SaasAPI{AccessMode: "any"}},
 					access:       &Access{Action: "allow"},
 					tracking:     &Tracking{LogLevel: "off"},
-					dataControls: &DataControls{
-						DlpProfileId: ptr("11995009"),
-						DlpProfile:   &DlpProfileRef{Id: "11995009", Name: "Healthcare"},
+					dlp: &Dlp{
+						ProfileId:           ptr("11995009"),
+						Profile:             &DlpProfileRef{Id: "11995009", Name: "Healthcare"},
+						DetectionConfidence: ptr("strict"),
 					},
 				})
 			},
@@ -172,7 +174,7 @@ func TestBodyFromPlan(t *testing.T) {
 			  "mode": "active",
 			  "applications": {"saas": {"accessMode": "any"}},
 			  "access": {"action": "allow"},
-			  "dataControls": {"dlpProfileId": "11995009"},
+			  "dlp": {"profileId": "11995009", "detectionConfidence": "strict"},
 			  "tracking": {"logLevel": "off"}
 			}`,
 		},
@@ -300,6 +302,7 @@ type planParts struct {
 	tracking      *Tracking
 	dataControls  *DataControls
 	loginControls *LoginControls
+	dlp           *Dlp
 	scope         *shared.ScopeAPI
 }
 
@@ -322,6 +325,7 @@ func planFor(t *testing.T, parts planParts) gen.AccessAndDataRuleModel {
 		DataControls:        dataControlsState(ctx, parts.dataControls, &diags),
 		LoginControls:       loginControlsState(ctx, parts.loginControls, &diags),
 		Tracking:            trackingState(ctx, parts.tracking, &diags),
+		Dlp:                 dlpState(ctx, parts.dlp, &diags),
 	}
 
 	if parts.scope != nil {
@@ -332,4 +336,72 @@ func planFor(t *testing.T, parts planParts) gen.AccessAndDataRuleModel {
 		t.Fatalf("building the plan: %v", diags.Errors())
 	}
 	return plan
+}
+
+// The attributes added with the November 2026 spec, through a read and back
+// into a write: a GET decoded into state, that state planned unchanged, and the
+// request it produces.
+func TestReadThenWriteNewAttributes(t *testing.T) {
+	t.Parallel()
+
+	const read = `{
+	  "id": "0RL01",
+	  "name": "example",
+	  "mode": "active",
+	  "applications": {
+	    "saas": {"accessMode": "any"},
+	    "tenantConditions": {
+	      "openai": {"planTypes": ["team"], "structures": ["workspace"]},
+	      "apps": {"zoom": {"domains": ["corp.zoom.us"]}}
+	    }
+	  },
+	  "access": {"action": "allow"},
+	  "dataControls": {
+	    "webUserInteraction": {"action": "enable", "selectors": [{"name": "pay", "selector": "#pay", "action": "mask"}]},
+	    "customHttpHeader": {"mode": "custom", "customHeaderName": "X-Corp", "customHeaderValue": "1"},
+	    "userAgent": {"mode": "custom", "additionalComponent": "Corp/1.0"}
+	  },
+	  "dlp": {"profile": {"id": "11995009", "name": "Healthcare"}, "detectionConfidence": "strict"},
+	  "tracking": {"logLevel": "off"}
+	}`
+
+	var api Response
+	if err := json.Unmarshal([]byte(read), &api); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
+
+	var diags diag.Diagnostics
+	state := StateFromAPI(context.Background(), api, gen.AccessAndDataRuleModel{}, &diags)
+	body := BodyFromPlan(context.Background(), state, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	testkit.AssertBodyJSON(t, body, `{
+	  "name": "example",
+	  "mode": "active",
+	  "authenticationState": "authenticated",
+	  "scope": {
+	    "users": {"isAny": false},
+	    "deviceGroups": {"isAny": false},
+	    "publicIps": {"isAny": false},
+	    "privateIps": {"isAny": false},
+	    "locations": {"isAny": false}
+	  },
+	  "applications": {
+	    "saas": {"accessMode": "any"},
+	    "tenantConditions": {
+	      "openai": {"planTypes": ["team"], "structures": ["workspace"]},
+	      "apps": {"zoom": {"domains": ["corp.zoom.us"]}}
+	    }
+	  },
+	  "access": {"action": "allow"},
+	  "dataControls": {
+	    "webUserInteraction": {"action": "enable", "selectors": [{"name": "pay", "selector": "#pay", "action": "mask"}]},
+	    "customHttpHeader": {"mode": "custom", "customHeaderName": "X-Corp", "customHeaderValue": "1"},
+	    "userAgent": {"mode": "custom", "additionalComponent": "Corp/1.0"}
+	  },
+	  "dlp": {"profileId": "11995009", "detectionConfidence": "strict"},
+	  "tracking": {"logLevel": "off"}
+	}`)
 }

@@ -26,7 +26,7 @@ export PATH="$HOME/go/bin:$PATH"
 # number each step prints is derived from a running counter, so steps never need
 # renumbering by hand. A mismatch between TOTAL_STEPS and the number of step()
 # calls is caught at the end.
-TOTAL_STEPS=21
+TOTAL_STEPS=22
 STEP=0
 step() {
   STEP=$((STEP + 1))
@@ -45,16 +45,20 @@ step "yaml → json…"
 [ -d "$TMP/v" ] || python3 -m venv "$TMP/v"
 "$TMP/v/bin/pip" -q install pyyaml >/dev/null 2>&1 || true
 PY="$TMP/v/bin/python"
-"$PY" -c "import yaml,json; json.dump(yaml.safe_load(open('$SPEC')), open('$TMP/spec.json','w'))"
+"$PY" "$TRANSFORMS/yaml_to_json.py" "$SPEC" "$TMP/spec.json"
 
 # Steps 2-8 clone the spec into $TMP; apispec.yml itself is never written to.
+
+step "make user group userIds optional…"
+# The spec requires userIds on create; the API does not.
+"$PY" "$TRANSFORMS/optionalize_user_group_user_ids.py" "$TMP/spec.json" "$TMP/spec-ug.json"
 
 step "mark the shared id/address arrays as sets…"
 # These hold unique identifiers and the server sorts what it returns. A
 # Terraform list is ordered, so that reordering fails the apply and never
 # converges on refresh; a set has no order. Marked before the allOf flattening
 # so one mark per schema covers every $ref to it.
-"$PY" "$TRANSFORMS/unordered_arrays_as_sets.py" "$TMP/spec.json" "$TMP/spec-sets.json"
+"$PY" "$TRANSFORMS/unordered_arrays_as_sets.py" "$TMP/spec-ug.json" "$TMP/spec-sets.json"
 
 step "flatten allOf (codegen-prep)…"
 "$PY" "$TRANSFORMS/flatten_allof.py" "$TMP/spec-sets.json" "$TMP/spec-flat.json"

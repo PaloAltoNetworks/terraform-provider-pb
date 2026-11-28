@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -87,7 +88,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Main body text.",
 								MarkdownDescription: "Main body text.",
 								Validators: []validator.String{
-									stringvalidator.UTF8LengthAtMost(360),
+									stringvalidator.UTF8LengthAtMost(5000),
 								},
 							},
 							"external_link": schema.SingleNestedAttribute{
@@ -137,8 +138,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						},
 						Optional:            true,
 						Computed:            true,
-						Description:         "Custom dialog text shown to the user.",
-						MarkdownDescription: "Custom dialog text shown to the user.",
+						Description:         "Custom dialog text shown to the user on access-rule dialogs.",
+						MarkdownDescription: "Custom dialog text shown to the user on access-rule dialogs.",
 					},
 					"custom_label": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -259,7 +260,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Main body text.",
 								MarkdownDescription: "Main body text.",
 								Validators: []validator.String{
-									stringvalidator.UTF8LengthAtMost(360),
+									stringvalidator.UTF8LengthAtMost(5000),
 								},
 							},
 							"external_link": schema.SingleNestedAttribute{
@@ -309,8 +310,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						},
 						Optional:            true,
 						Computed:            true,
-						Description:         "Custom dialog text shown to the user.",
-						MarkdownDescription: "Custom dialog text shown to the user.",
+						Description:         "Custom dialog text shown to the user on access-rule dialogs.",
+						MarkdownDescription: "Custom dialog text shown to the user on access-rule dialogs.",
 					},
 					"mfa_required": schema.BoolAttribute{
 						Optional:            true,
@@ -334,7 +335,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Main body text.",
 										MarkdownDescription: "Main body text.",
 										Validators: []validator.String{
-											stringvalidator.UTF8LengthAtMost(360),
+											stringvalidator.UTF8LengthAtMost(5000),
 										},
 									},
 									"external_link": schema.SingleNestedAttribute{
@@ -384,8 +385,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 								Optional:            true,
 								Computed:            true,
-								Description:         "Custom dialog text shown to the user.",
-								MarkdownDescription: "Custom dialog text shown to the user.",
+								Description:         "Custom dialog text shown to the user on access-rule dialogs.",
+								MarkdownDescription: "Custom dialog text shown to the user on access-rule dialogs.",
 							},
 							"redirect_to_prisma_browser": schema.BoolAttribute{
 								Optional:            true,
@@ -771,6 +772,35 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 					"tenant_conditions": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
+							"apps": schema.MapNestedAttribute{
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"domains": schema.ListAttribute{
+											ElementType:         types.StringType,
+											Optional:            true,
+											Computed:            true,
+											Description:         "List of allowed domains for this application",
+											MarkdownDescription: "List of allowed domains for this application",
+											Validators: []validator.List{
+												listvalidator.SizeBetween(1, 100),
+												listvalidator.UniqueValues(),
+											},
+										},
+									},
+									CustomType: AppsType{
+										ObjectType: types.ObjectType{
+											AttrTypes: AppsValue{}.AttributeTypes(ctx),
+										},
+									},
+								},
+								Optional:            true,
+								Computed:            true,
+								Description:         "Tenant restrictions keyed by application name (for example `panopto`, `zoom`). Open-ended, so supporting a new application does not change this contract.<br><br>Application names must be 1 to 128 characters of lowercase letters, digits, hyphens, underscores or dots. OpenAPI cannot constrain the keys of an open map, so a name breaking these rules is rejected with a 400 rather than by the schema.<br><br>Across all applications a rule accepts at most 1000 domains in total.",
+								MarkdownDescription: "Tenant restrictions keyed by application name (for example `panopto`, `zoom`). Open-ended, so supporting a new application does not change this contract.<br><br>Application names must be 1 to 128 characters of lowercase letters, digits, hyphens, underscores or dots. OpenAPI cannot constrain the keys of an open map, so a name breaking these rules is rejected with a 400 rather than by the schema.<br><br>Across all applications a rule accepts at most 1000 domains in total.",
+								Validators: []validator.Map{
+									mapvalidator.SizeBetween(1, 1000),
+								},
+							},
 							"aws": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
 									"account_ids": schema.ListAttribute{
@@ -960,6 +990,28 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 											listvalidator.UniqueValues(),
 										},
 									},
+									"plan_types": schema.ListAttribute{
+										ElementType:         types.StringType,
+										Optional:            true,
+										Computed:            true,
+										Description:         "List of allowed OpenAI subscription plan types (e.g., free, plus, team, business)",
+										MarkdownDescription: "List of allowed OpenAI subscription plan types (e.g., free, plus, team, business)",
+										Validators: []validator.List{
+											listvalidator.SizeBetween(1, 100),
+											listvalidator.UniqueValues(),
+										},
+									},
+									"structures": schema.ListAttribute{
+										ElementType:         types.StringType,
+										Optional:            true,
+										Computed:            true,
+										Description:         "List of allowed OpenAI account structure types (e.g., workspace, personal)",
+										MarkdownDescription: "List of allowed OpenAI account structure types (e.g., workspace, personal)",
+										Validators: []validator.List{
+											listvalidator.SizeBetween(1, 100),
+											listvalidator.UniqueValues(),
+										},
+									},
 								},
 								CustomType: OpenaiType{
 									ObjectType: types.ObjectType{
@@ -1079,7 +1131,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.UTF8LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(500),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1129,8 +1181,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 										Optional:            true,
 										Computed:            true,
-										Description:         "Custom dialog text shown to the user.",
-										MarkdownDescription: "Custom dialog text shown to the user.",
+										Description:         "Custom dialog text shown to the user on data-control dialogs.",
+										MarkdownDescription: "Custom dialog text shown to the user on data-control dialogs.",
 									},
 									"exclude_omnibox": schema.BoolAttribute{
 										Optional:            true,
@@ -1227,7 +1279,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.UTF8LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(500),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1277,8 +1329,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 										Optional:            true,
 										Computed:            true,
-										Description:         "Custom dialog text shown to the user.",
-										MarkdownDescription: "Custom dialog text shown to the user.",
+										Description:         "Custom dialog text shown to the user on data-control dialogs.",
+										MarkdownDescription: "Custom dialog text shown to the user on data-control dialogs.",
 									},
 									"exclude_omnibox": schema.BoolAttribute{
 										Optional:            true,
@@ -1357,6 +1409,48 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Control cut, copy and paste. At least one direction must be active: either dataIn.active or dataOut.active must be true.",
 						MarkdownDescription: "Control cut, copy and paste. At least one direction must be active: either dataIn.active or dataOut.active must be true.",
 					},
+					"custom_http_header": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"custom_header_name": schema.StringAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset).",
+								MarkdownDescription: "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset).",
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthBetween(1, 256),
+									stringvalidator.RegexMatches(regexp.MustCompile("^[A-Za-z0-9_-]+$"), ""),
+								},
+							},
+							"custom_header_value": schema.StringAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
+								MarkdownDescription: "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthBetween(1, 1024),
+								},
+							},
+							"mode": schema.StringAttribute{
+								Required:            true,
+								Description:         "Whether to keep default headers or add a custom header.",
+								MarkdownDescription: "Whether to keep default headers or add a custom header.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"default",
+										"custom",
+									),
+								},
+							},
+						},
+						CustomType: CustomHttpHeaderType{
+							ObjectType: types.ObjectType{
+								AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Description:         "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
+						MarkdownDescription: "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
+					},
 					"developer_tools_on_web_pages": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
@@ -1379,14 +1473,6 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						Optional:            true,
 						Description:         "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console.",
 						MarkdownDescription: "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console.",
-					},
-					"dlp_profile_id": schema.StringAttribute{
-						Optional:            true,
-						Description:         "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PATCH; reads return dlpProfile instead. Send null on PATCH to unlink the rule from any EDLP profile.",
-						MarkdownDescription: "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PATCH; reads return dlpProfile instead. Send null on PATCH to unlink the rule from any EDLP profile.",
-						Validators: []validator.String{
-							stringvalidator.UTF8LengthAtMost(64),
-						},
 					},
 					"file_protection": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1480,6 +1566,9 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed:            true,
 										Description:         "The cloud-storage integration (OneDrive, Google Drive, Box, etc.) that downloads are routed to. Required when action is saveToOrganizationStorage; rejected for other actions. POST/PUT send only the ID; GET responses include both the ID and a sibling cloudStorageProviderName with the resolved display name.",
 										MarkdownDescription: "The cloud-storage integration (OneDrive, Google Drive, Box, etc.) that downloads are routed to. Required when action is saveToOrganizationStorage; rejected for other actions. POST/PUT send only the ID; GET responses include both the ID and a sibling cloudStorageProviderName with the resolved display name.",
+										Validators: []validator.String{
+											stringvalidator.UTF8LengthAtMost(64),
+										},
 									},
 									"custom_dialog_text": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
@@ -1489,7 +1578,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.UTF8LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(500),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1539,8 +1628,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 										Optional:            true,
 										Computed:            true,
-										Description:         "Custom dialog text shown to the user.",
-										MarkdownDescription: "Custom dialog text shown to the user.",
+										Description:         "Custom dialog text shown to the user on data-control dialogs.",
+										MarkdownDescription: "Custom dialog text shown to the user on data-control dialogs.",
 									},
 									"file_sha256filter": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
@@ -1777,7 +1866,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 												Description:         "Main body text.",
 												MarkdownDescription: "Main body text.",
 												Validators: []validator.String{
-													stringvalidator.UTF8LengthAtMost(360),
+													stringvalidator.UTF8LengthAtMost(500),
 												},
 											},
 											"external_link": schema.SingleNestedAttribute{
@@ -1827,8 +1916,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										},
 										Optional:            true,
 										Computed:            true,
-										Description:         "Custom dialog text shown to the user.",
-										MarkdownDescription: "Custom dialog text shown to the user.",
+										Description:         "Custom dialog text shown to the user on data-control dialogs.",
+										MarkdownDescription: "Custom dialog text shown to the user on data-control dialogs.",
 									},
 									"file_sha256filter": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
@@ -2261,6 +2350,9 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"scan_configuration_id": schema.StringAttribute{
 								Optional: true,
 								Computed: true,
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthAtMost(256),
+								},
 							},
 							"scan_downloads": schema.BoolAttribute{
 								Optional: true,
@@ -2756,6 +2848,38 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible.",
 						MarkdownDescription: "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible.",
 					},
+					"user_agent": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"additional_component": schema.StringAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
+								MarkdownDescription: "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthBetween(1, 1024),
+								},
+							},
+							"mode": schema.StringAttribute{
+								Required:            true,
+								Description:         "Whether to use the default User-Agent or append an additional component.",
+								MarkdownDescription: "Whether to use the default User-Agent or append an additional component.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"default",
+										"custom",
+									),
+								},
+							},
+						},
+						CustomType: UserAgentType{
+							ObjectType: types.ObjectType{
+								AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Description:         "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
+						MarkdownDescription: "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule.",
+					},
 					"web_user_interaction": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
@@ -2772,11 +2896,24 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							"selectors": schema.ListNestedAttribute{
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
+										"action": schema.StringAttribute{
+											Optional:            true,
+											Computed:            true,
+											Description:         "Action to apply to the element. Defaults to hide when omitted.",
+											MarkdownDescription: "Action to apply to the element. Defaults to hide when omitted.",
+											Validators: []validator.String{
+												stringvalidator.OneOf(
+													"hide",
+													"disable",
+													"mask",
+												),
+											},
+										},
 										"name": schema.StringAttribute{
 											Optional:            true,
 											Computed:            true,
-											Description:         "Human-readable name of the element being hidden.",
-											MarkdownDescription: "Human-readable name of the element being hidden.",
+											Description:         "Human-readable name of the target element.",
+											MarkdownDescription: "Human-readable name of the target element.",
 											Validators: []validator.String{
 												stringvalidator.UTF8LengthBetween(1, 256),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
@@ -2785,8 +2922,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 										"selector": schema.StringAttribute{
 											Optional:            true,
 											Computed:            true,
-											Description:         "CSS selector identifying the element to hide on the page.",
-											MarkdownDescription: "CSS selector identifying the element to hide on the page.",
+											Description:         "CSS selector identifying the target element on the page.",
+											MarkdownDescription: "CSS selector identifying the target element on the page.",
 											Validators: []validator.String{
 												stringvalidator.UTF8LengthBetween(1, 2048),
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
@@ -2801,8 +2938,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 								Optional:            true,
 								Computed:            true,
-								Description:         "List of webpage elements to hide. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
-								MarkdownDescription: "List of webpage elements to hide. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
+								Description:         "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
+								MarkdownDescription: "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(1000),
 								},
@@ -2814,8 +2951,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Description:         "Control webpage functionality by removing or hiding selected elements from end users, ensuring only authorized actions remain available.",
-						MarkdownDescription: "Control webpage functionality by removing or hiding selected elements from end users, ensuring only authorized actions remain available.",
+						Description:         "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available.",
+						MarkdownDescription: "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available.",
 					},
 					"webpage_data_masking": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -3017,8 +3154,8 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Optional:            true,
-				Description:         "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled.",
-				MarkdownDescription: "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled.",
+				Description:         "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. The one exception is the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Switching either on, selecting a data profile, or sending them on any other rule is rejected as before.",
+				MarkdownDescription: "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. The one exception is the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Switching either on, selecting a data profile, or sending them on any other rule is rejected as before.",
 			},
 			"description": schema.StringAttribute{
 				Optional:            true,
@@ -3028,6 +3165,39 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.UTF8LengthAtMost(300),
 				},
+			},
+			"dlp": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"detection_confidence": schema.StringAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Confidence level the browser applies when matching content against the linked on-device Enterprise DLP data profile. `relaxed` (default) uses the recommended lower confidence for more matches; `strict` adheres to the profile's own configured confidence for fewer matches. Valid only when the resulting rule links an on-device data profile via dlp.profileId (or the deprecated dataControls.dlpProfileId location during its removal window); a rule with no profile, a cloud-assisted profile, or a block action rejects the field with HTTP 400. Neither dlp.bypassProfileValidation nor the deprecated dataControls.bypassDlpProfileValidation suppresses that rejection. Changing the rule's data profile resets the confidence to `relaxed`; switching to a cloud-assisted profile or unlinking clears it. Returned only for an on-device-profile rule.",
+						MarkdownDescription: "Confidence level the browser applies when matching content against the linked on-device Enterprise DLP data profile. `relaxed` (default) uses the recommended lower confidence for more matches; `strict` adheres to the profile's own configured confidence for fewer matches. Valid only when the resulting rule links an on-device data profile via dlp.profileId (or the deprecated dataControls.dlpProfileId location during its removal window); a rule with no profile, a cloud-assisted profile, or a block action rejects the field with HTTP 400. Neither dlp.bypassProfileValidation nor the deprecated dataControls.bypassDlpProfileValidation suppresses that rejection. Changing the rule's data profile resets the confidence to `relaxed`; switching to a cloud-assisted profile or unlinking clears it. Returned only for an on-device-profile rule.",
+						Validators: []validator.String{
+							stringvalidator.OneOf(
+								"relaxed",
+								"strict",
+							),
+						},
+					},
+					"profile_id": schema.StringAttribute{
+						Optional:            true,
+						Description:         "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PUT/PATCH; reads return profile instead. Send null on PATCH to unlink the rule from any EDLP profile. Replaces the deprecated dataControls.dlpProfileId location.",
+						MarkdownDescription: "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PUT/PATCH; reads return profile instead. Send null on PATCH to unlink the rule from any EDLP profile. Replaces the deprecated dataControls.dlpProfileId location.",
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtMost(64),
+						},
+					},
+				},
+				CustomType: DlpType{
+					ObjectType: types.ObjectType{
+						AttrTypes: DlpValue{}.AttributeTypes(ctx),
+					},
+				},
+				Optional:            true,
+				Computed:            true,
+				Description:         "Enterprise DLP (EDLP) settings for the rule.",
+				MarkdownDescription: "Enterprise DLP (EDLP) settings for the rule.",
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -3125,6 +3295,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Email domains the action applies to (e.g. \"@company.com\"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in \"www\", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\").",
 								MarkdownDescription: "Email domains the action applies to (e.g. \"@company.com\"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in \"www\", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\").",
 								Validators: []validator.List{
+									listvalidator.SizeAtMost(300),
 									listvalidator.UniqueValues(),
 								},
 							},
@@ -3280,9 +3451,10 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "Identity-provider domains the action applies to (e.g. \"okta.com\"). Required when action is 'allowSpecific' or 'blockSpecific'. Each entry may be at most 255 characters, measured after surrounding whitespace is stripped.",
-								MarkdownDescription: "Identity-provider domains the action applies to (e.g. \"okta.com\"). Required when action is 'allowSpecific' or 'blockSpecific'. Each entry may be at most 255 characters, measured after surrounding whitespace is stripped.",
+								Description:         "Identity-provider domains the action applies to (e.g. \"okta.com\"). An entry may instead carry a URL path, which matches the sign-in address on the application being logged in to rather than the identity provider (e.g. \"myapp.example.com/saml/acs\"). Required when action is 'allowSpecific' or 'blockSpecific'. Up to 255 characters per entry, after trimming.",
+								MarkdownDescription: "Identity-provider domains the action applies to (e.g. \"okta.com\"). An entry may instead carry a URL path, which matches the sign-in address on the application being logged in to rather than the identity provider (e.g. \"myapp.example.com/saml/acs\"). Required when action is 'allowSpecific' or 'blockSpecific'. Up to 255 characters per entry, after trimming.",
 								Validators: []validator.List{
+									listvalidator.SizeAtMost(300),
 									listvalidator.UniqueValues(),
 								},
 							},
@@ -3567,6 +3739,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
 								MarkdownDescription: "Google account domains exempted from the block (e.g. \"@company.com\"), allowing corporate Google Workspace users to log in even when consumer Google login is blocked. Each entry must be an '@' followed by a fully qualified domain name including a top-level domain. Underscores are not allowed. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\"). Only valid when action is 'blockSpecific' and 'google' is in providers.",
 								Validators: []validator.List{
+									listvalidator.SizeAtMost(300),
 									listvalidator.UniqueValues(),
 								},
 							},
@@ -3583,6 +3756,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Social login providers to block. Required when action is 'blockSpecific' and not allowed when action is 'allowAll'.",
 								MarkdownDescription: "Social login providers to block. Required when action is 'blockSpecific' and not allowed when action is 'allowAll'.",
 								Validators: []validator.List{
+									listvalidator.SizeAtMost(7),
 									listvalidator.UniqueValues(),
 								},
 							},
@@ -3673,7 +3847,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name or title of the rule.",
 				MarkdownDescription: "The name or title of the rule.",
 				Validators: []validator.String{
-					stringvalidator.UTF8LengthBetween(1, 300),
+					stringvalidator.UTF8LengthBetween(1, 350),
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 				},
 			},
@@ -3842,22 +4016,22 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 				},
 				Optional:            true,
 				Computed:            true,
-				Description:         "Provide scope to describe this rule",
-				MarkdownDescription: "Provide scope to describe this rule",
+				Description:         "The scope of an Access & Data rule.",
+				MarkdownDescription: "The scope of an Access & Data rule.",
 			},
 			"tracking": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"data_snippet": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
-						Description:         "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
-						MarkdownDescription: "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+						Description:         "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'.",
+						MarkdownDescription: "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'.",
 					},
 					"evidence_storage": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
-						Description:         "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
-						MarkdownDescription: "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'.",
+						Description:         "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'.",
+						MarkdownDescription: "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'.",
 					},
 					"evidence_type": schema.StringAttribute{
 						Optional:            true,
@@ -3922,6 +4096,7 @@ type AccessAndDataRuleModel struct {
 	AuthenticationState types.String       `tfsdk:"authentication_state"`
 	DataControls        DataControlsValue  `tfsdk:"data_controls"`
 	Description         types.String       `tfsdk:"description"`
+	Dlp                 DlpValue           `tfsdk:"dlp"`
 	Id                  types.String       `tfsdk:"id"`
 	LoginControls       LoginControlsValue `tfsdk:"login_controls"`
 	Mode                types.String       `tfsdk:"mode"`
@@ -14346,6 +14521,24 @@ func (t TenantConditionsType) ValueFromObject(ctx context.Context, in basetypes.
 
 	attributes := in.Attributes()
 
+	appsAttribute, ok := attributes["apps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`apps is missing from object`)
+
+		return nil, diags
+	}
+
+	appsVal, ok := appsAttribute.(basetypes.MapValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`apps expected to be basetypes.MapValue, was: %T`, appsAttribute))
+	}
+
 	awsAttribute, ok := attributes["aws"]
 
 	if !ok {
@@ -14495,6 +14688,7 @@ func (t TenantConditionsType) ValueFromObject(ctx context.Context, in basetypes.
 	}
 
 	return TenantConditionsValue{
+		Apps:               appsVal,
 		Aws:                awsVal,
 		Claudeai:           claudeaiVal,
 		Github:             githubVal,
@@ -14570,6 +14764,24 @@ func NewTenantConditionsValue(attributeTypes map[string]attr.Type, attributes ma
 		return NewTenantConditionsValueUnknown(), diags
 	}
 
+	appsAttribute, ok := attributes["apps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`apps is missing from object`)
+
+		return NewTenantConditionsValueUnknown(), diags
+	}
+
+	appsVal, ok := appsAttribute.(basetypes.MapValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`apps expected to be basetypes.MapValue, was: %T`, appsAttribute))
+	}
+
 	awsAttribute, ok := attributes["aws"]
 
 	if !ok {
@@ -14719,6 +14931,7 @@ func NewTenantConditionsValue(attributeTypes map[string]attr.Type, attributes ma
 	}
 
 	return TenantConditionsValue{
+		Apps:               appsVal,
 		Aws:                awsVal,
 		Claudeai:           claudeaiVal,
 		Github:             githubVal,
@@ -14799,6 +15012,7 @@ func (t TenantConditionsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = TenantConditionsValue{}
 
 type TenantConditionsValue struct {
+	Apps               basetypes.MapValue    `tfsdk:"apps"`
 	Aws                basetypes.ObjectValue `tfsdk:"aws"`
 	Claudeai           basetypes.ObjectValue `tfsdk:"claudeai"`
 	Github             basetypes.ObjectValue `tfsdk:"github"`
@@ -14811,11 +15025,14 @@ type TenantConditionsValue struct {
 }
 
 func (v TenantConditionsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 8)
+	attrTypes := make(map[string]tftypes.Type, 9)
 
 	var val tftypes.Value
 	var err error
 
+	attrTypes["apps"] = basetypes.MapType{
+		ElemType: AppsValue{}.Type(ctx),
+	}.TerraformType(ctx)
 	attrTypes["aws"] = basetypes.ObjectType{
 		AttrTypes: AwsValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -14845,7 +15062,15 @@ func (v TenantConditionsValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 8)
+		vals := make(map[string]tftypes.Value, 9)
+
+		val, err = v.Apps.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["apps"] = val
 
 		val, err = v.Aws.ToTerraformValue(ctx)
 
@@ -14939,6 +15164,35 @@ func (v TenantConditionsValue) String() string {
 
 func (v TenantConditionsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
+
+	apps := types.MapValueMust(
+		AppsType{
+			basetypes.ObjectType{
+				AttrTypes: AppsValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.Apps.Elements(),
+	)
+
+	if v.Apps.IsNull() {
+		apps = types.MapNull(
+			AppsType{
+				basetypes.ObjectType{
+					AttrTypes: AppsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.Apps.IsUnknown() {
+		apps = types.MapUnknown(
+			AppsType{
+				basetypes.ObjectType{
+					AttrTypes: AppsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
 
 	var aws basetypes.ObjectValue
 
@@ -15109,6 +15363,9 @@ func (v TenantConditionsValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 	}
 
 	attributeTypes := map[string]attr.Type{
+		"apps": basetypes.MapType{
+			ElemType: AppsValue{}.Type(ctx),
+		},
 		"aws": basetypes.ObjectType{
 			AttrTypes: AwsValue{}.AttributeTypes(ctx),
 		},
@@ -15146,6 +15403,7 @@ func (v TenantConditionsValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
+			"apps":                 apps,
 			"aws":                  aws,
 			"claudeai":             claudeai,
 			"github":               github,
@@ -15172,6 +15430,10 @@ func (v TenantConditionsValue) Equal(o attr.Value) bool {
 
 	if v.state != attr.ValueStateKnown {
 		return true
+	}
+
+	if !v.Apps.Equal(other.Apps) {
+		return false
 	}
 
 	if !v.Aws.Equal(other.Aws) {
@@ -15219,6 +15481,9 @@ func (v TenantConditionsValue) Type(ctx context.Context) attr.Type {
 
 func (v TenantConditionsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
+		"apps": basetypes.MapType{
+			ElemType: AppsValue{}.Type(ctx),
+		},
 		"aws": basetypes.ObjectType{
 			AttrTypes: AwsValue{}.AttributeTypes(ctx),
 		},
@@ -15242,6 +15507,356 @@ func (v TenantConditionsValue) AttributeTypes(ctx context.Context) map[string]at
 		},
 		"slack": basetypes.ObjectType{
 			AttrTypes: SlackValue{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = AppsType{}
+
+type AppsType struct {
+	basetypes.ObjectType
+}
+
+func (t AppsType) Equal(o attr.Type) bool {
+	other, ok := o.(AppsType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t AppsType) String() string {
+	return "AppsType"
+}
+
+func (t AppsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	domainsAttribute, ok := attributes["domains"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`domains is missing from object`)
+
+		return nil, diags
+	}
+
+	domainsVal, ok := domainsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`domains expected to be basetypes.ListValue, was: %T`, domainsAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return AppsValue{
+		Domains: domainsVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAppsValueNull() AppsValue {
+	return AppsValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewAppsValueUnknown() AppsValue {
+	return AppsValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewAppsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (AppsValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing AppsValue Attribute Value",
+				"While creating a AppsValue value, a missing attribute value was detected. "+
+					"A AppsValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AppsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid AppsValue Attribute Type",
+				"While creating a AppsValue value, an invalid attribute value was detected. "+
+					"A AppsValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("AppsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("AppsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra AppsValue Attribute Value",
+				"While creating a AppsValue value, an extra attribute value was detected. "+
+					"A AppsValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra AppsValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewAppsValueUnknown(), diags
+	}
+
+	domainsAttribute, ok := attributes["domains"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`domains is missing from object`)
+
+		return NewAppsValueUnknown(), diags
+	}
+
+	domainsVal, ok := domainsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`domains expected to be basetypes.ListValue, was: %T`, domainsAttribute))
+	}
+
+	if diags.HasError() {
+		return NewAppsValueUnknown(), diags
+	}
+
+	return AppsValue{
+		Domains: domainsVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewAppsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) AppsValue {
+	object, diags := NewAppsValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewAppsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t AppsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewAppsValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewAppsValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewAppsValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewAppsValueMust(AppsValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t AppsType) ValueType(ctx context.Context) attr.Value {
+	return AppsValue{}
+}
+
+var _ basetypes.ObjectValuable = AppsValue{}
+
+type AppsValue struct {
+	Domains basetypes.ListValue `tfsdk:"domains"`
+	state   attr.ValueState
+}
+
+func (v AppsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["domains"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Domains.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["domains"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v AppsValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v AppsValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v AppsValue) String() string {
+	return "AppsValue"
+}
+
+func (v AppsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var domainsVal basetypes.ListValue
+	switch {
+	case v.Domains.IsUnknown():
+		domainsVal = types.ListUnknown(types.StringType)
+	case v.Domains.IsNull():
+		domainsVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		domainsVal, d = types.ListValue(types.StringType, v.Domains.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"domains": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"domains": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"domains": domainsVal,
+		})
+
+	return objVal, diags
+}
+
+func (v AppsValue) Equal(o attr.Value) bool {
+	other, ok := o.(AppsValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Domains.Equal(other.Domains) {
+		return false
+	}
+
+	return true
+}
+
+func (v AppsValue) Type(ctx context.Context) attr.Type {
+	return AppsType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v AppsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"domains": basetypes.ListType{
+			ElemType: types.StringType,
 		},
 	}
 }
@@ -17668,6 +18283,42 @@ func (t OpenaiType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 			fmt.Sprintf(`domains expected to be basetypes.ListValue, was: %T`, domainsAttribute))
 	}
 
+	planTypesAttribute, ok := attributes["plan_types"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`plan_types is missing from object`)
+
+		return nil, diags
+	}
+
+	planTypesVal, ok := planTypesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`plan_types expected to be basetypes.ListValue, was: %T`, planTypesAttribute))
+	}
+
+	structuresAttribute, ok := attributes["structures"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`structures is missing from object`)
+
+		return nil, diags
+	}
+
+	structuresVal, ok := structuresAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`structures expected to be basetypes.ListValue, was: %T`, structuresAttribute))
+	}
+
 	if diags.HasError() {
 		return nil, diags
 	}
@@ -17675,6 +18326,8 @@ func (t OpenaiType) ValueFromObject(ctx context.Context, in basetypes.ObjectValu
 	return OpenaiValue{
 		AccountIds: accountIdsVal,
 		Domains:    domainsVal,
+		PlanTypes:  planTypesVal,
+		Structures: structuresVal,
 		state:      attr.ValueStateKnown,
 	}, diags
 }
@@ -17778,6 +18431,42 @@ func NewOpenaiValue(attributeTypes map[string]attr.Type, attributes map[string]a
 			fmt.Sprintf(`domains expected to be basetypes.ListValue, was: %T`, domainsAttribute))
 	}
 
+	planTypesAttribute, ok := attributes["plan_types"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`plan_types is missing from object`)
+
+		return NewOpenaiValueUnknown(), diags
+	}
+
+	planTypesVal, ok := planTypesAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`plan_types expected to be basetypes.ListValue, was: %T`, planTypesAttribute))
+	}
+
+	structuresAttribute, ok := attributes["structures"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`structures is missing from object`)
+
+		return NewOpenaiValueUnknown(), diags
+	}
+
+	structuresVal, ok := structuresAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`structures expected to be basetypes.ListValue, was: %T`, structuresAttribute))
+	}
+
 	if diags.HasError() {
 		return NewOpenaiValueUnknown(), diags
 	}
@@ -17785,6 +18474,8 @@ func NewOpenaiValue(attributeTypes map[string]attr.Type, attributes map[string]a
 	return OpenaiValue{
 		AccountIds: accountIdsVal,
 		Domains:    domainsVal,
+		PlanTypes:  planTypesVal,
+		Structures: structuresVal,
 		state:      attr.ValueStateKnown,
 	}, diags
 }
@@ -17859,11 +18550,13 @@ var _ basetypes.ObjectValuable = OpenaiValue{}
 type OpenaiValue struct {
 	AccountIds basetypes.ListValue `tfsdk:"account_ids"`
 	Domains    basetypes.ListValue `tfsdk:"domains"`
+	PlanTypes  basetypes.ListValue `tfsdk:"plan_types"`
+	Structures basetypes.ListValue `tfsdk:"structures"`
 	state      attr.ValueState
 }
 
 func (v OpenaiValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
 	var err error
@@ -17874,12 +18567,18 @@ func (v OpenaiValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 	attrTypes["domains"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
+	attrTypes["plan_types"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+	attrTypes["structures"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 4)
 
 		val, err = v.AccountIds.ToTerraformValue(ctx)
 
@@ -17896,6 +18595,22 @@ func (v OpenaiValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error
 		}
 
 		vals["domains"] = val
+
+		val, err = v.PlanTypes.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["plan_types"] = val
+
+		val, err = v.Structures.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["structures"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -17946,6 +18661,12 @@ func (v OpenaiValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 			"domains": basetypes.ListType{
 				ElemType: types.StringType,
 			},
+			"plan_types": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"structures": basetypes.ListType{
+				ElemType: types.StringType,
+			},
 		}), diags
 	}
 
@@ -17969,6 +18690,70 @@ func (v OpenaiValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 			"domains": basetypes.ListType{
 				ElemType: types.StringType,
 			},
+			"plan_types": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"structures": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+		}), diags
+	}
+
+	var planTypesVal basetypes.ListValue
+	switch {
+	case v.PlanTypes.IsUnknown():
+		planTypesVal = types.ListUnknown(types.StringType)
+	case v.PlanTypes.IsNull():
+		planTypesVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		planTypesVal, d = types.ListValue(types.StringType, v.PlanTypes.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"account_ids": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"domains": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"plan_types": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"structures": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+		}), diags
+	}
+
+	var structuresVal basetypes.ListValue
+	switch {
+	case v.Structures.IsUnknown():
+		structuresVal = types.ListUnknown(types.StringType)
+	case v.Structures.IsNull():
+		structuresVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		structuresVal, d = types.ListValue(types.StringType, v.Structures.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"account_ids": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"domains": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"plan_types": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"structures": basetypes.ListType{
+				ElemType: types.StringType,
+			},
 		}), diags
 	}
 
@@ -17977,6 +18762,12 @@ func (v OpenaiValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 			ElemType: types.StringType,
 		},
 		"domains": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"plan_types": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"structures": basetypes.ListType{
 			ElemType: types.StringType,
 		},
 	}
@@ -17994,6 +18785,8 @@ func (v OpenaiValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, 
 		map[string]attr.Value{
 			"account_ids": accountIdsVal,
 			"domains":     domainsVal,
+			"plan_types":  planTypesVal,
+			"structures":  structuresVal,
 		})
 
 	return objVal, diags
@@ -18022,6 +18815,14 @@ func (v OpenaiValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.PlanTypes.Equal(other.PlanTypes) {
+		return false
+	}
+
+	if !v.Structures.Equal(other.Structures) {
+		return false
+	}
+
 	return true
 }
 
@@ -18039,6 +18840,12 @@ func (v OpenaiValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 			ElemType: types.StringType,
 		},
 		"domains": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"plan_types": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"structures": basetypes.ListType{
 			ElemType: types.StringType,
 		},
 	}
@@ -18455,6 +19262,24 @@ func (t DataControlsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`clipboard expected to be basetypes.ObjectValue, was: %T`, clipboardAttribute))
 	}
 
+	customHttpHeaderAttribute, ok := attributes["custom_http_header"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_http_header is missing from object`)
+
+		return nil, diags
+	}
+
+	customHttpHeaderVal, ok := customHttpHeaderAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_http_header expected to be basetypes.ObjectValue, was: %T`, customHttpHeaderAttribute))
+	}
+
 	developerToolsOnWebPagesAttribute, ok := attributes["developer_tools_on_web_pages"]
 
 	if !ok {
@@ -18471,24 +19296,6 @@ func (t DataControlsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`developer_tools_on_web_pages expected to be basetypes.ObjectValue, was: %T`, developerToolsOnWebPagesAttribute))
-	}
-
-	dlpProfileIdAttribute, ok := attributes["dlp_profile_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`dlp_profile_id is missing from object`)
-
-		return nil, diags
-	}
-
-	dlpProfileIdVal, ok := dlpProfileIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`dlp_profile_id expected to be basetypes.StringValue, was: %T`, dlpProfileIdAttribute))
 	}
 
 	fileProtectionAttribute, ok := attributes["file_protection"]
@@ -18653,6 +19460,24 @@ func (t DataControlsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`typing_guard expected to be basetypes.ObjectValue, was: %T`, typingGuardAttribute))
 	}
 
+	userAgentAttribute, ok := attributes["user_agent"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`user_agent is missing from object`)
+
+		return nil, diags
+	}
+
+	userAgentVal, ok := userAgentAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`user_agent expected to be basetypes.ObjectValue, was: %T`, userAgentAttribute))
+	}
+
 	webUserInteractionAttribute, ok := attributes["web_user_interaction"]
 
 	if !ok {
@@ -18714,8 +19539,8 @@ func (t DataControlsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 	return DataControlsValue{
 		Camera:                   cameraVal,
 		Clipboard:                clipboardVal,
+		CustomHttpHeader:         customHttpHeaderVal,
 		DeveloperToolsOnWebPages: developerToolsOnWebPagesVal,
-		DlpProfileId:             dlpProfileIdVal,
 		FileProtection:           fileProtectionVal,
 		GenAiprompt:              genAipromptVal,
 		LivePageScanning:         livePageScanningVal,
@@ -18725,6 +19550,7 @@ func (t DataControlsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		ReadOnlyWebpage:          readOnlyWebpageVal,
 		Screenshot:               screenshotVal,
 		TypingGuard:              typingGuardVal,
+		UserAgent:                userAgentVal,
 		WebUserInteraction:       webUserInteractionVal,
 		WebpageDataMasking:       webpageDataMaskingVal,
 		WebpageWatermarking:      webpageWatermarkingVal,
@@ -18831,6 +19657,24 @@ func NewDataControlsValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`clipboard expected to be basetypes.ObjectValue, was: %T`, clipboardAttribute))
 	}
 
+	customHttpHeaderAttribute, ok := attributes["custom_http_header"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_http_header is missing from object`)
+
+		return NewDataControlsValueUnknown(), diags
+	}
+
+	customHttpHeaderVal, ok := customHttpHeaderAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_http_header expected to be basetypes.ObjectValue, was: %T`, customHttpHeaderAttribute))
+	}
+
 	developerToolsOnWebPagesAttribute, ok := attributes["developer_tools_on_web_pages"]
 
 	if !ok {
@@ -18847,24 +19691,6 @@ func NewDataControlsValue(attributeTypes map[string]attr.Type, attributes map[st
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`developer_tools_on_web_pages expected to be basetypes.ObjectValue, was: %T`, developerToolsOnWebPagesAttribute))
-	}
-
-	dlpProfileIdAttribute, ok := attributes["dlp_profile_id"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`dlp_profile_id is missing from object`)
-
-		return NewDataControlsValueUnknown(), diags
-	}
-
-	dlpProfileIdVal, ok := dlpProfileIdAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`dlp_profile_id expected to be basetypes.StringValue, was: %T`, dlpProfileIdAttribute))
 	}
 
 	fileProtectionAttribute, ok := attributes["file_protection"]
@@ -19029,6 +19855,24 @@ func NewDataControlsValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`typing_guard expected to be basetypes.ObjectValue, was: %T`, typingGuardAttribute))
 	}
 
+	userAgentAttribute, ok := attributes["user_agent"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`user_agent is missing from object`)
+
+		return NewDataControlsValueUnknown(), diags
+	}
+
+	userAgentVal, ok := userAgentAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`user_agent expected to be basetypes.ObjectValue, was: %T`, userAgentAttribute))
+	}
+
 	webUserInteractionAttribute, ok := attributes["web_user_interaction"]
 
 	if !ok {
@@ -19090,8 +19934,8 @@ func NewDataControlsValue(attributeTypes map[string]attr.Type, attributes map[st
 	return DataControlsValue{
 		Camera:                   cameraVal,
 		Clipboard:                clipboardVal,
+		CustomHttpHeader:         customHttpHeaderVal,
 		DeveloperToolsOnWebPages: developerToolsOnWebPagesVal,
-		DlpProfileId:             dlpProfileIdVal,
 		FileProtection:           fileProtectionVal,
 		GenAiprompt:              genAipromptVal,
 		LivePageScanning:         livePageScanningVal,
@@ -19101,6 +19945,7 @@ func NewDataControlsValue(attributeTypes map[string]attr.Type, attributes map[st
 		ReadOnlyWebpage:          readOnlyWebpageVal,
 		Screenshot:               screenshotVal,
 		TypingGuard:              typingGuardVal,
+		UserAgent:                userAgentVal,
 		WebUserInteraction:       webUserInteractionVal,
 		WebpageDataMasking:       webpageDataMaskingVal,
 		WebpageWatermarking:      webpageWatermarkingVal,
@@ -19178,8 +20023,8 @@ var _ basetypes.ObjectValuable = DataControlsValue{}
 type DataControlsValue struct {
 	Camera                   basetypes.ObjectValue `tfsdk:"camera"`
 	Clipboard                basetypes.ObjectValue `tfsdk:"clipboard"`
+	CustomHttpHeader         basetypes.ObjectValue `tfsdk:"custom_http_header"`
 	DeveloperToolsOnWebPages basetypes.ObjectValue `tfsdk:"developer_tools_on_web_pages"`
-	DlpProfileId             basetypes.StringValue `tfsdk:"dlp_profile_id"`
 	FileProtection           basetypes.ObjectValue `tfsdk:"file_protection"`
 	GenAiprompt              basetypes.ObjectValue `tfsdk:"gen_aiprompt"`
 	LivePageScanning         basetypes.ObjectValue `tfsdk:"live_page_scanning"`
@@ -19189,6 +20034,7 @@ type DataControlsValue struct {
 	ReadOnlyWebpage          basetypes.ObjectValue `tfsdk:"read_only_webpage"`
 	Screenshot               basetypes.ObjectValue `tfsdk:"screenshot"`
 	TypingGuard              basetypes.ObjectValue `tfsdk:"typing_guard"`
+	UserAgent                basetypes.ObjectValue `tfsdk:"user_agent"`
 	WebUserInteraction       basetypes.ObjectValue `tfsdk:"web_user_interaction"`
 	WebpageDataMasking       basetypes.ObjectValue `tfsdk:"webpage_data_masking"`
 	WebpageWatermarking      basetypes.ObjectValue `tfsdk:"webpage_watermarking"`
@@ -19196,7 +20042,7 @@ type DataControlsValue struct {
 }
 
 func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 16)
+	attrTypes := make(map[string]tftypes.Type, 17)
 
 	var val tftypes.Value
 	var err error
@@ -19207,10 +20053,12 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["clipboard"] = basetypes.ObjectType{
 		AttrTypes: ClipboardValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["custom_http_header"] = basetypes.ObjectType{
+		AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["developer_tools_on_web_pages"] = basetypes.ObjectType{
 		AttrTypes: DeveloperToolsOnWebPagesValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["dlp_profile_id"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["file_protection"] = basetypes.ObjectType{
 		AttrTypes: FileProtectionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -19238,6 +20086,9 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["typing_guard"] = basetypes.ObjectType{
 		AttrTypes: TypingGuardValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["user_agent"] = basetypes.ObjectType{
+		AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["web_user_interaction"] = basetypes.ObjectType{
 		AttrTypes: WebUserInteractionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -19252,7 +20103,7 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 16)
+		vals := make(map[string]tftypes.Value, 17)
 
 		val, err = v.Camera.ToTerraformValue(ctx)
 
@@ -19270,6 +20121,14 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 		vals["clipboard"] = val
 
+		val, err = v.CustomHttpHeader.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["custom_http_header"] = val
+
 		val, err = v.DeveloperToolsOnWebPages.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -19277,14 +20136,6 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["developer_tools_on_web_pages"] = val
-
-		val, err = v.DlpProfileId.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["dlp_profile_id"] = val
 
 		val, err = v.FileProtection.ToTerraformValue(ctx)
 
@@ -19357,6 +20208,14 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["typing_guard"] = val
+
+		val, err = v.UserAgent.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["user_agent"] = val
 
 		val, err = v.WebUserInteraction.ToTerraformValue(ctx)
 
@@ -19450,6 +20309,27 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		clipboard = types.ObjectValueMust(
 			ClipboardValue{}.AttributeTypes(ctx),
 			v.Clipboard.Attributes(),
+		)
+	}
+
+	var customHttpHeader basetypes.ObjectValue
+
+	if v.CustomHttpHeader.IsNull() {
+		customHttpHeader = types.ObjectNull(
+			CustomHttpHeaderValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.CustomHttpHeader.IsUnknown() {
+		customHttpHeader = types.ObjectUnknown(
+			CustomHttpHeaderValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.CustomHttpHeader.IsNull() && !v.CustomHttpHeader.IsUnknown() {
+		customHttpHeader = types.ObjectValueMust(
+			CustomHttpHeaderValue{}.AttributeTypes(ctx),
+			v.CustomHttpHeader.Attributes(),
 		)
 	}
 
@@ -19663,6 +20543,27 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		)
 	}
 
+	var userAgent basetypes.ObjectValue
+
+	if v.UserAgent.IsNull() {
+		userAgent = types.ObjectNull(
+			UserAgentValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.UserAgent.IsUnknown() {
+		userAgent = types.ObjectUnknown(
+			UserAgentValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.UserAgent.IsNull() && !v.UserAgent.IsUnknown() {
+		userAgent = types.ObjectValueMust(
+			UserAgentValue{}.AttributeTypes(ctx),
+			v.UserAgent.Attributes(),
+		)
+	}
+
 	var webUserInteraction basetypes.ObjectValue
 
 	if v.WebUserInteraction.IsNull() {
@@ -19733,10 +20634,12 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"clipboard": basetypes.ObjectType{
 			AttrTypes: ClipboardValue{}.AttributeTypes(ctx),
 		},
+		"custom_http_header": basetypes.ObjectType{
+			AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
+		},
 		"developer_tools_on_web_pages": basetypes.ObjectType{
 			AttrTypes: DeveloperToolsOnWebPagesValue{}.AttributeTypes(ctx),
 		},
-		"dlp_profile_id": basetypes.StringType{},
 		"file_protection": basetypes.ObjectType{
 			AttrTypes: FileProtectionValue{}.AttributeTypes(ctx),
 		},
@@ -19764,6 +20667,9 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"typing_guard": basetypes.ObjectType{
 			AttrTypes: TypingGuardValue{}.AttributeTypes(ctx),
 		},
+		"user_agent": basetypes.ObjectType{
+			AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
+		},
 		"web_user_interaction": basetypes.ObjectType{
 			AttrTypes: WebUserInteractionValue{}.AttributeTypes(ctx),
 		},
@@ -19788,8 +20694,8 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		map[string]attr.Value{
 			"camera":                       camera,
 			"clipboard":                    clipboard,
+			"custom_http_header":           customHttpHeader,
 			"developer_tools_on_web_pages": developerToolsOnWebPages,
-			"dlp_profile_id":               v.DlpProfileId,
 			"file_protection":              fileProtection,
 			"gen_aiprompt":                 genAiprompt,
 			"live_page_scanning":           livePageScanning,
@@ -19799,6 +20705,7 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"read_only_webpage":            readOnlyWebpage,
 			"screenshot":                   screenshot,
 			"typing_guard":                 typingGuard,
+			"user_agent":                   userAgent,
 			"web_user_interaction":         webUserInteraction,
 			"webpage_data_masking":         webpageDataMasking,
 			"webpage_watermarking":         webpageWatermarking,
@@ -19830,11 +20737,11 @@ func (v DataControlsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.DeveloperToolsOnWebPages.Equal(other.DeveloperToolsOnWebPages) {
+	if !v.CustomHttpHeader.Equal(other.CustomHttpHeader) {
 		return false
 	}
 
-	if !v.DlpProfileId.Equal(other.DlpProfileId) {
+	if !v.DeveloperToolsOnWebPages.Equal(other.DeveloperToolsOnWebPages) {
 		return false
 	}
 
@@ -19874,6 +20781,10 @@ func (v DataControlsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.UserAgent.Equal(other.UserAgent) {
+		return false
+	}
+
 	if !v.WebUserInteraction.Equal(other.WebUserInteraction) {
 		return false
 	}
@@ -19905,10 +20816,12 @@ func (v DataControlsValue) AttributeTypes(ctx context.Context) map[string]attr.T
 		"clipboard": basetypes.ObjectType{
 			AttrTypes: ClipboardValue{}.AttributeTypes(ctx),
 		},
+		"custom_http_header": basetypes.ObjectType{
+			AttrTypes: CustomHttpHeaderValue{}.AttributeTypes(ctx),
+		},
 		"developer_tools_on_web_pages": basetypes.ObjectType{
 			AttrTypes: DeveloperToolsOnWebPagesValue{}.AttributeTypes(ctx),
 		},
-		"dlp_profile_id": basetypes.StringType{},
 		"file_protection": basetypes.ObjectType{
 			AttrTypes: FileProtectionValue{}.AttributeTypes(ctx),
 		},
@@ -19935,6 +20848,9 @@ func (v DataControlsValue) AttributeTypes(ctx context.Context) map[string]attr.T
 		},
 		"typing_guard": basetypes.ObjectType{
 			AttrTypes: TypingGuardValue{}.AttributeTypes(ctx),
+		},
+		"user_agent": basetypes.ObjectType{
+			AttrTypes: UserAgentValue{}.AttributeTypes(ctx),
 		},
 		"web_user_interaction": basetypes.ObjectType{
 			AttrTypes: WebUserInteractionValue{}.AttributeTypes(ctx),
@@ -24336,6 +25252,440 @@ func (v UserPrompt__Value) AttributeTypes(ctx context.Context) map[string]attr.T
 	return map[string]attr.Type{
 		"duration_minutes": basetypes.StringType{},
 		"mode":             basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = CustomHttpHeaderType{}
+
+type CustomHttpHeaderType struct {
+	basetypes.ObjectType
+}
+
+func (t CustomHttpHeaderType) Equal(o attr.Type) bool {
+	other, ok := o.(CustomHttpHeaderType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t CustomHttpHeaderType) String() string {
+	return "CustomHttpHeaderType"
+}
+
+func (t CustomHttpHeaderType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	customHeaderNameAttribute, ok := attributes["custom_header_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_header_name is missing from object`)
+
+		return nil, diags
+	}
+
+	customHeaderNameVal, ok := customHeaderNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_header_name expected to be basetypes.StringValue, was: %T`, customHeaderNameAttribute))
+	}
+
+	customHeaderValueAttribute, ok := attributes["custom_header_value"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_header_value is missing from object`)
+
+		return nil, diags
+	}
+
+	customHeaderValueVal, ok := customHeaderValueAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_header_value expected to be basetypes.StringValue, was: %T`, customHeaderValueAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return nil, diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return CustomHttpHeaderValue{
+		CustomHeaderName:  customHeaderNameVal,
+		CustomHeaderValue: customHeaderValueVal,
+		Mode:              modeVal,
+		state:             attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCustomHttpHeaderValueNull() CustomHttpHeaderValue {
+	return CustomHttpHeaderValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewCustomHttpHeaderValueUnknown() CustomHttpHeaderValue {
+	return CustomHttpHeaderValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewCustomHttpHeaderValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CustomHttpHeaderValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing CustomHttpHeaderValue Attribute Value",
+				"While creating a CustomHttpHeaderValue value, a missing attribute value was detected. "+
+					"A CustomHttpHeaderValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CustomHttpHeaderValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid CustomHttpHeaderValue Attribute Type",
+				"While creating a CustomHttpHeaderValue value, an invalid attribute value was detected. "+
+					"A CustomHttpHeaderValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CustomHttpHeaderValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("CustomHttpHeaderValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra CustomHttpHeaderValue Attribute Value",
+				"While creating a CustomHttpHeaderValue value, an extra attribute value was detected. "+
+					"A CustomHttpHeaderValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra CustomHttpHeaderValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewCustomHttpHeaderValueUnknown(), diags
+	}
+
+	customHeaderNameAttribute, ok := attributes["custom_header_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_header_name is missing from object`)
+
+		return NewCustomHttpHeaderValueUnknown(), diags
+	}
+
+	customHeaderNameVal, ok := customHeaderNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_header_name expected to be basetypes.StringValue, was: %T`, customHeaderNameAttribute))
+	}
+
+	customHeaderValueAttribute, ok := attributes["custom_header_value"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_header_value is missing from object`)
+
+		return NewCustomHttpHeaderValueUnknown(), diags
+	}
+
+	customHeaderValueVal, ok := customHeaderValueAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_header_value expected to be basetypes.StringValue, was: %T`, customHeaderValueAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return NewCustomHttpHeaderValueUnknown(), diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewCustomHttpHeaderValueUnknown(), diags
+	}
+
+	return CustomHttpHeaderValue{
+		CustomHeaderName:  customHeaderNameVal,
+		CustomHeaderValue: customHeaderValueVal,
+		Mode:              modeVal,
+		state:             attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCustomHttpHeaderValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CustomHttpHeaderValue {
+	object, diags := NewCustomHttpHeaderValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewCustomHttpHeaderValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t CustomHttpHeaderType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewCustomHttpHeaderValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewCustomHttpHeaderValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewCustomHttpHeaderValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewCustomHttpHeaderValueMust(CustomHttpHeaderValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t CustomHttpHeaderType) ValueType(ctx context.Context) attr.Value {
+	return CustomHttpHeaderValue{}
+}
+
+var _ basetypes.ObjectValuable = CustomHttpHeaderValue{}
+
+type CustomHttpHeaderValue struct {
+	CustomHeaderName  basetypes.StringValue `tfsdk:"custom_header_name"`
+	CustomHeaderValue basetypes.StringValue `tfsdk:"custom_header_value"`
+	Mode              basetypes.StringValue `tfsdk:"mode"`
+	state             attr.ValueState
+}
+
+func (v CustomHttpHeaderValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["custom_header_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["custom_header_value"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.CustomHeaderName.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["custom_header_name"] = val
+
+		val, err = v.CustomHeaderValue.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["custom_header_value"] = val
+
+		val, err = v.Mode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["mode"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v CustomHttpHeaderValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v CustomHttpHeaderValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v CustomHttpHeaderValue) String() string {
+	return "CustomHttpHeaderValue"
+}
+
+func (v CustomHttpHeaderValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"custom_header_name":  basetypes.StringType{},
+		"custom_header_value": basetypes.StringType{},
+		"mode":                basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"custom_header_name":  v.CustomHeaderName,
+			"custom_header_value": v.CustomHeaderValue,
+			"mode":                v.Mode,
+		})
+
+	return objVal, diags
+}
+
+func (v CustomHttpHeaderValue) Equal(o attr.Value) bool {
+	other, ok := o.(CustomHttpHeaderValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.CustomHeaderName.Equal(other.CustomHeaderName) {
+		return false
+	}
+
+	if !v.CustomHeaderValue.Equal(other.CustomHeaderValue) {
+		return false
+	}
+
+	if !v.Mode.Equal(other.Mode) {
+		return false
+	}
+
+	return true
+}
+
+func (v CustomHttpHeaderValue) Type(ctx context.Context) attr.Type {
+	return CustomHttpHeaderType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v CustomHttpHeaderValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"custom_header_name":  basetypes.StringType{},
+		"custom_header_value": basetypes.StringType{},
+		"mode":                basetypes.StringType{},
 	}
 }
 
@@ -42736,6 +44086,385 @@ func (v UserPrompt_______Value) AttributeTypes(ctx context.Context) map[string]a
 	}
 }
 
+var _ basetypes.ObjectTypable = UserAgentType{}
+
+type UserAgentType struct {
+	basetypes.ObjectType
+}
+
+func (t UserAgentType) Equal(o attr.Type) bool {
+	other, ok := o.(UserAgentType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t UserAgentType) String() string {
+	return "UserAgentType"
+}
+
+func (t UserAgentType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	additionalComponentAttribute, ok := attributes["additional_component"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`additional_component is missing from object`)
+
+		return nil, diags
+	}
+
+	additionalComponentVal, ok := additionalComponentAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`additional_component expected to be basetypes.StringValue, was: %T`, additionalComponentAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return nil, diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return UserAgentValue{
+		AdditionalComponent: additionalComponentVal,
+		Mode:                modeVal,
+		state:               attr.ValueStateKnown,
+	}, diags
+}
+
+func NewUserAgentValueNull() UserAgentValue {
+	return UserAgentValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewUserAgentValueUnknown() UserAgentValue {
+	return UserAgentValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewUserAgentValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserAgentValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing UserAgentValue Attribute Value",
+				"While creating a UserAgentValue value, a missing attribute value was detected. "+
+					"A UserAgentValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("UserAgentValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid UserAgentValue Attribute Type",
+				"While creating a UserAgentValue value, an invalid attribute value was detected. "+
+					"A UserAgentValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("UserAgentValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("UserAgentValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra UserAgentValue Attribute Value",
+				"While creating a UserAgentValue value, an extra attribute value was detected. "+
+					"A UserAgentValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra UserAgentValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewUserAgentValueUnknown(), diags
+	}
+
+	additionalComponentAttribute, ok := attributes["additional_component"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`additional_component is missing from object`)
+
+		return NewUserAgentValueUnknown(), diags
+	}
+
+	additionalComponentVal, ok := additionalComponentAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`additional_component expected to be basetypes.StringValue, was: %T`, additionalComponentAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return NewUserAgentValueUnknown(), diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewUserAgentValueUnknown(), diags
+	}
+
+	return UserAgentValue{
+		AdditionalComponent: additionalComponentVal,
+		Mode:                modeVal,
+		state:               attr.ValueStateKnown,
+	}, diags
+}
+
+func NewUserAgentValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserAgentValue {
+	object, diags := NewUserAgentValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewUserAgentValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t UserAgentType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewUserAgentValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewUserAgentValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewUserAgentValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewUserAgentValueMust(UserAgentValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t UserAgentType) ValueType(ctx context.Context) attr.Value {
+	return UserAgentValue{}
+}
+
+var _ basetypes.ObjectValuable = UserAgentValue{}
+
+type UserAgentValue struct {
+	AdditionalComponent basetypes.StringValue `tfsdk:"additional_component"`
+	Mode                basetypes.StringValue `tfsdk:"mode"`
+	state               attr.ValueState
+}
+
+func (v UserAgentValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["additional_component"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.AdditionalComponent.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["additional_component"] = val
+
+		val, err = v.Mode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["mode"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v UserAgentValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v UserAgentValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v UserAgentValue) String() string {
+	return "UserAgentValue"
+}
+
+func (v UserAgentValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"additional_component": basetypes.StringType{},
+		"mode":                 basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"additional_component": v.AdditionalComponent,
+			"mode":                 v.Mode,
+		})
+
+	return objVal, diags
+}
+
+func (v UserAgentValue) Equal(o attr.Value) bool {
+	other, ok := o.(UserAgentValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.AdditionalComponent.Equal(other.AdditionalComponent) {
+		return false
+	}
+
+	if !v.Mode.Equal(other.Mode) {
+		return false
+	}
+
+	return true
+}
+
+func (v UserAgentValue) Type(ctx context.Context) attr.Type {
+	return UserAgentType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v UserAgentValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"additional_component": basetypes.StringType{},
+		"mode":                 basetypes.StringType{},
+	}
+}
+
 var _ basetypes.ObjectTypable = WebUserInteractionType{}
 
 type WebUserInteractionType struct {
@@ -43175,6 +44904,24 @@ func (t SelectorsType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 
 	attributes := in.Attributes()
 
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return nil, diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
 	nameAttribute, ok := attributes["name"]
 
 	if !ok {
@@ -43216,6 +44963,7 @@ func (t SelectorsType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 	}
 
 	return SelectorsValue{
+		Action:   actionVal,
 		Name:     nameVal,
 		Selector: selectorVal,
 		state:    attr.ValueStateKnown,
@@ -43285,6 +45033,24 @@ func NewSelectorsValue(attributeTypes map[string]attr.Type, attributes map[strin
 		return NewSelectorsValueUnknown(), diags
 	}
 
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return NewSelectorsValueUnknown(), diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
 	nameAttribute, ok := attributes["name"]
 
 	if !ok {
@@ -43326,6 +45092,7 @@ func NewSelectorsValue(attributeTypes map[string]attr.Type, attributes map[strin
 	}
 
 	return SelectorsValue{
+		Action:   actionVal,
 		Name:     nameVal,
 		Selector: selectorVal,
 		state:    attr.ValueStateKnown,
@@ -43400,17 +45167,19 @@ func (t SelectorsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = SelectorsValue{}
 
 type SelectorsValue struct {
+	Action   basetypes.StringValue `tfsdk:"action"`
 	Name     basetypes.StringValue `tfsdk:"name"`
 	Selector basetypes.StringValue `tfsdk:"selector"`
 	state    attr.ValueState
 }
 
 func (v SelectorsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
+	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["name"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["selector"] = basetypes.StringType{}.TerraformType(ctx)
 
@@ -43418,7 +45187,15 @@ func (v SelectorsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Action.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["action"] = val
 
 		val, err = v.Name.ToTerraformValue(ctx)
 
@@ -43466,6 +45243,7 @@ func (v SelectorsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
+		"action":   basetypes.StringType{},
 		"name":     basetypes.StringType{},
 		"selector": basetypes.StringType{},
 	}
@@ -43481,6 +45259,7 @@ func (v SelectorsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
+			"action":   v.Action,
 			"name":     v.Name,
 			"selector": v.Selector,
 		})
@@ -43501,6 +45280,10 @@ func (v SelectorsValue) Equal(o attr.Value) bool {
 
 	if v.state != attr.ValueStateKnown {
 		return true
+	}
+
+	if !v.Action.Equal(other.Action) {
+		return false
 	}
 
 	if !v.Name.Equal(other.Name) {
@@ -43524,6 +45307,7 @@ func (v SelectorsValue) Type(ctx context.Context) attr.Type {
 
 func (v SelectorsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
+		"action":   basetypes.StringType{},
 		"name":     basetypes.StringType{},
 		"selector": basetypes.StringType{},
 	}
@@ -45481,6 +47265,385 @@ func (v SettingsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		"show_company_logo":  basetypes.BoolType{},
 		"show_qr_code":       basetypes.BoolType{},
 		"show_text_details":  basetypes.BoolType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = DlpType{}
+
+type DlpType struct {
+	basetypes.ObjectType
+}
+
+func (t DlpType) Equal(o attr.Type) bool {
+	other, ok := o.(DlpType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t DlpType) String() string {
+	return "DlpType"
+}
+
+func (t DlpType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	detectionConfidenceAttribute, ok := attributes["detection_confidence"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`detection_confidence is missing from object`)
+
+		return nil, diags
+	}
+
+	detectionConfidenceVal, ok := detectionConfidenceAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`detection_confidence expected to be basetypes.StringValue, was: %T`, detectionConfidenceAttribute))
+	}
+
+	profileIdAttribute, ok := attributes["profile_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`profile_id is missing from object`)
+
+		return nil, diags
+	}
+
+	profileIdVal, ok := profileIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`profile_id expected to be basetypes.StringValue, was: %T`, profileIdAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return DlpValue{
+		DetectionConfidence: detectionConfidenceVal,
+		ProfileId:           profileIdVal,
+		state:               attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDlpValueNull() DlpValue {
+	return DlpValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewDlpValueUnknown() DlpValue {
+	return DlpValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewDlpValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (DlpValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing DlpValue Attribute Value",
+				"While creating a DlpValue value, a missing attribute value was detected. "+
+					"A DlpValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DlpValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid DlpValue Attribute Type",
+				"While creating a DlpValue value, an invalid attribute value was detected. "+
+					"A DlpValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DlpValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("DlpValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra DlpValue Attribute Value",
+				"While creating a DlpValue value, an extra attribute value was detected. "+
+					"A DlpValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra DlpValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewDlpValueUnknown(), diags
+	}
+
+	detectionConfidenceAttribute, ok := attributes["detection_confidence"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`detection_confidence is missing from object`)
+
+		return NewDlpValueUnknown(), diags
+	}
+
+	detectionConfidenceVal, ok := detectionConfidenceAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`detection_confidence expected to be basetypes.StringValue, was: %T`, detectionConfidenceAttribute))
+	}
+
+	profileIdAttribute, ok := attributes["profile_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`profile_id is missing from object`)
+
+		return NewDlpValueUnknown(), diags
+	}
+
+	profileIdVal, ok := profileIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`profile_id expected to be basetypes.StringValue, was: %T`, profileIdAttribute))
+	}
+
+	if diags.HasError() {
+		return NewDlpValueUnknown(), diags
+	}
+
+	return DlpValue{
+		DetectionConfidence: detectionConfidenceVal,
+		ProfileId:           profileIdVal,
+		state:               attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDlpValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) DlpValue {
+	object, diags := NewDlpValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewDlpValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t DlpType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewDlpValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewDlpValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewDlpValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewDlpValueMust(DlpValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t DlpType) ValueType(ctx context.Context) attr.Value {
+	return DlpValue{}
+}
+
+var _ basetypes.ObjectValuable = DlpValue{}
+
+type DlpValue struct {
+	DetectionConfidence basetypes.StringValue `tfsdk:"detection_confidence"`
+	ProfileId           basetypes.StringValue `tfsdk:"profile_id"`
+	state               attr.ValueState
+}
+
+func (v DlpValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["detection_confidence"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["profile_id"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.DetectionConfidence.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["detection_confidence"] = val
+
+		val, err = v.ProfileId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["profile_id"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v DlpValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v DlpValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v DlpValue) String() string {
+	return "DlpValue"
+}
+
+func (v DlpValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"detection_confidence": basetypes.StringType{},
+		"profile_id":           basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"detection_confidence": v.DetectionConfidence,
+			"profile_id":           v.ProfileId,
+		})
+
+	return objVal, diags
+}
+
+func (v DlpValue) Equal(o attr.Value) bool {
+	other, ok := o.(DlpValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.DetectionConfidence.Equal(other.DetectionConfidence) {
+		return false
+	}
+
+	if !v.ProfileId.Equal(other.ProfileId) {
+		return false
+	}
+
+	return true
+}
+
+func (v DlpValue) Type(ctx context.Context) attr.Type {
+	return DlpType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v DlpValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"detection_confidence": basetypes.StringType{},
+		"profile_id":           basetypes.StringType{},
 	}
 }
 

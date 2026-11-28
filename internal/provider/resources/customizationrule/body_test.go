@@ -331,6 +331,85 @@ func TestBodyFromPlan(t *testing.T) {
 				`"steps":{"import":{"enabled":false},"welcome":{"enabled":true,"title":"Welcome"}}}}}`,
 		},
 		{
+			// The controls and the setting added with the November 2026 spec.
+			name: "eula, network error popover, web app force list, admin message push",
+			plan: func() gen.CustomizationRuleModel {
+				appsType, ok := attrTypeOf(t, "web_app_force_list", "web_apps").(basetypes.ListType)
+				if !ok {
+					t.Fatal("web_apps is not a list")
+				}
+				iconType := attrTypeOf(t, "web_app_force_list", "web_apps", "web_app_icon")
+				messagesType, ok := attrTypeOf(t, "admin_messages", "messages").(basetypes.ListType)
+				if !ok {
+					t.Fatal("messages is not a list")
+				}
+				return gen.CustomizationRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"eula": control(t, "eula", map[string]attr.Value{
+							"enabled":    types.BoolValue(true),
+							"title":      types.StringValue("Terms"),
+							"content_id": types.StringValue("0b6f4c1e-2a3d-4e5f-8a9b-0c1d2e3f4a5b.html"),
+						}),
+						"network_error_popover": control(t, "network_error_popover", map[string]attr.Value{
+							"action": types.StringValue("enable"),
+						}),
+						"web_app_force_list": control(t, "web_app_force_list", map[string]attr.Value{
+							"web_apps": types.ListValueMust(appsType.ElemType, []attr.Value{
+								object(t, appsType.ElemType, map[string]attr.Value{
+									"url":                     types.StringValue("https://app.example.com"),
+									"launch_container":        types.StringValue("window"),
+									"create_desktop_shortcut": types.BoolValue(true),
+									"web_app_icon": object(t, iconType, map[string]attr.Value{
+										"web_app_icon_id": types.StringValue("icon-1"),
+									}),
+								}),
+							}),
+						}),
+						"admin_messages": control(t, "admin_messages", map[string]attr.Value{
+							"mode": types.StringValue("enabled"),
+							"messages": types.ListValueMust(messagesType.ElemType, []attr.Value{
+								object(t, messagesType.ElemType, map[string]attr.Value{
+									"title":        types.StringValue("Hi"),
+									"description":  types.StringValue("Hello"),
+									"push_message": types.BoolValue(true),
+								}),
+							}),
+						}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{` +
+				`"adminMessages":{"mode":"enabled","messages":[{"title":"Hi","description":"Hello","pushMessage":true}]},` +
+				`"eula":{"enabled":true,"title":"Terms","contentId":"0b6f4c1e-2a3d-4e5f-8a9b-0c1d2e3f4a5b.html"},` +
+				`"networkErrorPopover":{"action":"enable"},` +
+				`"webAppForceList":{"webApps":[{"url":"https://app.example.com","launchContainer":"window",` +
+				`"createDesktopShortcut":true,"webAppIcon":{"webAppIconId":"icon-1"}}]}}}`,
+		},
+		{
+			// An empty list is how the API says no app is force-installed, so it must be sent.
+			name: "web app force list with no apps",
+			plan: func() gen.CustomizationRuleModel {
+				appsType, ok := attrTypeOf(t, "web_app_force_list", "web_apps").(basetypes.ListType)
+				if !ok {
+					t.Fatal("web_apps is not a list")
+				}
+				return gen.CustomizationRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"web_app_force_list": control(t, "web_app_force_list", map[string]attr.Value{
+							"web_apps": types.ListValueMust(appsType.ElemType, []attr.Value{}),
+						}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{"webAppForceList":{"webApps":[]}}}`,
+		},
+		{
 			// Scope has no tfsdk tags on its shared types, so it is the one
 			// subtree BodyFromPlan converts by hand.
 			name: "scope",

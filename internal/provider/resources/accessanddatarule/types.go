@@ -38,6 +38,7 @@ type Body struct {
 	DataControls        *DataControls     `json:"dataControls,omitempty" tfsdk:"data_controls"`
 	LoginControls       *LoginControls    `json:"loginControls,omitempty" tfsdk:"login_controls"`
 	Tracking            Tracking          `json:"tracking" tfsdk:"tracking"`
+	Dlp                 *Dlp              `json:"dlp,omitempty" tfsdk:"dlp"`
 }
 
 // Response is the GET body. Almost everything is a pointer because the by-id
@@ -56,6 +57,7 @@ type Response struct {
 	DataControls        *DataControls      `json:"dataControls" tfsdk:"data_controls"`
 	LoginControls       *LoginControls     `json:"loginControls" tfsdk:"login_controls"`
 	Tracking            *Tracking          `json:"tracking" tfsdk:"tracking"`
+	Dlp                 *Dlp               `json:"dlp" tfsdk:"dlp"`
 }
 
 // applications is the one subtree whose read shape differs from its write
@@ -139,6 +141,7 @@ type TenantConditionsBody struct {
 	Openai             *OpenAITenantConditionBody             `json:"openai,omitempty" tfsdk:"openai"`
 	Github             *GitHubTenantConditionBody             `json:"github,omitempty" tfsdk:"github"`
 	Claudeai           *ClaudeAITenantConditionBody           `json:"claudeai,omitempty" tfsdk:"claudeai"`
+	Apps               map[string]AppTenantCondition          `json:"apps,omitempty" tfsdk:"apps"`
 }
 
 type GoogleTenantConditionBody struct {
@@ -166,6 +169,8 @@ type SlackTenantConditionBody struct {
 type OpenAITenantConditionBody struct {
 	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
 	Domains    []string `json:"domains,omitempty" tfsdk:"domains"`
+	PlanTypes  []string `json:"planTypes,omitempty" tfsdk:"plan_types"`
+	Structures []string `json:"structures,omitempty" tfsdk:"structures"`
 }
 
 type GitHubTenantConditionBody struct {
@@ -243,6 +248,7 @@ type TenantConditionsAPI struct {
 	Openai             *OpenAITenantConditionAPI             `json:"openai,omitempty" tfsdk:"openai"`
 	Github             *GitHubTenantConditionAPI             `json:"github,omitempty" tfsdk:"github"`
 	Claudeai           *ClaudeAITenantConditionAPI           `json:"claudeai,omitempty" tfsdk:"claudeai"`
+	Apps               map[string]AppTenantCondition         `json:"apps,omitempty" tfsdk:"apps"`
 }
 
 type GoogleTenantConditionAPI struct {
@@ -270,6 +276,8 @@ type SlackTenantConditionAPI struct {
 type OpenAITenantConditionAPI struct {
 	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
 	Domains    []string `json:"domains,omitempty" tfsdk:"domains"`
+	PlanTypes  []string `json:"planTypes,omitempty" tfsdk:"plan_types"`
+	Structures []string `json:"structures,omitempty" tfsdk:"structures"`
 }
 
 type GitHubTenantConditionAPI struct {
@@ -279,6 +287,11 @@ type GitHubTenantConditionAPI struct {
 type ClaudeAITenantConditionAPI struct {
 	AccountIds []string `json:"accountIds,omitempty" tfsdk:"account_ids"`
 	Domains    []string `json:"domains,omitempty" tfsdk:"domains"`
+}
+
+// Keyed by application name, for example "zoom". The same shape both ways.
+type AppTenantCondition struct {
+	Domains []string `json:"domains,omitempty" tfsdk:"domains"`
 }
 
 type Access struct {
@@ -348,11 +361,20 @@ type DataControls struct {
 	WebpageDataMasking       *WebpageDataMaskingControl      `json:"webpageDataMasking,omitempty" tfsdk:"webpage_data_masking"`
 	GenAIPrompt              *GenAIPromptControl             `json:"genAIPrompt,omitempty" tfsdk:"gen_aiprompt"`
 	Print                    *PrintControl                   `json:"print,omitempty" tfsdk:"print"`
-	DlpProfileId             *string                         `json:"dlpProfileId,omitempty" tfsdk:"dlp_profile_id"`
-	// Read-only counterpart of DlpProfileId, folded into it by the decoding in
-	// dlpprofile.go. Not a schema attribute, hence tfsdk:"-".
-	DlpProfile     *DlpProfileRef         `json:"dlpProfile,omitempty" tfsdk:"-"`
-	FileProtection *FileProtectionControl `json:"fileProtection,omitempty" tfsdk:"file_protection"`
+	FileProtection           *FileProtectionControl          `json:"fileProtection,omitempty" tfsdk:"file_protection"`
+	CustomHttpHeader         *CustomHttpHeaderControl        `json:"customHttpHeader,omitempty" tfsdk:"custom_http_header"`
+	UserAgent                *UserAgentControl               `json:"userAgent,omitempty" tfsdk:"user_agent"`
+}
+
+type CustomHttpHeaderControl struct {
+	Mode              string  `json:"mode" tfsdk:"mode"`
+	CustomHeaderName  *string `json:"customHeaderName,omitempty" tfsdk:"custom_header_name"`
+	CustomHeaderValue *string `json:"customHeaderValue,omitempty" tfsdk:"custom_header_value"`
+}
+
+type UserAgentControl struct {
+	Mode                string  `json:"mode" tfsdk:"mode"`
+	AdditionalComponent *string `json:"additionalComponent,omitempty" tfsdk:"additional_component"`
 }
 
 type AllowBlockControl struct {
@@ -378,8 +400,9 @@ type WebUserInteractionControl struct {
 }
 
 type WebUserInteractionControlSelectorsItem struct {
-	Name     string `json:"name" tfsdk:"name"`
-	Selector string `json:"selector" tfsdk:"selector"`
+	Name     string  `json:"name" tfsdk:"name"`
+	Selector string  `json:"selector" tfsdk:"selector"`
+	Action   *string `json:"action,omitempty" tfsdk:"action"`
 }
 
 type FormSubmissionControl struct {
@@ -568,4 +591,12 @@ type Tracking struct {
 	ShouldLogGenAiPrompt *bool   `json:"shouldLogGenAiPrompt,omitempty" tfsdk:"should_log_gen_ai_prompt"`
 	DataSnippet          *bool   `json:"dataSnippet,omitempty" tfsdk:"data_snippet"`
 	EvidenceStorage      *bool   `json:"evidenceStorage,omitempty" tfsdk:"evidence_storage"`
+}
+
+// Written as "profileId": "<id>", read back as "profile": {id, name}. The
+// decode in dlpprofile.go folds the read form into ProfileId.
+type Dlp struct {
+	ProfileId           *string        `json:"profileId,omitempty" tfsdk:"profile_id"`
+	Profile             *DlpProfileRef `json:"profile,omitempty" tfsdk:"-"`
+	DetectionConfidence *string        `json:"detectionConfidence,omitempty" tfsdk:"detection_confidence"`
 }

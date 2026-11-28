@@ -47,7 +47,7 @@ type Response struct {
 	Controls    *Controls       `json:"controls" tfsdk:"controls"`
 }
 
-// 39 controls, 28 distinct shapes. ActionControl covers ten of them, and
+// 42 controls, 30 distinct shapes. ActionControl covers eleven of them, and
 // ColorControl and PreferencesControl two each; the rest are their own.
 //
 // customHttpHeader and userAgent are absent on purpose — both are in the spec
@@ -70,6 +70,7 @@ type Controls struct {
 	DeploymentUpgrade                   *DeploymentUpgradeControl                   `json:"deploymentUpgrade,omitempty" tfsdk:"deployment_upgrade"`
 	DesktopSharing                      *ActionControl                              `json:"desktopSharing,omitempty" tfsdk:"desktop_sharing"`
 	EnterpriseBrowserPolicies           *EnterpriseBrowserPoliciesControl           `json:"enterpriseBrowserPolicies,omitempty" tfsdk:"enterprise_browser_policies"`
+	Eula                                *EulaControl                                `json:"eula,omitempty" tfsdk:"eula"`
 	ExtensionForceInstall               *ExtensionForceInstallControl               `json:"extensionForceInstall,omitempty" tfsdk:"extension_force_install"`
 	HistoryCollection                   *ActionControl                              `json:"historyCollection,omitempty" tfsdk:"history_collection"`
 	HomePage                            *HomePageControl                            `json:"homePage,omitempty" tfsdk:"home_page"`
@@ -78,6 +79,7 @@ type Controls struct {
 	InternalNetworkDetection            *InternalNetworkDetectionControl            `json:"internalNetworkDetection,omitempty" tfsdk:"internal_network_detection"`
 	ManagedShortcuts                    *ManagedShortcutsControl                    `json:"managedShortcuts,omitempty" tfsdk:"managed_shortcuts"`
 	MicrosoftAutoSso                    *ActionControl                              `json:"microsoftAutoSso,omitempty" tfsdk:"microsoft_auto_sso"`
+	NetworkErrorPopover                 *ActionControl                              `json:"networkErrorPopover,omitempty" tfsdk:"network_error_popover"`
 	NewTabPage                          *NewTabPageControl                          `json:"newTabPage,omitempty" tfsdk:"new_tab_page"`
 	OnBrowserStartup                    *OnBrowserStartupControl                    `json:"onBrowserStartup,omitempty" tfsdk:"on_browser_startup"`
 	OnboardingWizard                    *OnboardingWizardControl                    `json:"onboardingWizard,omitempty" tfsdk:"onboarding_wizard"`
@@ -93,6 +95,7 @@ type Controls struct {
 	SuggestDefaultBrowser               *ActionControl                              `json:"suggestDefaultBrowser,omitempty" tfsdk:"suggest_default_browser"`
 	ThemeColor                          *ColorControl                               `json:"themeColor,omitempty" tfsdk:"theme_color"`
 	TrafficFlow                         *ActionControl                              `json:"trafficFlow,omitempty" tfsdk:"traffic_flow"`
+	WebAppForceList                     *WebAppForceListControl                     `json:"webAppForceList,omitempty" tfsdk:"web_app_force_list"`
 }
 
 // --- shared shapes --------------------------------------------------------
@@ -124,13 +127,12 @@ type AdminMessagesControl struct {
 	Mode     string                 `json:"mode" tfsdk:"mode"`
 }
 
-// pushMessage is on the wire but not in the spec, so there is no attribute for
-// it and nothing to send.
 type AdminMessagesMessage struct {
 	Description      string  `json:"description" tfsdk:"description"`
 	ExternalLink     *string `json:"externalLink,omitempty" tfsdk:"external_link"`
 	ExternalLinkName *string `json:"externalLinkName,omitempty" tfsdk:"external_link_name"`
 	Title            string  `json:"title" tfsdk:"title"`
+	PushMessage      *bool   `json:"pushMessage,omitempty" tfsdk:"push_message"`
 }
 
 type AutoLaunchExternalApplicationsControl struct {
@@ -416,4 +418,33 @@ type SidebarShortcut struct {
 	OpenInSideview *bool   `json:"openInSideview,omitempty" tfsdk:"open_in_sideview"`
 	ShortcutIconId *string `json:"shortcutIconId,omitempty" tfsdk:"shortcut_icon_id"`
 	Url            string  `json:"url" tfsdk:"url"`
+}
+
+type EulaControl struct {
+	Enabled   bool    `json:"enabled" tfsdk:"enabled"`
+	Title     *string `json:"title,omitempty" tfsdk:"title"`
+	ContentId *string `json:"contentId,omitempty" tfsdk:"content_id"`
+}
+
+// webApps is sent even when empty: the API requires the key, and [] means no
+// app is force-installed.
+type WebAppForceListControl struct {
+	WebApps []WebAppForceListWebApp `json:"webApps" tfsdk:"web_apps"`
+}
+
+type WebAppForceListWebApp struct {
+	URL                   string      `json:"url" tfsdk:"url"`
+	DisplayName           *string     `json:"displayName,omitempty" tfsdk:"display_name"`
+	FallbackName          *string     `json:"fallbackName,omitempty" tfsdk:"fallback_name"`
+	LaunchContainer       *string     `json:"launchContainer,omitempty" tfsdk:"launch_container"`
+	CreateDesktopShortcut *bool       `json:"createDesktopShortcut,omitempty" tfsdk:"create_desktop_shortcut"`
+	InstallAsShortcut     *bool       `json:"installAsShortcut,omitempty" tfsdk:"install_as_shortcut"`
+	WebAppIcon            *WebAppIcon `json:"webAppIcon,omitempty" tfsdk:"web_app_icon"`
+}
+
+// Either webAppIconId or iconUrl with iconHash, read back the way it was sent.
+type WebAppIcon struct {
+	WebAppIconId *string `json:"webAppIconId,omitempty" tfsdk:"web_app_icon_id"`
+	IconUrl      *string `json:"iconUrl,omitempty" tfsdk:"icon_url"`
+	IconHash     *string `json:"iconHash,omitempty" tfsdk:"icon_hash"`
 }

@@ -167,6 +167,33 @@ func TestBodyFromPlan(t *testing.T) {
 				`"basicAuthenticationOverHttp":{"action":"block"}}}`,
 		},
 		{
+			// The control and the two settings added with the November 2026 spec.
+			name: "hardware backed keys, force https block bypass, session inactivity timeout",
+			plan: func() gen.SecurityRuleModel {
+				return gen.SecurityRuleModel{
+					Name: types.StringValue("example"),
+					Mode: types.StringValue("disabled"),
+					Controls: controlsWith(t, map[string]attr.Value{
+						"hardware_backed_keys_protection": control(t, "hardware_backed_keys_protection",
+							map[string]attr.Value{"action": types.StringValue("enable")}),
+						"force_https": control(t, "force_https", map[string]attr.Value{
+							"action":       types.StringValue("enable"),
+							"block_bypass": types.BoolValue(true),
+						}),
+						"session_refresh": control(t, "session_refresh", map[string]attr.Value{
+							"action":             types.StringValue("enable"),
+							"inactivity_timeout": types.StringValue("15min"),
+						}),
+					}),
+					Scope: gen.NewScopeValueNull(),
+				}
+			},
+			want: `{"name":"example","mode":"disabled","controls":{` +
+				`"hardwareBackedKeysProtection":{"action":"enable"},` +
+				`"forceHttps":{"action":"enable","blockBypass":true},` +
+				`"sessionRefresh":{"action":"enable","inactivityTimeout":"15min"}}}`,
+		},
+		{
 			// Under byDeviceType the API requires both per-type keys, and null means no limit.
 			name: "byDeviceType sends an unset limit as null",
 			plan: func() gen.SecurityRuleModel {

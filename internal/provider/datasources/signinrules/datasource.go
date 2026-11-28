@@ -68,6 +68,7 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 		Modes:        core.StringsFrom(ctx, config.Mode, &resp.Diagnostics),
 		Users:        core.StringsFrom(ctx, config.User, &resp.Diagnostics),
 		UserEmails:   core.StringsFrom(ctx, config.UserEmail, &resp.Diagnostics),
+		UserNames:    core.StringsFrom(ctx, config.UserName, &resp.Diagnostics),
 		UserGroups:   core.StringsFrom(ctx, config.UserGroup, &resp.Diagnostics),
 		DeviceGroups: core.StringsFrom(ctx, config.DeviceGroup, &resp.Diagnostics),
 	}

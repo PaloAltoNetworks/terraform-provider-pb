@@ -5,6 +5,7 @@ package accessanddatarule
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -276,13 +277,15 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 	}
 }
 
-// dlp_profile_id is folded out of the read-only dlpProfile for the data source
+// dlp.profile_id is folded out of the read-only dlp.profile for the data source
 // too, since both go through the same wire types.
 func TestDataSourceStateFromAPIDlpProfile(t *testing.T) {
 	t.Parallel()
 
 	api := exampleResponse()
-	api.DataControls = &DataControls{DlpProfileId: ptr("11995009")}
+	if err := json.Unmarshal([]byte(`{"profile": {"id": "11995009", "name": "Healthcare"}, "detectionConfidence": "relaxed"}`), &api.Dlp); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
 
 	var diags diag.Diagnostics
 	state := DataSourceStateFromAPI(context.Background(), api, &diags)
@@ -290,8 +293,37 @@ func TestDataSourceStateFromAPIDlpProfile(t *testing.T) {
 		t.Fatalf("unexpected diagnostics: %v", diags)
 	}
 
-	if state.DataControls.DlpProfileId.ValueString() != "11995009" {
-		t.Errorf("data_controls.dlp_profile_id = %v, want 11995009", state.DataControls.DlpProfileId)
+	if state.Dlp.ProfileId.ValueString() != "11995009" {
+		t.Errorf("dlp.profile_id = %v, want 11995009", state.Dlp.ProfileId)
+	}
+	if state.Dlp.DetectionConfidence.ValueString() != "relaxed" {
+		t.Errorf("dlp.detection_confidence = %v, want relaxed", state.Dlp.DetectionConfidence)
+	}
+}
+
+func TestStateFromAPIDlp(t *testing.T) {
+	t.Parallel()
+
+	api := exampleResponse()
+	api.Dlp = &Dlp{ProfileId: ptr("11995009"), DetectionConfidence: ptr("strict")}
+
+	var diags diag.Diagnostics
+	state := StateFromAPI(context.Background(), api, gen.AccessAndDataRuleModel{}, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	if state.Dlp.ProfileId.ValueString() != "11995009" {
+		t.Errorf("dlp.profile_id = %v, want 11995009", state.Dlp.ProfileId)
+	}
+	if state.Dlp.DetectionConfidence.ValueString() != "strict" {
+		t.Errorf("dlp.detection_confidence = %v, want strict", state.Dlp.DetectionConfidence)
+	}
+
+	api.Dlp = nil
+	state = StateFromAPI(context.Background(), api, gen.AccessAndDataRuleModel{}, &diags)
+	if !state.Dlp.IsNull() {
+		t.Errorf("dlp = %v, want null when the response has none", state.Dlp)
 	}
 }
 
@@ -753,10 +785,6 @@ func TestStateFromAPIDataControls(t *testing.T) {
 
 	if !controls.FileProtection.IsNull() {
 		t.Errorf("data_controls.file_protection = %v, want null", controls.FileProtection)
-	}
-
-	if !controls.DlpProfileId.IsNull() {
-		t.Errorf("data_controls.dlp_profile_id = %v, want null", controls.DlpProfileId)
 	}
 }
 

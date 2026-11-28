@@ -95,6 +95,7 @@ Optional:
 - `deployment_upgrade` (Attributes) Select Prisma Browser upgrade channel. (see [below for nested schema](#nestedatt--controls--deployment_upgrade))
 - `desktop_sharing` (Attributes) Control end-user ability to share their entire desktop screen or desktop apps during video conferencing sessions via web apps such as Zoom, MS Teams, and Slack. (see [below for nested schema](#nestedatt--controls--desktop_sharing))
 - `enterprise_browser_policies` (Attributes) Apply configurations and granular settings to your managed browsers. This control allows you to implement Chromium-based policies that are not currently available as standalone controls. Admins can browse Chromium enterprise policies at https://chromeenterprise.google/policies/, choose the policy key they need, and add it to the policies array with a value matching that policy's documented schema. Prisma Browser supports a specific subset of Chromium policy types for security reasons; contact Prisma Browser support to request evaluation for an unsupported policy. (see [below for nested schema](#nestedatt--controls--enterprise_browser_policies))
+- `eula` (Attributes) End User License Agreement (EULA) presented to users. When enabled, users must accept the agreement. `title` and `contentId` are required when `enabled` is true. Upload the EULA body via the EULA content upload endpoint and set the returned identifier here as `contentId`. (see [below for nested schema](#nestedatt--controls--eula))
 - `extension_force_install` (Attributes) Set specific extensions to be installed automatically in Prisma Browser. (see [below for nested schema](#nestedatt--controls--extension_force_install))
 - `history_collection` (Attributes) Collect new users' browsing history to identify trends and support enforcement decisions based on historical data. (see [below for nested schema](#nestedatt--controls--history_collection))
 - `home_page` (Attributes) Set the target page when a user clicks the Home Page button. (see [below for nested schema](#nestedatt--controls--home_page))
@@ -103,6 +104,7 @@ Optional:
 - `internal_network_detection` (Attributes) Configure internal network detection to ensure traffic is routed in an optimal way. (see [below for nested schema](#nestedatt--controls--internal_network_detection))
 - `managed_shortcuts` (Attributes) Set the applications that appear on the new tab page and in bookmarks. (see [below for nested schema](#nestedatt--controls--managed_shortcuts))
 - `microsoft_auto_sso` (Attributes) Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account. (see [below for nested schema](#nestedatt--controls--microsoft_auto_sso))
+- `network_error_popover` (Attributes) Control the visibility of the "Troubleshooting Tips" feature over Network Error Pages. (see [below for nested schema](#nestedatt--controls--network_error_popover))
 - `new_tab_page` (Attributes) Set the type of page when a new Prisma Browser or tab is opened. (see [below for nested schema](#nestedatt--controls--new_tab_page))
 - `on_browser_startup` (Attributes) Control the browser's 'On Startup' settings (see [below for nested schema](#nestedatt--controls--on_browser_startup))
 - `onboarding_wizard` (Attributes) Configure the end-user onboarding wizard. (see [below for nested schema](#nestedatt--controls--onboarding_wizard))
@@ -118,6 +120,7 @@ Optional:
 - `suggest_default_browser` (Attributes) Controls whether Prisma Browser suggests itself as the default browser to the user. (see [below for nested schema](#nestedatt--controls--suggest_default_browser))
 - `theme_color` (Attributes) Set Prisma Browser's theme color. (see [below for nested schema](#nestedatt--controls--theme_color))
 - `traffic_flow` (Attributes) Choose the way the Prisma Browser handles network traffic. (see [below for nested schema](#nestedatt--controls--traffic_flow))
+- `web_app_force_list` (Attributes) Force-install web apps (PWAs) on managed endpoints. Users cannot uninstall these apps. (see [below for nested schema](#nestedatt--controls--web_app_force_list))
 
 <a id="nestedatt--controls--admin_messages"></a>
 ### Nested Schema for `controls.admin_messages`
@@ -138,6 +141,7 @@ Optional:
 - `description` (String) Message body displayed on the new tab page
 - `external_link` (String) Optional URL linked from the message. Must be provided together with externalLinkName.
 - `external_link_name` (String) Optional link name for the message URL. Must be provided together with externalLink.
+- `push_message` (Boolean) This message will open the admin messages dialog on the New Tab Page.
 - `title` (String) Message title displayed on the new tab page
 
 
@@ -427,8 +431,21 @@ Optional:
 Optional:
 
 - `policy` (String) Policy name from the Chromium policy catalog
-- `value` (String) Policy value — can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/ Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({"key": "value"})`.
+- `value` (String) Policy value — can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/. The serialized value must not exceed 10000 bytes. Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({"key": "value"})`.
 
+
+
+<a id="nestedatt--controls--eula"></a>
+### Nested Schema for `controls.eula`
+
+Required:
+
+- `enabled` (Boolean) Whether the EULA is presented to and must be accepted by users.
+
+Optional:
+
+- `content_id` (String) EULA content asset identifier returned by the upload endpoint (a `<uuid>.html`/`.htm` asset key). Required when `enabled` is true.
+- `title` (String) EULA title. Required when `enabled` is true.
 
 
 <a id="nestedatt--controls--extension_force_install"></a>
@@ -486,8 +503,8 @@ Required:
 
 Optional:
 
-- `idp_apps_provider_id` (String) Entra ID integration used to sync application shortcuts.
-- `idp_provider` (String) Identity provider used for synced shortcuts.
+- `idp_apps_provider_id` (String) ID of an existing, enabled IDP application sync provider matching idpProvider. Required when action is enabled and idpProvider is not okta. Must not be set when action is disabled or idpProvider is okta.
+- `idp_provider` (String) Identity provider used for synced shortcuts. Required when action is enabled. Must not be set when action is disabled.
 
 
 <a id="nestedatt--controls--incognito"></a>
@@ -529,7 +546,7 @@ Required:
 
 Optional:
 
-- `shortcuts` (Attributes List) Managed shortcuts shown on the new tab page and in bookmarks. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--shortcuts))
+- `shortcuts` (Attributes List) Managed shortcuts shown on the new tab page and in bookmarks. Up to 200 shortcuts, and at most 16 of them can set `pinned: true`. A request with more than 16 pinned shortcuts is rejected with `400`. (see [below for nested schema](#nestedatt--controls--managed_shortcuts--shortcuts))
 
 <a id="nestedatt--controls--managed_shortcuts--shortcuts"></a>
 ### Nested Schema for `controls.managed_shortcuts.shortcuts`
@@ -545,6 +562,14 @@ Optional:
 
 <a id="nestedatt--controls--microsoft_auto_sso"></a>
 ### Nested Schema for `controls.microsoft_auto_sso`
+
+Required:
+
+- `action` (String) The action for this control.
+
+
+<a id="nestedatt--controls--network_error_popover"></a>
+### Nested Schema for `controls.network_error_popover`
 
 Required:
 
@@ -822,6 +847,41 @@ Optional:
 Required:
 
 - `action` (String) How browser network traffic is routed through Prisma Access
+
+
+<a id="nestedatt--controls--web_app_force_list"></a>
+### Nested Schema for `controls.web_app_force_list`
+
+Required:
+
+- `web_apps` (Attributes List) Web apps silently force-installed on managed endpoints. An empty array means no apps are force-installed. Each url must be unique within the array. Maps to Chrome WebAppInstallForceList. (see [below for nested schema](#nestedatt--controls--web_app_force_list--web_apps))
+
+<a id="nestedatt--controls--web_app_force_list--web_apps"></a>
+### Nested Schema for `controls.web_app_force_list.web_apps`
+
+Required:
+
+- `url` (String) The web app URL to install. Must be a valid HTTPS URL and unique within the array.
+
+Optional:
+
+- `create_desktop_shortcut` (Boolean) Whether to place a shortcut on the user's desktop (Windows and Linux).
+- `display_name` (String) Permanently overrides the web app's name in the app launcher, taskbar, and window title. When set, fallbackName is ignored.
+- `fallback_name` (String) Name shown while the app is loading or if sign-in is required before full installation. Ignored when displayName is set.
+- `install_as_shortcut` (Boolean) Whether to install as a basic shortcut instead of a full web app. Shortcut-only apps do not auto-update when the web app manifest changes.
+- `launch_container` (String) How the web app opens. window gives a standalone desktop-app experience; tab opens inside the browser. Defaults to tab.
+- `web_app_icon` (Attributes) Custom icon for this web app. Provide exactly one method - webAppIconId (uploaded via the Assets API) or iconUrl + iconHash (direct URL). Omit to use the web app's default manifest icon. (see [below for nested schema](#nestedatt--controls--web_app_force_list--web_apps--web_app_icon))
+
+<a id="nestedatt--controls--web_app_force_list--web_apps--web_app_icon"></a>
+### Nested Schema for `controls.web_app_force_list.web_apps.web_app_icon`
+
+Optional:
+
+- `icon_hash` (String) SHA-256 hash (64-character lowercase hexadecimal) of the icon file at iconUrl. Must be set together with iconUrl. Mutually exclusive with webAppIconId.
+- `icon_url` (String) Direct HTTPS URL to a custom icon image. Must be set together with iconHash. Mutually exclusive with webAppIconId.
+- `web_app_icon_id` (String) Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.
+
+
 
 
 

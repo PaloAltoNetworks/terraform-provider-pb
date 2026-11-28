@@ -82,6 +82,7 @@ func validateTenantConditions(ctx context.Context, applicationsObject basetypes.
 		return
 	}
 
+	noApps := tenantConditions.Apps.IsNull() || (!tenantConditions.Apps.IsUnknown() && len(tenantConditions.Apps.Elements()) == 0)
 	if tenantConditions.Aws.IsNull() &&
 		tenantConditions.Claudeai.IsNull() &&
 		tenantConditions.Github.IsNull() &&
@@ -89,10 +90,11 @@ func validateTenantConditions(ctx context.Context, applicationsObject basetypes.
 		tenantConditions.GoogleCloudConsole.IsNull() &&
 		tenantConditions.Microsoft365.IsNull() &&
 		tenantConditions.Openai.IsNull() &&
-		tenantConditions.Slack.IsNull() {
+		tenantConditions.Slack.IsNull() &&
+		noApps {
 		diags.AddAttributeError(path.Root("applications").AtName("tenant_conditions"), "Empty tenant conditions",
 			"applications.tenant_conditions is set but names no provider. Remove the block, or "+
-				"configure at least one of aws, claudeai, github, google, google_cloud_console, "+
+				"configure at least one of apps, aws, claudeai, github, google, google_cloud_console, "+
 				"microsoft365, openai or slack.")
 	}
 }

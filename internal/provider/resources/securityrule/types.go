@@ -44,8 +44,8 @@ type Response struct {
 	Controls    *Controls       `json:"controls" tfsdk:"controls"`
 }
 
-// 61 controls, 33 distinct shapes: AllowBlockControl covers 25 of them and
-// EnableDisableControl another 5, so they are shared rather than repeated.
+// 62 controls, 33 distinct shapes: AllowBlockControl covers 25 of them and
+// EnableDisableControl another 6, so they are shared rather than repeated.
 
 type Controls struct {
 	AdvancedBrowserProtection         *EnableDisableControl                     `json:"advancedBrowserProtection,omitempty" tfsdk:"advanced_browser_protection"`
@@ -72,6 +72,7 @@ type Controls struct {
 	FlushBrowserData                  *FlushBrowserDataControl                  `json:"flushBrowserData,omitempty" tfsdk:"flush_browser_data"`
 	ForceHTTPS                        *ForceHttpsControl                        `json:"forceHttps,omitempty" tfsdk:"force_https"`
 	GoogleCloudPrint                  *AllowBlockControl                        `json:"googleCloudPrint,omitempty" tfsdk:"google_cloud_print"`
+	HardwareBackedKeysProtection      *EnableDisableControl                     `json:"hardwareBackedKeysProtection,omitempty" tfsdk:"hardware_backed_keys_protection"`
 	HideSensitiveDataFromExtensions   *EnableDisableControl                     `json:"hideSensitiveDataFromExtensions,omitempty" tfsdk:"hide_sensitive_data_from_extensions"`
 	InternetExplorerCompatibilityMode *InternetExplorerCompatibilityModeControl `json:"internetExplorerCompatibilityMode,omitempty" tfsdk:"internet_explorer_compatibility_mode"`
 	JavaScriptRunningFromOmnibox      *AllowBlockControl                        `json:"javaScriptRunningFromOmnibox,omitempty" tfsdk:"java_script_running_from_omnibox"`
@@ -240,6 +241,7 @@ type FlushBrowserDataControl struct {
 type ForceHttpsControl struct {
 	Action          string   `json:"action" tfsdk:"action"`
 	ExcludedDomains []string `json:"excludedDomains,omitempty" tfsdk:"excluded_domains"`
+	BlockBypass     *bool    `json:"blockBypass,omitempty" tfsdk:"block_bypass"`
 }
 
 type InternetExplorerCompatibilityModeControl struct {
@@ -326,6 +328,7 @@ type SessionRefreshControl struct {
 	Action             string  `json:"action" tfsdk:"action"`
 	MaxSessionDuration *string `json:"maxSessionDuration,omitempty" tfsdk:"max_session_duration"`
 	OnBrowserClosed    *bool   `json:"onBrowserClosed,omitempty" tfsdk:"on_browser_closed"`
+	InactivityTimeout  *string `json:"inactivityTimeout,omitempty" tfsdk:"inactivity_timeout"`
 }
 
 type TrustedCertificateAuthoritiesControl struct {

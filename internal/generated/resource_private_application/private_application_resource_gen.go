@@ -58,6 +58,12 @@ func PrivateApplicationResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DNS suffix appended to single-label hostnames (for example, corp.example.com). Required when any URL or primary URL uses a short hostname.",
 				MarkdownDescription: "DNS suffix appended to single-label hostnames (for example, corp.example.com). Required when any URL or primary URL uses a short hostname.",
 			},
+			"icon_id": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to leave the application without a custom icon.",
+				MarkdownDescription: "Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to leave the application without a custom icon.",
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The unique identifier of the created resource (PULID, 29 chars).",
@@ -67,6 +73,9 @@ func PrivateApplicationResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "Name of the application",
 				MarkdownDescription: "Name of the application",
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(255),
+				},
 			},
 			"primary_url": schema.StringAttribute{
 				Required: true,
@@ -94,6 +103,7 @@ type PrivateApplicationModel struct {
 	Classification types.String `tfsdk:"classification"`
 	Description    types.String `tfsdk:"description"`
 	DomainSuffix   types.String `tfsdk:"domain_suffix"`
+	IconId         types.String `tfsdk:"icon_id"`
 	Id             types.String `tfsdk:"id"`
 	Name           types.String `tfsdk:"name"`
 	PrimaryUrl     types.String `tfsdk:"primary_url"`

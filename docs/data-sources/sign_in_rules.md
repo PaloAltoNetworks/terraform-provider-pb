@@ -23,8 +23,9 @@ description: |-
 - `mode` (List of String) Filter policy rules by mode. Repeat the parameter to filter by multiple values.
 - `name` (String) Filter policy rules by rule name. Matches rule names that contain this value, case-insensitive.
 - `user` (List of String) Filter policy rules by public user ID. Repeat the parameter to filter by multiple values. By default, this includes any-scope rules and rules scoped to user groups that contain the user. Use userExplicitOnly=true to match only direct user or user group scope. Reserved value "anonymous" matches pre-login rules.
-- `user_email` (List of String) Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.
+- `user_email` (List of String) Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.
 - `user_group` (List of String) Filter policy rules by public user group ID. Repeat the parameter to filter by multiple values. By default, this includes any-scope rules. Use userExplicitOnly=true to match only direct user or user group scope.
+- `user_name` (List of String) Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.
 
 ### Read-Only
 
