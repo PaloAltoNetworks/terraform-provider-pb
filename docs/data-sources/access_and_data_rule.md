@@ -957,13 +957,10 @@ Read-Only:
 <a id="nestedatt--dlp"></a>
 ### Nested Schema for `dlp`
 
-Optional:
-
-- `profile_id` (String) Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PUT/PATCH; reads return profile instead. Send null on PATCH to unlink the rule from any EDLP profile. Replaces the deprecated dataControls.dlpProfileId location.
-
 Read-Only:
 
 - `detection_confidence` (String) Confidence level the browser applies when matching content against the linked on-device Enterprise DLP data profile. `relaxed` (default) uses the recommended lower confidence for more matches; `strict` adheres to the profile's own configured confidence for fewer matches. Valid only when the resulting rule links an on-device data profile via dlp.profileId (or the deprecated dataControls.dlpProfileId location during its removal window); a rule with no profile, a cloud-assisted profile, or a block action rejects the field with HTTP 400. Neither dlp.bypassProfileValidation nor the deprecated dataControls.bypassDlpProfileValidation suppresses that rejection. Changing the rule's data profile resets the confidence to `relaxed`; switching to a cloud-assisted profile or unlinking clears it. Returned only for an on-device-profile rule.
+- `profile_id` (String) Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PUT/PATCH; reads return profile instead. Send null on PATCH to unlink the rule from any EDLP profile. Replaces the deprecated dataControls.dlpProfileId location.
 
 
 <a id="nestedatt--login_controls"></a>

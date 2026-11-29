@@ -158,6 +158,7 @@ func AccessAndDataRulesDataSourceSchema(ctx context.Context) schema.Schema {
 			"dlp_profile_id": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
+				Computed:            true,
 				Description:         "Filter access-and-data policy rules by EDLP data-profile ID. Repeat the parameter to filter by multiple values.",
 				MarkdownDescription: "Filter access-and-data policy rules by EDLP data-profile ID. Repeat the parameter to filter by multiple values.",
 				Validators: []validator.List{

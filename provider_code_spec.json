@@ -2175,7 +2175,7 @@
                 {
                   "name": "profile_id",
                   "string": {
-                    "computed_optional_required": "optional",
+                    "computed_optional_required": "computed",
                     "description": "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PUT/PATCH; reads return profile instead. Send null on PATCH to unlink the rule from any EDLP profile. Replaces the deprecated dataControls.dlpProfileId location."
                   }
                 }
@@ -3111,7 +3111,7 @@
           {
             "name": "dlp_profile_id",
             "list": {
-              "computed_optional_required": "optional",
+              "computed_optional_required": "computed_optional",
               "element_type": {
                 "string": {}
               },
