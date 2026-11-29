@@ -22,6 +22,8 @@ def main(src, dst):
         spec = json.load(f)
 
     schema = spec["paths"]["/v1/user-groups"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+    if "userIds" not in schema.get("required", []):
+        sys.exit("ERROR: POST /v1/user-groups no longer requires userIds, so this transform has nothing to do; delete it and its step in scripts/generate.sh")
     schema["properties"]["userIds"] = {
         "allOf": [
             {"$ref": "#/components/schemas/PulidArray"},
