@@ -684,6 +684,7 @@ func TestAccCustomizationRule_novemberSpec(t *testing.T) {
         url                     = "https://app.example.com/"
         launch_container        = "window"
         create_desktop_shortcut = true
+        install_as_shortcut     = false
         web_app_icon = {
           icon_url  = "https://app.example.com/icon.png"
           icon_hash = "0000000000000000000000000000000000000000000000000000000000000000"
@@ -702,6 +703,7 @@ func TestAccCustomizationRule_novemberSpec(t *testing.T) {
 						"url":                     knownvalue.StringExact("https://app.example.com/"),
 						"launch_container":        knownvalue.StringExact("window"),
 						"create_desktop_shortcut": knownvalue.Bool(true),
+						"install_as_shortcut":     knownvalue.Bool(false),
 						"web_app_icon": knownvalue.ObjectPartial(map[string]knownvalue.Check{
 							"icon_url":        knownvalue.StringExact("https://app.example.com/icon.png"),
 							"web_app_icon_id": knownvalue.Null(),
