@@ -252,12 +252,16 @@ func TestAccCustomizationRule_agentDetectionFalse(t *testing.T) {
 // Dotted paths, so a nested control reads as one string. tfjsonpath.New takes
 // a single key, not a path.
 func check(attribute string, want knownvalue.Check) statecheck.StateCheck {
+	return statecheck.ExpectKnownValue(address, jsonPath(attribute), want)
+}
+
+func jsonPath(attribute string) tfjsonpath.Path {
 	parts := strings.Split(attribute, ".")
 	path := tfjsonpath.New(parts[0])
 	for _, part := range parts[1:] {
 		path = path.AtMapKey(part)
 	}
-	return statecheck.ExpectKnownValue(address, path, want)
+	return path
 }
 
 // captureID records the id from state so a later step can reach the object
@@ -340,12 +344,13 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 	}
 	// Flip a control the configuration pins.
 	got.Controls.Incognito.Action = "allow"
-	return api.Update(ctx, id, customizationrule.Body{
+	_, err = api.Update(ctx, id, customizationrule.Body{
 		Name:        got.Name,
 		Mode:        got.Mode,
 		Description: got.Description,
 		Controls:    got.Controls,
 	})
+	return err
 }
 
 func configBasic(name string) string {

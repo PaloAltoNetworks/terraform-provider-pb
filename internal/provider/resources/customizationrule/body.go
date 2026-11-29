@@ -14,11 +14,8 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// BodyFromPlan converts the planned rule into the request payload.
-//
-// The plan, not the config: it carries schema defaults and plan-modifier
-// results. Reflection handles everything but scope, whose shared types carry
-// no tfsdk tags.
+// BodyFromPlan converts a model into the request payload: the plan on create and update, the configuration for the plan-time dry run, the prior state for the refresh-time one.
+// Reflection handles everything but scope, whose shared types carry no tfsdk tags.
 func BodyFromPlan(ctx context.Context, plan gen.CustomizationRuleModel, diags *diag.Diagnostics) Body {
 	body := Body{
 		Name:        plan.Name.ValueString(),

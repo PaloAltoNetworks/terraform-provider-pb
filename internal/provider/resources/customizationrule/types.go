@@ -37,7 +37,7 @@ type Body struct {
 	Controls    *Controls         `json:"controls,omitempty" tfsdk:"controls"`
 }
 
-// Response is the GET body.
+// Response is the GET body, and the body every write returns, dry run or not.
 type Response struct {
 	Id          string          `json:"id" tfsdk:"id"`
 	Name        string          `json:"name" tfsdk:"name"`

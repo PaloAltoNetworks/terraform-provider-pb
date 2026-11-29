@@ -30,7 +30,7 @@ UNRELIABLE = {}
 # unknown values, Terraform's second plan during apply would then contradict it.
 # Every default in these resources is dropped.
 # That includes a default the spec pairs with `required` (security_rule's trusted CA mode): the server rejects the omission, and the dry run reports it at plan.
-RESOLVED_BY_DRY_RUN = {"access_and_data_rule", "security_rule"}
+RESOLVED_BY_DRY_RUN = {"access_and_data_rule", "customization_rule", "security_rule"}
 
 KINDS = ("bool", "string", "int64", "float64", "number", "list", "set", "map",
          "single_nested", "list_nested", "set_nested", "object")

@@ -13,6 +13,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_customization_rule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
 // Label names the resource in diagnostics.
@@ -64,36 +65,30 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 
-	id, err := r.client.Create(ctx, body)
+	written, err := r.client.Create(ctx, body)
 	if err != nil {
 		core.Failed(&resp.Diagnostics, "creating", Label, "", err)
 		return
 	}
 
-	api, err := r.client.Read(ctx, id)
+	read, err := r.client.Read(ctx, written.Id)
 	if err != nil {
-		core.OrphanedAfterCreate(&resp.Diagnostics, Label, id, err)
+		core.OrphanedAfterCreate(&resp.Diagnostics, Label, written.Id, err)
 		return
 	}
 
-	// Fold into the plan, not a zero model, so write-only attributes survive.
-	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	diags := resp.State.Set(ctx, &state)
-	resp.Diagnostics.Append(diags...)
+	r.dryRunRule().ReconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
-	var current gen.CustomizationRuleModel
-	resp.Diagnostics.Append(req.State.Get(ctx, &current)...)
+	var prior gen.CustomizationRuleModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &prior)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	id := current.Id.ValueString()
-	api, err := r.client.Read(ctx, id)
+	id := prior.Id.ValueString()
+	read, err := r.client.Read(ctx, id)
 	if errors.Is(err, client.ErrNotFound) {
 		core.DropFromState(ctx, &resp.State, Label, id)
 		return
@@ -103,11 +98,7 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
-	state := StateFromAPI(ctx, api, current, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+	r.dryRunRule().Refresh(ctx, id, prior, read, req.State, resp)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -126,23 +117,19 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	// The id comes from prior state: it is Computed, so the plan may carry it as
 	// unknown, and an update cannot change it.
 	id := current.Id.ValueString()
-	if err := r.client.Update(ctx, id, body); err != nil {
+	written, err := r.client.Update(ctx, id, body)
+	if err != nil {
 		core.Failed(&resp.Diagnostics, "updating", Label, id, err)
 		return
 	}
 
-	api, err := r.client.Read(ctx, id)
+	read, err := r.client.Read(ctx, id)
 	if err != nil {
 		core.StaleAfterUpdate(&resp.Diagnostics, Label, id, err)
 		return
 	}
 
-	state := StateFromAPI(ctx, api, plan, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-	diags := resp.State.Set(ctx, &state)
-	resp.Diagnostics.Append(diags...)
+	r.dryRunRule().ReconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
 }
 
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -174,30 +161,19 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // and user_agent) are ignored in generator_config.yml rather than exposed.
 func ImportIgnores() []string { return nil }
 
-// ModifyPlan settles what the provider can predict before Terraform prints the
-// diff. Left out, every Optional+Computed attribute the practitioner did not
-// configure plans as "(known after apply)" — noise at best, and for an
-// attribute the API echoes back unchanged, a diff that never converges.
-//
-// The per-attribute decisions are in plan.go.
+// ModifyPlan plans every value from the server's dry run (shared.DryRunRule).
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	// Nothing to merge against on create, and nothing to merge into on destroy.
-	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
-		return
-	}
+	r.dryRunRule().ModifyPlan(ctx, req, resp)
+}
 
-	var plan, state gen.CustomizationRuleModel
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
-		return
+// dryRunRule is built per call because the client arrives in Configure.
+func (r *Resource) dryRunRule() shared.DryRunRule[gen.CustomizationRuleModel, Body, Response] {
+	return shared.DryRunRule[gen.CustomizationRuleModel, Body, Response]{
+		Label:        Label,
+		Enabled:      func() bool { return r.client.http != nil },
+		Body:         BodyFromPlan,
+		State:        StateFromAPI,
+		DryRunCreate: r.client.DryRunCreate,
+		DryRunUpdate: r.client.DryRunUpdate,
 	}
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	plan.Description = getDescriptionPlan(plan.Description, state.Description)
-	plan.Scope = getScopePlan(plan.Scope, state.Scope)
-
-	resp.Diagnostics.Append(resp.Plan.Set(ctx, &plan)...)
 }
