@@ -22,24 +22,15 @@ import json
 import sys
 
 # resource -> dotted attribute path -> why
-UNRELIABLE = {
-    "security_rule": {
-        # Returned only when action=allowSpecific. Under action=allowAny the
-        # handler discards the whole control and ToDTO emits just the action, so
-        # the planned `true` has nothing to match. Sending it explicitly under
-        # allowAny is accepted and silently dropped, which ValidateConfig
-        # rejects separately.
-        "controls.allowed_printers.allow_save_as_pdf":
-            "returned only under action=allowSpecific",
-    },
-}
+UNRELIABLE = {}
 
 # Resources planned from the server's dry run. The dry run supplies every value
 # the server fills in, so no static default is ever right: one would put a value
 # in the plan before the server is asked, and on a configuration that still holds
 # unknown values, Terraform's second plan during apply would then contradict it.
 # Every default in these resources is dropped.
-RESOLVED_BY_DRY_RUN = {"access_and_data_rule"}
+# That includes a default the spec pairs with `required` (security_rule's trusted CA mode): the server rejects the omission, and the dry run reports it at plan.
+RESOLVED_BY_DRY_RUN = {"access_and_data_rule", "security_rule"}
 
 KINDS = ("bool", "string", "int64", "float64", "number", "list", "set", "map",
          "single_nested", "list_nested", "set_nested", "object")

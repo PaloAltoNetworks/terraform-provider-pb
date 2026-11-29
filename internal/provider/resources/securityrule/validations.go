@@ -163,7 +163,7 @@ func validateAuthenticationFactor(ctx context.Context, controlObject basetypes.O
 		return
 	}
 
-	// pin_code.min_length and max_failed_attempts carry schema Defaults, so neither is ever null here.
+	// pin_code.min_length and max_failed_attempts need no check: the server fills them in when left out.
 
 	if !control.IdentityProvider.IsNull() && !control.IdentityProvider.IsUnknown() {
 		identityProvider, d := gen.NewIdentityProviderValue(gen.IdentityProviderValue{}.AttributeTypes(ctx), control.IdentityProvider.Attributes())

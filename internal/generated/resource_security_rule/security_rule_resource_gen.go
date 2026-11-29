@@ -11,9 +11,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -177,14 +174,12 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										Computed:            true,
 										Description:         "Whether to force re-authentication with the IdP rather than using an existing session.",
 										MarkdownDescription: "Whether to force re-authentication with the IdP rather than using an existing session.",
-										Default:             booldefault.StaticBool(true),
 									},
 									"incognito": schema.BoolAttribute{
 										Optional:            true,
 										Computed:            true,
 										Description:         "Whether to perform IdP authentication in an isolated browser session.",
 										MarkdownDescription: "Whether to perform IdP authentication in an isolated browser session.",
-										Default:             booldefault.StaticBool(true),
 									},
 									"profile_source": schema.StringAttribute{
 										Optional:            true,
@@ -197,7 +192,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 												"custom",
 											),
 										},
-										Default: stringdefault.StaticString("useConfiguredAuthProfile"),
 									},
 								},
 								CustomType: IdentityProviderType{
@@ -265,7 +259,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 												30,
 											),
 										},
-										Default: int64default.StaticInt64(5),
 									},
 									"min_length": schema.Int64Attribute{
 										Optional:            true,
@@ -275,7 +268,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										Validators: []validator.Int64{
 											int64validator.Between(4, 8),
 										},
-										Default: int64default.StaticInt64(6),
 									},
 								},
 								CustomType: PinCodeType{
@@ -1889,7 +1881,6 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 										"none",
 									),
 								},
-								Default: stringdefault.StaticString("deviceTrustStore"),
 							},
 						},
 						CustomType: TrustedCertificateAuthoritiesType{
