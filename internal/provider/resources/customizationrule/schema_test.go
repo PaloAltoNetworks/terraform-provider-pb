@@ -5,6 +5,7 @@ package customizationrule
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -111,5 +112,16 @@ func TestRequestDesktopMobileSiteRulesMayBeEmpty(t *testing.T) {
 	}
 	if resp.Diagnostics.HasError() {
 		t.Fatalf("rules = [] was rejected: %v", resp.Diagnostics.Errors())
+	}
+
+	// The spec caps the list at 500, and only the generated validator enforces it.
+	element := rules.NestedObject.Type().ValueType(ctx)
+	tooMany := types.ListValueMust(rules.NestedObject.Type(), slices.Repeat([]attr.Value{element}, 501))
+	resp = &validator.ListResponse{}
+	for _, v := range rules.Validators {
+		v.ValidateList(ctx, validator.ListRequest{Path: path.Root("rules"), ConfigValue: tooMany}, resp)
+	}
+	if !resp.Diagnostics.HasError() {
+		t.Fatal("rules with 501 items was accepted, want the spec's cap of 500")
 	}
 }
