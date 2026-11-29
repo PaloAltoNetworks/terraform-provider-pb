@@ -507,6 +507,12 @@ func TestValidateOffActionControls(t *testing.T) {
 		"session_refresh disabled with a max duration": {"session_refresh", map[string]attr.Value{
 			"action": types.StringValue("disable"), "max_session_duration": types.StringValue("8h"),
 		}, 1},
+		"session_refresh disabled with an inactivity timeout": {"session_refresh", map[string]attr.Value{
+			"action": types.StringValue("disable"), "inactivity_timeout": types.StringValue("15min"),
+		}, 1},
+		"session_refresh enabled with an inactivity timeout": {"session_refresh", map[string]attr.Value{
+			"action": types.StringValue("enable"), "inactivity_timeout": types.StringValue("15min"),
+		}, 0},
 		"session_refresh enabled with a max duration": {"session_refresh", map[string]attr.Value{
 			"action": types.StringValue("enable"), "max_session_duration": types.StringValue("8h"),
 		}, 0},

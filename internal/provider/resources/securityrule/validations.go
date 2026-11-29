@@ -602,6 +602,10 @@ func validateSessionRefresh(ctx context.Context, controlObject basetypes.ObjectV
 		diags.AddAttributeError(at.AtName("on_browser_closed"), "Unused control setting",
 			"session_refresh.on_browser_closed has no effect while action = \"disable\".")
 	}
+	if !control.InactivityTimeout.IsNull() && !control.InactivityTimeout.IsUnknown() {
+		diags.AddAttributeError(at.AtName("inactivity_timeout"), "Unused control setting",
+			"session_refresh.inactivity_timeout has no effect while action = \"disable\".")
+	}
 }
 
 func validateBrowserSelfProtection(ctx context.Context, controlObject basetypes.ObjectValue, diags *diag.Diagnostics) {
