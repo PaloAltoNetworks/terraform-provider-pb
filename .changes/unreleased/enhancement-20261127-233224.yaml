@@ -1,3 +1,0 @@
-kind: enhancement
-body: '`pb_customization_rule` plans from the server''s dry run. Values the configuration leaves out inside a configured control show their resolved value instead of `(known after apply)`, removing `description`, `scope` or a value inside a control resets it (`description` and `scope` were kept at the prior value before), and a rule the server rejects fails `terraform plan` with the server''s message. Plans need network access; a dry run that cannot run adds a warning and leaves computed values unknown until apply.'
-time: 2026-11-27T23:32:24.000000+02:00
