@@ -31,6 +31,7 @@ func TestOptionalOverrides(t *testing.T) {
 
 	notComputed := []string{
 		"description",
+		"dlp",
 		"applications.tenant_conditions",
 		"access.address_bar_label",
 		"access.authentication_duration_minutes",
