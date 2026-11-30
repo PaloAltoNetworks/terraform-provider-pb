@@ -30,7 +30,6 @@ func Schema(ctx context.Context) schema.Schema {
 
 	// Returned only when sent, so Computed would leave an omitted one unknown at apply.
 	core.Optional(&s,
-		"controls.allowed_or_blocked_extensions.extensions",
 		"controls.allowed_or_blocked_extensions.risk_level",
 
 		"controls.allowed_printers.allowed_printers",

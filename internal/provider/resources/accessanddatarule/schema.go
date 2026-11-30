@@ -94,7 +94,6 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.malicious_file_protection.detection_action",
 		"data_controls.malicious_file_protection.provider",
 		"data_controls.malicious_file_protection.scan_configuration_id",
-		"data_controls.malicious_file_protection.scan_downloads",
 
 		"data_controls.print.custom_dialog_text",
 		"data_controls.print.custom_dialog_text.description",
