@@ -593,6 +593,7 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 					knownvalue.ObjectExact(map[string]knownvalue.Check{
 						"name":     knownvalue.StringExact("hide-banner"),
 						"selector": knownvalue.StringExact(".banner"),
+						"action":   knownvalue.Null(),
 					}),
 				})),
 				check("data_controls.file_protection.file_download.file_size_limit.value", knownvalue.Int64Exact(10)),
@@ -621,6 +622,102 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 				check("data_controls.file_protection.file_download.before_download.user_prompt.mode",
 					knownvalue.StringExact("adminApproval")),
 			),
+		},
+	})
+}
+
+// The attributes added with the November 2026 spec, set, changed and imported.
+// dlp is left out: it needs an Enterprise DLP profile that exists in the tenant.
+func TestAccAccessAndDataRule_novemberSpec(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configRule(name, body),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			step(`
+  applications = {
+    saas               = { access_mode = "any" }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+    tenant_conditions = {
+      openai = { plan_types = ["team"], structures = ["workspace"] }
+      apps   = { zoom = { domains = ["corp.example"] } }
+    }
+  }
+  data_controls = {
+    custom_http_header = { mode = "custom", custom_header_name = "X-Corp", custom_header_value = "one" }
+    user_agent         = { mode = "custom", additional_component = "Corp/1.0" }
+    web_user_interaction = {
+      action    = "enable"
+      selectors = [{ name = "pay", selector = "#pay", action = "mask" }]
+    }
+  }
+`,
+				check("applications.tenant_conditions.openai.plan_types",
+					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("team")})),
+				check("applications.tenant_conditions.openai.structures",
+					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("workspace")})),
+				check("applications.tenant_conditions.apps", knownvalue.MapExact(map[string]knownvalue.Check{
+					"zoom": knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"domains": knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("corp.example")}),
+					}),
+				})),
+				check("data_controls.custom_http_header.custom_header_name", knownvalue.StringExact("X-Corp")),
+				check("data_controls.custom_http_header.custom_header_value", knownvalue.StringExact("one")),
+				check("data_controls.user_agent.additional_component", knownvalue.StringExact("Corp/1.0")),
+				check("data_controls.web_user_interaction.selectors", knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectExact(map[string]knownvalue.Check{
+						"name":     knownvalue.StringExact("pay"),
+						"selector": knownvalue.StringExact("#pay"),
+						"action":   knownvalue.StringExact("mask"),
+					}),
+				})),
+			),
+			step(`
+  applications = {
+    saas               = { access_mode = "any" }
+    private            = { access_mode = "none" }
+    non_web            = { access_mode = "none" }
+    local_desktop      = { access_mode = "none" }
+    application_groups = { access_mode = "none" }
+    tenant_conditions = {
+      apps = {
+        zoom    = { domains = ["corp.example", "eu.corp.example"] }
+        panopto = { domains = ["corp.example"] }
+      }
+    }
+  }
+  data_controls = {
+    custom_http_header = { mode = "default" }
+    user_agent         = { mode = "custom", additional_component = "Corp/2.0" }
+  }
+`,
+				check("applications.tenant_conditions.openai", knownvalue.Null()),
+				check("applications.tenant_conditions.apps", knownvalue.MapSizeExact(2)),
+				check("data_controls.custom_http_header.mode", knownvalue.StringExact("default")),
+				check("data_controls.custom_http_header.custom_header_name", knownvalue.Null()),
+				check("data_controls.user_agent.additional_component", knownvalue.StringExact("Corp/2.0")),
+				check("data_controls.web_user_interaction", knownvalue.Null()),
+			),
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

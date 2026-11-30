@@ -9,7 +9,7 @@ package accessanddatarule
 // Permanent shape mapping, done at decode and kept after every server fix:
 //   - references sent as ids and read back as {id,name}: shared.EntityRefs
 //   - SaaS urls sent as {url,strict_mode} objects and read back as strings: UrlPatterns
-//   - dlpProfileId sent, dlpProfile {id,name} read back: DataControls.UnmarshalJSON
+//   - dlp.profileId sent, dlp.profile {id,name} read back: Dlp.UnmarshalJSON
 //   - an empty description read as null: core.StringOrNull in state.go
 //   - an absent authenticationState read as "authenticated": authenticateStateTerraformState in state.go
 //   - the placeholder id of a dry-run create: client.DryRunSentinelID

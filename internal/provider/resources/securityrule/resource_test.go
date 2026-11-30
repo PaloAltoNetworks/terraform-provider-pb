@@ -479,3 +479,60 @@ resource "pb_security_rule" "test" {
 }
 `, name)
 }
+
+// The control and the two settings added with the November 2026 spec, set,
+// changed and imported.
+func TestAccSecurityRule_novemberSpec(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(controls string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configControls(name, controls),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			step(`
+    hardware_backed_keys_protection = { action = "enable" }
+    force_https                     = { action = "enable", block_bypass = true }
+    session_refresh                 = { action = "enable", inactivity_timeout = "15min" }
+`,
+				check("controls.hardware_backed_keys_protection.action", knownvalue.StringExact("enable")),
+				check("controls.force_https.block_bypass", knownvalue.Bool(true)),
+				check("controls.session_refresh.inactivity_timeout", knownvalue.StringExact("15min")),
+			),
+			step(`
+    hardware_backed_keys_protection = { action = "disable" }
+    force_https                     = { action = "enable" }
+    session_refresh                 = { action = "enable", inactivity_timeout = "1hour" }
+`,
+				check("controls.hardware_backed_keys_protection.action", knownvalue.StringExact("disable")),
+				check("controls.session_refresh.inactivity_timeout", knownvalue.StringExact("1hour")),
+			),
+			{
+				ResourceName:      "pb_security_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func configControls(name, controls string) string {
+	return fmt.Sprintf(`
+resource "pb_security_rule" "test" {
+  name = %[1]q
+  mode = "disabled"
+
+  controls = {%[2]s  }
+}
+`, name, controls)
+}

@@ -31,6 +31,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	m.Scope = scopeState(ctx, api.Scope, diags)
 	m.LoginControls = loginControlsState(ctx, api.LoginControls, diags)
 	m.DataControls = dataControlsState(ctx, api.DataControls, diags)
+	m.Dlp = dlpState(ctx, api.Dlp, diags)
 
 	return m
 }
@@ -118,6 +119,22 @@ func dataControlsState(ctx context.Context, apiValue *DataControls, diags *diag.
 	return stateValue
 }
 
+func dlpState(ctx context.Context, apiValue *Dlp, diags *diag.Diagnostics) gen.DlpValue {
+	attrTypes := gen.DlpValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return gen.NewDlpValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return gen.NewDlpValueNull()
+	}
+	stateValue, d := gen.NewDlpValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
 func loginControlsState(ctx context.Context, apiValue *LoginControls, diags *diag.Diagnostics) gen.LoginControlsValue {
 	attrTypes := gen.LoginControlsValue{}.AttributeTypes(ctx)
 	if apiValue == nil {
@@ -152,6 +169,7 @@ func DataSourceStateFromAPI(ctx context.Context, api Response, diags *diag.Diagn
 	m.LoginControls = dataSourceLoginControlsState(ctx, api.LoginControls, diags)
 	m.Tracking = dataSourceTrackingState(ctx, api.Tracking, diags)
 	m.Scope = dataSourceScopeState(ctx, api.Scope, diags)
+	m.Dlp = dataSourceDlpState(ctx, api.Dlp, diags)
 
 	return m
 }
@@ -200,6 +218,22 @@ func dataSourceDataControlsState(ctx context.Context, apiValue *DataControls, di
 		return dsgen.NewDataControlsValueNull()
 	}
 	stateValue, d := dsgen.NewDataControlsValue(attrTypes, obj.Attributes())
+	diags.Append(d...)
+	return stateValue
+}
+
+func dataSourceDlpState(ctx context.Context, apiValue *Dlp, diags *diag.Diagnostics) dsgen.DlpValue {
+	attrTypes := dsgen.DlpValue{}.AttributeTypes(ctx)
+	if apiValue == nil {
+		return dsgen.NewDlpValueNull()
+	}
+
+	obj, d := types.ObjectValueFrom(ctx, attrTypes, apiValue)
+	diags.Append(d...)
+	if d.HasError() {
+		return dsgen.NewDlpValueNull()
+	}
+	stateValue, d := dsgen.NewDlpValue(attrTypes, obj.Attributes())
 	diags.Append(d...)
 	return stateValue
 }

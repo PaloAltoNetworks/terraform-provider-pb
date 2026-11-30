@@ -148,8 +148,8 @@ func SignInRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				ElementType:         types.StringType,
 				Optional:            true,
 				Computed:            true,
-				Description:         "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
-				MarkdownDescription: "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
+				Description:         "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
+				MarkdownDescription: "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
 				Validators: []validator.List{
 					listvalidator.SizeAtMost(100),
 				},
@@ -160,6 +160,16 @@ func SignInRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Filter policy rules by public user group ID. Repeat the parameter to filter by multiple values. By default, this includes any-scope rules. Use userExplicitOnly=true to match only direct user or user group scope.",
 				MarkdownDescription: "Filter policy rules by public user group ID. Repeat the parameter to filter by multiple values. By default, this includes any-scope rules. Use userExplicitOnly=true to match only direct user or user group scope.",
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(100),
+				},
+			},
+			"user_name": schema.ListAttribute{
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
+				MarkdownDescription: "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
 				Validators: []validator.List{
 					listvalidator.SizeAtMost(100),
 				},
@@ -178,6 +188,7 @@ type SignInRulesModel struct {
 	User        types.List   `tfsdk:"user"`
 	UserEmail   types.List   `tfsdk:"user_email"`
 	UserGroup   types.List   `tfsdk:"user_group"`
+	UserName    types.List   `tfsdk:"user_name"`
 }
 
 var _ basetypes.ObjectTypable = DataType{}

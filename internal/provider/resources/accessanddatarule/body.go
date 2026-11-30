@@ -39,6 +39,7 @@ func BodyFromPlan(ctx context.Context, plan gen.AccessAndDataRuleModel, diags *d
 	body.DataControls = dataControlsBody(ctx, plan.DataControls, diags)
 	body.LoginControls = loginControlsBody(ctx, plan.LoginControls, diags)
 	body.Tracking = trackingBody(ctx, plan.Tracking, diags)
+	body.Dlp = dlpBody(ctx, plan.Dlp, diags)
 
 	return body
 }
@@ -72,10 +73,19 @@ func dataControlsBody(ctx context.Context, plan gen.DataControlsValue, diags *di
 
 	var body DataControls
 	decodePlanned(ctx, plan, &body, diags)
-
-	// dlpProfile is tfsdk:"-", so the read-only expansion is never sent back.
 	setFileProtectionApplyOn(body.FileProtection)
 
+	return &body
+}
+
+// profile is tfsdk:"-", so the read-only expansion is never sent back.
+func dlpBody(ctx context.Context, plan gen.DlpValue, diags *diag.Diagnostics) *Dlp {
+	if plan.IsNull() || plan.IsUnknown() {
+		return nil
+	}
+
+	var body Dlp
+	decodePlanned(ctx, plan, &body, diags)
 	return &body
 }
 

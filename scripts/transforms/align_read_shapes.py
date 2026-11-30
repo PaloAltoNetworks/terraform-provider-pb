@@ -22,7 +22,9 @@ source at all, the read schemas are pointed at the write shapes instead.
 
 Two fields are affected:
 
-  scope         GetScope -> PostScope, on all four rule read schemas.
+  scope         GetScope -> PostScope, on all four rule read schemas. The
+                access-and-data ones are named AccessAndDataGetScope and
+                AccessAndDataPostScope, and wrap the same two.
   applications  AccessAndDataApplications -> AccessAndDataPostApplications, on
                 the access-and-data read schema, the only one with the field.
 
@@ -48,7 +50,7 @@ ALIGNMENTS = (
     ("SecurityRuleDetailed", "scope", "GetScope", "PostScope"),
     ("SignInRuleDetailed", "scope", "GetScope", "PostScope"),
     ("CustomizationRuleDetailed", "scope", "GetScope", "PostScope"),
-    ("AccessAndDataRuleDetailed", "scope", "GetScope", "PostScope"),
+    ("AccessAndDataRuleDetailed", "scope", "AccessAndDataGetScope", "AccessAndDataPostScope"),
     (
         "AccessAndDataRuleDetailed",
         "applications",
@@ -75,6 +77,9 @@ for name, prop, current, write in ALIGNMENTS:
     if node.get("$ref", "").endswith("/" + current):
         node["$ref"] = f"#/components/schemas/{write}"
         changed.append(f"{name}.{prop}")
+    else:
+        # A renamed read schema would otherwise leave the data source with the read shape, silently.
+        sys.exit(f"ERROR: {name}.{prop} refers to {node.get('$ref')}, not {current}; update ALIGNMENTS")
 
 json.dump(spec, open(sys.argv[2], "w"))
 print(f"aligned {len(changed)} read field(s) with the write shape: {', '.join(changed)}")

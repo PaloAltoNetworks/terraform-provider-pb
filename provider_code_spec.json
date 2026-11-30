@@ -78,7 +78,7 @@
                         }
                       }
                     ],
-                    "description": "Custom dialog text shown to the user."
+                    "description": "Custom dialog text shown to the user on access-rule dialogs."
                   }
                 },
                 {
@@ -175,7 +175,7 @@
                         }
                       }
                     ],
-                    "description": "Custom dialog text shown to the user."
+                    "description": "Custom dialog text shown to the user on access-rule dialogs."
                   }
                 },
                 {
@@ -238,7 +238,7 @@
                               }
                             }
                           ],
-                          "description": "Custom dialog text shown to the user."
+                          "description": "Custom dialog text shown to the user on access-rule dialogs."
                         }
                       },
                       {
@@ -510,6 +510,27 @@
                     "computed_optional_required": "computed",
                     "attributes": [
                       {
+                        "name": "apps",
+                        "map_nested": {
+                          "computed_optional_required": "computed",
+                          "nested_object": {
+                            "attributes": [
+                              {
+                                "name": "domains",
+                                "list": {
+                                  "computed_optional_required": "computed",
+                                  "element_type": {
+                                    "string": {}
+                                  },
+                                  "description": "List of allowed domains for this application"
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Tenant restrictions keyed by application name (for example `panopto`, `zoom`). Open-ended, so supporting a new application does not change this contract.<br><br>Application names must be 1 to 128 characters of lowercase letters, digits, hyphens, underscores or dots. OpenAPI cannot constrain the keys of an open map, so a name breaking these rules is rejected with a 400 rather than by the schema.<br><br>Across all applications a rule accepts at most 1000 domains in total."
+                        }
+                      },
+                      {
                         "name": "aws",
                         "single_nested": {
                           "computed_optional_required": "computed",
@@ -671,6 +692,26 @@
                                 },
                                 "description": "List of allowed OpenAI domains"
                               }
+                            },
+                            {
+                              "name": "plan_types",
+                              "list": {
+                                "computed_optional_required": "computed",
+                                "element_type": {
+                                  "string": {}
+                                },
+                                "description": "List of allowed OpenAI subscription plan types (e.g., free, plus, team, business)"
+                              }
+                            },
+                            {
+                              "name": "structures",
+                              "list": {
+                                "computed_optional_required": "computed",
+                                "element_type": {
+                                  "string": {}
+                                },
+                                "description": "List of allowed OpenAI account structure types (e.g., workspace, personal)"
+                              }
                             }
                           ]
                         }
@@ -794,7 +835,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -891,7 +932,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -933,6 +974,36 @@
                   }
                 },
                 {
+                  "name": "custom_http_header",
+                  "single_nested": {
+                    "computed_optional_required": "computed",
+                    "attributes": [
+                      {
+                        "name": "custom_header_name",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset)."
+                        }
+                      },
+                      {
+                        "name": "custom_header_value",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected."
+                        }
+                      },
+                      {
+                        "name": "mode",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "Whether to keep default headers or add a custom header."
+                        }
+                      }
+                    ],
+                    "description": "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
+                  }
+                },
+                {
                   "name": "developer_tools_on_web_pages",
                   "single_nested": {
                     "computed_optional_required": "computed",
@@ -946,13 +1017,6 @@
                       }
                     ],
                     "description": "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console."
-                  }
-                },
-                {
-                  "name": "dlp_profile_id",
-                  "string": {
-                    "computed_optional_required": "optional",
-                    "description": "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PATCH; reads return dlpProfile instead. Send null on PATCH to unlink the rule from any EDLP profile."
                   }
                 },
                 {
@@ -1059,7 +1123,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -1250,7 +1314,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -1892,6 +1956,29 @@
                   }
                 },
                 {
+                  "name": "user_agent",
+                  "single_nested": {
+                    "computed_optional_required": "computed",
+                    "attributes": [
+                      {
+                        "name": "additional_component",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected."
+                        }
+                      },
+                      {
+                        "name": "mode",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "Whether to use the default User-Agent or append an additional component."
+                        }
+                      }
+                    ],
+                    "description": "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
+                  }
+                },
+                {
                   "name": "web_user_interaction",
                   "single_nested": {
                     "computed_optional_required": "computed",
@@ -1910,26 +1997,33 @@
                           "nested_object": {
                             "attributes": [
                               {
+                                "name": "action",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Action to apply to the element. Defaults to hide when omitted."
+                                }
+                              },
+                              {
                                 "name": "name",
                                 "string": {
                                   "computed_optional_required": "computed",
-                                  "description": "Human-readable name of the element being hidden."
+                                  "description": "Human-readable name of the target element."
                                 }
                               },
                               {
                                 "name": "selector",
                                 "string": {
                                   "computed_optional_required": "computed",
-                                  "description": "CSS selector identifying the element to hide on the page."
+                                  "description": "CSS selector identifying the target element on the page."
                                 }
                               }
                             ]
                           },
-                          "description": "List of webpage elements to hide. Required and non-empty when action is enable; must be omitted or empty when action is disable."
+                          "description": "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable."
                         }
                       }
                     ],
-                    "description": "Control webpage functionality by removing or hiding selected elements from end users, ensuring only authorized actions remain available."
+                    "description": "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available."
                   }
                 },
                 {
@@ -2056,7 +2150,7 @@
                   }
                 }
               ],
-              "description": "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only \u2014 those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled."
+              "description": "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only \u2014 those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. The one exception is the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Switching either on, selecting a data profile, or sending them on any other rule is rejected as before."
             }
           },
           {
@@ -2064,6 +2158,29 @@
             "string": {
               "computed_optional_required": "computed",
               "description": "Detailed explanation of the rule's purpose"
+            }
+          },
+          {
+            "name": "dlp",
+            "single_nested": {
+              "computed_optional_required": "computed",
+              "attributes": [
+                {
+                  "name": "detection_confidence",
+                  "string": {
+                    "computed_optional_required": "computed",
+                    "description": "Confidence level the browser applies when matching content against the linked on-device Enterprise DLP data profile. `relaxed` (default) uses the recommended lower confidence for more matches; `strict` adheres to the profile's own configured confidence for fewer matches. Valid only when the resulting rule links an on-device data profile via dlp.profileId (or the deprecated dataControls.dlpProfileId location during its removal window); a rule with no profile, a cloud-assisted profile, or a block action rejects the field with HTTP 400. Neither dlp.bypassProfileValidation nor the deprecated dataControls.bypassDlpProfileValidation suppresses that rejection. Changing the rule's data profile resets the confidence to `relaxed`; switching to a cloud-assisted profile or unlinking clears it. Returned only for an on-device-profile rule."
+                  }
+                },
+                {
+                  "name": "profile_id",
+                  "string": {
+                    "computed_optional_required": "computed",
+                    "description": "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PUT/PATCH; reads return profile instead. Send null on PATCH to unlink the rule from any EDLP profile. Replaces the deprecated dataControls.dlpProfileId location."
+                  }
+                }
+              ],
+              "description": "Enterprise DLP (EDLP) settings for the rule."
             }
           },
           {
@@ -2248,7 +2365,7 @@
                           "element_type": {
                             "string": {}
                           },
-                          "description": "Identity-provider domains the action applies to (e.g. \"okta.com\"). Required when action is 'allowSpecific' or 'blockSpecific'. Each entry may be at most 255 characters, measured after surrounding whitespace is stripped."
+                          "description": "Identity-provider domains the action applies to (e.g. \"okta.com\"). An entry may instead carry a URL path, which matches the sign-in address on the application being logged in to rather than the identity provider (e.g. \"myapp.example.com/saml/acs\"). Required when action is 'allowSpecific' or 'blockSpecific'. Up to 255 characters per entry, after trimming."
                         }
                       },
                       {
@@ -2642,7 +2759,7 @@
                   }
                 }
               ],
-              "description": "Provide scope to describe this rule"
+              "description": "The scope of an Access & Data rule."
             }
           },
           {
@@ -2654,14 +2771,14 @@
                   "name": "data_snippet",
                   "bool": {
                     "computed_optional_required": "computed",
-                    "description": "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'."
+                    "description": "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'."
                   }
                 },
                 {
                   "name": "evidence_storage",
                   "bool": {
                     "computed_optional_required": "computed",
-                    "description": "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'."
+                    "description": "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'."
                   }
                 },
                 {
@@ -2802,7 +2919,29 @@
               "element_type": {
                 "string": {}
               },
-              "description": "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
+              "description": "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(100)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "user_name",
+            "list": {
+              "computed_optional_required": "computed_optional",
+              "element_type": {
+                "string": {}
+              },
+              "description": "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
               "validators": [
                 {
                   "custom": {
@@ -2972,7 +3111,7 @@
           {
             "name": "dlp_profile_id",
             "list": {
-              "computed_optional_required": "optional",
+              "computed_optional_required": "computed_optional",
               "element_type": {
                 "string": {}
               },
@@ -3203,6 +3342,13 @@
                                 "string": {
                                   "computed_optional_required": "computed",
                                   "description": "Optional link name for the message URL. Must be provided together with externalLink."
+                                }
+                              },
+                              {
+                                "name": "push_message",
+                                "bool": {
+                                  "computed_optional_required": "computed",
+                                  "description": "This message will open the admin messages dialog on the New Tab Page."
                                 }
                               },
                               {
@@ -3889,7 +4035,7 @@
                                 "name": "value",
                                 "string": {
                                   "computed_optional_required": "computed",
-                                  "description": "Policy value \u2014 can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/ Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`."
+                                  "description": "Policy value \u2014 can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/. The serialized value must not exceed 10000 bytes. Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`."
                                 }
                               }
                             ]
@@ -3899,6 +4045,36 @@
                       }
                     ],
                     "description": "Apply configurations and granular settings to your managed browsers. This control allows you to implement Chromium-based policies that are not currently available as standalone controls. Admins can browse Chromium enterprise policies at https://chromeenterprise.google/policies/, choose the policy key they need, and add it to the policies array with a value matching that policy's documented schema. Prisma Browser supports a specific subset of Chromium policy types for security reasons; contact Prisma Browser support to request evaluation for an unsupported policy."
+                  }
+                },
+                {
+                  "name": "eula",
+                  "single_nested": {
+                    "computed_optional_required": "computed",
+                    "attributes": [
+                      {
+                        "name": "content_id",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "EULA content asset identifier returned by the upload endpoint (a `<uuid>.html`/`.htm` asset key). Required when `enabled` is true."
+                        }
+                      },
+                      {
+                        "name": "enabled",
+                        "bool": {
+                          "computed_optional_required": "computed",
+                          "description": "Whether the EULA is presented to and must be accepted by users."
+                        }
+                      },
+                      {
+                        "name": "title",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "EULA title. Required when `enabled` is true."
+                        }
+                      }
+                    ],
+                    "description": "End User License Agreement (EULA) presented to users. When enabled, users must accept the agreement. `title` and `contentId` are required when `enabled` is true. Upload the EULA body via the EULA content upload endpoint and set the returned identifier here as `contentId`."
                   }
                 },
                 {
@@ -4032,14 +4208,14 @@
                         "name": "idp_apps_provider_id",
                         "string": {
                           "computed_optional_required": "computed",
-                          "description": "Entra ID integration used to sync application shortcuts."
+                          "description": "ID of an existing, enabled IDP application sync provider matching idpProvider. Required when action is enabled and idpProvider is not okta. Must not be set when action is disabled or idpProvider is okta."
                         }
                       },
                       {
                         "name": "idp_provider",
                         "string": {
                           "computed_optional_required": "computed",
-                          "description": "Identity provider used for synced shortcuts."
+                          "description": "Identity provider used for synced shortcuts. Required when action is enabled. Must not be set when action is disabled."
                         }
                       }
                     ],
@@ -4159,7 +4335,7 @@
                               }
                             ]
                           },
-                          "description": "Managed shortcuts shown on the new tab page and in bookmarks. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400."
+                          "description": "Managed shortcuts shown on the new tab page and in bookmarks. Up to 200 shortcuts, and at most 16 of them can set `pinned: true`. A request with more than 16 pinned shortcuts is rejected with `400`."
                         }
                       }
                     ],
@@ -4180,6 +4356,22 @@
                       }
                     ],
                     "description": "Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account."
+                  }
+                },
+                {
+                  "name": "network_error_popover",
+                  "single_nested": {
+                    "computed_optional_required": "computed",
+                    "attributes": [
+                      {
+                        "name": "action",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "The action for this control."
+                        }
+                      }
+                    ],
+                    "description": "Control the visibility of the \"Troubleshooting Tips\" feature over Network Error Pages."
                   }
                 },
                 {
@@ -4725,6 +4917,98 @@
                     ],
                     "description": "Choose the way the Prisma Browser handles network traffic."
                   }
+                },
+                {
+                  "name": "web_app_force_list",
+                  "single_nested": {
+                    "computed_optional_required": "computed",
+                    "attributes": [
+                      {
+                        "name": "web_apps",
+                        "list_nested": {
+                          "computed_optional_required": "computed",
+                          "nested_object": {
+                            "attributes": [
+                              {
+                                "name": "create_desktop_shortcut",
+                                "bool": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Whether to place a shortcut on the user's desktop (Windows and Linux)."
+                                }
+                              },
+                              {
+                                "name": "display_name",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Permanently overrides the web app's name in the app launcher, taskbar, and window title. When set, fallbackName is ignored."
+                                }
+                              },
+                              {
+                                "name": "fallback_name",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Name shown while the app is loading or if sign-in is required before full installation. Ignored when displayName is set."
+                                }
+                              },
+                              {
+                                "name": "install_as_shortcut",
+                                "bool": {
+                                  "computed_optional_required": "computed",
+                                  "description": "Whether to install as a basic shortcut instead of a full web app. Shortcut-only apps do not auto-update when the web app manifest changes."
+                                }
+                              },
+                              {
+                                "name": "launch_container",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "How the web app opens. window gives a standalone desktop-app experience; tab opens inside the browser. Defaults to tab."
+                                }
+                              },
+                              {
+                                "name": "url",
+                                "string": {
+                                  "computed_optional_required": "computed",
+                                  "description": "The web app URL to install. Must be a valid HTTPS URL and unique within the array."
+                                }
+                              },
+                              {
+                                "name": "web_app_icon",
+                                "single_nested": {
+                                  "computed_optional_required": "computed",
+                                  "attributes": [
+                                    {
+                                      "name": "icon_hash",
+                                      "string": {
+                                        "computed_optional_required": "computed",
+                                        "description": "SHA-256 hash (64-character lowercase hexadecimal) of the icon file at iconUrl. Must be set together with iconUrl. Mutually exclusive with webAppIconId."
+                                      }
+                                    },
+                                    {
+                                      "name": "icon_url",
+                                      "string": {
+                                        "computed_optional_required": "computed",
+                                        "description": "Direct HTTPS URL to a custom icon image. Must be set together with iconHash. Mutually exclusive with webAppIconId."
+                                      }
+                                    },
+                                    {
+                                      "name": "web_app_icon_id",
+                                      "string": {
+                                        "computed_optional_required": "computed",
+                                        "description": "Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash."
+                                      }
+                                    }
+                                  ],
+                                  "description": "Custom icon for this web app. Provide exactly one method - webAppIconId (uploaded via the Assets API) or iconUrl + iconHash (direct URL). Omit to use the web app's default manifest icon."
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Web apps silently force-installed on managed endpoints. An empty array means no apps are force-installed. Each url must be unique within the array. Maps to Chrome WebAppInstallForceList."
+                        }
+                      }
+                    ],
+                    "description": "Force-install web apps (PWAs) on managed endpoints. Users cannot uninstall these apps."
+                  }
                 }
               ],
               "description": "Controls for customization rules."
@@ -4999,7 +5283,29 @@
               "element_type": {
                 "string": {}
               },
-              "description": "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
+              "description": "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(100)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "user_name",
+            "list": {
+              "computed_optional_required": "computed_optional",
+              "element_type": {
+                "string": {}
+              },
+              "description": "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
               "validators": [
                 {
                   "custom": {
@@ -9836,7 +10142,7 @@
                         }
                       }
                     ],
-                    "description": "Control DevTools to avoid inspection of browser extensions."
+                    "description": "Allow or block extensions loaded via drag and drop or developer mode."
                   }
                 },
                 {
@@ -9980,6 +10286,13 @@
                         }
                       },
                       {
+                        "name": "block_bypass",
+                        "bool": {
+                          "computed_optional_required": "computed",
+                          "description": "When true, users cannot bypass the HTTPS enforcement warning page. Requires feature enablement per tenant."
+                        }
+                      },
+                      {
                         "name": "excluded_domains",
                         "list": {
                           "computed_optional_required": "computed",
@@ -10007,6 +10320,22 @@
                       }
                     ],
                     "description": "Control the use of the Google Cloud Print, which might be exploited."
+                  }
+                },
+                {
+                  "name": "hardware_backed_keys_protection",
+                  "single_nested": {
+                    "computed_optional_required": "computed",
+                    "attributes": [
+                      {
+                        "name": "action",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "The action for this control."
+                        }
+                      }
+                    ],
+                    "description": "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint."
                   }
                 },
                 {
@@ -10583,6 +10912,13 @@
                         }
                       },
                       {
+                        "name": "inactivity_timeout",
+                        "string": {
+                          "computed_optional_required": "computed",
+                          "description": "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'."
+                        }
+                      },
+                      {
                         "name": "max_session_duration",
                         "string": {
                           "computed_optional_required": "computed",
@@ -11084,7 +11420,29 @@
               "element_type": {
                 "string": {}
               },
-              "description": "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
+              "description": "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(100)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "user_name",
+            "list": {
+              "computed_optional_required": "computed_optional",
+              "element_type": {
+                "string": {}
+              },
+              "description": "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
               "validators": [
                 {
                   "custom": {
@@ -11530,7 +11888,29 @@
               "element_type": {
                 "string": {}
               },
-              "description": "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
+              "description": "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                      }
+                    ],
+                    "schema_definition": "listvalidator.SizeAtMost(100)"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "user_name",
+            "list": {
+              "computed_optional_required": "computed_optional",
+              "element_type": {
+                "string": {}
+              },
+              "description": "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
               "validators": [
                 {
                   "custom": {
@@ -12192,7 +12572,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                   }
                                 ],
-                                "schema_definition": "stringvalidator.UTF8LengthAtMost(360)"
+                                "schema_definition": "stringvalidator.UTF8LengthAtMost(5000)"
                               }
                             }
                           ]
@@ -12302,7 +12682,7 @@
                         }
                       }
                     ],
-                    "description": "Custom dialog text shown to the user."
+                    "description": "Custom dialog text shown to the user on access-rule dialogs."
                   }
                 },
                 {
@@ -12437,7 +12817,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                   }
                                 ],
-                                "schema_definition": "stringvalidator.UTF8LengthAtMost(360)"
+                                "schema_definition": "stringvalidator.UTF8LengthAtMost(5000)"
                               }
                             }
                           ]
@@ -12547,7 +12927,7 @@
                         }
                       }
                     ],
-                    "description": "Custom dialog text shown to the user."
+                    "description": "Custom dialog text shown to the user on access-rule dialogs."
                   }
                 },
                 {
@@ -12587,7 +12967,7 @@
                                           "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                         }
                                       ],
-                                      "schema_definition": "stringvalidator.UTF8LengthAtMost(360)"
+                                      "schema_definition": "stringvalidator.UTF8LengthAtMost(5000)"
                                     }
                                   }
                                 ]
@@ -12697,7 +13077,7 @@
                               }
                             }
                           ],
-                          "description": "Custom dialog text shown to the user."
+                          "description": "Custom dialog text shown to the user on access-rule dialogs."
                         }
                       },
                       {
@@ -13171,6 +13551,61 @@
                     "computed_optional_required": "computed_optional",
                     "attributes": [
                       {
+                        "name": "apps",
+                        "map_nested": {
+                          "computed_optional_required": "computed_optional",
+                          "nested_object": {
+                            "attributes": [
+                              {
+                                "name": "domains",
+                                "list": {
+                                  "computed_optional_required": "computed_optional",
+                                  "element_type": {
+                                    "string": {}
+                                  },
+                                  "description": "List of allowed domains for this application",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "listvalidator.SizeBetween(1, 100)"
+                                      }
+                                    },
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "listvalidator.UniqueValues()"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Tenant restrictions keyed by application name (for example `panopto`, `zoom`). Open-ended, so supporting a new application does not change this contract.<br><br>Application names must be 1 to 128 characters of lowercase letters, digits, hyphens, underscores or dots. OpenAPI cannot constrain the keys of an open map, so a name breaking these rules is rejected with a 400 rather than by the schema.<br><br>Across all applications a rule accepts at most 1000 domains in total.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
+                                  }
+                                ],
+                                "schema_definition": "mapvalidator.SizeBetween(1, 1000)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
                         "name": "aws",
                         "single_nested": {
                           "computed_optional_required": "computed_optional",
@@ -13574,6 +14009,70 @@
                                   }
                                 ]
                               }
+                            },
+                            {
+                              "name": "plan_types",
+                              "list": {
+                                "computed_optional_required": "computed_optional",
+                                "element_type": {
+                                  "string": {}
+                                },
+                                "description": "List of allowed OpenAI subscription plan types (e.g., free, plus, team, business)",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 100)"
+                                    }
+                                  },
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.UniqueValues()"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "name": "structures",
+                              "list": {
+                                "computed_optional_required": "computed_optional",
+                                "element_type": {
+                                  "string": {}
+                                },
+                                "description": "List of allowed OpenAI account structure types (e.g., workspace, personal)",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.SizeBetween(1, 100)"
+                                    }
+                                  },
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "listvalidator.UniqueValues()"
+                                    }
+                                  }
+                                ]
+                              }
                             }
                           ]
                         }
@@ -13732,7 +14231,7 @@
                                                 "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                               }
                                             ],
-                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(360)"
+                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(500)"
                                           }
                                         }
                                       ]
@@ -13842,7 +14341,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -13952,7 +14451,7 @@
                                                 "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                               }
                                             ],
-                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(360)"
+                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(500)"
                                           }
                                         }
                                       ]
@@ -14062,7 +14561,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -14128,6 +14627,85 @@
                   }
                 },
                 {
+                  "name": "custom_http_header",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "custom_header_name",
+                        "string": {
+                          "computed_optional_required": "computed_optional",
+                          "description": "HTTP header name. Must contain only alphanumeric characters, underscores, and hyphens (mirrors the dashboard wizard charset).",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 256)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "regexp"
+                                  },
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^[A-Za-z0-9_-]+$\"), \"\")"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "custom_header_value",
+                        "string": {
+                          "computed_optional_required": "computed_optional",
+                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 1024)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "mode",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Whether to keep default headers or add a custom header.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"default\",\n\"custom\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
+                  }
+                },
+                {
                   "name": "developer_tools_on_web_pages",
                   "single_nested": {
                     "computed_optional_required": "optional",
@@ -14153,25 +14731,6 @@
                       }
                     ],
                     "description": "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console."
-                  }
-                },
-                {
-                  "name": "dlp_profile_id",
-                  "string": {
-                    "computed_optional_required": "optional",
-                    "description": "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PATCH; reads return dlpProfile instead. Send null on PATCH to unlink the rule from any EDLP profile.",
-                    "validators": [
-                      {
-                        "custom": {
-                          "imports": [
-                            {
-                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-                            }
-                          ],
-                          "schema_definition": "stringvalidator.UTF8LengthAtMost(64)"
-                        }
-                      }
-                    ]
                   }
                 },
                 {
@@ -14270,7 +14829,19 @@
                               "name": "cloud_storage_provider",
                               "string": {
                                 "computed_optional_required": "computed_optional",
-                                "description": "The cloud-storage integration (OneDrive, Google Drive, Box, etc.) that downloads are routed to. Required when action is saveToOrganizationStorage; rejected for other actions. POST/PUT send only the ID; GET responses include both the ID and a sibling cloudStorageProviderName with the resolved display name."
+                                "description": "The cloud-storage integration (OneDrive, Google Drive, Box, etc.) that downloads are routed to. Required when action is saveToOrganizationStorage; rejected for other actions. POST/PUT send only the ID; GET responses include both the ID and a sibling cloudStorageProviderName with the resolved display name.",
+                                "validators": [
+                                  {
+                                    "custom": {
+                                      "imports": [
+                                        {
+                                          "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                        }
+                                      ],
+                                      "schema_definition": "stringvalidator.UTF8LengthAtMost(64)"
+                                    }
+                                  }
+                                ]
                               }
                             },
                             {
@@ -14291,7 +14862,7 @@
                                                 "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                               }
                                             ],
-                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(360)"
+                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(500)"
                                           }
                                         }
                                       ]
@@ -14401,7 +14972,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -14731,7 +15302,7 @@
                                                 "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                               }
                                             ],
-                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(360)"
+                                            "schema_definition": "stringvalidator.UTF8LengthAtMost(500)"
                                           }
                                         }
                                       ]
@@ -14841,7 +15412,7 @@
                                     }
                                   }
                                 ],
-                                "description": "Custom dialog text shown to the user."
+                                "description": "Custom dialog text shown to the user on data-control dialogs."
                               }
                             },
                             {
@@ -15599,7 +16170,19 @@
                       {
                         "name": "scan_configuration_id",
                         "string": {
-                          "computed_optional_required": "computed_optional"
+                          "computed_optional_required": "computed_optional",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthAtMost(256)"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -16345,6 +16928,53 @@
                   }
                 },
                 {
+                  "name": "user_agent",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "additional_component",
+                        "string": {
+                          "computed_optional_required": "computed_optional",
+                          "description": "HTTP header value. Allowed characters mirror the dashboard wizard's punctuation allowlist; CR, LF, and other control characters are rejected.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 1024)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "mode",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "Whether to use the default User-Agent or append an additional component.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"default\",\n\"custom\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule."
+                  }
+                },
+                {
                   "name": "web_user_interaction",
                   "single_nested": {
                     "computed_optional_required": "optional",
@@ -16375,10 +17005,29 @@
                           "nested_object": {
                             "attributes": [
                               {
+                                "name": "action",
+                                "string": {
+                                  "computed_optional_required": "computed_optional",
+                                  "description": "Action to apply to the element. Defaults to hide when omitted.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.OneOf(\n\"hide\",\n\"disable\",\n\"mask\",\n)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
                                 "name": "name",
                                 "string": {
                                   "computed_optional_required": "computed_optional",
-                                  "description": "Human-readable name of the element being hidden.",
+                                  "description": "Human-readable name of the target element.",
                                   "validators": [
                                     {
                                       "custom": {
@@ -16410,7 +17059,7 @@
                                 "name": "selector",
                                 "string": {
                                   "computed_optional_required": "computed_optional",
-                                  "description": "CSS selector identifying the element to hide on the page.",
+                                  "description": "CSS selector identifying the target element on the page.",
                                   "validators": [
                                     {
                                       "custom": {
@@ -16440,7 +17089,7 @@
                               }
                             ]
                           },
-                          "description": "List of webpage elements to hide. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
+                          "description": "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
                           "validators": [
                             {
                               "custom": {
@@ -16456,7 +17105,7 @@
                         }
                       }
                     ],
-                    "description": "Control webpage functionality by removing or hiding selected elements from end users, ensuring only authorized actions remain available."
+                    "description": "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available."
                   }
                 },
                 {
@@ -16703,7 +17352,7 @@
                   }
                 }
               ],
-              "description": "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of data-profile content types (no profile, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (an EDLP `dlpProfileId`) or uses inline content, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `bypassDlpProfileValidation: true` to suppress content-agnostic compatibility rejections only \u2014 those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are always rejected, even when bypass is enabled."
+              "description": "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only \u2014 those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. The one exception is the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Switching either on, selecting a data profile, or sending them on any other rule is rejected as before."
             }
           },
           {
@@ -16723,6 +17372,53 @@
                   }
                 }
               ]
+            }
+          },
+          {
+            "name": "dlp",
+            "single_nested": {
+              "computed_optional_required": "computed_optional",
+              "attributes": [
+                {
+                  "name": "detection_confidence",
+                  "string": {
+                    "computed_optional_required": "computed_optional",
+                    "description": "Confidence level the browser applies when matching content against the linked on-device Enterprise DLP data profile. `relaxed` (default) uses the recommended lower confidence for more matches; `strict` adheres to the profile's own configured confidence for fewer matches. Valid only when the resulting rule links an on-device data profile via dlp.profileId (or the deprecated dataControls.dlpProfileId location during its removal window); a rule with no profile, a cloud-assisted profile, or a block action rejects the field with HTTP 400. Neither dlp.bypassProfileValidation nor the deprecated dataControls.bypassDlpProfileValidation suppresses that rejection. Changing the rule's data profile resets the confidence to `relaxed`; switching to a cloud-assisted profile or unlinking clears it. Returned only for an on-device-profile rule.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                            }
+                          ],
+                          "schema_definition": "stringvalidator.OneOf(\n\"relaxed\",\n\"strict\",\n)"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "profile_id",
+                  "string": {
+                    "computed_optional_required": "optional",
+                    "description": "Enterprise DLP (EDLP) data profile id (the same value returned by EDLP GET /v2/api/data-profiles). Write-only on POST/PUT/PATCH; reads return profile instead. Send null on PATCH to unlink the rule from any EDLP profile. Replaces the deprecated dataControls.dlpProfileId location.",
+                    "validators": [
+                      {
+                        "custom": {
+                          "imports": [
+                            {
+                              "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                            }
+                          ],
+                          "schema_definition": "stringvalidator.UTF8LengthAtMost(64)"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "description": "Enterprise DLP (EDLP) settings for the rule."
             }
           },
           {
@@ -16901,6 +17597,16 @@
                           },
                           "description": "Email domains the action applies to (e.g. \"@company.com\"). Each entry must be an '@' followed by a domain name of up to 255 characters including a top-level domain. Underscores are allowed. No label before the final two may end in \"www\", because a domain already covers its subdomains. Internationalized domains must be punycode-encoded (e.g. \"@xn--mnchen-3ya.de\").",
                           "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(300)"
+                              }
+                            },
                             {
                               "custom": {
                                 "imports": [
@@ -17141,8 +17847,18 @@
                           "element_type": {
                             "string": {}
                           },
-                          "description": "Identity-provider domains the action applies to (e.g. \"okta.com\"). Required when action is 'allowSpecific' or 'blockSpecific'. Each entry may be at most 255 characters, measured after surrounding whitespace is stripped.",
+                          "description": "Identity-provider domains the action applies to (e.g. \"okta.com\"). An entry may instead carry a URL path, which matches the sign-in address on the application being logged in to rather than the identity provider (e.g. \"myapp.example.com/saml/acs\"). Required when action is 'allowSpecific' or 'blockSpecific'. Up to 255 characters per entry, after trimming.",
                           "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(300)"
+                              }
+                            },
                             {
                               "custom": {
                                 "imports": [
@@ -17591,6 +18307,16 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
+                                "schema_definition": "listvalidator.SizeAtMost(300)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
                                 "schema_definition": "listvalidator.UniqueValues()"
                               }
                             }
@@ -17613,6 +18339,16 @@
                           },
                           "description": "Social login providers to block. Required when action is 'blockSpecific' and not allowed when action is 'allowAll'.",
                           "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(7)"
+                              }
+                            },
                             {
                               "custom": {
                                 "imports": [
@@ -17713,7 +18449,7 @@
                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                       }
                     ],
-                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 300)"
+                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 350)"
                   }
                 },
                 {
@@ -17950,7 +18686,7 @@
                   }
                 }
               ],
-              "description": "Provide scope to describe this rule"
+              "description": "The scope of an Access & Data rule."
             }
           },
           {
@@ -17962,14 +18698,14 @@
                   "name": "data_snippet",
                   "bool": {
                     "computed_optional_required": "computed_optional",
-                    "description": "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'."
+                    "description": "Whether to capture data snippets from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'."
                   }
                 },
                 {
                   "name": "evidence_storage",
                   "bool": {
                     "computed_optional_required": "computed_optional",
-                    "description": "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a data profile is linked. Enabling it requires a linked data profile, supplied as the write-only dlpProfileId field (reads return dlpProfile instead). Enabling it is not applicable when access.action is 'block'."
+                    "description": "Whether to store evidence from content scanning. Only present when logLevel is on or enhanced and a content-scanning target is present. Enabling it requires a content-scanning target, such as a linked data profile (dlp.profileId). Enabling it is not applicable when access.action is 'block'."
                   }
                 },
                 {
@@ -18143,7 +18879,19 @@
             "name": "name",
             "string": {
               "computed_optional_required": "required",
-              "description": "Name of the application"
+              "description": "Name of the application",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.UTF8LengthAtMost(255)"
+                  }
+                }
+              ]
             }
           },
           {
@@ -18305,6 +19053,13 @@
                                 }
                               },
                               {
+                                "name": "push_message",
+                                "bool": {
+                                  "computed_optional_required": "computed_optional",
+                                  "description": "This message will open the admin messages dialog on the New Tab Page."
+                                }
+                              },
+                              {
                                 "name": "title",
                                 "string": {
                                   "computed_optional_required": "computed_optional",
@@ -18422,7 +19177,7 @@
                                             "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                           }
                                         ],
-                                        "schema_definition": "listvalidator.SizeBetween(1, 100)"
+                                        "schema_definition": "listvalidator.SizeBetween(1, 50)"
                                       }
                                     },
                                     {
@@ -18468,7 +19223,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeBetween(1, 100)"
+                                "schema_definition": "listvalidator.SizeBetween(1, 25)"
                               }
                             }
                           ]
@@ -18531,7 +19286,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 64)"
                                                   }
                                                 },
                                                 {
@@ -18563,7 +19318,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 128)"
                                                   }
                                                 },
                                                 {
@@ -18595,7 +19350,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 64)"
                                                   }
                                                 },
                                                 {
@@ -18627,7 +19382,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 64)"
                                                   }
                                                 },
                                                 {
@@ -18668,7 +19423,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 64)"
                                                   }
                                                 },
                                                 {
@@ -18700,7 +19455,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 128)"
                                                   }
                                                 },
                                                 {
@@ -18732,7 +19487,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 64)"
                                                   }
                                                 },
                                                 {
@@ -18764,7 +19519,7 @@
                                                         "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                                       }
                                                     ],
-                                                    "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                                    "schema_definition": "stringvalidator.UTF8LengthBetween(1, 64)"
                                                   }
                                                 },
                                                 {
@@ -18807,7 +19562,7 @@
                                             "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                           }
                                         ],
-                                        "schema_definition": "listvalidator.SizeAtLeast(1)"
+                                        "schema_definition": "listvalidator.SizeBetween(1, 20)"
                                       }
                                     },
                                     {
@@ -18834,7 +19589,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtLeast(1)"
+                                "schema_definition": "listvalidator.SizeBetween(1, 100)"
                               }
                             }
                           ]
@@ -19180,7 +19935,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                   }
                                 ],
-                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 100)"
+                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 300)"
                               }
                             }
                           ]
@@ -19227,7 +19982,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                   }
                                 ],
-                                "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 65536)"
                               }
                             },
                             {
@@ -19398,7 +20153,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                   }
                                 ],
-                                "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 65536)"
                               }
                             },
                             {
@@ -19566,7 +20321,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeBetween(1, 300)"
+                                "schema_definition": "listvalidator.SizeBetween(1, 100)"
                               }
                             }
                           ]
@@ -19623,7 +20378,19 @@
                         "name": "provider_name",
                         "string": {
                           "computed_optional_required": "computed_optional",
-                          "description": "Default search provider display name."
+                          "description": "Default search provider display name.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthAtMost(64)"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
@@ -19947,7 +20714,7 @@
                                             "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                           }
                                         ],
-                                        "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                        "schema_definition": "stringvalidator.UTF8LengthBetween(1, 256)"
                                       }
                                     }
                                   ]
@@ -19957,7 +20724,7 @@
                                 "name": "value",
                                 "string": {
                                   "computed_optional_required": "computed_optional",
-                                  "description": "Policy value \u2014 can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/ Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`."
+                                  "description": "Policy value \u2014 can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/. The serialized value must not exceed 10000 bytes. Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`."
                                 }
                               }
                             ]
@@ -19971,7 +20738,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeBetween(1, 500)"
+                                "schema_definition": "listvalidator.SizeBetween(1, 200)"
                               }
                             }
                           ]
@@ -19979,6 +20746,73 @@
                       }
                     ],
                     "description": "Apply configurations and granular settings to your managed browsers. This control allows you to implement Chromium-based policies that are not currently available as standalone controls. Admins can browse Chromium enterprise policies at https://chromeenterprise.google/policies/, choose the policy key they need, and add it to the policies array with a value matching that policy's documented schema. Prisma Browser supports a specific subset of Chromium policy types for security reasons; contact Prisma Browser support to request evaluation for an unsupported policy."
+                  }
+                },
+                {
+                  "name": "eula",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "content_id",
+                        "string": {
+                          "computed_optional_required": "computed_optional",
+                          "description": "EULA content asset identifier returned by the upload endpoint (a `<uuid>.html`/`.htm` asset key). Required when `enabled` is true.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthAtMost(100)"
+                              }
+                            },
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "regexp"
+                                  },
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\.(html|htm)$\"), \"\")"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "enabled",
+                        "bool": {
+                          "computed_optional_required": "required",
+                          "description": "Whether the EULA is presented to and must be accepted by users."
+                        }
+                      },
+                      {
+                        "name": "title",
+                        "string": {
+                          "computed_optional_required": "computed_optional",
+                          "description": "EULA title. Required when `enabled` is true.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthBetween(1, 100)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "End User License Agreement (EULA) presented to users. When enabled, users must accept the agreement. `title` and `contentId` are required when `enabled` is true. Upload the EULA body via the EULA content upload endpoint and set the returned identifier here as `contentId`."
                   }
                 },
                 {
@@ -20005,7 +20839,7 @@
                                             "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                           }
                                         ],
-                                        "schema_definition": "stringvalidator.UTF8LengthAtMost(65536)"
+                                        "schema_definition": "stringvalidator.UTF8LengthAtMost(16384)"
                                       }
                                     }
                                   ]
@@ -20236,14 +21070,38 @@
                         "name": "idp_apps_provider_id",
                         "string": {
                           "computed_optional_required": "computed_optional",
-                          "description": "Entra ID integration used to sync application shortcuts."
+                          "description": "ID of an existing, enabled IDP application sync provider matching idpProvider. Required when action is enabled and idpProvider is not okta. Must not be set when action is disabled or idpProvider is okta.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.UTF8LengthAtMost(64)"
+                              }
+                            }
+                          ]
                         }
                       },
                       {
                         "name": "idp_provider",
                         "string": {
                           "computed_optional_required": "computed_optional",
-                          "description": "Identity provider used for synced shortcuts."
+                          "description": "Identity provider used for synced shortcuts. Required when action is enabled. Must not be set when action is disabled.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"okta\",\n\"entraID\",\n)"
+                              }
+                            }
+                          ]
                         }
                       }
                     ],
@@ -20330,7 +21188,7 @@
                                           "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                         }
                                       ],
-                                      "schema_definition": "listvalidator.SizeAtLeast(1)"
+                                      "schema_definition": "listvalidator.SizeBetween(1, 100)"
                                     }
                                   },
                                   {
@@ -20359,7 +21217,7 @@
                                           "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                         }
                                       ],
-                                      "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                      "schema_definition": "stringvalidator.UTF8LengthBetween(1, 2048)"
                                     }
                                   }
                                 ]
@@ -20482,7 +21340,7 @@
                               }
                             ]
                           },
-                          "description": "Managed shortcuts shown on the new tab page and in bookmarks. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400.",
+                          "description": "Managed shortcuts shown on the new tab page and in bookmarks. Up to 200 shortcuts, and at most 16 of them can set `pinned: true`. A request with more than 16 pinned shortcuts is rejected with `400`.",
                           "validators": [
                             {
                               "custom": {
@@ -20527,6 +21385,34 @@
                       }
                     ],
                     "description": "Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account."
+                  }
+                },
+                {
+                  "name": "network_error_popover",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "action",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "The action for this control.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"enable\",\n\"disable\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "Control the visibility of the \"Troubleshooting Tips\" feature over Network Error Pages."
                   }
                 },
                 {
@@ -21219,7 +22105,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeBetween(1, 1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             }
                           ]
@@ -21572,6 +22458,249 @@
                       }
                     ],
                     "description": "Choose the way the Prisma Browser handles network traffic."
+                  }
+                },
+                {
+                  "name": "web_app_force_list",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "web_apps",
+                        "list_nested": {
+                          "computed_optional_required": "required",
+                          "nested_object": {
+                            "attributes": [
+                              {
+                                "name": "create_desktop_shortcut",
+                                "bool": {
+                                  "computed_optional_required": "computed_optional",
+                                  "description": "Whether to place a shortcut on the user's desktop (Windows and Linux)."
+                                }
+                              },
+                              {
+                                "name": "display_name",
+                                "string": {
+                                  "computed_optional_required": "computed_optional",
+                                  "description": "Permanently overrides the web app's name in the app launcher, taskbar, and window title. When set, fallbackName is ignored.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.UTF8LengthAtMost(255)"
+                                      }
+                                    },
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "regexp"
+                                          },
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"\\\\S\"), \"\")"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "fallback_name",
+                                "string": {
+                                  "computed_optional_required": "computed_optional",
+                                  "description": "Name shown while the app is loading or if sign-in is required before full installation. Ignored when displayName is set.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.UTF8LengthAtMost(255)"
+                                      }
+                                    },
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "regexp"
+                                          },
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"\\\\S\"), \"\")"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "install_as_shortcut",
+                                "bool": {
+                                  "computed_optional_required": "computed_optional",
+                                  "description": "Whether to install as a basic shortcut instead of a full web app. Shortcut-only apps do not auto-update when the web app manifest changes."
+                                }
+                              },
+                              {
+                                "name": "launch_container",
+                                "string": {
+                                  "computed_optional_required": "computed_optional",
+                                  "description": "How the web app opens. window gives a standalone desktop-app experience; tab opens inside the browser. Defaults to tab.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.OneOf(\n\"window\",\n\"tab\",\n)"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "url",
+                                "string": {
+                                  "computed_optional_required": "required",
+                                  "description": "The web app URL to install. Must be a valid HTTPS URL and unique within the array.",
+                                  "validators": [
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.UTF8LengthBetween(1, 2048)"
+                                      }
+                                    },
+                                    {
+                                      "custom": {
+                                        "imports": [
+                                          {
+                                            "path": "regexp"
+                                          },
+                                          {
+                                            "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                          }
+                                        ],
+                                        "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^https://\"), \"\")"
+                                      }
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "name": "web_app_icon",
+                                "single_nested": {
+                                  "computed_optional_required": "computed_optional",
+                                  "attributes": [
+                                    {
+                                      "name": "icon_hash",
+                                      "string": {
+                                        "computed_optional_required": "computed_optional",
+                                        "description": "SHA-256 hash (64-character lowercase hexadecimal) of the icon file at iconUrl. Must be set together with iconUrl. Mutually exclusive with webAppIconId.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "regexp"
+                                                },
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^[0-9a-f]{64}$\"), \"\")"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "icon_url",
+                                      "string": {
+                                        "computed_optional_required": "computed_optional",
+                                        "description": "Direct HTTPS URL to a custom icon image. Must be set together with iconHash. Mutually exclusive with webAppIconId.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.UTF8LengthBetween(1, 2048)"
+                                            }
+                                          },
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "regexp"
+                                                },
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^https://\"), \"\")"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "name": "web_app_icon_id",
+                                      "string": {
+                                        "computed_optional_required": "computed_optional",
+                                        "description": "Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.",
+                                        "validators": [
+                                          {
+                                            "custom": {
+                                              "imports": [
+                                                {
+                                                  "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                                }
+                                              ],
+                                              "schema_definition": "stringvalidator.UTF8LengthBetween(1, 100)"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "description": "Custom icon for this web app. Provide exactly one method - webAppIconId (uploaded via the Assets API) or iconUrl + iconHash (direct URL). Omit to use the web app's default manifest icon."
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Web apps silently force-installed on managed endpoints. An empty array means no apps are force-installed. Each url must be unique within the array. Maps to Chrome WebAppInstallForceList.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+                                  }
+                                ],
+                                "schema_definition": "listvalidator.SizeAtMost(50)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "Force-install web apps (PWAs) on managed endpoints. Users cannot uninstall these apps."
                   }
                 }
               ],
@@ -23549,10 +24678,29 @@
             }
           },
           {
+            "name": "icon_id",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to leave the application without a custom icon."
+            }
+          },
+          {
             "name": "name",
             "string": {
               "computed_optional_required": "required",
-              "description": "Name of the application"
+              "description": "Name of the application",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.UTF8LengthAtMost(255)"
+                  }
+                }
+              ]
             }
           },
           {
@@ -23700,7 +24848,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(15000)"
                               }
                             }
                           ]
@@ -23795,7 +24943,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -24027,7 +25175,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -24485,7 +25633,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -24517,7 +25665,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -24590,7 +25738,7 @@
                         }
                       }
                     ],
-                    "description": "Control DevTools to avoid inspection of browser extensions."
+                    "description": "Allow or block extensions loaded via drag and drop or developer mode."
                   }
                 },
                 {
@@ -24740,7 +25888,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -24911,6 +26059,13 @@
                         }
                       },
                       {
+                        "name": "block_bypass",
+                        "bool": {
+                          "computed_optional_required": "computed_optional",
+                          "description": "When true, users cannot bypass the HTTPS enforcement warning page. Requires feature enablement per tenant."
+                        }
+                      },
+                      {
                         "name": "excluded_domains",
                         "list": {
                           "computed_optional_required": "computed_optional",
@@ -24926,7 +26081,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -24972,6 +26127,34 @@
                       }
                     ],
                     "description": "Control the use of the Google Cloud Print, which might be exploited."
+                  }
+                },
+                {
+                  "name": "hardware_backed_keys_protection",
+                  "single_nested": {
+                    "computed_optional_required": "optional",
+                    "attributes": [
+                      {
+                        "name": "action",
+                        "string": {
+                          "computed_optional_required": "required",
+                          "description": "The action for this control.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"enable\",\n\"disable\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "description": "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint."
                   }
                 },
                 {
@@ -25075,7 +26258,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(600)"
                               }
                             }
                           ]
@@ -25153,7 +26336,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -25213,7 +26396,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -25355,7 +26538,7 @@
                                             "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                           }
                                         ],
-                                        "schema_definition": "listvalidator.SizeBetween(1, 256)"
+                                        "schema_definition": "listvalidator.SizeBetween(1, 32)"
                                       }
                                     },
                                     {
@@ -25382,7 +26565,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(256)"
+                                "schema_definition": "listvalidator.SizeAtMost(50)"
                               }
                             }
                           ]
@@ -25521,7 +26704,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -25553,7 +26736,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -25669,7 +26852,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -25789,7 +26972,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -25905,7 +27088,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -26105,7 +27288,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {
@@ -26172,6 +27355,25 @@
                                   }
                                 ],
                                 "schema_definition": "stringvalidator.OneOf(\n\"enable\",\n\"disable\",\n)"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "inactivity_timeout",
+                        "string": {
+                          "computed_optional_required": "computed_optional",
+                          "description": "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.",
+                          "validators": [
+                            {
+                              "custom": {
+                                "imports": [
+                                  {
+                                    "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                                  }
+                                ],
+                                "schema_definition": "stringvalidator.OneOf(\n\"1min\",\n\"2min\",\n\"5min\",\n\"15min\",\n\"30min\",\n\"45min\",\n\"1hour\",\n)"
                               }
                             }
                           ]
@@ -26287,7 +27489,7 @@
                                             "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                           }
                                         ],
-                                        "schema_definition": "stringvalidator.UTF8LengthBetween(1, 1048576)"
+                                        "schema_definition": "stringvalidator.UTF8LengthBetween(1, 8192)"
                                       }
                                     },
                                     {
@@ -26319,7 +27521,7 @@
                                             "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
                                           }
                                         ],
-                                        "schema_definition": "stringvalidator.UTF8LengthAtLeast(1)"
+                                        "schema_definition": "stringvalidator.UTF8LengthBetween(1, 256)"
                                       }
                                     },
                                     {
@@ -26558,7 +27760,7 @@
                                     "path": "github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
                                   }
                                 ],
-                                "schema_definition": "listvalidator.SizeAtMost(1000)"
+                                "schema_definition": "listvalidator.SizeAtMost(500)"
                               }
                             },
                             {

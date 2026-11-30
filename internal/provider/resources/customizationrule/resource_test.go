@@ -655,3 +655,90 @@ resource "pb_customization_rule" "test" {
 }
 `, name, userID)
 }
+
+// The controls and the setting added with the November 2026 spec, set, changed
+// and imported. eula is set disabled: enabling it needs an uploaded EULA asset.
+func TestAccCustomizationRule_novemberSpec(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(controls string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configControls(name, controls),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			step(`
+    eula                  = { enabled = false }
+    network_error_popover = { action = "enable" }
+    web_app_force_list = {
+      web_apps = [{
+        url                     = "https://app.example.com/"
+        launch_container        = "window"
+        create_desktop_shortcut = true
+        install_as_shortcut     = false
+        web_app_icon = {
+          icon_url  = "https://app.example.com/icon.png"
+          icon_hash = "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }]
+    }
+    admin_messages = {
+      mode     = "enabled"
+      messages = [{ title = "Hello", description = "Welcome", push_message = true }]
+    }
+`,
+				check("controls.eula.enabled", knownvalue.Bool(false)),
+				check("controls.network_error_popover.action", knownvalue.StringExact("enable")),
+				check("controls.web_app_force_list.web_apps", knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectPartial(map[string]knownvalue.Check{
+						"url":                     knownvalue.StringExact("https://app.example.com/"),
+						"launch_container":        knownvalue.StringExact("window"),
+						"create_desktop_shortcut": knownvalue.Bool(true),
+						"install_as_shortcut":     knownvalue.Bool(false),
+						"web_app_icon": knownvalue.ObjectPartial(map[string]knownvalue.Check{
+							"icon_url":        knownvalue.StringExact("https://app.example.com/icon.png"),
+							"web_app_icon_id": knownvalue.Null(),
+						}),
+					}),
+				})),
+				check("controls.admin_messages.messages", knownvalue.ListExact([]knownvalue.Check{
+					knownvalue.ObjectPartial(map[string]knownvalue.Check{"push_message": knownvalue.Bool(true)}),
+				})),
+			),
+			step(`
+    network_error_popover = { action = "disable" }
+    web_app_force_list    = { web_apps = [] }
+`,
+				check("controls.eula", knownvalue.Null()),
+				check("controls.network_error_popover.action", knownvalue.StringExact("disable")),
+				check("controls.web_app_force_list.web_apps", knownvalue.ListSizeExact(0)),
+				check("controls.admin_messages", knownvalue.Null()),
+			),
+			{
+				ResourceName:      "pb_customization_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func configControls(name, controls string) string {
+	return fmt.Sprintf(`
+resource "pb_customization_rule" "test" {
+  name = %[1]q
+  mode = "disabled"
+
+  controls = {%[2]s  }
+}
+`, name, controls)
+}

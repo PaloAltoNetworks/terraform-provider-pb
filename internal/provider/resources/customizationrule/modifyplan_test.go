@@ -197,21 +197,21 @@ func TestModifyPlanDryRunResetsAValueRemovedFromTheConfig(t *testing.T) {
 func TestModifyPlanDryRunResetsANestedValueRemovedFromTheConfig(t *testing.T) {
 	t.Parallel()
 
-	patchDelayDays := int64(3)
-	prior := configFor(t, &Controls{DeploymentUpgrade: &DeploymentUpgradeControl{Mode: "lts", PatchDelayDays: &patchDelayDays}})
+	gracePeriodHours := int64(3)
+	prior := configFor(t, &Controls{DeploymentUpgrade: &DeploymentUpgradeControl{Mode: "lts", GracePeriodHours: &gracePeriodHours}})
 	prior.Id = types.StringValue("0RL01")
 	config := configFor(t, &Controls{DeploymentUpgrade: &DeploymentUpgradeControl{Mode: "lts"}})
 
 	plan, proposed, resp := modifyPlanOnUpdate(t, newFakeServer(t, ""), config, prior)
 
-	if got := testkit.At(t, proposed, "controls", "deployment_upgrade", "patch_delay_days"); !got.Equal(tftypes.NewValue(tftypes.Number, 3)) {
-		t.Fatalf("proposed patch_delay_days = %v, want the prior value: the test setup is wrong", got)
+	if got := testkit.At(t, proposed, "controls", "deployment_upgrade", "grace_period_hours"); !got.Equal(tftypes.NewValue(tftypes.Number, 3)) {
+		t.Fatalf("proposed grace_period_hours = %v, want the prior value: the test setup is wrong", got)
 	}
 	if resp.Diagnostics.HasError() {
 		t.Fatal(resp.Diagnostics)
 	}
-	if got := testkit.At(t, plan, "controls", "deployment_upgrade", "patch_delay_days"); !got.IsKnown() || !got.IsNull() {
-		t.Errorf("deployment_upgrade.patch_delay_days = %v, want null after the line was removed", got)
+	if got := testkit.At(t, plan, "controls", "deployment_upgrade", "grace_period_hours"); !got.IsKnown() || !got.IsNull() {
+		t.Errorf("deployment_upgrade.grace_period_hours = %v, want null after the line was removed", got)
 	}
 }
 

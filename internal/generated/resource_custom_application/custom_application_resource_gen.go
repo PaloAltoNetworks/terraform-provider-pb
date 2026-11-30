@@ -51,6 +51,9 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "Name of the application",
 				MarkdownDescription: "Name of the application",
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(255),
+				},
 			},
 			"urls": schema.ListAttribute{
 				ElementType:         types.StringType,

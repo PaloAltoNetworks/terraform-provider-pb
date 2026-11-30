@@ -63,7 +63,7 @@ What this changes for practitioners: rule logic is checked by `terraform plan`, 
 #### Mapping the resolved rule to the GET shape
 
 `resolved.go` turns the resolved rule into the GET shape. It holds the permanent shape mapping (ids,
-urls, `dlpProfile`, empty description, absent authentication state) and one method per server gap,
+urls, `dlp.profile`, empty description, absent authentication state) and one method per server gap,
 each named after the gap and deleted when it is fixed. The gaps are where the dry run echoes the request
 instead of resolving it (scope, applications) or renders a section differently from GET (pre-login
 access). `validations.go` keeps only the checks that guard those echoed sections, each naming its gap.

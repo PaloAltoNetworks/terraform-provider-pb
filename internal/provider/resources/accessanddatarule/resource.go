@@ -156,7 +156,7 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // ImportIgnores lists attributes an import cannot recover — the ones the API
 // accepts and never returns. The import acceptance test reads it.
 //
-// There are none. dlp_profile_id is recovered from the expanded dlpProfile and
+// There are none. dlp.profile_id is recovered from the expanded dlp.profile and
 // authentication_state from an absent field. A configured value the server does
 // not store (a default it omits) is not recoverable, and an import of it shows
 // one update that changes nothing on the server.

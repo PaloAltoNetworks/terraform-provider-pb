@@ -51,7 +51,7 @@ Optional:
 - `concurrent_number_of_devices` (Attributes) Control the maximum number of devices users can be logged into at the same time. Which fields are required or allowed depends on action and limitMode (see individual field descriptions). (see [below for nested schema](#nestedatt--controls--concurrent_number_of_devices))
 - `cookies` (Attributes) Control the ability to store cookies on the browser. (see [below for nested schema](#nestedatt--controls--cookies))
 - `cookies_protection` (Attributes) Control the encryption of stored cookies on the device. (see [below for nested schema](#nestedatt--controls--cookies_protection))
-- `developer_tools_for_extensions` (Attributes) Control DevTools to avoid inspection of browser extensions. (see [below for nested schema](#nestedatt--controls--developer_tools_for_extensions))
+- `developer_tools_for_extensions` (Attributes) Allow or block extensions loaded via drag and drop or developer mode. (see [below for nested schema](#nestedatt--controls--developer_tools_for_extensions))
 - `dns_over_https` (Attributes) Set DNS resolving on top of the HTTPS protocol, for encrypting the requests and their resolutions. resolverUrl and adnsEnabled=true are mutually exclusive. (see [below for nested schema](#nestedatt--controls--dns_over_https))
 - `end_process_via_task_manager` (Attributes) Choose whether end users can end browser processes via the browser task manager. (see [below for nested schema](#nestedatt--controls--end_process_via_task_manager))
 - `enhanced_tracking_protection` (Attributes) Manage tracking protection and cross-site tracking. (see [below for nested schema](#nestedatt--controls--enhanced_tracking_protection))
@@ -59,6 +59,7 @@ Optional:
 - `flush_browser_data` (Attributes) Set temporary browser sessions, so browser data will be cleaned upon close or time period. (see [below for nested schema](#nestedatt--controls--flush_browser_data))
 - `force_https` (Attributes) Force using HTTPS instead of HTTP to reduce the risk of MitM attacks and sending sensitive information in cleartext. (see [below for nested schema](#nestedatt--controls--force_https))
 - `google_cloud_print` (Attributes) Control the use of the Google Cloud Print, which might be exploited. (see [below for nested schema](#nestedatt--controls--google_cloud_print))
+- `hardware_backed_keys_protection` (Attributes) Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint. (see [below for nested schema](#nestedatt--controls--hardware_backed_keys_protection))
 - `hide_sensitive_data_from_extensions` (Attributes) Prevent all extensions from accessing cookies and authorization data sent by the browser. (see [below for nested schema](#nestedatt--controls--hide_sensitive_data_from_extensions))
 - `internet_explorer_compatibility_mode` (Attributes) Allow access to legacy websites using Internet Explorer compatibility mode. (see [below for nested schema](#nestedatt--controls--internet_explorer_compatibility_mode))
 - `java_script_running_from_omnibox` (Attributes) Control the ability to execute JavaScript code from the browser omnibox. (see [below for nested schema](#nestedatt--controls--java_script_running_from_omnibox))
@@ -378,11 +379,20 @@ Required:
 
 Optional:
 
+- `block_bypass` (Boolean) When true, users cannot bypass the HTTPS enforcement warning page. Requires feature enablement per tenant.
 - `excluded_domains` (List of String) Domains excluded from forced HTTPS.
 
 
 <a id="nestedatt--controls--google_cloud_print"></a>
 ### Nested Schema for `controls.google_cloud_print`
+
+Required:
+
+- `action` (String) The action for this control.
+
+
+<a id="nestedatt--controls--hardware_backed_keys_protection"></a>
+### Nested Schema for `controls.hardware_backed_keys_protection`
 
 Required:
 
@@ -663,6 +673,7 @@ Required:
 
 Optional:
 
+- `inactivity_timeout` (String) Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.
 - `max_session_duration` (String) Maximum session duration before the user must re-authenticate. Applies when action is 'enable'. Defaults to '7days'.
 - `on_browser_closed` (Boolean) Whether to require re-authentication when the browser is closed. Applies when action is 'enable'.
 

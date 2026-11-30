@@ -58,6 +58,7 @@ type Filters struct {
 	Controls     []string
 	Users        []string
 	UserEmails   []string
+	UserNames    []string
 	UserGroups   []string
 	DeviceGroups []string
 }
@@ -73,6 +74,7 @@ func (f Filters) Query() url.Values {
 		"control":     f.Controls,
 		"user":        f.Users,
 		"userEmail":   f.UserEmails,
+		"userName":    f.UserNames,
 		"userGroup":   f.UserGroups,
 		"deviceGroup": f.DeviceGroups,
 	} {

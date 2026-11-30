@@ -61,6 +61,12 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 											},
 										},
+										"push_message": schema.BoolAttribute{
+											Optional:            true,
+											Computed:            true,
+											Description:         "This message will open the admin messages dialog on the New Tab Page.",
+											MarkdownDescription: "This message will open the admin messages dialog on the New Tab Page.",
+										},
 										"title": schema.StringAttribute{
 											Optional:            true,
 											Computed:            true,
@@ -130,7 +136,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Origins allowed to launch the protocol without prompting",
 											MarkdownDescription: "Origins allowed to launch the protocol without prompting",
 											Validators: []validator.List{
-												listvalidator.SizeBetween(1, 100),
+												listvalidator.SizeBetween(1, 50),
 												listvalidator.UniqueValues(),
 											},
 										},
@@ -155,7 +161,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Rules for auto-launching external applications",
 								MarkdownDescription: "Rules for auto-launching external applications",
 								Validators: []validator.List{
-									listvalidator.SizeBetween(1, 100),
+									listvalidator.SizeBetween(1, 25),
 								},
 							},
 						},
@@ -194,7 +200,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer common name (CN)",
 															MarkdownDescription: "Issuer common name (CN)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 64),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -204,7 +210,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer location (L)",
 															MarkdownDescription: "Issuer location (L)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 128),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -214,7 +220,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer organization (O)",
 															MarkdownDescription: "Issuer organization (O)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 64),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -224,7 +230,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Issuer organizational unit (OU)",
 															MarkdownDescription: "Issuer organizational unit (OU)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 64),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -247,7 +253,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject common name (CN)",
 															MarkdownDescription: "Subject common name (CN)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 64),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -257,7 +263,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject location (L)",
 															MarkdownDescription: "Subject location (L)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 128),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -267,7 +273,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject organization (O)",
 															MarkdownDescription: "Subject organization (O)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 64),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -277,7 +283,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 															Description:         "Subject organizational unit (OU)",
 															MarkdownDescription: "Subject organizational unit (OU)",
 															Validators: []validator.String{
-																stringvalidator.UTF8LengthAtLeast(1),
+																stringvalidator.UTF8LengthBetween(1, 64),
 																stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 															},
 														},
@@ -310,7 +316,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "URL patterns where matching client certificates are selected automatically",
 											MarkdownDescription: "URL patterns where matching client certificates are selected automatically",
 											Validators: []validator.List{
-												listvalidator.SizeAtLeast(1),
+												listvalidator.SizeBetween(1, 20),
 												listvalidator.UniqueValues(),
 											},
 										},
@@ -326,7 +332,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "URL sets and certificate filters for automatic client certificate selection",
 								MarkdownDescription: "URL sets and certificate filters for automatic client certificate selection",
 								Validators: []validator.List{
-									listvalidator.SizeAtLeast(1),
+									listvalidator.SizeBetween(1, 100),
 								},
 							},
 						},
@@ -566,7 +572,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Company name displayed in browser surfaces. Rejects CR, LF, and other control characters while allowing spaces and unicode.",
 								MarkdownDescription: "Company name displayed in browser surfaces. Rejects CR, LF, and other control characters while allowing spaces and unicode.",
 								Validators: []validator.String{
-									stringvalidator.UTF8LengthBetween(1, 100),
+									stringvalidator.UTF8LengthBetween(1, 300),
 								},
 							},
 						},
@@ -598,7 +604,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom browser preferences as a JSON object (e.g. '{\"spellcheck.dictionaries\":[\"en-US\"]}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								MarkdownDescription: "Custom browser preferences as a JSON object (e.g. '{\"spellcheck.dictionaries\":[\"en-US\"]}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								Validators: []validator.String{
-									stringvalidator.UTF8LengthAtLeast(1),
+									stringvalidator.UTF8LengthBetween(1, 65536),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -690,7 +696,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom profile preferences as a JSON object (e.g. '{\"homepage\":\"https://example.com\"}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								MarkdownDescription: "Custom profile preferences as a JSON object (e.g. '{\"homepage\":\"https://example.com\"}'). Must be a JSON object; scalars, booleans, null, and arrays are rejected. Required when `mode` is `enabled`; must not be set when `mode` is `disabled`.",
 								Validators: []validator.String{
-									stringvalidator.UTF8LengthAtLeast(1),
+									stringvalidator.UTF8LengthBetween(1, 65536),
 									stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
 								},
 							},
@@ -790,7 +796,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "List of trigger-specific text overrides. Required when mode is customizeTexts. Must not be set when mode is useDefaultTexts.",
 								MarkdownDescription: "List of trigger-specific text overrides. Required when mode is customizeTexts. Must not be set when mode is useDefaultTexts.",
 								Validators: []validator.List{
-									listvalidator.SizeBetween(1, 300),
+									listvalidator.SizeBetween(1, 100),
 								},
 							},
 						},
@@ -837,6 +843,9 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Default search provider display name.",
 								MarkdownDescription: "Default search provider display name.",
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthAtMost(64),
+								},
 							},
 							"recommended": schema.BoolAttribute{
 								Optional:            true,
@@ -1064,14 +1073,14 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Policy name from the Chromium policy catalog",
 											MarkdownDescription: "Policy name from the Chromium policy catalog",
 											Validators: []validator.String{
-												stringvalidator.UTF8LengthAtLeast(1),
+												stringvalidator.UTF8LengthBetween(1, 256),
 											},
 										},
 										"value": schema.StringAttribute{
 											Optional:            true,
 											Computed:            true,
-											Description:         "Policy value — can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/ Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`.",
-											MarkdownDescription: "Policy value — can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/ Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`.",
+											Description:         "Policy value — can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/. The serialized value must not exceed 10000 bytes. Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`.",
+											MarkdownDescription: "Policy value — can be any JSON type (string, boolean, number, object, or array) matching the policy's documented schema at https://chromeenterprise.google/policies/. The serialized value must not exceed 10000 bytes. Supply a JSON-encoded value, e.g. `jsonencode(true)` or `jsonencode({\"key\": \"value\"})`.",
 										},
 									},
 									CustomType: PoliciesType{
@@ -1085,7 +1094,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Chromium enterprise browser policies to apply",
 								MarkdownDescription: "Chromium enterprise browser policies to apply",
 								Validators: []validator.List{
-									listvalidator.SizeBetween(1, 500),
+									listvalidator.SizeBetween(1, 200),
 								},
 							},
 						},
@@ -1098,6 +1107,42 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Apply configurations and granular settings to your managed browsers. This control allows you to implement Chromium-based policies that are not currently available as standalone controls. Admins can browse Chromium enterprise policies at https://chromeenterprise.google/policies/, choose the policy key they need, and add it to the policies array with a value matching that policy's documented schema. Prisma Browser supports a specific subset of Chromium policy types for security reasons; contact Prisma Browser support to request evaluation for an unsupported policy.",
 						MarkdownDescription: "Apply configurations and granular settings to your managed browsers. This control allows you to implement Chromium-based policies that are not currently available as standalone controls. Admins can browse Chromium enterprise policies at https://chromeenterprise.google/policies/, choose the policy key they need, and add it to the policies array with a value matching that policy's documented schema. Prisma Browser supports a specific subset of Chromium policy types for security reasons; contact Prisma Browser support to request evaluation for an unsupported policy.",
 					},
+					"eula": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"content_id": schema.StringAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "EULA content asset identifier returned by the upload endpoint (a `<uuid>.html`/`.htm` asset key). Required when `enabled` is true.",
+								MarkdownDescription: "EULA content asset identifier returned by the upload endpoint (a `<uuid>.html`/`.htm` asset key). Required when `enabled` is true.",
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthAtMost(100),
+									stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(html|htm)$"), ""),
+								},
+							},
+							"enabled": schema.BoolAttribute{
+								Required:            true,
+								Description:         "Whether the EULA is presented to and must be accepted by users.",
+								MarkdownDescription: "Whether the EULA is presented to and must be accepted by users.",
+							},
+							"title": schema.StringAttribute{
+								Optional:            true,
+								Computed:            true,
+								Description:         "EULA title. Required when `enabled` is true.",
+								MarkdownDescription: "EULA title. Required when `enabled` is true.",
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthBetween(1, 100),
+								},
+							},
+						},
+						CustomType: EulaType{
+							ObjectType: types.ObjectType{
+								AttrTypes: EulaValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Description:         "End User License Agreement (EULA) presented to users. When enabled, users must accept the agreement. `title` and `contentId` are required when `enabled` is true. Upload the EULA body via the EULA content upload endpoint and set the returned identifier here as `contentId`.",
+						MarkdownDescription: "End User License Agreement (EULA) presented to users. When enabled, users must accept the agreement. `title` and `contentId` are required when `enabled` is true. Upload the EULA body via the EULA content upload endpoint and set the returned identifier here as `contentId`.",
+					},
 					"extension_force_install": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"extensions": schema.ListNestedAttribute{
@@ -1109,7 +1154,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 											Description:         "Custom extension configuration JSON",
 											MarkdownDescription: "Custom extension configuration JSON",
 											Validators: []validator.String{
-												stringvalidator.UTF8LengthAtMost(65536),
+												stringvalidator.UTF8LengthAtMost(16384),
 											},
 										},
 										"id": schema.StringAttribute{
@@ -1261,14 +1306,23 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 							"idp_apps_provider_id": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "Entra ID integration used to sync application shortcuts.",
-								MarkdownDescription: "Entra ID integration used to sync application shortcuts.",
+								Description:         "ID of an existing, enabled IDP application sync provider matching idpProvider. Required when action is enabled and idpProvider is not okta. Must not be set when action is disabled or idpProvider is okta.",
+								MarkdownDescription: "ID of an existing, enabled IDP application sync provider matching idpProvider. Required when action is enabled and idpProvider is not okta. Must not be set when action is disabled or idpProvider is okta.",
+								Validators: []validator.String{
+									stringvalidator.UTF8LengthAtMost(64),
+								},
 							},
 							"idp_provider": schema.StringAttribute{
 								Optional:            true,
 								Computed:            true,
-								Description:         "Identity provider used for synced shortcuts.",
-								MarkdownDescription: "Identity provider used for synced shortcuts.",
+								Description:         "Identity provider used for synced shortcuts. Required when action is enabled. Must not be set when action is disabled.",
+								MarkdownDescription: "Identity provider used for synced shortcuts. Required when action is enabled. Must not be set when action is disabled.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"okta",
+										"entraID",
+									),
+								},
 							},
 						},
 						CustomType: IdentityProviderSyncedShortcutsType{
@@ -1332,7 +1386,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Expected IPv4 addresses for the resolved FQDN.",
 										MarkdownDescription: "Expected IPv4 addresses for the resolved FQDN.",
 										Validators: []validator.List{
-											listvalidator.SizeAtLeast(1),
+											listvalidator.SizeBetween(1, 100),
 											listvalidator.UniqueValues(),
 										},
 									},
@@ -1342,7 +1396,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Internal-only FQDN to resolve.",
 										MarkdownDescription: "Internal-only FQDN to resolve.",
 										Validators: []validator.String{
-											stringvalidator.UTF8LengthAtLeast(1),
+											stringvalidator.UTF8LengthBetween(1, 2048),
 										},
 									},
 								},
@@ -1425,8 +1479,8 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								},
 								Optional:            true,
 								Computed:            true,
-								Description:         "Managed shortcuts shown on the new tab page and in bookmarks. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400.",
-								MarkdownDescription: "Managed shortcuts shown on the new tab page and in bookmarks. At most 16 entries may have `pinned: true`; requests that exceed this cap are rejected with HTTP 400.",
+								Description:         "Managed shortcuts shown on the new tab page and in bookmarks. Up to 200 shortcuts, and at most 16 of them can set `pinned: true`. A request with more than 16 pinned shortcuts is rejected with `400`.",
+								MarkdownDescription: "Managed shortcuts shown on the new tab page and in bookmarks. Up to 200 shortcuts, and at most 16 of them can set `pinned: true`. A request with more than 16 pinned shortcuts is rejected with `400`.",
 								Validators: []validator.List{
 									listvalidator.SizeBetween(1, 200),
 								},
@@ -1463,6 +1517,29 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 						Optional:            true,
 						Description:         "Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account.",
 						MarkdownDescription: "Enable automatic web-application user sign-in for Microsoft Entra ID accounts, based on the device signed-in account.",
+					},
+					"network_error_popover": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"action": schema.StringAttribute{
+								Required:            true,
+								Description:         "The action for this control.",
+								MarkdownDescription: "The action for this control.",
+								Validators: []validator.String{
+									stringvalidator.OneOf(
+										"enable",
+										"disable",
+									),
+								},
+							},
+						},
+						CustomType: NetworkErrorPopoverType{
+							ObjectType: types.ObjectType{
+								AttrTypes: NetworkErrorPopoverValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Description:         "Control the visibility of the \"Troubleshooting Tips\" feature over Network Error Pages.",
+						MarkdownDescription: "Control the visibility of the \"Troubleshooting Tips\" feature over Network Error Pages.",
 					},
 					"new_tab_page": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1958,7 +2035,7 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Desktop or mobile site overrides for selected domains.",
 								MarkdownDescription: "Desktop or mobile site overrides for selected domains.",
 								Validators: []validator.List{
-									listvalidator.SizeBetween(1, 1000),
+									listvalidator.SizeAtMost(500),
 								},
 							},
 						},
@@ -2204,6 +2281,129 @@ func CustomizationRuleResourceSchema(ctx context.Context) schema.Schema {
 						Optional:            true,
 						Description:         "Choose the way the Prisma Browser handles network traffic.",
 						MarkdownDescription: "Choose the way the Prisma Browser handles network traffic.",
+					},
+					"web_app_force_list": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"web_apps": schema.ListNestedAttribute{
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"create_desktop_shortcut": schema.BoolAttribute{
+											Optional:            true,
+											Computed:            true,
+											Description:         "Whether to place a shortcut on the user's desktop (Windows and Linux).",
+											MarkdownDescription: "Whether to place a shortcut on the user's desktop (Windows and Linux).",
+										},
+										"display_name": schema.StringAttribute{
+											Optional:            true,
+											Computed:            true,
+											Description:         "Permanently overrides the web app's name in the app launcher, taskbar, and window title. When set, fallbackName is ignored.",
+											MarkdownDescription: "Permanently overrides the web app's name in the app launcher, taskbar, and window title. When set, fallbackName is ignored.",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(255),
+												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
+											},
+										},
+										"fallback_name": schema.StringAttribute{
+											Optional:            true,
+											Computed:            true,
+											Description:         "Name shown while the app is loading or if sign-in is required before full installation. Ignored when displayName is set.",
+											MarkdownDescription: "Name shown while the app is loading or if sign-in is required before full installation. Ignored when displayName is set.",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(255),
+												stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),
+											},
+										},
+										"install_as_shortcut": schema.BoolAttribute{
+											Optional:            true,
+											Computed:            true,
+											Description:         "Whether to install as a basic shortcut instead of a full web app. Shortcut-only apps do not auto-update when the web app manifest changes.",
+											MarkdownDescription: "Whether to install as a basic shortcut instead of a full web app. Shortcut-only apps do not auto-update when the web app manifest changes.",
+										},
+										"launch_container": schema.StringAttribute{
+											Optional:            true,
+											Computed:            true,
+											Description:         "How the web app opens. window gives a standalone desktop-app experience; tab opens inside the browser. Defaults to tab.",
+											MarkdownDescription: "How the web app opens. window gives a standalone desktop-app experience; tab opens inside the browser. Defaults to tab.",
+											Validators: []validator.String{
+												stringvalidator.OneOf(
+													"window",
+													"tab",
+												),
+											},
+										},
+										"url": schema.StringAttribute{
+											Required:            true,
+											Description:         "The web app URL to install. Must be a valid HTTPS URL and unique within the array.",
+											MarkdownDescription: "The web app URL to install. Must be a valid HTTPS URL and unique within the array.",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthBetween(1, 2048),
+												stringvalidator.RegexMatches(regexp.MustCompile("^https://"), ""),
+											},
+										},
+										"web_app_icon": schema.SingleNestedAttribute{
+											Attributes: map[string]schema.Attribute{
+												"icon_hash": schema.StringAttribute{
+													Optional:            true,
+													Computed:            true,
+													Description:         "SHA-256 hash (64-character lowercase hexadecimal) of the icon file at iconUrl. Must be set together with iconUrl. Mutually exclusive with webAppIconId.",
+													MarkdownDescription: "SHA-256 hash (64-character lowercase hexadecimal) of the icon file at iconUrl. Must be set together with iconUrl. Mutually exclusive with webAppIconId.",
+													Validators: []validator.String{
+														stringvalidator.RegexMatches(regexp.MustCompile("^[0-9a-f]{64}$"), ""),
+													},
+												},
+												"icon_url": schema.StringAttribute{
+													Optional:            true,
+													Computed:            true,
+													Description:         "Direct HTTPS URL to a custom icon image. Must be set together with iconHash. Mutually exclusive with webAppIconId.",
+													MarkdownDescription: "Direct HTTPS URL to a custom icon image. Must be set together with iconHash. Mutually exclusive with webAppIconId.",
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthBetween(1, 2048),
+														stringvalidator.RegexMatches(regexp.MustCompile("^https://"), ""),
+													},
+												},
+												"web_app_icon_id": schema.StringAttribute{
+													Optional:            true,
+													Computed:            true,
+													Description:         "Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.",
+													MarkdownDescription: "Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.",
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthBetween(1, 100),
+													},
+												},
+											},
+											CustomType: WebAppIconType{
+												ObjectType: types.ObjectType{
+													AttrTypes: WebAppIconValue{}.AttributeTypes(ctx),
+												},
+											},
+											Optional:            true,
+											Computed:            true,
+											Description:         "Custom icon for this web app. Provide exactly one method - webAppIconId (uploaded via the Assets API) or iconUrl + iconHash (direct URL). Omit to use the web app's default manifest icon.",
+											MarkdownDescription: "Custom icon for this web app. Provide exactly one method - webAppIconId (uploaded via the Assets API) or iconUrl + iconHash (direct URL). Omit to use the web app's default manifest icon.",
+										},
+									},
+									CustomType: WebAppsType{
+										ObjectType: types.ObjectType{
+											AttrTypes: WebAppsValue{}.AttributeTypes(ctx),
+										},
+									},
+								},
+								Required:            true,
+								Description:         "Web apps silently force-installed on managed endpoints. An empty array means no apps are force-installed. Each url must be unique within the array. Maps to Chrome WebAppInstallForceList.",
+								MarkdownDescription: "Web apps silently force-installed on managed endpoints. An empty array means no apps are force-installed. Each url must be unique within the array. Maps to Chrome WebAppInstallForceList.",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(50),
+								},
+							},
+						},
+						CustomType: WebAppForceListType{
+							ObjectType: types.ObjectType{
+								AttrTypes: WebAppForceListValue{}.AttributeTypes(ctx),
+							},
+						},
+						Optional:            true,
+						Description:         "Force-install web apps (PWAs) on managed endpoints. Users cannot uninstall these apps.",
+						MarkdownDescription: "Force-install web apps (PWAs) on managed endpoints. Users cannot uninstall these apps.",
 					},
 				},
 				CustomType: ControlsType{
@@ -2743,6 +2943,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`enterprise_browser_policies expected to be basetypes.ObjectValue, was: %T`, enterpriseBrowserPoliciesAttribute))
 	}
 
+	eulaAttribute, ok := attributes["eula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`eula is missing from object`)
+
+		return nil, diags
+	}
+
+	eulaVal, ok := eulaAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`eula expected to be basetypes.ObjectValue, was: %T`, eulaAttribute))
+	}
+
 	extensionForceInstallAttribute, ok := attributes["extension_force_install"]
 
 	if !ok {
@@ -2885,6 +3103,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`microsoft_auto_sso expected to be basetypes.ObjectValue, was: %T`, microsoftAutoSsoAttribute))
+	}
+
+	networkErrorPopoverAttribute, ok := attributes["network_error_popover"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`network_error_popover is missing from object`)
+
+		return nil, diags
+	}
+
+	networkErrorPopoverVal, ok := networkErrorPopoverAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`network_error_popover expected to be basetypes.ObjectValue, was: %T`, networkErrorPopoverAttribute))
 	}
 
 	newTabPageAttribute, ok := attributes["new_tab_page"]
@@ -3157,6 +3393,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`traffic_flow expected to be basetypes.ObjectValue, was: %T`, trafficFlowAttribute))
 	}
 
+	webAppForceListAttribute, ok := attributes["web_app_force_list"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_app_force_list is missing from object`)
+
+		return nil, diags
+	}
+
+	webAppForceListVal, ok := webAppForceListAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_app_force_list expected to be basetypes.ObjectValue, was: %T`, webAppForceListAttribute))
+	}
+
 	if diags.HasError() {
 		return nil, diags
 	}
@@ -3178,6 +3432,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		DeploymentUpgrade:                   deploymentUpgradeVal,
 		DesktopSharing:                      desktopSharingVal,
 		EnterpriseBrowserPolicies:           enterpriseBrowserPoliciesVal,
+		Eula:                                eulaVal,
 		ExtensionForceInstall:               extensionForceInstallVal,
 		HistoryCollection:                   historyCollectionVal,
 		HomePage:                            homePageVal,
@@ -3186,6 +3441,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		InternalNetworkDetection:            internalNetworkDetectionVal,
 		ManagedShortcuts:                    managedShortcutsVal,
 		MicrosoftAutoSso:                    microsoftAutoSsoVal,
+		NetworkErrorPopover:                 networkErrorPopoverVal,
 		NewTabPage:                          newTabPageVal,
 		OnBrowserStartup:                    onBrowserStartupVal,
 		OnboardingWizard:                    onboardingWizardVal,
@@ -3201,6 +3457,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		SuggestDefaultBrowser:               suggestDefaultBrowserVal,
 		ThemeColor:                          themeColorVal,
 		TrafficFlow:                         trafficFlowVal,
+		WebAppForceList:                     webAppForceListVal,
 		state:                               attr.ValueStateKnown,
 	}, diags
 }
@@ -3556,6 +3813,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`enterprise_browser_policies expected to be basetypes.ObjectValue, was: %T`, enterpriseBrowserPoliciesAttribute))
 	}
 
+	eulaAttribute, ok := attributes["eula"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`eula is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	eulaVal, ok := eulaAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`eula expected to be basetypes.ObjectValue, was: %T`, eulaAttribute))
+	}
+
 	extensionForceInstallAttribute, ok := attributes["extension_force_install"]
 
 	if !ok {
@@ -3698,6 +3973,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`microsoft_auto_sso expected to be basetypes.ObjectValue, was: %T`, microsoftAutoSsoAttribute))
+	}
+
+	networkErrorPopoverAttribute, ok := attributes["network_error_popover"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`network_error_popover is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	networkErrorPopoverVal, ok := networkErrorPopoverAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`network_error_popover expected to be basetypes.ObjectValue, was: %T`, networkErrorPopoverAttribute))
 	}
 
 	newTabPageAttribute, ok := attributes["new_tab_page"]
@@ -3970,6 +4263,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`traffic_flow expected to be basetypes.ObjectValue, was: %T`, trafficFlowAttribute))
 	}
 
+	webAppForceListAttribute, ok := attributes["web_app_force_list"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_app_force_list is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	webAppForceListVal, ok := webAppForceListAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_app_force_list expected to be basetypes.ObjectValue, was: %T`, webAppForceListAttribute))
+	}
+
 	if diags.HasError() {
 		return NewControlsValueUnknown(), diags
 	}
@@ -3991,6 +4302,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		DeploymentUpgrade:                   deploymentUpgradeVal,
 		DesktopSharing:                      desktopSharingVal,
 		EnterpriseBrowserPolicies:           enterpriseBrowserPoliciesVal,
+		Eula:                                eulaVal,
 		ExtensionForceInstall:               extensionForceInstallVal,
 		HistoryCollection:                   historyCollectionVal,
 		HomePage:                            homePageVal,
@@ -3999,6 +4311,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		InternalNetworkDetection:            internalNetworkDetectionVal,
 		ManagedShortcuts:                    managedShortcutsVal,
 		MicrosoftAutoSso:                    microsoftAutoSsoVal,
+		NetworkErrorPopover:                 networkErrorPopoverVal,
 		NewTabPage:                          newTabPageVal,
 		OnBrowserStartup:                    onBrowserStartupVal,
 		OnboardingWizard:                    onboardingWizardVal,
@@ -4014,6 +4327,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		SuggestDefaultBrowser:               suggestDefaultBrowserVal,
 		ThemeColor:                          themeColorVal,
 		TrafficFlow:                         trafficFlowVal,
+		WebAppForceList:                     webAppForceListVal,
 		state:                               attr.ValueStateKnown,
 	}, diags
 }
@@ -4102,6 +4416,7 @@ type ControlsValue struct {
 	DeploymentUpgrade                   basetypes.ObjectValue `tfsdk:"deployment_upgrade"`
 	DesktopSharing                      basetypes.ObjectValue `tfsdk:"desktop_sharing"`
 	EnterpriseBrowserPolicies           basetypes.ObjectValue `tfsdk:"enterprise_browser_policies"`
+	Eula                                basetypes.ObjectValue `tfsdk:"eula"`
 	ExtensionForceInstall               basetypes.ObjectValue `tfsdk:"extension_force_install"`
 	HistoryCollection                   basetypes.ObjectValue `tfsdk:"history_collection"`
 	HomePage                            basetypes.ObjectValue `tfsdk:"home_page"`
@@ -4110,6 +4425,7 @@ type ControlsValue struct {
 	InternalNetworkDetection            basetypes.ObjectValue `tfsdk:"internal_network_detection"`
 	ManagedShortcuts                    basetypes.ObjectValue `tfsdk:"managed_shortcuts"`
 	MicrosoftAutoSso                    basetypes.ObjectValue `tfsdk:"microsoft_auto_sso"`
+	NetworkErrorPopover                 basetypes.ObjectValue `tfsdk:"network_error_popover"`
 	NewTabPage                          basetypes.ObjectValue `tfsdk:"new_tab_page"`
 	OnBrowserStartup                    basetypes.ObjectValue `tfsdk:"on_browser_startup"`
 	OnboardingWizard                    basetypes.ObjectValue `tfsdk:"onboarding_wizard"`
@@ -4125,11 +4441,12 @@ type ControlsValue struct {
 	SuggestDefaultBrowser               basetypes.ObjectValue `tfsdk:"suggest_default_browser"`
 	ThemeColor                          basetypes.ObjectValue `tfsdk:"theme_color"`
 	TrafficFlow                         basetypes.ObjectValue `tfsdk:"traffic_flow"`
+	WebAppForceList                     basetypes.ObjectValue `tfsdk:"web_app_force_list"`
 	state                               attr.ValueState
 }
 
 func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 39)
+	attrTypes := make(map[string]tftypes.Type, 42)
 
 	var val tftypes.Value
 	var err error
@@ -4182,6 +4499,9 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	attrTypes["enterprise_browser_policies"] = basetypes.ObjectType{
 		AttrTypes: EnterpriseBrowserPoliciesValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["eula"] = basetypes.ObjectType{
+		AttrTypes: EulaValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["extension_force_install"] = basetypes.ObjectType{
 		AttrTypes: ExtensionForceInstallValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -4205,6 +4525,9 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["microsoft_auto_sso"] = basetypes.ObjectType{
 		AttrTypes: MicrosoftAutoSsoValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["network_error_popover"] = basetypes.ObjectType{
+		AttrTypes: NetworkErrorPopoverValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["new_tab_page"] = basetypes.ObjectType{
 		AttrTypes: NewTabPageValue{}.AttributeTypes(ctx),
@@ -4251,12 +4574,15 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	attrTypes["traffic_flow"] = basetypes.ObjectType{
 		AttrTypes: TrafficFlowValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["web_app_force_list"] = basetypes.ObjectType{
+		AttrTypes: WebAppForceListValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 39)
+		vals := make(map[string]tftypes.Value, 42)
 
 		val, err = v.AdminMessages.ToTerraformValue(ctx)
 
@@ -4386,6 +4712,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 		vals["enterprise_browser_policies"] = val
 
+		val, err = v.Eula.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["eula"] = val
+
 		val, err = v.ExtensionForceInstall.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -4449,6 +4783,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["microsoft_auto_sso"] = val
+
+		val, err = v.NetworkErrorPopover.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["network_error_popover"] = val
 
 		val, err = v.NewTabPage.ToTerraformValue(ctx)
 
@@ -4569,6 +4911,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["traffic_flow"] = val
+
+		val, err = v.WebAppForceList.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["web_app_force_list"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -4935,6 +5285,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		)
 	}
 
+	var eula basetypes.ObjectValue
+
+	if v.Eula.IsNull() {
+		eula = types.ObjectNull(
+			EulaValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.Eula.IsUnknown() {
+		eula = types.ObjectUnknown(
+			EulaValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.Eula.IsNull() && !v.Eula.IsUnknown() {
+		eula = types.ObjectValueMust(
+			EulaValue{}.AttributeTypes(ctx),
+			v.Eula.Attributes(),
+		)
+	}
+
 	var extensionForceInstall basetypes.ObjectValue
 
 	if v.ExtensionForceInstall.IsNull() {
@@ -5100,6 +5471,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		microsoftAutoSso = types.ObjectValueMust(
 			MicrosoftAutoSsoValue{}.AttributeTypes(ctx),
 			v.MicrosoftAutoSso.Attributes(),
+		)
+	}
+
+	var networkErrorPopover basetypes.ObjectValue
+
+	if v.NetworkErrorPopover.IsNull() {
+		networkErrorPopover = types.ObjectNull(
+			NetworkErrorPopoverValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.NetworkErrorPopover.IsUnknown() {
+		networkErrorPopover = types.ObjectUnknown(
+			NetworkErrorPopoverValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.NetworkErrorPopover.IsNull() && !v.NetworkErrorPopover.IsUnknown() {
+		networkErrorPopover = types.ObjectValueMust(
+			NetworkErrorPopoverValue{}.AttributeTypes(ctx),
+			v.NetworkErrorPopover.Attributes(),
 		)
 	}
 
@@ -5418,6 +5810,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		)
 	}
 
+	var webAppForceList basetypes.ObjectValue
+
+	if v.WebAppForceList.IsNull() {
+		webAppForceList = types.ObjectNull(
+			WebAppForceListValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.WebAppForceList.IsUnknown() {
+		webAppForceList = types.ObjectUnknown(
+			WebAppForceListValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.WebAppForceList.IsNull() && !v.WebAppForceList.IsUnknown() {
+		webAppForceList = types.ObjectValueMust(
+			WebAppForceListValue{}.AttributeTypes(ctx),
+			v.WebAppForceList.Attributes(),
+		)
+	}
+
 	attributeTypes := map[string]attr.Type{
 		"admin_messages": basetypes.ObjectType{
 			AttrTypes: AdminMessagesValue{}.AttributeTypes(ctx),
@@ -5467,6 +5880,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"enterprise_browser_policies": basetypes.ObjectType{
 			AttrTypes: EnterpriseBrowserPoliciesValue{}.AttributeTypes(ctx),
 		},
+		"eula": basetypes.ObjectType{
+			AttrTypes: EulaValue{}.AttributeTypes(ctx),
+		},
 		"extension_force_install": basetypes.ObjectType{
 			AttrTypes: ExtensionForceInstallValue{}.AttributeTypes(ctx),
 		},
@@ -5490,6 +5906,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		},
 		"microsoft_auto_sso": basetypes.ObjectType{
 			AttrTypes: MicrosoftAutoSsoValue{}.AttributeTypes(ctx),
+		},
+		"network_error_popover": basetypes.ObjectType{
+			AttrTypes: NetworkErrorPopoverValue{}.AttributeTypes(ctx),
 		},
 		"new_tab_page": basetypes.ObjectType{
 			AttrTypes: NewTabPageValue{}.AttributeTypes(ctx),
@@ -5536,6 +5955,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"traffic_flow": basetypes.ObjectType{
 			AttrTypes: TrafficFlowValue{}.AttributeTypes(ctx),
 		},
+		"web_app_force_list": basetypes.ObjectType{
+			AttrTypes: WebAppForceListValue{}.AttributeTypes(ctx),
+		},
 	}
 
 	if v.IsNull() {
@@ -5565,6 +5987,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"deployment_upgrade":                     deploymentUpgrade,
 			"desktop_sharing":                        desktopSharing,
 			"enterprise_browser_policies":            enterpriseBrowserPolicies,
+			"eula":                                   eula,
 			"extension_force_install":                extensionForceInstall,
 			"history_collection":                     historyCollection,
 			"home_page":                              homePage,
@@ -5573,6 +5996,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"internal_network_detection":             internalNetworkDetection,
 			"managed_shortcuts":                      managedShortcuts,
 			"microsoft_auto_sso":                     microsoftAutoSso,
+			"network_error_popover":                  networkErrorPopover,
 			"new_tab_page":                           newTabPage,
 			"on_browser_startup":                     onBrowserStartup,
 			"onboarding_wizard":                      onboardingWizard,
@@ -5588,6 +6012,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"suggest_default_browser":                suggestDefaultBrowser,
 			"theme_color":                            themeColor,
 			"traffic_flow":                           trafficFlow,
+			"web_app_force_list":                     webAppForceList,
 		})
 
 	return objVal, diags
@@ -5672,6 +6097,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.Eula.Equal(other.Eula) {
+		return false
+	}
+
 	if !v.ExtensionForceInstall.Equal(other.ExtensionForceInstall) {
 		return false
 	}
@@ -5701,6 +6130,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.MicrosoftAutoSso.Equal(other.MicrosoftAutoSso) {
+		return false
+	}
+
+	if !v.NetworkErrorPopover.Equal(other.NetworkErrorPopover) {
 		return false
 	}
 
@@ -5761,6 +6194,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.TrafficFlow.Equal(other.TrafficFlow) {
+		return false
+	}
+
+	if !v.WebAppForceList.Equal(other.WebAppForceList) {
 		return false
 	}
 
@@ -5825,6 +6262,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		"enterprise_browser_policies": basetypes.ObjectType{
 			AttrTypes: EnterpriseBrowserPoliciesValue{}.AttributeTypes(ctx),
 		},
+		"eula": basetypes.ObjectType{
+			AttrTypes: EulaValue{}.AttributeTypes(ctx),
+		},
 		"extension_force_install": basetypes.ObjectType{
 			AttrTypes: ExtensionForceInstallValue{}.AttributeTypes(ctx),
 		},
@@ -5848,6 +6288,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"microsoft_auto_sso": basetypes.ObjectType{
 			AttrTypes: MicrosoftAutoSsoValue{}.AttributeTypes(ctx),
+		},
+		"network_error_popover": basetypes.ObjectType{
+			AttrTypes: NetworkErrorPopoverValue{}.AttributeTypes(ctx),
 		},
 		"new_tab_page": basetypes.ObjectType{
 			AttrTypes: NewTabPageValue{}.AttributeTypes(ctx),
@@ -5893,6 +6336,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"traffic_flow": basetypes.ObjectType{
 			AttrTypes: TrafficFlowValue{}.AttributeTypes(ctx),
+		},
+		"web_app_force_list": basetypes.ObjectType{
+			AttrTypes: WebAppForceListValue{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -6390,6 +6836,24 @@ func (t MessagesType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`external_link_name expected to be basetypes.StringValue, was: %T`, externalLinkNameAttribute))
 	}
 
+	pushMessageAttribute, ok := attributes["push_message"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`push_message is missing from object`)
+
+		return nil, diags
+	}
+
+	pushMessageVal, ok := pushMessageAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`push_message expected to be basetypes.BoolValue, was: %T`, pushMessageAttribute))
+	}
+
 	titleAttribute, ok := attributes["title"]
 
 	if !ok {
@@ -6416,6 +6880,7 @@ func (t MessagesType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		Description:      descriptionVal,
 		ExternalLink:     externalLinkVal,
 		ExternalLinkName: externalLinkNameVal,
+		PushMessage:      pushMessageVal,
 		Title:            titleVal,
 		state:            attr.ValueStateKnown,
 	}, diags
@@ -6538,6 +7003,24 @@ func NewMessagesValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`external_link_name expected to be basetypes.StringValue, was: %T`, externalLinkNameAttribute))
 	}
 
+	pushMessageAttribute, ok := attributes["push_message"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`push_message is missing from object`)
+
+		return NewMessagesValueUnknown(), diags
+	}
+
+	pushMessageVal, ok := pushMessageAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`push_message expected to be basetypes.BoolValue, was: %T`, pushMessageAttribute))
+	}
+
 	titleAttribute, ok := attributes["title"]
 
 	if !ok {
@@ -6564,6 +7047,7 @@ func NewMessagesValue(attributeTypes map[string]attr.Type, attributes map[string
 		Description:      descriptionVal,
 		ExternalLink:     externalLinkVal,
 		ExternalLinkName: externalLinkNameVal,
+		PushMessage:      pushMessageVal,
 		Title:            titleVal,
 		state:            attr.ValueStateKnown,
 	}, diags
@@ -6640,12 +7124,13 @@ type MessagesValue struct {
 	Description      basetypes.StringValue `tfsdk:"description"`
 	ExternalLink     basetypes.StringValue `tfsdk:"external_link"`
 	ExternalLinkName basetypes.StringValue `tfsdk:"external_link_name"`
+	PushMessage      basetypes.BoolValue   `tfsdk:"push_message"`
 	Title            basetypes.StringValue `tfsdk:"title"`
 	state            attr.ValueState
 }
 
 func (v MessagesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
+	attrTypes := make(map[string]tftypes.Type, 5)
 
 	var val tftypes.Value
 	var err error
@@ -6653,13 +7138,14 @@ func (v MessagesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["external_link"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["external_link_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["push_message"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
+		vals := make(map[string]tftypes.Value, 5)
 
 		val, err = v.Description.ToTerraformValue(ctx)
 
@@ -6684,6 +7170,14 @@ func (v MessagesValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["external_link_name"] = val
+
+		val, err = v.PushMessage.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["push_message"] = val
 
 		val, err = v.Title.ToTerraformValue(ctx)
 
@@ -6726,6 +7220,7 @@ func (v MessagesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"description":        basetypes.StringType{},
 		"external_link":      basetypes.StringType{},
 		"external_link_name": basetypes.StringType{},
+		"push_message":       basetypes.BoolType{},
 		"title":              basetypes.StringType{},
 	}
 
@@ -6743,6 +7238,7 @@ func (v MessagesValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"description":        v.Description,
 			"external_link":      v.ExternalLink,
 			"external_link_name": v.ExternalLinkName,
+			"push_message":       v.PushMessage,
 			"title":              v.Title,
 		})
 
@@ -6776,6 +7272,10 @@ func (v MessagesValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.PushMessage.Equal(other.PushMessage) {
+		return false
+	}
+
 	if !v.Title.Equal(other.Title) {
 		return false
 	}
@@ -6796,6 +7296,7 @@ func (v MessagesValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		"description":        basetypes.StringType{},
 		"external_link":      basetypes.StringType{},
 		"external_link_name": basetypes.StringType{},
+		"push_message":       basetypes.BoolType{},
 		"title":              basetypes.StringType{},
 	}
 }
@@ -17843,6 +18344,440 @@ func (v PoliciesValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 	}
 }
 
+var _ basetypes.ObjectTypable = EulaType{}
+
+type EulaType struct {
+	basetypes.ObjectType
+}
+
+func (t EulaType) Equal(o attr.Type) bool {
+	other, ok := o.(EulaType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t EulaType) String() string {
+	return "EulaType"
+}
+
+func (t EulaType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	contentIdAttribute, ok := attributes["content_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`content_id is missing from object`)
+
+		return nil, diags
+	}
+
+	contentIdVal, ok := contentIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`content_id expected to be basetypes.StringValue, was: %T`, contentIdAttribute))
+	}
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return nil, diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	titleAttribute, ok := attributes["title"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`title is missing from object`)
+
+		return nil, diags
+	}
+
+	titleVal, ok := titleAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return EulaValue{
+		ContentId: contentIdVal,
+		Enabled:   enabledVal,
+		Title:     titleVal,
+		state:     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewEulaValueNull() EulaValue {
+	return EulaValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewEulaValueUnknown() EulaValue {
+	return EulaValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewEulaValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (EulaValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing EulaValue Attribute Value",
+				"While creating a EulaValue value, a missing attribute value was detected. "+
+					"A EulaValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("EulaValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid EulaValue Attribute Type",
+				"While creating a EulaValue value, an invalid attribute value was detected. "+
+					"A EulaValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("EulaValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("EulaValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra EulaValue Attribute Value",
+				"While creating a EulaValue value, an extra attribute value was detected. "+
+					"A EulaValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra EulaValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewEulaValueUnknown(), diags
+	}
+
+	contentIdAttribute, ok := attributes["content_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`content_id is missing from object`)
+
+		return NewEulaValueUnknown(), diags
+	}
+
+	contentIdVal, ok := contentIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`content_id expected to be basetypes.StringValue, was: %T`, contentIdAttribute))
+	}
+
+	enabledAttribute, ok := attributes["enabled"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`enabled is missing from object`)
+
+		return NewEulaValueUnknown(), diags
+	}
+
+	enabledVal, ok := enabledAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`enabled expected to be basetypes.BoolValue, was: %T`, enabledAttribute))
+	}
+
+	titleAttribute, ok := attributes["title"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`title is missing from object`)
+
+		return NewEulaValueUnknown(), diags
+	}
+
+	titleVal, ok := titleAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
+	}
+
+	if diags.HasError() {
+		return NewEulaValueUnknown(), diags
+	}
+
+	return EulaValue{
+		ContentId: contentIdVal,
+		Enabled:   enabledVal,
+		Title:     titleVal,
+		state:     attr.ValueStateKnown,
+	}, diags
+}
+
+func NewEulaValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) EulaValue {
+	object, diags := NewEulaValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewEulaValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t EulaType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewEulaValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewEulaValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewEulaValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewEulaValueMust(EulaValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t EulaType) ValueType(ctx context.Context) attr.Value {
+	return EulaValue{}
+}
+
+var _ basetypes.ObjectValuable = EulaValue{}
+
+type EulaValue struct {
+	ContentId basetypes.StringValue `tfsdk:"content_id"`
+	Enabled   basetypes.BoolValue   `tfsdk:"enabled"`
+	Title     basetypes.StringValue `tfsdk:"title"`
+	state     attr.ValueState
+}
+
+func (v EulaValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["content_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["enabled"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.ContentId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["content_id"] = val
+
+		val, err = v.Enabled.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["enabled"] = val
+
+		val, err = v.Title.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["title"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v EulaValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v EulaValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v EulaValue) String() string {
+	return "EulaValue"
+}
+
+func (v EulaValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"content_id": basetypes.StringType{},
+		"enabled":    basetypes.BoolType{},
+		"title":      basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"content_id": v.ContentId,
+			"enabled":    v.Enabled,
+			"title":      v.Title,
+		})
+
+	return objVal, diags
+}
+
+func (v EulaValue) Equal(o attr.Value) bool {
+	other, ok := o.(EulaValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.ContentId.Equal(other.ContentId) {
+		return false
+	}
+
+	if !v.Enabled.Equal(other.Enabled) {
+		return false
+	}
+
+	if !v.Title.Equal(other.Title) {
+		return false
+	}
+
+	return true
+}
+
+func (v EulaValue) Type(ctx context.Context) attr.Type {
+	return EulaType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v EulaValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"content_id": basetypes.StringType{},
+		"enabled":    basetypes.BoolType{},
+		"title":      basetypes.StringType{},
+	}
+}
+
 var _ basetypes.ObjectTypable = ExtensionForceInstallType{}
 
 type ExtensionForceInstallType struct {
@@ -22461,6 +23396,330 @@ func (v MicrosoftAutoSsoValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v MicrosoftAutoSsoValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"action": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = NetworkErrorPopoverType{}
+
+type NetworkErrorPopoverType struct {
+	basetypes.ObjectType
+}
+
+func (t NetworkErrorPopoverType) Equal(o attr.Type) bool {
+	other, ok := o.(NetworkErrorPopoverType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t NetworkErrorPopoverType) String() string {
+	return "NetworkErrorPopoverType"
+}
+
+func (t NetworkErrorPopoverType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return nil, diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return NetworkErrorPopoverValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewNetworkErrorPopoverValueNull() NetworkErrorPopoverValue {
+	return NetworkErrorPopoverValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewNetworkErrorPopoverValueUnknown() NetworkErrorPopoverValue {
+	return NetworkErrorPopoverValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewNetworkErrorPopoverValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (NetworkErrorPopoverValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing NetworkErrorPopoverValue Attribute Value",
+				"While creating a NetworkErrorPopoverValue value, a missing attribute value was detected. "+
+					"A NetworkErrorPopoverValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("NetworkErrorPopoverValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid NetworkErrorPopoverValue Attribute Type",
+				"While creating a NetworkErrorPopoverValue value, an invalid attribute value was detected. "+
+					"A NetworkErrorPopoverValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("NetworkErrorPopoverValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("NetworkErrorPopoverValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra NetworkErrorPopoverValue Attribute Value",
+				"While creating a NetworkErrorPopoverValue value, an extra attribute value was detected. "+
+					"A NetworkErrorPopoverValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra NetworkErrorPopoverValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewNetworkErrorPopoverValueUnknown(), diags
+	}
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return NewNetworkErrorPopoverValueUnknown(), diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return NewNetworkErrorPopoverValueUnknown(), diags
+	}
+
+	return NetworkErrorPopoverValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewNetworkErrorPopoverValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) NetworkErrorPopoverValue {
+	object, diags := NewNetworkErrorPopoverValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewNetworkErrorPopoverValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t NetworkErrorPopoverType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewNetworkErrorPopoverValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewNetworkErrorPopoverValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewNetworkErrorPopoverValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewNetworkErrorPopoverValueMust(NetworkErrorPopoverValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t NetworkErrorPopoverType) ValueType(ctx context.Context) attr.Value {
+	return NetworkErrorPopoverValue{}
+}
+
+var _ basetypes.ObjectValuable = NetworkErrorPopoverValue{}
+
+type NetworkErrorPopoverValue struct {
+	Action basetypes.StringValue `tfsdk:"action"`
+	state  attr.ValueState
+}
+
+func (v NetworkErrorPopoverValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Action.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["action"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v NetworkErrorPopoverValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v NetworkErrorPopoverValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v NetworkErrorPopoverValue) String() string {
+	return "NetworkErrorPopoverValue"
+}
+
+func (v NetworkErrorPopoverValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"action": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"action": v.Action,
+		})
+
+	return objVal, diags
+}
+
+func (v NetworkErrorPopoverValue) Equal(o attr.Value) bool {
+	other, ok := o.(NetworkErrorPopoverValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Action.Equal(other.Action) {
+		return false
+	}
+
+	return true
+}
+
+func (v NetworkErrorPopoverValue) Type(ctx context.Context) attr.Type {
+	return NetworkErrorPopoverType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v NetworkErrorPopoverValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 	}
@@ -33341,6 +34600,1480 @@ func (v TrafficFlowValue) Type(ctx context.Context) attr.Type {
 func (v TrafficFlowValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = WebAppForceListType{}
+
+type WebAppForceListType struct {
+	basetypes.ObjectType
+}
+
+func (t WebAppForceListType) Equal(o attr.Type) bool {
+	other, ok := o.(WebAppForceListType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t WebAppForceListType) String() string {
+	return "WebAppForceListType"
+}
+
+func (t WebAppForceListType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	webAppsAttribute, ok := attributes["web_apps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_apps is missing from object`)
+
+		return nil, diags
+	}
+
+	webAppsVal, ok := webAppsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_apps expected to be basetypes.ListValue, was: %T`, webAppsAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return WebAppForceListValue{
+		WebApps: webAppsVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewWebAppForceListValueNull() WebAppForceListValue {
+	return WebAppForceListValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewWebAppForceListValueUnknown() WebAppForceListValue {
+	return WebAppForceListValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewWebAppForceListValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (WebAppForceListValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing WebAppForceListValue Attribute Value",
+				"While creating a WebAppForceListValue value, a missing attribute value was detected. "+
+					"A WebAppForceListValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("WebAppForceListValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid WebAppForceListValue Attribute Type",
+				"While creating a WebAppForceListValue value, an invalid attribute value was detected. "+
+					"A WebAppForceListValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("WebAppForceListValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("WebAppForceListValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra WebAppForceListValue Attribute Value",
+				"While creating a WebAppForceListValue value, an extra attribute value was detected. "+
+					"A WebAppForceListValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra WebAppForceListValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewWebAppForceListValueUnknown(), diags
+	}
+
+	webAppsAttribute, ok := attributes["web_apps"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_apps is missing from object`)
+
+		return NewWebAppForceListValueUnknown(), diags
+	}
+
+	webAppsVal, ok := webAppsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_apps expected to be basetypes.ListValue, was: %T`, webAppsAttribute))
+	}
+
+	if diags.HasError() {
+		return NewWebAppForceListValueUnknown(), diags
+	}
+
+	return WebAppForceListValue{
+		WebApps: webAppsVal,
+		state:   attr.ValueStateKnown,
+	}, diags
+}
+
+func NewWebAppForceListValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) WebAppForceListValue {
+	object, diags := NewWebAppForceListValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewWebAppForceListValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t WebAppForceListType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewWebAppForceListValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewWebAppForceListValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewWebAppForceListValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewWebAppForceListValueMust(WebAppForceListValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t WebAppForceListType) ValueType(ctx context.Context) attr.Value {
+	return WebAppForceListValue{}
+}
+
+var _ basetypes.ObjectValuable = WebAppForceListValue{}
+
+type WebAppForceListValue struct {
+	WebApps basetypes.ListValue `tfsdk:"web_apps"`
+	state   attr.ValueState
+}
+
+func (v WebAppForceListValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["web_apps"] = basetypes.ListType{
+		ElemType: WebAppsValue{}.Type(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.WebApps.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["web_apps"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v WebAppForceListValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v WebAppForceListValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v WebAppForceListValue) String() string {
+	return "WebAppForceListValue"
+}
+
+func (v WebAppForceListValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	webApps := types.ListValueMust(
+		WebAppsType{
+			basetypes.ObjectType{
+				AttrTypes: WebAppsValue{}.AttributeTypes(ctx),
+			},
+		},
+		v.WebApps.Elements(),
+	)
+
+	if v.WebApps.IsNull() {
+		webApps = types.ListNull(
+			WebAppsType{
+				basetypes.ObjectType{
+					AttrTypes: WebAppsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	if v.WebApps.IsUnknown() {
+		webApps = types.ListUnknown(
+			WebAppsType{
+				basetypes.ObjectType{
+					AttrTypes: WebAppsValue{}.AttributeTypes(ctx),
+				},
+			},
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"web_apps": basetypes.ListType{
+			ElemType: WebAppsValue{}.Type(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"web_apps": webApps,
+		})
+
+	return objVal, diags
+}
+
+func (v WebAppForceListValue) Equal(o attr.Value) bool {
+	other, ok := o.(WebAppForceListValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.WebApps.Equal(other.WebApps) {
+		return false
+	}
+
+	return true
+}
+
+func (v WebAppForceListValue) Type(ctx context.Context) attr.Type {
+	return WebAppForceListType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v WebAppForceListValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"web_apps": basetypes.ListType{
+			ElemType: WebAppsValue{}.Type(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = WebAppsType{}
+
+type WebAppsType struct {
+	basetypes.ObjectType
+}
+
+func (t WebAppsType) Equal(o attr.Type) bool {
+	other, ok := o.(WebAppsType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t WebAppsType) String() string {
+	return "WebAppsType"
+}
+
+func (t WebAppsType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	createDesktopShortcutAttribute, ok := attributes["create_desktop_shortcut"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`create_desktop_shortcut is missing from object`)
+
+		return nil, diags
+	}
+
+	createDesktopShortcutVal, ok := createDesktopShortcutAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`create_desktop_shortcut expected to be basetypes.BoolValue, was: %T`, createDesktopShortcutAttribute))
+	}
+
+	displayNameAttribute, ok := attributes["display_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`display_name is missing from object`)
+
+		return nil, diags
+	}
+
+	displayNameVal, ok := displayNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`display_name expected to be basetypes.StringValue, was: %T`, displayNameAttribute))
+	}
+
+	fallbackNameAttribute, ok := attributes["fallback_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fallback_name is missing from object`)
+
+		return nil, diags
+	}
+
+	fallbackNameVal, ok := fallbackNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fallback_name expected to be basetypes.StringValue, was: %T`, fallbackNameAttribute))
+	}
+
+	installAsShortcutAttribute, ok := attributes["install_as_shortcut"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`install_as_shortcut is missing from object`)
+
+		return nil, diags
+	}
+
+	installAsShortcutVal, ok := installAsShortcutAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`install_as_shortcut expected to be basetypes.BoolValue, was: %T`, installAsShortcutAttribute))
+	}
+
+	launchContainerAttribute, ok := attributes["launch_container"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`launch_container is missing from object`)
+
+		return nil, diags
+	}
+
+	launchContainerVal, ok := launchContainerAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`launch_container expected to be basetypes.StringValue, was: %T`, launchContainerAttribute))
+	}
+
+	urlAttribute, ok := attributes["url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`url is missing from object`)
+
+		return nil, diags
+	}
+
+	urlVal, ok := urlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
+	}
+
+	webAppIconAttribute, ok := attributes["web_app_icon"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_app_icon is missing from object`)
+
+		return nil, diags
+	}
+
+	webAppIconVal, ok := webAppIconAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_app_icon expected to be basetypes.ObjectValue, was: %T`, webAppIconAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return WebAppsValue{
+		CreateDesktopShortcut: createDesktopShortcutVal,
+		DisplayName:           displayNameVal,
+		FallbackName:          fallbackNameVal,
+		InstallAsShortcut:     installAsShortcutVal,
+		LaunchContainer:       launchContainerVal,
+		Url:                   urlVal,
+		WebAppIcon:            webAppIconVal,
+		state:                 attr.ValueStateKnown,
+	}, diags
+}
+
+func NewWebAppsValueNull() WebAppsValue {
+	return WebAppsValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewWebAppsValueUnknown() WebAppsValue {
+	return WebAppsValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewWebAppsValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (WebAppsValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing WebAppsValue Attribute Value",
+				"While creating a WebAppsValue value, a missing attribute value was detected. "+
+					"A WebAppsValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("WebAppsValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid WebAppsValue Attribute Type",
+				"While creating a WebAppsValue value, an invalid attribute value was detected. "+
+					"A WebAppsValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("WebAppsValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("WebAppsValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra WebAppsValue Attribute Value",
+				"While creating a WebAppsValue value, an extra attribute value was detected. "+
+					"A WebAppsValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra WebAppsValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	createDesktopShortcutAttribute, ok := attributes["create_desktop_shortcut"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`create_desktop_shortcut is missing from object`)
+
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	createDesktopShortcutVal, ok := createDesktopShortcutAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`create_desktop_shortcut expected to be basetypes.BoolValue, was: %T`, createDesktopShortcutAttribute))
+	}
+
+	displayNameAttribute, ok := attributes["display_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`display_name is missing from object`)
+
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	displayNameVal, ok := displayNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`display_name expected to be basetypes.StringValue, was: %T`, displayNameAttribute))
+	}
+
+	fallbackNameAttribute, ok := attributes["fallback_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`fallback_name is missing from object`)
+
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	fallbackNameVal, ok := fallbackNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`fallback_name expected to be basetypes.StringValue, was: %T`, fallbackNameAttribute))
+	}
+
+	installAsShortcutAttribute, ok := attributes["install_as_shortcut"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`install_as_shortcut is missing from object`)
+
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	installAsShortcutVal, ok := installAsShortcutAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`install_as_shortcut expected to be basetypes.BoolValue, was: %T`, installAsShortcutAttribute))
+	}
+
+	launchContainerAttribute, ok := attributes["launch_container"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`launch_container is missing from object`)
+
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	launchContainerVal, ok := launchContainerAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`launch_container expected to be basetypes.StringValue, was: %T`, launchContainerAttribute))
+	}
+
+	urlAttribute, ok := attributes["url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`url is missing from object`)
+
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	urlVal, ok := urlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
+	}
+
+	webAppIconAttribute, ok := attributes["web_app_icon"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_app_icon is missing from object`)
+
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	webAppIconVal, ok := webAppIconAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_app_icon expected to be basetypes.ObjectValue, was: %T`, webAppIconAttribute))
+	}
+
+	if diags.HasError() {
+		return NewWebAppsValueUnknown(), diags
+	}
+
+	return WebAppsValue{
+		CreateDesktopShortcut: createDesktopShortcutVal,
+		DisplayName:           displayNameVal,
+		FallbackName:          fallbackNameVal,
+		InstallAsShortcut:     installAsShortcutVal,
+		LaunchContainer:       launchContainerVal,
+		Url:                   urlVal,
+		WebAppIcon:            webAppIconVal,
+		state:                 attr.ValueStateKnown,
+	}, diags
+}
+
+func NewWebAppsValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) WebAppsValue {
+	object, diags := NewWebAppsValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewWebAppsValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t WebAppsType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewWebAppsValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewWebAppsValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewWebAppsValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewWebAppsValueMust(WebAppsValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t WebAppsType) ValueType(ctx context.Context) attr.Value {
+	return WebAppsValue{}
+}
+
+var _ basetypes.ObjectValuable = WebAppsValue{}
+
+type WebAppsValue struct {
+	CreateDesktopShortcut basetypes.BoolValue   `tfsdk:"create_desktop_shortcut"`
+	DisplayName           basetypes.StringValue `tfsdk:"display_name"`
+	FallbackName          basetypes.StringValue `tfsdk:"fallback_name"`
+	InstallAsShortcut     basetypes.BoolValue   `tfsdk:"install_as_shortcut"`
+	LaunchContainer       basetypes.StringValue `tfsdk:"launch_container"`
+	Url                   basetypes.StringValue `tfsdk:"url"`
+	WebAppIcon            basetypes.ObjectValue `tfsdk:"web_app_icon"`
+	state                 attr.ValueState
+}
+
+func (v WebAppsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 7)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["create_desktop_shortcut"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["display_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["fallback_name"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["install_as_shortcut"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["launch_container"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["url"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["web_app_icon"] = basetypes.ObjectType{
+		AttrTypes: WebAppIconValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 7)
+
+		val, err = v.CreateDesktopShortcut.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["create_desktop_shortcut"] = val
+
+		val, err = v.DisplayName.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["display_name"] = val
+
+		val, err = v.FallbackName.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["fallback_name"] = val
+
+		val, err = v.InstallAsShortcut.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["install_as_shortcut"] = val
+
+		val, err = v.LaunchContainer.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["launch_container"] = val
+
+		val, err = v.Url.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["url"] = val
+
+		val, err = v.WebAppIcon.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["web_app_icon"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v WebAppsValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v WebAppsValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v WebAppsValue) String() string {
+	return "WebAppsValue"
+}
+
+func (v WebAppsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var webAppIcon basetypes.ObjectValue
+
+	if v.WebAppIcon.IsNull() {
+		webAppIcon = types.ObjectNull(
+			WebAppIconValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.WebAppIcon.IsUnknown() {
+		webAppIcon = types.ObjectUnknown(
+			WebAppIconValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.WebAppIcon.IsNull() && !v.WebAppIcon.IsUnknown() {
+		webAppIcon = types.ObjectValueMust(
+			WebAppIconValue{}.AttributeTypes(ctx),
+			v.WebAppIcon.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"create_desktop_shortcut": basetypes.BoolType{},
+		"display_name":            basetypes.StringType{},
+		"fallback_name":           basetypes.StringType{},
+		"install_as_shortcut":     basetypes.BoolType{},
+		"launch_container":        basetypes.StringType{},
+		"url":                     basetypes.StringType{},
+		"web_app_icon": basetypes.ObjectType{
+			AttrTypes: WebAppIconValue{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"create_desktop_shortcut": v.CreateDesktopShortcut,
+			"display_name":            v.DisplayName,
+			"fallback_name":           v.FallbackName,
+			"install_as_shortcut":     v.InstallAsShortcut,
+			"launch_container":        v.LaunchContainer,
+			"url":                     v.Url,
+			"web_app_icon":            webAppIcon,
+		})
+
+	return objVal, diags
+}
+
+func (v WebAppsValue) Equal(o attr.Value) bool {
+	other, ok := o.(WebAppsValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.CreateDesktopShortcut.Equal(other.CreateDesktopShortcut) {
+		return false
+	}
+
+	if !v.DisplayName.Equal(other.DisplayName) {
+		return false
+	}
+
+	if !v.FallbackName.Equal(other.FallbackName) {
+		return false
+	}
+
+	if !v.InstallAsShortcut.Equal(other.InstallAsShortcut) {
+		return false
+	}
+
+	if !v.LaunchContainer.Equal(other.LaunchContainer) {
+		return false
+	}
+
+	if !v.Url.Equal(other.Url) {
+		return false
+	}
+
+	if !v.WebAppIcon.Equal(other.WebAppIcon) {
+		return false
+	}
+
+	return true
+}
+
+func (v WebAppsValue) Type(ctx context.Context) attr.Type {
+	return WebAppsType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v WebAppsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"create_desktop_shortcut": basetypes.BoolType{},
+		"display_name":            basetypes.StringType{},
+		"fallback_name":           basetypes.StringType{},
+		"install_as_shortcut":     basetypes.BoolType{},
+		"launch_container":        basetypes.StringType{},
+		"url":                     basetypes.StringType{},
+		"web_app_icon": basetypes.ObjectType{
+			AttrTypes: WebAppIconValue{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = WebAppIconType{}
+
+type WebAppIconType struct {
+	basetypes.ObjectType
+}
+
+func (t WebAppIconType) Equal(o attr.Type) bool {
+	other, ok := o.(WebAppIconType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t WebAppIconType) String() string {
+	return "WebAppIconType"
+}
+
+func (t WebAppIconType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	iconHashAttribute, ok := attributes["icon_hash"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`icon_hash is missing from object`)
+
+		return nil, diags
+	}
+
+	iconHashVal, ok := iconHashAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`icon_hash expected to be basetypes.StringValue, was: %T`, iconHashAttribute))
+	}
+
+	iconUrlAttribute, ok := attributes["icon_url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`icon_url is missing from object`)
+
+		return nil, diags
+	}
+
+	iconUrlVal, ok := iconUrlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`icon_url expected to be basetypes.StringValue, was: %T`, iconUrlAttribute))
+	}
+
+	webAppIconIdAttribute, ok := attributes["web_app_icon_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_app_icon_id is missing from object`)
+
+		return nil, diags
+	}
+
+	webAppIconIdVal, ok := webAppIconIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_app_icon_id expected to be basetypes.StringValue, was: %T`, webAppIconIdAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return WebAppIconValue{
+		IconHash:     iconHashVal,
+		IconUrl:      iconUrlVal,
+		WebAppIconId: webAppIconIdVal,
+		state:        attr.ValueStateKnown,
+	}, diags
+}
+
+func NewWebAppIconValueNull() WebAppIconValue {
+	return WebAppIconValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewWebAppIconValueUnknown() WebAppIconValue {
+	return WebAppIconValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewWebAppIconValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (WebAppIconValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing WebAppIconValue Attribute Value",
+				"While creating a WebAppIconValue value, a missing attribute value was detected. "+
+					"A WebAppIconValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("WebAppIconValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid WebAppIconValue Attribute Type",
+				"While creating a WebAppIconValue value, an invalid attribute value was detected. "+
+					"A WebAppIconValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("WebAppIconValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("WebAppIconValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra WebAppIconValue Attribute Value",
+				"While creating a WebAppIconValue value, an extra attribute value was detected. "+
+					"A WebAppIconValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra WebAppIconValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewWebAppIconValueUnknown(), diags
+	}
+
+	iconHashAttribute, ok := attributes["icon_hash"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`icon_hash is missing from object`)
+
+		return NewWebAppIconValueUnknown(), diags
+	}
+
+	iconHashVal, ok := iconHashAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`icon_hash expected to be basetypes.StringValue, was: %T`, iconHashAttribute))
+	}
+
+	iconUrlAttribute, ok := attributes["icon_url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`icon_url is missing from object`)
+
+		return NewWebAppIconValueUnknown(), diags
+	}
+
+	iconUrlVal, ok := iconUrlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`icon_url expected to be basetypes.StringValue, was: %T`, iconUrlAttribute))
+	}
+
+	webAppIconIdAttribute, ok := attributes["web_app_icon_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`web_app_icon_id is missing from object`)
+
+		return NewWebAppIconValueUnknown(), diags
+	}
+
+	webAppIconIdVal, ok := webAppIconIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`web_app_icon_id expected to be basetypes.StringValue, was: %T`, webAppIconIdAttribute))
+	}
+
+	if diags.HasError() {
+		return NewWebAppIconValueUnknown(), diags
+	}
+
+	return WebAppIconValue{
+		IconHash:     iconHashVal,
+		IconUrl:      iconUrlVal,
+		WebAppIconId: webAppIconIdVal,
+		state:        attr.ValueStateKnown,
+	}, diags
+}
+
+func NewWebAppIconValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) WebAppIconValue {
+	object, diags := NewWebAppIconValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewWebAppIconValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t WebAppIconType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewWebAppIconValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewWebAppIconValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewWebAppIconValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewWebAppIconValueMust(WebAppIconValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t WebAppIconType) ValueType(ctx context.Context) attr.Value {
+	return WebAppIconValue{}
+}
+
+var _ basetypes.ObjectValuable = WebAppIconValue{}
+
+type WebAppIconValue struct {
+	IconHash     basetypes.StringValue `tfsdk:"icon_hash"`
+	IconUrl      basetypes.StringValue `tfsdk:"icon_url"`
+	WebAppIconId basetypes.StringValue `tfsdk:"web_app_icon_id"`
+	state        attr.ValueState
+}
+
+func (v WebAppIconValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["icon_hash"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["icon_url"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["web_app_icon_id"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.IconHash.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["icon_hash"] = val
+
+		val, err = v.IconUrl.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["icon_url"] = val
+
+		val, err = v.WebAppIconId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["web_app_icon_id"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v WebAppIconValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v WebAppIconValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v WebAppIconValue) String() string {
+	return "WebAppIconValue"
+}
+
+func (v WebAppIconValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"icon_hash":       basetypes.StringType{},
+		"icon_url":        basetypes.StringType{},
+		"web_app_icon_id": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"icon_hash":       v.IconHash,
+			"icon_url":        v.IconUrl,
+			"web_app_icon_id": v.WebAppIconId,
+		})
+
+	return objVal, diags
+}
+
+func (v WebAppIconValue) Equal(o attr.Value) bool {
+	other, ok := o.(WebAppIconValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.IconHash.Equal(other.IconHash) {
+		return false
+	}
+
+	if !v.IconUrl.Equal(other.IconUrl) {
+		return false
+	}
+
+	if !v.WebAppIconId.Equal(other.WebAppIconId) {
+		return false
+	}
+
+	return true
+}
+
+func (v WebAppIconValue) Type(ctx context.Context) attr.Type {
+	return WebAppIconType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v WebAppIconValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"icon_hash":       basetypes.StringType{},
+		"icon_url":        basetypes.StringType{},
+		"web_app_icon_id": basetypes.StringType{},
 	}
 }
 

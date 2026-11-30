@@ -271,8 +271,11 @@ data_sources:
         - dataControls.fileProtection.fileDownload.cloudStorageProviderName
         - dataControls.fileProtection.fileDownload.applyOn
         - dataControls.fileProtection.fileUpload.applyOn
+        - dataControls.dlpProfileId
         - dataControls.dlpProfile
         - dataControls.bypassDlpProfileValidation
+        - dlp.profile
+        - dlp.bypassProfileValidation
 
 resources:
   user_group:
@@ -449,11 +452,15 @@ resources:
         - dataControls.fileProtection.fileDownload.cloudStorageProviderName
         - dataControls.fileProtection.fileDownload.applyOn
         - dataControls.fileProtection.fileUpload.applyOn
-        # readOnly expansion of the writeOnly dlpProfileId. StateFromAPI reads
-        # dlpProfile.id back into dlp_profile_id.
+        # Deprecated in favour of dlp.profileId and dlp.bypassProfileValidation.
+        - dataControls.dlpProfileId
         - dataControls.dlpProfile
-        # Request-time validation flag the service never persists.
         - dataControls.bypassDlpProfileValidation
+        # readOnly expansion of the writeOnly dlp.profileId. The decode in
+        # dlpprofile.go reads profile.id back into dlp.profile_id.
+        - dlp.profile
+        # Request-time validation flag the service never persists.
+        - dlp.bypassProfileValidation
         # readOnly, and nothing in this API writes it.
         - controlSet
     terraform:

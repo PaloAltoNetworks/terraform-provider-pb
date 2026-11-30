@@ -158,6 +158,7 @@ func AccessAndDataRulesDataSourceSchema(ctx context.Context) schema.Schema {
 			"dlp_profile_id": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Optional:            true,
+				Computed:            true,
 				Description:         "Filter access-and-data policy rules by EDLP data-profile ID. Repeat the parameter to filter by multiple values.",
 				MarkdownDescription: "Filter access-and-data policy rules by EDLP data-profile ID. Repeat the parameter to filter by multiple values.",
 				Validators: []validator.List{
@@ -233,8 +234,8 @@ func AccessAndDataRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				ElementType:         types.StringType,
 				Optional:            true,
 				Computed:            true,
-				Description:         "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
-				MarkdownDescription: "Filter policy rules by user email (exact match). Repeat the parameter to filter by multiple values. Behaves like the user filter but identifies users by email, combined with any user/userGroup values; userExplicitOnly applies to it as well.",
+				Description:         "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
+				MarkdownDescription: "Filter policy rules by user email substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userName values; userExplicitOnly applies to it as well.",
 				Validators: []validator.List{
 					listvalidator.SizeAtMost(100),
 				},
@@ -245,6 +246,16 @@ func AccessAndDataRulesDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Filter policy rules by public user group ID. Repeat the parameter to filter by multiple values. By default, this includes any-scope rules. Use userExplicitOnly=true to match only direct user or user group scope.",
 				MarkdownDescription: "Filter policy rules by public user group ID. Repeat the parameter to filter by multiple values. By default, this includes any-scope rules. Use userExplicitOnly=true to match only direct user or user group scope.",
+				Validators: []validator.List{
+					listvalidator.SizeAtMost(100),
+				},
+			},
+			"user_name": schema.ListAttribute{
+				ElementType:         types.StringType,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
+				MarkdownDescription: "Filter policy rules by user name substring, case-insensitive. Repeat the parameter to filter by multiple values. Combines with user and userEmail values; userExplicitOnly applies to it as well.",
 				Validators: []validator.List{
 					listvalidator.SizeAtMost(100),
 				},
@@ -294,6 +305,7 @@ type AccessAndDataRulesModel struct {
 	User                       types.List   `tfsdk:"user"`
 	UserEmail                  types.List   `tfsdk:"user_email"`
 	UserGroup                  types.List   `tfsdk:"user_group"`
+	UserName                   types.List   `tfsdk:"user_name"`
 	WebAccess                  types.List   `tfsdk:"web_access"`
 	WebClassification          types.List   `tfsdk:"web_classification"`
 }

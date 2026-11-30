@@ -28,6 +28,62 @@ func Schema(ctx context.Context) schema.Schema {
 		"controls.concurrent_number_of_devices.max_mobile_devices",
 	)
 
+	// Returned only when sent, so Computed would leave an omitted one unknown at apply.
+	core.Optional(&s,
+		"controls.allowed_or_blocked_extensions.risk_level",
+
+		"controls.allowed_printers.allowed_printers",
+
+		"controls.authentication_factor.identity_provider",
+		"controls.authentication_factor.identity_provider.auth_profile_id",
+		"controls.authentication_factor.passkey",
+		"controls.authentication_factor.pin_code",
+
+		"controls.authentication_server_allowlist.included_domains",
+
+		"controls.block_extensions_by_permissions.blocked_permissions",
+
+		"controls.browser_self_protection.enforcement",
+
+		"controls.concurrent_number_of_devices.limit_mode",
+		"controls.concurrent_number_of_devices.max_total_devices",
+
+		"controls.cookies.excluded_domains",
+		"controls.cookies.included_domains",
+
+		"controls.dns_over_https.failure_mode",
+		"controls.dns_over_https.resolver_url",
+
+		"controls.flush_browser_data.data_types",
+		"controls.flush_browser_data.interval_hours",
+		"controls.flush_browser_data.trigger",
+
+		"controls.force_https.excluded_domains",
+
+		"controls.java_script_v8jit_and_web_assembly.excluded_domains",
+
+		"controls.kerberos_delegation_allowlist.included_domains",
+
+		"controls.launching_external_applications.exceptions",
+
+		"controls.notifications.excluded_domains",
+
+		"controls.open_links_in_external_apps.allowed_apps",
+
+		"controls.pages_with_insecure_content.excluded_domains",
+
+		"controls.popups.excluded_domains",
+
+		"controls.restrict_extension_host_permissions.included_domains",
+
+		"controls.session_refresh.inactivity_timeout",
+
+		"controls.trusted_certificate_authorities.additional_certificates.content",
+		"controls.trusted_certificate_authorities.additional_certificates.name",
+
+		"controls.web_rtc.excluded_domains",
+	)
+
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")

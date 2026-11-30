@@ -17,6 +17,8 @@ Fix: for every attribute that is `writeOnly` in the spec, force a plain **Option
 (drop `computed` and any `default`). The provider then never plans a value the API
 won't echo; an omitted write-only field stays null on both sides.
 
+Resources only: a data source reads, so its write-only attributes stay as generated, Computed.
+
 `writeOnly` survives only in the OpenAPI spec (not the IR), so we read the flag from
 the spec and match IR attributes by *normalized* name (lowercased, non-alphanumerics
 stripped) — robust to the camelCase→snake_case rename the generator applies.
@@ -73,10 +75,9 @@ wo = set()
 write_only_names(spec, wo)
 
 counter = [0]
-for coll in ("resources", "datasources"):
-    for r in ir.get(coll, []):
-        for a in r["schema"]["attributes"]:
-            optionalize(a, wo, counter)
+for r in ir.get("resources", []):
+    for a in r["schema"]["attributes"]:
+        optionalize(a, wo, counter)
 
 json.dump(ir, open(sys.argv[3], "w"))
 print(f"honored writeOnly: forced {counter[0]} attribute(s) to plain Optional "

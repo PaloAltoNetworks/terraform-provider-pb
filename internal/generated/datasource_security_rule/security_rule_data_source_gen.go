@@ -471,8 +471,8 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Control DevTools to avoid inspection of browser extensions.",
-						MarkdownDescription: "Control DevTools to avoid inspection of browser extensions.",
+						Description:         "Allow or block extensions loaded via drag and drop or developer mode.",
+						MarkdownDescription: "Allow or block extensions loaded via drag and drop or developer mode.",
 					},
 					"dns_over_https": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -598,6 +598,11 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Whether Force HTTPS is enabled.",
 								MarkdownDescription: "Whether Force HTTPS is enabled.",
 							},
+							"block_bypass": schema.BoolAttribute{
+								Computed:            true,
+								Description:         "When true, users cannot bypass the HTTPS enforcement warning page. Requires feature enablement per tenant.",
+								MarkdownDescription: "When true, users cannot bypass the HTTPS enforcement warning page. Requires feature enablement per tenant.",
+							},
 							"excluded_domains": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
@@ -630,6 +635,23 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Control the use of the Google Cloud Print, which might be exploited.",
 						MarkdownDescription: "Control the use of the Google Cloud Print, which might be exploited.",
+					},
+					"hardware_backed_keys_protection": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"action": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The action for this control.",
+								MarkdownDescription: "The action for this control.",
+							},
+						},
+						CustomType: HardwareBackedKeysProtectionType{
+							ObjectType: types.ObjectType{
+								AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+							},
+						},
+						Computed:            true,
+						Description:         "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
+						MarkdownDescription: "Control whether Prisma Browser leverages hardware and OS-level security mechanisms (such as TPM and platform key stores) to protect cryptographic keys. When enabled, the browser uses the strongest protection available on the endpoint.",
 					},
 					"hide_sensitive_data_from_extensions": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1174,6 +1196,11 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Whether Session Refresh is enabled.",
 								MarkdownDescription: "Whether Session Refresh is enabled.",
+							},
+							"inactivity_timeout": schema.StringAttribute{
+								Computed:            true,
+								Description:         "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.",
+								MarkdownDescription: "Timeout period of user inactivity before requiring re-authentication. Applies when action is 'enable'.",
 							},
 							"max_session_duration": schema.StringAttribute{
 								Computed:            true,
@@ -2045,6 +2072,24 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 			fmt.Sprintf(`google_cloud_print expected to be basetypes.ObjectValue, was: %T`, googleCloudPrintAttribute))
 	}
 
+	hardwareBackedKeysProtectionAttribute, ok := attributes["hardware_backed_keys_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hardware_backed_keys_protection is missing from object`)
+
+		return nil, diags
+	}
+
+	hardwareBackedKeysProtectionVal, ok := hardwareBackedKeysProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hardware_backed_keys_protection expected to be basetypes.ObjectValue, was: %T`, hardwareBackedKeysProtectionAttribute))
+	}
+
 	hideSensitiveDataFromExtensionsAttribute, ok := attributes["hide_sensitive_data_from_extensions"]
 
 	if !ok {
@@ -2740,6 +2785,7 @@ func (t ControlsType) ValueFromObject(ctx context.Context, in basetypes.ObjectVa
 		FlushBrowserData:                  flushBrowserDataVal,
 		ForceHttps:                        forceHttpsVal,
 		GoogleCloudPrint:                  googleCloudPrintVal,
+		HardwareBackedKeysProtection:      hardwareBackedKeysProtectionVal,
 		HideSensitiveDataFromExtensions:   hideSensitiveDataFromExtensionsVal,
 		InternetExplorerCompatibilityMode: internetExplorerCompatibilityModeVal,
 		JavaScriptRunningFromOmnibox:      javaScriptRunningFromOmniboxVal,
@@ -3276,6 +3322,24 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 			fmt.Sprintf(`google_cloud_print expected to be basetypes.ObjectValue, was: %T`, googleCloudPrintAttribute))
 	}
 
+	hardwareBackedKeysProtectionAttribute, ok := attributes["hardware_backed_keys_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`hardware_backed_keys_protection is missing from object`)
+
+		return NewControlsValueUnknown(), diags
+	}
+
+	hardwareBackedKeysProtectionVal, ok := hardwareBackedKeysProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`hardware_backed_keys_protection expected to be basetypes.ObjectValue, was: %T`, hardwareBackedKeysProtectionAttribute))
+	}
+
 	hideSensitiveDataFromExtensionsAttribute, ok := attributes["hide_sensitive_data_from_extensions"]
 
 	if !ok {
@@ -3971,6 +4035,7 @@ func NewControlsValue(attributeTypes map[string]attr.Type, attributes map[string
 		FlushBrowserData:                  flushBrowserDataVal,
 		ForceHttps:                        forceHttpsVal,
 		GoogleCloudPrint:                  googleCloudPrintVal,
+		HardwareBackedKeysProtection:      hardwareBackedKeysProtectionVal,
 		HideSensitiveDataFromExtensions:   hideSensitiveDataFromExtensionsVal,
 		InternetExplorerCompatibilityMode: internetExplorerCompatibilityModeVal,
 		JavaScriptRunningFromOmnibox:      javaScriptRunningFromOmniboxVal,
@@ -4104,6 +4169,7 @@ type ControlsValue struct {
 	FlushBrowserData                  basetypes.ObjectValue `tfsdk:"flush_browser_data"`
 	ForceHttps                        basetypes.ObjectValue `tfsdk:"force_https"`
 	GoogleCloudPrint                  basetypes.ObjectValue `tfsdk:"google_cloud_print"`
+	HardwareBackedKeysProtection      basetypes.ObjectValue `tfsdk:"hardware_backed_keys_protection"`
 	HideSensitiveDataFromExtensions   basetypes.ObjectValue `tfsdk:"hide_sensitive_data_from_extensions"`
 	InternetExplorerCompatibilityMode basetypes.ObjectValue `tfsdk:"internet_explorer_compatibility_mode"`
 	JavaScriptRunningFromOmnibox      basetypes.ObjectValue `tfsdk:"java_script_running_from_omnibox"`
@@ -4145,7 +4211,7 @@ type ControlsValue struct {
 }
 
 func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 61)
+	attrTypes := make(map[string]tftypes.Type, 62)
 
 	var val tftypes.Value
 	var err error
@@ -4221,6 +4287,9 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 	}.TerraformType(ctx)
 	attrTypes["google_cloud_print"] = basetypes.ObjectType{
 		AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["hardware_backed_keys_protection"] = basetypes.ObjectType{
+		AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["hide_sensitive_data_from_extensions"] = basetypes.ObjectType{
 		AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
@@ -4338,7 +4407,7 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 61)
+		vals := make(map[string]tftypes.Value, 62)
 
 		val, err = v.AdvancedBrowserProtection.ToTerraformValue(ctx)
 
@@ -4531,6 +4600,14 @@ func (v ControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, err
 		}
 
 		vals["google_cloud_print"] = val
+
+		val, err = v.HardwareBackedKeysProtection.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["hardware_backed_keys_protection"] = val
 
 		val, err = v.HideSensitiveDataFromExtensions.ToTerraformValue(ctx)
 
@@ -5358,6 +5435,27 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		googleCloudPrint = types.ObjectValueMust(
 			GoogleCloudPrintValue{}.AttributeTypes(ctx),
 			v.GoogleCloudPrint.Attributes(),
+		)
+	}
+
+	var hardwareBackedKeysProtection basetypes.ObjectValue
+
+	if v.HardwareBackedKeysProtection.IsNull() {
+		hardwareBackedKeysProtection = types.ObjectNull(
+			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.HardwareBackedKeysProtection.IsUnknown() {
+		hardwareBackedKeysProtection = types.ObjectUnknown(
+			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.HardwareBackedKeysProtection.IsNull() && !v.HardwareBackedKeysProtection.IsUnknown() {
+		hardwareBackedKeysProtection = types.ObjectValueMust(
+			HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+			v.HardwareBackedKeysProtection.Attributes(),
 		)
 	}
 
@@ -6211,6 +6309,9 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 		"google_cloud_print": basetypes.ObjectType{
 			AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
 		},
+		"hardware_backed_keys_protection": basetypes.ObjectType{
+			AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
+		},
 		"hide_sensitive_data_from_extensions": basetypes.ObjectType{
 			AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
 		},
@@ -6359,6 +6460,7 @@ func (v ControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue
 			"flush_browser_data":                   flushBrowserData,
 			"force_https":                          forceHttps,
 			"google_cloud_print":                   googleCloudPrint,
+			"hardware_backed_keys_protection":      hardwareBackedKeysProtection,
 			"hide_sensitive_data_from_extensions":  hideSensitiveDataFromExtensions,
 			"internet_explorer_compatibility_mode": internetExplorerCompatibilityMode,
 			"java_script_running_from_omnibox":     javaScriptRunningFromOmnibox,
@@ -6509,6 +6611,10 @@ func (v ControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.GoogleCloudPrint.Equal(other.GoogleCloudPrint) {
+		return false
+	}
+
+	if !v.HardwareBackedKeysProtection.Equal(other.HardwareBackedKeysProtection) {
 		return false
 	}
 
@@ -6744,6 +6850,9 @@ func (v ControlsValue) AttributeTypes(ctx context.Context) map[string]attr.Type 
 		},
 		"google_cloud_print": basetypes.ObjectType{
 			AttrTypes: GoogleCloudPrintValue{}.AttributeTypes(ctx),
+		},
+		"hardware_backed_keys_protection": basetypes.ObjectType{
+			AttrTypes: HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx),
 		},
 		"hide_sensitive_data_from_extensions": basetypes.ObjectType{
 			AttrTypes: HideSensitiveDataFromExtensionsValue{}.AttributeTypes(ctx),
@@ -17180,6 +17289,24 @@ func (t ForceHttpsType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	blockBypassAttribute, ok := attributes["block_bypass"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`block_bypass is missing from object`)
+
+		return nil, diags
+	}
+
+	blockBypassVal, ok := blockBypassAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`block_bypass expected to be basetypes.BoolValue, was: %T`, blockBypassAttribute))
+	}
+
 	excludedDomainsAttribute, ok := attributes["excluded_domains"]
 
 	if !ok {
@@ -17204,6 +17331,7 @@ func (t ForceHttpsType) ValueFromObject(ctx context.Context, in basetypes.Object
 
 	return ForceHttpsValue{
 		Action:          actionVal,
+		BlockBypass:     blockBypassVal,
 		ExcludedDomains: excludedDomainsVal,
 		state:           attr.ValueStateKnown,
 	}, diags
@@ -17290,6 +17418,24 @@ func NewForceHttpsValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	blockBypassAttribute, ok := attributes["block_bypass"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`block_bypass is missing from object`)
+
+		return NewForceHttpsValueUnknown(), diags
+	}
+
+	blockBypassVal, ok := blockBypassAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`block_bypass expected to be basetypes.BoolValue, was: %T`, blockBypassAttribute))
+	}
+
 	excludedDomainsAttribute, ok := attributes["excluded_domains"]
 
 	if !ok {
@@ -17314,6 +17460,7 @@ func NewForceHttpsValue(attributeTypes map[string]attr.Type, attributes map[stri
 
 	return ForceHttpsValue{
 		Action:          actionVal,
+		BlockBypass:     blockBypassVal,
 		ExcludedDomains: excludedDomainsVal,
 		state:           attr.ValueStateKnown,
 	}, diags
@@ -17388,17 +17535,19 @@ var _ basetypes.ObjectValuable = ForceHttpsValue{}
 
 type ForceHttpsValue struct {
 	Action          basetypes.StringValue `tfsdk:"action"`
+	BlockBypass     basetypes.BoolValue   `tfsdk:"block_bypass"`
 	ExcludedDomains basetypes.ListValue   `tfsdk:"excluded_domains"`
 	state           attr.ValueState
 }
 
 func (v ForceHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["block_bypass"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["excluded_domains"] = basetypes.ListType{
 		ElemType: types.StringType,
 	}.TerraformType(ctx)
@@ -17407,7 +17556,7 @@ func (v ForceHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -17416,6 +17565,14 @@ func (v ForceHttpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["action"] = val
+
+		val, err = v.BlockBypass.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["block_bypass"] = val
 
 		val, err = v.ExcludedDomains.ToTerraformValue(ctx)
 
@@ -17468,7 +17625,8 @@ func (v ForceHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 
 	if diags.HasError() {
 		return types.ObjectUnknown(map[string]attr.Type{
-			"action": basetypes.StringType{},
+			"action":       basetypes.StringType{},
+			"block_bypass": basetypes.BoolType{},
 			"excluded_domains": basetypes.ListType{
 				ElemType: types.StringType,
 			},
@@ -17476,7 +17634,8 @@ func (v ForceHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"action": basetypes.StringType{},
+		"action":       basetypes.StringType{},
+		"block_bypass": basetypes.BoolType{},
 		"excluded_domains": basetypes.ListType{
 			ElemType: types.StringType,
 		},
@@ -17494,6 +17653,7 @@ func (v ForceHttpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		attributeTypes,
 		map[string]attr.Value{
 			"action":           v.Action,
+			"block_bypass":     v.BlockBypass,
 			"excluded_domains": excludedDomainsVal,
 		})
 
@@ -17519,6 +17679,10 @@ func (v ForceHttpsValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.BlockBypass.Equal(other.BlockBypass) {
+		return false
+	}
+
 	if !v.ExcludedDomains.Equal(other.ExcludedDomains) {
 		return false
 	}
@@ -17536,7 +17700,8 @@ func (v ForceHttpsValue) Type(ctx context.Context) attr.Type {
 
 func (v ForceHttpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action": basetypes.StringType{},
+		"action":       basetypes.StringType{},
+		"block_bypass": basetypes.BoolType{},
 		"excluded_domains": basetypes.ListType{
 			ElemType: types.StringType,
 		},
@@ -17862,6 +18027,330 @@ func (v GoogleCloudPrintValue) Type(ctx context.Context) attr.Type {
 }
 
 func (v GoogleCloudPrintValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"action": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = HardwareBackedKeysProtectionType{}
+
+type HardwareBackedKeysProtectionType struct {
+	basetypes.ObjectType
+}
+
+func (t HardwareBackedKeysProtectionType) Equal(o attr.Type) bool {
+	other, ok := o.(HardwareBackedKeysProtectionType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t HardwareBackedKeysProtectionType) String() string {
+	return "HardwareBackedKeysProtectionType"
+}
+
+func (t HardwareBackedKeysProtectionType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return nil, diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return HardwareBackedKeysProtectionValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewHardwareBackedKeysProtectionValueNull() HardwareBackedKeysProtectionValue {
+	return HardwareBackedKeysProtectionValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewHardwareBackedKeysProtectionValueUnknown() HardwareBackedKeysProtectionValue {
+	return HardwareBackedKeysProtectionValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewHardwareBackedKeysProtectionValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (HardwareBackedKeysProtectionValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing HardwareBackedKeysProtectionValue Attribute Value",
+				"While creating a HardwareBackedKeysProtectionValue value, a missing attribute value was detected. "+
+					"A HardwareBackedKeysProtectionValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid HardwareBackedKeysProtectionValue Attribute Type",
+				"While creating a HardwareBackedKeysProtectionValue value, an invalid attribute value was detected. "+
+					"A HardwareBackedKeysProtectionValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("HardwareBackedKeysProtectionValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra HardwareBackedKeysProtectionValue Attribute Value",
+				"While creating a HardwareBackedKeysProtectionValue value, an extra attribute value was detected. "+
+					"A HardwareBackedKeysProtectionValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra HardwareBackedKeysProtectionValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewHardwareBackedKeysProtectionValueUnknown(), diags
+	}
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return NewHardwareBackedKeysProtectionValueUnknown(), diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	if diags.HasError() {
+		return NewHardwareBackedKeysProtectionValueUnknown(), diags
+	}
+
+	return HardwareBackedKeysProtectionValue{
+		Action: actionVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewHardwareBackedKeysProtectionValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) HardwareBackedKeysProtectionValue {
+	object, diags := NewHardwareBackedKeysProtectionValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewHardwareBackedKeysProtectionValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t HardwareBackedKeysProtectionType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewHardwareBackedKeysProtectionValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewHardwareBackedKeysProtectionValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewHardwareBackedKeysProtectionValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewHardwareBackedKeysProtectionValueMust(HardwareBackedKeysProtectionValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t HardwareBackedKeysProtectionType) ValueType(ctx context.Context) attr.Value {
+	return HardwareBackedKeysProtectionValue{}
+}
+
+var _ basetypes.ObjectValuable = HardwareBackedKeysProtectionValue{}
+
+type HardwareBackedKeysProtectionValue struct {
+	Action basetypes.StringValue `tfsdk:"action"`
+	state  attr.ValueState
+}
+
+func (v HardwareBackedKeysProtectionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Action.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["action"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v HardwareBackedKeysProtectionValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v HardwareBackedKeysProtectionValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v HardwareBackedKeysProtectionValue) String() string {
+	return "HardwareBackedKeysProtectionValue"
+}
+
+func (v HardwareBackedKeysProtectionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"action": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"action": v.Action,
+		})
+
+	return objVal, diags
+}
+
+func (v HardwareBackedKeysProtectionValue) Equal(o attr.Value) bool {
+	other, ok := o.(HardwareBackedKeysProtectionValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Action.Equal(other.Action) {
+		return false
+	}
+
+	return true
+}
+
+func (v HardwareBackedKeysProtectionValue) Type(ctx context.Context) attr.Type {
+	return HardwareBackedKeysProtectionType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v HardwareBackedKeysProtectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 	}
@@ -27885,6 +28374,24 @@ func (t SessionRefreshType) ValueFromObject(ctx context.Context, in basetypes.Ob
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	inactivityTimeoutAttribute, ok := attributes["inactivity_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`inactivity_timeout is missing from object`)
+
+		return nil, diags
+	}
+
+	inactivityTimeoutVal, ok := inactivityTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`inactivity_timeout expected to be basetypes.StringValue, was: %T`, inactivityTimeoutAttribute))
+	}
+
 	maxSessionDurationAttribute, ok := attributes["max_session_duration"]
 
 	if !ok {
@@ -27927,6 +28434,7 @@ func (t SessionRefreshType) ValueFromObject(ctx context.Context, in basetypes.Ob
 
 	return SessionRefreshValue{
 		Action:             actionVal,
+		InactivityTimeout:  inactivityTimeoutVal,
 		MaxSessionDuration: maxSessionDurationVal,
 		OnBrowserClosed:    onBrowserClosedVal,
 		state:              attr.ValueStateKnown,
@@ -28014,6 +28522,24 @@ func NewSessionRefreshValue(attributeTypes map[string]attr.Type, attributes map[
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	inactivityTimeoutAttribute, ok := attributes["inactivity_timeout"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`inactivity_timeout is missing from object`)
+
+		return NewSessionRefreshValueUnknown(), diags
+	}
+
+	inactivityTimeoutVal, ok := inactivityTimeoutAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`inactivity_timeout expected to be basetypes.StringValue, was: %T`, inactivityTimeoutAttribute))
+	}
+
 	maxSessionDurationAttribute, ok := attributes["max_session_duration"]
 
 	if !ok {
@@ -28056,6 +28582,7 @@ func NewSessionRefreshValue(attributeTypes map[string]attr.Type, attributes map[
 
 	return SessionRefreshValue{
 		Action:             actionVal,
+		InactivityTimeout:  inactivityTimeoutVal,
 		MaxSessionDuration: maxSessionDurationVal,
 		OnBrowserClosed:    onBrowserClosedVal,
 		state:              attr.ValueStateKnown,
@@ -28131,18 +28658,20 @@ var _ basetypes.ObjectValuable = SessionRefreshValue{}
 
 type SessionRefreshValue struct {
 	Action             basetypes.StringValue `tfsdk:"action"`
+	InactivityTimeout  basetypes.StringValue `tfsdk:"inactivity_timeout"`
 	MaxSessionDuration basetypes.StringValue `tfsdk:"max_session_duration"`
 	OnBrowserClosed    basetypes.BoolValue   `tfsdk:"on_browser_closed"`
 	state              attr.ValueState
 }
 
 func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
+	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["inactivity_timeout"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["max_session_duration"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["on_browser_closed"] = basetypes.BoolType{}.TerraformType(ctx)
 
@@ -28150,7 +28679,7 @@ func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
+		vals := make(map[string]tftypes.Value, 4)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -28159,6 +28688,14 @@ func (v SessionRefreshValue) ToTerraformValue(ctx context.Context) (tftypes.Valu
 		}
 
 		vals["action"] = val
+
+		val, err = v.InactivityTimeout.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["inactivity_timeout"] = val
 
 		val, err = v.MaxSessionDuration.ToTerraformValue(ctx)
 
@@ -28207,6 +28744,7 @@ func (v SessionRefreshValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 
 	attributeTypes := map[string]attr.Type{
 		"action":               basetypes.StringType{},
+		"inactivity_timeout":   basetypes.StringType{},
 		"max_session_duration": basetypes.StringType{},
 		"on_browser_closed":    basetypes.BoolType{},
 	}
@@ -28223,6 +28761,7 @@ func (v SessionRefreshValue) ToObjectValue(ctx context.Context) (basetypes.Objec
 		attributeTypes,
 		map[string]attr.Value{
 			"action":               v.Action,
+			"inactivity_timeout":   v.InactivityTimeout,
 			"max_session_duration": v.MaxSessionDuration,
 			"on_browser_closed":    v.OnBrowserClosed,
 		})
@@ -28249,6 +28788,10 @@ func (v SessionRefreshValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.InactivityTimeout.Equal(other.InactivityTimeout) {
+		return false
+	}
+
 	if !v.MaxSessionDuration.Equal(other.MaxSessionDuration) {
 		return false
 	}
@@ -28271,6 +28814,7 @@ func (v SessionRefreshValue) Type(ctx context.Context) attr.Type {
 func (v SessionRefreshValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action":               basetypes.StringType{},
+		"inactivity_timeout":   basetypes.StringType{},
 		"max_session_duration": basetypes.StringType{},
 		"on_browser_closed":    basetypes.BoolType{},
 	}
