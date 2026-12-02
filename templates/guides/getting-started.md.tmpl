@@ -20,7 +20,7 @@ The export covers:
 
 ## Prerequisites
 
-- Terraform 1.5 or later (1.14 or later to publish the draft from Terraform).
+- Terraform 1.5 or later
 - A service account with read access to the tenant's policy: its client ID, client secret and the tenant's TSG ID.
 
 ## 1. Configure the provider
