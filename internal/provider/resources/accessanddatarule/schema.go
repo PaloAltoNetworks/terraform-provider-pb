@@ -76,8 +76,10 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.custom_http_header.custom_header_value",
 
 		"data_controls.file_protection.file_download",
+		"data_controls.file_protection.file_download.file_mip_label_filter",
 		"data_controls.file_protection.file_upload.before_upload",
 		"data_controls.file_protection.file_upload.custom_dialog_text",
+		"data_controls.file_protection.file_upload.file_mip_label_filter",
 		"data_controls.file_protection.file_upload.file_sha256filter",
 		"data_controls.file_protection.file_upload.file_size_limit",
 		"data_controls.file_protection.file_upload.file_type_filter",
@@ -86,6 +88,7 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.gen_aiprompt.custom_dialog_text.description",
 		"data_controls.gen_aiprompt.custom_dialog_text.external_link",
 
+		"data_controls.live_page_scanning.clipboard_protection",
 		"data_controls.live_page_scanning.custom_dialog_text",
 		"data_controls.live_page_scanning.custom_dialog_text.description",
 
@@ -98,6 +101,11 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.print.custom_dialog_text",
 		"data_controls.print.custom_dialog_text.description",
 		"data_controls.print.user_prompt",
+
+		"data_controls.prompt_injection_protection.custom_dialog_text",
+		"data_controls.prompt_injection_protection.custom_dialog_text.description",
+		"data_controls.prompt_injection_protection.custom_dialog_text.external_link",
+		"data_controls.prompt_injection_protection.security_profile_name",
 
 		"data_controls.read_only_webpage.allow_login_forms",
 		"data_controls.read_only_webpage.custom_dialog_text",

@@ -65,6 +65,8 @@ func TestOptionalOverrides(t *testing.T) {
 		"tracking.should_log_gen_ai_prompt",
 		"tracking.data_snippet",
 		"tracking.evidence_storage",
+		// action=enable with block_on_scan_error omitted reads back false.
+		"data_controls.prompt_injection_protection.block_on_scan_error",
 	}
 	for _, p := range computed {
 		if !attrAt(t, s, p).IsComputed() {
