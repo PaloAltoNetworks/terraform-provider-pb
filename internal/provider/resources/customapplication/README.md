@@ -35,24 +35,15 @@ stored value.
 | --- | --- | --- | --- | --- |
 | `description` | absent | `""` (reads back `""`) | `null` | Optional+Computed with Default `""` in `schema.go`: omitted and `""` both send `""` and read back `""` |
 | `classification` | `"Unclassified"` | `"Unclassified"` (drops the tag) | `null`, `""` | Default `"Unclassified"` in `schema.go` |
-| `category` | `"Uncategorized"` | cannot be cleared | `"Uncategorized"`, `""`, `null` | Optional+Computed, pinned with UseStateForUnknown; removing a set category is a plan-time error |
+| `category` | `null` | `null` | `""` | plain Optional; `body.go` always sends it, so removing it sends `null` |
+| `icon_id` | `null` (`""` after an icon is removed) | not on PATCH | — | plain Optional with RequiresReplace, sent on create only; `""` reads as null |
 
-**`category` cannot be cleared.** The server assigns `"Uncategorized"` when
-category is omitted on create, but rejects that same value on write
-(`unrecognized category: Uncategorized`): accepted values come from the catalog
-(`GET /v1/applications/categories`, 59 entries on staging), which does not list
-it. So `ModifyPlan` rejects removing `category` from the configuration when the
-application has a real category (`validateCategoryRemoval` in `plan.go`),
-instead of planning no change and keeping it silently. The error names the
-current value and points at `terraform apply -replace`. An application that
-never had one reads back `"Uncategorized"`, and leaving category unset on it is
-fine. Setting `category = "Uncategorized"` counts as a removal too: `body.go`
-never sends that value (the API rejects it on write), so it could not take
-effect.
-
-Whether the API should allow clearing a category (setting it back to
-"Uncategorized") is an open question with product. Until it is decided, the
-plan-time error stays.
+**`category` and `icon_id`** were re-measured on staging on 2026-12-02. A
+`PATCH {"category": null}` clears the category, and an application without one
+reads back `null` (it used to read back `"Uncategorized"`, which the API
+rejected on write). `iconId` is accepted on create only: the PATCH body has no
+such field, and the public API has no icon upload, so the id comes from the
+management console.
 
 **`urls`: strict mode.** As in
 `pb_access_and_data_rule`, the schema is a list of strings and `body.go` sends

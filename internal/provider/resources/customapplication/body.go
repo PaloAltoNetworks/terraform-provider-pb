@@ -5,10 +5,8 @@ package customapplication
 
 import (
 	"context"
-	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
@@ -38,25 +36,17 @@ func BodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *d
 		// an omitted field). A description computed elsewhere in the configuration
 		// is unknown here and omitted; the framework resolves it before apply.
 		Description: core.OptionalString(plan.Description),
-		Category:    categoryBody(plan.Category),
+
+		// Always sent: null clears the category, and a PATCH keeps an omitted one.
+		Category: core.OptionalString(plan.Category),
+
+		IconId: core.OptionalString(plan.IconId),
 
 		UrlPatterns: core.StringsFrom(ctx, plan.Urls, diags),
 	}
 	body.Urls = urlsToBody(body.UrlPatterns)
 
 	return body
-}
-
-// categoryBody omits "Uncategorized". The API assigns it when category is
-// omitted on create but rejects it on write, and the state pin plans it on every
-// update of an application that has no category. Omitting it gives the same
-// result: the server default on create, the unchanged value on PATCH.
-func categoryBody(v types.String) *string {
-	s := core.OptionalString(v)
-	if s == nil || strings.EqualFold(*s, serverDefaultCategory) {
-		return nil
-	}
-	return s
 }
 
 // urlsToBody wraps each url pattern for the wire. Copied from

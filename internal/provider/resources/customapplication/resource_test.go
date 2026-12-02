@@ -20,7 +20,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -195,8 +194,8 @@ func TestAccCustomApplication_disappears(t *testing.T) {
 //
 //   - Created with only name and urls: description takes its Default "",
 //     classification takes its Default "Unclassified", and category reads back
-//     the server's "Uncategorized". The refresh plan must be empty, which proves
-//     none of the three goes unknown or flaps.
+//     null. The refresh plan must be empty, which proves none of the three goes
+//     unknown or flaps.
 //   - Then every optional attribute set, then description and classification
 //     removed again. PATCH keeps an omitted field, so this only works because
 //     the Defaults send "" and "Unclassified"; the state checks prove the
@@ -214,7 +213,7 @@ func TestAccCustomApplication_minimal(t *testing.T) {
 				ConfigStateChecks: []statecheck.StateCheck{
 					check("description", knownvalue.StringExact("")),
 					check("classification", knownvalue.StringExact("Unclassified")),
-					check("category", knownvalue.StringExact("Uncategorized")),
+					check("category", knownvalue.Null()),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -226,8 +225,7 @@ func TestAccCustomApplication_minimal(t *testing.T) {
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 				},
 			},
-			// Remove description and classification; category stays, because it
-			// cannot be removed (see _category_removal).
+			// Remove description and classification; category is removed in _category.
 			{
 				Config: configCategoryOnly(name, "Analytics"),
 				ConfigStateChecks: []statecheck.StateCheck{
@@ -305,13 +303,11 @@ func TestAccCustomApplication_emptyDescription(t *testing.T) {
 	})
 }
 
-// The API cannot clear a category, so removing a set one, or setting it to
-// "Uncategorized", must fail at plan time instead of silently keeping the old
-// value. A category written in another case must apply cleanly: the API
-// stores the catalog's spelling, and state keeps the configured one.
+// Removing category sends null, which clears it. A category written in another
+// case must apply cleanly: the API stores the catalog's spelling, and state
+// keeps the configured one.
 func TestAccCustomApplication_category(t *testing.T) {
 	name := acctest.RandName()
-	removed := regexp.MustCompile(`Category cannot be removed`)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(t) },
@@ -328,12 +324,14 @@ func TestAccCustomApplication_category(t *testing.T) {
 				},
 			},
 			{
-				Config:      configMinimal(name),
-				ExpectError: removed,
-			},
-			{
-				Config:      configCategoryOnly(name, "Uncategorized"),
-				ExpectError: removed,
+				Config: configMinimal(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("category", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})

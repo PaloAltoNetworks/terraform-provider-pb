@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
@@ -20,7 +21,7 @@ import (
 // saying what breaks without it — CONTRIBUTING.md explains the two the generator
 // gets wrong most often.
 //
-// The generator marks description, classification and category Optional+Computed.
+// The generator marks description, classification, category and icon_id Optional+Computed.
 // Update is a PATCH, so an attribute left out of the body keeps its stored value;
 // each override below decides what removing the attribute from the configuration
 // means, based on what the API accepts (measured on staging, see README.md).
@@ -58,20 +59,20 @@ func Schema(ctx context.Context) schema.Schema {
 	classification.Default = stringdefault.StaticString("Unclassified")
 	s.Attributes["classification"] = classification
 
-	// category: the server assigns "Uncategorized" when it is omitted on create,
-	// but rejects that value on write ("unrecognized category: Uncategorized") and
-	// also rejects "" and null, so a category, once set, cannot be cleared. It
-	// stays Optional+Computed, and pinning it to state keeps plans quiet: an
-	// unconfigured category plans its last known value instead of going unknown.
-	// Removing a set category from configuration is rejected at plan time by
-	// validateCategoryRemoval (plan.go), rather than silently kept.
-	core.UseStateForUnknown(&s, "category")
+	// category: an application without one reads back null, and body.go sends
+	// null to clear it, so removing it from configuration clears it.
+	core.Optional(&s, "category")
 
-	// The API rejects category = "" on every path, including create, which
-	// validateCategoryRemoval cannot see because it needs prior state.
+	// The API rejects category = "" on every path.
 	category := stringAttribute(s, "category")
 	category.Validators = append(category.Validators, stringvalidator.LengthAtLeast(1))
 	s.Attributes["category"] = category
+
+	// icon_id can be set on create only: the PATCH body has no iconId.
+	core.Optional(&s, "icon_id")
+	iconID := stringAttribute(s, "icon_id")
+	iconID.PlanModifiers = append(iconID.PlanModifiers, stringplanmodifier.RequiresReplace())
+	s.Attributes["icon_id"] = iconID
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.

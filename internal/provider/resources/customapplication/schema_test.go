@@ -82,23 +82,28 @@ func TestSchemaOverrides(t *testing.T) {
 		t.Error("classification has no Default: removing it from configuration would not clear it")
 	}
 
-	// category cannot be cleared through the API, so it stays Computed and is
-	// pinned to state; without the pin every unconfigured category plans unknown.
+	// category is plain Optional: removing it sends null, which clears it.
 	category, ok := s.Attributes["category"].(schema.StringAttribute)
 	if !ok {
 		t.Fatalf("category is %T, expected StringAttribute", s.Attributes["category"])
 	}
-	if !category.Computed {
-		t.Error("category is not Computed: the server-assigned \"Uncategorized\" would contradict a null plan")
-	}
-	if category.Default != nil {
-		t.Error("category has a Default: the API rejects \"Uncategorized\" on write")
-	}
-	if len(category.PlanModifiers) == 0 {
-		t.Error("category is not pinned to state: it would go unknown on every plan")
+	if category.Computed {
+		t.Error("category is Computed: removing it from configuration would keep the old value")
 	}
 	if len(category.Validators) == 0 {
 		t.Error("category has no LengthAtLeast(1) validator: category = \"\" would only fail at apply")
+	}
+
+	// icon_id can be set on create only, so a change must replace the application.
+	iconID, ok := s.Attributes["icon_id"].(schema.StringAttribute)
+	if !ok {
+		t.Fatalf("icon_id is %T, expected StringAttribute", s.Attributes["icon_id"])
+	}
+	if iconID.Computed {
+		t.Error("icon_id is Computed: an unconfigured icon_id would plan unknown")
+	}
+	if len(iconID.PlanModifiers) == 0 {
+		t.Error("icon_id has no RequiresReplace: a change would be sent to a PATCH that ignores it")
 	}
 
 	// type is fixed by the path and tags/tagIDs do not round-trip, so all three

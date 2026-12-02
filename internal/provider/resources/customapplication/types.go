@@ -29,7 +29,8 @@ type Body struct {
 	Name           string         `json:"name" tfsdk:"name"`
 	Description    *string        `json:"description,omitempty" tfsdk:"description"`
 	Classification *string        `json:"classification,omitempty" tfsdk:"classification"`
-	Category       *string        `json:"category,omitempty" tfsdk:"category"`
+	Category       *string        `json:"category" tfsdk:"category"`
+	IconId         *string        `json:"iconId,omitempty" tfsdk:"icon_id"`
 	UrlPatterns    []string       `json:"-" tfsdk:"urls"`
 	Urls           []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
 }
@@ -64,5 +65,6 @@ type Response struct {
 	Description    *string  `json:"description" tfsdk:"description"`
 	Classification *string  `json:"classification" tfsdk:"classification"`
 	Category       *string  `json:"category" tfsdk:"category"`
+	IconId         *string  `json:"iconId" tfsdk:"icon_id"`
 	Urls           []string `json:"urls" tfsdk:"urls"`
 }

@@ -69,6 +69,7 @@ func emptyModel() gen.CustomApplicationModel {
 		Category:       types.StringNull(),
 		Classification: types.StringNull(),
 		Description:    types.StringNull(),
+		IconId:         types.StringNull(),
 		Id:             types.StringNull(),
 		Name:           types.StringNull(),
 		Urls:           types.ListNull(types.StringType),
@@ -88,6 +89,7 @@ func TestStateFromAPI(t *testing.T) {
 		"description":    {got.Description, types.StringValue("Captured for state_test.go")},
 		"classification": {got.Classification, types.StringValue("Sanctioned")},
 		"category":       {got.Category, types.StringValue("Analytics")},
+		"icon_id":        {got.IconId, types.StringNull()},
 		// A plain list of strings, in the order written. Both urls are already in
 		// the server's stored form, so they read back unchanged.
 		"urls": {got.Urls, types.ListValueMust(types.StringType, []attr.Value{
@@ -181,6 +183,36 @@ func TestStateFromAPIOverwritesDrift(t *testing.T) {
 	}
 	if len(got.Urls.Elements()) != 2 {
 		t.Errorf("urls = %v: the response must win over prior state", got.Urls)
+	}
+}
+
+// The API returns null for an icon never set and "" for one removed; both mean no icon.
+func TestStateFromAPIIconId(t *testing.T) {
+	t.Parallel()
+
+	for _, tt := range []struct {
+		name string
+		json string
+		want types.String
+	}{
+		{"never set", `{"id": "a", "iconId": null}`, types.StringNull()},
+		{"removed", `{"id": "a", "iconId": ""}`, types.StringNull()},
+		{"absent", `{"id": "a"}`, types.StringNull()},
+		{"set", `{"id": "a", "iconId": "icon-123"}`, types.StringValue("icon-123")},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var api Response
+			if err := json.Unmarshal([]byte(tt.json), &api); err != nil {
+				t.Fatalf("decoding response: %v", err)
+			}
+			var diags diag.Diagnostics
+			got := StateFromAPI(context.Background(), api, emptyModel(), &diags)
+			fatalOn(t, diags)
+			if !got.IconId.Equal(tt.want) {
+				t.Errorf("icon_id = %v, want %v", got.IconId, tt.want)
+			}
+		})
 	}
 }
 
