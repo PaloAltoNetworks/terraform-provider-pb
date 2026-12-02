@@ -480,43 +480,112 @@ resource "pb_security_rule" "test" {
 `, name)
 }
 
-// The control and the two settings added with the November 2026 spec, set,
-// changed and imported.
-func TestAccSecurityRule_novemberSpec(t *testing.T) {
+func TestAccSecurityRule_hardwareBackedKeysProtection(t *testing.T) {
 	name := acctest.RandName()
-
-	step := func(controls string, checks ...statecheck.StateCheck) resource.TestStep {
-		return resource.TestStep{
-			Config:            configControls(name, controls),
-			ConfigStateChecks: checks,
-			ConfigPlanChecks: resource.ConfigPlanChecks{
-				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
-			},
-		}
-	}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
-			step(`
+			{
+				Config: configControls(name, `
     hardware_backed_keys_protection = { action = "enable" }
-    force_https                     = { action = "enable", block_bypass = true }
-    session_refresh                 = { action = "enable", inactivity_timeout = "15min" }
-`,
-				check("controls.hardware_backed_keys_protection.action", knownvalue.StringExact("enable")),
-				check("controls.force_https.block_bypass", knownvalue.Bool(true)),
-				check("controls.session_refresh.inactivity_timeout", knownvalue.StringExact("15min")),
-			),
-			step(`
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.hardware_backed_keys_protection.action", knownvalue.StringExact("enable")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configControls(name, `
     hardware_backed_keys_protection = { action = "disable" }
-    force_https                     = { action = "enable" }
-    session_refresh                 = { action = "enable", inactivity_timeout = "1hour" }
-`,
-				check("controls.hardware_backed_keys_protection.action", knownvalue.StringExact("disable")),
-				check("controls.session_refresh.inactivity_timeout", knownvalue.StringExact("1hour")),
-			),
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.hardware_backed_keys_protection.action", knownvalue.StringExact("disable")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_security_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// block_bypass set, then left out.
+func TestAccSecurityRule_forceHttps(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configControls(name, `
+    force_https = { action = "enable", block_bypass = true }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.force_https.block_bypass", knownvalue.Bool(true)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configControls(name, `
+    force_https = { action = "enable" }
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_security_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccSecurityRule_sessionRefresh(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configControls(name, `
+    session_refresh = { action = "enable", inactivity_timeout = "15min" }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.session_refresh.inactivity_timeout", knownvalue.StringExact("15min")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configControls(name, `
+    session_refresh = { action = "enable", inactivity_timeout = "1hour" }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.session_refresh.inactivity_timeout", knownvalue.StringExact("1hour")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
 			{
 				ResourceName:      "pb_security_rule.test",
 				ImportState:       true,
