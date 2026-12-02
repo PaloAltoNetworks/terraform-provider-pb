@@ -72,6 +72,8 @@ func Schema(ctx context.Context) schema.Schema {
 	core.Optional(&s, "icon_id")
 	iconID := stringAttribute(s, "icon_id")
 	iconID.PlanModifiers = append(iconID.PlanModifiers, stringplanmodifier.RequiresReplace())
+	// state.go reads "" as null, so icon_id = "" would contradict its plan after apply.
+	iconID.Validators = append(iconID.Validators, stringvalidator.LengthAtLeast(1))
 	s.Attributes["icon_id"] = iconID
 
 	// Assigned once and never changed. Do not do this to a value the server

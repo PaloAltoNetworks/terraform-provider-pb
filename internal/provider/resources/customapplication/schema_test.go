@@ -105,6 +105,9 @@ func TestSchemaOverrides(t *testing.T) {
 	if len(iconID.PlanModifiers) == 0 {
 		t.Error("icon_id has no RequiresReplace: a change would be sent to a PATCH that ignores it")
 	}
+	if len(iconID.Validators) == 0 {
+		t.Error("icon_id has no LengthAtLeast(1) validator: icon_id = \"\" would fail after apply")
+	}
 
 	// type is fixed by the path and tags/tagIDs do not round-trip, so all three
 	// are ignored in generator_config.yml.
