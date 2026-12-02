@@ -42,7 +42,7 @@ Read-Only:
 - `name` (String) The name or title of the rule or section.
 - `position` (Number)
 - `section` (Attributes) The section this rule belongs to. Null if it's a top-level rule. (see [below for nested schema](#nestedatt--data--section))
-- `type` (String) Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.
+- `type` (String) Selects which of the following is set: id, position, name, section, description, mode, isBaseline, evaluationOrder.
 
 <a id="nestedatt--data--section"></a>
 ### Nested Schema for `data.section`

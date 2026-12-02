@@ -22,8 +22,8 @@ func SignInSectionResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
-				Description:         "The name of the section.",
-				MarkdownDescription: "The name of the section.",
+				Description:         "The name of the section. Leading and trailing whitespace is trimmed before the value is stored. Names that are empty or consist entirely of whitespace are rejected with a 400 error.",
+				MarkdownDescription: "The name of the section. Leading and trailing whitespace is trimmed before the value is stored. Names that are empty or consist entirely of whitespace are rejected with a 400 error.",
 				Validators: []validator.String{
 					stringvalidator.UTF8LengthBetween(1, 255),
 					stringvalidator.RegexMatches(regexp.MustCompile("\\S"), ""),

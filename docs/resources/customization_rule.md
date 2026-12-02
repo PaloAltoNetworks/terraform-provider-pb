@@ -61,7 +61,7 @@ resource "pb_customization_rule" "example" {
 
 ### Required
 
-- `controls` (Attributes) Controls for customization rules. (see [below for nested schema](#nestedatt--controls))
+- `controls` (Attributes) The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases. (see [below for nested schema](#nestedatt--controls))
 - `mode` (String) The mode of the rule. The 'monitor' mode is not supported for this rule type.
 - `name` (String) The name or title of the rule.
 
@@ -271,6 +271,16 @@ Required:
 Optional:
 
 - `company_logo_id` (String) Company logo asset identifier. Set `companyLogoId` to the value returned by POST /assets/company-logo.
+- `dark_mode_logo` (Attributes) How the logo appears when the browser is in dark mode. Only applicable when mode is setCompanyLogo. When omitted on PATCH, the stored dark mode setting is kept. When null, resets to useDefaultLogo and discards any uploaded dark logo. Available only for tenants with the dark mode logo feature enabled: otherwise it is left out of responses and a write that sets it is rejected with 403. (see [below for nested schema](#nestedatt--controls--company_logo--dark_mode_logo))
+
+<a id="nestedatt--controls--company_logo--dark_mode_logo"></a>
+### Nested Schema for `controls.company_logo.dark_mode_logo`
+
+Optional:
+
+- `company_logo_id` (String) Dark mode logo asset identifier. Required when mode is uploadDarkLogo and not allowed otherwise. Set `companyLogoId` to the value returned by POST /assets/company-logo.
+- `mode` (String) How the company logo appears in dark mode
+
 
 
 <a id="nestedatt--controls--company_name"></a>
@@ -879,7 +889,7 @@ Optional:
 
 - `icon_hash` (String) SHA-256 hash (64-character lowercase hexadecimal) of the icon file at iconUrl. Must be set together with iconUrl. Mutually exclusive with webAppIconId.
 - `icon_url` (String) Direct HTTPS URL to a custom icon image. Must be set together with iconHash. Mutually exclusive with webAppIconId.
-- `web_app_icon_id` (String) Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.
+- `web_app_icon_id` (String) Icon asset identifier returned by POST /seb-api/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.
 
 
 

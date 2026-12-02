@@ -38,9 +38,10 @@ resource "pb_custom_application" "example" {
 
 ### Optional
 
-- `category` (String)
+- `category` (String) Catalog category of the application. Use JSON null or omit the property for no category.
 - `classification` (String) Application classification derived from its classification tag.
 - `description` (String) Description of the application
+- `icon_id` (String) Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to create the application without a custom icon.
 
 ### Read-Only
 

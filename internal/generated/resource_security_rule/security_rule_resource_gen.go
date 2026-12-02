@@ -955,8 +955,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
 								Required:            true,
-								Description:         "The action for this control.",
-								MarkdownDescription: "The action for this control.",
+								Description:         "Whether Device Bound Encryption is enabled.",
+								MarkdownDescription: "Whether Device Bound Encryption is enabled.",
 								Validators: []validator.String{
 									stringvalidator.OneOf(
 										"enable",
@@ -1573,8 +1573,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								ElementType:         types.StringType,
 								Optional:            true,
 								Computed:            true,
-								Description:         "Domains excluded from the chosen action.",
-								MarkdownDescription: "Domains excluded from the chosen action.",
+								Description:         "Domains excluded from the chosen action: when action is allow these domains are blocked, and when action is block these domains are allowed. Only when action is allow or block.",
+								MarkdownDescription: "Domains excluded from the chosen action: when action is allow these domains are blocked, and when action is block these domains are allowed. Only when action is allow or block.",
 								Validators: []validator.List{
 									listvalidator.SizeAtMost(500),
 									listvalidator.UniqueValues(),
@@ -2140,8 +2140,8 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Required:            true,
-				Description:         "Controls for security rules.",
-				MarkdownDescription: "Controls for security rules.",
+				Description:         "The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
+				MarkdownDescription: "The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
 			},
 			"description": schema.StringAttribute{
 				Optional:            true,
@@ -2252,7 +2252,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of private IP addresses for replacement.",
 								MarkdownDescription: "Full list of private IP addresses for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(2500),
 								},
 							},
 						},
@@ -2281,7 +2281,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of public IP addresses for replacement.",
 								MarkdownDescription: "Full list of public IP addresses for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(2500),
 								},
 							},
 						},
@@ -2310,7 +2310,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of user groups for replacement.",
 								MarkdownDescription: "Full list of user groups for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(6000),
 								},
 							},
 							"users": schema.SetAttribute{
@@ -2320,7 +2320,7 @@ func SecurityRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of users for replacement.",
 								MarkdownDescription: "Full list of users for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(6000),
 								},
 							},
 						},

@@ -141,6 +141,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - data.isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -160,6 +162,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - data.isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -179,6 +183,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - data.isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -198,6 +204,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - data.isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -217,6 +225,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -230,6 +240,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -243,6 +255,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -261,6 +275,8 @@ data_sources:
       method: GET
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -356,6 +372,8 @@ resources:
       method: DELETE
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -382,6 +400,8 @@ resources:
       method: DELETE
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -408,6 +428,8 @@ resources:
       method: DELETE
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion
@@ -439,6 +461,8 @@ resources:
       method: DELETE
     schema:
       ignores:
+        # Read-only marker of the tenant's default rule; not modelled yet.
+        - isBaseline
         - metadata
         - provider
         - configurationVersion

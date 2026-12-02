@@ -186,8 +186,14 @@ type BrowserIconControl struct {
 }
 
 type CompanyLogoControl struct {
-	CompanyLogoId *string `json:"companyLogoId,omitempty" tfsdk:"company_logo_id"`
+	CompanyLogoId *string       `json:"companyLogoId,omitempty" tfsdk:"company_logo_id"`
+	Mode          string        `json:"mode" tfsdk:"mode"`
+	DarkModeLogo  *DarkModeLogo `json:"darkModeLogo,omitempty" tfsdk:"dark_mode_logo"`
+}
+
+type DarkModeLogo struct {
 	Mode          string  `json:"mode" tfsdk:"mode"`
+	CompanyLogoId *string `json:"companyLogoId,omitempty" tfsdk:"company_logo_id"`
 }
 
 type CompanyNameControl struct {

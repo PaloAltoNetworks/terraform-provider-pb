@@ -334,6 +334,28 @@ func CustomizationRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Company logo asset identifier. Set `companyLogoId` to the value returned by POST /assets/company-logo.",
 								MarkdownDescription: "Company logo asset identifier. Set `companyLogoId` to the value returned by POST /assets/company-logo.",
 							},
+							"dark_mode_logo": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"company_logo_id": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Dark mode logo asset identifier. Required when mode is uploadDarkLogo and not allowed otherwise. Set `companyLogoId` to the value returned by POST /assets/company-logo.",
+										MarkdownDescription: "Dark mode logo asset identifier. Required when mode is uploadDarkLogo and not allowed otherwise. Set `companyLogoId` to the value returned by POST /assets/company-logo.",
+									},
+									"mode": schema.StringAttribute{
+										Computed:            true,
+										Description:         "How the company logo appears in dark mode",
+										MarkdownDescription: "How the company logo appears in dark mode",
+									},
+								},
+								CustomType: DarkModeLogoType{
+									ObjectType: types.ObjectType{
+										AttrTypes: DarkModeLogoValue{}.AttributeTypes(ctx),
+									},
+								},
+								Computed:            true,
+								Description:         "How the logo appears when the browser is in dark mode. Only applicable when mode is setCompanyLogo. When omitted on PATCH, the stored dark mode setting is kept. When null, resets to useDefaultLogo and discards any uploaded dark logo. Available only for tenants with the dark mode logo feature enabled: otherwise it is left out of responses and a write that sets it is rejected with 403.",
+								MarkdownDescription: "How the logo appears when the browser is in dark mode. Only applicable when mode is setCompanyLogo. When omitted on PATCH, the stored dark mode setting is kept. When null, resets to useDefaultLogo and discards any uploaded dark logo. Available only for tenants with the dark mode logo feature enabled: otherwise it is left out of responses and a write that sets it is rejected with 403.",
+							},
 							"mode": schema.StringAttribute{
 								Computed:            true,
 								Description:         "Whether a company logo is configured",
@@ -1595,8 +1617,8 @@ func CustomizationRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												},
 												"web_app_icon_id": schema.StringAttribute{
 													Computed:            true,
-													Description:         "Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.",
-													MarkdownDescription: "Icon asset identifier returned by POST /oas-mtls/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.",
+													Description:         "Icon asset identifier returned by POST /seb-api/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.",
+													MarkdownDescription: "Icon asset identifier returned by POST /seb-api/v1/assets/web-app-icon. The backend hosts the icon and derives the hash Chrome requires. Mutually exclusive with iconUrl/iconHash.",
 												},
 											},
 											CustomType: WebAppIconType{
@@ -1636,8 +1658,8 @@ func CustomizationRuleDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "Controls for customization rules.",
-				MarkdownDescription: "Controls for customization rules.",
+				Description:         "The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
+				MarkdownDescription: "The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
 			},
 			"description": schema.StringAttribute{
 				Computed:            true,
@@ -11066,6 +11088,24 @@ func (t CompanyLogoType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`company_logo_id expected to be basetypes.StringValue, was: %T`, companyLogoIdAttribute))
 	}
 
+	darkModeLogoAttribute, ok := attributes["dark_mode_logo"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`dark_mode_logo is missing from object`)
+
+		return nil, diags
+	}
+
+	darkModeLogoVal, ok := darkModeLogoAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`dark_mode_logo expected to be basetypes.ObjectValue, was: %T`, darkModeLogoAttribute))
+	}
+
 	modeAttribute, ok := attributes["mode"]
 
 	if !ok {
@@ -11090,6 +11130,7 @@ func (t CompanyLogoType) ValueFromObject(ctx context.Context, in basetypes.Objec
 
 	return CompanyLogoValue{
 		CompanyLogoId: companyLogoIdVal,
+		DarkModeLogo:  darkModeLogoVal,
 		Mode:          modeVal,
 		state:         attr.ValueStateKnown,
 	}, diags
@@ -11176,6 +11217,24 @@ func NewCompanyLogoValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`company_logo_id expected to be basetypes.StringValue, was: %T`, companyLogoIdAttribute))
 	}
 
+	darkModeLogoAttribute, ok := attributes["dark_mode_logo"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`dark_mode_logo is missing from object`)
+
+		return NewCompanyLogoValueUnknown(), diags
+	}
+
+	darkModeLogoVal, ok := darkModeLogoAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`dark_mode_logo expected to be basetypes.ObjectValue, was: %T`, darkModeLogoAttribute))
+	}
+
 	modeAttribute, ok := attributes["mode"]
 
 	if !ok {
@@ -11200,6 +11259,7 @@ func NewCompanyLogoValue(attributeTypes map[string]attr.Type, attributes map[str
 
 	return CompanyLogoValue{
 		CompanyLogoId: companyLogoIdVal,
+		DarkModeLogo:  darkModeLogoVal,
 		Mode:          modeVal,
 		state:         attr.ValueStateKnown,
 	}, diags
@@ -11274,11 +11334,434 @@ var _ basetypes.ObjectValuable = CompanyLogoValue{}
 
 type CompanyLogoValue struct {
 	CompanyLogoId basetypes.StringValue `tfsdk:"company_logo_id"`
+	DarkModeLogo  basetypes.ObjectValue `tfsdk:"dark_mode_logo"`
 	Mode          basetypes.StringValue `tfsdk:"mode"`
 	state         attr.ValueState
 }
 
 func (v CompanyLogoValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["company_logo_id"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["dark_mode_logo"] = basetypes.ObjectType{
+		AttrTypes: DarkModeLogoValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.CompanyLogoId.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["company_logo_id"] = val
+
+		val, err = v.DarkModeLogo.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["dark_mode_logo"] = val
+
+		val, err = v.Mode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["mode"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v CompanyLogoValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v CompanyLogoValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v CompanyLogoValue) String() string {
+	return "CompanyLogoValue"
+}
+
+func (v CompanyLogoValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var darkModeLogo basetypes.ObjectValue
+
+	if v.DarkModeLogo.IsNull() {
+		darkModeLogo = types.ObjectNull(
+			DarkModeLogoValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.DarkModeLogo.IsUnknown() {
+		darkModeLogo = types.ObjectUnknown(
+			DarkModeLogoValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.DarkModeLogo.IsNull() && !v.DarkModeLogo.IsUnknown() {
+		darkModeLogo = types.ObjectValueMust(
+			DarkModeLogoValue{}.AttributeTypes(ctx),
+			v.DarkModeLogo.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"company_logo_id": basetypes.StringType{},
+		"dark_mode_logo": basetypes.ObjectType{
+			AttrTypes: DarkModeLogoValue{}.AttributeTypes(ctx),
+		},
+		"mode": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"company_logo_id": v.CompanyLogoId,
+			"dark_mode_logo":  darkModeLogo,
+			"mode":            v.Mode,
+		})
+
+	return objVal, diags
+}
+
+func (v CompanyLogoValue) Equal(o attr.Value) bool {
+	other, ok := o.(CompanyLogoValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.CompanyLogoId.Equal(other.CompanyLogoId) {
+		return false
+	}
+
+	if !v.DarkModeLogo.Equal(other.DarkModeLogo) {
+		return false
+	}
+
+	if !v.Mode.Equal(other.Mode) {
+		return false
+	}
+
+	return true
+}
+
+func (v CompanyLogoValue) Type(ctx context.Context) attr.Type {
+	return CompanyLogoType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v CompanyLogoValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"company_logo_id": basetypes.StringType{},
+		"dark_mode_logo": basetypes.ObjectType{
+			AttrTypes: DarkModeLogoValue{}.AttributeTypes(ctx),
+		},
+		"mode": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = DarkModeLogoType{}
+
+type DarkModeLogoType struct {
+	basetypes.ObjectType
+}
+
+func (t DarkModeLogoType) Equal(o attr.Type) bool {
+	other, ok := o.(DarkModeLogoType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t DarkModeLogoType) String() string {
+	return "DarkModeLogoType"
+}
+
+func (t DarkModeLogoType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	companyLogoIdAttribute, ok := attributes["company_logo_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`company_logo_id is missing from object`)
+
+		return nil, diags
+	}
+
+	companyLogoIdVal, ok := companyLogoIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`company_logo_id expected to be basetypes.StringValue, was: %T`, companyLogoIdAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return nil, diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return DarkModeLogoValue{
+		CompanyLogoId: companyLogoIdVal,
+		Mode:          modeVal,
+		state:         attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDarkModeLogoValueNull() DarkModeLogoValue {
+	return DarkModeLogoValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewDarkModeLogoValueUnknown() DarkModeLogoValue {
+	return DarkModeLogoValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewDarkModeLogoValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (DarkModeLogoValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing DarkModeLogoValue Attribute Value",
+				"While creating a DarkModeLogoValue value, a missing attribute value was detected. "+
+					"A DarkModeLogoValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DarkModeLogoValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid DarkModeLogoValue Attribute Type",
+				"While creating a DarkModeLogoValue value, an invalid attribute value was detected. "+
+					"A DarkModeLogoValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("DarkModeLogoValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("DarkModeLogoValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra DarkModeLogoValue Attribute Value",
+				"While creating a DarkModeLogoValue value, an extra attribute value was detected. "+
+					"A DarkModeLogoValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra DarkModeLogoValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewDarkModeLogoValueUnknown(), diags
+	}
+
+	companyLogoIdAttribute, ok := attributes["company_logo_id"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`company_logo_id is missing from object`)
+
+		return NewDarkModeLogoValueUnknown(), diags
+	}
+
+	companyLogoIdVal, ok := companyLogoIdAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`company_logo_id expected to be basetypes.StringValue, was: %T`, companyLogoIdAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return NewDarkModeLogoValueUnknown(), diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewDarkModeLogoValueUnknown(), diags
+	}
+
+	return DarkModeLogoValue{
+		CompanyLogoId: companyLogoIdVal,
+		Mode:          modeVal,
+		state:         attr.ValueStateKnown,
+	}, diags
+}
+
+func NewDarkModeLogoValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) DarkModeLogoValue {
+	object, diags := NewDarkModeLogoValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewDarkModeLogoValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t DarkModeLogoType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewDarkModeLogoValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewDarkModeLogoValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewDarkModeLogoValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewDarkModeLogoValueMust(DarkModeLogoValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t DarkModeLogoType) ValueType(ctx context.Context) attr.Value {
+	return DarkModeLogoValue{}
+}
+
+var _ basetypes.ObjectValuable = DarkModeLogoValue{}
+
+type DarkModeLogoValue struct {
+	CompanyLogoId basetypes.StringValue `tfsdk:"company_logo_id"`
+	Mode          basetypes.StringValue `tfsdk:"mode"`
+	state         attr.ValueState
+}
+
+func (v DarkModeLogoValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -11323,19 +11806,19 @@ func (v CompanyLogoValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	}
 }
 
-func (v CompanyLogoValue) IsNull() bool {
+func (v DarkModeLogoValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v CompanyLogoValue) IsUnknown() bool {
+func (v DarkModeLogoValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v CompanyLogoValue) String() string {
-	return "CompanyLogoValue"
+func (v DarkModeLogoValue) String() string {
+	return "DarkModeLogoValue"
 }
 
-func (v CompanyLogoValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v DarkModeLogoValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -11361,8 +11844,8 @@ func (v CompanyLogoValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 	return objVal, diags
 }
 
-func (v CompanyLogoValue) Equal(o attr.Value) bool {
-	other, ok := o.(CompanyLogoValue)
+func (v DarkModeLogoValue) Equal(o attr.Value) bool {
+	other, ok := o.(DarkModeLogoValue)
 
 	if !ok {
 		return false
@@ -11387,15 +11870,15 @@ func (v CompanyLogoValue) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v CompanyLogoValue) Type(ctx context.Context) attr.Type {
-	return CompanyLogoType{
+func (v DarkModeLogoValue) Type(ctx context.Context) attr.Type {
+	return DarkModeLogoType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v CompanyLogoValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v DarkModeLogoValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"company_logo_id": basetypes.StringType{},
 		"mode":            basetypes.StringType{},

@@ -16,8 +16,10 @@ func PrivateApplicationResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"category": schema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Catalog category of the application. Use JSON null or omit the property for no category.",
+				MarkdownDescription: "Catalog category of the application. Use JSON null or omit the property for no category.",
 			},
 			"cidrs": schema.ListAttribute{
 				ElementType:         types.StringType,

@@ -16,8 +16,10 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"category": schema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Catalog category of the application. Use JSON null or omit the property for no category.",
+				MarkdownDescription: "Catalog category of the application. Use JSON null or omit the property for no category.",
 			},
 			"classification": schema.StringAttribute{
 				Optional:            true,
@@ -41,6 +43,12 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.UTF8LengthAtMost(2500),
 				},
+			},
+			"icon_id": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to create the application without a custom icon.",
+				MarkdownDescription: "Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to create the application without a custom icon.",
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -73,6 +81,7 @@ type CustomApplicationModel struct {
 	Category       types.String `tfsdk:"category"`
 	Classification types.String `tfsdk:"classification"`
 	Description    types.String `tfsdk:"description"`
+	IconId         types.String `tfsdk:"icon_id"`
 	Id             types.String `tfsdk:"id"`
 	Name           types.String `tfsdk:"name"`
 	Urls           types.List   `tfsdk:"urls"`

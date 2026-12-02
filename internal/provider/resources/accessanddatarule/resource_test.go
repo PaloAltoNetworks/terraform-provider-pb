@@ -722,6 +722,91 @@ func TestAccAccessAndDataRule_novemberSpec(t *testing.T) {
 	})
 }
 
+// The attributes added with the December 2026 spec, set, changed and imported.
+func TestAccAccessAndDataRule_decemberSpec(t *testing.T) {
+	name := acctest.RandName()
+
+	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
+		return resource.TestStep{
+			Config:            configRule(name, body),
+			ConfigStateChecks: checks,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+			},
+		}
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			step(`
+  access = {
+    action                       = "redirect"
+    enforce_redirect             = { url = "https://example.com/go", redirect_mode = "notifyAndRedirect" }
+    enforce_redirect_dialog_text = { title = "Redirecting" }
+  }
+  data_controls = {
+    live_page_scanning = { action = "enable", clipboard_protection = { active = false } }
+    prompt_injection_protection = {
+      action                = "enable"
+      security_profile_name = "tf-acc-test-profile"
+      block_on_scan_error   = true
+    }
+    file_protection = {
+      file_download = {
+        action                = "block"
+        file_mip_label_filter = { operator = "in", labels = ["Confidential", "Legal"] }
+      }
+    }
+  }
+`,
+				check("access.enforce_redirect.redirect_mode", knownvalue.StringExact("notifyAndRedirect")),
+				// The server returns the matching auto_redirect alongside redirect_mode.
+				check("access.enforce_redirect.auto_redirect", knownvalue.Bool(true)),
+				check("data_controls.live_page_scanning.clipboard_protection.active", knownvalue.Bool(false)),
+				check("data_controls.prompt_injection_protection.security_profile_name",
+					knownvalue.StringExact("tf-acc-test-profile")),
+				check("data_controls.prompt_injection_protection.block_on_scan_error", knownvalue.Bool(true)),
+				check("data_controls.file_protection.file_download.file_mip_label_filter.labels",
+					knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.StringExact("Confidential"),
+						knownvalue.StringExact("Legal"),
+					})),
+			),
+			step(`
+  access = {
+    action                       = "redirect"
+    enforce_redirect             = { url = "https://example.com/go", redirect_mode = "askUserToConfirm" }
+    enforce_redirect_dialog_text = { title = "Redirecting" }
+  }
+  data_controls = {
+    live_page_scanning = { action = "enable" }
+    file_protection = {
+      file_upload = {
+        action                = "block"
+        file_mip_label_filter = { operator = "notIn", labels = ["Public"] }
+      }
+    }
+  }
+`,
+				check("access.enforce_redirect.redirect_mode", knownvalue.StringExact("askUserToConfirm")),
+				check("access.enforce_redirect.auto_redirect", knownvalue.Bool(false)),
+				check("data_controls.prompt_injection_protection", knownvalue.Null()),
+				check("data_controls.file_protection.file_download", knownvalue.Null()),
+				check("data_controls.file_protection.file_upload.file_mip_label_filter.operator",
+					knownvalue.StringExact("notIn")),
+			),
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 // All four controls; the update drops three.
 func TestAccAccessAndDataRule_loginControls(t *testing.T) {
 	name := acctest.RandName()

@@ -5,6 +5,7 @@ package resource_device_group
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -38,6 +39,7 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 													"Brave",
 													"Chrome",
 													"Edge",
+													"Firefox",
 													"Opera",
 													"Dia",
 													"Comet",
@@ -47,6 +49,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"min_version": schema.StringAttribute{
 											Optional: true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(32),
+											},
 										},
 									},
 									CustomType: BrandsType{
@@ -58,6 +63,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Browser brand and version requirements",
 								MarkdownDescription: "Browser brand and version requirements",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(16),
+								},
 							},
 							"enabled": schema.BoolAttribute{
 								Required: true,
@@ -109,15 +117,27 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"cn": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(128),
+													},
 												},
 												"l": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(128),
+													},
 												},
 												"o": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(128),
+													},
 												},
 												"ou": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(128),
+													},
 												},
 											},
 											CustomType: DnType{
@@ -129,9 +149,15 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 										},
 										"raw": schema.StringAttribute{
 											Required: true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(8192),
+											},
 										},
 										"serial_number": schema.StringAttribute{
 											Required: true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(128),
+											},
 										},
 									},
 									CustomType: IssuerCertificatesType{
@@ -143,6 +169,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "List of trusted issuer certificates to validate against",
 								MarkdownDescription: "List of trusted issuer certificates to validate against",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(50),
+								},
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -156,8 +185,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Description:         "Check if the device's client certificate is signed by the provided issuer certificate",
-						MarkdownDescription: "Check if the device's client certificate is signed by the provided issuer certificate",
+						Description:         "Check if the device has a client certificate signed by the provided issuer certificates. The match operator sets whether all or at least one must match.",
+						MarkdownDescription: "Check if the device has a client certificate signed by the provided issuer certificates. The match operator sets whether all or at least one must match.",
 					},
 					"cs_zta_score": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -224,6 +253,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "CrowdStrike customer IDs to validate",
 								MarkdownDescription: "CrowdStrike customer IDs to validate",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(50),
+								},
 							},
 							"enabled": schema.BoolAttribute{
 								Required: true,
@@ -275,6 +307,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 										"domains": schema.ListAttribute{
 											ElementType: types.StringType,
 											Optional:    true,
+											Validators: []validator.List{
+												listvalidator.SizeAtMost(100),
+											},
 										},
 										"name": schema.StringAttribute{
 											Required:            true,
@@ -299,6 +334,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Device management system configurations",
 								MarkdownDescription: "Device management system configurations",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(8),
+								},
 							},
 						},
 						CustomType: DeviceManagementType{
@@ -345,6 +383,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Optional:            true,
 											Description:         "Optional list of specific device models from this manufacturer",
 											MarkdownDescription: "Optional list of specific device models from this manufacturer",
+											Validators: []validator.List{
+												listvalidator.SizeAtMost(100),
+											},
 										},
 									},
 									CustomType: SelectedVendorsType{
@@ -356,6 +397,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "List of device manufacturers with optional specific models to check for",
 								MarkdownDescription: "List of device manufacturers with optional specific models to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(32),
+								},
 							},
 						},
 						CustomType: DeviceManufacturerType{
@@ -382,6 +426,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "List of device types to check for",
 								MarkdownDescription: "List of device types to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(7),
+								},
 							},
 						},
 						CustomType: DeviceTypeType{
@@ -417,6 +464,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Selected disk encryption vendors to check for",
 								MarkdownDescription: "Selected disk encryption vendors to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(99),
+								},
 							},
 						},
 						CustomType: DiskEncryptionType{
@@ -469,6 +519,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Selected endpoint protection vendors to check for",
 								MarkdownDescription: "Selected endpoint protection vendors to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(267),
+								},
 							},
 						},
 						CustomType: EndpointProtectionType{
@@ -492,11 +545,17 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Required:            true,
 											Description:         "Full path to the file on macOS",
 											MarkdownDescription: "Full path to the file on macOS",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(512),
+											},
 										},
 										"team_identifier": schema.StringAttribute{
 											Optional:            true,
 											Description:         "Apple Team Identifier to validate the file signature",
 											MarkdownDescription: "Apple Team Identifier to validate the file signature",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(16),
+											},
 										},
 									},
 									CustomType: MacOsType{
@@ -508,6 +567,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "macOS file paths to check for existence",
 								MarkdownDescription: "macOS file paths to check for existence",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(100),
+								},
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -521,11 +583,17 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Optional:            true,
 											Description:         "Certificate thumbprint to validate the file signature",
 											MarkdownDescription: "Certificate thumbprint to validate the file signature",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(64),
+											},
 										},
 										"path": schema.StringAttribute{
 											Required:            true,
 											Description:         "Full path to the file on Windows",
 											MarkdownDescription: "Full path to the file on Windows",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(512),
+											},
 										},
 									},
 									CustomType: WinType{
@@ -537,6 +605,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Windows file paths to check for existence",
 								MarkdownDescription: "Windows file paths to check for existence",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(100),
+								},
 							},
 						},
 						CustomType: FileExistenceType{
@@ -545,8 +616,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Description:         "Check if the device has all of the specified files present",
-						MarkdownDescription: "Check if the device has all of the specified files present",
+						Description:         "Check if the device has the specified files present. The match operator for each operating system sets whether all or at least one must be present.",
+						MarkdownDescription: "Check if the device has the specified files present. The match operator for each operating system sets whether all or at least one must be present.",
 					},
 					"firewall": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -572,6 +643,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Selected firewall vendors to check for",
 								MarkdownDescription: "Selected firewall vendors to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(123),
+								},
 							},
 						},
 						CustomType: FirewallType{
@@ -613,6 +687,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 									Attributes: map[string]schema.Attribute{
 										"configuration_value": schema.StringAttribute{
 											Optional: true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(256),
+											},
 										},
 										"name": schema.StringAttribute{
 											Required: true,
@@ -634,6 +711,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Mobile device management system configurations",
 								MarkdownDescription: "Mobile device management system configurations",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(10),
+								},
 							},
 						},
 						CustomType: MobileDeviceManagementType{
@@ -655,6 +735,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "List of mobile device manufacturers to check for",
 								MarkdownDescription: "List of mobile device manufacturers to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(30),
+								},
 							},
 						},
 						CustomType: MobileDeviceManufacturersType{
@@ -676,6 +759,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "List of mobile device types to check for",
 								MarkdownDescription: "List of mobile device types to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(3),
+								},
 							},
 						},
 						CustomType: MobileDeviceTypeType{
@@ -705,9 +791,15 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												},
 												"min_security_patch": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 												"version": schema.StringAttribute{
 													Required: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 											},
 											CustomType: OsType{
@@ -717,6 +809,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										Required: true,
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(50),
+										},
 									},
 								},
 								CustomType: AndroidType{
@@ -745,9 +840,15 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												},
 												"min_security_patch": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 												"version": schema.StringAttribute{
 													Required: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 											},
 											CustomType: Os_Type{
@@ -757,6 +858,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										Required: true,
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(50),
+										},
 									},
 								},
 								CustomType: IosType{
@@ -905,6 +1009,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 													Optional:            true,
 													Description:         "Minimum Linux version (e.g., \"20.04\" for Ubuntu, \"33\" for Fedora)",
 													MarkdownDescription: "Minimum Linux version (e.g., \"20.04\" for Ubuntu, \"33\" for Fedora)",
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 											},
 											CustomType: VersionsType{
@@ -916,6 +1023,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 										Optional:            true,
 										Description:         "List of specific Linux distributions and versions to check for",
 										MarkdownDescription: "List of specific Linux distributions and versions to check for",
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(50),
+										},
 									},
 								},
 								CustomType: LinuxType{
@@ -940,9 +1050,15 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												},
 												"major": schema.StringAttribute{
 													Required: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 												"min_minor_version": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 											},
 											CustomType: Versions_Type{
@@ -952,6 +1068,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										Optional: true,
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(50),
+										},
 									},
 								},
 								CustomType: MacOs_Type{
@@ -979,15 +1098,24 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												"editions": schema.ListAttribute{
 													ElementType: types.StringType,
 													Optional:    true,
+													Validators: []validator.List{
+														listvalidator.SizeAtMost(5),
+													},
 												},
 												"enabled": schema.BoolAttribute{
 													Required: true,
 												},
 												"major": schema.StringAttribute{
 													Required: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 												"min_build_number": schema.StringAttribute{
 													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.UTF8LengthAtMost(32),
+													},
 												},
 											},
 											CustomType: Versions__Type{
@@ -997,6 +1125,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											},
 										},
 										Optional: true,
+										Validators: []validator.List{
+											listvalidator.SizeAtMost(50),
+										},
 									},
 								},
 								CustomType: WindowsType{
@@ -1051,15 +1182,24 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 									Attributes: map[string]schema.Attribute{
 										"path": schema.StringAttribute{
 											Required: true,
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(512),
+											},
 										},
 										"values": schema.ListNestedAttribute{
 											NestedObject: schema.NestedAttributeObject{
 												Attributes: map[string]schema.Attribute{
 													"data": schema.StringAttribute{
 														Optional: true,
+														Validators: []validator.String{
+															stringvalidator.UTF8LengthAtMost(1024),
+														},
 													},
 													"name": schema.StringAttribute{
 														Required: true,
+														Validators: []validator.String{
+															stringvalidator.UTF8LengthAtMost(255),
+														},
 													},
 													"type": schema.StringAttribute{
 														Optional:            true,
@@ -1084,6 +1224,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 												},
 											},
 											Optional: true,
+											Validators: []validator.List{
+												listvalidator.SizeAtMost(50),
+											},
 										},
 									},
 									CustomType: RegKeysType{
@@ -1095,6 +1238,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Registry key configurations to validate",
 								MarkdownDescription: "Registry key configurations to validate",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(100),
+								},
 							},
 						},
 						CustomType: RegistryType{
@@ -1103,8 +1249,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Description:         "Check if the device has all of the specified registry key configurations (Windows only)",
-						MarkdownDescription: "Check if the device has all of the specified registry key configurations (Windows only)",
+						Description:         "Check if the device has the specified registry key configurations (Windows only). The match operator sets whether all or at least one must match.",
+						MarkdownDescription: "Check if the device has the specified registry key configurations (Windows only). The match operator sets whether all or at least one must match.",
 					},
 					"remote_connection": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1138,11 +1284,17 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Required:            true,
 											Description:         "Process name or path on macOS",
 											MarkdownDescription: "Process name or path on macOS",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(512),
+											},
 										},
 										"team_identifier": schema.StringAttribute{
 											Optional:            true,
 											Description:         "Apple Team Identifier to validate the process signature",
 											MarkdownDescription: "Apple Team Identifier to validate the process signature",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(16),
+											},
 										},
 									},
 									CustomType: MacOs__Type{
@@ -1154,6 +1306,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "macOS process requirements to check for",
 								MarkdownDescription: "macOS process requirements to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(100),
+								},
 							},
 							"negate": schema.BoolAttribute{
 								Optional: true,
@@ -1167,11 +1322,17 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 											Optional:            true,
 											Description:         "Certificate thumbprint to validate the process signature",
 											MarkdownDescription: "Certificate thumbprint to validate the process signature",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(64),
+											},
 										},
 										"name": schema.StringAttribute{
 											Required:            true,
 											Description:         "Process name or path on Windows",
 											MarkdownDescription: "Process name or path on Windows",
+											Validators: []validator.String{
+												stringvalidator.UTF8LengthAtMost(512),
+											},
 										},
 									},
 									CustomType: Win_Type{
@@ -1183,6 +1344,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "Windows process requirements to check for",
 								MarkdownDescription: "Windows process requirements to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(100),
+								},
 							},
 						},
 						CustomType: RunningProcessesType{
@@ -1191,8 +1355,8 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Optional:            true,
-						Description:         "Check if the device has all of the specified processes running",
-						MarkdownDescription: "Check if the device has all of the specified processes running",
+						Description:         "Check if the device has the specified processes running. The match operator for each operating system sets whether all or at least one must be running.",
+						MarkdownDescription: "Check if the device has the specified processes running. The match operator for each operating system sets whether all or at least one must be running.",
 					},
 					"screen_lock": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1233,6 +1397,9 @@ func DeviceGroupResourceSchema(ctx context.Context) schema.Schema {
 								Optional:            true,
 								Description:         "List of device serial numbers to check for",
 								MarkdownDescription: "List of device serial numbers to check for",
+								Validators: []validator.List{
+									listvalidator.SizeAtMost(5000),
+								},
 							},
 						},
 						CustomType: SerialNumberType{

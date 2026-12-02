@@ -325,8 +325,9 @@ type AccessDialogTextExternalLink struct {
 }
 
 type EnforceRedirect struct {
-	URL          string `json:"url" tfsdk:"url"`
-	AutoRedirect *bool  `json:"autoRedirect,omitempty" tfsdk:"auto_redirect"`
+	URL          string  `json:"url" tfsdk:"url"`
+	RedirectMode *string `json:"redirectMode,omitempty" tfsdk:"redirect_mode"`
+	AutoRedirect *bool   `json:"autoRedirect,omitempty" tfsdk:"auto_redirect"`
 }
 
 type OpenInPrismaBrowser struct {
@@ -347,23 +348,24 @@ type WebpageFrame struct {
 }
 
 type DataControls struct {
-	DeveloperToolsOnWebPages *AllowBlockControl              `json:"developerToolsOnWebPages,omitempty" tfsdk:"developer_tools_on_web_pages"`
-	Camera                   *AllowBlockControl              `json:"camera,omitempty" tfsdk:"camera"`
-	Microphone               *AllowBlockControl              `json:"microphone,omitempty" tfsdk:"microphone"`
-	Screenshot               *ScreenshotControl              `json:"screenshot,omitempty" tfsdk:"screenshot"`
-	WebUserInteraction       *WebUserInteractionControl      `json:"webUserInteraction,omitempty" tfsdk:"web_user_interaction"`
-	ReadOnlyWebpage          *FormSubmissionControl          `json:"readOnlyWebpage,omitempty" tfsdk:"read_only_webpage"`
-	LivePageScanning         *LivePageScanningControl        `json:"livePageScanning,omitempty" tfsdk:"live_page_scanning"`
-	WebpageWatermarking      *WatermarkControl               `json:"webpageWatermarking,omitempty" tfsdk:"webpage_watermarking"`
-	Clipboard                *ClipboardControl               `json:"clipboard,omitempty" tfsdk:"clipboard"`
-	TypingGuard              *SanitizingContentControl       `json:"typingGuard,omitempty" tfsdk:"typing_guard"`
-	MaliciousFileProtection  *MaliciousFileProtectionControl `json:"maliciousFileProtection,omitempty" tfsdk:"malicious_file_protection"`
-	WebpageDataMasking       *WebpageDataMaskingControl      `json:"webpageDataMasking,omitempty" tfsdk:"webpage_data_masking"`
-	GenAIPrompt              *GenAIPromptControl             `json:"genAIPrompt,omitempty" tfsdk:"gen_aiprompt"`
-	Print                    *PrintControl                   `json:"print,omitempty" tfsdk:"print"`
-	FileProtection           *FileProtectionControl          `json:"fileProtection,omitempty" tfsdk:"file_protection"`
-	CustomHttpHeader         *CustomHttpHeaderControl        `json:"customHttpHeader,omitempty" tfsdk:"custom_http_header"`
-	UserAgent                *UserAgentControl               `json:"userAgent,omitempty" tfsdk:"user_agent"`
+	DeveloperToolsOnWebPages  *AllowBlockControl                `json:"developerToolsOnWebPages,omitempty" tfsdk:"developer_tools_on_web_pages"`
+	Camera                    *AllowBlockControl                `json:"camera,omitempty" tfsdk:"camera"`
+	Microphone                *AllowBlockControl                `json:"microphone,omitempty" tfsdk:"microphone"`
+	Screenshot                *ScreenshotControl                `json:"screenshot,omitempty" tfsdk:"screenshot"`
+	WebUserInteraction        *WebUserInteractionControl        `json:"webUserInteraction,omitempty" tfsdk:"web_user_interaction"`
+	ReadOnlyWebpage           *FormSubmissionControl            `json:"readOnlyWebpage,omitempty" tfsdk:"read_only_webpage"`
+	LivePageScanning          *LivePageScanningControl          `json:"livePageScanning,omitempty" tfsdk:"live_page_scanning"`
+	WebpageWatermarking       *WatermarkControl                 `json:"webpageWatermarking,omitempty" tfsdk:"webpage_watermarking"`
+	Clipboard                 *ClipboardControl                 `json:"clipboard,omitempty" tfsdk:"clipboard"`
+	TypingGuard               *SanitizingContentControl         `json:"typingGuard,omitempty" tfsdk:"typing_guard"`
+	MaliciousFileProtection   *MaliciousFileProtectionControl   `json:"maliciousFileProtection,omitempty" tfsdk:"malicious_file_protection"`
+	PromptInjectionProtection *PromptInjectionProtectionControl `json:"promptInjectionProtection,omitempty" tfsdk:"prompt_injection_protection"`
+	WebpageDataMasking        *WebpageDataMaskingControl        `json:"webpageDataMasking,omitempty" tfsdk:"webpage_data_masking"`
+	GenAIPrompt               *GenAIPromptControl               `json:"genAIPrompt,omitempty" tfsdk:"gen_aiprompt"`
+	Print                     *PrintControl                     `json:"print,omitempty" tfsdk:"print"`
+	FileProtection            *FileProtectionControl            `json:"fileProtection,omitempty" tfsdk:"file_protection"`
+	CustomHttpHeader          *CustomHttpHeaderControl          `json:"customHttpHeader,omitempty" tfsdk:"custom_http_header"`
+	UserAgent                 *UserAgentControl                 `json:"userAgent,omitempty" tfsdk:"user_agent"`
 }
 
 type CustomHttpHeaderControl struct {
@@ -423,8 +425,13 @@ type CustomDialogTextExternalLink struct {
 }
 
 type LivePageScanningControl struct {
-	Action           string            `json:"action" tfsdk:"action"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
+	Action              string               `json:"action" tfsdk:"action"`
+	CustomDialogText    *CustomDialogText    `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
+	ClipboardProtection *ClipboardProtection `json:"clipboardProtection,omitempty" tfsdk:"clipboard_protection"`
+}
+
+type ClipboardProtection struct {
+	Active bool `json:"active" tfsdk:"active"`
 }
 
 type WatermarkControl struct {
@@ -474,6 +481,13 @@ type MaliciousFileProtectionControl struct {
 	CustomDialogText          *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
+type PromptInjectionProtectionControl struct {
+	Action              string            `json:"action" tfsdk:"action"`
+	SecurityProfileName *string           `json:"securityProfileName,omitempty" tfsdk:"security_profile_name"`
+	BlockOnScanError    *bool             `json:"blockOnScanError,omitempty" tfsdk:"block_on_scan_error"`
+	CustomDialogText    *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
+}
+
 type WebpageDataMaskingControl struct {
 	Action                string      `json:"action" tfsdk:"action"`
 	MaskType              *string     `json:"maskType,omitempty" tfsdk:"mask_type"`
@@ -501,14 +515,15 @@ type FileProtectionControl struct {
 // filters are present and never returns "any". The field stays here because
 // the write path still sends it — see generator_config.yml.
 type FileDownloadControl struct {
-	Action               string            `json:"action" tfsdk:"action"`
-	CloudStorageProvider *string           `json:"cloudStorageProvider,omitempty" tfsdk:"cloud_storage_provider"`
-	ApplyOn              *string           `json:"applyOn,omitempty" tfsdk:"-"`
-	FileTypeFilter       *FileTypeFilter   `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
-	FileSizeLimit        *FileSizeLimit    `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
-	FileSha256Filter     *FileSha256Filter `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
-	BeforeDownload       *BeforeFileAction `json:"beforeDownload,omitempty" tfsdk:"before_download"`
-	CustomDialogText     *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
+	Action               string              `json:"action" tfsdk:"action"`
+	CloudStorageProvider *string             `json:"cloudStorageProvider,omitempty" tfsdk:"cloud_storage_provider"`
+	ApplyOn              *string             `json:"applyOn,omitempty" tfsdk:"-"`
+	FileTypeFilter       *FileTypeFilter     `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
+	FileSizeLimit        *FileSizeLimit      `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
+	FileSha256Filter     *FileSha256Filter   `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
+	FileMipLabelFilter   *FileMipLabelFilter `json:"fileMipLabelFilter,omitempty" tfsdk:"file_mip_label_filter"`
+	BeforeDownload       *BeforeFileAction   `json:"beforeDownload,omitempty" tfsdk:"before_download"`
+	CustomDialogText     *CustomDialogText   `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type FileTypeFilter struct {
@@ -528,19 +543,25 @@ type FileSha256Filter struct {
 	Hashes   []string `json:"hashes,omitempty" tfsdk:"hashes"`
 }
 
+type FileMipLabelFilter struct {
+	Operator string   `json:"operator" tfsdk:"operator"`
+	Labels   []string `json:"labels,omitempty" tfsdk:"labels"`
+}
+
 type BeforeFileAction struct {
 	UserPrompt  *UserPrompt `json:"userPrompt,omitempty" tfsdk:"user_prompt"`
 	MfaRequired *bool       `json:"mfaRequired,omitempty" tfsdk:"mfa_required"`
 }
 
 type FileUploadControl struct {
-	Action           string            `json:"action" tfsdk:"action"`
-	ApplyOn          *string           `json:"applyOn,omitempty" tfsdk:"-"`
-	FileTypeFilter   *FileTypeFilter   `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
-	FileSizeLimit    *FileSizeLimit    `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
-	FileSha256Filter *FileSha256Filter `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
-	BeforeUpload     *BeforeFileAction `json:"beforeUpload,omitempty" tfsdk:"before_upload"`
-	CustomDialogText *CustomDialogText `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
+	Action             string              `json:"action" tfsdk:"action"`
+	ApplyOn            *string             `json:"applyOn,omitempty" tfsdk:"-"`
+	FileTypeFilter     *FileTypeFilter     `json:"fileTypeFilter,omitempty" tfsdk:"file_type_filter"`
+	FileSizeLimit      *FileSizeLimit      `json:"fileSizeLimit,omitempty" tfsdk:"file_size_limit"`
+	FileSha256Filter   *FileSha256Filter   `json:"fileSha256Filter,omitempty" tfsdk:"file_sha256filter"`
+	FileMipLabelFilter *FileMipLabelFilter `json:"fileMipLabelFilter,omitempty" tfsdk:"file_mip_label_filter"`
+	BeforeUpload       *BeforeFileAction   `json:"beforeUpload,omitempty" tfsdk:"before_upload"`
+	CustomDialogText   *CustomDialogText   `json:"customDialogText,omitempty" tfsdk:"custom_dialog_text"`
 }
 
 type LoginControls struct {

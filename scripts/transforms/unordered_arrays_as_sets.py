@@ -32,9 +32,10 @@ import sys
 # schema -> why it is unordered
 UNORDERED = {
     "PulidArray": "a collection of unique pulids; order carries no meaning",
+    "PulidArrayLarge": "a collection of unique pulids; order carries no meaning",
     "IPArray": "a collection of unique IP addresses or CIDRs",
     "CountryCodeArray": "a collection of unique country codes",
-    "WebClassifications": "a collection of unique URL categories; the server reads them back in storage order",
+    "WebClassificationInputs": "a collection of unique URL categories; the server reads them back in storage order",
 }
 
 

@@ -53,6 +53,7 @@ func Schema(ctx context.Context) schema.Schema {
 		"controls.browser_icon.browser_icon_id",
 
 		"controls.company_logo.company_logo_id",
+		"controls.company_logo.dark_mode_logo.company_logo_id",
 
 		"controls.company_name.name",
 

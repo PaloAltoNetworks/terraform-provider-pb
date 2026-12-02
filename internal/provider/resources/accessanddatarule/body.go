@@ -124,13 +124,13 @@ func setFileProtectionApplyOn(protection *FileProtectionControl) {
 	specific := "specific"
 
 	if download := protection.FileDownload; download != nil {
-		if download.FileTypeFilter != nil || download.FileSizeLimit != nil || download.FileSha256Filter != nil {
+		if download.FileTypeFilter != nil || download.FileSizeLimit != nil || download.FileSha256Filter != nil || download.FileMipLabelFilter != nil {
 			download.ApplyOn = &specific
 		}
 	}
 
 	if upload := protection.FileUpload; upload != nil {
-		if upload.FileTypeFilter != nil || upload.FileSizeLimit != nil || upload.FileSha256Filter != nil {
+		if upload.FileTypeFilter != nil || upload.FileSizeLimit != nil || upload.FileSha256Filter != nil || upload.FileMipLabelFilter != nil {
 			upload.ApplyOn = &specific
 		}
 	}
