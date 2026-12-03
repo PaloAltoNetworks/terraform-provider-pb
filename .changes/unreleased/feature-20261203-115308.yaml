@@ -1,0 +1,3 @@
+kind: feature
+body: Add the `pb_catalog_app` and `pb_catalog_apps` data sources to look up Prisma Browser catalog applications by id or name (TW-51915).
+time: 2026-12-03T11:53:08.421276+02:00

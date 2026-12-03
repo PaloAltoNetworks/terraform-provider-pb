@@ -277,6 +277,45 @@ data_sources:
         - dlp.profile
         - dlp.bypassProfileValidation
 
+  # Catalog applications are read-only. split_application_types.py synthesizes
+  # these literal paths from the shared /v1/applications/type/{type} surface.
+  catalog_app:
+    read:
+      path: /v1/applications/type/catalog/{id}
+      method: GET
+    schema:
+      ignores:
+        - configurationVersion
+        - metadata
+        - provider
+        # type is fixed by the path.
+        - type
+
+  catalog_apps:
+    read:
+      path: /v1/applications/type/catalog
+      method: GET
+    schema:
+      ignores:
+        - configurationVersion
+        - metadata
+        - provider
+        # Pagination mechanics. The data source walks every page of the name search.
+        - cursor
+        - limit
+        - pageInfo
+        - includeTotalCount
+        - sort
+        - order
+        - url
+        - tagId
+        - tagName
+        - classification
+        # Always sent as true, so catalog_attributes is populated.
+        - includeCatalogAttributes
+        - data.type
+        - data.metadata
+
 resources:
   user_group:
     create:
