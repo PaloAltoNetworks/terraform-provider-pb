@@ -12,6 +12,9 @@ with Terraform, change it, and delete it. Nothing here touches your existing pol
 
 A custom application is a named set of URL patterns, for example everything under `wiki.example.com`.
 
+Note: every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
+until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
+
 ## Prerequisites
 
 - Terraform 1.5.
@@ -104,9 +107,6 @@ terraform apply
 ```
 
 Type `yes` when asked. Open the custom applications page in the Prisma Browser console: `getting-started-wiki` is there.
-
-Note: every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
-until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
 
 ## 4. Change it
 
