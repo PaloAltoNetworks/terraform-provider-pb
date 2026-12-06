@@ -23,7 +23,7 @@ New to the provider? Start with [Getting started, part 1](getting-started-part-1
 
 ## Prerequisites
 
-- Terraform 1.5 or later
+- Terraform 1.5.
 - A service account with read access to the tenant's policy: its client ID, client secret and the tenant's TSG ID.
 
 ## 1. Configure the provider
