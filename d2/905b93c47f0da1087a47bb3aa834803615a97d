@@ -1,0 +1,21 @@
+docs/guides/import-your-existing-configuration.md
+  s_10740a1f878af6::t_22e39a979dfeb5 26
+templates/guides/import-your-existing-configuration.md.tmpl
+  s_10740a1f878af6::t_592b99624cc975 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "d2905b93c47f0da1087a47bb3aa834803615a97d",
+  "prompts": {},
+  "sessions": {
+    "s_10740a1f878af6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "118cc3e4-1b01-424a-bbed-ebb127fc7e09",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
