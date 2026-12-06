@@ -950,6 +950,11 @@ func TestAccAccessAndDataRule_promptInjectionProtection(t *testing.T) {
       action                = "enable"
       security_profile_name = "tf-acc-test-profile"
       block_on_scan_error   = true
+      custom_dialog_text = {
+        title         = "Blocked"
+        description   = "Content was blocked"
+        external_link = { label = "More", url = "https://example.com/help" }
+      }
     }
   }
 `),
@@ -957,6 +962,61 @@ func TestAccAccessAndDataRule_promptInjectionProtection(t *testing.T) {
 					check("data_controls.prompt_injection_protection.security_profile_name",
 						knownvalue.StringExact("tf-acc-test-profile")),
 					check("data_controls.prompt_injection_protection.block_on_scan_error", knownvalue.Bool(true)),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.description",
+						knownvalue.StringExact("Content was blocked")),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.external_link.label",
+						knownvalue.StringExact("More")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// custom_dialog_text, and then only its description and external_link, removed.
+				Config: configRule(name, `
+  data_controls = {
+    prompt_injection_protection = {
+      action                = "enable"
+      security_profile_name = "tf-acc-test-profile"
+      custom_dialog_text    = { title = "Blocked" }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection.custom_dialog_text.title",
+						knownvalue.StringExact("Blocked")),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.description", knownvalue.Null()),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.external_link", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    prompt_injection_protection = {
+      action                = "enable"
+      security_profile_name = "tf-acc-test-profile"
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection.custom_dialog_text", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// A disabled control needs no profile.
+				Config: configRule(name, `
+  data_controls = {
+    prompt_injection_protection = { action = "disable" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection.security_profile_name", knownvalue.Null()),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -1030,6 +1090,154 @@ func TestAccAccessAndDataRule_fileMipLabelFilter(t *testing.T) {
 					check("data_controls.file_protection.file_download", knownvalue.Null()),
 					check("data_controls.file_protection.file_upload.file_mip_label_filter.operator",
 						knownvalue.StringExact("notIn")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_upload = {
+        action                = "block"
+        file_sha256filter     = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        file_mip_label_filter = { operator = "in", labels = ["Public"] }
+      }
+      file_download = {
+        action                = "block"
+        file_sha256filter     = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        file_mip_label_filter = { operator = "in", labels = ["Public"] }
+      }
+    }
+  }
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// The MIP filter removed from both directions, the parents and another filter kept.
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_upload = {
+        action            = "block"
+        file_sha256filter = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+      }
+      file_download = {
+        action            = "block"
+        file_sha256filter = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_upload.file_mip_label_filter", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.file_mip_label_filter", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// Every optional file_download field set, then removed one by one with the block kept; then file_upload removed.
+func TestAccAccessAndDataRule_fileDownloadAndUpload(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_download = {
+        action            = "block"
+        file_type_filter  = { operator = "in", predefined_types = ["archives"] }
+        file_size_limit   = { operator = "greaterThan", value = 10, unit = "MB" }
+        file_sha256filter = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        custom_dialog_text = {
+          title         = "Blocked"
+          description   = "Download blocked"
+          external_link = { label = "More", url = "https://example.com/help" }
+        }
+      }
+      file_upload = {
+        action = "block"
+        custom_dialog_text = {
+          title         = "Blocked"
+          description   = "Upload blocked"
+          external_link = { label = "More", url = "https://example.com/help" }
+        }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download.file_type_filter.operator", knownvalue.StringExact("in")),
+					check("data_controls.file_protection.file_download.file_size_limit.value", knownvalue.Int64Exact(10)),
+					check("data_controls.file_protection.file_download.custom_dialog_text.description",
+						knownvalue.StringExact("Download blocked")),
+					check("data_controls.file_protection.file_upload.custom_dialog_text.description",
+						knownvalue.StringExact("Upload blocked")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// Two filters and the dialog's description and external_link removed, file_upload kept with only a title.
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_download = {
+        action             = "block"
+        file_sha256filter  = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        custom_dialog_text = { title = "Blocked" }
+      }
+      file_upload = {
+        action             = "block"
+        custom_dialog_text = { title = "Blocked" }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download.file_type_filter", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.file_size_limit", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.custom_dialog_text.description", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.custom_dialog_text.external_link", knownvalue.Null()),
+					check("data_controls.file_protection.file_upload.custom_dialog_text.description", knownvalue.Null()),
+					check("data_controls.file_protection.file_upload.custom_dialog_text.external_link", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// The dialog and the last filter removed, then file_upload as a whole.
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_download = { action = "allow" }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download.file_sha256filter", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.custom_dialog_text", knownvalue.Null()),
+					check("data_controls.file_protection.file_upload", knownvalue.Null()),
 				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
