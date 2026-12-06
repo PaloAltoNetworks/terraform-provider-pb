@@ -1,27 +1,22 @@
 ---
-page_title: "Getting started: bring an existing tenant under Terraform"
+page_title: "Getting started"
 subcategory: ""
 description: |-
-  Export a tenant's current policy as Terraform import blocks, generate the matching configuration, and import it into Terraform state.
+  Install the provider and create, change and destroy your first object, a custom application.
 ---
 
-# Getting started: bring an existing tenant under Terraform
+# Getting started
 
-Most tenants already have a policy configured in the Prisma Browser console. Rather than writing
-that configuration by hand, you can export it from the API as Terraform `import` blocks, let
-Terraform generate the matching `resource` blocks, and then import everything into state. After
-that, Terraform manages the policy and every change goes through `terraform plan` and `terraform apply`.
+This guide takes about ten minutes. You will configure the provider, create a custom application
+with Terraform, change it, and delete it. Nothing here touches your existing policy.
 
-The export covers:
-
-- policy rules: `pb_sign_in_rule`, `pb_security_rule`, `pb_access_and_data_rule`, `pb_customization_rule`
-- policy sections: `pb_sign_in_section`, `pb_security_section`, `pb_access_and_data_section`, `pb_customization_section`
-- rule and section order: one `pb_policy_positions` per policy type
+A custom application is a named set of URL patterns, for example everything under `wiki.example.com`.
+It is a good first object because it has no ordering and no priority, and it needs only two attributes.
 
 ## Prerequisites
 
-- Terraform 1.5 or later
-- A service account with read access to the tenant's policy: its client ID, client secret and the tenant's TSG ID.
+- Terraform 1.5 or later (1.14 or later to publish the draft from Terraform).
+- A service account that can write to the tenant: its client ID, client secret and the tenant's TSG ID.
 
 ## 1. Configure the provider
 
@@ -50,164 +45,71 @@ export PB_TSG_ID="<tsg id>"
 
 Then run `terraform init`.
 
-## 2. Export the policy as import blocks
+## 2. Describe a custom application
 
-Get an access token, then call the export endpoint and save the response as `import.tf`.
-
-Note: the export endpoint is not in the public Prisma Browser API reference yet. It was added
-for this provider, and its path and output may change before the provider's first stable release.
-
-```shell
-TOKEN=$(curl -s -u "$PB_CLIENT_ID:$PB_CLIENT_SECRET" \
-  -d grant_type=client_credentials -d scope="tsg_id:$PB_TSG_ID" \
-  https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token | jq -r .access_token)
-
-curl -s -f -H "Authorization: Bearer $TOKEN" \
-  "https://api.sase.paloaltonetworks.com/seb-api/v1/policy/export?includeBaselineRules=false" \
-  -o import.tf
-```
-
-Always pass `includeBaselineRules=false`. Every policy type has a baseline rule: the tenant's built-in
-default rule that sits at the bottom of the policy and cannot be deleted or moved. It should stay out of
-Terraform, and leaving it out of the export keeps it out of the generated configuration.
-
-`import.tf` holds one block per object, addressing a provider resource by the object's ID:
+Add this to `main.tf`:
 
 ```terraform
-# Engineering sign-in rules
-import {
-  to = pb_sign_in_section.engineering_sign_in_rules
-  id = "0SR01M757FTH0XDXVS9BT1MFH05H4"
-}
-
-# sign-in positions
-import {
-  to = pb_policy_positions.sign_in_positions
-  id = "sign-in"
+resource "pb_custom_application" "wiki" {
+  name = "getting-started-wiki"
+  urls = ["*://wiki.example.com/*"]
 }
 ```
 
-Other query parameters:
+Write each URL in the form the server stores: a `*`, `http` or `https` scheme, lowercase, no `www.`,
+and no query string or fragment. Terraform rejects any other form at plan time.
 
-- `configurationVersion`: `draft` (the default) or `active`. The draft is the configuration Terraform
-  writes to, so export it unless you have a reason not to.
-- `resourceType`: export a single resource type, for example `resourceType=pb_security_rule`. Use this when
-  the full export fails with `RESPONSE_TOO_LARGE` (over 10 MB), and concatenate the files.
-
-## 3. Generate the configuration
-
-```shell
-terraform plan -generate-config-out=generated.tf
-```
-
-For every import block, Terraform reads the object through the provider and writes a matching
-`resource` block into `generated.tf`. Attributes that are not set on the object are written as `null`.
-You can remove those lines; it makes no difference to the plan.
-
-For a sign-in policy with a rule `Block contractors` at the top, then a section
-`Engineering sign-in rules` holding the rule `Allow engineers`, `generated.tf` looks like this
-(the `Allow engineers` rule block is left out; it has the same shape as the first one):
-
-```terraform
-# __generated__ by Terraform
-# Please review these resources and move them into your main configuration files.
-
-# __generated__ by Terraform from "0RL01M7P6YGH40PDWF5AEZD36S82C"
-resource "pb_sign_in_rule" "block_contractors" {
-  action      = "block"
-  description = null
-  mode        = "active"
-  name        = "Block contractors"
-  scope = {
-    device_groups = {
-      device_groups = []
-      is_any        = true
-    }
-    locations = {
-      is_any    = true
-      locations = []
-    }
-    private_ips = {
-      is_any      = true
-      private_ips = []
-    }
-    public_ips = {
-      is_any     = true
-      public_ips = []
-    }
-    users = {
-      is_any      = true
-      user_groups = []
-      users       = []
-    }
-  }
-}
-
-# __generated__ by Terraform from "0SR01M757FTH0XDXVS9BT1MFH05H4"
-resource "pb_sign_in_section" "engineering_sign_in_rules" {
-  items = [
-    {
-      id   = "0RL01M7NSMN6681A2W3EV4GTZZQ64"
-      name = "Allow engineers"
-    },
-  ]
-  name = "Engineering sign-in rules"
-}
-
-# __generated__ by Terraform from "sign-in"
-resource "pb_policy_positions" "sign_in_positions" {
-  items = [
-    {
-      id   = "0RL01M7P6YGH40PDWF5AEZD36S82C"
-      name = "Block contractors"
-      type = "rule"
-    },
-    {
-      id   = "0SR01M757FTH0XDXVS9BT1MFH05H4"
-      name = "Engineering sign-in rules"
-      type = "section"
-    },
-  ]
-  policy_type = "sign-in"
-}
-```
-
-The generated `items` hold literal ids. Replacing them with references, for example
-`id = pb_sign_in_rule.block_contractors.id` and `name = pb_sign_in_rule.block_contractors.name`,
-lets Terraform create and delete rules before it applies the order, and keeps each `name` in step
-with the rule it labels.
-
-Terraform only writes `generated.tf` when the file does not exist yet. If the plan reports errors in the
-generated configuration, fix them in `generated.tf` and run `terraform plan` again, without the flag.
-
-## 4. Review the plan
+## 3. Create it
 
 ```shell
 terraform plan
 ```
 
-The plan must show only imports:
+The plan lists the application Terraform will create and ends with:
 
 ```
-Plan: 16 to import, 0 to add, 0 to change, 0 to destroy.
+Plan: 1 to add, 0 to change, 0 to destroy.
 ```
 
-If it shows changes, `generated.tf` does not match the tenant, and applying would change the tenant.
-Fix the configuration until the plan shows imports only.
-
-## 5. Import into state
+Nothing has been created yet. Apply it:
 
 ```shell
 terraform apply
 ```
 
-The apply records every object in Terraform state. It does not change anything on the tenant.
-Afterwards `terraform plan` reports `No changes`, and you can:
+Type `yes` when asked. Open the custom applications page in the Prisma Browser console: `getting-started-wiki` is there.
 
-- delete `import.tf`; import blocks are only needed once
-- move the resources out of `generated.tf` into files organized the way you like
+## 4. Change it
+
+Add a second URL and a description:
+
+```terraform
+resource "pb_custom_application" "wiki" {
+  name        = "getting-started-wiki"
+  description = "My first Terraform-managed application"
+  urls = [
+    "*://wiki.example.com/*",
+    "https://static.example.com/wiki/*",
+  ]
+}
+```
+
+Run `terraform apply` again. The plan shows `1 to change`, and only the two edited attributes differ.
+Refresh the console page to see the change.
+
+Terraform now owns this application: an edit made in the console is reverted by the next `terraform apply`.
+
+## 5. Delete it
+
+```shell
+terraform destroy
+```
+
+The application is removed from the tenant.
 
 ## Next steps
 
-Every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
-until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
+- [Getting started, part 2](getting-started-part-2.md): manage a section and the rules inside it.
+- [Import a single object](import-a-single-object.md): bring something created in the console under Terraform.
+- Every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
+  until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
