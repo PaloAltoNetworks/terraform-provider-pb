@@ -18,8 +18,9 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.AccessAndDataRuleResourceSchema(ctx)
 
-	// The server never fills these in, so Computed would mean they can never be
-	// cleared. What it does fill in keeps Computed — see schema_test.go.
+	// The server never fills these in, or returns them only when sent, so Computed
+	// would mean they can never be cleared. What it does fill in keeps Computed —
+	// see schema_test.go.
 	core.Optional(&s,
 		"description",
 		"dlp",
@@ -32,10 +33,7 @@ func Schema(ctx context.Context) schema.Schema {
 		"access.enforce_redirect_dialog_text",
 		"access.open_in_prisma_browser",
 		"access.webpage_frame",
-	)
 
-	// Returned only when sent, so Computed would leave an omitted one unknown at apply.
-	core.Optional(&s,
 		"access.custom_dialog_text.description",
 		"access.custom_dialog_text.external_link",
 

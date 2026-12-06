@@ -60,8 +60,9 @@ func Schema(ctx context.Context) schema.Schema {
 	s.Attributes["classification"] = classification
 
 	// category: an application without one reads back null, and body.go sends
-	// null to clear it, so removing it from configuration clears it.
-	core.Optional(&s, "category")
+	// null to clear it, so removing it from configuration clears it. icon_id is
+	// never filled in by the server either.
+	core.Optional(&s, "category", "icon_id")
 
 	// The API rejects category = "" on every path.
 	category := stringAttribute(s, "category")
@@ -69,7 +70,6 @@ func Schema(ctx context.Context) schema.Schema {
 	s.Attributes["category"] = category
 
 	// icon_id can be set on create only: the PATCH body has no iconId.
-	core.Optional(&s, "icon_id")
 	iconID := stringAttribute(s, "icon_id")
 	iconID.PlanModifiers = append(iconID.PlanModifiers, stringplanmodifier.RequiresReplace())
 	// state.go reads "" as null, so icon_id = "" would contradict its plan after apply.

@@ -20,16 +20,14 @@ func Schema(ctx context.Context) schema.Schema {
 
 	// TODO: core.Optional for the other attributes that must be clearable.
 
-	// Under byDeviceType a null limit means "no limit for this device type".
-	// With Computed, removing the line keeps the old value in state, plans no
-	// change, and the limit stays on the server.
 	core.Optional(&s,
+		// Under byDeviceType a null limit means "no limit for this device type".
+		// With Computed, removing the line keeps the old value in state, plans no
+		// change, and the limit stays on the server.
 		"controls.concurrent_number_of_devices.max_desktop_devices",
 		"controls.concurrent_number_of_devices.max_mobile_devices",
-	)
 
-	// Returned only when sent, so Computed would leave an omitted one unknown at apply.
-	core.Optional(&s,
+		// Returned only when sent, so Computed would leave an omitted one unknown at apply.
 		"controls.allowed_or_blocked_extensions.risk_level",
 
 		"controls.allowed_printers.allowed_printers",
