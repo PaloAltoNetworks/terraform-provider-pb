@@ -31,15 +31,42 @@ terraform {
   }
 }
 
-provider "pb" {}
+provider "pb" {
+  client_id     = var.client_id
+  client_secret = var.client_secret
+  tsg_id        = var.tsg_id
+}
 ```
 
-The provider reads its credentials from environment variables, which keeps them out of the configuration:
+Declare the three variables in a `variables.tf`:
+
+```terraform
+variable "client_id" {
+  type = string
+}
+
+variable "client_secret" {
+  type      = string
+  sensitive = true
+}
+
+variable "tsg_id" {
+  type = string
+}
+```
+
+Set their values in a `terraform.tfvars`, which Terraform reads automatically:
+
+```terraform
+client_id     = "<client id>"
+client_secret = "<client secret>"
+tsg_id        = "<tsg id>"
+```
+
+`terraform.tfvars` holds a secret. If the folder is a git repository, keep the file out of it:
 
 ```shell
-export PB_CLIENT_ID="<client id>"
-export PB_CLIENT_SECRET="<client secret>"
-export PB_TSG_ID="<tsg id>"
+echo "terraform.tfvars" >> .gitignore
 ```
 
 Then run `terraform init`.
