@@ -14,7 +14,7 @@ A custom application is a named set of URL patterns, for example everything unde
 
 ## Prerequisites
 
-- Terraform 1.5 or later (1.14 or later to publish the draft from Terraform).
+- Terraform 1.5.
 - A service account that can write to the tenant: its client ID, client secret and the tenant's TSG ID.
 
 ## 1. Configure the provider
