@@ -105,6 +105,9 @@ terraform apply
 
 Type `yes` when asked. Open the custom applications page in the Prisma Browser console: `getting-started-wiki` is there.
 
+Note: every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
+until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
+
 ## 4. Change it
 
 Add a second URL and a description:
@@ -137,5 +140,3 @@ The application is removed from the tenant.
 
 - [Getting started, part 2: a section with rules](getting-started-part-2.md): manage a section and the rules inside it.
 - [Import a single object](import-a-single-object.md): bring something created in the console under Terraform.
-- Every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
-  until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
