@@ -1,0 +1,21 @@
+docs/guides/import-a-single-object.md
+  s_10740a1f878af6::t_8b3ab1ef13414c 32,51,69,73
+templates/guides/import-a-single-object.md.tmpl
+  s_10740a1f878af6::t_4f6615d2e96da4 32,51,69,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "af03ea4c72c5cc6825cdf0c7bd0e0ed12ab017bf",
+  "prompts": {},
+  "sessions": {
+    "s_10740a1f878af6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "118cc3e4-1b01-424a-bbed-ebb127fc7e09",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
