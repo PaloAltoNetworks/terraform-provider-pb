@@ -11,7 +11,6 @@ This guide takes about ten minutes. You will configure the provider, create a cu
 with Terraform, change it, and delete it. Nothing here touches your existing policy.
 
 A custom application is a named set of URL patterns, for example everything under `wiki.example.com`.
-It is a good first object because it has no ordering and no priority, and it needs only two attributes.
 
 ## Prerequisites
 
