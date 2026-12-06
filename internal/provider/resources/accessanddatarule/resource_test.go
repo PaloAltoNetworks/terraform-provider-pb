@@ -626,27 +626,19 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 	})
 }
 
-// The attributes added with the November 2026 spec, set, changed and imported.
-// dlp is left out: it needs an Enterprise DLP profile that exists in the tenant.
-func TestAccAccessAndDataRule_novemberSpec(t *testing.T) {
-	name := acctest.RandName()
+// dlp has no acceptance test: it needs an Enterprise DLP profile that exists in the tenant.
 
-	step := func(body string, checks ...statecheck.StateCheck) resource.TestStep {
-		return resource.TestStep{
-			Config:            configRule(name, body),
-			ConfigStateChecks: checks,
-			ConfigPlanChecks: resource.ConfigPlanChecks{
-				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
-			},
-		}
-	}
+// openai and per-app domains, then openai dropped and a second app added.
+func TestAccAccessAndDataRule_tenantConditions(t *testing.T) {
+	name := acctest.RandName()
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
-			step(`
+			{
+				Config: configRule(name, `
   applications = {
     saas               = { access_mode = "any" }
     private            = { access_mode = "none" }
@@ -658,36 +650,24 @@ func TestAccAccessAndDataRule_novemberSpec(t *testing.T) {
       apps   = { zoom = { domains = ["corp.example"] } }
     }
   }
-  data_controls = {
-    custom_http_header = { mode = "custom", custom_header_name = "X-Corp", custom_header_value = "one" }
-    user_agent         = { mode = "custom", additional_component = "Corp/1.0" }
-    web_user_interaction = {
-      action    = "enable"
-      selectors = [{ name = "pay", selector = "#pay", action = "mask" }]
-    }
-  }
-`,
-				check("applications.tenant_conditions.openai.plan_types",
-					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("team")})),
-				check("applications.tenant_conditions.openai.structures",
-					knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("workspace")})),
-				check("applications.tenant_conditions.apps", knownvalue.MapExact(map[string]knownvalue.Check{
-					"zoom": knownvalue.ObjectExact(map[string]knownvalue.Check{
-						"domains": knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("corp.example")}),
-					}),
-				})),
-				check("data_controls.custom_http_header.custom_header_name", knownvalue.StringExact("X-Corp")),
-				check("data_controls.custom_http_header.custom_header_value", knownvalue.StringExact("one")),
-				check("data_controls.user_agent.additional_component", knownvalue.StringExact("Corp/1.0")),
-				check("data_controls.web_user_interaction.selectors", knownvalue.ListExact([]knownvalue.Check{
-					knownvalue.ObjectExact(map[string]knownvalue.Check{
-						"name":     knownvalue.StringExact("pay"),
-						"selector": knownvalue.StringExact("#pay"),
-						"action":   knownvalue.StringExact("mask"),
-					}),
-				})),
-			),
-			step(`
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("applications.tenant_conditions.openai.plan_types",
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("team")})),
+					check("applications.tenant_conditions.openai.structures",
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("workspace")})),
+					check("applications.tenant_conditions.apps", knownvalue.MapExact(map[string]knownvalue.Check{
+						"zoom": knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"domains": knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("corp.example")}),
+						}),
+					})),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
   applications = {
     saas               = { access_mode = "any" }
     private            = { access_mode = "none" }
@@ -701,18 +681,568 @@ func TestAccAccessAndDataRule_novemberSpec(t *testing.T) {
       }
     }
   }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("applications.tenant_conditions.openai", knownvalue.Null()),
+					check("applications.tenant_conditions.apps", knownvalue.MapSizeExact(2)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// A custom header, then mode default, which drops the name and value.
+func TestAccAccessAndDataRule_customHttpHeader(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    custom_http_header = { mode = "custom", custom_header_name = "X-Corp", custom_header_value = "one" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.custom_http_header.custom_header_name", knownvalue.StringExact("X-Corp")),
+					check("data_controls.custom_http_header.custom_header_value", knownvalue.StringExact("one")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
   data_controls = {
     custom_http_header = { mode = "default" }
-    user_agent         = { mode = "custom", additional_component = "Corp/2.0" }
   }
-`,
-				check("applications.tenant_conditions.openai", knownvalue.Null()),
-				check("applications.tenant_conditions.apps", knownvalue.MapSizeExact(2)),
-				check("data_controls.custom_http_header.mode", knownvalue.StringExact("default")),
-				check("data_controls.custom_http_header.custom_header_name", knownvalue.Null()),
-				check("data_controls.user_agent.additional_component", knownvalue.StringExact("Corp/2.0")),
-				check("data_controls.web_user_interaction", knownvalue.Null()),
-			),
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.custom_http_header.mode", knownvalue.StringExact("default")),
+					check("data_controls.custom_http_header.custom_header_name", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccAccessAndDataRule_userAgent(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    user_agent = { mode = "custom", additional_component = "Corp/1.0" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.user_agent.additional_component", knownvalue.StringExact("Corp/1.0")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    user_agent = { mode = "custom", additional_component = "Corp/2.0" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.user_agent.additional_component", knownvalue.StringExact("Corp/2.0")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// A selector with an action, then web_user_interaction removed.
+func TestAccAccessAndDataRule_webUserInteractionSelectorAction(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    web_user_interaction = {
+      action    = "enable"
+      selectors = [{ name = "pay", selector = "#pay", action = "mask" }]
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.web_user_interaction.selectors", knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectExact(map[string]knownvalue.Check{
+							"name":     knownvalue.StringExact("pay"),
+							"selector": knownvalue.StringExact("#pay"),
+							"action":   knownvalue.StringExact("mask"),
+						}),
+					})),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    camera = { action = "block" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.web_user_interaction", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccAccessAndDataRule_redirectMode(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  access = {
+    action                       = "redirect"
+    enforce_redirect             = { url = "https://example.com/go", redirect_mode = "notifyAndRedirect" }
+    enforce_redirect_dialog_text = { title = "Redirecting" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("access.enforce_redirect.redirect_mode", knownvalue.StringExact("notifyAndRedirect")),
+					// The server returns the matching auto_redirect alongside redirect_mode.
+					check("access.enforce_redirect.auto_redirect", knownvalue.Bool(true)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  access = {
+    action                       = "redirect"
+    enforce_redirect             = { url = "https://example.com/go", redirect_mode = "askUserToConfirm" }
+    enforce_redirect_dialog_text = { title = "Redirecting" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("access.enforce_redirect.redirect_mode", knownvalue.StringExact("askUserToConfirm")),
+					check("access.enforce_redirect.auto_redirect", knownvalue.Bool(false)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// clipboard_protection set, then removed with live_page_scanning kept.
+func TestAccAccessAndDataRule_clipboardProtection(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    live_page_scanning = { action = "enable", clipboard_protection = { active = false } }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.live_page_scanning.clipboard_protection.active", knownvalue.Bool(false)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    live_page_scanning = { action = "enable" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.live_page_scanning.clipboard_protection", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccAccessAndDataRule_promptInjectionProtection(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    prompt_injection_protection = {
+      action                = "enable"
+      security_profile_name = "tf-acc-test-profile"
+      block_on_scan_error   = true
+      custom_dialog_text = {
+        title         = "Blocked"
+        description   = "Content was blocked"
+        external_link = { label = "More", url = "https://example.com/help" }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection.security_profile_name",
+						knownvalue.StringExact("tf-acc-test-profile")),
+					check("data_controls.prompt_injection_protection.block_on_scan_error", knownvalue.Bool(true)),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.description",
+						knownvalue.StringExact("Content was blocked")),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.external_link.label",
+						knownvalue.StringExact("More")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// custom_dialog_text, and then only its description and external_link, removed.
+				Config: configRule(name, `
+  data_controls = {
+    prompt_injection_protection = {
+      action                = "enable"
+      security_profile_name = "tf-acc-test-profile"
+      custom_dialog_text    = { title = "Blocked" }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection.custom_dialog_text.title",
+						knownvalue.StringExact("Blocked")),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.description", knownvalue.Null()),
+					check("data_controls.prompt_injection_protection.custom_dialog_text.external_link", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    prompt_injection_protection = {
+      action                = "enable"
+      security_profile_name = "tf-acc-test-profile"
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection.custom_dialog_text", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// A disabled control needs no profile.
+				Config: configRule(name, `
+  data_controls = {
+    prompt_injection_protection = { action = "disable" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection.security_profile_name", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    live_page_scanning = { action = "enable" }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.prompt_injection_protection", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// A MIP label filter on download, then moved to upload.
+func TestAccAccessAndDataRule_fileMipLabelFilter(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_download = {
+        action                = "block"
+        file_mip_label_filter = { operator = "in", labels = ["Confidential", "Legal"] }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download.file_mip_label_filter.labels",
+						knownvalue.ListExact([]knownvalue.Check{
+							knownvalue.StringExact("Confidential"),
+							knownvalue.StringExact("Legal"),
+						})),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_upload = {
+        action                = "block"
+        file_mip_label_filter = { operator = "notIn", labels = ["Public"] }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download", knownvalue.Null()),
+					check("data_controls.file_protection.file_upload.file_mip_label_filter.operator",
+						knownvalue.StringExact("notIn")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_upload = {
+        action                = "block"
+        file_sha256filter     = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        file_mip_label_filter = { operator = "in", labels = ["Public"] }
+      }
+      file_download = {
+        action                = "block"
+        file_sha256filter     = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        file_mip_label_filter = { operator = "in", labels = ["Public"] }
+      }
+    }
+  }
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// The MIP filter removed from both directions, the parents and another filter kept.
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_upload = {
+        action            = "block"
+        file_sha256filter = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+      }
+      file_download = {
+        action            = "block"
+        file_sha256filter = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_upload.file_mip_label_filter", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.file_mip_label_filter", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_access_and_data_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// Every optional file_download field set, then removed one by one with the block kept; then file_upload removed.
+func TestAccAccessAndDataRule_fileDownloadAndUpload(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_download = {
+        action            = "block"
+        file_type_filter  = { operator = "in", predefined_types = ["archives"] }
+        file_size_limit   = { operator = "greaterThan", value = 10, unit = "MB" }
+        file_sha256filter = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        custom_dialog_text = {
+          title         = "Blocked"
+          description   = "Download blocked"
+          external_link = { label = "More", url = "https://example.com/help" }
+        }
+      }
+      file_upload = {
+        action = "block"
+        custom_dialog_text = {
+          title         = "Blocked"
+          description   = "Upload blocked"
+          external_link = { label = "More", url = "https://example.com/help" }
+        }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download.file_type_filter.operator", knownvalue.StringExact("in")),
+					check("data_controls.file_protection.file_download.file_size_limit.value", knownvalue.Int64Exact(10)),
+					check("data_controls.file_protection.file_download.custom_dialog_text.description",
+						knownvalue.StringExact("Download blocked")),
+					check("data_controls.file_protection.file_upload.custom_dialog_text.description",
+						knownvalue.StringExact("Upload blocked")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// Two filters and the dialog's description and external_link removed, file_upload kept with only a title.
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_download = {
+        action             = "block"
+        file_sha256filter  = { operator = "in", hashes = ["e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"] }
+        custom_dialog_text = { title = "Blocked" }
+      }
+      file_upload = {
+        action             = "block"
+        custom_dialog_text = { title = "Blocked" }
+      }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download.file_type_filter", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.file_size_limit", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.custom_dialog_text.description", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.custom_dialog_text.external_link", knownvalue.Null()),
+					check("data_controls.file_protection.file_upload.custom_dialog_text.description", knownvalue.Null()),
+					check("data_controls.file_protection.file_upload.custom_dialog_text.external_link", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				// The dialog and the last filter removed, then file_upload as a whole.
+				Config: configRule(name, `
+  data_controls = {
+    file_protection = {
+      file_download = { action = "allow" }
+    }
+  }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("data_controls.file_protection.file_download.file_sha256filter", knownvalue.Null()),
+					check("data_controls.file_protection.file_download.custom_dialog_text", knownvalue.Null()),
+					check("data_controls.file_protection.file_upload", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
 			{
 				ResourceName:      "pb_access_and_data_rule.test",
 				ImportState:       true,

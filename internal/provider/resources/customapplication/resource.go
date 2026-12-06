@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
@@ -23,7 +22,6 @@ var (
 	_ resource.Resource                = (*Resource)(nil)
 	_ resource.ResourceWithConfigure   = (*Resource)(nil)
 	_ resource.ResourceWithImportState = (*Resource)(nil)
-	_ resource.ResourceWithModifyPlan  = (*Resource)(nil)
 )
 
 func NewResource() resource.Resource { return &Resource{} }
@@ -118,7 +116,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
-	body := BodyFromPlan(ctx, plan, &resp.Diagnostics)
+	body := PatchBodyFromPlan(ctx, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -172,22 +170,3 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 // None: every attribute is read back. tags/tagIDs are not here because they are
 // not in the schema at all (ignored in generator_config.yml).
 func ImportIgnores() []string { return nil }
-
-// ModifyPlan runs the plan-time checks in plan.go. The scaffold's
-// hold-at-prior-value merges are gone: schema.go's overrides
-// (Default, UseStateForUnknown) already decide every unconfigured attribute.
-func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
-	// Nothing to compare against on create, and nothing to check on destroy.
-	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
-		return
-	}
-
-	var config, state types.String
-	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("category"), &config)...)
-	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("category"), &state)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	validateCategoryRemoval(config, state, &resp.Diagnostics)
-}

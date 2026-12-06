@@ -43,7 +43,7 @@ import sys
 
 SCHEMA = "AccessAndDataPostApplications"
 PATH = ("saas", "specific", "urls")
-CURRENT_REF = "UrlsInput"
+CURRENT_REF = "UrlsInputLarge"
 
 FLATTENED = {
     "type": "array",
@@ -79,6 +79,6 @@ if current.get("$ref", "").endswith("/" + CURRENT_REF):
     parent[leaf] = FLATTENED
     print(f"flattened {SCHEMA}.{'.'.join(PATH)} to a list of strings")
 else:
-    print(f"  WARN: {SCHEMA}.{'.'.join(PATH)} no longer refs {CURRENT_REF}; left alone")
+    sys.exit(f"ERROR: {SCHEMA}.{'.'.join(PATH)} no longer refs {CURRENT_REF}; the spec has changed shape")
 
 json.dump(spec, open(sys.argv[2], "w"))

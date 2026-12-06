@@ -143,7 +143,7 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of private IP addresses for replacement.",
 								MarkdownDescription: "Full list of private IP addresses for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(2500),
 								},
 							},
 						},
@@ -172,7 +172,7 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of public IP addresses for replacement.",
 								MarkdownDescription: "Full list of public IP addresses for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(2500),
 								},
 							},
 						},
@@ -201,7 +201,7 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of user groups for replacement.",
 								MarkdownDescription: "Full list of user groups for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(6000),
 								},
 							},
 							"users": schema.SetAttribute{
@@ -211,7 +211,7 @@ func SignInRuleResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Full list of users for replacement.",
 								MarkdownDescription: "Full list of users for replacement.",
 								Validators: []validator.Set{
-									setvalidator.SizeAtMost(1000),
+									setvalidator.SizeAtMost(6000),
 								},
 							},
 						},

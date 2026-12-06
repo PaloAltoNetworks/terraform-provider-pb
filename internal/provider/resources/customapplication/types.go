@@ -13,7 +13,7 @@ package customapplication
 // Pointers are the optional fields: the pointer keeps "not configured" distinct
 // from "set to the zero value".
 
-// Body is the POST/PATCH payload.
+// Body is the POST payload. The PATCH payload is PatchBody.
 //
 // Two fields are outside the schema (tfsdk:"-"):
 //   - Type is the oneOf discriminator the API requires in the body even though
@@ -29,7 +29,22 @@ type Body struct {
 	Name           string         `json:"name" tfsdk:"name"`
 	Description    *string        `json:"description,omitempty" tfsdk:"description"`
 	Classification *string        `json:"classification,omitempty" tfsdk:"classification"`
-	Category       *string        `json:"category,omitempty" tfsdk:"category"`
+	Category       *string        `json:"category" tfsdk:"category"`
+	IconId         *string        `json:"iconId,omitempty" tfsdk:"icon_id"`
+	UrlPatterns    []string       `json:"-" tfsdk:"urls"`
+	Urls           []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
+}
+
+// PatchBody is the PATCH payload: Body without IconId, which the PATCH schema
+// (CustomPatchApplicationInput) does not define. The icon is set on create only,
+// and schema.go replaces the application when icon_id changes. The other fields
+// are as in Body.
+type PatchBody struct {
+	Type           string         `json:"type" tfsdk:"-"`
+	Name           string         `json:"name" tfsdk:"name"`
+	Description    *string        `json:"description,omitempty" tfsdk:"description"`
+	Classification *string        `json:"classification,omitempty" tfsdk:"classification"`
+	Category       *string        `json:"category" tfsdk:"category"`
 	UrlPatterns    []string       `json:"-" tfsdk:"urls"`
 	Urls           []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
 }
@@ -41,10 +56,10 @@ type Body struct {
 // not supported.
 //
 // strict_mode true stops the server completing a partial url (with false,
-// `example.com` would be stored as `*://example.com/*`). It does not stop the
-// rest of the server's rewriting: surrounding whitespace is trimmed, the whole
-// url is lowercased (path included), a `www.` host is stored as plain, and a
-// query string or fragment is dropped (measured on staging, see README.md). A
+// `example.com` would be stored as `*://example.com/*`). It also makes the
+// server reject a url that is not normalized: surrounding whitespace, an
+// uppercase scheme or host, a `www.` host or a query string (measured on
+// staging, see README.md). A
 // url already in that form reads back exactly as written.
 //
 // The tfsdk tags are kept to match the access-and-data definition. Reflection
@@ -64,5 +79,6 @@ type Response struct {
 	Description    *string  `json:"description" tfsdk:"description"`
 	Classification *string  `json:"classification" tfsdk:"classification"`
 	Category       *string  `json:"category" tfsdk:"category"`
+	IconId         *string  `json:"iconId" tfsdk:"icon_id"`
 	Urls           []string `json:"urls" tfsdk:"urls"`
 }

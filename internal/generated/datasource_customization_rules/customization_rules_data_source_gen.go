@@ -81,8 +81,8 @@ func CustomizationRulesDataSourceSchema(ctx context.Context) schema.Schema {
 						},
 						"type": schema.StringAttribute{
 							Computed:            true,
-							Description:         "Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.",
-							MarkdownDescription: "Selects which of the following is set: id, position, name, section, description, mode, evaluationOrder.",
+							Description:         "Selects which of the following is set: id, position, name, section, description, mode, isBaseline, evaluationOrder.",
+							MarkdownDescription: "Selects which of the following is set: id, position, name, section, description, mode, isBaseline, evaluationOrder.",
 						},
 					},
 					CustomType: DataType{

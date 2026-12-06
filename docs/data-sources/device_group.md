@@ -32,7 +32,7 @@ data "pb_device_group" "example" {
 ### Read-Only
 
 - `attributes` (Attributes) (see [below for nested schema](#nestedatt--attributes))
-- `devices` (List of String) Device IDs in this group
+- `devices` (List of String) Device IDs in this group. Not size-bounded by the contract: a group with a very large device count returns a correspondingly large response.
 - `name` (String) Device group name
 - `platform` (String) Device group platform
 
@@ -43,14 +43,14 @@ Read-Only:
 
 - `browser_brand` (Attributes) Check if the device has specific browser brands and versions installed (see [below for nested schema](#nestedatt--attributes--browser_brand))
 - `browser_eol` (Attributes) Check if the device has browser versions that are end-of-life (see [below for nested schema](#nestedatt--attributes--browser_eol))
-- `client_certificate` (Attributes) Check if the device's client certificate is signed by the provided issuer certificate (see [below for nested schema](#nestedatt--attributes--client_certificate))
+- `client_certificate` (Attributes) Check if the device has a client certificate signed by the provided issuer certificates. The match operator sets whether all or at least one must match. (see [below for nested schema](#nestedatt--attributes--client_certificate))
 - `cs_zta_score` (Attributes) Check if the device meets minimum CrowdStrike Zero Trust Assessment score requirements. If multiple score types are provided (basicScore, overallScore, breakdownScores), the latest one will be used. (see [below for nested schema](#nestedatt--attributes--cs_zta_score))
 - `device_management` (Attributes) Check if the device is managed by specific device management systems (e.g., Microsoft Intune, Jamf, Active Directory) (see [below for nested schema](#nestedatt--attributes--device_management))
 - `device_manufacturer` (Attributes) Check if the device is from specific manufacturers (e.g., Dell, HP, Lenovo) (see [below for nested schema](#nestedatt--attributes--device_manufacturer))
 - `device_type` (Attributes) Check if the device matches specific device types (e.g., desktop, laptop, virtual machine) (see [below for nested schema](#nestedatt--attributes--device_type))
 - `disk_encryption` (Attributes) Check if the device has disk encryption software installed and running (see [below for nested schema](#nestedatt--attributes--disk_encryption))
 - `endpoint_protection` (Attributes) Check if the device has endpoint protection software installed and running (see [below for nested schema](#nestedatt--attributes--endpoint_protection))
-- `file_existence` (Attributes) Check if the device has all of the specified files present (see [below for nested schema](#nestedatt--attributes--file_existence))
+- `file_existence` (Attributes) Check if the device has the specified files present. The match operator for each operating system sets whether all or at least one must be present. (see [below for nested schema](#nestedatt--attributes--file_existence))
 - `firewall` (Attributes) Check if the device has firewall protection installed and running (see [below for nested schema](#nestedatt--attributes--firewall))
 - `location_services` (Attributes) Check if the device's location services can be accessed by Prisma Browser (see [below for nested schema](#nestedatt--attributes--location_services))
 - `mobile_device_management` (Attributes) Check if the mobile device is managed by specific mobile device management systems (see [below for nested schema](#nestedatt--attributes--mobile_device_management))
@@ -63,9 +63,9 @@ Read-Only:
 - `os_password` (Attributes) Check if the device has an OS authentication password configured with specific requirements (see [below for nested schema](#nestedatt--attributes--os_password))
 - `os_version` (Attributes) Check if the device is running a specific operating system version (see [below for nested schema](#nestedatt--attributes--os_version))
 - `privileged_process` (Attributes) Include only devices on which Prisma Browser is running with elevated/root permissions (see [below for nested schema](#nestedatt--attributes--privileged_process))
-- `registry` (Attributes) Check if the device has all of the specified registry key configurations (Windows only) (see [below for nested schema](#nestedatt--attributes--registry))
+- `registry` (Attributes) Check if the device has the specified registry key configurations (Windows only). The match operator sets whether all or at least one must match. (see [below for nested schema](#nestedatt--attributes--registry))
 - `remote_connection` (Attributes) Check if the device has an active remote connection (RDP, Citrix ICA, etc.) (see [below for nested schema](#nestedatt--attributes--remote_connection))
-- `running_processes` (Attributes) Check if the device has all of the specified processes running (see [below for nested schema](#nestedatt--attributes--running_processes))
+- `running_processes` (Attributes) Check if the device has the specified processes running. The match operator for each operating system sets whether all or at least one must be running. (see [below for nested schema](#nestedatt--attributes--running_processes))
 - `screen_lock` (Attributes) Check if the device has automatic screen lock enabled (see [below for nested schema](#nestedatt--attributes--screen_lock))
 - `serial_number` (Attributes) Check if the device's serial number is included in the provided list (see [below for nested schema](#nestedatt--attributes--serial_number))
 - `system_integrity` (Attributes) Check if the device has advanced system integrity protection enabled (see [below for nested schema](#nestedatt--attributes--system_integrity))

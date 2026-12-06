@@ -17,7 +17,7 @@ description: |-
 
 ### Required
 
-- `controls` (Attributes) Controls for security rules. (see [below for nested schema](#nestedatt--controls))
+- `controls` (Attributes) The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases. (see [below for nested schema](#nestedatt--controls))
 - `mode` (String) The mode of the rule. The 'monitor' mode is not supported for this rule type.
 - `name` (String) The name or title of the rule.
 
@@ -396,7 +396,7 @@ Required:
 
 Required:
 
-- `action` (String) The action for this control.
+- `action` (String) Whether Device Bound Encryption is enabled.
 
 
 <a id="nestedatt--controls--hide_sensitive_data_from_extensions"></a>
@@ -601,7 +601,7 @@ Required:
 
 Optional:
 
-- `excluded_domains` (List of String) Domains excluded from the chosen action.
+- `excluded_domains` (List of String) Domains excluded from the chosen action: when action is allow these domains are blocked, and when action is block these domains are allowed. Only when action is allow or block.
 
 
 <a id="nestedatt--controls--post_quantum_key_security"></a>

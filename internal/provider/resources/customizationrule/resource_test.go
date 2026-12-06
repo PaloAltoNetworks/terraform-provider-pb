@@ -656,29 +656,96 @@ resource "pb_customization_rule" "test" {
 `, name, userID)
 }
 
-// The controls and the setting added with the November 2026 spec, set, changed
-// and imported. eula is set disabled: enabling it needs an uploaded EULA asset.
-func TestAccCustomizationRule_novemberSpec(t *testing.T) {
+// eula is set disabled: enabling it needs an uploaded EULA asset. Then removed.
+func TestAccCustomizationRule_eula(t *testing.T) {
 	name := acctest.RandName()
-
-	step := func(controls string, checks ...statecheck.StateCheck) resource.TestStep {
-		return resource.TestStep{
-			Config:            configControls(name, controls),
-			ConfigStateChecks: checks,
-			ConfigPlanChecks: resource.ConfigPlanChecks{
-				PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
-			},
-		}
-	}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.PreCheck(t) },
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
 		CheckDestroy:             checkDestroy(t),
 		Steps: []resource.TestStep{
-			step(`
-    eula                  = { enabled = false }
+			{
+				Config: configControls(name, `
+    eula = { enabled = false }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.eula.enabled", knownvalue.Bool(false)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configControls(name, `
+    incognito = { action = "block" }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.eula", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_customization_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccCustomizationRule_networkErrorPopover(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configControls(name, `
     network_error_popover = { action = "enable" }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.network_error_popover.action", knownvalue.StringExact("enable")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configControls(name, `
+    network_error_popover = { action = "disable" }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.network_error_popover.action", knownvalue.StringExact("disable")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_customization_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// One web app, then an empty list.
+func TestAccCustomizationRule_webAppForceList(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configControls(name, `
     web_app_force_list = {
       web_apps = [{
         url                     = "https://app.example.com/"
@@ -691,38 +758,81 @@ func TestAccCustomizationRule_novemberSpec(t *testing.T) {
         }
       }]
     }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.web_app_force_list.web_apps", knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectPartial(map[string]knownvalue.Check{
+							"url":                     knownvalue.StringExact("https://app.example.com/"),
+							"launch_container":        knownvalue.StringExact("window"),
+							"create_desktop_shortcut": knownvalue.Bool(true),
+							"install_as_shortcut":     knownvalue.Bool(false),
+							"web_app_icon": knownvalue.ObjectPartial(map[string]knownvalue.Check{
+								"icon_url":        knownvalue.StringExact("https://app.example.com/icon.png"),
+								"web_app_icon_id": knownvalue.Null(),
+							}),
+						}),
+					})),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configControls(name, `
+    web_app_force_list = { web_apps = [] }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.web_app_force_list.web_apps", knownvalue.ListSizeExact(0)),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      "pb_customization_rule.test",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+// A message with push_message, then admin_messages removed.
+func TestAccCustomizationRule_adminMessagesPushMessage(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configControls(name, `
     admin_messages = {
       mode     = "enabled"
       messages = [{ title = "Hello", description = "Welcome", push_message = true }]
     }
-`,
-				check("controls.eula.enabled", knownvalue.Bool(false)),
-				check("controls.network_error_popover.action", knownvalue.StringExact("enable")),
-				check("controls.web_app_force_list.web_apps", knownvalue.ListExact([]knownvalue.Check{
-					knownvalue.ObjectPartial(map[string]knownvalue.Check{
-						"url":                     knownvalue.StringExact("https://app.example.com/"),
-						"launch_container":        knownvalue.StringExact("window"),
-						"create_desktop_shortcut": knownvalue.Bool(true),
-						"install_as_shortcut":     knownvalue.Bool(false),
-						"web_app_icon": knownvalue.ObjectPartial(map[string]knownvalue.Check{
-							"icon_url":        knownvalue.StringExact("https://app.example.com/icon.png"),
-							"web_app_icon_id": knownvalue.Null(),
-						}),
-					}),
-				})),
-				check("controls.admin_messages.messages", knownvalue.ListExact([]knownvalue.Check{
-					knownvalue.ObjectPartial(map[string]knownvalue.Check{"push_message": knownvalue.Bool(true)}),
-				})),
-			),
-			step(`
-    network_error_popover = { action = "disable" }
-    web_app_force_list    = { web_apps = [] }
-`,
-				check("controls.eula", knownvalue.Null()),
-				check("controls.network_error_popover.action", knownvalue.StringExact("disable")),
-				check("controls.web_app_force_list.web_apps", knownvalue.ListSizeExact(0)),
-				check("controls.admin_messages", knownvalue.Null()),
-			),
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.admin_messages.messages", knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.ObjectPartial(map[string]knownvalue.Check{"push_message": knownvalue.Bool(true)}),
+					})),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config: configControls(name, `
+    incognito = { action = "block" }
+`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					check("controls.admin_messages", knownvalue.Null()),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
 			{
 				ResourceName:      "pb_customization_rule.test",
 				ImportState:       true,

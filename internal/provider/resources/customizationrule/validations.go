@@ -450,6 +450,28 @@ func validateCompanyLogo(ctx context.Context, companyLogoObject basetypes.Object
 		diags.AddAttributeError(at.AtName("company_logo_id"), "Unused company_logo_id",
 			"company_logo.company_logo_id has no effect while mode = \"noCompanyLogo\".")
 	}
+
+	if companyLogo.DarkModeLogo.IsNull() || companyLogo.DarkModeLogo.IsUnknown() {
+		return
+	}
+	darkModeLogo, d := gen.NewDarkModeLogoValue(gen.DarkModeLogoValue{}.AttributeTypes(ctx), companyLogo.DarkModeLogo.Attributes())
+	diags.Append(d...)
+	if d.HasError() {
+		return
+	}
+	darkAt := at.AtName("dark_mode_logo")
+	darkMode := darkModeLogo.Mode
+	darkLogoID := darkModeLogo.CompanyLogoId
+
+	if darkMode.ValueString() == "uploadDarkLogo" && darkLogoID.IsNull() {
+		diags.AddAttributeError(darkAt.AtName("company_logo_id"), "Missing dark_mode_logo.company_logo_id",
+			"company_logo.dark_mode_logo.company_logo_id is required when mode = \"uploadDarkLogo\".")
+	}
+	if (darkMode.ValueString() == "invertDefaultLogo" || darkMode.ValueString() == "useDefaultLogo") &&
+		!darkLogoID.IsNull() && !darkLogoID.IsUnknown() {
+		diags.AddAttributeError(darkAt.AtName("company_logo_id"), "Unused dark_mode_logo.company_logo_id",
+			"company_logo.dark_mode_logo.company_logo_id is only allowed when mode = \"uploadDarkLogo\".")
+	}
 }
 
 func validateCompanyName(ctx context.Context, companyNameObject basetypes.ObjectValue, diags *diag.Diagnostics) {

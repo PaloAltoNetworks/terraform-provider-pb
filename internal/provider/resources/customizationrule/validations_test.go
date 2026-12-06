@@ -1105,6 +1105,36 @@ func TestValidateModeGatedControls(t *testing.T) {
 		"company_logo noCompanyLogo alone": {"company_logo", map[string]attr.Value{
 			"mode": types.StringValue("noCompanyLogo"),
 		}, nil},
+		"company_logo dark_mode_logo uploadDarkLogo without id": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("setCompanyLogo"), "company_logo_id": types.StringValue("x"),
+			"dark_mode_logo": sub(t, map[string]attr.Value{
+				"mode": types.StringValue("uploadDarkLogo"),
+			}, "company_logo", "dark_mode_logo"),
+		}, []string{"Missing dark_mode_logo.company_logo_id"}},
+		"company_logo dark_mode_logo uploadDarkLogo with id": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("setCompanyLogo"), "company_logo_id": types.StringValue("x"),
+			"dark_mode_logo": sub(t, map[string]attr.Value{
+				"mode": types.StringValue("uploadDarkLogo"), "company_logo_id": types.StringValue("d"),
+			}, "company_logo", "dark_mode_logo"),
+		}, nil},
+		"company_logo dark_mode_logo invertDefaultLogo with id": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("setCompanyLogo"), "company_logo_id": types.StringValue("x"),
+			"dark_mode_logo": sub(t, map[string]attr.Value{
+				"mode": types.StringValue("invertDefaultLogo"), "company_logo_id": types.StringValue("d"),
+			}, "company_logo", "dark_mode_logo"),
+		}, []string{"Unused dark_mode_logo.company_logo_id"}},
+		"company_logo dark_mode_logo useDefaultLogo with id": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("setCompanyLogo"), "company_logo_id": types.StringValue("x"),
+			"dark_mode_logo": sub(t, map[string]attr.Value{
+				"mode": types.StringValue("useDefaultLogo"), "company_logo_id": types.StringValue("d"),
+			}, "company_logo", "dark_mode_logo"),
+		}, []string{"Unused dark_mode_logo.company_logo_id"}},
+		"company_logo dark_mode_logo useDefaultLogo alone": {"company_logo", map[string]attr.Value{
+			"mode": types.StringValue("setCompanyLogo"), "company_logo_id": types.StringValue("x"),
+			"dark_mode_logo": sub(t, map[string]attr.Value{
+				"mode": types.StringValue("useDefaultLogo"),
+			}, "company_logo", "dark_mode_logo"),
+		}, nil},
 
 		"custom_browser_preferences enabled without preferences": {"custom_browser_preferences", map[string]attr.Value{
 			"mode": types.StringValue("enabled"),

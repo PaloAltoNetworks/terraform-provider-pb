@@ -5,6 +5,7 @@ package resource_user_group
 import (
 	"context"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
@@ -23,6 +24,9 @@ func UserGroupResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "Name of the user group",
 				MarkdownDescription: "Name of the user group",
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(255),
+				},
 			},
 			"user_ids": schema.SetAttribute{
 				ElementType:         types.StringType,

@@ -640,8 +640,8 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
 								Computed:            true,
-								Description:         "The action for this control.",
-								MarkdownDescription: "The action for this control.",
+								Description:         "Whether Device Bound Encryption is enabled.",
+								MarkdownDescription: "Whether Device Bound Encryption is enabled.",
 							},
 						},
 						CustomType: HardwareBackedKeysProtectionType{
@@ -1052,8 +1052,8 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							"excluded_domains": schema.ListAttribute{
 								ElementType:         types.StringType,
 								Computed:            true,
-								Description:         "Domains excluded from the chosen action.",
-								MarkdownDescription: "Domains excluded from the chosen action.",
+								Description:         "Domains excluded from the chosen action: when action is allow these domains are blocked, and when action is block these domains are allowed. Only when action is allow or block.",
+								MarkdownDescription: "Domains excluded from the chosen action: when action is allow these domains are blocked, and when action is block these domains are allowed. Only when action is allow or block.",
 							},
 						},
 						CustomType: PopupsType{
@@ -1446,8 +1446,8 @@ func SecurityRuleDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "Controls for security rules.",
-				MarkdownDescription: "Controls for security rules.",
+				Description:         "The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
+				MarkdownDescription: "The controls this rule enforces. When the rule links a control set, these are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
 			},
 			"description": schema.StringAttribute{
 				Computed:            true,

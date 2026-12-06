@@ -335,3 +335,33 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 		t.Error("scope is null")
 	}
 }
+
+// The server fills in darkModeLogo on tenants with the feature, even when the request left it out.
+func TestStateFromAPIDarkModeLogo(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	var api Response
+	raw := `{"id": "0RL01", "name": "logo", "mode": "active", "controls": {"companyLogo": {"mode": "setCompanyLogo", "companyLogoId": "logo.png", "darkModeLogo": {"mode": "uploadDarkLogo", "companyLogoId": "dark.png"}}}}`
+	if err := json.Unmarshal([]byte(raw), &api); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
+
+	var diags diag.Diagnostics
+	m := StateFromAPI(ctx, api, gen.CustomizationRuleModel{}, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags.Errors())
+	}
+
+	logo := nested(t, m.Controls, "company_logo")
+	dark, ok := logo["dark_mode_logo"].(types.Object)
+	if !ok || dark.IsNull() {
+		t.Fatalf("company_logo.dark_mode_logo = %v, want the object the API returned", logo["dark_mode_logo"])
+	}
+	if got := dark.Attributes()["mode"]; !got.Equal(types.StringValue("uploadDarkLogo")) {
+		t.Errorf("dark_mode_logo.mode = %v", got)
+	}
+	if got := dark.Attributes()["company_logo_id"]; !got.Equal(types.StringValue("dark.png")) {
+		t.Errorf("dark_mode_logo.company_logo_id = %v", got)
+	}
+}

@@ -5,17 +5,15 @@ package customapplication
 
 import (
 	"context"
-	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
 )
 
-// BodyFromPlan converts the planned Custom Application into the request payload.
-// The same body serves create (POST) and update (PATCH).
+// BodyFromPlan converts the planned Custom Application into the create (POST)
+// payload. PatchBodyFromPlan builds the update (PATCH) payload.
 //
 // Read the plan, not the config: it carries schema defaults and plan-modifier
 // results. An unconfigured attribute is unknown, not null, and must be omitted —
@@ -38,7 +36,11 @@ func BodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *d
 		// an omitted field). A description computed elsewhere in the configuration
 		// is unknown here and omitted; the framework resolves it before apply.
 		Description: core.OptionalString(plan.Description),
-		Category:    categoryBody(plan.Category),
+
+		// Always sent: null clears the category, and a PATCH keeps an omitted one.
+		Category: core.OptionalString(plan.Category),
+
+		IconId: core.OptionalString(plan.IconId),
 
 		UrlPatterns: core.StringsFrom(ctx, plan.Urls, diags),
 	}
@@ -47,16 +49,23 @@ func BodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *d
 	return body
 }
 
-// categoryBody omits "Uncategorized". The API assigns it when category is
-// omitted on create but rejects it on write, and the state pin plans it on every
-// update of an application that has no category. Omitting it gives the same
-// result: the server default on create, the unchanged value on PATCH.
-func categoryBody(v types.String) *string {
-	s := core.OptionalString(v)
-	if s == nil || strings.EqualFold(*s, serverDefaultCategory) {
-		return nil
+// PatchBodyFromPlan converts the planned Custom Application into the update
+// (PATCH) payload. It differs from BodyFromPlan only in having no icon_id.
+func PatchBodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *diag.Diagnostics) PatchBody {
+	body := PatchBody{
+		Type:           "custom",
+		Name:           plan.Name.ValueString(),
+		Classification: core.OptionalString(plan.Classification),
+		Description:    core.OptionalString(plan.Description),
+
+		// Always sent: null clears the category, and a PATCH keeps an omitted one.
+		Category: core.OptionalString(plan.Category),
+
+		UrlPatterns: core.StringsFrom(ctx, plan.Urls, diags),
 	}
-	return s
+	body.Urls = urlsToBody(body.UrlPatterns)
+
+	return body
 }
 
 // urlsToBody wraps each url pattern for the wire. Copied from

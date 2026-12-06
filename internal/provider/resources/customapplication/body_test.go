@@ -33,14 +33,15 @@ func TestBodyFromPlan(t *testing.T) {
 
 	// plan builds what the framework plans for a configuration that sets only
 	// name and urls: classification and description get their Defaults, and
-	// category is unknown on create.
+	// category and icon_id stay null.
 	plan := func() gen.CustomApplicationModel {
 		return gen.CustomApplicationModel{
 			Id:             types.StringUnknown(),
 			Name:           types.StringValue("example"),
 			Description:    types.StringValue(""),
 			Classification: types.StringValue("Unclassified"),
-			Category:       types.StringUnknown(),
+			Category:       types.StringNull(),
+			IconId:         types.StringNull(),
 			Urls:           urls("*://example.com/*"),
 		}
 	}
@@ -52,8 +53,8 @@ func TestBodyFromPlan(t *testing.T) {
 	}{
 		{
 			// type is always sent (the discriminator); the description Default
-			// plans "", which is sent so a PATCH clears it; an unknown category is
-			// omitted.
+			// plans "", which is sent so a PATCH clears it; a null category is sent
+			// as null, which clears it on a PATCH.
 			name: "minimal",
 			plan: plan,
 			want: `{
@@ -61,6 +62,7 @@ func TestBodyFromPlan(t *testing.T) {
 			  "name": "example",
 			  "description": "",
 			  "classification": "Unclassified",
+			  "category": null,
 			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
 			}`,
 		},
@@ -71,6 +73,7 @@ func TestBodyFromPlan(t *testing.T) {
 				m.Description = types.StringValue("Internal tools")
 				m.Classification = types.StringValue("Sanctioned")
 				m.Category = types.StringValue("Analytics")
+				m.IconId = types.StringValue("icon-123")
 				return m
 			},
 			want: `{
@@ -79,6 +82,7 @@ func TestBodyFromPlan(t *testing.T) {
 			  "description": "Internal tools",
 			  "classification": "Sanctioned",
 			  "category": "Analytics",
+			  "iconId": "icon-123",
 			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
 			}`,
 		},
@@ -96,27 +100,11 @@ func TestBodyFromPlan(t *testing.T) {
 			  "name": "example",
 			  "description": "",
 			  "classification": "Unclassified",
+			  "category": null,
 			  "urls": [
 			    {"url": "*://example.com/*", "strict_mode": true},
 			    {"url": "https://b.test/path/*", "strict_mode": true}
 			  ]
-			}`,
-		},
-		{
-			// The state pin plans "Uncategorized" on every update of an app that
-			// has no category. The API rejects it on write, so it is omitted.
-			name: "Uncategorized is omitted",
-			plan: func() gen.CustomApplicationModel {
-				m := plan()
-				m.Category = types.StringValue("Uncategorized")
-				return m
-			},
-			want: `{
-			  "type": "custom",
-			  "name": "example",
-			  "description": "",
-			  "classification": "Unclassified",
-			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
 			}`,
 		},
 		{
@@ -133,6 +121,7 @@ func TestBodyFromPlan(t *testing.T) {
 			  "name": "example",
 			  "description": "",
 			  "classification": "Unclassified",
+			  "category": null,
 			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
 			}`,
 		},
@@ -149,6 +138,7 @@ func TestBodyFromPlan(t *testing.T) {
 			  "type": "custom",
 			  "name": "example",
 			  "classification": "Unclassified",
+			  "category": null,
 			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
 			}`,
 		},
@@ -165,6 +155,7 @@ func TestBodyFromPlan(t *testing.T) {
 			  "type": "custom",
 			  "name": "example",
 			  "classification": "Unclassified",
+			  "category": null,
 			  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
 			}`,
 		},
@@ -180,4 +171,65 @@ func TestBodyFromPlan(t *testing.T) {
 			testkit.AssertBodyJSON(t, body, tc.want)
 		})
 	}
+}
+
+// icon_id is sent on create only: the PATCH schema has no iconId, and a changed
+// icon_id replaces the application (schema.go).
+func TestPatchBodyFromPlan(t *testing.T) {
+	t.Parallel()
+
+	plan := gen.CustomApplicationModel{
+		Id:             types.StringUnknown(),
+		Name:           types.StringValue("example"),
+		Description:    types.StringValue("Internal tools"),
+		Classification: types.StringValue("Sanctioned"),
+		Category:       types.StringValue("Analytics"),
+		IconId:         types.StringValue("icon-123"),
+		Urls:           types.ListValueMust(types.StringType, []attr.Value{types.StringValue("*://example.com/*")}),
+	}
+
+	var diags diag.Diagnostics
+	body := PatchBodyFromPlan(context.Background(), plan, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	testkit.AssertBodyJSON(t, body, `{
+	  "type": "custom",
+	  "name": "example",
+	  "description": "Internal tools",
+	  "classification": "Sanctioned",
+	  "category": "Analytics",
+	  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
+	}`)
+}
+
+// A removed category is sent as null, which clears it.
+func TestPatchBodyFromPlanClearsCategory(t *testing.T) {
+	t.Parallel()
+
+	plan := gen.CustomApplicationModel{
+		Id:             types.StringUnknown(),
+		Name:           types.StringValue("example"),
+		Description:    types.StringValue(""),
+		Classification: types.StringValue("Unclassified"),
+		Category:       types.StringNull(),
+		IconId:         types.StringNull(),
+		Urls:           types.ListValueMust(types.StringType, []attr.Value{types.StringValue("*://example.com/*")}),
+	}
+
+	var diags diag.Diagnostics
+	body := PatchBodyFromPlan(context.Background(), plan, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	testkit.AssertBodyJSON(t, body, `{
+	  "type": "custom",
+	  "name": "example",
+	  "description": "",
+	  "classification": "Unclassified",
+	  "category": null,
+	  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
+	}`)
 }

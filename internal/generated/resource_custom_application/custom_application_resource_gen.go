@@ -16,8 +16,10 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
 			"category": schema.StringAttribute{
-				Optional: true,
-				Computed: true,
+				Optional:            true,
+				Computed:            true,
+				Description:         "Catalog category of the application. Use JSON null or omit the property for no category.",
+				MarkdownDescription: "Catalog category of the application. Use JSON null or omit the property for no category.",
 			},
 			"classification": schema.StringAttribute{
 				Optional:            true,
@@ -42,6 +44,12 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 					stringvalidator.UTF8LengthAtMost(2500),
 				},
 			},
+			"icon_id": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to create the application without a custom icon.",
+				MarkdownDescription: "Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to create the application without a custom icon.",
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The unique identifier of the created resource (PULID, 29 chars).",
@@ -58,8 +66,8 @@ func CustomApplicationResourceSchema(ctx context.Context) schema.Schema {
 			"urls": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Required:            true,
-				Description:         "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
-				MarkdownDescription: "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
+				Description:         "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does reject a url that is not normalized (surrounding whitespace, an uppercase scheme or host, a `www.` host or a query string), so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
+				MarkdownDescription: "URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does reject a url that is not normalized (surrounding whitespace, an uppercase scheme or host, a `www.` host or a query string), so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).",
 				Validators: []validator.List{
 					listvalidator.SizeBetween(1, 5000),
 					listvalidator.UniqueValues(),
@@ -73,6 +81,7 @@ type CustomApplicationModel struct {
 	Category       types.String `tfsdk:"category"`
 	Classification types.String `tfsdk:"classification"`
 	Description    types.String `tfsdk:"description"`
+	IconId         types.String `tfsdk:"icon_id"`
 	Id             types.String `tfsdk:"id"`
 	Name           types.String `tfsdk:"name"`
 	Urls           types.List   `tfsdk:"urls"`

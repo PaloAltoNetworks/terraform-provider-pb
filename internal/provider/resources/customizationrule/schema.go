@@ -18,23 +18,21 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.CustomizationRuleResourceSchema(ctx)
 
-	// Each of these is set by the handler only when a value is stored, and no
-	// default is applied on write — so an omitted one is absent from the
-	// response every time. Computed would claim otherwise and leave the plan
-	// holding an unknown nothing ever resolves. Read out of the cloud-apps
-	// ToDTO for each control:
-	//
-	//	theme_color.go    if dbo.Color != "" { out.Color.SetTo(...) }
-	//	brand_color.go    if dbo.Color != "" { out.Color = ... }
-	//	new_tab_page.go   if dbo.URL != ""   { out.CustomUrl.SetTo(...) }
 	core.Optional(&s,
+		// Each of these is set by the handler only when a value is stored, and no
+		// default is applied on write — so an omitted one is absent from the
+		// response every time. Computed would claim otherwise and leave the plan
+		// holding an unknown nothing ever resolves. Read out of the cloud-apps
+		// ToDTO for each control:
+		//
+		//	theme_color.go    if dbo.Color != "" { out.Color.SetTo(...) }
+		//	brand_color.go    if dbo.Color != "" { out.Color = ... }
+		//	new_tab_page.go   if dbo.URL != ""   { out.CustomUrl.SetTo(...) }
 		"controls.theme_color.color",
 		"controls.brand_color.color",
 		"controls.new_tab_page.custom_url",
-	)
 
-	// Returned only when sent, so Computed would leave an omitted one unknown at apply.
-	core.Optional(&s,
+		// Returned only when sent, so Computed would leave an omitted one unknown at apply.
 		"controls.admin_messages.messages",
 		"controls.admin_messages.messages.external_link",
 		"controls.admin_messages.messages.external_link_name",
@@ -53,6 +51,7 @@ func Schema(ctx context.Context) schema.Schema {
 		"controls.browser_icon.browser_icon_id",
 
 		"controls.company_logo.company_logo_id",
+		"controls.company_logo.dark_mode_logo.company_logo_id",
 
 		"controls.company_name.name",
 

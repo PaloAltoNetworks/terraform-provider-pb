@@ -34,13 +34,14 @@ resource "pb_custom_application" "example" {
 ### Required
 
 - `name` (String) Name of the application
-- `urls` (List of String) URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).
+- `urls` (List of String) URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does reject a url that is not normalized (surrounding whitespace, an uppercase scheme or host, a `www.` host or a query string), so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).
 
 ### Optional
 
-- `category` (String)
+- `category` (String) Catalog category of the application. Use JSON null or omit the property for no category.
 - `classification` (String) Application classification derived from its classification tag.
 - `description` (String) Description of the application
+- `icon_id` (String) Identifier of the custom icon, as returned when the icon is uploaded in the management console. Omit to create the application without a custom icon.
 
 ### Read-Only
 

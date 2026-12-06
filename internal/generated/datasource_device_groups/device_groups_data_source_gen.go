@@ -138,8 +138,8 @@ func DeviceGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									Computed:            true,
-									Description:         "Check if the device's client certificate is signed by the provided issuer certificate",
-									MarkdownDescription: "Check if the device's client certificate is signed by the provided issuer certificate",
+									Description:         "Check if the device has a client certificate signed by the provided issuer certificates. The match operator sets whether all or at least one must match.",
+									MarkdownDescription: "Check if the device has a client certificate signed by the provided issuer certificates. The match operator sets whether all or at least one must match.",
 								},
 								"cs_zta_score": schema.SingleNestedAttribute{
 									Attributes: map[string]schema.Attribute{
@@ -476,8 +476,8 @@ func DeviceGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									Computed:            true,
-									Description:         "Check if the device has all of the specified files present",
-									MarkdownDescription: "Check if the device has all of the specified files present",
+									Description:         "Check if the device has the specified files present. The match operator for each operating system sets whether all or at least one must be present.",
+									MarkdownDescription: "Check if the device has the specified files present. The match operator for each operating system sets whether all or at least one must be present.",
 								},
 								"firewall": schema.SingleNestedAttribute{
 									Attributes: map[string]schema.Attribute{
@@ -990,8 +990,8 @@ func DeviceGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									Computed:            true,
-									Description:         "Check if the device has all of the specified registry key configurations (Windows only)",
-									MarkdownDescription: "Check if the device has all of the specified registry key configurations (Windows only)",
+									Description:         "Check if the device has the specified registry key configurations (Windows only). The match operator sets whether all or at least one must match.",
+									MarkdownDescription: "Check if the device has the specified registry key configurations (Windows only). The match operator sets whether all or at least one must match.",
 								},
 								"remote_connection": schema.SingleNestedAttribute{
 									Attributes: map[string]schema.Attribute{
@@ -1074,8 +1074,8 @@ func DeviceGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 									Computed:            true,
-									Description:         "Check if the device has all of the specified processes running",
-									MarkdownDescription: "Check if the device has all of the specified processes running",
+									Description:         "Check if the device has the specified processes running. The match operator for each operating system sets whether all or at least one must be running.",
+									MarkdownDescription: "Check if the device has the specified processes running. The match operator for each operating system sets whether all or at least one must be running.",
 								},
 								"screen_lock": schema.SingleNestedAttribute{
 									Attributes: map[string]schema.Attribute{
@@ -1162,8 +1162,8 @@ func DeviceGroupsDataSourceSchema(ctx context.Context) schema.Schema {
 						"devices": schema.ListAttribute{
 							ElementType:         types.StringType,
 							Computed:            true,
-							Description:         "Device IDs in this group",
-							MarkdownDescription: "Device IDs in this group",
+							Description:         "Device IDs in this group. Not size-bounded by the contract: a group with a very large device count returns a correspondingly large response.",
+							MarkdownDescription: "Device IDs in this group. Not size-bounded by the contract: a group with a very large device count returns a correspondingly large response.",
 						},
 						"id": schema.StringAttribute{
 							Computed:            true,

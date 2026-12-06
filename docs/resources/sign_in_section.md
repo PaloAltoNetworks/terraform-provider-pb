@@ -33,7 +33,7 @@ resource "pb_sign_in_section" "example" {
 ### Required
 
 - `items` (Attributes List) Every rule in the section, first evaluated first. A rule listed here that sits elsewhere in the policy moves into the section. A rule in the section that is not listed, and that this resource did not list before, is deleted on apply. (see [below for nested schema](#nestedatt--items))
-- `name` (String) The name of the section.
+- `name` (String) The name of the section. Leading and trailing whitespace is trimmed before the value is stored. Names that are empty or consist entirely of whitespace are rejected with a 400 error.
 
 ### Read-Only
 

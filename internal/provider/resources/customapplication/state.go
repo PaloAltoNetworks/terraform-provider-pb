@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
 )
 
@@ -18,8 +19,8 @@ import (
 // on read.
 //
 // Every attribute is one the API returns, so each is assigned from the response
-// unconditionally; an "only if empty" guard would hide genuine drift. The one
-// exception is category's spelling, below.
+// unconditionally; an "only if empty" guard would hide genuine drift. The
+// exceptions are category's spelling and icon_id's "", below.
 //
 // There are no nested objects, so no ObjectValueFrom bridge: the scalars map
 // directly, and urls is a plain list of strings.
@@ -47,11 +48,13 @@ func StateFromAPI(ctx context.Context, api Response, current gen.CustomApplicati
 
 	m.Category = categoryState(api.Category, current.Category)
 
+	// The API returns "" for a removed icon and null for one never set.
+	m.IconId = core.StringOrNull(api.IconId)
+
 	// body.go sends strict_mode true, so the server does not complete partial
-	// urls; a url already in the server's stored form (lowercase, no www. host,
-	// no query string or fragment, no surrounding whitespace) reads back exactly
-	// as configured. Order is preserved. See README.md for the rewrites strict
-	// mode does not prevent.
+	// urls; a url the server accepts is already normalized, so it reads back
+	// exactly as configured. Order is preserved. See README.md for what strict
+	// mode rejects.
 	urls, d := types.ListValueFrom(ctx, types.StringType, api.Urls)
 	diags.Append(d...)
 	m.Urls = urls

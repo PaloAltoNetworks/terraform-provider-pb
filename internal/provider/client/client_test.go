@@ -70,3 +70,36 @@ func TestIsRejection(t *testing.T) {
 		})
 	}
 }
+
+// The auth server reads grant_type and scope from the form body only.
+func TestFetchTokenSendsAFormBody(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.RawQuery != "" {
+			t.Errorf("query string = %q, want none", r.URL.RawQuery)
+		}
+		if err := r.ParseForm(); err != nil {
+			t.Fatalf("parsing form: %v", err)
+		}
+		if got := r.PostForm.Get("grant_type"); got != "client_credentials" {
+			t.Errorf("grant_type = %q", got)
+		}
+		if got := r.PostForm.Get("scope"); got != "tsg_id:123" {
+			t.Errorf("scope = %q", got)
+		}
+		if id, secret, _ := r.BasicAuth(); id != "id" || secret != "secret" {
+			t.Errorf("basic auth = %q:%q", id, secret)
+		}
+		fmt.Fprint(w, `{"access_token": "token"}`)
+	}))
+	defer srv.Close()
+
+	token, err := FetchToken(context.Background(), srv.URL, "id", "secret", "123")
+	if err != nil {
+		t.Fatalf("FetchToken: %v", err)
+	}
+	if token != "token" {
+		t.Errorf("token = %q", token)
+	}
+}

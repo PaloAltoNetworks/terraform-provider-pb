@@ -18,8 +18,9 @@ import (
 func Schema(ctx context.Context) schema.Schema {
 	s := gen.AccessAndDataRuleResourceSchema(ctx)
 
-	// The server never fills these in, so Computed would mean they can never be
-	// cleared. What it does fill in keeps Computed — see schema_test.go.
+	// The server never fills these in, or returns them only when sent, so Computed
+	// would mean they can never be cleared. What it does fill in keeps Computed —
+	// see schema_test.go.
 	core.Optional(&s,
 		"description",
 		"dlp",
@@ -32,10 +33,7 @@ func Schema(ctx context.Context) schema.Schema {
 		"access.enforce_redirect_dialog_text",
 		"access.open_in_prisma_browser",
 		"access.webpage_frame",
-	)
 
-	// Returned only when sent, so Computed would leave an omitted one unknown at apply.
-	core.Optional(&s,
 		"access.custom_dialog_text.description",
 		"access.custom_dialog_text.external_link",
 
@@ -76,8 +74,21 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.custom_http_header.custom_header_value",
 
 		"data_controls.file_protection.file_download",
+		"data_controls.file_protection.file_download.before_download",
+		"data_controls.file_protection.file_download.cloud_storage_provider",
+		"data_controls.file_protection.file_download.custom_dialog_text",
+		"data_controls.file_protection.file_download.custom_dialog_text.description",
+		"data_controls.file_protection.file_download.custom_dialog_text.external_link",
+		"data_controls.file_protection.file_download.file_mip_label_filter",
+		"data_controls.file_protection.file_download.file_sha256filter",
+		"data_controls.file_protection.file_download.file_size_limit",
+		"data_controls.file_protection.file_download.file_type_filter",
+		"data_controls.file_protection.file_upload",
 		"data_controls.file_protection.file_upload.before_upload",
 		"data_controls.file_protection.file_upload.custom_dialog_text",
+		"data_controls.file_protection.file_upload.custom_dialog_text.description",
+		"data_controls.file_protection.file_upload.custom_dialog_text.external_link",
+		"data_controls.file_protection.file_upload.file_mip_label_filter",
 		"data_controls.file_protection.file_upload.file_sha256filter",
 		"data_controls.file_protection.file_upload.file_size_limit",
 		"data_controls.file_protection.file_upload.file_type_filter",
@@ -86,6 +97,7 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.gen_aiprompt.custom_dialog_text.description",
 		"data_controls.gen_aiprompt.custom_dialog_text.external_link",
 
+		"data_controls.live_page_scanning.clipboard_protection",
 		"data_controls.live_page_scanning.custom_dialog_text",
 		"data_controls.live_page_scanning.custom_dialog_text.description",
 
@@ -98,6 +110,11 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.print.custom_dialog_text",
 		"data_controls.print.custom_dialog_text.description",
 		"data_controls.print.user_prompt",
+
+		"data_controls.prompt_injection_protection.custom_dialog_text",
+		"data_controls.prompt_injection_protection.custom_dialog_text.description",
+		"data_controls.prompt_injection_protection.custom_dialog_text.external_link",
+		"data_controls.prompt_injection_protection.security_profile_name",
 
 		"data_controls.read_only_webpage.allow_login_forms",
 		"data_controls.read_only_webpage.custom_dialog_text",

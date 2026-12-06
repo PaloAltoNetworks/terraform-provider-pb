@@ -106,8 +106,13 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"auto_redirect": schema.BoolAttribute{
 								Computed:            true,
-								Description:         "When true, the added URL opens automatically from the inform page after a few seconds, without an explicit user action.",
-								MarkdownDescription: "When true, the added URL opens automatically from the inform page after a few seconds, without an explicit user action.",
+								Description:         "When true, the URL opens automatically from the transition page after a few seconds, without an explicit user action. true matches redirectMode notifyAndRedirect and false matches askUserToConfirm; when redirectMode is also sent, the two must match. Treated as false when omitted.",
+								MarkdownDescription: "When true, the URL opens automatically from the transition page after a few seconds, without an explicit user action. true matches redirectMode notifyAndRedirect and false matches askUserToConfirm; when redirectMode is also sent, the two must match. Treated as false when omitted.",
+							},
+							"redirect_mode": schema.StringAttribute{
+								Computed:            true,
+								Description:         "How the user is taken to the URL. askUserToConfirm: the transition page is shown and the user continues to the URL. notifyAndRedirect: the transition page is shown and the URL opens after a few seconds. Defaults to askUserToConfirm when autoRedirect is also omitted. When both are sent they must match. Responses always return redirectMode together with the matching autoRedirect.",
+								MarkdownDescription: "How the user is taken to the URL. askUserToConfirm: the transition page is shown and the user continues to the URL. notifyAndRedirect: the transition page is shown and the URL opens after a few seconds. Defaults to askUserToConfirm when autoRedirect is also omitted. When both are sent they must match. Responses always return redirectMode together with the matching autoRedirect.",
 							},
 							"url": schema.StringAttribute{
 								Computed:            true,
@@ -362,8 +367,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 							"allow_manual_connection": schema.BoolAttribute{
 								Computed:            true,
-								Description:         "Allow users to connect to any non-web app via Manual Connect",
-								MarkdownDescription: "Allow users to connect to any non-web app via Manual Connect",
+								Description:         "Allow users to connect to any non-web app via Manual Connect. Valid with every accessMode, including none, where Manual Connect is the only non-web scope of the rule. Not allowed on pre-login rules.",
+								MarkdownDescription: "Allow users to connect to any non-web app via Manual Connect. Valid with every accessMode, including none, where Manual Connect is the only non-web scope of the rule. Not allowed on pre-login rules.",
 							},
 							"specific": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
@@ -446,8 +451,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 									"web_classifications": schema.SetAttribute{
 										ElementType:         types.StringType,
 										Computed:            true,
-										Description:         "Array of web classifications (URL categories) for content filtering",
-										MarkdownDescription: "Array of web classifications (URL categories) for content filtering",
+										Description:         "A list of web classification category names.",
+										MarkdownDescription: "A list of web classification category names.",
 									},
 								},
 								CustomType: Specific____Type{
@@ -705,8 +710,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"action": schema.StringAttribute{
 										Computed:            true,
-										Description:         "Action applied to this clipboard direction.",
-										MarkdownDescription: "Action applied to this clipboard direction.",
+										Description:         "Action applied to this clipboard direction. Required when active is true; not allowed when active is false.",
+										MarkdownDescription: "Action applied to this clipboard direction. Required when active is true; not allowed when active is false.",
 									},
 									"active": schema.BoolAttribute{
 										Computed:            true,
@@ -755,8 +760,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 									},
 									"exclude_omnibox": schema.BoolAttribute{
 										Computed:            true,
-										Description:         "Whether to exclude the browser URL address bar from the restriction.",
-										MarkdownDescription: "Whether to exclude the browser URL address bar from the restriction.",
+										Description:         "Whether to exclude the browser URL address bar from the restriction. Only allowed when action is block; sending it with any other action is rejected with a 400 error, even when the value is false.",
+										MarkdownDescription: "Whether to exclude the browser URL address bar from the restriction. Only allowed when action is block; sending it with any other action is rejected with a 400 error, even when the value is false.",
 									},
 									"user_prompt": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
@@ -794,8 +799,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"action": schema.StringAttribute{
 										Computed:            true,
-										Description:         "Action applied to this clipboard direction.",
-										MarkdownDescription: "Action applied to this clipboard direction.",
+										Description:         "Action applied to this clipboard direction. Required when active is true; not allowed when active is false.",
+										MarkdownDescription: "Action applied to this clipboard direction. Required when active is true; not allowed when active is false.",
 									},
 									"active": schema.BoolAttribute{
 										Computed:            true,
@@ -844,8 +849,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 									},
 									"exclude_omnibox": schema.BoolAttribute{
 										Computed:            true,
-										Description:         "Whether to exclude the browser URL address bar from the restriction.",
-										MarkdownDescription: "Whether to exclude the browser URL address bar from the restriction.",
+										Description:         "Whether to exclude the browser URL address bar from the restriction. Only allowed when action is block; sending it with any other action is rejected with a 400 error, even when the value is false.",
+										MarkdownDescription: "Whether to exclude the browser URL address bar from the restriction. Only allowed when action is block; sending it with any other action is rejected with a 400 error, even when the value is false.",
 									},
 									"user_prompt": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
@@ -930,8 +935,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console.",
-						MarkdownDescription: "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console.",
+						Description:         "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console. Several other controls in this object can be worked around by a user with DevTools open (readOnlyWebpage, webUserInteraction, webpageDataMasking, webpageWatermarking, typingGuard, and loginControls.formLogin.accountProtection); set this to 'block' alongside them to close that gap. The API never sets or changes this control on your behalf - it persists exactly what you send, and leaves it untouched when you send nothing.",
+						MarkdownDescription: "Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console. Several other controls in this object can be worked around by a user with DevTools open (readOnlyWebpage, webUserInteraction, webpageDataMasking, webpageWatermarking, typingGuard, and loginControls.formLogin.accountProtection); set this to 'block' alongside them to close that gap. The API never sets or changes this control on your behalf - it persists exactly what you send, and leaves it untouched when you send nothing.",
 					},
 					"file_protection": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1026,13 +1031,36 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Custom dialog text shown to the user on data-control dialogs.",
 										MarkdownDescription: "Custom dialog text shown to the user on data-control dialogs.",
 									},
+									"file_mip_label_filter": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"labels": schema.ListAttribute{
+												ElementType:         types.StringType,
+												Computed:            true,
+												Description:         "Names of the MIP sensitivity labels this rule should target — for example, Legal or Confidential. Each label must appear once. On update, a label already stored for the same direction is accepted unchanged.",
+												MarkdownDescription: "Names of the MIP sensitivity labels this rule should target — for example, Legal or Confidential. Each label must appear once. On update, a label already stored for the same direction is accepted unchanged.",
+											},
+											"operator": schema.StringAttribute{
+												Computed:            true,
+												Description:         "Whether the rule applies to files carrying one of the listed MIP labels (in), or to all files except those (notIn).",
+												MarkdownDescription: "Whether the rule applies to files carrying one of the listed MIP labels (in), or to all files except those (notIn).",
+											},
+										},
+										CustomType: FileMipLabelFilterType{
+											ObjectType: types.ObjectType{
+												AttrTypes: FileMipLabelFilterValue{}.AttributeTypes(ctx),
+											},
+										},
+										Computed:            true,
+										Description:         "Filter by Microsoft Purview Information Protection (MIP) sensitivity label.",
+										MarkdownDescription: "Filter by Microsoft Purview Information Protection (MIP) sensitivity label.",
+									},
 									"file_sha256filter": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"hashes": schema.ListAttribute{
 												ElementType:         types.StringType,
 												Computed:            true,
-												Description:         "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
-												MarkdownDescription: "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
+												Description:         "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase. Each hash must be 64 hex characters and appear once. On update, a hash already stored for the same direction is accepted unchanged.",
+												MarkdownDescription: "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase. Each hash must be 64 hex characters and appear once. On update, a hash already stored for the same direction is accepted unchanged.",
 											},
 											"operator": schema.StringAttribute{
 												Computed:            true,
@@ -1058,13 +1086,13 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 											},
 											"unit": schema.StringAttribute{
 												Computed:            true,
-												Description:         "Unit for value — bytes, kilobytes, megabytes, or gigabytes.",
-												MarkdownDescription: "Unit for value — bytes, kilobytes, megabytes, or gigabytes.",
+												Description:         "Unit for value: bytes, kilobytes, megabytes, or gigabytes. Required, with no default; a request without it is rejected with a 400 error.",
+												MarkdownDescription: "Unit for value: bytes, kilobytes, megabytes, or gigabytes. Required, with no default; a request without it is rejected with a 400 error.",
 											},
 											"value": schema.Int64Attribute{
 												Computed:            true,
-												Description:         "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
-												MarkdownDescription: "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
+												Description:         "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB). The size is stored as a signed 64-bit number of bytes, so value in the chosen unit must not exceed 9223372036854775807 B, 9007199254740991 KB, 8796093022207 MB or 8589934591 GB. Larger values are rejected.",
+												MarkdownDescription: "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB). The size is stored as a signed 64-bit number of bytes, so value in the chosen unit must not exceed 9223372036854775807 B, 9007199254740991 KB, 8796093022207 MB or 8589934591 GB. Larger values are rejected.",
 											},
 										},
 										CustomType: FileSizeLimitType{
@@ -1081,8 +1109,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 											"custom_extensions": schema.ListAttribute{
 												ElementType:         types.StringType,
 												Computed:            true,
-												Description:         "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.",
-												MarkdownDescription: "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.",
+												Description:         "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership. Each extension must contain only letters, digits or underscores, be at most 15 characters and appear once. On update, an extension already stored for the same direction is accepted unchanged.",
+												MarkdownDescription: "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership. Each extension must contain only letters, digits or underscores, be at most 15 characters and appear once. On update, an extension already stored for the same direction is accepted unchanged.",
 											},
 											"operator": schema.StringAttribute{
 												Computed:            true,
@@ -1092,8 +1120,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 											"predefined_types": schema.ListAttribute{
 												ElementType:         types.StringType,
 												Computed:            true,
-												Description:         "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.",
-												MarkdownDescription: "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.",
+												Description:         "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead. Each type must appear once.",
+												MarkdownDescription: "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead. Each type must appear once.",
 											},
 										},
 										CustomType: FileTypeFilterType{
@@ -1201,13 +1229,36 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										Description:         "Custom dialog text shown to the user on data-control dialogs.",
 										MarkdownDescription: "Custom dialog text shown to the user on data-control dialogs.",
 									},
+									"file_mip_label_filter": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"labels": schema.ListAttribute{
+												ElementType:         types.StringType,
+												Computed:            true,
+												Description:         "Names of the MIP sensitivity labels this rule should target — for example, Legal or Confidential. Each label must appear once. On update, a label already stored for the same direction is accepted unchanged.",
+												MarkdownDescription: "Names of the MIP sensitivity labels this rule should target — for example, Legal or Confidential. Each label must appear once. On update, a label already stored for the same direction is accepted unchanged.",
+											},
+											"operator": schema.StringAttribute{
+												Computed:            true,
+												Description:         "Whether the rule applies to files carrying one of the listed MIP labels (in), or to all files except those (notIn).",
+												MarkdownDescription: "Whether the rule applies to files carrying one of the listed MIP labels (in), or to all files except those (notIn).",
+											},
+										},
+										CustomType: FileMipLabelFilter_Type{
+											ObjectType: types.ObjectType{
+												AttrTypes: FileMipLabelFilter_Value{}.AttributeTypes(ctx),
+											},
+										},
+										Computed:            true,
+										Description:         "Filter by Microsoft Purview Information Protection (MIP) sensitivity label.",
+										MarkdownDescription: "Filter by Microsoft Purview Information Protection (MIP) sensitivity label.",
+									},
 									"file_sha256filter": schema.SingleNestedAttribute{
 										Attributes: map[string]schema.Attribute{
 											"hashes": schema.ListAttribute{
 												ElementType:         types.StringType,
 												Computed:            true,
-												Description:         "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
-												MarkdownDescription: "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.",
+												Description:         "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase. Each hash must be 64 hex characters and appear once. On update, a hash already stored for the same direction is accepted unchanged.",
+												MarkdownDescription: "SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase. Each hash must be 64 hex characters and appear once. On update, a hash already stored for the same direction is accepted unchanged.",
 											},
 											"operator": schema.StringAttribute{
 												Computed:            true,
@@ -1233,13 +1284,13 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 											},
 											"unit": schema.StringAttribute{
 												Computed:            true,
-												Description:         "Unit for value — bytes, kilobytes, megabytes, or gigabytes.",
-												MarkdownDescription: "Unit for value — bytes, kilobytes, megabytes, or gigabytes.",
+												Description:         "Unit for value: bytes, kilobytes, megabytes, or gigabytes. Required, with no default; a request without it is rejected with a 400 error.",
+												MarkdownDescription: "Unit for value: bytes, kilobytes, megabytes, or gigabytes. Required, with no default; a request without it is rejected with a 400 error.",
 											},
 											"value": schema.Int64Attribute{
 												Computed:            true,
-												Description:         "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
-												MarkdownDescription: "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).",
+												Description:         "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB). The size is stored as a signed 64-bit number of bytes, so value in the chosen unit must not exceed 9223372036854775807 B, 9007199254740991 KB, 8796093022207 MB or 8589934591 GB. Larger values are rejected.",
+												MarkdownDescription: "The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB). The size is stored as a signed 64-bit number of bytes, so value in the chosen unit must not exceed 9223372036854775807 B, 9007199254740991 KB, 8796093022207 MB or 8589934591 GB. Larger values are rejected.",
 											},
 										},
 										CustomType: FileSizeLimit_Type{
@@ -1256,8 +1307,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 											"custom_extensions": schema.ListAttribute{
 												ElementType:         types.StringType,
 												Computed:            true,
-												Description:         "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.",
-												MarkdownDescription: "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.",
+												Description:         "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership. Each extension must contain only letters, digits or underscores, be at most 15 characters and appear once. On update, an extension already stored for the same direction is accepted unchanged.",
+												MarkdownDescription: "Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership. Each extension must contain only letters, digits or underscores, be at most 15 characters and appear once. On update, an extension already stored for the same direction is accepted unchanged.",
 											},
 											"operator": schema.StringAttribute{
 												Computed:            true,
@@ -1267,8 +1318,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 											"predefined_types": schema.ListAttribute{
 												ElementType:         types.StringType,
 												Computed:            true,
-												Description:         "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.",
-												MarkdownDescription: "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.",
+												Description:         "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead. Each type must appear once.",
+												MarkdownDescription: "Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead. Each type must appear once.",
 											},
 										},
 										CustomType: FileTypeFilter_Type{
@@ -1363,6 +1414,23 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Whether real-time live page scanning is enabled.",
 								MarkdownDescription: "Whether real-time live page scanning is enabled.",
+							},
+							"clipboard_protection": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"active": schema.BoolAttribute{
+										Computed:            true,
+										Description:         "Whether clipboard protection is enabled.",
+										MarkdownDescription: "Whether clipboard protection is enabled.",
+									},
+								},
+								CustomType: ClipboardProtectionType{
+									ObjectType: types.ObjectType{
+										AttrTypes: ClipboardProtectionValue{}.AttributeTypes(ctx),
+									},
+								},
+								Computed:            true,
+								Description:         "Real-time protection of clipboard content copied from web pages. When omitted, protection is on. Only valid when action is enable.",
+								MarkdownDescription: "Real-time protection of clipboard content copied from web pages. When omitted, protection is on. Only valid when action is enable.",
 							},
 							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
@@ -1490,8 +1558,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Prevent or detect download or upload of malicious files via Prisma Browser.",
-						MarkdownDescription: "Prevent or detect download or upload of malicious files via Prisma Browser.",
+						Description:         "Prevent or detect download or upload of malicious files via Prisma Browser. When action is enable, detectionAction and provider are required, and at least one of scanDownloads or scanUploads must be true. The providers opswatMetaDefenderCore, yazamtech and votiro require scanConfigurationId; advancedWildFire and crowdStrikeQuickScan do not accept it. With detectionAction detectOnly, blockOnScanError, blockOversizedFiles and blockUnsupportedFileTypes are not allowed. When action is disable, none of the other fields are allowed. Any violation is rejected with a 400 error.",
+						MarkdownDescription: "Prevent or detect download or upload of malicious files via Prisma Browser. When action is enable, detectionAction and provider are required, and at least one of scanDownloads or scanUploads must be true. The providers opswatMetaDefenderCore, yazamtech and votiro require scanConfigurationId; advancedWildFire and crowdStrikeQuickScan do not accept it. With detectionAction detectOnly, blockOnScanError, blockOversizedFiles and blockUnsupportedFileTypes are not allowed. When action is disable, none of the other fields are allowed. Any violation is rejected with a 400 error.",
 					},
 					"microphone": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1589,17 +1657,15 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Control printing of web pages and files opened in Prisma Browser.",
 						MarkdownDescription: "Control printing of web pages and files opened in Prisma Browser.",
 					},
-					"read_only_webpage": schema.SingleNestedAttribute{
+					"prompt_injection_protection": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
-								Computed:            true,
-								Description:         "Action for the form submission control.",
-								MarkdownDescription: "Action for the form submission control.",
+								Computed: true,
 							},
-							"allow_login_forms": schema.BoolAttribute{
+							"block_on_scan_error": schema.BoolAttribute{
 								Computed:            true,
-								Description:         "Allow login forms to function. Only relevant when action is enable.",
-								MarkdownDescription: "Allow login forms to function. Only relevant when action is enable.",
+								Description:         "When true, content that could not be scanned is not given to the agent (fail closed).",
+								MarkdownDescription: "When true, content that could not be scanned is not given to the agent (fail closed).",
 							},
 							"custom_dialog_text": schema.SingleNestedAttribute{
 								Attributes: map[string]schema.Attribute{
@@ -1641,20 +1707,89 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Custom dialog text shown to the user.",
 								MarkdownDescription: "Custom dialog text shown to the user.",
 							},
+							"security_profile_name": schema.StringAttribute{
+								Computed:            true,
+								Description:         "Name of the Prisma AIRS security profile to scan with. The name is stored as entered and is not validated against Prisma AIRS when the rule is saved.",
+								MarkdownDescription: "Name of the Prisma AIRS security profile to scan with. The name is stored as entered and is not validated against Prisma AIRS when the rule is saved.",
+							},
+						},
+						CustomType: PromptInjectionProtectionType{
+							ObjectType: types.ObjectType{
+								AttrTypes: PromptInjectionProtectionValue{}.AttributeTypes(ctx),
+							},
+						},
+						Computed:            true,
+						Description:         "Protect an AI agent from prompt injection in web page content, powered by Prisma AIRS. Enforcement follows the scan response of the referenced security profile. Applies when the rule's scope includes the AI Agent actor.",
+						MarkdownDescription: "Protect an AI agent from prompt injection in web page content, powered by Prisma AIRS. Enforcement follows the scan response of the referenced security profile. Applies when the rule's scope includes the AI Agent actor.",
+					},
+					"read_only_webpage": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"action": schema.StringAttribute{
+								Computed:            true,
+								Description:         "Action for the form submission control.",
+								MarkdownDescription: "Action for the form submission control.",
+							},
+							"allow_login_forms": schema.BoolAttribute{
+								Computed:            true,
+								Description:         "Allow login forms to function. Only relevant when action is enable.",
+								MarkdownDescription: "Allow login forms to function. Only relevant when action is enable.",
+							},
+							"custom_dialog_text": schema.SingleNestedAttribute{
+								Attributes: map[string]schema.Attribute{
+									"description": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Main body text.",
+										MarkdownDescription: "Main body text.",
+									},
+									"external_link": schema.SingleNestedAttribute{
+										Attributes: map[string]schema.Attribute{
+											"label": schema.StringAttribute{
+												Computed: true,
+											},
+											"url": schema.StringAttribute{
+												Computed:            true,
+												Description:         "An HTTP or HTTPS URL.",
+												MarkdownDescription: "An HTTP or HTTPS URL.",
+											},
+										},
+										CustomType: ExternalLink____________Type{
+											ObjectType: types.ObjectType{
+												AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+											},
+										},
+										Computed: true,
+									},
+									"title": schema.StringAttribute{
+										Computed:            true,
+										Description:         "Dialog title.",
+										MarkdownDescription: "Dialog title.",
+									},
+								},
+								CustomType: CustomDialogText___________Type{
+									ObjectType: types.ObjectType{
+										AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+									},
+								},
+								Computed:            true,
+								Description:         "Custom dialog text shown to the user.",
+								MarkdownDescription: "Custom dialog text shown to the user.",
+							},
 						},
 						CustomType: ReadOnlyWebpageType{
 							ObjectType: types.ObjectType{
 								AttrTypes: ReadOnlyWebpageValue{}.AttributeTypes(ctx),
 							},
 						},
-						Computed: true,
+						Computed:            true,
+						Description:         "Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
+						MarkdownDescription: "Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
 					},
 					"screenshot": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
 							"action": schema.StringAttribute{
 								Computed:            true,
-								Description:         "Screen-capture restriction. `allowSpecific` permits capture only via admin-selected mechanisms.",
-								MarkdownDescription: "Screen-capture restriction. `allowSpecific` permits capture only via admin-selected mechanisms.",
+								Description:         "Screen-capture restriction. `allowSpecific` permits capture only via admin-selected mechanisms, so it requires at least one of allowBrowserSnippingTool or allowSpecificScreenShareApps to be true. A request that sends `allowSpecific` with neither flag true is rejected with a 400 error, unless the rule already stores `allowSpecific` with no flag set and the request leaves it that way.",
+								MarkdownDescription: "Screen-capture restriction. `allowSpecific` permits capture only via admin-selected mechanisms, so it requires at least one of allowBrowserSnippingTool or allowSpecificScreenShareApps to be true. A request that sends `allowSpecific` with neither flag true is rejected with a 400 error, unless the rule already stores `allowSpecific` with no flag set and the request leaves it that way.",
 							},
 							"allow_browser_snipping_tool": schema.BoolAttribute{
 								Computed:            true,
@@ -1729,9 +1864,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 											},
 										},
-										CustomType: ExternalLink____________Type{
+										CustomType: ExternalLink_____________Type{
 											ObjectType: types.ObjectType{
-												AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+												AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
 											},
 										},
 										Computed: true,
@@ -1742,9 +1877,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										MarkdownDescription: "Dialog title.",
 									},
 								},
-								CustomType: CustomDialogText___________Type{
+								CustomType: CustomDialogText____________Type{
 									ObjectType: types.ObjectType{
-										AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+										AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 									},
 								},
 								Computed:            true,
@@ -1780,8 +1915,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible.",
-						MarkdownDescription: "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible.",
+						Description:         "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible. Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that sets this control is rejected with a 400 error saying typingGuard requires an on-device data profile, whatever the action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is not compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant's default (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores the control with the same action and an unchanged data profile.",
+						MarkdownDescription: "Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible. Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that sets this control is rejected with a 400 error saying typingGuard requires an on-device data profile, whatever the action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is not compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant's default (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores the control with the same action and an unchanged data profile.",
 					},
 					"user_agent": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1838,8 +1973,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Computed:            true,
-								Description:         "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
-								MarkdownDescription: "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable.",
+								Description:         "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable. Each name and each selector (compared after trimming surrounding whitespace) may appear only once in the list; a repeated name is rejected with \"selector names must be unique\" and a repeated selector with \"selectors must be unique\".",
+								MarkdownDescription: "List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable. Each name and each selector (compared after trimming surrounding whitespace) may appear only once in the list; a repeated name is rejected with \"selector names must be unique\" and a repeated selector with \"selectors must be unique\".",
 							},
 						},
 						CustomType: WebUserInteractionType{
@@ -1848,8 +1983,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available.",
-						MarkdownDescription: "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available.",
+						Description:         "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available. Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
+						MarkdownDescription: "Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available. Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
 					},
 					"webpage_data_masking": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1890,7 +2025,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 								AttrTypes: WebpageDataMaskingValue{}.AttributeTypes(ctx),
 							},
 						},
-						Computed: true,
+						Computed:            true,
+						Description:         "Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that sets this control is rejected with a 400 error saying webpageDataMasking requires an on-device data profile, whatever the action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is not compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant's default (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores the control with the same action and an unchanged data profile.",
+						MarkdownDescription: "Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that sets this control is rejected with a 400 error saying webpageDataMasking requires an on-device data profile, whatever the action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is not compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant's default (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores the control with the same action and an unchanged data profile.",
 					},
 					"webpage_watermarking": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -1943,8 +2080,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 									},
 								},
 								Computed:            true,
-								Description:         "Watermark appearance settings. Only valid when the watermark action is enable. Every field is optional; an omitted field uses its default.",
-								MarkdownDescription: "Watermark appearance settings. Only valid when the watermark action is enable. Every field is optional; an omitted field uses its default.",
+								Description:         "Watermark appearance settings. Only valid when the watermark action is enable. Every field is optional; an omitted field uses its default. At least one of showCompanyLogo, showTextDetails and showQrCode must end up true after omitted fields are filled in from the existing directive or the defaults; otherwise the request is rejected with a 400 error.",
+								MarkdownDescription: "Watermark appearance settings. Only valid when the watermark action is enable. Every field is optional; an omitted field uses its default. At least one of showCompanyLogo, showTextDetails and showQrCode must end up true after omitted fields are filled in from the existing directive or the defaults; otherwise the request is rejected with a 400 error.",
 							},
 						},
 						CustomType: WebpageWatermarkingType{
@@ -1953,8 +2090,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device).",
-						MarkdownDescription: "Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device).",
+						Description:         "Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device). Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
+						MarkdownDescription: "Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device). Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
 					},
 				},
 				CustomType: DataControlsType{
@@ -1963,8 +2100,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 					},
 				},
 				Computed:            true,
-				Description:         "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. The one exception is the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Switching either on, selecting a data profile, or sending them on any other rule is rejected as before.",
-				MarkdownDescription: "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. The one exception is the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Switching either on, selecting a data profile, or sending them on any other rule is rejected as before.",
+				Description:         "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. There are two exceptions. First, the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Second, a control already stored on the rule: it is accepted when the rule is written back with the same action and an unchanged content selection, so a rule read from the API can be sent back as is. Adding such a control, switching it to a different action, or changing the content selection is rejected.<br><br>When the rule links a control set, the control keys here are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
+				MarkdownDescription: "Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. There are two exceptions. First, the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Second, a control already stored on the rule: it is accepted when the rule is written back with the same action and an unchanged content selection, so a rule read from the API can be sent back as is. Adding such a control, switching it to a different action, or changing the content selection is rejected.<br><br>When the rule links a control set, the control keys here are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases.",
 			},
 			"description": schema.StringAttribute{
 				Computed:            true,
@@ -2030,9 +2167,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 											},
 										},
-										CustomType: ExternalLink_____________Type{
+										CustomType: ExternalLink______________Type{
 											ObjectType: types.ObjectType{
-												AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
+												AttrTypes: ExternalLink______________Value{}.AttributeTypes(ctx),
 											},
 										},
 										Computed: true,
@@ -2043,9 +2180,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										MarkdownDescription: "Dialog title.",
 									},
 								},
-								CustomType: CustomDialogText____________Type{
+								CustomType: CustomDialogText_____________Type{
 									ObjectType: types.ObjectType{
-										AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
+										AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 									},
 								},
 								Computed:            true,
@@ -2097,8 +2234,8 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						Computed:            true,
-						Description:         "Control logging in to applications and websites via Prisma Browser.",
-						MarkdownDescription: "Control logging in to applications and websites via Prisma Browser.",
+						Description:         "Control logging in to applications and websites via Prisma Browser. Note: a user with browser DevTools open can work around accountProtection. To close that gap, also set dataControls.developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
+						MarkdownDescription: "Control logging in to applications and websites via Prisma Browser. Note: a user with browser DevTools open can work around accountProtection. To close that gap, also set dataControls.developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you.",
 					},
 					"idp_login": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -2125,9 +2262,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 											},
 										},
-										CustomType: ExternalLink______________Type{
+										CustomType: ExternalLink_______________Type{
 											ObjectType: types.ObjectType{
-												AttrTypes: ExternalLink______________Value{}.AttributeTypes(ctx),
+												AttrTypes: ExternalLink_______________Value{}.AttributeTypes(ctx),
 											},
 										},
 										Computed: true,
@@ -2138,9 +2275,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										MarkdownDescription: "Dialog title.",
 									},
 								},
-								CustomType: CustomDialogText_____________Type{
+								CustomType: CustomDialogText______________Type{
 									ObjectType: types.ObjectType{
-										AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
+										AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
 									},
 								},
 								Computed:            true,
@@ -2210,9 +2347,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 											},
 										},
-										CustomType: ExternalLink_______________Type{
+										CustomType: ExternalLink________________Type{
 											ObjectType: types.ObjectType{
-												AttrTypes: ExternalLink_______________Value{}.AttributeTypes(ctx),
+												AttrTypes: ExternalLink________________Value{}.AttributeTypes(ctx),
 											},
 										},
 										Computed: true,
@@ -2223,9 +2360,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										MarkdownDescription: "Dialog title.",
 									},
 								},
-								CustomType: CustomDialogText______________Type{
+								CustomType: CustomDialogText_______________Type{
 									ObjectType: types.ObjectType{
-										AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
+										AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 									},
 								},
 								Computed:            true,
@@ -2294,9 +2431,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 												MarkdownDescription: "An HTTP or HTTPS URL.",
 											},
 										},
-										CustomType: ExternalLink________________Type{
+										CustomType: ExternalLink_________________Type{
 											ObjectType: types.ObjectType{
-												AttrTypes: ExternalLink________________Value{}.AttributeTypes(ctx),
+												AttrTypes: ExternalLink_________________Value{}.AttributeTypes(ctx),
 											},
 										},
 										Computed: true,
@@ -2307,9 +2444,9 @@ func AccessAndDataRuleDataSourceSchema(ctx context.Context) schema.Schema {
 										MarkdownDescription: "Dialog title.",
 									},
 								},
-								CustomType: CustomDialogText_______________Type{
+								CustomType: CustomDialogText________________Type{
 									ObjectType: types.ObjectType{
-										AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
+										AttrTypes: CustomDialogText________________Value{}.AttributeTypes(ctx),
 									},
 								},
 								Computed:            true,
@@ -4964,6 +5101,24 @@ func (t EnforceRedirectType) ValueFromObject(ctx context.Context, in basetypes.O
 			fmt.Sprintf(`auto_redirect expected to be basetypes.BoolValue, was: %T`, autoRedirectAttribute))
 	}
 
+	redirectModeAttribute, ok := attributes["redirect_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`redirect_mode is missing from object`)
+
+		return nil, diags
+	}
+
+	redirectModeVal, ok := redirectModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`redirect_mode expected to be basetypes.StringValue, was: %T`, redirectModeAttribute))
+	}
+
 	urlAttribute, ok := attributes["url"]
 
 	if !ok {
@@ -4988,6 +5143,7 @@ func (t EnforceRedirectType) ValueFromObject(ctx context.Context, in basetypes.O
 
 	return EnforceRedirectValue{
 		AutoRedirect: autoRedirectVal,
+		RedirectMode: redirectModeVal,
 		Url:          urlVal,
 		state:        attr.ValueStateKnown,
 	}, diags
@@ -5074,6 +5230,24 @@ func NewEnforceRedirectValue(attributeTypes map[string]attr.Type, attributes map
 			fmt.Sprintf(`auto_redirect expected to be basetypes.BoolValue, was: %T`, autoRedirectAttribute))
 	}
 
+	redirectModeAttribute, ok := attributes["redirect_mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`redirect_mode is missing from object`)
+
+		return NewEnforceRedirectValueUnknown(), diags
+	}
+
+	redirectModeVal, ok := redirectModeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`redirect_mode expected to be basetypes.StringValue, was: %T`, redirectModeAttribute))
+	}
+
 	urlAttribute, ok := attributes["url"]
 
 	if !ok {
@@ -5098,6 +5272,7 @@ func NewEnforceRedirectValue(attributeTypes map[string]attr.Type, attributes map
 
 	return EnforceRedirectValue{
 		AutoRedirect: autoRedirectVal,
+		RedirectMode: redirectModeVal,
 		Url:          urlVal,
 		state:        attr.ValueStateKnown,
 	}, diags
@@ -5172,24 +5347,26 @@ var _ basetypes.ObjectValuable = EnforceRedirectValue{}
 
 type EnforceRedirectValue struct {
 	AutoRedirect basetypes.BoolValue   `tfsdk:"auto_redirect"`
+	RedirectMode basetypes.StringValue `tfsdk:"redirect_mode"`
 	Url          basetypes.StringValue `tfsdk:"url"`
 	state        attr.ValueState
 }
 
 func (v EnforceRedirectValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["auto_redirect"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["redirect_mode"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["url"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.AutoRedirect.ToTerraformValue(ctx)
 
@@ -5198,6 +5375,14 @@ func (v EnforceRedirectValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 		}
 
 		vals["auto_redirect"] = val
+
+		val, err = v.RedirectMode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["redirect_mode"] = val
 
 		val, err = v.Url.ToTerraformValue(ctx)
 
@@ -5238,6 +5423,7 @@ func (v EnforceRedirectValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 
 	attributeTypes := map[string]attr.Type{
 		"auto_redirect": basetypes.BoolType{},
+		"redirect_mode": basetypes.StringType{},
 		"url":           basetypes.StringType{},
 	}
 
@@ -5253,6 +5439,7 @@ func (v EnforceRedirectValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 		attributeTypes,
 		map[string]attr.Value{
 			"auto_redirect": v.AutoRedirect,
+			"redirect_mode": v.RedirectMode,
 			"url":           v.Url,
 		})
 
@@ -5278,6 +5465,10 @@ func (v EnforceRedirectValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.RedirectMode.Equal(other.RedirectMode) {
+		return false
+	}
+
 	if !v.Url.Equal(other.Url) {
 		return false
 	}
@@ -5296,6 +5487,7 @@ func (v EnforceRedirectValue) Type(ctx context.Context) attr.Type {
 func (v EnforceRedirectValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"auto_redirect": basetypes.BoolType{},
+		"redirect_mode": basetypes.StringType{},
 		"url":           basetypes.StringType{},
 	}
 }
@@ -17885,6 +18077,24 @@ func (t DataControlsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`print expected to be basetypes.ObjectValue, was: %T`, printAttribute))
 	}
 
+	promptInjectionProtectionAttribute, ok := attributes["prompt_injection_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`prompt_injection_protection is missing from object`)
+
+		return nil, diags
+	}
+
+	promptInjectionProtectionVal, ok := promptInjectionProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`prompt_injection_protection expected to be basetypes.ObjectValue, was: %T`, promptInjectionProtectionAttribute))
+	}
+
 	readOnlyWebpageAttribute, ok := attributes["read_only_webpage"]
 
 	if !ok {
@@ -18016,24 +18226,25 @@ func (t DataControlsType) ValueFromObject(ctx context.Context, in basetypes.Obje
 	}
 
 	return DataControlsValue{
-		Camera:                   cameraVal,
-		Clipboard:                clipboardVal,
-		CustomHttpHeader:         customHttpHeaderVal,
-		DeveloperToolsOnWebPages: developerToolsOnWebPagesVal,
-		FileProtection:           fileProtectionVal,
-		GenAiprompt:              genAipromptVal,
-		LivePageScanning:         livePageScanningVal,
-		MaliciousFileProtection:  maliciousFileProtectionVal,
-		Microphone:               microphoneVal,
-		Print:                    printVal,
-		ReadOnlyWebpage:          readOnlyWebpageVal,
-		Screenshot:               screenshotVal,
-		TypingGuard:              typingGuardVal,
-		UserAgent:                userAgentVal,
-		WebUserInteraction:       webUserInteractionVal,
-		WebpageDataMasking:       webpageDataMaskingVal,
-		WebpageWatermarking:      webpageWatermarkingVal,
-		state:                    attr.ValueStateKnown,
+		Camera:                    cameraVal,
+		Clipboard:                 clipboardVal,
+		CustomHttpHeader:          customHttpHeaderVal,
+		DeveloperToolsOnWebPages:  developerToolsOnWebPagesVal,
+		FileProtection:            fileProtectionVal,
+		GenAiprompt:               genAipromptVal,
+		LivePageScanning:          livePageScanningVal,
+		MaliciousFileProtection:   maliciousFileProtectionVal,
+		Microphone:                microphoneVal,
+		Print:                     printVal,
+		PromptInjectionProtection: promptInjectionProtectionVal,
+		ReadOnlyWebpage:           readOnlyWebpageVal,
+		Screenshot:                screenshotVal,
+		TypingGuard:               typingGuardVal,
+		UserAgent:                 userAgentVal,
+		WebUserInteraction:        webUserInteractionVal,
+		WebpageDataMasking:        webpageDataMaskingVal,
+		WebpageWatermarking:       webpageWatermarkingVal,
+		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
@@ -18280,6 +18491,24 @@ func NewDataControlsValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`print expected to be basetypes.ObjectValue, was: %T`, printAttribute))
 	}
 
+	promptInjectionProtectionAttribute, ok := attributes["prompt_injection_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`prompt_injection_protection is missing from object`)
+
+		return NewDataControlsValueUnknown(), diags
+	}
+
+	promptInjectionProtectionVal, ok := promptInjectionProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`prompt_injection_protection expected to be basetypes.ObjectValue, was: %T`, promptInjectionProtectionAttribute))
+	}
+
 	readOnlyWebpageAttribute, ok := attributes["read_only_webpage"]
 
 	if !ok {
@@ -18411,24 +18640,25 @@ func NewDataControlsValue(attributeTypes map[string]attr.Type, attributes map[st
 	}
 
 	return DataControlsValue{
-		Camera:                   cameraVal,
-		Clipboard:                clipboardVal,
-		CustomHttpHeader:         customHttpHeaderVal,
-		DeveloperToolsOnWebPages: developerToolsOnWebPagesVal,
-		FileProtection:           fileProtectionVal,
-		GenAiprompt:              genAipromptVal,
-		LivePageScanning:         livePageScanningVal,
-		MaliciousFileProtection:  maliciousFileProtectionVal,
-		Microphone:               microphoneVal,
-		Print:                    printVal,
-		ReadOnlyWebpage:          readOnlyWebpageVal,
-		Screenshot:               screenshotVal,
-		TypingGuard:              typingGuardVal,
-		UserAgent:                userAgentVal,
-		WebUserInteraction:       webUserInteractionVal,
-		WebpageDataMasking:       webpageDataMaskingVal,
-		WebpageWatermarking:      webpageWatermarkingVal,
-		state:                    attr.ValueStateKnown,
+		Camera:                    cameraVal,
+		Clipboard:                 clipboardVal,
+		CustomHttpHeader:          customHttpHeaderVal,
+		DeveloperToolsOnWebPages:  developerToolsOnWebPagesVal,
+		FileProtection:            fileProtectionVal,
+		GenAiprompt:               genAipromptVal,
+		LivePageScanning:          livePageScanningVal,
+		MaliciousFileProtection:   maliciousFileProtectionVal,
+		Microphone:                microphoneVal,
+		Print:                     printVal,
+		PromptInjectionProtection: promptInjectionProtectionVal,
+		ReadOnlyWebpage:           readOnlyWebpageVal,
+		Screenshot:                screenshotVal,
+		TypingGuard:               typingGuardVal,
+		UserAgent:                 userAgentVal,
+		WebUserInteraction:        webUserInteractionVal,
+		WebpageDataMasking:        webpageDataMaskingVal,
+		WebpageWatermarking:       webpageWatermarkingVal,
+		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
@@ -18500,28 +18730,29 @@ func (t DataControlsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = DataControlsValue{}
 
 type DataControlsValue struct {
-	Camera                   basetypes.ObjectValue `tfsdk:"camera"`
-	Clipboard                basetypes.ObjectValue `tfsdk:"clipboard"`
-	CustomHttpHeader         basetypes.ObjectValue `tfsdk:"custom_http_header"`
-	DeveloperToolsOnWebPages basetypes.ObjectValue `tfsdk:"developer_tools_on_web_pages"`
-	FileProtection           basetypes.ObjectValue `tfsdk:"file_protection"`
-	GenAiprompt              basetypes.ObjectValue `tfsdk:"gen_aiprompt"`
-	LivePageScanning         basetypes.ObjectValue `tfsdk:"live_page_scanning"`
-	MaliciousFileProtection  basetypes.ObjectValue `tfsdk:"malicious_file_protection"`
-	Microphone               basetypes.ObjectValue `tfsdk:"microphone"`
-	Print                    basetypes.ObjectValue `tfsdk:"print"`
-	ReadOnlyWebpage          basetypes.ObjectValue `tfsdk:"read_only_webpage"`
-	Screenshot               basetypes.ObjectValue `tfsdk:"screenshot"`
-	TypingGuard              basetypes.ObjectValue `tfsdk:"typing_guard"`
-	UserAgent                basetypes.ObjectValue `tfsdk:"user_agent"`
-	WebUserInteraction       basetypes.ObjectValue `tfsdk:"web_user_interaction"`
-	WebpageDataMasking       basetypes.ObjectValue `tfsdk:"webpage_data_masking"`
-	WebpageWatermarking      basetypes.ObjectValue `tfsdk:"webpage_watermarking"`
-	state                    attr.ValueState
+	Camera                    basetypes.ObjectValue `tfsdk:"camera"`
+	Clipboard                 basetypes.ObjectValue `tfsdk:"clipboard"`
+	CustomHttpHeader          basetypes.ObjectValue `tfsdk:"custom_http_header"`
+	DeveloperToolsOnWebPages  basetypes.ObjectValue `tfsdk:"developer_tools_on_web_pages"`
+	FileProtection            basetypes.ObjectValue `tfsdk:"file_protection"`
+	GenAiprompt               basetypes.ObjectValue `tfsdk:"gen_aiprompt"`
+	LivePageScanning          basetypes.ObjectValue `tfsdk:"live_page_scanning"`
+	MaliciousFileProtection   basetypes.ObjectValue `tfsdk:"malicious_file_protection"`
+	Microphone                basetypes.ObjectValue `tfsdk:"microphone"`
+	Print                     basetypes.ObjectValue `tfsdk:"print"`
+	PromptInjectionProtection basetypes.ObjectValue `tfsdk:"prompt_injection_protection"`
+	ReadOnlyWebpage           basetypes.ObjectValue `tfsdk:"read_only_webpage"`
+	Screenshot                basetypes.ObjectValue `tfsdk:"screenshot"`
+	TypingGuard               basetypes.ObjectValue `tfsdk:"typing_guard"`
+	UserAgent                 basetypes.ObjectValue `tfsdk:"user_agent"`
+	WebUserInteraction        basetypes.ObjectValue `tfsdk:"web_user_interaction"`
+	WebpageDataMasking        basetypes.ObjectValue `tfsdk:"webpage_data_masking"`
+	WebpageWatermarking       basetypes.ObjectValue `tfsdk:"webpage_watermarking"`
+	state                     attr.ValueState
 }
 
 func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 17)
+	attrTypes := make(map[string]tftypes.Type, 18)
 
 	var val tftypes.Value
 	var err error
@@ -18556,6 +18787,9 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["print"] = basetypes.ObjectType{
 		AttrTypes: PrintValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["prompt_injection_protection"] = basetypes.ObjectType{
+		AttrTypes: PromptInjectionProtectionValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["read_only_webpage"] = basetypes.ObjectType{
 		AttrTypes: ReadOnlyWebpageValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -18582,7 +18816,7 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 17)
+		vals := make(map[string]tftypes.Value, 18)
 
 		val, err = v.Camera.ToTerraformValue(ctx)
 
@@ -18663,6 +18897,14 @@ func (v DataControlsValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["print"] = val
+
+		val, err = v.PromptInjectionProtection.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["prompt_injection_protection"] = val
 
 		val, err = v.ReadOnlyWebpage.ToTerraformValue(ctx)
 
@@ -18959,6 +19201,27 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		)
 	}
 
+	var promptInjectionProtection basetypes.ObjectValue
+
+	if v.PromptInjectionProtection.IsNull() {
+		promptInjectionProtection = types.ObjectNull(
+			PromptInjectionProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.PromptInjectionProtection.IsUnknown() {
+		promptInjectionProtection = types.ObjectUnknown(
+			PromptInjectionProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.PromptInjectionProtection.IsNull() && !v.PromptInjectionProtection.IsUnknown() {
+		promptInjectionProtection = types.ObjectValueMust(
+			PromptInjectionProtectionValue{}.AttributeTypes(ctx),
+			v.PromptInjectionProtection.Attributes(),
+		)
+	}
+
 	var readOnlyWebpage basetypes.ObjectValue
 
 	if v.ReadOnlyWebpage.IsNull() {
@@ -19137,6 +19400,9 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"print": basetypes.ObjectType{
 			AttrTypes: PrintValue{}.AttributeTypes(ctx),
 		},
+		"prompt_injection_protection": basetypes.ObjectType{
+			AttrTypes: PromptInjectionProtectionValue{}.AttributeTypes(ctx),
+		},
 		"read_only_webpage": basetypes.ObjectType{
 			AttrTypes: ReadOnlyWebpageValue{}.AttributeTypes(ctx),
 		},
@@ -19181,6 +19447,7 @@ func (v DataControlsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"malicious_file_protection":    maliciousFileProtection,
 			"microphone":                   microphone,
 			"print":                        print,
+			"prompt_injection_protection":  promptInjectionProtection,
 			"read_only_webpage":            readOnlyWebpage,
 			"screenshot":                   screenshot,
 			"typing_guard":                 typingGuard,
@@ -19245,6 +19512,10 @@ func (v DataControlsValue) Equal(o attr.Value) bool {
 	}
 
 	if !v.Print.Equal(other.Print) {
+		return false
+	}
+
+	if !v.PromptInjectionProtection.Equal(other.PromptInjectionProtection) {
 		return false
 	}
 
@@ -19318,6 +19589,9 @@ func (v DataControlsValue) AttributeTypes(ctx context.Context) map[string]attr.T
 		},
 		"print": basetypes.ObjectType{
 			AttrTypes: PrintValue{}.AttributeTypes(ctx),
+		},
+		"prompt_injection_protection": basetypes.ObjectType{
+			AttrTypes: PromptInjectionProtectionValue{}.AttributeTypes(ctx),
 		},
 		"read_only_webpage": basetypes.ObjectType{
 			AttrTypes: ReadOnlyWebpageValue{}.AttributeTypes(ctx),
@@ -25022,6 +25296,24 @@ func (t FileDownloadType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`custom_dialog_text____ expected to be basetypes.ObjectValue, was: %T`, customDialogText____Attribute))
 	}
 
+	fileMipLabelFilterAttribute, ok := attributes["file_mip_label_filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`file_mip_label_filter is missing from object`)
+
+		return nil, diags
+	}
+
+	fileMipLabelFilterVal, ok := fileMipLabelFilterAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`file_mip_label_filter expected to be basetypes.ObjectValue, was: %T`, fileMipLabelFilterAttribute))
+	}
+
 	fileSha256filterAttribute, ok := attributes["file_sha256filter"]
 
 	if !ok {
@@ -25085,6 +25377,7 @@ func (t FileDownloadType) ValueFromObject(ctx context.Context, in basetypes.Obje
 		BeforeDownload:       beforeDownloadVal,
 		CloudStorageProvider: cloudStorageProviderVal,
 		CustomDialogText____: customDialogText____Val,
+		FileMipLabelFilter:   fileMipLabelFilterVal,
 		FileSha256filter:     fileSha256filterVal,
 		FileSizeLimit:        fileSizeLimitVal,
 		FileTypeFilter:       fileTypeFilterVal,
@@ -25227,6 +25520,24 @@ func NewFileDownloadValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`custom_dialog_text____ expected to be basetypes.ObjectValue, was: %T`, customDialogText____Attribute))
 	}
 
+	fileMipLabelFilterAttribute, ok := attributes["file_mip_label_filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`file_mip_label_filter is missing from object`)
+
+		return NewFileDownloadValueUnknown(), diags
+	}
+
+	fileMipLabelFilterVal, ok := fileMipLabelFilterAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`file_mip_label_filter expected to be basetypes.ObjectValue, was: %T`, fileMipLabelFilterAttribute))
+	}
+
 	fileSha256filterAttribute, ok := attributes["file_sha256filter"]
 
 	if !ok {
@@ -25290,6 +25601,7 @@ func NewFileDownloadValue(attributeTypes map[string]attr.Type, attributes map[st
 		BeforeDownload:       beforeDownloadVal,
 		CloudStorageProvider: cloudStorageProviderVal,
 		CustomDialogText____: customDialogText____Val,
+		FileMipLabelFilter:   fileMipLabelFilterVal,
 		FileSha256filter:     fileSha256filterVal,
 		FileSizeLimit:        fileSizeLimitVal,
 		FileTypeFilter:       fileTypeFilterVal,
@@ -25369,6 +25681,7 @@ type FileDownloadValue struct {
 	BeforeDownload       basetypes.ObjectValue `tfsdk:"before_download"`
 	CloudStorageProvider basetypes.StringValue `tfsdk:"cloud_storage_provider"`
 	CustomDialogText____ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	FileMipLabelFilter   basetypes.ObjectValue `tfsdk:"file_mip_label_filter"`
 	FileSha256filter     basetypes.ObjectValue `tfsdk:"file_sha256filter"`
 	FileSizeLimit        basetypes.ObjectValue `tfsdk:"file_size_limit"`
 	FileTypeFilter       basetypes.ObjectValue `tfsdk:"file_type_filter"`
@@ -25376,7 +25689,7 @@ type FileDownloadValue struct {
 }
 
 func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 7)
+	attrTypes := make(map[string]tftypes.Type, 8)
 
 	var val tftypes.Value
 	var err error
@@ -25388,6 +25701,9 @@ func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["cloud_storage_provider"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText____Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["file_mip_label_filter"] = basetypes.ObjectType{
+		AttrTypes: FileMipLabelFilterValue{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["file_sha256filter"] = basetypes.ObjectType{
 		AttrTypes: FileSha256filterValue{}.AttributeTypes(ctx),
@@ -25403,7 +25719,7 @@ func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 7)
+		vals := make(map[string]tftypes.Value, 8)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -25436,6 +25752,14 @@ func (v FileDownloadValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 		}
 
 		vals["custom_dialog_text"] = val
+
+		val, err = v.FileMipLabelFilter.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["file_mip_label_filter"] = val
 
 		val, err = v.FileSha256filter.ToTerraformValue(ctx)
 
@@ -25532,6 +25856,27 @@ func (v FileDownloadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		)
 	}
 
+	var fileMipLabelFilter basetypes.ObjectValue
+
+	if v.FileMipLabelFilter.IsNull() {
+		fileMipLabelFilter = types.ObjectNull(
+			FileMipLabelFilterValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.FileMipLabelFilter.IsUnknown() {
+		fileMipLabelFilter = types.ObjectUnknown(
+			FileMipLabelFilterValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.FileMipLabelFilter.IsNull() && !v.FileMipLabelFilter.IsUnknown() {
+		fileMipLabelFilter = types.ObjectValueMust(
+			FileMipLabelFilterValue{}.AttributeTypes(ctx),
+			v.FileMipLabelFilter.Attributes(),
+		)
+	}
+
 	var fileSha256filter basetypes.ObjectValue
 
 	if v.FileSha256filter.IsNull() {
@@ -25604,6 +25949,9 @@ func (v FileDownloadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText____Value{}.AttributeTypes(ctx),
 		},
+		"file_mip_label_filter": basetypes.ObjectType{
+			AttrTypes: FileMipLabelFilterValue{}.AttributeTypes(ctx),
+		},
 		"file_sha256filter": basetypes.ObjectType{
 			AttrTypes: FileSha256filterValue{}.AttributeTypes(ctx),
 		},
@@ -25630,6 +25978,7 @@ func (v FileDownloadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 			"before_download":        beforeDownload,
 			"cloud_storage_provider": v.CloudStorageProvider,
 			"custom_dialog_text": customDialogText____,
+			"file_mip_label_filter":  fileMipLabelFilter,
 			"file_sha256filter":      fileSha256filter,
 			"file_size_limit":        fileSizeLimit,
 			"file_type_filter":       fileTypeFilter,
@@ -25669,6 +26018,10 @@ func (v FileDownloadValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.FileMipLabelFilter.Equal(other.FileMipLabelFilter) {
+		return false
+	}
+
 	if !v.FileSha256filter.Equal(other.FileSha256filter) {
 		return false
 	}
@@ -25701,6 +26054,9 @@ func (v FileDownloadValue) AttributeTypes(ctx context.Context) map[string]attr.T
 		"cloud_storage_provider": basetypes.StringType{},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText____Value{}.AttributeTypes(ctx),
+		},
+		"file_mip_label_filter": basetypes.ObjectType{
+			AttrTypes: FileMipLabelFilterValue{}.AttributeTypes(ctx),
 		},
 		"file_sha256filter": basetypes.ObjectType{
 			AttrTypes: FileSha256filterValue{}.AttributeTypes(ctx),
@@ -27339,6 +27695,412 @@ func (v ExternalLink_____Value) AttributeTypes(ctx context.Context) map[string]a
 	}
 }
 
+var _ basetypes.ObjectTypable = FileMipLabelFilterType{}
+
+type FileMipLabelFilterType struct {
+	basetypes.ObjectType
+}
+
+func (t FileMipLabelFilterType) Equal(o attr.Type) bool {
+	other, ok := o.(FileMipLabelFilterType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t FileMipLabelFilterType) String() string {
+	return "FileMipLabelFilterType"
+}
+
+func (t FileMipLabelFilterType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	labelsAttribute, ok := attributes["labels"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`labels is missing from object`)
+
+		return nil, diags
+	}
+
+	labelsVal, ok := labelsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`labels expected to be basetypes.ListValue, was: %T`, labelsAttribute))
+	}
+
+	operatorAttribute, ok := attributes["operator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`operator is missing from object`)
+
+		return nil, diags
+	}
+
+	operatorVal, ok := operatorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`operator expected to be basetypes.StringValue, was: %T`, operatorAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return FileMipLabelFilterValue{
+		Labels:   labelsVal,
+		Operator: operatorVal,
+		state:    attr.ValueStateKnown,
+	}, diags
+}
+
+func NewFileMipLabelFilterValueNull() FileMipLabelFilterValue {
+	return FileMipLabelFilterValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewFileMipLabelFilterValueUnknown() FileMipLabelFilterValue {
+	return FileMipLabelFilterValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewFileMipLabelFilterValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (FileMipLabelFilterValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing FileMipLabelFilterValue Attribute Value",
+				"While creating a FileMipLabelFilterValue value, a missing attribute value was detected. "+
+					"A FileMipLabelFilterValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("FileMipLabelFilterValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid FileMipLabelFilterValue Attribute Type",
+				"While creating a FileMipLabelFilterValue value, an invalid attribute value was detected. "+
+					"A FileMipLabelFilterValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("FileMipLabelFilterValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("FileMipLabelFilterValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra FileMipLabelFilterValue Attribute Value",
+				"While creating a FileMipLabelFilterValue value, an extra attribute value was detected. "+
+					"A FileMipLabelFilterValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra FileMipLabelFilterValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewFileMipLabelFilterValueUnknown(), diags
+	}
+
+	labelsAttribute, ok := attributes["labels"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`labels is missing from object`)
+
+		return NewFileMipLabelFilterValueUnknown(), diags
+	}
+
+	labelsVal, ok := labelsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`labels expected to be basetypes.ListValue, was: %T`, labelsAttribute))
+	}
+
+	operatorAttribute, ok := attributes["operator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`operator is missing from object`)
+
+		return NewFileMipLabelFilterValueUnknown(), diags
+	}
+
+	operatorVal, ok := operatorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`operator expected to be basetypes.StringValue, was: %T`, operatorAttribute))
+	}
+
+	if diags.HasError() {
+		return NewFileMipLabelFilterValueUnknown(), diags
+	}
+
+	return FileMipLabelFilterValue{
+		Labels:   labelsVal,
+		Operator: operatorVal,
+		state:    attr.ValueStateKnown,
+	}, diags
+}
+
+func NewFileMipLabelFilterValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) FileMipLabelFilterValue {
+	object, diags := NewFileMipLabelFilterValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewFileMipLabelFilterValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t FileMipLabelFilterType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewFileMipLabelFilterValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewFileMipLabelFilterValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewFileMipLabelFilterValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewFileMipLabelFilterValueMust(FileMipLabelFilterValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t FileMipLabelFilterType) ValueType(ctx context.Context) attr.Value {
+	return FileMipLabelFilterValue{}
+}
+
+var _ basetypes.ObjectValuable = FileMipLabelFilterValue{}
+
+type FileMipLabelFilterValue struct {
+	Labels   basetypes.ListValue   `tfsdk:"labels"`
+	Operator basetypes.StringValue `tfsdk:"operator"`
+	state    attr.ValueState
+}
+
+func (v FileMipLabelFilterValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["labels"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+	attrTypes["operator"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Labels.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["labels"] = val
+
+		val, err = v.Operator.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["operator"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v FileMipLabelFilterValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v FileMipLabelFilterValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v FileMipLabelFilterValue) String() string {
+	return "FileMipLabelFilterValue"
+}
+
+func (v FileMipLabelFilterValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var labelsVal basetypes.ListValue
+	switch {
+	case v.Labels.IsUnknown():
+		labelsVal = types.ListUnknown(types.StringType)
+	case v.Labels.IsNull():
+		labelsVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		labelsVal, d = types.ListValue(types.StringType, v.Labels.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"labels": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"operator": basetypes.StringType{},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"labels": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"operator": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"labels":   labelsVal,
+			"operator": v.Operator,
+		})
+
+	return objVal, diags
+}
+
+func (v FileMipLabelFilterValue) Equal(o attr.Value) bool {
+	other, ok := o.(FileMipLabelFilterValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Labels.Equal(other.Labels) {
+		return false
+	}
+
+	if !v.Operator.Equal(other.Operator) {
+		return false
+	}
+
+	return true
+}
+
+func (v FileMipLabelFilterValue) Type(ctx context.Context) attr.Type {
+	return FileMipLabelFilterType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v FileMipLabelFilterValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"labels": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"operator": basetypes.StringType{},
+	}
+}
+
 var _ basetypes.ObjectTypable = FileSha256filterType{}
 
 type FileSha256filterType struct {
@@ -28752,6 +29514,24 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`custom_dialog_text_____ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____Attribute))
 	}
 
+	fileMipLabelFilter_Attribute, ok := attributes["file_mip_label_filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`file_mip_label_filter_ is missing from object`)
+
+		return nil, diags
+	}
+
+	fileMipLabelFilter_Val, ok := fileMipLabelFilter_Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`file_mip_label_filter_ expected to be basetypes.ObjectValue, was: %T`, fileMipLabelFilter_Attribute))
+	}
+
 	fileSha256filter_Attribute, ok := attributes["file_sha256filter"]
 
 	if !ok {
@@ -28814,6 +29594,7 @@ func (t FileUploadType) ValueFromObject(ctx context.Context, in basetypes.Object
 		Action:                actionVal,
 		BeforeUpload:          beforeUploadVal,
 		CustomDialogText_____: customDialogText_____Val,
+		FileMipLabelFilter_:   fileMipLabelFilter_Val,
 		FileSha256filter_:     fileSha256filter_Val,
 		FileSizeLimit_:        fileSizeLimit_Val,
 		FileTypeFilter_:       fileTypeFilter_Val,
@@ -28938,6 +29719,24 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`custom_dialog_text_____ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____Attribute))
 	}
 
+	fileMipLabelFilter_Attribute, ok := attributes["file_mip_label_filter"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`file_mip_label_filter_ is missing from object`)
+
+		return NewFileUploadValueUnknown(), diags
+	}
+
+	fileMipLabelFilter_Val, ok := fileMipLabelFilter_Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`file_mip_label_filter_ expected to be basetypes.ObjectValue, was: %T`, fileMipLabelFilter_Attribute))
+	}
+
 	fileSha256filter_Attribute, ok := attributes["file_sha256filter"]
 
 	if !ok {
@@ -29000,6 +29799,7 @@ func NewFileUploadValue(attributeTypes map[string]attr.Type, attributes map[stri
 		Action:                actionVal,
 		BeforeUpload:          beforeUploadVal,
 		CustomDialogText_____: customDialogText_____Val,
+		FileMipLabelFilter_:   fileMipLabelFilter_Val,
 		FileSha256filter_:     fileSha256filter_Val,
 		FileSizeLimit_:        fileSizeLimit_Val,
 		FileTypeFilter_:       fileTypeFilter_Val,
@@ -29078,6 +29878,7 @@ type FileUploadValue struct {
 	Action                basetypes.StringValue `tfsdk:"action"`
 	BeforeUpload          basetypes.ObjectValue `tfsdk:"before_upload"`
 	CustomDialogText_____ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	FileMipLabelFilter_   basetypes.ObjectValue `tfsdk:"file_mip_label_filter"`
 	FileSha256filter_     basetypes.ObjectValue `tfsdk:"file_sha256filter"`
 	FileSizeLimit_        basetypes.ObjectValue `tfsdk:"file_size_limit"`
 	FileTypeFilter_       basetypes.ObjectValue `tfsdk:"file_type_filter"`
@@ -29085,7 +29886,7 @@ type FileUploadValue struct {
 }
 
 func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 6)
+	attrTypes := make(map[string]tftypes.Type, 7)
 
 	var val tftypes.Value
 	var err error
@@ -29096,6 +29897,9 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 	}.TerraformType(ctx)
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_____Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["file_mip_label_filter"] = basetypes.ObjectType{
+		AttrTypes: FileMipLabelFilter_Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["file_sha256filter"] = basetypes.ObjectType{
 		AttrTypes: FileSha256filter_Value{}.AttributeTypes(ctx),
@@ -29111,7 +29915,7 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 6)
+		vals := make(map[string]tftypes.Value, 7)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -29136,6 +29940,14 @@ func (v FileUploadValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["custom_dialog_text"] = val
+
+		val, err = v.FileMipLabelFilter_.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["file_mip_label_filter"] = val
 
 		val, err = v.FileSha256filter_.ToTerraformValue(ctx)
 
@@ -29232,6 +30044,27 @@ func (v FileUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		)
 	}
 
+	var fileMipLabelFilter_ basetypes.ObjectValue
+
+	if v.FileMipLabelFilter_.IsNull() {
+		fileMipLabelFilter_ = types.ObjectNull(
+			FileMipLabelFilter_Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.FileMipLabelFilter_.IsUnknown() {
+		fileMipLabelFilter_ = types.ObjectUnknown(
+			FileMipLabelFilter_Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.FileMipLabelFilter_.IsNull() && !v.FileMipLabelFilter_.IsUnknown() {
+		fileMipLabelFilter_ = types.ObjectValueMust(
+			FileMipLabelFilter_Value{}.AttributeTypes(ctx),
+			v.FileMipLabelFilter_.Attributes(),
+		)
+	}
+
 	var fileSha256filter_ basetypes.ObjectValue
 
 	if v.FileSha256filter_.IsNull() {
@@ -29303,6 +30136,9 @@ func (v FileUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_____Value{}.AttributeTypes(ctx),
 		},
+		"file_mip_label_filter": basetypes.ObjectType{
+			AttrTypes: FileMipLabelFilter_Value{}.AttributeTypes(ctx),
+		},
 		"file_sha256filter": basetypes.ObjectType{
 			AttrTypes: FileSha256filter_Value{}.AttributeTypes(ctx),
 		},
@@ -29328,6 +30164,7 @@ func (v FileUploadValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 			"action":                  v.Action,
 			"before_upload":           beforeUpload,
 			"custom_dialog_text": customDialogText_____,
+			"file_mip_label_filter":  fileMipLabelFilter_,
 			"file_sha256filter":      fileSha256filter_,
 			"file_size_limit":        fileSizeLimit_,
 			"file_type_filter":       fileTypeFilter_,
@@ -29363,6 +30200,10 @@ func (v FileUploadValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.FileMipLabelFilter_.Equal(other.FileMipLabelFilter_) {
+		return false
+	}
+
 	if !v.FileSha256filter_.Equal(other.FileSha256filter_) {
 		return false
 	}
@@ -29394,6 +30235,9 @@ func (v FileUploadValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 		},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_____Value{}.AttributeTypes(ctx),
+		},
+		"file_mip_label_filter": basetypes.ObjectType{
+			AttrTypes: FileMipLabelFilter_Value{}.AttributeTypes(ctx),
 		},
 		"file_sha256filter": basetypes.ObjectType{
 			AttrTypes: FileSha256filter_Value{}.AttributeTypes(ctx),
@@ -31029,6 +31873,412 @@ func (v ExternalLink______Value) AttributeTypes(ctx context.Context) map[string]
 	return map[string]attr.Type{
 		"label": basetypes.StringType{},
 		"url":   basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = FileMipLabelFilter_Type{}
+
+type FileMipLabelFilter_Type struct {
+	basetypes.ObjectType
+}
+
+func (t FileMipLabelFilter_Type) Equal(o attr.Type) bool {
+	other, ok := o.(FileMipLabelFilter_Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t FileMipLabelFilter_Type) String() string {
+	return "FileMipLabelFilter_Type"
+}
+
+func (t FileMipLabelFilter_Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	labelsAttribute, ok := attributes["labels"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`labels is missing from object`)
+
+		return nil, diags
+	}
+
+	labelsVal, ok := labelsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`labels expected to be basetypes.ListValue, was: %T`, labelsAttribute))
+	}
+
+	operatorAttribute, ok := attributes["operator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`operator is missing from object`)
+
+		return nil, diags
+	}
+
+	operatorVal, ok := operatorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`operator expected to be basetypes.StringValue, was: %T`, operatorAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return FileMipLabelFilter_Value{
+		Labels:   labelsVal,
+		Operator: operatorVal,
+		state:    attr.ValueStateKnown,
+	}, diags
+}
+
+func NewFileMipLabelFilter_ValueNull() FileMipLabelFilter_Value {
+	return FileMipLabelFilter_Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewFileMipLabelFilter_ValueUnknown() FileMipLabelFilter_Value {
+	return FileMipLabelFilter_Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewFileMipLabelFilter_Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (FileMipLabelFilter_Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing FileMipLabelFilter_Value Attribute Value",
+				"While creating a FileMipLabelFilter_Value value, a missing attribute value was detected. "+
+					"A FileMipLabelFilter_Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("FileMipLabelFilter_Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid FileMipLabelFilter_Value Attribute Type",
+				"While creating a FileMipLabelFilter_Value value, an invalid attribute value was detected. "+
+					"A FileMipLabelFilter_Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("FileMipLabelFilter_Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("FileMipLabelFilter_Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra FileMipLabelFilter_Value Attribute Value",
+				"While creating a FileMipLabelFilter_Value value, an extra attribute value was detected. "+
+					"A FileMipLabelFilter_Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra FileMipLabelFilter_Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewFileMipLabelFilter_ValueUnknown(), diags
+	}
+
+	labelsAttribute, ok := attributes["labels"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`labels is missing from object`)
+
+		return NewFileMipLabelFilter_ValueUnknown(), diags
+	}
+
+	labelsVal, ok := labelsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`labels expected to be basetypes.ListValue, was: %T`, labelsAttribute))
+	}
+
+	operatorAttribute, ok := attributes["operator"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`operator is missing from object`)
+
+		return NewFileMipLabelFilter_ValueUnknown(), diags
+	}
+
+	operatorVal, ok := operatorAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`operator expected to be basetypes.StringValue, was: %T`, operatorAttribute))
+	}
+
+	if diags.HasError() {
+		return NewFileMipLabelFilter_ValueUnknown(), diags
+	}
+
+	return FileMipLabelFilter_Value{
+		Labels:   labelsVal,
+		Operator: operatorVal,
+		state:    attr.ValueStateKnown,
+	}, diags
+}
+
+func NewFileMipLabelFilter_ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) FileMipLabelFilter_Value {
+	object, diags := NewFileMipLabelFilter_Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewFileMipLabelFilter_ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t FileMipLabelFilter_Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewFileMipLabelFilter_ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewFileMipLabelFilter_ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewFileMipLabelFilter_ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewFileMipLabelFilter_ValueMust(FileMipLabelFilter_Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t FileMipLabelFilter_Type) ValueType(ctx context.Context) attr.Value {
+	return FileMipLabelFilter_Value{}
+}
+
+var _ basetypes.ObjectValuable = FileMipLabelFilter_Value{}
+
+type FileMipLabelFilter_Value struct {
+	Labels   basetypes.ListValue   `tfsdk:"labels"`
+	Operator basetypes.StringValue `tfsdk:"operator"`
+	state    attr.ValueState
+}
+
+func (v FileMipLabelFilter_Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["labels"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+	attrTypes["operator"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Labels.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["labels"] = val
+
+		val, err = v.Operator.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["operator"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v FileMipLabelFilter_Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v FileMipLabelFilter_Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v FileMipLabelFilter_Value) String() string {
+	return "FileMipLabelFilter_Value"
+}
+
+func (v FileMipLabelFilter_Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var labelsVal basetypes.ListValue
+	switch {
+	case v.Labels.IsUnknown():
+		labelsVal = types.ListUnknown(types.StringType)
+	case v.Labels.IsNull():
+		labelsVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		labelsVal, d = types.ListValue(types.StringType, v.Labels.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"labels": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"operator": basetypes.StringType{},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"labels": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"operator": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"labels":   labelsVal,
+			"operator": v.Operator,
+		})
+
+	return objVal, diags
+}
+
+func (v FileMipLabelFilter_Value) Equal(o attr.Value) bool {
+	other, ok := o.(FileMipLabelFilter_Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Labels.Equal(other.Labels) {
+		return false
+	}
+
+	if !v.Operator.Equal(other.Operator) {
+		return false
+	}
+
+	return true
+}
+
+func (v FileMipLabelFilter_Value) Type(ctx context.Context) attr.Type {
+	return FileMipLabelFilter_Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v FileMipLabelFilter_Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"labels": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"operator": basetypes.StringType{},
 	}
 }
 
@@ -33655,6 +34905,24 @@ func (t LivePageScanningType) ValueFromObject(ctx context.Context, in basetypes.
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	clipboardProtectionAttribute, ok := attributes["clipboard_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`clipboard_protection is missing from object`)
+
+		return nil, diags
+	}
+
+	clipboardProtectionVal, ok := clipboardProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`clipboard_protection expected to be basetypes.ObjectValue, was: %T`, clipboardProtectionAttribute))
+	}
+
 	customDialogText_______Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
@@ -33679,6 +34947,7 @@ func (t LivePageScanningType) ValueFromObject(ctx context.Context, in basetypes.
 
 	return LivePageScanningValue{
 		Action:                  actionVal,
+		ClipboardProtection:     clipboardProtectionVal,
 		CustomDialogText_______: customDialogText_______Val,
 		state:                   attr.ValueStateKnown,
 	}, diags
@@ -33765,6 +35034,24 @@ func NewLivePageScanningValue(attributeTypes map[string]attr.Type, attributes ma
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
+	clipboardProtectionAttribute, ok := attributes["clipboard_protection"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`clipboard_protection is missing from object`)
+
+		return NewLivePageScanningValueUnknown(), diags
+	}
+
+	clipboardProtectionVal, ok := clipboardProtectionAttribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`clipboard_protection expected to be basetypes.ObjectValue, was: %T`, clipboardProtectionAttribute))
+	}
+
 	customDialogText_______Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
@@ -33789,6 +35076,7 @@ func NewLivePageScanningValue(attributeTypes map[string]attr.Type, attributes ma
 
 	return LivePageScanningValue{
 		Action:                  actionVal,
+		ClipboardProtection:     clipboardProtectionVal,
 		CustomDialogText_______: customDialogText_______Val,
 		state:                   attr.ValueStateKnown,
 	}, diags
@@ -33863,17 +35151,21 @@ var _ basetypes.ObjectValuable = LivePageScanningValue{}
 
 type LivePageScanningValue struct {
 	Action                  basetypes.StringValue `tfsdk:"action"`
+	ClipboardProtection     basetypes.ObjectValue `tfsdk:"clipboard_protection"`
 	CustomDialogText_______ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
 	state                   attr.ValueState
 }
 
 func (v LivePageScanningValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
+	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["clipboard_protection"] = basetypes.ObjectType{
+		AttrTypes: ClipboardProtectionValue{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_______Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
@@ -33882,7 +35174,7 @@ func (v LivePageScanningValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
+		vals := make(map[string]tftypes.Value, 3)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -33891,6 +35183,14 @@ func (v LivePageScanningValue) ToTerraformValue(ctx context.Context) (tftypes.Va
 		}
 
 		vals["action"] = val
+
+		val, err = v.ClipboardProtection.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["clipboard_protection"] = val
 
 		val, err = v.CustomDialogText_______.ToTerraformValue(ctx)
 
@@ -33929,6 +35229,27 @@ func (v LivePageScanningValue) String() string {
 func (v LivePageScanningValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
+	var clipboardProtection basetypes.ObjectValue
+
+	if v.ClipboardProtection.IsNull() {
+		clipboardProtection = types.ObjectNull(
+			ClipboardProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.ClipboardProtection.IsUnknown() {
+		clipboardProtection = types.ObjectUnknown(
+			ClipboardProtectionValue{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.ClipboardProtection.IsNull() && !v.ClipboardProtection.IsUnknown() {
+		clipboardProtection = types.ObjectValueMust(
+			ClipboardProtectionValue{}.AttributeTypes(ctx),
+			v.ClipboardProtection.Attributes(),
+		)
+	}
+
 	var customDialogText_______ basetypes.ObjectValue
 
 	if v.CustomDialogText_______.IsNull() {
@@ -33952,6 +35273,9 @@ func (v LivePageScanningValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
+		"clipboard_protection": basetypes.ObjectType{
+			AttrTypes: ClipboardProtectionValue{}.AttributeTypes(ctx),
+		},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______Value{}.AttributeTypes(ctx),
 		},
@@ -33969,6 +35293,7 @@ func (v LivePageScanningValue) ToObjectValue(ctx context.Context) (basetypes.Obj
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                    v.Action,
+			"clipboard_protection":      clipboardProtection,
 			"custom_dialog_text": customDialogText_______,
 		})
 
@@ -33994,6 +35319,10 @@ func (v LivePageScanningValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.ClipboardProtection.Equal(other.ClipboardProtection) {
+		return false
+	}
+
 	if !v.CustomDialogText_______.Equal(other.CustomDialogText_______) {
 		return false
 	}
@@ -34012,9 +35341,336 @@ func (v LivePageScanningValue) Type(ctx context.Context) attr.Type {
 func (v LivePageScanningValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
+		"clipboard_protection": basetypes.ObjectType{
+			AttrTypes: ClipboardProtectionValue{}.AttributeTypes(ctx),
+		},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______Value{}.AttributeTypes(ctx),
 		},
+	}
+}
+
+var _ basetypes.ObjectTypable = ClipboardProtectionType{}
+
+type ClipboardProtectionType struct {
+	basetypes.ObjectType
+}
+
+func (t ClipboardProtectionType) Equal(o attr.Type) bool {
+	other, ok := o.(ClipboardProtectionType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t ClipboardProtectionType) String() string {
+	return "ClipboardProtectionType"
+}
+
+func (t ClipboardProtectionType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	activeAttribute, ok := attributes["active"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`active is missing from object`)
+
+		return nil, diags
+	}
+
+	activeVal, ok := activeAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`active expected to be basetypes.BoolValue, was: %T`, activeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return ClipboardProtectionValue{
+		Active: activeVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewClipboardProtectionValueNull() ClipboardProtectionValue {
+	return ClipboardProtectionValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewClipboardProtectionValueUnknown() ClipboardProtectionValue {
+	return ClipboardProtectionValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewClipboardProtectionValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ClipboardProtectionValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing ClipboardProtectionValue Attribute Value",
+				"While creating a ClipboardProtectionValue value, a missing attribute value was detected. "+
+					"A ClipboardProtectionValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ClipboardProtectionValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid ClipboardProtectionValue Attribute Type",
+				"While creating a ClipboardProtectionValue value, an invalid attribute value was detected. "+
+					"A ClipboardProtectionValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ClipboardProtectionValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("ClipboardProtectionValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra ClipboardProtectionValue Attribute Value",
+				"While creating a ClipboardProtectionValue value, an extra attribute value was detected. "+
+					"A ClipboardProtectionValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra ClipboardProtectionValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewClipboardProtectionValueUnknown(), diags
+	}
+
+	activeAttribute, ok := attributes["active"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`active is missing from object`)
+
+		return NewClipboardProtectionValueUnknown(), diags
+	}
+
+	activeVal, ok := activeAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`active expected to be basetypes.BoolValue, was: %T`, activeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewClipboardProtectionValueUnknown(), diags
+	}
+
+	return ClipboardProtectionValue{
+		Active: activeVal,
+		state:  attr.ValueStateKnown,
+	}, diags
+}
+
+func NewClipboardProtectionValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ClipboardProtectionValue {
+	object, diags := NewClipboardProtectionValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewClipboardProtectionValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t ClipboardProtectionType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewClipboardProtectionValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewClipboardProtectionValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewClipboardProtectionValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewClipboardProtectionValueMust(ClipboardProtectionValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t ClipboardProtectionType) ValueType(ctx context.Context) attr.Value {
+	return ClipboardProtectionValue{}
+}
+
+var _ basetypes.ObjectValuable = ClipboardProtectionValue{}
+
+type ClipboardProtectionValue struct {
+	Active basetypes.BoolValue `tfsdk:"active"`
+	state  attr.ValueState
+}
+
+func (v ClipboardProtectionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 1)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["active"] = basetypes.BoolType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 1)
+
+		val, err = v.Active.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["active"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v ClipboardProtectionValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v ClipboardProtectionValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v ClipboardProtectionValue) String() string {
+	return "ClipboardProtectionValue"
+}
+
+func (v ClipboardProtectionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"active": basetypes.BoolType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"active": v.Active,
+		})
+
+	return objVal, diags
+}
+
+func (v ClipboardProtectionValue) Equal(o attr.Value) bool {
+	other, ok := o.(ClipboardProtectionValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Active.Equal(other.Active) {
+		return false
+	}
+
+	return true
+}
+
+func (v ClipboardProtectionValue) Type(ctx context.Context) attr.Type {
+	return ClipboardProtectionType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v ClipboardProtectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"active": basetypes.BoolType{},
 	}
 }
 
@@ -38575,14 +40231,14 @@ func (v UserPrompt_____Value) AttributeTypes(ctx context.Context) map[string]att
 	}
 }
 
-var _ basetypes.ObjectTypable = ReadOnlyWebpageType{}
+var _ basetypes.ObjectTypable = PromptInjectionProtectionType{}
 
-type ReadOnlyWebpageType struct {
+type PromptInjectionProtectionType struct {
 	basetypes.ObjectType
 }
 
-func (t ReadOnlyWebpageType) Equal(o attr.Type) bool {
-	other, ok := o.(ReadOnlyWebpageType)
+func (t PromptInjectionProtectionType) Equal(o attr.Type) bool {
+	other, ok := o.(PromptInjectionProtectionType)
 
 	if !ok {
 		return false
@@ -38591,11 +40247,11 @@ func (t ReadOnlyWebpageType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t ReadOnlyWebpageType) String() string {
-	return "ReadOnlyWebpageType"
+func (t PromptInjectionProtectionType) String() string {
+	return "PromptInjectionProtectionType"
 }
 
-func (t ReadOnlyWebpageType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t PromptInjectionProtectionType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -38618,22 +40274,22 @@ func (t ReadOnlyWebpageType) ValueFromObject(ctx context.Context, in basetypes.O
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	allowLoginFormsAttribute, ok := attributes["allow_login_forms"]
+	blockOnScanErrorAttribute, ok := attributes["block_on_scan_error"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`allow_login_forms is missing from object`)
+			`block_on_scan_error is missing from object`)
 
 		return nil, diags
 	}
 
-	allowLoginFormsVal, ok := allowLoginFormsAttribute.(basetypes.BoolValue)
+	blockOnScanErrorVal, ok := blockOnScanErrorAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`allow_login_forms expected to be basetypes.BoolValue, was: %T`, allowLoginFormsAttribute))
+			fmt.Sprintf(`block_on_scan_error expected to be basetypes.BoolValue, was: %T`, blockOnScanErrorAttribute))
 	}
 
 	customDialogText__________Attribute, ok := attributes["custom_dialog_text"]
@@ -38654,31 +40310,50 @@ func (t ReadOnlyWebpageType) ValueFromObject(ctx context.Context, in basetypes.O
 			fmt.Sprintf(`custom_dialog_text__________ expected to be basetypes.ObjectValue, was: %T`, customDialogText__________Attribute))
 	}
 
+	securityProfileNameAttribute, ok := attributes["security_profile_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`security_profile_name is missing from object`)
+
+		return nil, diags
+	}
+
+	securityProfileNameVal, ok := securityProfileNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`security_profile_name expected to be basetypes.StringValue, was: %T`, securityProfileNameAttribute))
+	}
+
 	if diags.HasError() {
 		return nil, diags
 	}
 
-	return ReadOnlyWebpageValue{
+	return PromptInjectionProtectionValue{
 		Action:                     actionVal,
-		AllowLoginForms:            allowLoginFormsVal,
+		BlockOnScanError:           blockOnScanErrorVal,
 		CustomDialogText__________: customDialogText__________Val,
+		SecurityProfileName:        securityProfileNameVal,
 		state:                      attr.ValueStateKnown,
 	}, diags
 }
 
-func NewReadOnlyWebpageValueNull() ReadOnlyWebpageValue {
-	return ReadOnlyWebpageValue{
+func NewPromptInjectionProtectionValueNull() PromptInjectionProtectionValue {
+	return PromptInjectionProtectionValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewReadOnlyWebpageValueUnknown() ReadOnlyWebpageValue {
-	return ReadOnlyWebpageValue{
+func NewPromptInjectionProtectionValueUnknown() PromptInjectionProtectionValue {
+	return PromptInjectionProtectionValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ReadOnlyWebpageValue, diag.Diagnostics) {
+func NewPromptInjectionProtectionValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PromptInjectionProtectionValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -38689,11 +40364,11 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 
 		if !ok {
 			diags.AddError(
-				"Missing ReadOnlyWebpageValue Attribute Value",
-				"While creating a ReadOnlyWebpageValue value, a missing attribute value was detected. "+
-					"A ReadOnlyWebpageValue must contain values for all attributes, even if null or unknown. "+
+				"Missing PromptInjectionProtectionValue Attribute Value",
+				"While creating a PromptInjectionProtectionValue value, a missing attribute value was detected. "+
+					"A PromptInjectionProtectionValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ReadOnlyWebpageValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("PromptInjectionProtectionValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -38701,12 +40376,12 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid ReadOnlyWebpageValue Attribute Type",
-				"While creating a ReadOnlyWebpageValue value, an invalid attribute value was detected. "+
-					"A ReadOnlyWebpageValue must use a matching attribute type for the value. "+
+				"Invalid PromptInjectionProtectionValue Attribute Type",
+				"While creating a PromptInjectionProtectionValue value, an invalid attribute value was detected. "+
+					"A PromptInjectionProtectionValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ReadOnlyWebpageValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("ReadOnlyWebpageValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("PromptInjectionProtectionValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PromptInjectionProtectionValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -38716,17 +40391,17 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 
 		if !ok {
 			diags.AddError(
-				"Extra ReadOnlyWebpageValue Attribute Value",
-				"While creating a ReadOnlyWebpageValue value, an extra attribute value was detected. "+
-					"A ReadOnlyWebpageValue must not contain values beyond the expected attribute types. "+
+				"Extra PromptInjectionProtectionValue Attribute Value",
+				"While creating a PromptInjectionProtectionValue value, an extra attribute value was detected. "+
+					"A PromptInjectionProtectionValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra ReadOnlyWebpageValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra PromptInjectionProtectionValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewReadOnlyWebpageValueUnknown(), diags
+		return NewPromptInjectionProtectionValueUnknown(), diags
 	}
 
 	actionAttribute, ok := attributes["action"]
@@ -38736,7 +40411,7 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 			"Attribute Missing",
 			`action is missing from object`)
 
-		return NewReadOnlyWebpageValueUnknown(), diags
+		return NewPromptInjectionProtectionValueUnknown(), diags
 	}
 
 	actionVal, ok := actionAttribute.(basetypes.StringValue)
@@ -38747,22 +40422,22 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	allowLoginFormsAttribute, ok := attributes["allow_login_forms"]
+	blockOnScanErrorAttribute, ok := attributes["block_on_scan_error"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`allow_login_forms is missing from object`)
+			`block_on_scan_error is missing from object`)
 
-		return NewReadOnlyWebpageValueUnknown(), diags
+		return NewPromptInjectionProtectionValueUnknown(), diags
 	}
 
-	allowLoginFormsVal, ok := allowLoginFormsAttribute.(basetypes.BoolValue)
+	blockOnScanErrorVal, ok := blockOnScanErrorAttribute.(basetypes.BoolValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`allow_login_forms expected to be basetypes.BoolValue, was: %T`, allowLoginFormsAttribute))
+			fmt.Sprintf(`block_on_scan_error expected to be basetypes.BoolValue, was: %T`, blockOnScanErrorAttribute))
 	}
 
 	customDialogText__________Attribute, ok := attributes["custom_dialog_text"]
@@ -38772,7 +40447,7 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 			"Attribute Missing",
 			`custom_dialog_text__________ is missing from object`)
 
-		return NewReadOnlyWebpageValueUnknown(), diags
+		return NewPromptInjectionProtectionValueUnknown(), diags
 	}
 
 	customDialogText__________Val, ok := customDialogText__________Attribute.(basetypes.ObjectValue)
@@ -38783,20 +40458,39 @@ func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map
 			fmt.Sprintf(`custom_dialog_text__________ expected to be basetypes.ObjectValue, was: %T`, customDialogText__________Attribute))
 	}
 
-	if diags.HasError() {
-		return NewReadOnlyWebpageValueUnknown(), diags
+	securityProfileNameAttribute, ok := attributes["security_profile_name"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`security_profile_name is missing from object`)
+
+		return NewPromptInjectionProtectionValueUnknown(), diags
 	}
 
-	return ReadOnlyWebpageValue{
+	securityProfileNameVal, ok := securityProfileNameAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`security_profile_name expected to be basetypes.StringValue, was: %T`, securityProfileNameAttribute))
+	}
+
+	if diags.HasError() {
+		return NewPromptInjectionProtectionValueUnknown(), diags
+	}
+
+	return PromptInjectionProtectionValue{
 		Action:                     actionVal,
-		AllowLoginForms:            allowLoginFormsVal,
+		BlockOnScanError:           blockOnScanErrorVal,
 		CustomDialogText__________: customDialogText__________Val,
+		SecurityProfileName:        securityProfileNameVal,
 		state:                      attr.ValueStateKnown,
 	}, diags
 }
 
-func NewReadOnlyWebpageValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ReadOnlyWebpageValue {
-	object, diags := NewReadOnlyWebpageValue(attributeTypes, attributes)
+func NewPromptInjectionProtectionValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PromptInjectionProtectionValue {
+	object, diags := NewPromptInjectionProtectionValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -38810,15 +40504,15 @@ func NewReadOnlyWebpageValueMust(attributeTypes map[string]attr.Type, attributes
 				diagnostic.Detail()))
 		}
 
-		panic("NewReadOnlyWebpageValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewPromptInjectionProtectionValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t ReadOnlyWebpageType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t PromptInjectionProtectionType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewReadOnlyWebpageValueNull(), nil
+		return NewPromptInjectionProtectionValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -38826,11 +40520,11 @@ func (t ReadOnlyWebpageType) ValueFromTerraform(ctx context.Context, in tftypes.
 	}
 
 	if !in.IsKnown() {
-		return NewReadOnlyWebpageValueUnknown(), nil
+		return NewPromptInjectionProtectionValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewReadOnlyWebpageValueNull(), nil
+		return NewPromptInjectionProtectionValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -38853,39 +40547,41 @@ func (t ReadOnlyWebpageType) ValueFromTerraform(ctx context.Context, in tftypes.
 		attributes[k] = a
 	}
 
-	return NewReadOnlyWebpageValueMust(ReadOnlyWebpageValue{}.AttributeTypes(ctx), attributes), nil
+	return NewPromptInjectionProtectionValueMust(PromptInjectionProtectionValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t ReadOnlyWebpageType) ValueType(ctx context.Context) attr.Value {
-	return ReadOnlyWebpageValue{}
+func (t PromptInjectionProtectionType) ValueType(ctx context.Context) attr.Value {
+	return PromptInjectionProtectionValue{}
 }
 
-var _ basetypes.ObjectValuable = ReadOnlyWebpageValue{}
+var _ basetypes.ObjectValuable = PromptInjectionProtectionValue{}
 
-type ReadOnlyWebpageValue struct {
+type PromptInjectionProtectionValue struct {
 	Action                     basetypes.StringValue `tfsdk:"action"`
-	AllowLoginForms            basetypes.BoolValue   `tfsdk:"allow_login_forms"`
+	BlockOnScanError           basetypes.BoolValue   `tfsdk:"block_on_scan_error"`
 	CustomDialogText__________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	SecurityProfileName        basetypes.StringValue `tfsdk:"security_profile_name"`
 	state                      attr.ValueState
 }
 
-func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
+func (v PromptInjectionProtectionValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
 	var err error
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["allow_login_forms"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["block_on_scan_error"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText__________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
+	attrTypes["security_profile_name"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
+		vals := make(map[string]tftypes.Value, 4)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -38895,13 +40591,13 @@ func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 
 		vals["action"] = val
 
-		val, err = v.AllowLoginForms.ToTerraformValue(ctx)
+		val, err = v.BlockOnScanError.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["allow_login_forms"] = val
+		vals["block_on_scan_error"] = val
 
 		val, err = v.CustomDialogText__________.ToTerraformValue(ctx)
 
@@ -38910,6 +40606,14 @@ func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 		}
 
 		vals["custom_dialog_text"] = val
+
+		val, err = v.SecurityProfileName.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["security_profile_name"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -38925,19 +40629,19 @@ func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Val
 	}
 }
 
-func (v ReadOnlyWebpageValue) IsNull() bool {
+func (v PromptInjectionProtectionValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v ReadOnlyWebpageValue) IsUnknown() bool {
+func (v PromptInjectionProtectionValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v ReadOnlyWebpageValue) String() string {
-	return "ReadOnlyWebpageValue"
+func (v PromptInjectionProtectionValue) String() string {
+	return "PromptInjectionProtectionValue"
 }
 
-func (v ReadOnlyWebpageValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v PromptInjectionProtectionValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var customDialogText__________ basetypes.ObjectValue
@@ -38962,11 +40666,12 @@ func (v ReadOnlyWebpageValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 	}
 
 	attributeTypes := map[string]attr.Type{
-		"action":            basetypes.StringType{},
-		"allow_login_forms": basetypes.BoolType{},
+		"action":              basetypes.StringType{},
+		"block_on_scan_error": basetypes.BoolType{},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText__________Value{}.AttributeTypes(ctx),
 		},
+		"security_profile_name": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -38981,15 +40686,16 @@ func (v ReadOnlyWebpageValue) ToObjectValue(ctx context.Context) (basetypes.Obje
 		attributeTypes,
 		map[string]attr.Value{
 			"action":                       v.Action,
-			"allow_login_forms":            v.AllowLoginForms,
+			"block_on_scan_error":          v.BlockOnScanError,
 			"custom_dialog_text": customDialogText__________,
+			"security_profile_name":        v.SecurityProfileName,
 		})
 
 	return objVal, diags
 }
 
-func (v ReadOnlyWebpageValue) Equal(o attr.Value) bool {
-	other, ok := o.(ReadOnlyWebpageValue)
+func (v PromptInjectionProtectionValue) Equal(o attr.Value) bool {
+	other, ok := o.(PromptInjectionProtectionValue)
 
 	if !ok {
 		return false
@@ -39007,7 +40713,7 @@ func (v ReadOnlyWebpageValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.AllowLoginForms.Equal(other.AllowLoginForms) {
+	if !v.BlockOnScanError.Equal(other.BlockOnScanError) {
 		return false
 	}
 
@@ -39015,24 +40721,29 @@ func (v ReadOnlyWebpageValue) Equal(o attr.Value) bool {
 		return false
 	}
 
+	if !v.SecurityProfileName.Equal(other.SecurityProfileName) {
+		return false
+	}
+
 	return true
 }
 
-func (v ReadOnlyWebpageValue) Type(ctx context.Context) attr.Type {
-	return ReadOnlyWebpageType{
+func (v PromptInjectionProtectionValue) Type(ctx context.Context) attr.Type {
+	return PromptInjectionProtectionType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v ReadOnlyWebpageValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v PromptInjectionProtectionValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"action":            basetypes.StringType{},
-		"allow_login_forms": basetypes.BoolType{},
+		"action":              basetypes.StringType{},
+		"block_on_scan_error": basetypes.BoolType{},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText__________Value{}.AttributeTypes(ctx),
 		},
+		"security_profile_name": basetypes.StringType{},
 	}
 }
 
@@ -39870,6 +41581,1307 @@ func (v ExternalLink___________Value) Type(ctx context.Context) attr.Type {
 }
 
 func (v ExternalLink___________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"label": basetypes.StringType{},
+		"url":   basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = ReadOnlyWebpageType{}
+
+type ReadOnlyWebpageType struct {
+	basetypes.ObjectType
+}
+
+func (t ReadOnlyWebpageType) Equal(o attr.Type) bool {
+	other, ok := o.(ReadOnlyWebpageType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t ReadOnlyWebpageType) String() string {
+	return "ReadOnlyWebpageType"
+}
+
+func (t ReadOnlyWebpageType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return nil, diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	allowLoginFormsAttribute, ok := attributes["allow_login_forms"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`allow_login_forms is missing from object`)
+
+		return nil, diags
+	}
+
+	allowLoginFormsVal, ok := allowLoginFormsAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`allow_login_forms expected to be basetypes.BoolValue, was: %T`, allowLoginFormsAttribute))
+	}
+
+	customDialogText___________Attribute, ok := attributes["custom_dialog_text"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_dialog_text___________ is missing from object`)
+
+		return nil, diags
+	}
+
+	customDialogText___________Val, ok := customDialogText___________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_dialog_text___________ expected to be basetypes.ObjectValue, was: %T`, customDialogText___________Attribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return ReadOnlyWebpageValue{
+		Action:                      actionVal,
+		AllowLoginForms:             allowLoginFormsVal,
+		CustomDialogText___________: customDialogText___________Val,
+		state:                       attr.ValueStateKnown,
+	}, diags
+}
+
+func NewReadOnlyWebpageValueNull() ReadOnlyWebpageValue {
+	return ReadOnlyWebpageValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewReadOnlyWebpageValueUnknown() ReadOnlyWebpageValue {
+	return ReadOnlyWebpageValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewReadOnlyWebpageValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ReadOnlyWebpageValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing ReadOnlyWebpageValue Attribute Value",
+				"While creating a ReadOnlyWebpageValue value, a missing attribute value was detected. "+
+					"A ReadOnlyWebpageValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ReadOnlyWebpageValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid ReadOnlyWebpageValue Attribute Type",
+				"While creating a ReadOnlyWebpageValue value, an invalid attribute value was detected. "+
+					"A ReadOnlyWebpageValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ReadOnlyWebpageValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("ReadOnlyWebpageValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra ReadOnlyWebpageValue Attribute Value",
+				"While creating a ReadOnlyWebpageValue value, an extra attribute value was detected. "+
+					"A ReadOnlyWebpageValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra ReadOnlyWebpageValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewReadOnlyWebpageValueUnknown(), diags
+	}
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return NewReadOnlyWebpageValueUnknown(), diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	allowLoginFormsAttribute, ok := attributes["allow_login_forms"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`allow_login_forms is missing from object`)
+
+		return NewReadOnlyWebpageValueUnknown(), diags
+	}
+
+	allowLoginFormsVal, ok := allowLoginFormsAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`allow_login_forms expected to be basetypes.BoolValue, was: %T`, allowLoginFormsAttribute))
+	}
+
+	customDialogText___________Attribute, ok := attributes["custom_dialog_text"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_dialog_text___________ is missing from object`)
+
+		return NewReadOnlyWebpageValueUnknown(), diags
+	}
+
+	customDialogText___________Val, ok := customDialogText___________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_dialog_text___________ expected to be basetypes.ObjectValue, was: %T`, customDialogText___________Attribute))
+	}
+
+	if diags.HasError() {
+		return NewReadOnlyWebpageValueUnknown(), diags
+	}
+
+	return ReadOnlyWebpageValue{
+		Action:                      actionVal,
+		AllowLoginForms:             allowLoginFormsVal,
+		CustomDialogText___________: customDialogText___________Val,
+		state:                       attr.ValueStateKnown,
+	}, diags
+}
+
+func NewReadOnlyWebpageValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ReadOnlyWebpageValue {
+	object, diags := NewReadOnlyWebpageValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewReadOnlyWebpageValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t ReadOnlyWebpageType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewReadOnlyWebpageValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewReadOnlyWebpageValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewReadOnlyWebpageValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewReadOnlyWebpageValueMust(ReadOnlyWebpageValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t ReadOnlyWebpageType) ValueType(ctx context.Context) attr.Value {
+	return ReadOnlyWebpageValue{}
+}
+
+var _ basetypes.ObjectValuable = ReadOnlyWebpageValue{}
+
+type ReadOnlyWebpageValue struct {
+	Action                      basetypes.StringValue `tfsdk:"action"`
+	AllowLoginForms             basetypes.BoolValue   `tfsdk:"allow_login_forms"`
+	CustomDialogText___________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	state                       attr.ValueState
+}
+
+func (v ReadOnlyWebpageValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["allow_login_forms"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
+		AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Action.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["action"] = val
+
+		val, err = v.AllowLoginForms.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["allow_login_forms"] = val
+
+		val, err = v.CustomDialogText___________.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["custom_dialog_text"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v ReadOnlyWebpageValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v ReadOnlyWebpageValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v ReadOnlyWebpageValue) String() string {
+	return "ReadOnlyWebpageValue"
+}
+
+func (v ReadOnlyWebpageValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var customDialogText___________ basetypes.ObjectValue
+
+	if v.CustomDialogText___________.IsNull() {
+		customDialogText___________ = types.ObjectNull(
+			CustomDialogText___________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.CustomDialogText___________.IsUnknown() {
+		customDialogText___________ = types.ObjectUnknown(
+			CustomDialogText___________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.CustomDialogText___________.IsNull() && !v.CustomDialogText___________.IsUnknown() {
+		customDialogText___________ = types.ObjectValueMust(
+			CustomDialogText___________Value{}.AttributeTypes(ctx),
+			v.CustomDialogText___________.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"action":            basetypes.StringType{},
+		"allow_login_forms": basetypes.BoolType{},
+		"custom_dialog_text": basetypes.ObjectType{
+			AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"action":                        v.Action,
+			"allow_login_forms":             v.AllowLoginForms,
+			"custom_dialog_text": customDialogText___________,
+		})
+
+	return objVal, diags
+}
+
+func (v ReadOnlyWebpageValue) Equal(o attr.Value) bool {
+	other, ok := o.(ReadOnlyWebpageValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Action.Equal(other.Action) {
+		return false
+	}
+
+	if !v.AllowLoginForms.Equal(other.AllowLoginForms) {
+		return false
+	}
+
+	if !v.CustomDialogText___________.Equal(other.CustomDialogText___________) {
+		return false
+	}
+
+	return true
+}
+
+func (v ReadOnlyWebpageValue) Type(ctx context.Context) attr.Type {
+	return ReadOnlyWebpageType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v ReadOnlyWebpageValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"action":            basetypes.StringType{},
+		"allow_login_forms": basetypes.BoolType{},
+		"custom_dialog_text": basetypes.ObjectType{
+			AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = CustomDialogText___________Type{}
+
+type CustomDialogText___________Type struct {
+	basetypes.ObjectType
+}
+
+func (t CustomDialogText___________Type) Equal(o attr.Type) bool {
+	other, ok := o.(CustomDialogText___________Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t CustomDialogText___________Type) String() string {
+	return "CustomDialogText___________Type"
+}
+
+func (t CustomDialogText___________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	descriptionAttribute, ok := attributes["description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`description is missing from object`)
+
+		return nil, diags
+	}
+
+	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
+	}
+
+	externalLink____________Attribute, ok := attributes["external_link"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`external_link____________ is missing from object`)
+
+		return nil, diags
+	}
+
+	externalLink____________Val, ok := externalLink____________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`external_link____________ expected to be basetypes.ObjectValue, was: %T`, externalLink____________Attribute))
+	}
+
+	titleAttribute, ok := attributes["title"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`title is missing from object`)
+
+		return nil, diags
+	}
+
+	titleVal, ok := titleAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return CustomDialogText___________Value{
+		Description:              descriptionVal,
+		ExternalLink____________: externalLink____________Val,
+		Title:                    titleVal,
+		state:                    attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCustomDialogText___________ValueNull() CustomDialogText___________Value {
+	return CustomDialogText___________Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewCustomDialogText___________ValueUnknown() CustomDialogText___________Value {
+	return CustomDialogText___________Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CustomDialogText___________Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing CustomDialogText___________Value Attribute Value",
+				"While creating a CustomDialogText___________Value value, a missing attribute value was detected. "+
+					"A CustomDialogText___________Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CustomDialogText___________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid CustomDialogText___________Value Attribute Type",
+				"While creating a CustomDialogText___________Value value, an invalid attribute value was detected. "+
+					"A CustomDialogText___________Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CustomDialogText___________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("CustomDialogText___________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra CustomDialogText___________Value Attribute Value",
+				"While creating a CustomDialogText___________Value value, an extra attribute value was detected. "+
+					"A CustomDialogText___________Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra CustomDialogText___________Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewCustomDialogText___________ValueUnknown(), diags
+	}
+
+	descriptionAttribute, ok := attributes["description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`description is missing from object`)
+
+		return NewCustomDialogText___________ValueUnknown(), diags
+	}
+
+	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
+	}
+
+	externalLink____________Attribute, ok := attributes["external_link"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`external_link____________ is missing from object`)
+
+		return NewCustomDialogText___________ValueUnknown(), diags
+	}
+
+	externalLink____________Val, ok := externalLink____________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`external_link____________ expected to be basetypes.ObjectValue, was: %T`, externalLink____________Attribute))
+	}
+
+	titleAttribute, ok := attributes["title"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`title is missing from object`)
+
+		return NewCustomDialogText___________ValueUnknown(), diags
+	}
+
+	titleVal, ok := titleAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
+	}
+
+	if diags.HasError() {
+		return NewCustomDialogText___________ValueUnknown(), diags
+	}
+
+	return CustomDialogText___________Value{
+		Description:              descriptionVal,
+		ExternalLink____________: externalLink____________Val,
+		Title:                    titleVal,
+		state:                    attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCustomDialogText___________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CustomDialogText___________Value {
+	object, diags := NewCustomDialogText___________Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewCustomDialogText___________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t CustomDialogText___________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewCustomDialogText___________ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewCustomDialogText___________ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewCustomDialogText___________ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewCustomDialogText___________ValueMust(CustomDialogText___________Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t CustomDialogText___________Type) ValueType(ctx context.Context) attr.Value {
+	return CustomDialogText___________Value{}
+}
+
+var _ basetypes.ObjectValuable = CustomDialogText___________Value{}
+
+type CustomDialogText___________Value struct {
+	Description              basetypes.StringValue `tfsdk:"description"`
+	ExternalLink____________ basetypes.ObjectValue `tfsdk:"external_link"`
+	Title                    basetypes.StringValue `tfsdk:"title"`
+	state                    attr.ValueState
+}
+
+func (v CustomDialogText___________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["external_link"] = basetypes.ObjectType{
+		AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Description.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["description"] = val
+
+		val, err = v.ExternalLink____________.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["external_link"] = val
+
+		val, err = v.Title.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["title"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v CustomDialogText___________Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v CustomDialogText___________Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v CustomDialogText___________Value) String() string {
+	return "CustomDialogText___________Value"
+}
+
+func (v CustomDialogText___________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var externalLink____________ basetypes.ObjectValue
+
+	if v.ExternalLink____________.IsNull() {
+		externalLink____________ = types.ObjectNull(
+			ExternalLink____________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.ExternalLink____________.IsUnknown() {
+		externalLink____________ = types.ObjectUnknown(
+			ExternalLink____________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.ExternalLink____________.IsNull() && !v.ExternalLink____________.IsUnknown() {
+		externalLink____________ = types.ObjectValueMust(
+			ExternalLink____________Value{}.AttributeTypes(ctx),
+			v.ExternalLink____________.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"description": basetypes.StringType{},
+		"external_link": basetypes.ObjectType{
+			AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+		},
+		"title": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"description":               v.Description,
+			"external_link": externalLink____________,
+			"title":                     v.Title,
+		})
+
+	return objVal, diags
+}
+
+func (v CustomDialogText___________Value) Equal(o attr.Value) bool {
+	other, ok := o.(CustomDialogText___________Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Description.Equal(other.Description) {
+		return false
+	}
+
+	if !v.ExternalLink____________.Equal(other.ExternalLink____________) {
+		return false
+	}
+
+	if !v.Title.Equal(other.Title) {
+		return false
+	}
+
+	return true
+}
+
+func (v CustomDialogText___________Value) Type(ctx context.Context) attr.Type {
+	return CustomDialogText___________Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v CustomDialogText___________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"description": basetypes.StringType{},
+		"external_link": basetypes.ObjectType{
+			AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+		},
+		"title": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = ExternalLink____________Type{}
+
+type ExternalLink____________Type struct {
+	basetypes.ObjectType
+}
+
+func (t ExternalLink____________Type) Equal(o attr.Type) bool {
+	other, ok := o.(ExternalLink____________Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t ExternalLink____________Type) String() string {
+	return "ExternalLink____________Type"
+}
+
+func (t ExternalLink____________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	labelAttribute, ok := attributes["label"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`label is missing from object`)
+
+		return nil, diags
+	}
+
+	labelVal, ok := labelAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`label expected to be basetypes.StringValue, was: %T`, labelAttribute))
+	}
+
+	urlAttribute, ok := attributes["url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`url is missing from object`)
+
+		return nil, diags
+	}
+
+	urlVal, ok := urlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return ExternalLink____________Value{
+		Label: labelVal,
+		Url:   urlVal,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewExternalLink____________ValueNull() ExternalLink____________Value {
+	return ExternalLink____________Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewExternalLink____________ValueUnknown() ExternalLink____________Value {
+	return ExternalLink____________Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ExternalLink____________Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing ExternalLink____________Value Attribute Value",
+				"While creating a ExternalLink____________Value value, a missing attribute value was detected. "+
+					"A ExternalLink____________Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ExternalLink____________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid ExternalLink____________Value Attribute Type",
+				"While creating a ExternalLink____________Value value, an invalid attribute value was detected. "+
+					"A ExternalLink____________Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ExternalLink____________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("ExternalLink____________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra ExternalLink____________Value Attribute Value",
+				"While creating a ExternalLink____________Value value, an extra attribute value was detected. "+
+					"A ExternalLink____________Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra ExternalLink____________Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewExternalLink____________ValueUnknown(), diags
+	}
+
+	labelAttribute, ok := attributes["label"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`label is missing from object`)
+
+		return NewExternalLink____________ValueUnknown(), diags
+	}
+
+	labelVal, ok := labelAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`label expected to be basetypes.StringValue, was: %T`, labelAttribute))
+	}
+
+	urlAttribute, ok := attributes["url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`url is missing from object`)
+
+		return NewExternalLink____________ValueUnknown(), diags
+	}
+
+	urlVal, ok := urlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
+	}
+
+	if diags.HasError() {
+		return NewExternalLink____________ValueUnknown(), diags
+	}
+
+	return ExternalLink____________Value{
+		Label: labelVal,
+		Url:   urlVal,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewExternalLink____________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ExternalLink____________Value {
+	object, diags := NewExternalLink____________Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewExternalLink____________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t ExternalLink____________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewExternalLink____________ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewExternalLink____________ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewExternalLink____________ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewExternalLink____________ValueMust(ExternalLink____________Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t ExternalLink____________Type) ValueType(ctx context.Context) attr.Value {
+	return ExternalLink____________Value{}
+}
+
+var _ basetypes.ObjectValuable = ExternalLink____________Value{}
+
+type ExternalLink____________Value struct {
+	Label basetypes.StringValue `tfsdk:"label"`
+	Url   basetypes.StringValue `tfsdk:"url"`
+	state attr.ValueState
+}
+
+func (v ExternalLink____________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["label"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["url"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Label.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["label"] = val
+
+		val, err = v.Url.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["url"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v ExternalLink____________Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v ExternalLink____________Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v ExternalLink____________Value) String() string {
+	return "ExternalLink____________Value"
+}
+
+func (v ExternalLink____________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"label": basetypes.StringType{},
+		"url":   basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"label": v.Label,
+			"url":   v.Url,
+		})
+
+	return objVal, diags
+}
+
+func (v ExternalLink____________Value) Equal(o attr.Value) bool {
+	other, ok := o.(ExternalLink____________Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Label.Equal(other.Label) {
+		return false
+	}
+
+	if !v.Url.Equal(other.Url) {
+		return false
+	}
+
+	return true
+}
+
+func (v ExternalLink____________Value) Type(ctx context.Context) attr.Type {
+	return ExternalLink____________Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v ExternalLink____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"label": basetypes.StringType{},
 		"url":   basetypes.StringType{},
@@ -40901,22 +43913,22 @@ func (t TypingGuardType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText___________Attribute, ok := attributes["custom_dialog_text"]
+	customDialogText____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`custom_dialog_text___________ is missing from object`)
+			`custom_dialog_text____________ is missing from object`)
 
 		return nil, diags
 	}
 
-	customDialogText___________Val, ok := customDialogText___________Attribute.(basetypes.ObjectValue)
+	customDialogText____________Val, ok := customDialogText____________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_dialog_text___________ expected to be basetypes.ObjectValue, was: %T`, customDialogText___________Attribute))
+			fmt.Sprintf(`custom_dialog_text____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText____________Attribute))
 	}
 
 	userPrompt_______Attribute, ok := attributes["user_prompt"]
@@ -40942,10 +43954,10 @@ func (t TypingGuardType) ValueFromObject(ctx context.Context, in basetypes.Objec
 	}
 
 	return TypingGuardValue{
-		Action:                      actionVal,
-		CustomDialogText___________: customDialogText___________Val,
-		UserPrompt_______:           userPrompt_______Val,
-		state:                       attr.ValueStateKnown,
+		Action:                       actionVal,
+		CustomDialogText____________: customDialogText____________Val,
+		UserPrompt_______:            userPrompt_______Val,
+		state:                        attr.ValueStateKnown,
 	}, diags
 }
 
@@ -41030,22 +44042,22 @@ func NewTypingGuardValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText___________Attribute, ok := attributes["custom_dialog_text"]
+	customDialogText____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`custom_dialog_text___________ is missing from object`)
+			`custom_dialog_text____________ is missing from object`)
 
 		return NewTypingGuardValueUnknown(), diags
 	}
 
-	customDialogText___________Val, ok := customDialogText___________Attribute.(basetypes.ObjectValue)
+	customDialogText____________Val, ok := customDialogText____________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_dialog_text___________ expected to be basetypes.ObjectValue, was: %T`, customDialogText___________Attribute))
+			fmt.Sprintf(`custom_dialog_text____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText____________Attribute))
 	}
 
 	userPrompt_______Attribute, ok := attributes["user_prompt"]
@@ -41071,10 +44083,10 @@ func NewTypingGuardValue(attributeTypes map[string]attr.Type, attributes map[str
 	}
 
 	return TypingGuardValue{
-		Action:                      actionVal,
-		CustomDialogText___________: customDialogText___________Val,
-		UserPrompt_______:           userPrompt_______Val,
-		state:                       attr.ValueStateKnown,
+		Action:                       actionVal,
+		CustomDialogText____________: customDialogText____________Val,
+		UserPrompt_______:            userPrompt_______Val,
+		state:                        attr.ValueStateKnown,
 	}, diags
 }
 
@@ -41146,10 +44158,10 @@ func (t TypingGuardType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = TypingGuardValue{}
 
 type TypingGuardValue struct {
-	Action                      basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText___________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
-	UserPrompt_______           basetypes.ObjectValue `tfsdk:"user_prompt"`
-	state                       attr.ValueState
+	Action                       basetypes.StringValue `tfsdk:"action"`
+	CustomDialogText____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	UserPrompt_______            basetypes.ObjectValue `tfsdk:"user_prompt"`
+	state                        attr.ValueState
 }
 
 func (v TypingGuardValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
@@ -41160,7 +44172,7 @@ func (v TypingGuardValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
-		AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+		AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["user_prompt"] = basetypes.ObjectType{
 		AttrTypes: UserPrompt_______Value{}.AttributeTypes(ctx),
@@ -41180,7 +44192,7 @@ func (v TypingGuardValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 
 		vals["action"] = val
 
-		val, err = v.CustomDialogText___________.ToTerraformValue(ctx)
+		val, err = v.CustomDialogText____________.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -41225,24 +44237,24 @@ func (v TypingGuardValue) String() string {
 func (v TypingGuardValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var customDialogText___________ basetypes.ObjectValue
+	var customDialogText____________ basetypes.ObjectValue
 
-	if v.CustomDialogText___________.IsNull() {
-		customDialogText___________ = types.ObjectNull(
-			CustomDialogText___________Value{}.AttributeTypes(ctx),
+	if v.CustomDialogText____________.IsNull() {
+		customDialogText____________ = types.ObjectNull(
+			CustomDialogText____________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if v.CustomDialogText___________.IsUnknown() {
-		customDialogText___________ = types.ObjectUnknown(
-			CustomDialogText___________Value{}.AttributeTypes(ctx),
+	if v.CustomDialogText____________.IsUnknown() {
+		customDialogText____________ = types.ObjectUnknown(
+			CustomDialogText____________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if !v.CustomDialogText___________.IsNull() && !v.CustomDialogText___________.IsUnknown() {
-		customDialogText___________ = types.ObjectValueMust(
-			CustomDialogText___________Value{}.AttributeTypes(ctx),
-			v.CustomDialogText___________.Attributes(),
+	if !v.CustomDialogText____________.IsNull() && !v.CustomDialogText____________.IsUnknown() {
+		customDialogText____________ = types.ObjectValueMust(
+			CustomDialogText____________Value{}.AttributeTypes(ctx),
+			v.CustomDialogText____________.Attributes(),
 		)
 	}
 
@@ -41270,7 +44282,7 @@ func (v TypingGuardValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 	attributeTypes := map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"custom_dialog_text": basetypes.ObjectType{
-			AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+			AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 		},
 		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_______Value{}.AttributeTypes(ctx),
@@ -41288,9 +44300,9 @@ func (v TypingGuardValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"action":                        v.Action,
-			"custom_dialog_text": customDialogText___________,
-			"user_prompt":            userPrompt_______,
+			"action":                         v.Action,
+			"custom_dialog_text": customDialogText____________,
+			"user_prompt":             userPrompt_______,
 		})
 
 	return objVal, diags
@@ -41315,7 +44327,7 @@ func (v TypingGuardValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.CustomDialogText___________.Equal(other.CustomDialogText___________) {
+	if !v.CustomDialogText____________.Equal(other.CustomDialogText____________) {
 		return false
 	}
 
@@ -41338,7 +44350,7 @@ func (v TypingGuardValue) AttributeTypes(ctx context.Context) map[string]attr.Ty
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"custom_dialog_text": basetypes.ObjectType{
-			AttrTypes: CustomDialogText___________Value{}.AttributeTypes(ctx),
+			AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
 		},
 		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_______Value{}.AttributeTypes(ctx),
@@ -41346,14 +44358,14 @@ func (v TypingGuardValue) AttributeTypes(ctx context.Context) map[string]attr.Ty
 	}
 }
 
-var _ basetypes.ObjectTypable = CustomDialogText___________Type{}
+var _ basetypes.ObjectTypable = CustomDialogText____________Type{}
 
-type CustomDialogText___________Type struct {
+type CustomDialogText____________Type struct {
 	basetypes.ObjectType
 }
 
-func (t CustomDialogText___________Type) Equal(o attr.Type) bool {
-	other, ok := o.(CustomDialogText___________Type)
+func (t CustomDialogText____________Type) Equal(o attr.Type) bool {
+	other, ok := o.(CustomDialogText____________Type)
 
 	if !ok {
 		return false
@@ -41362,11 +44374,11 @@ func (t CustomDialogText___________Type) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t CustomDialogText___________Type) String() string {
-	return "CustomDialogText___________Type"
+func (t CustomDialogText____________Type) String() string {
+	return "CustomDialogText____________Type"
 }
 
-func (t CustomDialogText___________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t CustomDialogText____________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -41389,22 +44401,22 @@ func (t CustomDialogText___________Type) ValueFromObject(ctx context.Context, in
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink____________Attribute, ok := attributes["external_link"]
+	externalLink_____________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`external_link____________ is missing from object`)
+			`external_link_____________ is missing from object`)
 
 		return nil, diags
 	}
 
-	externalLink____________Val, ok := externalLink____________Attribute.(basetypes.ObjectValue)
+	externalLink_____________Val, ok := externalLink_____________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`external_link____________ expected to be basetypes.ObjectValue, was: %T`, externalLink____________Attribute))
+			fmt.Sprintf(`external_link_____________ expected to be basetypes.ObjectValue, was: %T`, externalLink_____________Attribute))
 	}
 
 	titleAttribute, ok := attributes["title"]
@@ -41429,27 +44441,27 @@ func (t CustomDialogText___________Type) ValueFromObject(ctx context.Context, in
 		return nil, diags
 	}
 
-	return CustomDialogText___________Value{
-		Description:              descriptionVal,
-		ExternalLink____________: externalLink____________Val,
-		Title:                    titleVal,
-		state:                    attr.ValueStateKnown,
+	return CustomDialogText____________Value{
+		Description:               descriptionVal,
+		ExternalLink_____________: externalLink_____________Val,
+		Title:                     titleVal,
+		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
-func NewCustomDialogText___________ValueNull() CustomDialogText___________Value {
-	return CustomDialogText___________Value{
+func NewCustomDialogText____________ValueNull() CustomDialogText____________Value {
+	return CustomDialogText____________Value{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewCustomDialogText___________ValueUnknown() CustomDialogText___________Value {
-	return CustomDialogText___________Value{
+func NewCustomDialogText____________ValueUnknown() CustomDialogText____________Value {
+	return CustomDialogText____________Value{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CustomDialogText___________Value, diag.Diagnostics) {
+func NewCustomDialogText____________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CustomDialogText____________Value, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -41460,11 +44472,11 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 
 		if !ok {
 			diags.AddError(
-				"Missing CustomDialogText___________Value Attribute Value",
-				"While creating a CustomDialogText___________Value value, a missing attribute value was detected. "+
-					"A CustomDialogText___________Value must contain values for all attributes, even if null or unknown. "+
+				"Missing CustomDialogText____________Value Attribute Value",
+				"While creating a CustomDialogText____________Value value, a missing attribute value was detected. "+
+					"A CustomDialogText____________Value must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("CustomDialogText___________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("CustomDialogText____________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -41472,12 +44484,12 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid CustomDialogText___________Value Attribute Type",
-				"While creating a CustomDialogText___________Value value, an invalid attribute value was detected. "+
-					"A CustomDialogText___________Value must use a matching attribute type for the value. "+
+				"Invalid CustomDialogText____________Value Attribute Type",
+				"While creating a CustomDialogText____________Value value, an invalid attribute value was detected. "+
+					"A CustomDialogText____________Value must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("CustomDialogText___________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("CustomDialogText___________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("CustomDialogText____________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("CustomDialogText____________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -41487,17 +44499,17 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 
 		if !ok {
 			diags.AddError(
-				"Extra CustomDialogText___________Value Attribute Value",
-				"While creating a CustomDialogText___________Value value, an extra attribute value was detected. "+
-					"A CustomDialogText___________Value must not contain values beyond the expected attribute types. "+
+				"Extra CustomDialogText____________Value Attribute Value",
+				"While creating a CustomDialogText____________Value value, an extra attribute value was detected. "+
+					"A CustomDialogText____________Value must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra CustomDialogText___________Value Attribute Name: %s", name),
+					fmt.Sprintf("Extra CustomDialogText____________Value Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewCustomDialogText___________ValueUnknown(), diags
+		return NewCustomDialogText____________ValueUnknown(), diags
 	}
 
 	descriptionAttribute, ok := attributes["description"]
@@ -41507,7 +44519,7 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 			"Attribute Missing",
 			`description is missing from object`)
 
-		return NewCustomDialogText___________ValueUnknown(), diags
+		return NewCustomDialogText____________ValueUnknown(), diags
 	}
 
 	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
@@ -41518,22 +44530,22 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
 	}
 
-	externalLink____________Attribute, ok := attributes["external_link"]
+	externalLink_____________Attribute, ok := attributes["external_link"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`external_link____________ is missing from object`)
+			`external_link_____________ is missing from object`)
 
-		return NewCustomDialogText___________ValueUnknown(), diags
+		return NewCustomDialogText____________ValueUnknown(), diags
 	}
 
-	externalLink____________Val, ok := externalLink____________Attribute.(basetypes.ObjectValue)
+	externalLink_____________Val, ok := externalLink_____________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`external_link____________ expected to be basetypes.ObjectValue, was: %T`, externalLink____________Attribute))
+			fmt.Sprintf(`external_link_____________ expected to be basetypes.ObjectValue, was: %T`, externalLink_____________Attribute))
 	}
 
 	titleAttribute, ok := attributes["title"]
@@ -41543,7 +44555,7 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 			"Attribute Missing",
 			`title is missing from object`)
 
-		return NewCustomDialogText___________ValueUnknown(), diags
+		return NewCustomDialogText____________ValueUnknown(), diags
 	}
 
 	titleVal, ok := titleAttribute.(basetypes.StringValue)
@@ -41555,19 +44567,19 @@ func NewCustomDialogText___________Value(attributeTypes map[string]attr.Type, at
 	}
 
 	if diags.HasError() {
-		return NewCustomDialogText___________ValueUnknown(), diags
+		return NewCustomDialogText____________ValueUnknown(), diags
 	}
 
-	return CustomDialogText___________Value{
-		Description:              descriptionVal,
-		ExternalLink____________: externalLink____________Val,
-		Title:                    titleVal,
-		state:                    attr.ValueStateKnown,
+	return CustomDialogText____________Value{
+		Description:               descriptionVal,
+		ExternalLink_____________: externalLink_____________Val,
+		Title:                     titleVal,
+		state:                     attr.ValueStateKnown,
 	}, diags
 }
 
-func NewCustomDialogText___________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CustomDialogText___________Value {
-	object, diags := NewCustomDialogText___________Value(attributeTypes, attributes)
+func NewCustomDialogText____________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CustomDialogText____________Value {
+	object, diags := NewCustomDialogText____________Value(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -41581,15 +44593,15 @@ func NewCustomDialogText___________ValueMust(attributeTypes map[string]attr.Type
 				diagnostic.Detail()))
 		}
 
-		panic("NewCustomDialogText___________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewCustomDialogText____________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t CustomDialogText___________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t CustomDialogText____________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewCustomDialogText___________ValueNull(), nil
+		return NewCustomDialogText____________ValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -41597,11 +44609,11 @@ func (t CustomDialogText___________Type) ValueFromTerraform(ctx context.Context,
 	}
 
 	if !in.IsKnown() {
-		return NewCustomDialogText___________ValueUnknown(), nil
+		return NewCustomDialogText____________ValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewCustomDialogText___________ValueNull(), nil
+		return NewCustomDialogText____________ValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -41624,23 +44636,23 @@ func (t CustomDialogText___________Type) ValueFromTerraform(ctx context.Context,
 		attributes[k] = a
 	}
 
-	return NewCustomDialogText___________ValueMust(CustomDialogText___________Value{}.AttributeTypes(ctx), attributes), nil
+	return NewCustomDialogText____________ValueMust(CustomDialogText____________Value{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t CustomDialogText___________Type) ValueType(ctx context.Context) attr.Value {
-	return CustomDialogText___________Value{}
+func (t CustomDialogText____________Type) ValueType(ctx context.Context) attr.Value {
+	return CustomDialogText____________Value{}
 }
 
-var _ basetypes.ObjectValuable = CustomDialogText___________Value{}
+var _ basetypes.ObjectValuable = CustomDialogText____________Value{}
 
-type CustomDialogText___________Value struct {
-	Description              basetypes.StringValue `tfsdk:"description"`
-	ExternalLink____________ basetypes.ObjectValue `tfsdk:"external_link"`
-	Title                    basetypes.StringValue `tfsdk:"title"`
-	state                    attr.ValueState
+type CustomDialogText____________Value struct {
+	Description               basetypes.StringValue `tfsdk:"description"`
+	ExternalLink_____________ basetypes.ObjectValue `tfsdk:"external_link"`
+	Title                     basetypes.StringValue `tfsdk:"title"`
+	state                     attr.ValueState
 }
 
-func (v CustomDialogText___________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v CustomDialogText____________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 3)
 
 	var val tftypes.Value
@@ -41648,7 +44660,7 @@ func (v CustomDialogText___________Value) ToTerraformValue(ctx context.Context) 
 
 	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["external_link"] = basetypes.ObjectType{
-		AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+		AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
 
@@ -41666,7 +44678,7 @@ func (v CustomDialogText___________Value) ToTerraformValue(ctx context.Context) 
 
 		vals["description"] = val
 
-		val, err = v.ExternalLink____________.ToTerraformValue(ctx)
+		val, err = v.ExternalLink_____________.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -41696,46 +44708,46 @@ func (v CustomDialogText___________Value) ToTerraformValue(ctx context.Context) 
 	}
 }
 
-func (v CustomDialogText___________Value) IsNull() bool {
+func (v CustomDialogText____________Value) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v CustomDialogText___________Value) IsUnknown() bool {
+func (v CustomDialogText____________Value) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v CustomDialogText___________Value) String() string {
-	return "CustomDialogText___________Value"
+func (v CustomDialogText____________Value) String() string {
+	return "CustomDialogText____________Value"
 }
 
-func (v CustomDialogText___________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v CustomDialogText____________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var externalLink____________ basetypes.ObjectValue
+	var externalLink_____________ basetypes.ObjectValue
 
-	if v.ExternalLink____________.IsNull() {
-		externalLink____________ = types.ObjectNull(
-			ExternalLink____________Value{}.AttributeTypes(ctx),
+	if v.ExternalLink_____________.IsNull() {
+		externalLink_____________ = types.ObjectNull(
+			ExternalLink_____________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if v.ExternalLink____________.IsUnknown() {
-		externalLink____________ = types.ObjectUnknown(
-			ExternalLink____________Value{}.AttributeTypes(ctx),
+	if v.ExternalLink_____________.IsUnknown() {
+		externalLink_____________ = types.ObjectUnknown(
+			ExternalLink_____________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if !v.ExternalLink____________.IsNull() && !v.ExternalLink____________.IsUnknown() {
-		externalLink____________ = types.ObjectValueMust(
-			ExternalLink____________Value{}.AttributeTypes(ctx),
-			v.ExternalLink____________.Attributes(),
+	if !v.ExternalLink_____________.IsNull() && !v.ExternalLink_____________.IsUnknown() {
+		externalLink_____________ = types.ObjectValueMust(
+			ExternalLink_____________Value{}.AttributeTypes(ctx),
+			v.ExternalLink_____________.Attributes(),
 		)
 	}
 
 	attributeTypes := map[string]attr.Type{
 		"description": basetypes.StringType{},
 		"external_link": basetypes.ObjectType{
-			AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+			AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
 	}
@@ -41751,16 +44763,16 @@ func (v CustomDialogText___________Value) ToObjectValue(ctx context.Context) (ba
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"description":               v.Description,
-			"external_link": externalLink____________,
-			"title":                     v.Title,
+			"description":                v.Description,
+			"external_link": externalLink_____________,
+			"title":                      v.Title,
 		})
 
 	return objVal, diags
 }
 
-func (v CustomDialogText___________Value) Equal(o attr.Value) bool {
-	other, ok := o.(CustomDialogText___________Value)
+func (v CustomDialogText____________Value) Equal(o attr.Value) bool {
+	other, ok := o.(CustomDialogText____________Value)
 
 	if !ok {
 		return false
@@ -41778,7 +44790,7 @@ func (v CustomDialogText___________Value) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.ExternalLink____________.Equal(other.ExternalLink____________) {
+	if !v.ExternalLink_____________.Equal(other.ExternalLink_____________) {
 		return false
 	}
 
@@ -41789,32 +44801,32 @@ func (v CustomDialogText___________Value) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v CustomDialogText___________Value) Type(ctx context.Context) attr.Type {
-	return CustomDialogText___________Type{
+func (v CustomDialogText____________Value) Type(ctx context.Context) attr.Type {
+	return CustomDialogText____________Type{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v CustomDialogText___________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v CustomDialogText____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"description": basetypes.StringType{},
 		"external_link": basetypes.ObjectType{
-			AttrTypes: ExternalLink____________Value{}.AttributeTypes(ctx),
+			AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
 		},
 		"title": basetypes.StringType{},
 	}
 }
 
-var _ basetypes.ObjectTypable = ExternalLink____________Type{}
+var _ basetypes.ObjectTypable = ExternalLink_____________Type{}
 
-type ExternalLink____________Type struct {
+type ExternalLink_____________Type struct {
 	basetypes.ObjectType
 }
 
-func (t ExternalLink____________Type) Equal(o attr.Type) bool {
-	other, ok := o.(ExternalLink____________Type)
+func (t ExternalLink_____________Type) Equal(o attr.Type) bool {
+	other, ok := o.(ExternalLink_____________Type)
 
 	if !ok {
 		return false
@@ -41823,11 +44835,11 @@ func (t ExternalLink____________Type) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t ExternalLink____________Type) String() string {
-	return "ExternalLink____________Type"
+func (t ExternalLink_____________Type) String() string {
+	return "ExternalLink_____________Type"
 }
 
-func (t ExternalLink____________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t ExternalLink_____________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -41872,26 +44884,26 @@ func (t ExternalLink____________Type) ValueFromObject(ctx context.Context, in ba
 		return nil, diags
 	}
 
-	return ExternalLink____________Value{
+	return ExternalLink_____________Value{
 		Label: labelVal,
 		Url:   urlVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewExternalLink____________ValueNull() ExternalLink____________Value {
-	return ExternalLink____________Value{
+func NewExternalLink_____________ValueNull() ExternalLink_____________Value {
+	return ExternalLink_____________Value{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewExternalLink____________ValueUnknown() ExternalLink____________Value {
-	return ExternalLink____________Value{
+func NewExternalLink_____________ValueUnknown() ExternalLink_____________Value {
+	return ExternalLink_____________Value{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ExternalLink____________Value, diag.Diagnostics) {
+func NewExternalLink_____________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ExternalLink_____________Value, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -41902,11 +44914,11 @@ func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attri
 
 		if !ok {
 			diags.AddError(
-				"Missing ExternalLink____________Value Attribute Value",
-				"While creating a ExternalLink____________Value value, a missing attribute value was detected. "+
-					"A ExternalLink____________Value must contain values for all attributes, even if null or unknown. "+
+				"Missing ExternalLink_____________Value Attribute Value",
+				"While creating a ExternalLink_____________Value value, a missing attribute value was detected. "+
+					"A ExternalLink_____________Value must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ExternalLink____________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("ExternalLink_____________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -41914,12 +44926,12 @@ func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attri
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid ExternalLink____________Value Attribute Type",
-				"While creating a ExternalLink____________Value value, an invalid attribute value was detected. "+
-					"A ExternalLink____________Value must use a matching attribute type for the value. "+
+				"Invalid ExternalLink_____________Value Attribute Type",
+				"While creating a ExternalLink_____________Value value, an invalid attribute value was detected. "+
+					"A ExternalLink_____________Value must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ExternalLink____________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("ExternalLink____________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("ExternalLink_____________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("ExternalLink_____________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -41929,17 +44941,17 @@ func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attri
 
 		if !ok {
 			diags.AddError(
-				"Extra ExternalLink____________Value Attribute Value",
-				"While creating a ExternalLink____________Value value, an extra attribute value was detected. "+
-					"A ExternalLink____________Value must not contain values beyond the expected attribute types. "+
+				"Extra ExternalLink_____________Value Attribute Value",
+				"While creating a ExternalLink_____________Value value, an extra attribute value was detected. "+
+					"A ExternalLink_____________Value must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra ExternalLink____________Value Attribute Name: %s", name),
+					fmt.Sprintf("Extra ExternalLink_____________Value Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewExternalLink____________ValueUnknown(), diags
+		return NewExternalLink_____________ValueUnknown(), diags
 	}
 
 	labelAttribute, ok := attributes["label"]
@@ -41949,7 +44961,7 @@ func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attri
 			"Attribute Missing",
 			`label is missing from object`)
 
-		return NewExternalLink____________ValueUnknown(), diags
+		return NewExternalLink_____________ValueUnknown(), diags
 	}
 
 	labelVal, ok := labelAttribute.(basetypes.StringValue)
@@ -41967,7 +44979,7 @@ func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attri
 			"Attribute Missing",
 			`url is missing from object`)
 
-		return NewExternalLink____________ValueUnknown(), diags
+		return NewExternalLink_____________ValueUnknown(), diags
 	}
 
 	urlVal, ok := urlAttribute.(basetypes.StringValue)
@@ -41979,18 +44991,18 @@ func NewExternalLink____________Value(attributeTypes map[string]attr.Type, attri
 	}
 
 	if diags.HasError() {
-		return NewExternalLink____________ValueUnknown(), diags
+		return NewExternalLink_____________ValueUnknown(), diags
 	}
 
-	return ExternalLink____________Value{
+	return ExternalLink_____________Value{
 		Label: labelVal,
 		Url:   urlVal,
 		state: attr.ValueStateKnown,
 	}, diags
 }
 
-func NewExternalLink____________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ExternalLink____________Value {
-	object, diags := NewExternalLink____________Value(attributeTypes, attributes)
+func NewExternalLink_____________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ExternalLink_____________Value {
+	object, diags := NewExternalLink_____________Value(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -42004,15 +45016,15 @@ func NewExternalLink____________ValueMust(attributeTypes map[string]attr.Type, a
 				diagnostic.Detail()))
 		}
 
-		panic("NewExternalLink____________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewExternalLink_____________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t ExternalLink____________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t ExternalLink_____________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewExternalLink____________ValueNull(), nil
+		return NewExternalLink_____________ValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -42020,11 +45032,11 @@ func (t ExternalLink____________Type) ValueFromTerraform(ctx context.Context, in
 	}
 
 	if !in.IsKnown() {
-		return NewExternalLink____________ValueUnknown(), nil
+		return NewExternalLink_____________ValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewExternalLink____________ValueNull(), nil
+		return NewExternalLink_____________ValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -42047,22 +45059,22 @@ func (t ExternalLink____________Type) ValueFromTerraform(ctx context.Context, in
 		attributes[k] = a
 	}
 
-	return NewExternalLink____________ValueMust(ExternalLink____________Value{}.AttributeTypes(ctx), attributes), nil
+	return NewExternalLink_____________ValueMust(ExternalLink_____________Value{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t ExternalLink____________Type) ValueType(ctx context.Context) attr.Value {
-	return ExternalLink____________Value{}
+func (t ExternalLink_____________Type) ValueType(ctx context.Context) attr.Value {
+	return ExternalLink_____________Value{}
 }
 
-var _ basetypes.ObjectValuable = ExternalLink____________Value{}
+var _ basetypes.ObjectValuable = ExternalLink_____________Value{}
 
-type ExternalLink____________Value struct {
+type ExternalLink_____________Value struct {
 	Label basetypes.StringValue `tfsdk:"label"`
 	Url   basetypes.StringValue `tfsdk:"url"`
 	state attr.ValueState
 }
 
-func (v ExternalLink____________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v ExternalLink_____________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -42107,19 +45119,19 @@ func (v ExternalLink____________Value) ToTerraformValue(ctx context.Context) (tf
 	}
 }
 
-func (v ExternalLink____________Value) IsNull() bool {
+func (v ExternalLink_____________Value) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v ExternalLink____________Value) IsUnknown() bool {
+func (v ExternalLink_____________Value) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v ExternalLink____________Value) String() string {
-	return "ExternalLink____________Value"
+func (v ExternalLink_____________Value) String() string {
+	return "ExternalLink_____________Value"
 }
 
-func (v ExternalLink____________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v ExternalLink_____________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -42145,8 +45157,8 @@ func (v ExternalLink____________Value) ToObjectValue(ctx context.Context) (baset
 	return objVal, diags
 }
 
-func (v ExternalLink____________Value) Equal(o attr.Value) bool {
-	other, ok := o.(ExternalLink____________Value)
+func (v ExternalLink_____________Value) Equal(o attr.Value) bool {
+	other, ok := o.(ExternalLink_____________Value)
 
 	if !ok {
 		return false
@@ -42171,15 +45183,15 @@ func (v ExternalLink____________Value) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v ExternalLink____________Value) Type(ctx context.Context) attr.Type {
-	return ExternalLink____________Type{
+func (v ExternalLink_____________Value) Type(ctx context.Context) attr.Type {
+	return ExternalLink_____________Type{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v ExternalLink____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v ExternalLink_____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"label": basetypes.StringType{},
 		"url":   basetypes.StringType{},
@@ -46784,22 +49796,22 @@ func (t FormLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText____________Attribute, ok := attributes["custom_dialog_text"]
+	customDialogText_____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`custom_dialog_text____________ is missing from object`)
+			`custom_dialog_text_____________ is missing from object`)
 
 		return nil, diags
 	}
 
-	customDialogText____________Val, ok := customDialogText____________Attribute.(basetypes.ObjectValue)
+	customDialogText_____________Val, ok := customDialogText_____________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_dialog_text____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText____________Attribute))
+			fmt.Sprintf(`custom_dialog_text_____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____________Attribute))
 	}
 
 	domainsAttribute, ok := attributes["domains"]
@@ -46879,14 +49891,14 @@ func (t FormLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectV
 	}
 
 	return FormLoginValue{
-		AccountProtection:            accountProtectionVal,
-		Action:                       actionVal,
-		CustomDialogText____________: customDialogText____________Val,
-		Domains:                      domainsVal,
-		MfaRequired:                  mfaRequiredVal,
-		SharedAccountProtection:      sharedAccountProtectionVal,
-		UserPrompt_________:          userPrompt_________Val,
-		state:                        attr.ValueStateKnown,
+		AccountProtection:             accountProtectionVal,
+		Action:                        actionVal,
+		CustomDialogText_____________: customDialogText_____________Val,
+		Domains:                       domainsVal,
+		MfaRequired:                   mfaRequiredVal,
+		SharedAccountProtection:       sharedAccountProtectionVal,
+		UserPrompt_________:           userPrompt_________Val,
+		state:                         attr.ValueStateKnown,
 	}, diags
 }
 
@@ -46989,22 +50001,22 @@ func NewFormLoginValue(attributeTypes map[string]attr.Type, attributes map[strin
 			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
 	}
 
-	customDialogText____________Attribute, ok := attributes["custom_dialog_text"]
+	customDialogText_____________Attribute, ok := attributes["custom_dialog_text"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`custom_dialog_text____________ is missing from object`)
+			`custom_dialog_text_____________ is missing from object`)
 
 		return NewFormLoginValueUnknown(), diags
 	}
 
-	customDialogText____________Val, ok := customDialogText____________Attribute.(basetypes.ObjectValue)
+	customDialogText_____________Val, ok := customDialogText_____________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_dialog_text____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText____________Attribute))
+			fmt.Sprintf(`custom_dialog_text_____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____________Attribute))
 	}
 
 	domainsAttribute, ok := attributes["domains"]
@@ -47084,14 +50096,14 @@ func NewFormLoginValue(attributeTypes map[string]attr.Type, attributes map[strin
 	}
 
 	return FormLoginValue{
-		AccountProtection:            accountProtectionVal,
-		Action:                       actionVal,
-		CustomDialogText____________: customDialogText____________Val,
-		Domains:                      domainsVal,
-		MfaRequired:                  mfaRequiredVal,
-		SharedAccountProtection:      sharedAccountProtectionVal,
-		UserPrompt_________:          userPrompt_________Val,
-		state:                        attr.ValueStateKnown,
+		AccountProtection:             accountProtectionVal,
+		Action:                        actionVal,
+		CustomDialogText_____________: customDialogText_____________Val,
+		Domains:                       domainsVal,
+		MfaRequired:                   mfaRequiredVal,
+		SharedAccountProtection:       sharedAccountProtectionVal,
+		UserPrompt_________:           userPrompt_________Val,
+		state:                         attr.ValueStateKnown,
 	}, diags
 }
 
@@ -47163,14 +50175,14 @@ func (t FormLoginType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = FormLoginValue{}
 
 type FormLoginValue struct {
-	AccountProtection            basetypes.BoolValue   `tfsdk:"account_protection"`
-	Action                       basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
-	Domains                      basetypes.ListValue   `tfsdk:"domains"`
-	MfaRequired                  basetypes.BoolValue   `tfsdk:"mfa_required"`
-	SharedAccountProtection      basetypes.BoolValue   `tfsdk:"shared_account_protection"`
-	UserPrompt_________          basetypes.ObjectValue `tfsdk:"user_prompt"`
-	state                        attr.ValueState
+	AccountProtection             basetypes.BoolValue   `tfsdk:"account_protection"`
+	Action                        basetypes.StringValue `tfsdk:"action"`
+	CustomDialogText_____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	Domains                       basetypes.ListValue   `tfsdk:"domains"`
+	MfaRequired                   basetypes.BoolValue   `tfsdk:"mfa_required"`
+	SharedAccountProtection       basetypes.BoolValue   `tfsdk:"shared_account_protection"`
+	UserPrompt_________           basetypes.ObjectValue `tfsdk:"user_prompt"`
+	state                         attr.ValueState
 }
 
 func (v FormLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
@@ -47182,7 +50194,7 @@ func (v FormLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 	attrTypes["account_protection"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
-		AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
+		AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 	attrTypes["domains"] = basetypes.ListType{
 		ElemType: types.StringType,
@@ -47215,7 +50227,7 @@ func (v FormLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 
 		vals["action"] = val
 
-		val, err = v.CustomDialogText____________.ToTerraformValue(ctx)
+		val, err = v.CustomDialogText_____________.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -47284,24 +50296,24 @@ func (v FormLoginValue) String() string {
 func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
-	var customDialogText____________ basetypes.ObjectValue
+	var customDialogText_____________ basetypes.ObjectValue
 
-	if v.CustomDialogText____________.IsNull() {
-		customDialogText____________ = types.ObjectNull(
-			CustomDialogText____________Value{}.AttributeTypes(ctx),
+	if v.CustomDialogText_____________.IsNull() {
+		customDialogText_____________ = types.ObjectNull(
+			CustomDialogText_____________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if v.CustomDialogText____________.IsUnknown() {
-		customDialogText____________ = types.ObjectUnknown(
-			CustomDialogText____________Value{}.AttributeTypes(ctx),
+	if v.CustomDialogText_____________.IsUnknown() {
+		customDialogText_____________ = types.ObjectUnknown(
+			CustomDialogText_____________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if !v.CustomDialogText____________.IsNull() && !v.CustomDialogText____________.IsUnknown() {
-		customDialogText____________ = types.ObjectValueMust(
-			CustomDialogText____________Value{}.AttributeTypes(ctx),
-			v.CustomDialogText____________.Attributes(),
+	if !v.CustomDialogText_____________.IsNull() && !v.CustomDialogText_____________.IsUnknown() {
+		customDialogText_____________ = types.ObjectValueMust(
+			CustomDialogText_____________Value{}.AttributeTypes(ctx),
+			v.CustomDialogText_____________.Attributes(),
 		)
 	}
 
@@ -47343,7 +50355,7 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 			"account_protection": basetypes.BoolType{},
 			"action":             basetypes.StringType{},
 			"custom_dialog_text": basetypes.ObjectType{
-				AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
+				AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 			},
 			"domains": basetypes.ListType{
 				ElemType: types.StringType,
@@ -47360,7 +50372,7 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		"account_protection": basetypes.BoolType{},
 		"action":             basetypes.StringType{},
 		"custom_dialog_text": basetypes.ObjectType{
-			AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
+			AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 		},
 		"domains": basetypes.ListType{
 			ElemType: types.StringType,
@@ -47383,13 +50395,13 @@ func (v FormLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"account_protection":             v.AccountProtection,
-			"action":                         v.Action,
-			"custom_dialog_text": customDialogText____________,
-			"domains":                        domainsVal,
-			"mfa_required":                   v.MfaRequired,
-			"shared_account_protection":      v.SharedAccountProtection,
-			"user_prompt":           userPrompt_________,
+			"account_protection":              v.AccountProtection,
+			"action":                          v.Action,
+			"custom_dialog_text": customDialogText_____________,
+			"domains":                         domainsVal,
+			"mfa_required":                    v.MfaRequired,
+			"shared_account_protection":       v.SharedAccountProtection,
+			"user_prompt":            userPrompt_________,
 		})
 
 	return objVal, diags
@@ -47418,7 +50430,7 @@ func (v FormLoginValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.CustomDialogText____________.Equal(other.CustomDialogText____________) {
+	if !v.CustomDialogText_____________.Equal(other.CustomDialogText_____________) {
 		return false
 	}
 
@@ -47454,7 +50466,7 @@ func (v FormLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 		"account_protection": basetypes.BoolType{},
 		"action":             basetypes.StringType{},
 		"custom_dialog_text": basetypes.ObjectType{
-			AttrTypes: CustomDialogText____________Value{}.AttributeTypes(ctx),
+			AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
 		},
 		"domains": basetypes.ListType{
 			ElemType: types.StringType,
@@ -47463,1801 +50475,6 @@ func (v FormLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 		"shared_account_protection": basetypes.BoolType{},
 		"user_prompt": basetypes.ObjectType{
 			AttrTypes: UserPrompt_________Value{}.AttributeTypes(ctx),
-		},
-	}
-}
-
-var _ basetypes.ObjectTypable = CustomDialogText____________Type{}
-
-type CustomDialogText____________Type struct {
-	basetypes.ObjectType
-}
-
-func (t CustomDialogText____________Type) Equal(o attr.Type) bool {
-	other, ok := o.(CustomDialogText____________Type)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t CustomDialogText____________Type) String() string {
-	return "CustomDialogText____________Type"
-}
-
-func (t CustomDialogText____________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	descriptionAttribute, ok := attributes["description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`description is missing from object`)
-
-		return nil, diags
-	}
-
-	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
-	}
-
-	externalLink_____________Attribute, ok := attributes["external_link"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`external_link_____________ is missing from object`)
-
-		return nil, diags
-	}
-
-	externalLink_____________Val, ok := externalLink_____________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`external_link_____________ expected to be basetypes.ObjectValue, was: %T`, externalLink_____________Attribute))
-	}
-
-	titleAttribute, ok := attributes["title"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`title is missing from object`)
-
-		return nil, diags
-	}
-
-	titleVal, ok := titleAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return CustomDialogText____________Value{
-		Description:               descriptionVal,
-		ExternalLink_____________: externalLink_____________Val,
-		Title:                     titleVal,
-		state:                     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewCustomDialogText____________ValueNull() CustomDialogText____________Value {
-	return CustomDialogText____________Value{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewCustomDialogText____________ValueUnknown() CustomDialogText____________Value {
-	return CustomDialogText____________Value{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewCustomDialogText____________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CustomDialogText____________Value, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing CustomDialogText____________Value Attribute Value",
-				"While creating a CustomDialogText____________Value value, a missing attribute value was detected. "+
-					"A CustomDialogText____________Value must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("CustomDialogText____________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid CustomDialogText____________Value Attribute Type",
-				"While creating a CustomDialogText____________Value value, an invalid attribute value was detected. "+
-					"A CustomDialogText____________Value must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("CustomDialogText____________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("CustomDialogText____________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra CustomDialogText____________Value Attribute Value",
-				"While creating a CustomDialogText____________Value value, an extra attribute value was detected. "+
-					"A CustomDialogText____________Value must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra CustomDialogText____________Value Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewCustomDialogText____________ValueUnknown(), diags
-	}
-
-	descriptionAttribute, ok := attributes["description"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`description is missing from object`)
-
-		return NewCustomDialogText____________ValueUnknown(), diags
-	}
-
-	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
-	}
-
-	externalLink_____________Attribute, ok := attributes["external_link"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`external_link_____________ is missing from object`)
-
-		return NewCustomDialogText____________ValueUnknown(), diags
-	}
-
-	externalLink_____________Val, ok := externalLink_____________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`external_link_____________ expected to be basetypes.ObjectValue, was: %T`, externalLink_____________Attribute))
-	}
-
-	titleAttribute, ok := attributes["title"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`title is missing from object`)
-
-		return NewCustomDialogText____________ValueUnknown(), diags
-	}
-
-	titleVal, ok := titleAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
-	}
-
-	if diags.HasError() {
-		return NewCustomDialogText____________ValueUnknown(), diags
-	}
-
-	return CustomDialogText____________Value{
-		Description:               descriptionVal,
-		ExternalLink_____________: externalLink_____________Val,
-		Title:                     titleVal,
-		state:                     attr.ValueStateKnown,
-	}, diags
-}
-
-func NewCustomDialogText____________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CustomDialogText____________Value {
-	object, diags := NewCustomDialogText____________Value(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewCustomDialogText____________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t CustomDialogText____________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewCustomDialogText____________ValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewCustomDialogText____________ValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewCustomDialogText____________ValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewCustomDialogText____________ValueMust(CustomDialogText____________Value{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t CustomDialogText____________Type) ValueType(ctx context.Context) attr.Value {
-	return CustomDialogText____________Value{}
-}
-
-var _ basetypes.ObjectValuable = CustomDialogText____________Value{}
-
-type CustomDialogText____________Value struct {
-	Description               basetypes.StringValue `tfsdk:"description"`
-	ExternalLink_____________ basetypes.ObjectValue `tfsdk:"external_link"`
-	Title                     basetypes.StringValue `tfsdk:"title"`
-	state                     attr.ValueState
-}
-
-func (v CustomDialogText____________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 3)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["external_link"] = basetypes.ObjectType{
-		AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 3)
-
-		val, err = v.Description.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["description"] = val
-
-		val, err = v.ExternalLink_____________.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["external_link"] = val
-
-		val, err = v.Title.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["title"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v CustomDialogText____________Value) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v CustomDialogText____________Value) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v CustomDialogText____________Value) String() string {
-	return "CustomDialogText____________Value"
-}
-
-func (v CustomDialogText____________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	var externalLink_____________ basetypes.ObjectValue
-
-	if v.ExternalLink_____________.IsNull() {
-		externalLink_____________ = types.ObjectNull(
-			ExternalLink_____________Value{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.ExternalLink_____________.IsUnknown() {
-		externalLink_____________ = types.ObjectUnknown(
-			ExternalLink_____________Value{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.ExternalLink_____________.IsNull() && !v.ExternalLink_____________.IsUnknown() {
-		externalLink_____________ = types.ObjectValueMust(
-			ExternalLink_____________Value{}.AttributeTypes(ctx),
-			v.ExternalLink_____________.Attributes(),
-		)
-	}
-
-	attributeTypes := map[string]attr.Type{
-		"description": basetypes.StringType{},
-		"external_link": basetypes.ObjectType{
-			AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
-		},
-		"title": basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"description":                v.Description,
-			"external_link": externalLink_____________,
-			"title":                      v.Title,
-		})
-
-	return objVal, diags
-}
-
-func (v CustomDialogText____________Value) Equal(o attr.Value) bool {
-	other, ok := o.(CustomDialogText____________Value)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Description.Equal(other.Description) {
-		return false
-	}
-
-	if !v.ExternalLink_____________.Equal(other.ExternalLink_____________) {
-		return false
-	}
-
-	if !v.Title.Equal(other.Title) {
-		return false
-	}
-
-	return true
-}
-
-func (v CustomDialogText____________Value) Type(ctx context.Context) attr.Type {
-	return CustomDialogText____________Type{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v CustomDialogText____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"description": basetypes.StringType{},
-		"external_link": basetypes.ObjectType{
-			AttrTypes: ExternalLink_____________Value{}.AttributeTypes(ctx),
-		},
-		"title": basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = ExternalLink_____________Type{}
-
-type ExternalLink_____________Type struct {
-	basetypes.ObjectType
-}
-
-func (t ExternalLink_____________Type) Equal(o attr.Type) bool {
-	other, ok := o.(ExternalLink_____________Type)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t ExternalLink_____________Type) String() string {
-	return "ExternalLink_____________Type"
-}
-
-func (t ExternalLink_____________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	labelAttribute, ok := attributes["label"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`label is missing from object`)
-
-		return nil, diags
-	}
-
-	labelVal, ok := labelAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`label expected to be basetypes.StringValue, was: %T`, labelAttribute))
-	}
-
-	urlAttribute, ok := attributes["url"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`url is missing from object`)
-
-		return nil, diags
-	}
-
-	urlVal, ok := urlAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return ExternalLink_____________Value{
-		Label: labelVal,
-		Url:   urlVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewExternalLink_____________ValueNull() ExternalLink_____________Value {
-	return ExternalLink_____________Value{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewExternalLink_____________ValueUnknown() ExternalLink_____________Value {
-	return ExternalLink_____________Value{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewExternalLink_____________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ExternalLink_____________Value, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing ExternalLink_____________Value Attribute Value",
-				"While creating a ExternalLink_____________Value value, a missing attribute value was detected. "+
-					"A ExternalLink_____________Value must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ExternalLink_____________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid ExternalLink_____________Value Attribute Type",
-				"While creating a ExternalLink_____________Value value, an invalid attribute value was detected. "+
-					"A ExternalLink_____________Value must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("ExternalLink_____________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("ExternalLink_____________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra ExternalLink_____________Value Attribute Value",
-				"While creating a ExternalLink_____________Value value, an extra attribute value was detected. "+
-					"A ExternalLink_____________Value must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra ExternalLink_____________Value Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewExternalLink_____________ValueUnknown(), diags
-	}
-
-	labelAttribute, ok := attributes["label"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`label is missing from object`)
-
-		return NewExternalLink_____________ValueUnknown(), diags
-	}
-
-	labelVal, ok := labelAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`label expected to be basetypes.StringValue, was: %T`, labelAttribute))
-	}
-
-	urlAttribute, ok := attributes["url"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`url is missing from object`)
-
-		return NewExternalLink_____________ValueUnknown(), diags
-	}
-
-	urlVal, ok := urlAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
-	}
-
-	if diags.HasError() {
-		return NewExternalLink_____________ValueUnknown(), diags
-	}
-
-	return ExternalLink_____________Value{
-		Label: labelVal,
-		Url:   urlVal,
-		state: attr.ValueStateKnown,
-	}, diags
-}
-
-func NewExternalLink_____________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ExternalLink_____________Value {
-	object, diags := NewExternalLink_____________Value(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewExternalLink_____________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t ExternalLink_____________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewExternalLink_____________ValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewExternalLink_____________ValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewExternalLink_____________ValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewExternalLink_____________ValueMust(ExternalLink_____________Value{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t ExternalLink_____________Type) ValueType(ctx context.Context) attr.Value {
-	return ExternalLink_____________Value{}
-}
-
-var _ basetypes.ObjectValuable = ExternalLink_____________Value{}
-
-type ExternalLink_____________Value struct {
-	Label basetypes.StringValue `tfsdk:"label"`
-	Url   basetypes.StringValue `tfsdk:"url"`
-	state attr.ValueState
-}
-
-func (v ExternalLink_____________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["label"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["url"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.Label.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["label"] = val
-
-		val, err = v.Url.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["url"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v ExternalLink_____________Value) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v ExternalLink_____________Value) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v ExternalLink_____________Value) String() string {
-	return "ExternalLink_____________Value"
-}
-
-func (v ExternalLink_____________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"label": basetypes.StringType{},
-		"url":   basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"label": v.Label,
-			"url":   v.Url,
-		})
-
-	return objVal, diags
-}
-
-func (v ExternalLink_____________Value) Equal(o attr.Value) bool {
-	other, ok := o.(ExternalLink_____________Value)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Label.Equal(other.Label) {
-		return false
-	}
-
-	if !v.Url.Equal(other.Url) {
-		return false
-	}
-
-	return true
-}
-
-func (v ExternalLink_____________Value) Type(ctx context.Context) attr.Type {
-	return ExternalLink_____________Type{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v ExternalLink_____________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"label": basetypes.StringType{},
-		"url":   basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = UserPrompt_________Type{}
-
-type UserPrompt_________Type struct {
-	basetypes.ObjectType
-}
-
-func (t UserPrompt_________Type) Equal(o attr.Type) bool {
-	other, ok := o.(UserPrompt_________Type)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t UserPrompt_________Type) String() string {
-	return "UserPrompt_________Type"
-}
-
-func (t UserPrompt_________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	durationMinutesAttribute, ok := attributes["duration_minutes"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`duration_minutes is missing from object`)
-
-		return nil, diags
-	}
-
-	durationMinutesVal, ok := durationMinutesAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`duration_minutes expected to be basetypes.StringValue, was: %T`, durationMinutesAttribute))
-	}
-
-	modeAttribute, ok := attributes["mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mode is missing from object`)
-
-		return nil, diags
-	}
-
-	modeVal, ok := modeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return UserPrompt_________Value{
-		DurationMinutes: durationMinutesVal,
-		Mode:            modeVal,
-		state:           attr.ValueStateKnown,
-	}, diags
-}
-
-func NewUserPrompt_________ValueNull() UserPrompt_________Value {
-	return UserPrompt_________Value{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewUserPrompt_________ValueUnknown() UserPrompt_________Value {
-	return UserPrompt_________Value{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewUserPrompt_________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserPrompt_________Value, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing UserPrompt_________Value Attribute Value",
-				"While creating a UserPrompt_________Value value, a missing attribute value was detected. "+
-					"A UserPrompt_________Value must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserPrompt_________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid UserPrompt_________Value Attribute Type",
-				"While creating a UserPrompt_________Value value, an invalid attribute value was detected. "+
-					"A UserPrompt_________Value must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserPrompt_________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("UserPrompt_________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra UserPrompt_________Value Attribute Value",
-				"While creating a UserPrompt_________Value value, an extra attribute value was detected. "+
-					"A UserPrompt_________Value must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra UserPrompt_________Value Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewUserPrompt_________ValueUnknown(), diags
-	}
-
-	durationMinutesAttribute, ok := attributes["duration_minutes"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`duration_minutes is missing from object`)
-
-		return NewUserPrompt_________ValueUnknown(), diags
-	}
-
-	durationMinutesVal, ok := durationMinutesAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`duration_minutes expected to be basetypes.StringValue, was: %T`, durationMinutesAttribute))
-	}
-
-	modeAttribute, ok := attributes["mode"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`mode is missing from object`)
-
-		return NewUserPrompt_________ValueUnknown(), diags
-	}
-
-	modeVal, ok := modeAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
-	}
-
-	if diags.HasError() {
-		return NewUserPrompt_________ValueUnknown(), diags
-	}
-
-	return UserPrompt_________Value{
-		DurationMinutes: durationMinutesVal,
-		Mode:            modeVal,
-		state:           attr.ValueStateKnown,
-	}, diags
-}
-
-func NewUserPrompt_________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserPrompt_________Value {
-	object, diags := NewUserPrompt_________Value(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewUserPrompt_________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t UserPrompt_________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewUserPrompt_________ValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewUserPrompt_________ValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewUserPrompt_________ValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewUserPrompt_________ValueMust(UserPrompt_________Value{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t UserPrompt_________Type) ValueType(ctx context.Context) attr.Value {
-	return UserPrompt_________Value{}
-}
-
-var _ basetypes.ObjectValuable = UserPrompt_________Value{}
-
-type UserPrompt_________Value struct {
-	DurationMinutes basetypes.StringValue `tfsdk:"duration_minutes"`
-	Mode            basetypes.StringValue `tfsdk:"mode"`
-	state           attr.ValueState
-}
-
-func (v UserPrompt_________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 2)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["duration_minutes"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 2)
-
-		val, err = v.DurationMinutes.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["duration_minutes"] = val
-
-		val, err = v.Mode.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["mode"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v UserPrompt_________Value) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v UserPrompt_________Value) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v UserPrompt_________Value) String() string {
-	return "UserPrompt_________Value"
-}
-
-func (v UserPrompt_________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributeTypes := map[string]attr.Type{
-		"duration_minutes": basetypes.StringType{},
-		"mode":             basetypes.StringType{},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"duration_minutes": v.DurationMinutes,
-			"mode":             v.Mode,
-		})
-
-	return objVal, diags
-}
-
-func (v UserPrompt_________Value) Equal(o attr.Value) bool {
-	other, ok := o.(UserPrompt_________Value)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.DurationMinutes.Equal(other.DurationMinutes) {
-		return false
-	}
-
-	if !v.Mode.Equal(other.Mode) {
-		return false
-	}
-
-	return true
-}
-
-func (v UserPrompt_________Value) Type(ctx context.Context) attr.Type {
-	return UserPrompt_________Type{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v UserPrompt_________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"duration_minutes": basetypes.StringType{},
-		"mode":             basetypes.StringType{},
-	}
-}
-
-var _ basetypes.ObjectTypable = IdpLoginType{}
-
-type IdpLoginType struct {
-	basetypes.ObjectType
-}
-
-func (t IdpLoginType) Equal(o attr.Type) bool {
-	other, ok := o.(IdpLoginType)
-
-	if !ok {
-		return false
-	}
-
-	return t.ObjectType.Equal(other.ObjectType)
-}
-
-func (t IdpLoginType) String() string {
-	return "IdpLoginType"
-}
-
-func (t IdpLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	attributes := in.Attributes()
-
-	actionAttribute, ok := attributes["action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`action is missing from object`)
-
-		return nil, diags
-	}
-
-	actionVal, ok := actionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
-	}
-
-	customDialogText_____________Attribute, ok := attributes["custom_dialog_text"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_dialog_text_____________ is missing from object`)
-
-		return nil, diags
-	}
-
-	customDialogText_____________Val, ok := customDialogText_____________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_dialog_text_____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____________Attribute))
-	}
-
-	providersAttribute, ok := attributes["providers"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`providers is missing from object`)
-
-		return nil, diags
-	}
-
-	providersVal, ok := providersAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
-	}
-
-	userPrompt__________Attribute, ok := attributes["user_prompt"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`user_prompt__________ is missing from object`)
-
-		return nil, diags
-	}
-
-	userPrompt__________Val, ok := userPrompt__________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`user_prompt__________ expected to be basetypes.ObjectValue, was: %T`, userPrompt__________Attribute))
-	}
-
-	if diags.HasError() {
-		return nil, diags
-	}
-
-	return IdpLoginValue{
-		Action:                        actionVal,
-		CustomDialogText_____________: customDialogText_____________Val,
-		Providers:                     providersVal,
-		UserPrompt__________:          userPrompt__________Val,
-		state:                         attr.ValueStateKnown,
-	}, diags
-}
-
-func NewIdpLoginValueNull() IdpLoginValue {
-	return IdpLoginValue{
-		state: attr.ValueStateNull,
-	}
-}
-
-func NewIdpLoginValueUnknown() IdpLoginValue {
-	return IdpLoginValue{
-		state: attr.ValueStateUnknown,
-	}
-}
-
-func NewIdpLoginValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (IdpLoginValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
-	ctx := context.Background()
-
-	for name, attributeType := range attributeTypes {
-		attribute, ok := attributes[name]
-
-		if !ok {
-			diags.AddError(
-				"Missing IdpLoginValue Attribute Value",
-				"While creating a IdpLoginValue value, a missing attribute value was detected. "+
-					"A IdpLoginValue must contain values for all attributes, even if null or unknown. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("IdpLoginValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
-			)
-
-			continue
-		}
-
-		if !attributeType.Equal(attribute.Type(ctx)) {
-			diags.AddError(
-				"Invalid IdpLoginValue Attribute Type",
-				"While creating a IdpLoginValue value, an invalid attribute value was detected. "+
-					"A IdpLoginValue must use a matching attribute type for the value. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("IdpLoginValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("IdpLoginValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
-			)
-		}
-	}
-
-	for name := range attributes {
-		_, ok := attributeTypes[name]
-
-		if !ok {
-			diags.AddError(
-				"Extra IdpLoginValue Attribute Value",
-				"While creating a IdpLoginValue value, an extra attribute value was detected. "+
-					"A IdpLoginValue must not contain values beyond the expected attribute types. "+
-					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra IdpLoginValue Attribute Name: %s", name),
-			)
-		}
-	}
-
-	if diags.HasError() {
-		return NewIdpLoginValueUnknown(), diags
-	}
-
-	actionAttribute, ok := attributes["action"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`action is missing from object`)
-
-		return NewIdpLoginValueUnknown(), diags
-	}
-
-	actionVal, ok := actionAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
-	}
-
-	customDialogText_____________Attribute, ok := attributes["custom_dialog_text"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`custom_dialog_text_____________ is missing from object`)
-
-		return NewIdpLoginValueUnknown(), diags
-	}
-
-	customDialogText_____________Val, ok := customDialogText_____________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`custom_dialog_text_____________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_____________Attribute))
-	}
-
-	providersAttribute, ok := attributes["providers"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`providers is missing from object`)
-
-		return NewIdpLoginValueUnknown(), diags
-	}
-
-	providersVal, ok := providersAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
-	}
-
-	userPrompt__________Attribute, ok := attributes["user_prompt"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`user_prompt__________ is missing from object`)
-
-		return NewIdpLoginValueUnknown(), diags
-	}
-
-	userPrompt__________Val, ok := userPrompt__________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`user_prompt__________ expected to be basetypes.ObjectValue, was: %T`, userPrompt__________Attribute))
-	}
-
-	if diags.HasError() {
-		return NewIdpLoginValueUnknown(), diags
-	}
-
-	return IdpLoginValue{
-		Action:                        actionVal,
-		CustomDialogText_____________: customDialogText_____________Val,
-		Providers:                     providersVal,
-		UserPrompt__________:          userPrompt__________Val,
-		state:                         attr.ValueStateKnown,
-	}, diags
-}
-
-func NewIdpLoginValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) IdpLoginValue {
-	object, diags := NewIdpLoginValue(attributeTypes, attributes)
-
-	if diags.HasError() {
-		// This could potentially be added to the diag package.
-		diagsStrings := make([]string, 0, len(diags))
-
-		for _, diagnostic := range diags {
-			diagsStrings = append(diagsStrings, fmt.Sprintf(
-				"%s | %s | %s",
-				diagnostic.Severity(),
-				diagnostic.Summary(),
-				diagnostic.Detail()))
-		}
-
-		panic("NewIdpLoginValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
-	}
-
-	return object
-}
-
-func (t IdpLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
-	if in.Type() == nil {
-		return NewIdpLoginValueNull(), nil
-	}
-
-	if !in.Type().Equal(t.TerraformType(ctx)) {
-		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
-	}
-
-	if !in.IsKnown() {
-		return NewIdpLoginValueUnknown(), nil
-	}
-
-	if in.IsNull() {
-		return NewIdpLoginValueNull(), nil
-	}
-
-	attributes := map[string]attr.Value{}
-
-	val := map[string]tftypes.Value{}
-
-	err := in.As(&val)
-
-	if err != nil {
-		return nil, err
-	}
-
-	for k, v := range val {
-		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
-
-		if err != nil {
-			return nil, err
-		}
-
-		attributes[k] = a
-	}
-
-	return NewIdpLoginValueMust(IdpLoginValue{}.AttributeTypes(ctx), attributes), nil
-}
-
-func (t IdpLoginType) ValueType(ctx context.Context) attr.Value {
-	return IdpLoginValue{}
-}
-
-var _ basetypes.ObjectValuable = IdpLoginValue{}
-
-type IdpLoginValue struct {
-	Action                        basetypes.StringValue `tfsdk:"action"`
-	CustomDialogText_____________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
-	Providers                     basetypes.ListValue   `tfsdk:"providers"`
-	UserPrompt__________          basetypes.ObjectValue `tfsdk:"user_prompt"`
-	state                         attr.ValueState
-}
-
-func (v IdpLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 4)
-
-	var val tftypes.Value
-	var err error
-
-	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
-		AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-	attrTypes["providers"] = basetypes.ListType{
-		ElemType: types.StringType,
-	}.TerraformType(ctx)
-	attrTypes["user_prompt"] = basetypes.ObjectType{
-		AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
-	}.TerraformType(ctx)
-
-	objectType := tftypes.Object{AttributeTypes: attrTypes}
-
-	switch v.state {
-	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 4)
-
-		val, err = v.Action.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["action"] = val
-
-		val, err = v.CustomDialogText_____________.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["custom_dialog_text"] = val
-
-		val, err = v.Providers.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["providers"] = val
-
-		val, err = v.UserPrompt__________.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["user_prompt"] = val
-
-		if err := tftypes.ValidateValue(objectType, vals); err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		return tftypes.NewValue(objectType, vals), nil
-	case attr.ValueStateNull:
-		return tftypes.NewValue(objectType, nil), nil
-	case attr.ValueStateUnknown:
-		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
-	default:
-		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
-	}
-}
-
-func (v IdpLoginValue) IsNull() bool {
-	return v.state == attr.ValueStateNull
-}
-
-func (v IdpLoginValue) IsUnknown() bool {
-	return v.state == attr.ValueStateUnknown
-}
-
-func (v IdpLoginValue) String() string {
-	return "IdpLoginValue"
-}
-
-func (v IdpLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
-	var diags diag.Diagnostics
-
-	var customDialogText_____________ basetypes.ObjectValue
-
-	if v.CustomDialogText_____________.IsNull() {
-		customDialogText_____________ = types.ObjectNull(
-			CustomDialogText_____________Value{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.CustomDialogText_____________.IsUnknown() {
-		customDialogText_____________ = types.ObjectUnknown(
-			CustomDialogText_____________Value{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.CustomDialogText_____________.IsNull() && !v.CustomDialogText_____________.IsUnknown() {
-		customDialogText_____________ = types.ObjectValueMust(
-			CustomDialogText_____________Value{}.AttributeTypes(ctx),
-			v.CustomDialogText_____________.Attributes(),
-		)
-	}
-
-	var userPrompt__________ basetypes.ObjectValue
-
-	if v.UserPrompt__________.IsNull() {
-		userPrompt__________ = types.ObjectNull(
-			UserPrompt__________Value{}.AttributeTypes(ctx),
-		)
-	}
-
-	if v.UserPrompt__________.IsUnknown() {
-		userPrompt__________ = types.ObjectUnknown(
-			UserPrompt__________Value{}.AttributeTypes(ctx),
-		)
-	}
-
-	if !v.UserPrompt__________.IsNull() && !v.UserPrompt__________.IsUnknown() {
-		userPrompt__________ = types.ObjectValueMust(
-			UserPrompt__________Value{}.AttributeTypes(ctx),
-			v.UserPrompt__________.Attributes(),
-		)
-	}
-
-	var providersVal basetypes.ListValue
-	switch {
-	case v.Providers.IsUnknown():
-		providersVal = types.ListUnknown(types.StringType)
-	case v.Providers.IsNull():
-		providersVal = types.ListNull(types.StringType)
-	default:
-		var d diag.Diagnostics
-		providersVal, d = types.ListValue(types.StringType, v.Providers.Elements())
-		diags.Append(d...)
-	}
-
-	if diags.HasError() {
-		return types.ObjectUnknown(map[string]attr.Type{
-			"action": basetypes.StringType{},
-			"custom_dialog_text": basetypes.ObjectType{
-				AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
-			},
-			"providers": basetypes.ListType{
-				ElemType: types.StringType,
-			},
-			"user_prompt": basetypes.ObjectType{
-				AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
-			},
-		}), diags
-	}
-
-	attributeTypes := map[string]attr.Type{
-		"action": basetypes.StringType{},
-		"custom_dialog_text": basetypes.ObjectType{
-			AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
-		},
-		"providers": basetypes.ListType{
-			ElemType: types.StringType,
-		},
-		"user_prompt": basetypes.ObjectType{
-			AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
-		},
-	}
-
-	if v.IsNull() {
-		return types.ObjectNull(attributeTypes), diags
-	}
-
-	if v.IsUnknown() {
-		return types.ObjectUnknown(attributeTypes), diags
-	}
-
-	objVal, diags := types.ObjectValue(
-		attributeTypes,
-		map[string]attr.Value{
-			"action":                          v.Action,
-			"custom_dialog_text": customDialogText_____________,
-			"providers":                       providersVal,
-			"user_prompt":           userPrompt__________,
-		})
-
-	return objVal, diags
-}
-
-func (v IdpLoginValue) Equal(o attr.Value) bool {
-	other, ok := o.(IdpLoginValue)
-
-	if !ok {
-		return false
-	}
-
-	if v.state != other.state {
-		return false
-	}
-
-	if v.state != attr.ValueStateKnown {
-		return true
-	}
-
-	if !v.Action.Equal(other.Action) {
-		return false
-	}
-
-	if !v.CustomDialogText_____________.Equal(other.CustomDialogText_____________) {
-		return false
-	}
-
-	if !v.Providers.Equal(other.Providers) {
-		return false
-	}
-
-	if !v.UserPrompt__________.Equal(other.UserPrompt__________) {
-		return false
-	}
-
-	return true
-}
-
-func (v IdpLoginValue) Type(ctx context.Context) attr.Type {
-	return IdpLoginType{
-		basetypes.ObjectType{
-			AttrTypes: v.AttributeTypes(ctx),
-		},
-	}
-}
-
-func (v IdpLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
-	return map[string]attr.Type{
-		"action": basetypes.StringType{},
-		"custom_dialog_text": basetypes.ObjectType{
-			AttrTypes: CustomDialogText_____________Value{}.AttributeTypes(ctx),
-		},
-		"providers": basetypes.ListType{
-			ElemType: types.StringType,
-		},
-		"user_prompt": basetypes.ObjectType{
-			AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -50102,14 +51319,14 @@ func (v ExternalLink______________Value) AttributeTypes(ctx context.Context) map
 	}
 }
 
-var _ basetypes.ObjectTypable = UserPrompt__________Type{}
+var _ basetypes.ObjectTypable = UserPrompt_________Type{}
 
-type UserPrompt__________Type struct {
+type UserPrompt_________Type struct {
 	basetypes.ObjectType
 }
 
-func (t UserPrompt__________Type) Equal(o attr.Type) bool {
-	other, ok := o.(UserPrompt__________Type)
+func (t UserPrompt_________Type) Equal(o attr.Type) bool {
+	other, ok := o.(UserPrompt_________Type)
 
 	if !ok {
 		return false
@@ -50118,11 +51335,11 @@ func (t UserPrompt__________Type) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t UserPrompt__________Type) String() string {
-	return "UserPrompt__________Type"
+func (t UserPrompt_________Type) String() string {
+	return "UserPrompt_________Type"
 }
 
-func (t UserPrompt__________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t UserPrompt_________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -50167,26 +51384,26 @@ func (t UserPrompt__________Type) ValueFromObject(ctx context.Context, in basety
 		return nil, diags
 	}
 
-	return UserPrompt__________Value{
+	return UserPrompt_________Value{
 		DurationMinutes: durationMinutesVal,
 		Mode:            modeVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewUserPrompt__________ValueNull() UserPrompt__________Value {
-	return UserPrompt__________Value{
+func NewUserPrompt_________ValueNull() UserPrompt_________Value {
+	return UserPrompt_________Value{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewUserPrompt__________ValueUnknown() UserPrompt__________Value {
-	return UserPrompt__________Value{
+func NewUserPrompt_________ValueUnknown() UserPrompt_________Value {
+	return UserPrompt_________Value{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserPrompt__________Value, diag.Diagnostics) {
+func NewUserPrompt_________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserPrompt_________Value, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -50197,11 +51414,11 @@ func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attribute
 
 		if !ok {
 			diags.AddError(
-				"Missing UserPrompt__________Value Attribute Value",
-				"While creating a UserPrompt__________Value value, a missing attribute value was detected. "+
-					"A UserPrompt__________Value must contain values for all attributes, even if null or unknown. "+
+				"Missing UserPrompt_________Value Attribute Value",
+				"While creating a UserPrompt_________Value value, a missing attribute value was detected. "+
+					"A UserPrompt_________Value must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserPrompt__________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("UserPrompt_________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -50209,12 +51426,12 @@ func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attribute
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid UserPrompt__________Value Attribute Type",
-				"While creating a UserPrompt__________Value value, an invalid attribute value was detected. "+
-					"A UserPrompt__________Value must use a matching attribute type for the value. "+
+				"Invalid UserPrompt_________Value Attribute Type",
+				"While creating a UserPrompt_________Value value, an invalid attribute value was detected. "+
+					"A UserPrompt_________Value must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserPrompt__________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("UserPrompt__________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("UserPrompt_________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("UserPrompt_________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -50224,17 +51441,17 @@ func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attribute
 
 		if !ok {
 			diags.AddError(
-				"Extra UserPrompt__________Value Attribute Value",
-				"While creating a UserPrompt__________Value value, an extra attribute value was detected. "+
-					"A UserPrompt__________Value must not contain values beyond the expected attribute types. "+
+				"Extra UserPrompt_________Value Attribute Value",
+				"While creating a UserPrompt_________Value value, an extra attribute value was detected. "+
+					"A UserPrompt_________Value must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra UserPrompt__________Value Attribute Name: %s", name),
+					fmt.Sprintf("Extra UserPrompt_________Value Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewUserPrompt__________ValueUnknown(), diags
+		return NewUserPrompt_________ValueUnknown(), diags
 	}
 
 	durationMinutesAttribute, ok := attributes["duration_minutes"]
@@ -50244,7 +51461,7 @@ func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attribute
 			"Attribute Missing",
 			`duration_minutes is missing from object`)
 
-		return NewUserPrompt__________ValueUnknown(), diags
+		return NewUserPrompt_________ValueUnknown(), diags
 	}
 
 	durationMinutesVal, ok := durationMinutesAttribute.(basetypes.StringValue)
@@ -50262,7 +51479,7 @@ func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attribute
 			"Attribute Missing",
 			`mode is missing from object`)
 
-		return NewUserPrompt__________ValueUnknown(), diags
+		return NewUserPrompt_________ValueUnknown(), diags
 	}
 
 	modeVal, ok := modeAttribute.(basetypes.StringValue)
@@ -50274,18 +51491,18 @@ func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attribute
 	}
 
 	if diags.HasError() {
-		return NewUserPrompt__________ValueUnknown(), diags
+		return NewUserPrompt_________ValueUnknown(), diags
 	}
 
-	return UserPrompt__________Value{
+	return UserPrompt_________Value{
 		DurationMinutes: durationMinutesVal,
 		Mode:            modeVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewUserPrompt__________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserPrompt__________Value {
-	object, diags := NewUserPrompt__________Value(attributeTypes, attributes)
+func NewUserPrompt_________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserPrompt_________Value {
+	object, diags := NewUserPrompt_________Value(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -50299,15 +51516,15 @@ func NewUserPrompt__________ValueMust(attributeTypes map[string]attr.Type, attri
 				diagnostic.Detail()))
 		}
 
-		panic("NewUserPrompt__________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewUserPrompt_________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t UserPrompt__________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t UserPrompt_________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewUserPrompt__________ValueNull(), nil
+		return NewUserPrompt_________ValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -50315,11 +51532,11 @@ func (t UserPrompt__________Type) ValueFromTerraform(ctx context.Context, in tft
 	}
 
 	if !in.IsKnown() {
-		return NewUserPrompt__________ValueUnknown(), nil
+		return NewUserPrompt_________ValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewUserPrompt__________ValueNull(), nil
+		return NewUserPrompt_________ValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -50342,22 +51559,22 @@ func (t UserPrompt__________Type) ValueFromTerraform(ctx context.Context, in tft
 		attributes[k] = a
 	}
 
-	return NewUserPrompt__________ValueMust(UserPrompt__________Value{}.AttributeTypes(ctx), attributes), nil
+	return NewUserPrompt_________ValueMust(UserPrompt_________Value{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t UserPrompt__________Type) ValueType(ctx context.Context) attr.Value {
-	return UserPrompt__________Value{}
+func (t UserPrompt_________Type) ValueType(ctx context.Context) attr.Value {
+	return UserPrompt_________Value{}
 }
 
-var _ basetypes.ObjectValuable = UserPrompt__________Value{}
+var _ basetypes.ObjectValuable = UserPrompt_________Value{}
 
-type UserPrompt__________Value struct {
+type UserPrompt_________Value struct {
 	DurationMinutes basetypes.StringValue `tfsdk:"duration_minutes"`
 	Mode            basetypes.StringValue `tfsdk:"mode"`
 	state           attr.ValueState
 }
 
-func (v UserPrompt__________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v UserPrompt_________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -50402,19 +51619,19 @@ func (v UserPrompt__________Value) ToTerraformValue(ctx context.Context) (tftype
 	}
 }
 
-func (v UserPrompt__________Value) IsNull() bool {
+func (v UserPrompt_________Value) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v UserPrompt__________Value) IsUnknown() bool {
+func (v UserPrompt_________Value) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v UserPrompt__________Value) String() string {
-	return "UserPrompt__________Value"
+func (v UserPrompt_________Value) String() string {
+	return "UserPrompt_________Value"
 }
 
-func (v UserPrompt__________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v UserPrompt_________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -50440,8 +51657,8 @@ func (v UserPrompt__________Value) ToObjectValue(ctx context.Context) (basetypes
 	return objVal, diags
 }
 
-func (v UserPrompt__________Value) Equal(o attr.Value) bool {
-	other, ok := o.(UserPrompt__________Value)
+func (v UserPrompt_________Value) Equal(o attr.Value) bool {
+	other, ok := o.(UserPrompt_________Value)
 
 	if !ok {
 		return false
@@ -50466,29 +51683,29 @@ func (v UserPrompt__________Value) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v UserPrompt__________Value) Type(ctx context.Context) attr.Type {
-	return UserPrompt__________Type{
+func (v UserPrompt_________Value) Type(ctx context.Context) attr.Type {
+	return UserPrompt_________Type{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v UserPrompt__________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v UserPrompt_________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"duration_minutes": basetypes.StringType{},
 		"mode":             basetypes.StringType{},
 	}
 }
 
-var _ basetypes.ObjectTypable = PasskeyLoginType{}
+var _ basetypes.ObjectTypable = IdpLoginType{}
 
-type PasskeyLoginType struct {
+type IdpLoginType struct {
 	basetypes.ObjectType
 }
 
-func (t PasskeyLoginType) Equal(o attr.Type) bool {
-	other, ok := o.(PasskeyLoginType)
+func (t IdpLoginType) Equal(o attr.Type) bool {
+	other, ok := o.(IdpLoginType)
 
 	if !ok {
 		return false
@@ -50497,11 +51714,11 @@ func (t PasskeyLoginType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t PasskeyLoginType) String() string {
-	return "PasskeyLoginType"
+func (t IdpLoginType) String() string {
+	return "IdpLoginType"
 }
 
-func (t PasskeyLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t IdpLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -50542,68 +51759,68 @@ func (t PasskeyLoginType) ValueFromObject(ctx context.Context, in basetypes.Obje
 			fmt.Sprintf(`custom_dialog_text______________ expected to be basetypes.ObjectValue, was: %T`, customDialogText______________Attribute))
 	}
 
-	mfaRequiredAttribute, ok := attributes["mfa_required"]
+	providersAttribute, ok := attributes["providers"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`mfa_required is missing from object`)
+			`providers is missing from object`)
 
 		return nil, diags
 	}
 
-	mfaRequiredVal, ok := mfaRequiredAttribute.(basetypes.BoolValue)
+	providersVal, ok := providersAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
+			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
 	}
 
-	userPrompt___________Attribute, ok := attributes["user_prompt"]
+	userPrompt__________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`user_prompt___________ is missing from object`)
+			`user_prompt__________ is missing from object`)
 
 		return nil, diags
 	}
 
-	userPrompt___________Val, ok := userPrompt___________Attribute.(basetypes.ObjectValue)
+	userPrompt__________Val, ok := userPrompt__________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`user_prompt___________ expected to be basetypes.ObjectValue, was: %T`, userPrompt___________Attribute))
+			fmt.Sprintf(`user_prompt__________ expected to be basetypes.ObjectValue, was: %T`, userPrompt__________Attribute))
 	}
 
 	if diags.HasError() {
 		return nil, diags
 	}
 
-	return PasskeyLoginValue{
+	return IdpLoginValue{
 		Action:                         actionVal,
 		CustomDialogText______________: customDialogText______________Val,
-		MfaRequired:                    mfaRequiredVal,
-		UserPrompt___________:          userPrompt___________Val,
+		Providers:                      providersVal,
+		UserPrompt__________:           userPrompt__________Val,
 		state:                          attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPasskeyLoginValueNull() PasskeyLoginValue {
-	return PasskeyLoginValue{
+func NewIdpLoginValueNull() IdpLoginValue {
+	return IdpLoginValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewPasskeyLoginValueUnknown() PasskeyLoginValue {
-	return PasskeyLoginValue{
+func NewIdpLoginValueUnknown() IdpLoginValue {
+	return IdpLoginValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PasskeyLoginValue, diag.Diagnostics) {
+func NewIdpLoginValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (IdpLoginValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -50614,11 +51831,11 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 
 		if !ok {
 			diags.AddError(
-				"Missing PasskeyLoginValue Attribute Value",
-				"While creating a PasskeyLoginValue value, a missing attribute value was detected. "+
-					"A PasskeyLoginValue must contain values for all attributes, even if null or unknown. "+
+				"Missing IdpLoginValue Attribute Value",
+				"While creating a IdpLoginValue value, a missing attribute value was detected. "+
+					"A IdpLoginValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PasskeyLoginValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("IdpLoginValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -50626,12 +51843,12 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid PasskeyLoginValue Attribute Type",
-				"While creating a PasskeyLoginValue value, an invalid attribute value was detected. "+
-					"A PasskeyLoginValue must use a matching attribute type for the value. "+
+				"Invalid IdpLoginValue Attribute Type",
+				"While creating a IdpLoginValue value, an invalid attribute value was detected. "+
+					"A IdpLoginValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("PasskeyLoginValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("PasskeyLoginValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("IdpLoginValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("IdpLoginValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -50641,17 +51858,17 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 
 		if !ok {
 			diags.AddError(
-				"Extra PasskeyLoginValue Attribute Value",
-				"While creating a PasskeyLoginValue value, an extra attribute value was detected. "+
-					"A PasskeyLoginValue must not contain values beyond the expected attribute types. "+
+				"Extra IdpLoginValue Attribute Value",
+				"While creating a IdpLoginValue value, an extra attribute value was detected. "+
+					"A IdpLoginValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra PasskeyLoginValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra IdpLoginValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewPasskeyLoginValueUnknown(), diags
+		return NewIdpLoginValueUnknown(), diags
 	}
 
 	actionAttribute, ok := attributes["action"]
@@ -50661,7 +51878,7 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 			"Attribute Missing",
 			`action is missing from object`)
 
-		return NewPasskeyLoginValueUnknown(), diags
+		return NewIdpLoginValueUnknown(), diags
 	}
 
 	actionVal, ok := actionAttribute.(basetypes.StringValue)
@@ -50679,7 +51896,7 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 			"Attribute Missing",
 			`custom_dialog_text______________ is missing from object`)
 
-		return NewPasskeyLoginValueUnknown(), diags
+		return NewIdpLoginValueUnknown(), diags
 	}
 
 	customDialogText______________Val, ok := customDialogText______________Attribute.(basetypes.ObjectValue)
@@ -50690,57 +51907,57 @@ func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[st
 			fmt.Sprintf(`custom_dialog_text______________ expected to be basetypes.ObjectValue, was: %T`, customDialogText______________Attribute))
 	}
 
-	mfaRequiredAttribute, ok := attributes["mfa_required"]
+	providersAttribute, ok := attributes["providers"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`mfa_required is missing from object`)
+			`providers is missing from object`)
 
-		return NewPasskeyLoginValueUnknown(), diags
+		return NewIdpLoginValueUnknown(), diags
 	}
 
-	mfaRequiredVal, ok := mfaRequiredAttribute.(basetypes.BoolValue)
+	providersVal, ok := providersAttribute.(basetypes.ListValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
+			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
 	}
 
-	userPrompt___________Attribute, ok := attributes["user_prompt"]
+	userPrompt__________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`user_prompt___________ is missing from object`)
+			`user_prompt__________ is missing from object`)
 
-		return NewPasskeyLoginValueUnknown(), diags
+		return NewIdpLoginValueUnknown(), diags
 	}
 
-	userPrompt___________Val, ok := userPrompt___________Attribute.(basetypes.ObjectValue)
+	userPrompt__________Val, ok := userPrompt__________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`user_prompt___________ expected to be basetypes.ObjectValue, was: %T`, userPrompt___________Attribute))
+			fmt.Sprintf(`user_prompt__________ expected to be basetypes.ObjectValue, was: %T`, userPrompt__________Attribute))
 	}
 
 	if diags.HasError() {
-		return NewPasskeyLoginValueUnknown(), diags
+		return NewIdpLoginValueUnknown(), diags
 	}
 
-	return PasskeyLoginValue{
+	return IdpLoginValue{
 		Action:                         actionVal,
 		CustomDialogText______________: customDialogText______________Val,
-		MfaRequired:                    mfaRequiredVal,
-		UserPrompt___________:          userPrompt___________Val,
+		Providers:                      providersVal,
+		UserPrompt__________:           userPrompt__________Val,
 		state:                          attr.ValueStateKnown,
 	}, diags
 }
 
-func NewPasskeyLoginValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PasskeyLoginValue {
-	object, diags := NewPasskeyLoginValue(attributeTypes, attributes)
+func NewIdpLoginValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) IdpLoginValue {
+	object, diags := NewIdpLoginValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -50754,15 +51971,15 @@ func NewPasskeyLoginValueMust(attributeTypes map[string]attr.Type, attributes ma
 				diagnostic.Detail()))
 		}
 
-		panic("NewPasskeyLoginValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewIdpLoginValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t PasskeyLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t IdpLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewPasskeyLoginValueNull(), nil
+		return NewIdpLoginValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -50770,11 +51987,11 @@ func (t PasskeyLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Val
 	}
 
 	if !in.IsKnown() {
-		return NewPasskeyLoginValueUnknown(), nil
+		return NewIdpLoginValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewPasskeyLoginValueNull(), nil
+		return NewIdpLoginValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -50797,24 +52014,24 @@ func (t PasskeyLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Val
 		attributes[k] = a
 	}
 
-	return NewPasskeyLoginValueMust(PasskeyLoginValue{}.AttributeTypes(ctx), attributes), nil
+	return NewIdpLoginValueMust(IdpLoginValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t PasskeyLoginType) ValueType(ctx context.Context) attr.Value {
-	return PasskeyLoginValue{}
+func (t IdpLoginType) ValueType(ctx context.Context) attr.Value {
+	return IdpLoginValue{}
 }
 
-var _ basetypes.ObjectValuable = PasskeyLoginValue{}
+var _ basetypes.ObjectValuable = IdpLoginValue{}
 
-type PasskeyLoginValue struct {
+type IdpLoginValue struct {
 	Action                         basetypes.StringValue `tfsdk:"action"`
 	CustomDialogText______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
-	MfaRequired                    basetypes.BoolValue   `tfsdk:"mfa_required"`
-	UserPrompt___________          basetypes.ObjectValue `tfsdk:"user_prompt"`
+	Providers                      basetypes.ListValue   `tfsdk:"providers"`
+	UserPrompt__________           basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                          attr.ValueState
 }
 
-func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v IdpLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
@@ -50824,9 +52041,11 @@ func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["providers"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
 	attrTypes["user_prompt"] = basetypes.ObjectType{
-		AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
+		AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
@@ -50851,15 +52070,15 @@ func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 
 		vals["custom_dialog_text"] = val
 
-		val, err = v.MfaRequired.ToTerraformValue(ctx)
+		val, err = v.Providers.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
 		}
 
-		vals["mfa_required"] = val
+		vals["providers"] = val
 
-		val, err = v.UserPrompt___________.ToTerraformValue(ctx)
+		val, err = v.UserPrompt__________.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -50881,19 +52100,19 @@ func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value,
 	}
 }
 
-func (v PasskeyLoginValue) IsNull() bool {
+func (v IdpLoginValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v PasskeyLoginValue) IsUnknown() bool {
+func (v IdpLoginValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v PasskeyLoginValue) String() string {
-	return "PasskeyLoginValue"
+func (v IdpLoginValue) String() string {
+	return "IdpLoginValue"
 }
 
-func (v PasskeyLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v IdpLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var customDialogText______________ basetypes.ObjectValue
@@ -50917,25 +52136,52 @@ func (v PasskeyLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		)
 	}
 
-	var userPrompt___________ basetypes.ObjectValue
+	var userPrompt__________ basetypes.ObjectValue
 
-	if v.UserPrompt___________.IsNull() {
-		userPrompt___________ = types.ObjectNull(
-			UserPrompt___________Value{}.AttributeTypes(ctx),
+	if v.UserPrompt__________.IsNull() {
+		userPrompt__________ = types.ObjectNull(
+			UserPrompt__________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if v.UserPrompt___________.IsUnknown() {
-		userPrompt___________ = types.ObjectUnknown(
-			UserPrompt___________Value{}.AttributeTypes(ctx),
+	if v.UserPrompt__________.IsUnknown() {
+		userPrompt__________ = types.ObjectUnknown(
+			UserPrompt__________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if !v.UserPrompt___________.IsNull() && !v.UserPrompt___________.IsUnknown() {
-		userPrompt___________ = types.ObjectValueMust(
-			UserPrompt___________Value{}.AttributeTypes(ctx),
-			v.UserPrompt___________.Attributes(),
+	if !v.UserPrompt__________.IsNull() && !v.UserPrompt__________.IsUnknown() {
+		userPrompt__________ = types.ObjectValueMust(
+			UserPrompt__________Value{}.AttributeTypes(ctx),
+			v.UserPrompt__________.Attributes(),
 		)
+	}
+
+	var providersVal basetypes.ListValue
+	switch {
+	case v.Providers.IsUnknown():
+		providersVal = types.ListUnknown(types.StringType)
+	case v.Providers.IsNull():
+		providersVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		providersVal, d = types.ListValue(types.StringType, v.Providers.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"action": basetypes.StringType{},
+			"custom_dialog_text": basetypes.ObjectType{
+				AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
+			},
+			"providers": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"user_prompt": basetypes.ObjectType{
+				AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
+			},
+		}), diags
 	}
 
 	attributeTypes := map[string]attr.Type{
@@ -50943,9 +52189,11 @@ func (v PasskeyLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
 		},
-		"mfa_required": basetypes.BoolType{},
+		"providers": basetypes.ListType{
+			ElemType: types.StringType,
+		},
 		"user_prompt": basetypes.ObjectType{
-			AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
+			AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 		},
 	}
 
@@ -50962,15 +52210,15 @@ func (v PasskeyLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectV
 		map[string]attr.Value{
 			"action":                           v.Action,
 			"custom_dialog_text": customDialogText______________,
-			"mfa_required":                     v.MfaRequired,
-			"user_prompt":           userPrompt___________,
+			"providers":                        providersVal,
+			"user_prompt":            userPrompt__________,
 		})
 
 	return objVal, diags
 }
 
-func (v PasskeyLoginValue) Equal(o attr.Value) bool {
-	other, ok := o.(PasskeyLoginValue)
+func (v IdpLoginValue) Equal(o attr.Value) bool {
+	other, ok := o.(IdpLoginValue)
 
 	if !ok {
 		return false
@@ -50992,34 +52240,36 @@ func (v PasskeyLoginValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.MfaRequired.Equal(other.MfaRequired) {
+	if !v.Providers.Equal(other.Providers) {
 		return false
 	}
 
-	if !v.UserPrompt___________.Equal(other.UserPrompt___________) {
+	if !v.UserPrompt__________.Equal(other.UserPrompt__________) {
 		return false
 	}
 
 	return true
 }
 
-func (v PasskeyLoginValue) Type(ctx context.Context) attr.Type {
-	return PasskeyLoginType{
+func (v IdpLoginValue) Type(ctx context.Context) attr.Type {
+	return IdpLoginType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v PasskeyLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v IdpLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText______________Value{}.AttributeTypes(ctx),
 		},
-		"mfa_required": basetypes.BoolType{},
+		"providers": basetypes.ListType{
+			ElemType: types.StringType,
+		},
 		"user_prompt": basetypes.ObjectType{
-			AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
+			AttrTypes: UserPrompt__________Value{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -51864,14 +53114,14 @@ func (v ExternalLink_______________Value) AttributeTypes(ctx context.Context) ma
 	}
 }
 
-var _ basetypes.ObjectTypable = UserPrompt___________Type{}
+var _ basetypes.ObjectTypable = UserPrompt__________Type{}
 
-type UserPrompt___________Type struct {
+type UserPrompt__________Type struct {
 	basetypes.ObjectType
 }
 
-func (t UserPrompt___________Type) Equal(o attr.Type) bool {
-	other, ok := o.(UserPrompt___________Type)
+func (t UserPrompt__________Type) Equal(o attr.Type) bool {
+	other, ok := o.(UserPrompt__________Type)
 
 	if !ok {
 		return false
@@ -51880,11 +53130,11 @@ func (t UserPrompt___________Type) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t UserPrompt___________Type) String() string {
-	return "UserPrompt___________Type"
+func (t UserPrompt__________Type) String() string {
+	return "UserPrompt__________Type"
 }
 
-func (t UserPrompt___________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t UserPrompt__________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -51929,26 +53179,26 @@ func (t UserPrompt___________Type) ValueFromObject(ctx context.Context, in baset
 		return nil, diags
 	}
 
-	return UserPrompt___________Value{
+	return UserPrompt__________Value{
 		DurationMinutes: durationMinutesVal,
 		Mode:            modeVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewUserPrompt___________ValueNull() UserPrompt___________Value {
-	return UserPrompt___________Value{
+func NewUserPrompt__________ValueNull() UserPrompt__________Value {
+	return UserPrompt__________Value{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewUserPrompt___________ValueUnknown() UserPrompt___________Value {
-	return UserPrompt___________Value{
+func NewUserPrompt__________ValueUnknown() UserPrompt__________Value {
+	return UserPrompt__________Value{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserPrompt___________Value, diag.Diagnostics) {
+func NewUserPrompt__________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserPrompt__________Value, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -51959,11 +53209,11 @@ func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Missing UserPrompt___________Value Attribute Value",
-				"While creating a UserPrompt___________Value value, a missing attribute value was detected. "+
-					"A UserPrompt___________Value must contain values for all attributes, even if null or unknown. "+
+				"Missing UserPrompt__________Value Attribute Value",
+				"While creating a UserPrompt__________Value value, a missing attribute value was detected. "+
+					"A UserPrompt__________Value must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserPrompt___________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("UserPrompt__________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -51971,12 +53221,12 @@ func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attribut
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid UserPrompt___________Value Attribute Type",
-				"While creating a UserPrompt___________Value value, an invalid attribute value was detected. "+
-					"A UserPrompt___________Value must use a matching attribute type for the value. "+
+				"Invalid UserPrompt__________Value Attribute Type",
+				"While creating a UserPrompt__________Value value, an invalid attribute value was detected. "+
+					"A UserPrompt__________Value must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("UserPrompt___________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("UserPrompt___________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("UserPrompt__________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("UserPrompt__________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -51986,17 +53236,17 @@ func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attribut
 
 		if !ok {
 			diags.AddError(
-				"Extra UserPrompt___________Value Attribute Value",
-				"While creating a UserPrompt___________Value value, an extra attribute value was detected. "+
-					"A UserPrompt___________Value must not contain values beyond the expected attribute types. "+
+				"Extra UserPrompt__________Value Attribute Value",
+				"While creating a UserPrompt__________Value value, an extra attribute value was detected. "+
+					"A UserPrompt__________Value must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra UserPrompt___________Value Attribute Name: %s", name),
+					fmt.Sprintf("Extra UserPrompt__________Value Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewUserPrompt___________ValueUnknown(), diags
+		return NewUserPrompt__________ValueUnknown(), diags
 	}
 
 	durationMinutesAttribute, ok := attributes["duration_minutes"]
@@ -52006,7 +53256,7 @@ func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`duration_minutes is missing from object`)
 
-		return NewUserPrompt___________ValueUnknown(), diags
+		return NewUserPrompt__________ValueUnknown(), diags
 	}
 
 	durationMinutesVal, ok := durationMinutesAttribute.(basetypes.StringValue)
@@ -52024,7 +53274,7 @@ func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attribut
 			"Attribute Missing",
 			`mode is missing from object`)
 
-		return NewUserPrompt___________ValueUnknown(), diags
+		return NewUserPrompt__________ValueUnknown(), diags
 	}
 
 	modeVal, ok := modeAttribute.(basetypes.StringValue)
@@ -52036,18 +53286,18 @@ func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attribut
 	}
 
 	if diags.HasError() {
-		return NewUserPrompt___________ValueUnknown(), diags
+		return NewUserPrompt__________ValueUnknown(), diags
 	}
 
-	return UserPrompt___________Value{
+	return UserPrompt__________Value{
 		DurationMinutes: durationMinutesVal,
 		Mode:            modeVal,
 		state:           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewUserPrompt___________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserPrompt___________Value {
-	object, diags := NewUserPrompt___________Value(attributeTypes, attributes)
+func NewUserPrompt__________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserPrompt__________Value {
+	object, diags := NewUserPrompt__________Value(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -52061,15 +53311,15 @@ func NewUserPrompt___________ValueMust(attributeTypes map[string]attr.Type, attr
 				diagnostic.Detail()))
 		}
 
-		panic("NewUserPrompt___________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewUserPrompt__________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t UserPrompt___________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t UserPrompt__________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewUserPrompt___________ValueNull(), nil
+		return NewUserPrompt__________ValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -52077,11 +53327,11 @@ func (t UserPrompt___________Type) ValueFromTerraform(ctx context.Context, in tf
 	}
 
 	if !in.IsKnown() {
-		return NewUserPrompt___________ValueUnknown(), nil
+		return NewUserPrompt__________ValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewUserPrompt___________ValueNull(), nil
+		return NewUserPrompt__________ValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -52104,22 +53354,22 @@ func (t UserPrompt___________Type) ValueFromTerraform(ctx context.Context, in tf
 		attributes[k] = a
 	}
 
-	return NewUserPrompt___________ValueMust(UserPrompt___________Value{}.AttributeTypes(ctx), attributes), nil
+	return NewUserPrompt__________ValueMust(UserPrompt__________Value{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t UserPrompt___________Type) ValueType(ctx context.Context) attr.Value {
-	return UserPrompt___________Value{}
+func (t UserPrompt__________Type) ValueType(ctx context.Context) attr.Value {
+	return UserPrompt__________Value{}
 }
 
-var _ basetypes.ObjectValuable = UserPrompt___________Value{}
+var _ basetypes.ObjectValuable = UserPrompt__________Value{}
 
-type UserPrompt___________Value struct {
+type UserPrompt__________Value struct {
 	DurationMinutes basetypes.StringValue `tfsdk:"duration_minutes"`
 	Mode            basetypes.StringValue `tfsdk:"mode"`
 	state           attr.ValueState
 }
 
-func (v UserPrompt___________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+func (v UserPrompt__________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
 	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
@@ -52164,19 +53414,19 @@ func (v UserPrompt___________Value) ToTerraformValue(ctx context.Context) (tftyp
 	}
 }
 
-func (v UserPrompt___________Value) IsNull() bool {
+func (v UserPrompt__________Value) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v UserPrompt___________Value) IsUnknown() bool {
+func (v UserPrompt__________Value) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v UserPrompt___________Value) String() string {
-	return "UserPrompt___________Value"
+func (v UserPrompt__________Value) String() string {
+	return "UserPrompt__________Value"
 }
 
-func (v UserPrompt___________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v UserPrompt__________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
@@ -52202,8 +53452,8 @@ func (v UserPrompt___________Value) ToObjectValue(ctx context.Context) (basetype
 	return objVal, diags
 }
 
-func (v UserPrompt___________Value) Equal(o attr.Value) bool {
-	other, ok := o.(UserPrompt___________Value)
+func (v UserPrompt__________Value) Equal(o attr.Value) bool {
+	other, ok := o.(UserPrompt__________Value)
 
 	if !ok {
 		return false
@@ -52228,29 +53478,29 @@ func (v UserPrompt___________Value) Equal(o attr.Value) bool {
 	return true
 }
 
-func (v UserPrompt___________Value) Type(ctx context.Context) attr.Type {
-	return UserPrompt___________Type{
+func (v UserPrompt__________Value) Type(ctx context.Context) attr.Type {
+	return UserPrompt__________Type{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v UserPrompt___________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v UserPrompt__________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"duration_minutes": basetypes.StringType{},
 		"mode":             basetypes.StringType{},
 	}
 }
 
-var _ basetypes.ObjectTypable = SocialLoginType{}
+var _ basetypes.ObjectTypable = PasskeyLoginType{}
 
-type SocialLoginType struct {
+type PasskeyLoginType struct {
 	basetypes.ObjectType
 }
 
-func (t SocialLoginType) Equal(o attr.Type) bool {
-	other, ok := o.(SocialLoginType)
+func (t PasskeyLoginType) Equal(o attr.Type) bool {
+	other, ok := o.(PasskeyLoginType)
 
 	if !ok {
 		return false
@@ -52259,11 +53509,11 @@ func (t SocialLoginType) Equal(o attr.Type) bool {
 	return t.ObjectType.Equal(other.ObjectType)
 }
 
-func (t SocialLoginType) String() string {
-	return "SocialLoginType"
+func (t PasskeyLoginType) String() string {
+	return "PasskeyLoginType"
 }
 
-func (t SocialLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+func (t PasskeyLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	attributes := in.Attributes()
@@ -52304,24 +53554,6 @@ func (t SocialLoginType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`custom_dialog_text_______________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_______________Attribute))
 	}
 
-	googleAllowedDomainsAttribute, ok := attributes["google_allowed_domains"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`google_allowed_domains is missing from object`)
-
-		return nil, diags
-	}
-
-	googleAllowedDomainsVal, ok := googleAllowedDomainsAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`google_allowed_domains expected to be basetypes.ListValue, was: %T`, googleAllowedDomainsAttribute))
-	}
-
 	mfaRequiredAttribute, ok := attributes["mfa_required"]
 
 	if !ok {
@@ -52340,70 +53572,50 @@ func (t SocialLoginType) ValueFromObject(ctx context.Context, in basetypes.Objec
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	providersAttribute, ok := attributes["providers"]
+	userPrompt___________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`providers is missing from object`)
+			`user_prompt___________ is missing from object`)
 
 		return nil, diags
 	}
 
-	providersVal, ok := providersAttribute.(basetypes.ListValue)
+	userPrompt___________Val, ok := userPrompt___________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
-	}
-
-	userPrompt____________Attribute, ok := attributes["user_prompt"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`user_prompt____________ is missing from object`)
-
-		return nil, diags
-	}
-
-	userPrompt____________Val, ok := userPrompt____________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`user_prompt____________ expected to be basetypes.ObjectValue, was: %T`, userPrompt____________Attribute))
+			fmt.Sprintf(`user_prompt___________ expected to be basetypes.ObjectValue, was: %T`, userPrompt___________Attribute))
 	}
 
 	if diags.HasError() {
 		return nil, diags
 	}
 
-	return SocialLoginValue{
+	return PasskeyLoginValue{
 		Action:                          actionVal,
 		CustomDialogText_______________: customDialogText_______________Val,
-		GoogleAllowedDomains:            googleAllowedDomainsVal,
 		MfaRequired:                     mfaRequiredVal,
-		Providers:                       providersVal,
-		UserPrompt____________:          userPrompt____________Val,
+		UserPrompt___________:           userPrompt___________Val,
 		state:                           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewSocialLoginValueNull() SocialLoginValue {
-	return SocialLoginValue{
+func NewPasskeyLoginValueNull() PasskeyLoginValue {
+	return PasskeyLoginValue{
 		state: attr.ValueStateNull,
 	}
 }
 
-func NewSocialLoginValueUnknown() SocialLoginValue {
-	return SocialLoginValue{
+func NewPasskeyLoginValueUnknown() PasskeyLoginValue {
+	return PasskeyLoginValue{
 		state: attr.ValueStateUnknown,
 	}
 }
 
-func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SocialLoginValue, diag.Diagnostics) {
+func NewPasskeyLoginValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (PasskeyLoginValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
@@ -52414,11 +53626,11 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 
 		if !ok {
 			diags.AddError(
-				"Missing SocialLoginValue Attribute Value",
-				"While creating a SocialLoginValue value, a missing attribute value was detected. "+
-					"A SocialLoginValue must contain values for all attributes, even if null or unknown. "+
+				"Missing PasskeyLoginValue Attribute Value",
+				"While creating a PasskeyLoginValue value, a missing attribute value was detected. "+
+					"A PasskeyLoginValue must contain values for all attributes, even if null or unknown. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SocialLoginValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+					fmt.Sprintf("PasskeyLoginValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
 			)
 
 			continue
@@ -52426,12 +53638,12 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 
 		if !attributeType.Equal(attribute.Type(ctx)) {
 			diags.AddError(
-				"Invalid SocialLoginValue Attribute Type",
-				"While creating a SocialLoginValue value, an invalid attribute value was detected. "+
-					"A SocialLoginValue must use a matching attribute type for the value. "+
+				"Invalid PasskeyLoginValue Attribute Type",
+				"While creating a PasskeyLoginValue value, an invalid attribute value was detected. "+
+					"A PasskeyLoginValue must use a matching attribute type for the value. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("SocialLoginValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
-					fmt.Sprintf("SocialLoginValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+					fmt.Sprintf("PasskeyLoginValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("PasskeyLoginValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
 			)
 		}
 	}
@@ -52441,17 +53653,17 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 
 		if !ok {
 			diags.AddError(
-				"Extra SocialLoginValue Attribute Value",
-				"While creating a SocialLoginValue value, an extra attribute value was detected. "+
-					"A SocialLoginValue must not contain values beyond the expected attribute types. "+
+				"Extra PasskeyLoginValue Attribute Value",
+				"While creating a PasskeyLoginValue value, an extra attribute value was detected. "+
+					"A PasskeyLoginValue must not contain values beyond the expected attribute types. "+
 					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
-					fmt.Sprintf("Extra SocialLoginValue Attribute Name: %s", name),
+					fmt.Sprintf("Extra PasskeyLoginValue Attribute Name: %s", name),
 			)
 		}
 	}
 
 	if diags.HasError() {
-		return NewSocialLoginValueUnknown(), diags
+		return NewPasskeyLoginValueUnknown(), diags
 	}
 
 	actionAttribute, ok := attributes["action"]
@@ -52461,7 +53673,7 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 			"Attribute Missing",
 			`action is missing from object`)
 
-		return NewSocialLoginValueUnknown(), diags
+		return NewPasskeyLoginValueUnknown(), diags
 	}
 
 	actionVal, ok := actionAttribute.(basetypes.StringValue)
@@ -52479,7 +53691,7 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 			"Attribute Missing",
 			`custom_dialog_text_______________ is missing from object`)
 
-		return NewSocialLoginValueUnknown(), diags
+		return NewPasskeyLoginValueUnknown(), diags
 	}
 
 	customDialogText_______________Val, ok := customDialogText_______________Attribute.(basetypes.ObjectValue)
@@ -52490,24 +53702,6 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`custom_dialog_text_______________ expected to be basetypes.ObjectValue, was: %T`, customDialogText_______________Attribute))
 	}
 
-	googleAllowedDomainsAttribute, ok := attributes["google_allowed_domains"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`google_allowed_domains is missing from object`)
-
-		return NewSocialLoginValueUnknown(), diags
-	}
-
-	googleAllowedDomainsVal, ok := googleAllowedDomainsAttribute.(basetypes.ListValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`google_allowed_domains expected to be basetypes.ListValue, was: %T`, googleAllowedDomainsAttribute))
-	}
-
 	mfaRequiredAttribute, ok := attributes["mfa_required"]
 
 	if !ok {
@@ -52515,7 +53709,7 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 			"Attribute Missing",
 			`mfa_required is missing from object`)
 
-		return NewSocialLoginValueUnknown(), diags
+		return NewPasskeyLoginValueUnknown(), diags
 	}
 
 	mfaRequiredVal, ok := mfaRequiredAttribute.(basetypes.BoolValue)
@@ -52526,59 +53720,39 @@ func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[str
 			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
 	}
 
-	providersAttribute, ok := attributes["providers"]
+	userPrompt___________Attribute, ok := attributes["user_prompt"]
 
 	if !ok {
 		diags.AddError(
 			"Attribute Missing",
-			`providers is missing from object`)
+			`user_prompt___________ is missing from object`)
 
-		return NewSocialLoginValueUnknown(), diags
+		return NewPasskeyLoginValueUnknown(), diags
 	}
 
-	providersVal, ok := providersAttribute.(basetypes.ListValue)
+	userPrompt___________Val, ok := userPrompt___________Attribute.(basetypes.ObjectValue)
 
 	if !ok {
 		diags.AddError(
 			"Attribute Wrong Type",
-			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
-	}
-
-	userPrompt____________Attribute, ok := attributes["user_prompt"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`user_prompt____________ is missing from object`)
-
-		return NewSocialLoginValueUnknown(), diags
-	}
-
-	userPrompt____________Val, ok := userPrompt____________Attribute.(basetypes.ObjectValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`user_prompt____________ expected to be basetypes.ObjectValue, was: %T`, userPrompt____________Attribute))
+			fmt.Sprintf(`user_prompt___________ expected to be basetypes.ObjectValue, was: %T`, userPrompt___________Attribute))
 	}
 
 	if diags.HasError() {
-		return NewSocialLoginValueUnknown(), diags
+		return NewPasskeyLoginValueUnknown(), diags
 	}
 
-	return SocialLoginValue{
+	return PasskeyLoginValue{
 		Action:                          actionVal,
 		CustomDialogText_______________: customDialogText_______________Val,
-		GoogleAllowedDomains:            googleAllowedDomainsVal,
 		MfaRequired:                     mfaRequiredVal,
-		Providers:                       providersVal,
-		UserPrompt____________:          userPrompt____________Val,
+		UserPrompt___________:           userPrompt___________Val,
 		state:                           attr.ValueStateKnown,
 	}, diags
 }
 
-func NewSocialLoginValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SocialLoginValue {
-	object, diags := NewSocialLoginValue(attributeTypes, attributes)
+func NewPasskeyLoginValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) PasskeyLoginValue {
+	object, diags := NewPasskeyLoginValue(attributeTypes, attributes)
 
 	if diags.HasError() {
 		// This could potentially be added to the diag package.
@@ -52592,15 +53766,15 @@ func NewSocialLoginValueMust(attributeTypes map[string]attr.Type, attributes map
 				diagnostic.Detail()))
 		}
 
-		panic("NewSocialLoginValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+		panic("NewPasskeyLoginValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
 	}
 
 	return object
 }
 
-func (t SocialLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+func (t PasskeyLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
 	if in.Type() == nil {
-		return NewSocialLoginValueNull(), nil
+		return NewPasskeyLoginValueNull(), nil
 	}
 
 	if !in.Type().Equal(t.TerraformType(ctx)) {
@@ -52608,11 +53782,11 @@ func (t SocialLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Valu
 	}
 
 	if !in.IsKnown() {
-		return NewSocialLoginValueUnknown(), nil
+		return NewPasskeyLoginValueUnknown(), nil
 	}
 
 	if in.IsNull() {
-		return NewSocialLoginValueNull(), nil
+		return NewPasskeyLoginValueNull(), nil
 	}
 
 	attributes := map[string]attr.Value{}
@@ -52635,27 +53809,25 @@ func (t SocialLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Valu
 		attributes[k] = a
 	}
 
-	return NewSocialLoginValueMust(SocialLoginValue{}.AttributeTypes(ctx), attributes), nil
+	return NewPasskeyLoginValueMust(PasskeyLoginValue{}.AttributeTypes(ctx), attributes), nil
 }
 
-func (t SocialLoginType) ValueType(ctx context.Context) attr.Value {
-	return SocialLoginValue{}
+func (t PasskeyLoginType) ValueType(ctx context.Context) attr.Value {
+	return PasskeyLoginValue{}
 }
 
-var _ basetypes.ObjectValuable = SocialLoginValue{}
+var _ basetypes.ObjectValuable = PasskeyLoginValue{}
 
-type SocialLoginValue struct {
+type PasskeyLoginValue struct {
 	Action                          basetypes.StringValue `tfsdk:"action"`
 	CustomDialogText_______________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
-	GoogleAllowedDomains            basetypes.ListValue   `tfsdk:"google_allowed_domains"`
 	MfaRequired                     basetypes.BoolValue   `tfsdk:"mfa_required"`
-	Providers                       basetypes.ListValue   `tfsdk:"providers"`
-	UserPrompt____________          basetypes.ObjectValue `tfsdk:"user_prompt"`
+	UserPrompt___________           basetypes.ObjectValue `tfsdk:"user_prompt"`
 	state                           attr.ValueState
 }
 
-func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 6)
+func (v PasskeyLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 4)
 
 	var val tftypes.Value
 	var err error
@@ -52664,22 +53836,16 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
 		AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
-	attrTypes["google_allowed_domains"] = basetypes.ListType{
-		ElemType: types.StringType,
-	}.TerraformType(ctx)
 	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
-	attrTypes["providers"] = basetypes.ListType{
-		ElemType: types.StringType,
-	}.TerraformType(ctx)
 	attrTypes["user_prompt"] = basetypes.ObjectType{
-		AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+		AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 6)
+		vals := make(map[string]tftypes.Value, 4)
 
 		val, err = v.Action.ToTerraformValue(ctx)
 
@@ -52697,14 +53863,6 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 
 		vals["custom_dialog_text"] = val
 
-		val, err = v.GoogleAllowedDomains.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["google_allowed_domains"] = val
-
 		val, err = v.MfaRequired.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -52713,15 +53871,7 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 
 		vals["mfa_required"] = val
 
-		val, err = v.Providers.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["providers"] = val
-
-		val, err = v.UserPrompt____________.ToTerraformValue(ctx)
+		val, err = v.UserPrompt___________.ToTerraformValue(ctx)
 
 		if err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -52743,19 +53893,19 @@ func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, 
 	}
 }
 
-func (v SocialLoginValue) IsNull() bool {
+func (v PasskeyLoginValue) IsNull() bool {
 	return v.state == attr.ValueStateNull
 }
 
-func (v SocialLoginValue) IsUnknown() bool {
+func (v PasskeyLoginValue) IsUnknown() bool {
 	return v.state == attr.ValueStateUnknown
 }
 
-func (v SocialLoginValue) String() string {
-	return "SocialLoginValue"
+func (v PasskeyLoginValue) String() string {
+	return "PasskeyLoginValue"
 }
 
-func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+func (v PasskeyLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	var customDialogText_______________ basetypes.ObjectValue
@@ -52779,87 +53929,25 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 		)
 	}
 
-	var userPrompt____________ basetypes.ObjectValue
+	var userPrompt___________ basetypes.ObjectValue
 
-	if v.UserPrompt____________.IsNull() {
-		userPrompt____________ = types.ObjectNull(
-			UserPrompt____________Value{}.AttributeTypes(ctx),
+	if v.UserPrompt___________.IsNull() {
+		userPrompt___________ = types.ObjectNull(
+			UserPrompt___________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if v.UserPrompt____________.IsUnknown() {
-		userPrompt____________ = types.ObjectUnknown(
-			UserPrompt____________Value{}.AttributeTypes(ctx),
+	if v.UserPrompt___________.IsUnknown() {
+		userPrompt___________ = types.ObjectUnknown(
+			UserPrompt___________Value{}.AttributeTypes(ctx),
 		)
 	}
 
-	if !v.UserPrompt____________.IsNull() && !v.UserPrompt____________.IsUnknown() {
-		userPrompt____________ = types.ObjectValueMust(
-			UserPrompt____________Value{}.AttributeTypes(ctx),
-			v.UserPrompt____________.Attributes(),
+	if !v.UserPrompt___________.IsNull() && !v.UserPrompt___________.IsUnknown() {
+		userPrompt___________ = types.ObjectValueMust(
+			UserPrompt___________Value{}.AttributeTypes(ctx),
+			v.UserPrompt___________.Attributes(),
 		)
-	}
-
-	var googleAllowedDomainsVal basetypes.ListValue
-	switch {
-	case v.GoogleAllowedDomains.IsUnknown():
-		googleAllowedDomainsVal = types.ListUnknown(types.StringType)
-	case v.GoogleAllowedDomains.IsNull():
-		googleAllowedDomainsVal = types.ListNull(types.StringType)
-	default:
-		var d diag.Diagnostics
-		googleAllowedDomainsVal, d = types.ListValue(types.StringType, v.GoogleAllowedDomains.Elements())
-		diags.Append(d...)
-	}
-
-	if diags.HasError() {
-		return types.ObjectUnknown(map[string]attr.Type{
-			"action": basetypes.StringType{},
-			"custom_dialog_text": basetypes.ObjectType{
-				AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
-			},
-			"google_allowed_domains": basetypes.ListType{
-				ElemType: types.StringType,
-			},
-			"mfa_required": basetypes.BoolType{},
-			"providers": basetypes.ListType{
-				ElemType: types.StringType,
-			},
-			"user_prompt": basetypes.ObjectType{
-				AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
-			},
-		}), diags
-	}
-
-	var providersVal basetypes.ListValue
-	switch {
-	case v.Providers.IsUnknown():
-		providersVal = types.ListUnknown(types.StringType)
-	case v.Providers.IsNull():
-		providersVal = types.ListNull(types.StringType)
-	default:
-		var d diag.Diagnostics
-		providersVal, d = types.ListValue(types.StringType, v.Providers.Elements())
-		diags.Append(d...)
-	}
-
-	if diags.HasError() {
-		return types.ObjectUnknown(map[string]attr.Type{
-			"action": basetypes.StringType{},
-			"custom_dialog_text": basetypes.ObjectType{
-				AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
-			},
-			"google_allowed_domains": basetypes.ListType{
-				ElemType: types.StringType,
-			},
-			"mfa_required": basetypes.BoolType{},
-			"providers": basetypes.ListType{
-				ElemType: types.StringType,
-			},
-			"user_prompt": basetypes.ObjectType{
-				AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
-			},
-		}), diags
 	}
 
 	attributeTypes := map[string]attr.Type{
@@ -52867,15 +53955,9 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 		},
-		"google_allowed_domains": basetypes.ListType{
-			ElemType: types.StringType,
-		},
 		"mfa_required": basetypes.BoolType{},
-		"providers": basetypes.ListType{
-			ElemType: types.StringType,
-		},
 		"user_prompt": basetypes.ObjectType{
-			AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+			AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
 		},
 	}
 
@@ -52892,17 +53974,15 @@ func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVa
 		map[string]attr.Value{
 			"action":                            v.Action,
 			"custom_dialog_text": customDialogText_______________,
-			"google_allowed_domains":            googleAllowedDomainsVal,
 			"mfa_required":                      v.MfaRequired,
-			"providers":                         providersVal,
-			"user_prompt":           userPrompt____________,
+			"user_prompt":            userPrompt___________,
 		})
 
 	return objVal, diags
 }
 
-func (v SocialLoginValue) Equal(o attr.Value) bool {
-	other, ok := o.(SocialLoginValue)
+func (v PasskeyLoginValue) Equal(o attr.Value) bool {
+	other, ok := o.(PasskeyLoginValue)
 
 	if !ok {
 		return false
@@ -52924,48 +54004,34 @@ func (v SocialLoginValue) Equal(o attr.Value) bool {
 		return false
 	}
 
-	if !v.GoogleAllowedDomains.Equal(other.GoogleAllowedDomains) {
-		return false
-	}
-
 	if !v.MfaRequired.Equal(other.MfaRequired) {
 		return false
 	}
 
-	if !v.Providers.Equal(other.Providers) {
-		return false
-	}
-
-	if !v.UserPrompt____________.Equal(other.UserPrompt____________) {
+	if !v.UserPrompt___________.Equal(other.UserPrompt___________) {
 		return false
 	}
 
 	return true
 }
 
-func (v SocialLoginValue) Type(ctx context.Context) attr.Type {
-	return SocialLoginType{
+func (v PasskeyLoginValue) Type(ctx context.Context) attr.Type {
+	return PasskeyLoginType{
 		basetypes.ObjectType{
 			AttrTypes: v.AttributeTypes(ctx),
 		},
 	}
 }
 
-func (v SocialLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+func (v PasskeyLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"action": basetypes.StringType{},
 		"custom_dialog_text": basetypes.ObjectType{
 			AttrTypes: CustomDialogText_______________Value{}.AttributeTypes(ctx),
 		},
-		"google_allowed_domains": basetypes.ListType{
-			ElemType: types.StringType,
-		},
 		"mfa_required": basetypes.BoolType{},
-		"providers": basetypes.ListType{
-			ElemType: types.StringType,
-		},
 		"user_prompt": basetypes.ObjectType{
-			AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+			AttrTypes: UserPrompt___________Value{}.AttributeTypes(ctx),
 		},
 	}
 }
@@ -53804,6 +54870,1952 @@ func (v ExternalLink________________Value) Type(ctx context.Context) attr.Type {
 }
 
 func (v ExternalLink________________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"label": basetypes.StringType{},
+		"url":   basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = UserPrompt___________Type{}
+
+type UserPrompt___________Type struct {
+	basetypes.ObjectType
+}
+
+func (t UserPrompt___________Type) Equal(o attr.Type) bool {
+	other, ok := o.(UserPrompt___________Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t UserPrompt___________Type) String() string {
+	return "UserPrompt___________Type"
+}
+
+func (t UserPrompt___________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	durationMinutesAttribute, ok := attributes["duration_minutes"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`duration_minutes is missing from object`)
+
+		return nil, diags
+	}
+
+	durationMinutesVal, ok := durationMinutesAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`duration_minutes expected to be basetypes.StringValue, was: %T`, durationMinutesAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return nil, diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return UserPrompt___________Value{
+		DurationMinutes: durationMinutesVal,
+		Mode:            modeVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewUserPrompt___________ValueNull() UserPrompt___________Value {
+	return UserPrompt___________Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewUserPrompt___________ValueUnknown() UserPrompt___________Value {
+	return UserPrompt___________Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewUserPrompt___________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (UserPrompt___________Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing UserPrompt___________Value Attribute Value",
+				"While creating a UserPrompt___________Value value, a missing attribute value was detected. "+
+					"A UserPrompt___________Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("UserPrompt___________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid UserPrompt___________Value Attribute Type",
+				"While creating a UserPrompt___________Value value, an invalid attribute value was detected. "+
+					"A UserPrompt___________Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("UserPrompt___________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("UserPrompt___________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra UserPrompt___________Value Attribute Value",
+				"While creating a UserPrompt___________Value value, an extra attribute value was detected. "+
+					"A UserPrompt___________Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra UserPrompt___________Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewUserPrompt___________ValueUnknown(), diags
+	}
+
+	durationMinutesAttribute, ok := attributes["duration_minutes"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`duration_minutes is missing from object`)
+
+		return NewUserPrompt___________ValueUnknown(), diags
+	}
+
+	durationMinutesVal, ok := durationMinutesAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`duration_minutes expected to be basetypes.StringValue, was: %T`, durationMinutesAttribute))
+	}
+
+	modeAttribute, ok := attributes["mode"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mode is missing from object`)
+
+		return NewUserPrompt___________ValueUnknown(), diags
+	}
+
+	modeVal, ok := modeAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mode expected to be basetypes.StringValue, was: %T`, modeAttribute))
+	}
+
+	if diags.HasError() {
+		return NewUserPrompt___________ValueUnknown(), diags
+	}
+
+	return UserPrompt___________Value{
+		DurationMinutes: durationMinutesVal,
+		Mode:            modeVal,
+		state:           attr.ValueStateKnown,
+	}, diags
+}
+
+func NewUserPrompt___________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) UserPrompt___________Value {
+	object, diags := NewUserPrompt___________Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewUserPrompt___________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t UserPrompt___________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewUserPrompt___________ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewUserPrompt___________ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewUserPrompt___________ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewUserPrompt___________ValueMust(UserPrompt___________Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t UserPrompt___________Type) ValueType(ctx context.Context) attr.Value {
+	return UserPrompt___________Value{}
+}
+
+var _ basetypes.ObjectValuable = UserPrompt___________Value{}
+
+type UserPrompt___________Value struct {
+	DurationMinutes basetypes.StringValue `tfsdk:"duration_minutes"`
+	Mode            basetypes.StringValue `tfsdk:"mode"`
+	state           attr.ValueState
+}
+
+func (v UserPrompt___________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["duration_minutes"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["mode"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.DurationMinutes.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["duration_minutes"] = val
+
+		val, err = v.Mode.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["mode"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v UserPrompt___________Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v UserPrompt___________Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v UserPrompt___________Value) String() string {
+	return "UserPrompt___________Value"
+}
+
+func (v UserPrompt___________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"duration_minutes": basetypes.StringType{},
+		"mode":             basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"duration_minutes": v.DurationMinutes,
+			"mode":             v.Mode,
+		})
+
+	return objVal, diags
+}
+
+func (v UserPrompt___________Value) Equal(o attr.Value) bool {
+	other, ok := o.(UserPrompt___________Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.DurationMinutes.Equal(other.DurationMinutes) {
+		return false
+	}
+
+	if !v.Mode.Equal(other.Mode) {
+		return false
+	}
+
+	return true
+}
+
+func (v UserPrompt___________Value) Type(ctx context.Context) attr.Type {
+	return UserPrompt___________Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v UserPrompt___________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"duration_minutes": basetypes.StringType{},
+		"mode":             basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = SocialLoginType{}
+
+type SocialLoginType struct {
+	basetypes.ObjectType
+}
+
+func (t SocialLoginType) Equal(o attr.Type) bool {
+	other, ok := o.(SocialLoginType)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t SocialLoginType) String() string {
+	return "SocialLoginType"
+}
+
+func (t SocialLoginType) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return nil, diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	customDialogText________________Attribute, ok := attributes["custom_dialog_text"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_dialog_text________________ is missing from object`)
+
+		return nil, diags
+	}
+
+	customDialogText________________Val, ok := customDialogText________________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_dialog_text________________ expected to be basetypes.ObjectValue, was: %T`, customDialogText________________Attribute))
+	}
+
+	googleAllowedDomainsAttribute, ok := attributes["google_allowed_domains"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`google_allowed_domains is missing from object`)
+
+		return nil, diags
+	}
+
+	googleAllowedDomainsVal, ok := googleAllowedDomainsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`google_allowed_domains expected to be basetypes.ListValue, was: %T`, googleAllowedDomainsAttribute))
+	}
+
+	mfaRequiredAttribute, ok := attributes["mfa_required"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mfa_required is missing from object`)
+
+		return nil, diags
+	}
+
+	mfaRequiredVal, ok := mfaRequiredAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
+	}
+
+	providersAttribute, ok := attributes["providers"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`providers is missing from object`)
+
+		return nil, diags
+	}
+
+	providersVal, ok := providersAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
+	}
+
+	userPrompt____________Attribute, ok := attributes["user_prompt"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`user_prompt____________ is missing from object`)
+
+		return nil, diags
+	}
+
+	userPrompt____________Val, ok := userPrompt____________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`user_prompt____________ expected to be basetypes.ObjectValue, was: %T`, userPrompt____________Attribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return SocialLoginValue{
+		Action:                           actionVal,
+		CustomDialogText________________: customDialogText________________Val,
+		GoogleAllowedDomains:             googleAllowedDomainsVal,
+		MfaRequired:                      mfaRequiredVal,
+		Providers:                        providersVal,
+		UserPrompt____________:           userPrompt____________Val,
+		state:                            attr.ValueStateKnown,
+	}, diags
+}
+
+func NewSocialLoginValueNull() SocialLoginValue {
+	return SocialLoginValue{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewSocialLoginValueUnknown() SocialLoginValue {
+	return SocialLoginValue{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewSocialLoginValue(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (SocialLoginValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing SocialLoginValue Attribute Value",
+				"While creating a SocialLoginValue value, a missing attribute value was detected. "+
+					"A SocialLoginValue must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("SocialLoginValue Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid SocialLoginValue Attribute Type",
+				"While creating a SocialLoginValue value, an invalid attribute value was detected. "+
+					"A SocialLoginValue must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("SocialLoginValue Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("SocialLoginValue Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra SocialLoginValue Attribute Value",
+				"While creating a SocialLoginValue value, an extra attribute value was detected. "+
+					"A SocialLoginValue must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra SocialLoginValue Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	actionAttribute, ok := attributes["action"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`action is missing from object`)
+
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	actionVal, ok := actionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`action expected to be basetypes.StringValue, was: %T`, actionAttribute))
+	}
+
+	customDialogText________________Attribute, ok := attributes["custom_dialog_text"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`custom_dialog_text________________ is missing from object`)
+
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	customDialogText________________Val, ok := customDialogText________________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`custom_dialog_text________________ expected to be basetypes.ObjectValue, was: %T`, customDialogText________________Attribute))
+	}
+
+	googleAllowedDomainsAttribute, ok := attributes["google_allowed_domains"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`google_allowed_domains is missing from object`)
+
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	googleAllowedDomainsVal, ok := googleAllowedDomainsAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`google_allowed_domains expected to be basetypes.ListValue, was: %T`, googleAllowedDomainsAttribute))
+	}
+
+	mfaRequiredAttribute, ok := attributes["mfa_required"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`mfa_required is missing from object`)
+
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	mfaRequiredVal, ok := mfaRequiredAttribute.(basetypes.BoolValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`mfa_required expected to be basetypes.BoolValue, was: %T`, mfaRequiredAttribute))
+	}
+
+	providersAttribute, ok := attributes["providers"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`providers is missing from object`)
+
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	providersVal, ok := providersAttribute.(basetypes.ListValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`providers expected to be basetypes.ListValue, was: %T`, providersAttribute))
+	}
+
+	userPrompt____________Attribute, ok := attributes["user_prompt"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`user_prompt____________ is missing from object`)
+
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	userPrompt____________Val, ok := userPrompt____________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`user_prompt____________ expected to be basetypes.ObjectValue, was: %T`, userPrompt____________Attribute))
+	}
+
+	if diags.HasError() {
+		return NewSocialLoginValueUnknown(), diags
+	}
+
+	return SocialLoginValue{
+		Action:                           actionVal,
+		CustomDialogText________________: customDialogText________________Val,
+		GoogleAllowedDomains:             googleAllowedDomainsVal,
+		MfaRequired:                      mfaRequiredVal,
+		Providers:                        providersVal,
+		UserPrompt____________:           userPrompt____________Val,
+		state:                            attr.ValueStateKnown,
+	}, diags
+}
+
+func NewSocialLoginValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) SocialLoginValue {
+	object, diags := NewSocialLoginValue(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewSocialLoginValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t SocialLoginType) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewSocialLoginValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewSocialLoginValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewSocialLoginValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewSocialLoginValueMust(SocialLoginValue{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t SocialLoginType) ValueType(ctx context.Context) attr.Value {
+	return SocialLoginValue{}
+}
+
+var _ basetypes.ObjectValuable = SocialLoginValue{}
+
+type SocialLoginValue struct {
+	Action                           basetypes.StringValue `tfsdk:"action"`
+	CustomDialogText________________ basetypes.ObjectValue `tfsdk:"custom_dialog_text"`
+	GoogleAllowedDomains             basetypes.ListValue   `tfsdk:"google_allowed_domains"`
+	MfaRequired                      basetypes.BoolValue   `tfsdk:"mfa_required"`
+	Providers                        basetypes.ListValue   `tfsdk:"providers"`
+	UserPrompt____________           basetypes.ObjectValue `tfsdk:"user_prompt"`
+	state                            attr.ValueState
+}
+
+func (v SocialLoginValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 6)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["action"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["custom_dialog_text"] = basetypes.ObjectType{
+		AttrTypes: CustomDialogText________________Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["google_allowed_domains"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+	attrTypes["mfa_required"] = basetypes.BoolType{}.TerraformType(ctx)
+	attrTypes["providers"] = basetypes.ListType{
+		ElemType: types.StringType,
+	}.TerraformType(ctx)
+	attrTypes["user_prompt"] = basetypes.ObjectType{
+		AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 6)
+
+		val, err = v.Action.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["action"] = val
+
+		val, err = v.CustomDialogText________________.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["custom_dialog_text"] = val
+
+		val, err = v.GoogleAllowedDomains.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["google_allowed_domains"] = val
+
+		val, err = v.MfaRequired.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["mfa_required"] = val
+
+		val, err = v.Providers.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["providers"] = val
+
+		val, err = v.UserPrompt____________.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["user_prompt"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v SocialLoginValue) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v SocialLoginValue) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v SocialLoginValue) String() string {
+	return "SocialLoginValue"
+}
+
+func (v SocialLoginValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var customDialogText________________ basetypes.ObjectValue
+
+	if v.CustomDialogText________________.IsNull() {
+		customDialogText________________ = types.ObjectNull(
+			CustomDialogText________________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.CustomDialogText________________.IsUnknown() {
+		customDialogText________________ = types.ObjectUnknown(
+			CustomDialogText________________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.CustomDialogText________________.IsNull() && !v.CustomDialogText________________.IsUnknown() {
+		customDialogText________________ = types.ObjectValueMust(
+			CustomDialogText________________Value{}.AttributeTypes(ctx),
+			v.CustomDialogText________________.Attributes(),
+		)
+	}
+
+	var userPrompt____________ basetypes.ObjectValue
+
+	if v.UserPrompt____________.IsNull() {
+		userPrompt____________ = types.ObjectNull(
+			UserPrompt____________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.UserPrompt____________.IsUnknown() {
+		userPrompt____________ = types.ObjectUnknown(
+			UserPrompt____________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.UserPrompt____________.IsNull() && !v.UserPrompt____________.IsUnknown() {
+		userPrompt____________ = types.ObjectValueMust(
+			UserPrompt____________Value{}.AttributeTypes(ctx),
+			v.UserPrompt____________.Attributes(),
+		)
+	}
+
+	var googleAllowedDomainsVal basetypes.ListValue
+	switch {
+	case v.GoogleAllowedDomains.IsUnknown():
+		googleAllowedDomainsVal = types.ListUnknown(types.StringType)
+	case v.GoogleAllowedDomains.IsNull():
+		googleAllowedDomainsVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		googleAllowedDomainsVal, d = types.ListValue(types.StringType, v.GoogleAllowedDomains.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"action": basetypes.StringType{},
+			"custom_dialog_text": basetypes.ObjectType{
+				AttrTypes: CustomDialogText________________Value{}.AttributeTypes(ctx),
+			},
+			"google_allowed_domains": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"mfa_required": basetypes.BoolType{},
+			"providers": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"user_prompt": basetypes.ObjectType{
+				AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+			},
+		}), diags
+	}
+
+	var providersVal basetypes.ListValue
+	switch {
+	case v.Providers.IsUnknown():
+		providersVal = types.ListUnknown(types.StringType)
+	case v.Providers.IsNull():
+		providersVal = types.ListNull(types.StringType)
+	default:
+		var d diag.Diagnostics
+		providersVal, d = types.ListValue(types.StringType, v.Providers.Elements())
+		diags.Append(d...)
+	}
+
+	if diags.HasError() {
+		return types.ObjectUnknown(map[string]attr.Type{
+			"action": basetypes.StringType{},
+			"custom_dialog_text": basetypes.ObjectType{
+				AttrTypes: CustomDialogText________________Value{}.AttributeTypes(ctx),
+			},
+			"google_allowed_domains": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"mfa_required": basetypes.BoolType{},
+			"providers": basetypes.ListType{
+				ElemType: types.StringType,
+			},
+			"user_prompt": basetypes.ObjectType{
+				AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+			},
+		}), diags
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"action": basetypes.StringType{},
+		"custom_dialog_text": basetypes.ObjectType{
+			AttrTypes: CustomDialogText________________Value{}.AttributeTypes(ctx),
+		},
+		"google_allowed_domains": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"mfa_required": basetypes.BoolType{},
+		"providers": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"user_prompt": basetypes.ObjectType{
+			AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+		},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"action":                             v.Action,
+			"custom_dialog_text": customDialogText________________,
+			"google_allowed_domains":             googleAllowedDomainsVal,
+			"mfa_required":                       v.MfaRequired,
+			"providers":                          providersVal,
+			"user_prompt":            userPrompt____________,
+		})
+
+	return objVal, diags
+}
+
+func (v SocialLoginValue) Equal(o attr.Value) bool {
+	other, ok := o.(SocialLoginValue)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Action.Equal(other.Action) {
+		return false
+	}
+
+	if !v.CustomDialogText________________.Equal(other.CustomDialogText________________) {
+		return false
+	}
+
+	if !v.GoogleAllowedDomains.Equal(other.GoogleAllowedDomains) {
+		return false
+	}
+
+	if !v.MfaRequired.Equal(other.MfaRequired) {
+		return false
+	}
+
+	if !v.Providers.Equal(other.Providers) {
+		return false
+	}
+
+	if !v.UserPrompt____________.Equal(other.UserPrompt____________) {
+		return false
+	}
+
+	return true
+}
+
+func (v SocialLoginValue) Type(ctx context.Context) attr.Type {
+	return SocialLoginType{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v SocialLoginValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"action": basetypes.StringType{},
+		"custom_dialog_text": basetypes.ObjectType{
+			AttrTypes: CustomDialogText________________Value{}.AttributeTypes(ctx),
+		},
+		"google_allowed_domains": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"mfa_required": basetypes.BoolType{},
+		"providers": basetypes.ListType{
+			ElemType: types.StringType,
+		},
+		"user_prompt": basetypes.ObjectType{
+			AttrTypes: UserPrompt____________Value{}.AttributeTypes(ctx),
+		},
+	}
+}
+
+var _ basetypes.ObjectTypable = CustomDialogText________________Type{}
+
+type CustomDialogText________________Type struct {
+	basetypes.ObjectType
+}
+
+func (t CustomDialogText________________Type) Equal(o attr.Type) bool {
+	other, ok := o.(CustomDialogText________________Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t CustomDialogText________________Type) String() string {
+	return "CustomDialogText________________Type"
+}
+
+func (t CustomDialogText________________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	descriptionAttribute, ok := attributes["description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`description is missing from object`)
+
+		return nil, diags
+	}
+
+	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
+	}
+
+	externalLink_________________Attribute, ok := attributes["external_link"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`external_link_________________ is missing from object`)
+
+		return nil, diags
+	}
+
+	externalLink_________________Val, ok := externalLink_________________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`external_link_________________ expected to be basetypes.ObjectValue, was: %T`, externalLink_________________Attribute))
+	}
+
+	titleAttribute, ok := attributes["title"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`title is missing from object`)
+
+		return nil, diags
+	}
+
+	titleVal, ok := titleAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return CustomDialogText________________Value{
+		Description:                   descriptionVal,
+		ExternalLink_________________: externalLink_________________Val,
+		Title:                         titleVal,
+		state:                         attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCustomDialogText________________ValueNull() CustomDialogText________________Value {
+	return CustomDialogText________________Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewCustomDialogText________________ValueUnknown() CustomDialogText________________Value {
+	return CustomDialogText________________Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewCustomDialogText________________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (CustomDialogText________________Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing CustomDialogText________________Value Attribute Value",
+				"While creating a CustomDialogText________________Value value, a missing attribute value was detected. "+
+					"A CustomDialogText________________Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CustomDialogText________________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid CustomDialogText________________Value Attribute Type",
+				"While creating a CustomDialogText________________Value value, an invalid attribute value was detected. "+
+					"A CustomDialogText________________Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("CustomDialogText________________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("CustomDialogText________________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra CustomDialogText________________Value Attribute Value",
+				"While creating a CustomDialogText________________Value value, an extra attribute value was detected. "+
+					"A CustomDialogText________________Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra CustomDialogText________________Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewCustomDialogText________________ValueUnknown(), diags
+	}
+
+	descriptionAttribute, ok := attributes["description"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`description is missing from object`)
+
+		return NewCustomDialogText________________ValueUnknown(), diags
+	}
+
+	descriptionVal, ok := descriptionAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`description expected to be basetypes.StringValue, was: %T`, descriptionAttribute))
+	}
+
+	externalLink_________________Attribute, ok := attributes["external_link"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`external_link_________________ is missing from object`)
+
+		return NewCustomDialogText________________ValueUnknown(), diags
+	}
+
+	externalLink_________________Val, ok := externalLink_________________Attribute.(basetypes.ObjectValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`external_link_________________ expected to be basetypes.ObjectValue, was: %T`, externalLink_________________Attribute))
+	}
+
+	titleAttribute, ok := attributes["title"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`title is missing from object`)
+
+		return NewCustomDialogText________________ValueUnknown(), diags
+	}
+
+	titleVal, ok := titleAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`title expected to be basetypes.StringValue, was: %T`, titleAttribute))
+	}
+
+	if diags.HasError() {
+		return NewCustomDialogText________________ValueUnknown(), diags
+	}
+
+	return CustomDialogText________________Value{
+		Description:                   descriptionVal,
+		ExternalLink_________________: externalLink_________________Val,
+		Title:                         titleVal,
+		state:                         attr.ValueStateKnown,
+	}, diags
+}
+
+func NewCustomDialogText________________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) CustomDialogText________________Value {
+	object, diags := NewCustomDialogText________________Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewCustomDialogText________________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t CustomDialogText________________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewCustomDialogText________________ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewCustomDialogText________________ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewCustomDialogText________________ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewCustomDialogText________________ValueMust(CustomDialogText________________Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t CustomDialogText________________Type) ValueType(ctx context.Context) attr.Value {
+	return CustomDialogText________________Value{}
+}
+
+var _ basetypes.ObjectValuable = CustomDialogText________________Value{}
+
+type CustomDialogText________________Value struct {
+	Description                   basetypes.StringValue `tfsdk:"description"`
+	ExternalLink_________________ basetypes.ObjectValue `tfsdk:"external_link"`
+	Title                         basetypes.StringValue `tfsdk:"title"`
+	state                         attr.ValueState
+}
+
+func (v CustomDialogText________________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 3)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["description"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["external_link"] = basetypes.ObjectType{
+		AttrTypes: ExternalLink_________________Value{}.AttributeTypes(ctx),
+	}.TerraformType(ctx)
+	attrTypes["title"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 3)
+
+		val, err = v.Description.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["description"] = val
+
+		val, err = v.ExternalLink_________________.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["external_link"] = val
+
+		val, err = v.Title.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["title"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v CustomDialogText________________Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v CustomDialogText________________Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v CustomDialogText________________Value) String() string {
+	return "CustomDialogText________________Value"
+}
+
+func (v CustomDialogText________________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	var externalLink_________________ basetypes.ObjectValue
+
+	if v.ExternalLink_________________.IsNull() {
+		externalLink_________________ = types.ObjectNull(
+			ExternalLink_________________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if v.ExternalLink_________________.IsUnknown() {
+		externalLink_________________ = types.ObjectUnknown(
+			ExternalLink_________________Value{}.AttributeTypes(ctx),
+		)
+	}
+
+	if !v.ExternalLink_________________.IsNull() && !v.ExternalLink_________________.IsUnknown() {
+		externalLink_________________ = types.ObjectValueMust(
+			ExternalLink_________________Value{}.AttributeTypes(ctx),
+			v.ExternalLink_________________.Attributes(),
+		)
+	}
+
+	attributeTypes := map[string]attr.Type{
+		"description": basetypes.StringType{},
+		"external_link": basetypes.ObjectType{
+			AttrTypes: ExternalLink_________________Value{}.AttributeTypes(ctx),
+		},
+		"title": basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"description":                    v.Description,
+			"external_link": externalLink_________________,
+			"title":                          v.Title,
+		})
+
+	return objVal, diags
+}
+
+func (v CustomDialogText________________Value) Equal(o attr.Value) bool {
+	other, ok := o.(CustomDialogText________________Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Description.Equal(other.Description) {
+		return false
+	}
+
+	if !v.ExternalLink_________________.Equal(other.ExternalLink_________________) {
+		return false
+	}
+
+	if !v.Title.Equal(other.Title) {
+		return false
+	}
+
+	return true
+}
+
+func (v CustomDialogText________________Value) Type(ctx context.Context) attr.Type {
+	return CustomDialogText________________Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v CustomDialogText________________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
+	return map[string]attr.Type{
+		"description": basetypes.StringType{},
+		"external_link": basetypes.ObjectType{
+			AttrTypes: ExternalLink_________________Value{}.AttributeTypes(ctx),
+		},
+		"title": basetypes.StringType{},
+	}
+}
+
+var _ basetypes.ObjectTypable = ExternalLink_________________Type{}
+
+type ExternalLink_________________Type struct {
+	basetypes.ObjectType
+}
+
+func (t ExternalLink_________________Type) Equal(o attr.Type) bool {
+	other, ok := o.(ExternalLink_________________Type)
+
+	if !ok {
+		return false
+	}
+
+	return t.ObjectType.Equal(other.ObjectType)
+}
+
+func (t ExternalLink_________________Type) String() string {
+	return "ExternalLink_________________Type"
+}
+
+func (t ExternalLink_________________Type) ValueFromObject(ctx context.Context, in basetypes.ObjectValue) (basetypes.ObjectValuable, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributes := in.Attributes()
+
+	labelAttribute, ok := attributes["label"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`label is missing from object`)
+
+		return nil, diags
+	}
+
+	labelVal, ok := labelAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`label expected to be basetypes.StringValue, was: %T`, labelAttribute))
+	}
+
+	urlAttribute, ok := attributes["url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`url is missing from object`)
+
+		return nil, diags
+	}
+
+	urlVal, ok := urlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
+	}
+
+	if diags.HasError() {
+		return nil, diags
+	}
+
+	return ExternalLink_________________Value{
+		Label: labelVal,
+		Url:   urlVal,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewExternalLink_________________ValueNull() ExternalLink_________________Value {
+	return ExternalLink_________________Value{
+		state: attr.ValueStateNull,
+	}
+}
+
+func NewExternalLink_________________ValueUnknown() ExternalLink_________________Value {
+	return ExternalLink_________________Value{
+		state: attr.ValueStateUnknown,
+	}
+}
+
+func NewExternalLink_________________Value(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) (ExternalLink_________________Value, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	// Reference: https://github.com/hashicorp/terraform-plugin-framework/issues/521
+	ctx := context.Background()
+
+	for name, attributeType := range attributeTypes {
+		attribute, ok := attributes[name]
+
+		if !ok {
+			diags.AddError(
+				"Missing ExternalLink_________________Value Attribute Value",
+				"While creating a ExternalLink_________________Value value, a missing attribute value was detected. "+
+					"A ExternalLink_________________Value must contain values for all attributes, even if null or unknown. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ExternalLink_________________Value Attribute Name (%s) Expected Type: %s", name, attributeType.String()),
+			)
+
+			continue
+		}
+
+		if !attributeType.Equal(attribute.Type(ctx)) {
+			diags.AddError(
+				"Invalid ExternalLink_________________Value Attribute Type",
+				"While creating a ExternalLink_________________Value value, an invalid attribute value was detected. "+
+					"A ExternalLink_________________Value must use a matching attribute type for the value. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("ExternalLink_________________Value Attribute Name (%s) Expected Type: %s\n", name, attributeType.String())+
+					fmt.Sprintf("ExternalLink_________________Value Attribute Name (%s) Given Type: %s", name, attribute.Type(ctx)),
+			)
+		}
+	}
+
+	for name := range attributes {
+		_, ok := attributeTypes[name]
+
+		if !ok {
+			diags.AddError(
+				"Extra ExternalLink_________________Value Attribute Value",
+				"While creating a ExternalLink_________________Value value, an extra attribute value was detected. "+
+					"A ExternalLink_________________Value must not contain values beyond the expected attribute types. "+
+					"This is always an issue with the provider and should be reported to the provider developers.\n\n"+
+					fmt.Sprintf("Extra ExternalLink_________________Value Attribute Name: %s", name),
+			)
+		}
+	}
+
+	if diags.HasError() {
+		return NewExternalLink_________________ValueUnknown(), diags
+	}
+
+	labelAttribute, ok := attributes["label"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`label is missing from object`)
+
+		return NewExternalLink_________________ValueUnknown(), diags
+	}
+
+	labelVal, ok := labelAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`label expected to be basetypes.StringValue, was: %T`, labelAttribute))
+	}
+
+	urlAttribute, ok := attributes["url"]
+
+	if !ok {
+		diags.AddError(
+			"Attribute Missing",
+			`url is missing from object`)
+
+		return NewExternalLink_________________ValueUnknown(), diags
+	}
+
+	urlVal, ok := urlAttribute.(basetypes.StringValue)
+
+	if !ok {
+		diags.AddError(
+			"Attribute Wrong Type",
+			fmt.Sprintf(`url expected to be basetypes.StringValue, was: %T`, urlAttribute))
+	}
+
+	if diags.HasError() {
+		return NewExternalLink_________________ValueUnknown(), diags
+	}
+
+	return ExternalLink_________________Value{
+		Label: labelVal,
+		Url:   urlVal,
+		state: attr.ValueStateKnown,
+	}, diags
+}
+
+func NewExternalLink_________________ValueMust(attributeTypes map[string]attr.Type, attributes map[string]attr.Value) ExternalLink_________________Value {
+	object, diags := NewExternalLink_________________Value(attributeTypes, attributes)
+
+	if diags.HasError() {
+		// This could potentially be added to the diag package.
+		diagsStrings := make([]string, 0, len(diags))
+
+		for _, diagnostic := range diags {
+			diagsStrings = append(diagsStrings, fmt.Sprintf(
+				"%s | %s | %s",
+				diagnostic.Severity(),
+				diagnostic.Summary(),
+				diagnostic.Detail()))
+		}
+
+		panic("NewExternalLink_________________ValueMust received error(s): " + strings.Join(diagsStrings, "\n"))
+	}
+
+	return object
+}
+
+func (t ExternalLink_________________Type) ValueFromTerraform(ctx context.Context, in tftypes.Value) (attr.Value, error) {
+	if in.Type() == nil {
+		return NewExternalLink_________________ValueNull(), nil
+	}
+
+	if !in.Type().Equal(t.TerraformType(ctx)) {
+		return nil, fmt.Errorf("expected %s, got %s", t.TerraformType(ctx), in.Type())
+	}
+
+	if !in.IsKnown() {
+		return NewExternalLink_________________ValueUnknown(), nil
+	}
+
+	if in.IsNull() {
+		return NewExternalLink_________________ValueNull(), nil
+	}
+
+	attributes := map[string]attr.Value{}
+
+	val := map[string]tftypes.Value{}
+
+	err := in.As(&val)
+
+	if err != nil {
+		return nil, err
+	}
+
+	for k, v := range val {
+		a, err := t.AttrTypes[k].ValueFromTerraform(ctx, v)
+
+		if err != nil {
+			return nil, err
+		}
+
+		attributes[k] = a
+	}
+
+	return NewExternalLink_________________ValueMust(ExternalLink_________________Value{}.AttributeTypes(ctx), attributes), nil
+}
+
+func (t ExternalLink_________________Type) ValueType(ctx context.Context) attr.Value {
+	return ExternalLink_________________Value{}
+}
+
+var _ basetypes.ObjectValuable = ExternalLink_________________Value{}
+
+type ExternalLink_________________Value struct {
+	Label basetypes.StringValue `tfsdk:"label"`
+	Url   basetypes.StringValue `tfsdk:"url"`
+	state attr.ValueState
+}
+
+func (v ExternalLink_________________Value) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
+	attrTypes := make(map[string]tftypes.Type, 2)
+
+	var val tftypes.Value
+	var err error
+
+	attrTypes["label"] = basetypes.StringType{}.TerraformType(ctx)
+	attrTypes["url"] = basetypes.StringType{}.TerraformType(ctx)
+
+	objectType := tftypes.Object{AttributeTypes: attrTypes}
+
+	switch v.state {
+	case attr.ValueStateKnown:
+		vals := make(map[string]tftypes.Value, 2)
+
+		val, err = v.Label.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["label"] = val
+
+		val, err = v.Url.ToTerraformValue(ctx)
+
+		if err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		vals["url"] = val
+
+		if err := tftypes.ValidateValue(objectType, vals); err != nil {
+			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
+		}
+
+		return tftypes.NewValue(objectType, vals), nil
+	case attr.ValueStateNull:
+		return tftypes.NewValue(objectType, nil), nil
+	case attr.ValueStateUnknown:
+		return tftypes.NewValue(objectType, tftypes.UnknownValue), nil
+	default:
+		panic(fmt.Sprintf("unhandled Object state in ToTerraformValue: %s", v.state))
+	}
+}
+
+func (v ExternalLink_________________Value) IsNull() bool {
+	return v.state == attr.ValueStateNull
+}
+
+func (v ExternalLink_________________Value) IsUnknown() bool {
+	return v.state == attr.ValueStateUnknown
+}
+
+func (v ExternalLink_________________Value) String() string {
+	return "ExternalLink_________________Value"
+}
+
+func (v ExternalLink_________________Value) ToObjectValue(ctx context.Context) (basetypes.ObjectValue, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	attributeTypes := map[string]attr.Type{
+		"label": basetypes.StringType{},
+		"url":   basetypes.StringType{},
+	}
+
+	if v.IsNull() {
+		return types.ObjectNull(attributeTypes), diags
+	}
+
+	if v.IsUnknown() {
+		return types.ObjectUnknown(attributeTypes), diags
+	}
+
+	objVal, diags := types.ObjectValue(
+		attributeTypes,
+		map[string]attr.Value{
+			"label": v.Label,
+			"url":   v.Url,
+		})
+
+	return objVal, diags
+}
+
+func (v ExternalLink_________________Value) Equal(o attr.Value) bool {
+	other, ok := o.(ExternalLink_________________Value)
+
+	if !ok {
+		return false
+	}
+
+	if v.state != other.state {
+		return false
+	}
+
+	if v.state != attr.ValueStateKnown {
+		return true
+	}
+
+	if !v.Label.Equal(other.Label) {
+		return false
+	}
+
+	if !v.Url.Equal(other.Url) {
+		return false
+	}
+
+	return true
+}
+
+func (v ExternalLink_________________Value) Type(ctx context.Context) attr.Type {
+	return ExternalLink_________________Type{
+		basetypes.ObjectType{
+			AttrTypes: v.AttributeTypes(ctx),
+		},
+	}
+}
+
+func (v ExternalLink_________________Value) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
 		"label": basetypes.StringType{},
 		"url":   basetypes.StringType{},

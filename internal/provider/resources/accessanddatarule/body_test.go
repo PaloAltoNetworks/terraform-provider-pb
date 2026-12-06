@@ -405,3 +405,62 @@ func TestReadThenWriteNewAttributes(t *testing.T) {
 	  "tracking": {"logLevel": "off"}
 	}`)
 }
+
+// The attributes added with the December 2026 spec, through a read and back
+// into a write. A MIP label filter is a file filter, so it also sends applyOn.
+func TestReadThenWriteDecemberAttributes(t *testing.T) {
+	t.Parallel()
+
+	const read = `{
+	  "id": "0RL01",
+	  "name": "example",
+	  "mode": "active",
+	  "applications": {"saas": {"accessMode": "any"}},
+	  "access": {"action": "redirect", "enforceRedirect": {"url": "https://example.com/go", "redirectMode": "notifyAndRedirect", "autoRedirect": true}},
+	  "dataControls": {
+	    "livePageScanning": {"action": "enable", "clipboardProtection": {"active": false}},
+	    "promptInjectionProtection": {"action": "enable", "securityProfileName": "airs-default", "blockOnScanError": true},
+	    "fileProtection": {
+	      "fileDownload": {"action": "block", "applyOn": "specific", "fileMipLabelFilter": {"operator": "in", "labels": ["Confidential", "Legal"]}},
+	      "fileUpload": {"action": "block", "applyOn": "specific", "fileMipLabelFilter": {"operator": "notIn", "labels": ["Public"]}}
+	    }
+	  },
+	  "tracking": {"logLevel": "off"}
+	}`
+
+	var api Response
+	if err := json.Unmarshal([]byte(read), &api); err != nil {
+		t.Fatalf("decoding: %v", err)
+	}
+
+	var diags diag.Diagnostics
+	state := StateFromAPI(context.Background(), api, gen.AccessAndDataRuleModel{}, &diags)
+	body := BodyFromPlan(context.Background(), state, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	testkit.AssertBodyJSON(t, body, `{
+	  "name": "example",
+	  "mode": "active",
+	  "authenticationState": "authenticated",
+	  "scope": {
+	    "users": {"isAny": false},
+	    "deviceGroups": {"isAny": false},
+	    "publicIps": {"isAny": false},
+	    "privateIps": {"isAny": false},
+	    "locations": {"isAny": false}
+	  },
+	  "applications": {"saas": {"accessMode": "any"}},
+	  "access": {"action": "redirect", "enforceRedirect": {"url": "https://example.com/go", "redirectMode": "notifyAndRedirect", "autoRedirect": true}},
+	  "dataControls": {
+	    "livePageScanning": {"action": "enable", "clipboardProtection": {"active": false}},
+	    "promptInjectionProtection": {"action": "enable", "securityProfileName": "airs-default", "blockOnScanError": true},
+	    "fileProtection": {
+	      "fileDownload": {"action": "block", "applyOn": "specific", "fileMipLabelFilter": {"operator": "in", "labels": ["Confidential", "Legal"]}},
+	      "fileUpload": {"action": "block", "applyOn": "specific", "fileMipLabelFilter": {"operator": "notIn", "labels": ["Public"]}}
+	    }
+	  },
+	  "tracking": {"logLevel": "off"}
+	}`)
+}

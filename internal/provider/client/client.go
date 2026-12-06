@@ -65,20 +65,19 @@ func New(baseURL, token string) *Client {
 // access token. Deliberately simple and stateless: it mints one token (no
 // caching, no refresh) — the provider calls it once at Configure time. The
 // service-account credentials are sent as HTTP Basic auth; the tenant is passed
-// as the scope "tsg_id:<id>".
+// as the scope "tsg_id:<id>". The parameters go in a form body (RFC 6749
+// §4.4.2): the auth server rejects them in the query string.
 func FetchToken(ctx context.Context, authURL, clientID, clientSecret, tsgID string) (string, error) {
-	u, err := url.Parse(authURL)
-	if err != nil {
+	if _, err := url.Parse(authURL); err != nil {
 		return "", fmt.Errorf("invalid auth_url %q: %w", authURL, err)
 	}
-	q := u.Query()
-	q.Set("grant_type", "client_credentials")
+	form := url.Values{}
+	form.Set("grant_type", "client_credentials")
 	if tsgID != "" {
-		q.Set("scope", "tsg_id:"+tsgID)
+		form.Set("scope", "tsg_id:"+tsgID)
 	}
-	u.RawQuery = q.Encode()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u.String(), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, authURL, strings.NewReader(form.Encode()))
 	if err != nil {
 		return "", err
 	}

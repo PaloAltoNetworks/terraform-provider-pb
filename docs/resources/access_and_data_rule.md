@@ -69,8 +69,8 @@ resource "pb_access_and_data_rule" "example" {
 
 ### Optional
 
-- `authentication_state` (String) Authentication state for the rule. `unauthenticated` marks a pre-login rule that applies to anonymous Prisma Browser Extension users before they authenticate. When omitted on write the rule is `authenticated` (a standard rule); on read this field is present only for pre-login rules. It is mutable: a PATCH may switch a rule between `authenticated` and `unauthenticated`, and the merged rule is re-validated against the constraints below.<br><br>When `unauthenticated`, the rule must satisfy all of the following (otherwise the write returns 400):<br><br>• `scope` must be empty - a pre-login rule applies to all users, with no user, device-group, IP, or location conditions.<br>• `mode` must be `active` or `disabled` (`monitor` is not allowed).<br>• `applications` may only use `saas` and `applicationGroups`, and at least one must target something (`saas.accessMode` other than `none`, or a specific `applicationGroups`). `private`, `localDesktop`, and `nonWeb` must be `none`; `webClassifications` and `tenantConditions` are not allowed.<br>• `access.action` must be `allow` or `block` (`prompt` and `redirect` are not allowed), and no access controls (e.g. `userPrompt`, `customDialogText`, `mfaRequired`) may be set.<br>• `loginControls` and `dataControls` are not allowed.<br>• `tracking` may only set `logLevel` to `off` and `sessionRecording` to `false`; no other tracking fields may be set.
-- `data_controls` (Attributes) Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. The one exception is the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Switching either on, selecting a data profile, or sending them on any other rule is rejected as before. (see [below for nested schema](#nestedatt--data_controls))
+- `authentication_state` (String) Authentication state for the rule. `unauthenticated` marks a pre-login rule that applies to anonymous Prisma Browser Extension users before they authenticate. When omitted on write the rule is `authenticated` (a standard rule); on read this field is present only for pre-login rules. It is mutable: a PATCH may switch a rule between `authenticated` and `unauthenticated`, and the merged rule is re-validated against the constraints below.<br><br>When `unauthenticated`, the rule must satisfy all of the following (otherwise the write returns 400):<br><br>• `scope` must be empty - a pre-login rule applies to all users, with no user, device-group, IP, or location conditions.<br>• `mode` must be `active` or `disabled` (`monitor` is not allowed).<br>• `applications` may only use `saas` and `applicationGroups`, and at least one must target something (`saas.accessMode` other than `none`, or a specific `applicationGroups`). `private`, `localDesktop`, and `nonWeb` must be `none`; `webClassifications` and `tenantConditions` are not allowed.<br>• `access.action` must be `allow` or `block` (`prompt` and `redirect` are not allowed), and no access controls (e.g. `userPrompt`, `customDialogText`, `mfaRequired`) may be set.<br>• `loginControls` and `dataControls` are not allowed.<br>• `tracking` may only set `logLevel` to `off` and `sessionRecording` to `false`; no other tracking fields may be set.<br><br>A saved pre-login rule always reports `logLevel` as `off`, and a PUT replaces a linked shared policy profile with an inline profile because pre-login rules carry no data controls.
+- `data_controls` (Attributes) Data controls for access-and-data rules.<br><br>Each data control supports a specific set of content-scanning targets (no target, on-device scanning, or cloud-assisted scanning). When a rule links a data profile (`dlp.profileId`) or otherwise has a content-scanning target, controls that are not supported for the resulting content type are rejected with HTTP 400. Set `dlp.bypassProfileValidation: true` to suppress content-agnostic compatibility rejections only — those controls save successfully but become runtime no-ops. Controls that are entirely unsupported for the resulting content type are rejected even when bypass is enabled. There are two exceptions. First, the tenant's default (baseline) rule: it is created linking no data profile while already carrying `webpageDataMasking` and `typingGuard` switched off, so on that rule those two are accepted with `action: disable` and no data profile, which lets the baseline be read and written back unchanged. Second, a control already stored on the rule: it is accepted when the rule is written back with the same action and an unchanged content selection, so a rule read from the API can be sent back as is. Adding such a control, switching it to a different action, or changing the content selection is rejected.<br><br>When the rule links a control set, the control keys here are the control set's resolved controls; otherwise they are the controls defined inline on the rule. Controls gated off for the tenant are omitted in both cases. (see [below for nested schema](#nestedatt--data_controls))
 - `description` (String) The detailed description of the rule.
 - `dlp` (Attributes) Enterprise DLP (EDLP) settings for the rule. (see [below for nested schema](#nestedatt--dlp))
 - `login_controls` (Attributes) Login controls for access-and-data rules. (see [below for nested schema](#nestedatt--login_controls))
@@ -134,7 +134,8 @@ Optional:
 
 Optional:
 
-- `auto_redirect` (Boolean) When true, the added URL opens automatically from the inform page after a few seconds, without an explicit user action.
+- `auto_redirect` (Boolean) When true, the URL opens automatically from the transition page after a few seconds, without an explicit user action. true matches redirectMode notifyAndRedirect and false matches askUserToConfirm; when redirectMode is also sent, the two must match. Treated as false when omitted.
+- `redirect_mode` (String) How the user is taken to the URL. askUserToConfirm: the transition page is shown and the user continues to the URL. notifyAndRedirect: the transition page is shown and the URL opens after a few seconds. Defaults to askUserToConfirm when autoRedirect is also omitted. When both are sent they must match. Responses always return redirectMode together with the matching autoRedirect.
 - `url` (String) An HTTP or HTTPS URL.
 
 
@@ -257,7 +258,7 @@ Optional:
 Optional:
 
 - `access_mode` (String) Whether this rule applies to no non-web apps, any admin-defined non-web app, or specific non-web apps
-- `allow_manual_connection` (Boolean) Allow users to connect to any non-web app via Manual Connect
+- `allow_manual_connection` (Boolean) Allow users to connect to any non-web app via Manual Connect. Valid with every accessMode, including none, where Manual Connect is the only non-web scope of the rule. Not allowed on pre-login rules.
 - `specific` (Attributes) Present when accessMode is specific (see [below for nested schema](#nestedatt--applications--non_web--specific))
 
 <a id="nestedatt--applications--non_web--specific"></a>
@@ -301,7 +302,7 @@ Optional:
 
 - `application_ids` (Set of String)
 - `urls` (List of String) URL patterns for the application, stored exactly as written. Unlike the dashboard, no normalization is applied: write the full pattern, including the protocol and path wildcards (for example `*://example.com/*`). The per-application limit is configurable per tenant (default: 100, maximum: 15000).
-- `web_classifications` (Set of String) Array of web classifications (URL categories) for content filtering
+- `web_classifications` (Set of String) A list of web classification category names.
 
 
 
@@ -425,20 +426,21 @@ Optional:
 - `camera` (Attributes) Control the ability to use camera in web pages. (see [below for nested schema](#nestedatt--data_controls--camera))
 - `clipboard` (Attributes) Control cut, copy and paste. At least one direction must be active: either dataIn.active or dataOut.active must be true. (see [below for nested schema](#nestedatt--data_controls--clipboard))
 - `custom_http_header` (Attributes) Set a custom HTTP header to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule. (see [below for nested schema](#nestedatt--data_controls--custom_http_header))
-- `developer_tools_on_web_pages` (Attributes) Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console. (see [below for nested schema](#nestedatt--data_controls--developer_tools_on_web_pages))
+- `developer_tools_on_web_pages` (Attributes) Control DevTools to avoid potential data leaks, inspecting page content, and running unauthorized code in the console. Several other controls in this object can be worked around by a user with DevTools open (readOnlyWebpage, webUserInteraction, webpageDataMasking, webpageWatermarking, typingGuard, and loginControls.formLogin.accountProtection); set this to 'block' alongside them to close that gap. The API never sets or changes this control on your behalf - it persists exactly what you send, and leaves it untouched when you send nothing. (see [below for nested schema](#nestedatt--data_controls--developer_tools_on_web_pages))
 - `file_protection` (Attributes) Control how files enter and leave the rule's applications. Configure fileDownload and fileUpload independently — each direction owns its action, filters, prompt, MFA setting, and custom dialog text. Replaces the legacy fileDownload and fileUpload top-level controls. (see [below for nested schema](#nestedatt--data_controls--file_protection))
 - `gen_aiprompt` (Attributes) Control submission of data to Generative AI via forms. (see [below for nested schema](#nestedatt--data_controls--gen_aiprompt))
 - `live_page_scanning` (Attributes) Prevent Exposure to malicious pages using real-time page scanning, powered by Prisma Browser's Advanced Web Protection. (see [below for nested schema](#nestedatt--data_controls--live_page_scanning))
-- `malicious_file_protection` (Attributes) Prevent or detect download or upload of malicious files via Prisma Browser. (see [below for nested schema](#nestedatt--data_controls--malicious_file_protection))
+- `malicious_file_protection` (Attributes) Prevent or detect download or upload of malicious files via Prisma Browser. When action is enable, detectionAction and provider are required, and at least one of scanDownloads or scanUploads must be true. The providers opswatMetaDefenderCore, yazamtech and votiro require scanConfigurationId; advancedWildFire and crowdStrikeQuickScan do not accept it. With detectionAction detectOnly, blockOnScanError, blockOversizedFiles and blockUnsupportedFileTypes are not allowed. When action is disable, none of the other fields are allowed. Any violation is rejected with a 400 error. (see [below for nested schema](#nestedatt--data_controls--malicious_file_protection))
 - `microphone` (Attributes) Control the ability to use microphone in web pages. (see [below for nested schema](#nestedatt--data_controls--microphone))
 - `print` (Attributes) Control printing of web pages and files opened in Prisma Browser. (see [below for nested schema](#nestedatt--data_controls--print))
-- `read_only_webpage` (Attributes) (see [below for nested schema](#nestedatt--data_controls--read_only_webpage))
+- `prompt_injection_protection` (Attributes) Protect an AI agent from prompt injection in web page content, powered by Prisma AIRS. Enforcement follows the scan response of the referenced security profile. Applies when the rule's scope includes the AI Agent actor. (see [below for nested schema](#nestedatt--data_controls--prompt_injection_protection))
+- `read_only_webpage` (Attributes) Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. (see [below for nested schema](#nestedatt--data_controls--read_only_webpage))
 - `screenshot` (Attributes) Control screen capture (using snipping tools or "print screen"), screen recording, and screen sharing using video conferencing tools. (see [below for nested schema](#nestedatt--data_controls--screenshot))
-- `typing_guard` (Attributes) Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible. (see [below for nested schema](#nestedatt--data_controls--typing_guard))
+- `typing_guard` (Attributes) Monitor and prevent sensitive data as it's typed into web applications, with inline protection when possible. Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that sets this control is rejected with a 400 error saying typingGuard requires an on-device data profile, whatever the action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is not compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant's default (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores the control with the same action and an unchanged data profile. (see [below for nested schema](#nestedatt--data_controls--typing_guard))
 - `user_agent` (Attributes) Set additional User-Agent component to the default User-Agent string to identify HTTP/S requests. This control is moving to Access & Data Controls, which replaces the Browser Customization location. During rollout it remains under Browser Customization; once available under Access & Data Controls, new rules are created there and take precedence over any existing Browser Customization rule. (see [below for nested schema](#nestedatt--data_controls--user_agent))
-- `web_user_interaction` (Attributes) Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available. (see [below for nested schema](#nestedatt--data_controls--web_user_interaction))
-- `webpage_data_masking` (Attributes) (see [below for nested schema](#nestedatt--data_controls--webpage_data_masking))
-- `webpage_watermarking` (Attributes) Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device). (see [below for nested schema](#nestedatt--data_controls--webpage_watermarking))
+- `web_user_interaction` (Attributes) Control webpage functionality by hiding, disabling, or masking selected elements for end users, ensuring only authorized actions remain available. Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. (see [below for nested schema](#nestedatt--data_controls--web_user_interaction))
+- `webpage_data_masking` (Attributes) Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. Requires the rule to link an on-device data profile (dlp.profileId). On a rule with no data profile, a request that sets this control is rejected with a 400 error saying webpageDataMasking requires an on-device data profile, whatever the action. With a cloud-assisted data profile it is rejected with a 400 error saying the selected data profile is not compatible. dlp.bypassProfileValidation changes neither. The exceptions are the tenant's default (baseline) rule, which accepts it with action disable and no data profile, and a rule that already stores the control with the same action and an unchanged data profile. (see [below for nested schema](#nestedatt--data_controls--webpage_data_masking))
+- `webpage_watermarking` (Attributes) Control webpage watermarking to deter users from taking screenshots using external means (e.g. mobile device). Note: a user with browser DevTools open can work around this control. To close that gap, also set developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. (see [below for nested schema](#nestedatt--data_controls--webpage_watermarking))
 
 <a id="nestedatt--data_controls--camera"></a>
 ### Nested Schema for `data_controls.camera`
@@ -461,10 +463,10 @@ Optional:
 
 Optional:
 
-- `action` (String) Action applied to this clipboard direction.
+- `action` (String) Action applied to this clipboard direction. Required when active is true; not allowed when active is false.
 - `active` (Boolean) Whether this clipboard direction is configured.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user on data-control dialogs. (see [below for nested schema](#nestedatt--data_controls--clipboard--data_in--custom_dialog_text))
-- `exclude_omnibox` (Boolean) Whether to exclude the browser URL address bar from the restriction.
+- `exclude_omnibox` (Boolean) Whether to exclude the browser URL address bar from the restriction. Only allowed when action is block; sending it with any other action is rejected with a 400 error, even when the value is false.
 - `user_prompt` (Attributes) How an end user is prompted before a control's restriction is applied, and how long their decision is remembered. Optional; absence is equivalent to { mode: "none" } — no prompt is shown. (see [below for nested schema](#nestedatt--data_controls--clipboard--data_in--user_prompt))
 
 <a id="nestedatt--data_controls--clipboard--data_in--custom_dialog_text"></a>
@@ -501,10 +503,10 @@ Optional:
 
 Optional:
 
-- `action` (String) Action applied to this clipboard direction.
+- `action` (String) Action applied to this clipboard direction. Required when active is true; not allowed when active is false.
 - `active` (Boolean) Whether this clipboard direction is configured.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user on data-control dialogs. (see [below for nested schema](#nestedatt--data_controls--clipboard--data_out--custom_dialog_text))
-- `exclude_omnibox` (Boolean) Whether to exclude the browser URL address bar from the restriction.
+- `exclude_omnibox` (Boolean) Whether to exclude the browser URL address bar from the restriction. Only allowed when action is block; sending it with any other action is rejected with a 400 error, even when the value is false.
 - `user_prompt` (Attributes) How an end user is prompted before a control's restriction is applied, and how long their decision is remembered. Optional; absence is equivalent to { mode: "none" } — no prompt is shown. (see [below for nested schema](#nestedatt--data_controls--clipboard--data_out--user_prompt))
 
 <a id="nestedatt--data_controls--clipboard--data_out--custom_dialog_text"></a>
@@ -575,6 +577,7 @@ Optional:
 - `before_download` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--before_download))
 - `cloud_storage_provider` (String) The cloud-storage integration (OneDrive, Google Drive, Box, etc.) that downloads are routed to. Required when action is saveToOrganizationStorage; rejected for other actions. POST/PUT send only the ID; GET responses include both the ID and a sibling cloudStorageProviderName with the resolved display name.
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user on data-control dialogs. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--custom_dialog_text))
+- `file_mip_label_filter` (Attributes) Filter by Microsoft Purview Information Protection (MIP) sensitivity label. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--file_mip_label_filter))
 - `file_sha256filter` (Attributes) Filter by SHA-256 file hashes. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--file_sha256filter))
 - `file_size_limit` (Attributes) Filter by file size threshold. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--file_size_limit))
 - `file_type_filter` (Attributes) Filter by file type — categories, sub-categories, or specific extensions. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_download--file_type_filter))
@@ -616,12 +619,21 @@ Optional:
 
 
 
+<a id="nestedatt--data_controls--file_protection--file_download--file_mip_label_filter"></a>
+### Nested Schema for `data_controls.file_protection.file_download.file_mip_label_filter`
+
+Optional:
+
+- `labels` (List of String) Names of the MIP sensitivity labels this rule should target — for example, Legal or Confidential. Each label must appear once. On update, a label already stored for the same direction is accepted unchanged.
+- `operator` (String) Whether the rule applies to files carrying one of the listed MIP labels (in), or to all files except those (notIn).
+
+
 <a id="nestedatt--data_controls--file_protection--file_download--file_sha256filter"></a>
 ### Nested Schema for `data_controls.file_protection.file_download.file_sha256filter`
 
 Optional:
 
-- `hashes` (List of String) SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.
+- `hashes` (List of String) SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase. Each hash must be 64 hex characters and appear once. On update, a hash already stored for the same direction is accepted unchanged.
 - `operator` (String) Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).
 
 
@@ -631,8 +643,8 @@ Optional:
 Optional:
 
 - `operator` (String) Whether the rule applies to files smaller than or larger than the threshold.
-- `unit` (String) Unit for value — bytes, kilobytes, megabytes, or gigabytes.
-- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).
+- `unit` (String) Unit for value: bytes, kilobytes, megabytes, or gigabytes. Required, with no default; a request without it is rejected with a 400 error.
+- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB). The size is stored as a signed 64-bit number of bytes, so value in the chosen unit must not exceed 9223372036854775807 B, 9007199254740991 KB, 8796093022207 MB or 8589934591 GB. Larger values are rejected.
 
 
 <a id="nestedatt--data_controls--file_protection--file_download--file_type_filter"></a>
@@ -640,9 +652,9 @@ Optional:
 
 Optional:
 
-- `custom_extensions` (List of String) Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.
+- `custom_extensions` (List of String) Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership. Each extension must contain only letters, digits or underscores, be at most 15 characters and appear once. On update, an extension already stored for the same direction is accepted unchanged.
 - `operator` (String) Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).
-- `predefined_types` (List of String) Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.
+- `predefined_types` (List of String) Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead. Each type must appear once.
 
 
 
@@ -654,6 +666,7 @@ Optional:
 - `action` (String) How uploads are handled. allow lets any file be uploaded to the rule's apps. allowProtectedBetweenRuleApps lets a user upload only Prisma-protected files that were previously downloaded from one of this rule's web applications — keeping protected content moving only between apps that share the same scope. Requires fileDownload.action=useInPrismaBrowserOnly on a matching rule. blockOnlyProtected is the inverse — ordinary files upload normally but protected files are blocked. block prevents all uploads.
 - `before_upload` (Attributes) Prompt and MFA settings applied before the action is enforced. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--before_upload))
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user on data-control dialogs. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--custom_dialog_text))
+- `file_mip_label_filter` (Attributes) Filter by Microsoft Purview Information Protection (MIP) sensitivity label. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--file_mip_label_filter))
 - `file_sha256filter` (Attributes) Filter by SHA-256 file hashes. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--file_sha256filter))
 - `file_size_limit` (Attributes) Filter by file size threshold. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--file_size_limit))
 - `file_type_filter` (Attributes) Filter by file type — categories, sub-categories, or specific extensions. (see [below for nested schema](#nestedatt--data_controls--file_protection--file_upload--file_type_filter))
@@ -695,12 +708,21 @@ Optional:
 
 
 
+<a id="nestedatt--data_controls--file_protection--file_upload--file_mip_label_filter"></a>
+### Nested Schema for `data_controls.file_protection.file_upload.file_mip_label_filter`
+
+Optional:
+
+- `labels` (List of String) Names of the MIP sensitivity labels this rule should target — for example, Legal or Confidential. Each label must appear once. On update, a label already stored for the same direction is accepted unchanged.
+- `operator` (String) Whether the rule applies to files carrying one of the listed MIP labels (in), or to all files except those (notIn).
+
+
 <a id="nestedatt--data_controls--file_protection--file_upload--file_sha256filter"></a>
 ### Nested Schema for `data_controls.file_protection.file_upload.file_sha256filter`
 
 Optional:
 
-- `hashes` (List of String) SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase.
+- `hashes` (List of String) SHA-256 hashes of the files this rule should target — for example, hashes of known sensitive or known-good documents your organization wants to protect or whitelist. Submit hashes in any case (abc / ABC / aBc); GET responses always return lowercase. Each hash must be 64 hex characters and appear once. On update, a hash already stored for the same direction is accepted unchanged.
 - `operator` (String) Whether the rule applies to files whose hash is in the list (in), or to all files except those (notIn).
 
 
@@ -710,8 +732,8 @@ Optional:
 Optional:
 
 - `operator` (String) Whether the rule applies to files smaller than or larger than the threshold.
-- `unit` (String) Unit for value — bytes, kilobytes, megabytes, or gigabytes.
-- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB).
+- `unit` (String) Unit for value: bytes, kilobytes, megabytes, or gigabytes. Required, with no default; a request without it is rejected with a 400 error.
+- `value` (Number) The size threshold, expressed in the chosen unit. On read, value and unit are normalized to the largest unit that yields an exact integer (e.g. 1024 B is returned as 1 KB). The size is stored as a signed 64-bit number of bytes, so value in the chosen unit must not exceed 9223372036854775807 B, 9007199254740991 KB, 8796093022207 MB or 8589934591 GB. Larger values are rejected.
 
 
 <a id="nestedatt--data_controls--file_protection--file_upload--file_type_filter"></a>
@@ -719,9 +741,9 @@ Optional:
 
 Optional:
 
-- `custom_extensions` (List of String) Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership.
+- `custom_extensions` (List of String) Specific file extensions — both predefined extensions from the Prisma Browser catalog (e.g., pdf, docx) and your own proprietary or rare formats (e.g., xyz). All extensions live in this single array regardless of catalog membership. Each extension must contain only letters, digits or underscores, be at most 15 characters and appear once. On update, an extension already stored for the same direction is accepted unchanged.
 - `operator` (String) Whether the rule applies to files in the combined list of predefinedTypes + customExtensions (in), or to all files except those (notIn).
-- `predefined_types` (List of String) Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead.
+- `predefined_types` (List of String) Broad file-type buckets from the Prisma Browser catalog. Either a category (e.g., documents) or a sub-category (e.g., excel). Use this when the rule should match a whole group of files; for specific extensions, use customExtensions instead. Each type must appear once.
 
 
 
@@ -766,7 +788,16 @@ Required:
 
 Optional:
 
+- `clipboard_protection` (Attributes) Real-time protection of clipboard content copied from web pages. When omitted, protection is on. Only valid when action is enable. (see [below for nested schema](#nestedatt--data_controls--live_page_scanning--clipboard_protection))
 - `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--live_page_scanning--custom_dialog_text))
+
+<a id="nestedatt--data_controls--live_page_scanning--clipboard_protection"></a>
+### Nested Schema for `data_controls.live_page_scanning.clipboard_protection`
+
+Optional:
+
+- `active` (Boolean) Whether clipboard protection is enabled.
+
 
 <a id="nestedatt--data_controls--live_page_scanning--custom_dialog_text"></a>
 ### Nested Schema for `data_controls.live_page_scanning.custom_dialog_text`
@@ -876,6 +907,39 @@ Optional:
 
 
 
+<a id="nestedatt--data_controls--prompt_injection_protection"></a>
+### Nested Schema for `data_controls.prompt_injection_protection`
+
+Required:
+
+- `action` (String)
+
+Optional:
+
+- `block_on_scan_error` (Boolean) When true, content that could not be scanned is not given to the agent (fail closed).
+- `custom_dialog_text` (Attributes) Custom dialog text shown to the user. (see [below for nested schema](#nestedatt--data_controls--prompt_injection_protection--custom_dialog_text))
+- `security_profile_name` (String) Name of the Prisma AIRS security profile to scan with. The name is stored as entered and is not validated against Prisma AIRS when the rule is saved.
+
+<a id="nestedatt--data_controls--prompt_injection_protection--custom_dialog_text"></a>
+### Nested Schema for `data_controls.prompt_injection_protection.custom_dialog_text`
+
+Optional:
+
+- `description` (String) Main body text.
+- `external_link` (Attributes) (see [below for nested schema](#nestedatt--data_controls--prompt_injection_protection--custom_dialog_text--external_link))
+- `title` (String) Dialog title.
+
+<a id="nestedatt--data_controls--prompt_injection_protection--custom_dialog_text--external_link"></a>
+### Nested Schema for `data_controls.prompt_injection_protection.custom_dialog_text.external_link`
+
+Optional:
+
+- `label` (String)
+- `url` (String) An HTTP or HTTPS URL.
+
+
+
+
 <a id="nestedatt--data_controls--read_only_webpage"></a>
 ### Nested Schema for `data_controls.read_only_webpage`
 
@@ -913,7 +977,7 @@ Optional:
 
 Required:
 
-- `action` (String) Screen-capture restriction. `allowSpecific` permits capture only via admin-selected mechanisms.
+- `action` (String) Screen-capture restriction. `allowSpecific` permits capture only via admin-selected mechanisms, so it requires at least one of allowBrowserSnippingTool or allowSpecificScreenShareApps to be true. A request that sends `allowSpecific` with neither flag true is rejected with a 400 error, unless the rule already stores `allowSpecific` with no flag set and the request leaves it that way.
 
 Optional:
 
@@ -994,7 +1058,7 @@ Required:
 
 Optional:
 
-- `selectors` (Attributes List) List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable. (see [below for nested schema](#nestedatt--data_controls--web_user_interaction--selectors))
+- `selectors` (Attributes List) List of webpage elements to control. Required and non-empty when action is enable; must be omitted or empty when action is disable. Each name and each selector (compared after trimming surrounding whitespace) may appear only once in the list; a repeated name is rejected with "selector names must be unique" and a repeated selector with "selectors must be unique". (see [below for nested schema](#nestedatt--data_controls--web_user_interaction--selectors))
 
 <a id="nestedatt--data_controls--web_user_interaction--selectors"></a>
 ### Nested Schema for `data_controls.web_user_interaction.selectors`
@@ -1039,7 +1103,7 @@ Required:
 
 Optional:
 
-- `settings` (Attributes) Watermark appearance settings. Only valid when the watermark action is enable. Every field is optional; an omitted field uses its default. (see [below for nested schema](#nestedatt--data_controls--webpage_watermarking--settings))
+- `settings` (Attributes) Watermark appearance settings. Only valid when the watermark action is enable. Every field is optional; an omitted field uses its default. At least one of showCompanyLogo, showTextDetails and showQrCode must end up true after omitted fields are filled in from the existing directive or the defaults; otherwise the request is rejected with a 400 error. (see [below for nested schema](#nestedatt--data_controls--webpage_watermarking--settings))
 
 <a id="nestedatt--data_controls--webpage_watermarking--settings"></a>
 ### Nested Schema for `data_controls.webpage_watermarking.settings`
@@ -1071,7 +1135,7 @@ Optional:
 
 Optional:
 
-- `form_login` (Attributes) Control logging in to applications and websites via Prisma Browser. (see [below for nested schema](#nestedatt--login_controls--form_login))
+- `form_login` (Attributes) Control logging in to applications and websites via Prisma Browser. Note: a user with browser DevTools open can work around accountProtection. To close that gap, also set dataControls.developerToolsOnWebPages to 'block' on this rule. The API does not add that block for you. (see [below for nested schema](#nestedatt--login_controls--form_login))
 - `idp_login` (Attributes) Control identity-provider (SSO/SAML) logins via Prisma Browser. (see [below for nested schema](#nestedatt--login_controls--idp_login))
 - `passkey_login` (Attributes) Control logging in to applications with a passkey. (see [below for nested schema](#nestedatt--login_controls--passkey_login))
 - `social_login` (Attributes) Control consumer social login (OAuth) providers via Prisma Browser. (see [below for nested schema](#nestedatt--login_controls--social_login))
