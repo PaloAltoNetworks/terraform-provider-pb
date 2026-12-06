@@ -12,7 +12,9 @@ with Terraform, change it, and delete it. Nothing here touches your existing pol
 
 A custom application is a named set of URL patterns, for example everything under `wiki.example.com`.
 
-Note: every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
+### Note
+
+Every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
 until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
 
 ## Prerequisites
