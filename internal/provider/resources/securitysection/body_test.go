@@ -96,12 +96,24 @@ func TestPositionsFromPlanWithoutPrior(t *testing.T) {
 	}
 }
 
-// The note is stored as JSON, and an empty section must store [] rather than null.
-func TestListedIDs(t *testing.T) {
+// Read seeds the record from the live rules only when it is absent, and never overwrites one.
+func TestSeedListed(t *testing.T) {
 	t.Parallel()
 
-	testkit.AssertBodyJSON(t, ListedIDs([]PolicyItem{{Type: "Rule", Id: "0RLa"}, {Type: "Rule", Id: "0RLb"}}), `["0RLa","0RLb"]`)
-	testkit.AssertBodyJSON(t, ListedIDs(nil), `[]`)
+	live := []PolicyItem{{Type: "Rule", Id: "0RLa"}, {Type: "Rule", Id: "0RLb"}}
+
+	ids, ok := SeedListed(nil, live)
+	if !ok {
+		t.Fatal("key absent: want seeded")
+	}
+	testkit.AssertBodyJSON(t, ids, `["0RLa","0RLb"]`)
+
+	if _, ok := SeedListed([]byte(`["0RLa"]`), live); ok {
+		t.Error("key present: want left alone")
+	}
+	if _, ok := SeedListed([]byte(`[]`), live); ok {
+		t.Error("empty key present: want left alone")
+	}
 }
 
 func TestConverged(t *testing.T) {

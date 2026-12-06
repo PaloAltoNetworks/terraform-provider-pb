@@ -18,9 +18,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
 )
 
-// A rule that moves between two imported sections must survive the move. The
-// first apply after an import never calls Create or Update, so nothing records
-// which rules the section listed; the move then reads as an out-of-band delete.
+// A rule that moves between two imported sections must survive the move, because an import records no listed rules.
 func TestAccAccessAndDataSection_moveRuleAfterImport(t *testing.T) {
 	name := acctest.RandName()
 	dir := t.TempDir()
@@ -40,15 +38,17 @@ func TestAccAccessAndDataSection_moveRuleAfterImport(t *testing.T) {
 			{
 				Config: configMoveRule(name) + fmt.Sprintf(configMoveAfter, name),
 				Check: func(*terraform.State) error {
-					return ruleStillExists(t, ruleID)
+					if err := ruleStillExists(t, ruleID); err != nil {
+						return err
+					}
+					return ruleInSectionB(t, dir, ruleID)
 				},
 			},
 		},
 	})
 }
 
-// Seeding the note after an import must not stop the section from deleting a
-// rule that someone added outside Terraform later.
+// Seeding after an import must not stop the section from deleting a rule someone adds outside Terraform later.
 func TestAccAccessAndDataSection_deletesRuleAddedAfterImport(t *testing.T) {
 	name := acctest.RandName()
 	dir := t.TempDir()
@@ -144,6 +144,23 @@ func createRule(t *testing.T, name string) string {
 	}
 	t.Cleanup(func() { _ = rules.Delete(ctx, rule.Id) })
 	return rule.Id
+}
+
+func ruleInSectionB(t *testing.T, dir, ruleID string) error {
+	secB, err := os.ReadFile(filepath.Join(dir, "sec_b"))
+	if err != nil {
+		return fmt.Errorf("reading section b id: %w", err)
+	}
+	live, err := accessanddatasection.NewAPI(acctest.APIClient(t)).RulesInSection(context.Background(), string(secB))
+	if err != nil {
+		return fmt.Errorf("listing section b: %w", err)
+	}
+	for _, l := range live {
+		if l.Id == ruleID {
+			return nil
+		}
+	}
+	return fmt.Errorf("rule %s is not in section b after the move", ruleID)
 }
 
 func ruleStillExists(t *testing.T, id string) error {
