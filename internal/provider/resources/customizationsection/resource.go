@@ -131,6 +131,18 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+
+	raw, d := req.Private.GetKey(ctx, listedKey)
+	resp.Diagnostics.Append(d...)
+	if resp.Diagnostics.HasError() || raw != nil {
+		return
+	}
+	listedJSON, err := json.Marshal(ListedIDs(live))
+	if err != nil {
+		resp.Diagnostics.AddError("Writing private state", err.Error())
+		return
+	}
+	resp.Diagnostics.Append(resp.Private.SetKey(ctx, listedKey, listedJSON)...)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {

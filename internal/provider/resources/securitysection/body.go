@@ -46,6 +46,16 @@ func PositionsFromPlan(items []ItemModel, listedBefore []string, live []PolicyIt
 	return body, outOfBand
 }
 
+// ListedIDs is what a section with no record of its last apply counts as listed:
+// after an import, the rules it holds are the ones the generated configuration declares.
+func ListedIDs(live []PolicyItem) []string {
+	ids := []string{}
+	for _, l := range live {
+		ids = append(ids, l.Id)
+	}
+	return ids
+}
+
 // Converged reports whether the section already holds exactly body's rules, in body's order.
 func Converged(body PositionsBody, live []PolicyItem) bool {
 	if len(body.Positions) != len(live) {
