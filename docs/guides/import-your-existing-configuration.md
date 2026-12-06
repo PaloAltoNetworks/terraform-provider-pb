@@ -1,11 +1,11 @@
 ---
-page_title: "Getting started: bring an existing tenant under Terraform"
+page_title: "Import your existing configuration"
 subcategory: ""
 description: |-
   Export a tenant's current policy as Terraform import blocks, generate the matching configuration, and import it into Terraform state.
 ---
 
-# Getting started: bring an existing tenant under Terraform
+# Import your existing configuration
 
 Most tenants already have a policy configured in the Prisma Browser console. Rather than writing
 that configuration by hand, you can export it from the API as Terraform `import` blocks, let
@@ -18,9 +18,12 @@ The export covers:
 - policy sections: `pb_sign_in_section`, `pb_security_section`, `pb_access_and_data_section`, `pb_customization_section`
 - rule and section order: one `pb_policy_positions` per policy type
 
+New to the provider? Start with [Getting started, part 1](getting-started-part-1.md), and try
+[Import a single object](import-a-single-object.md) first: it walks through the same steps for one rule.
+
 ## Prerequisites
 
-- Terraform 1.5 or later
+- Terraform 1.5.
 - A service account with read access to the tenant's policy: its client ID, client secret and the tenant's TSG ID.
 
 ## 1. Configure the provider
@@ -37,15 +40,36 @@ terraform {
   }
 }
 
-provider "pb" {}
+provider "pb" {
+  client_id     = var.client_id
+  client_secret = var.client_secret
+  tsg_id        = var.tsg_id
+}
 ```
 
-The provider reads its credentials from environment variables, which keeps them out of the configuration:
+Declare the three variables in a `variables.tf`:
 
-```shell
-export PB_CLIENT_ID="<client id>"
-export PB_CLIENT_SECRET="<client secret>"
-export PB_TSG_ID="<tsg id>"
+```terraform
+variable "client_id" {
+  type = string
+}
+
+variable "client_secret" {
+  type      = string
+  sensitive = true
+}
+
+variable "tsg_id" {
+  type = string
+}
+```
+
+Set their values in a `terraform.tfvars`, which Terraform reads automatically:
+
+```terraform
+client_id     = "<client id>"
+client_secret = "<client secret>"
+tsg_id        = "<tsg id>"
 ```
 
 Then run `terraform init`.
@@ -53,6 +77,13 @@ Then run `terraform init`.
 ## 2. Export the policy as import blocks
 
 Get an access token, then call the export endpoint and save the response as `import.tf`.
+These calls go to the API directly, so first export the same three values from `terraform.tfvars` in your shell:
+
+```shell
+export PB_CLIENT_ID="<client id>"
+export PB_CLIENT_SECRET="<client secret>"
+export PB_TSG_ID="<tsg id>"
+```
 
 Note: the export endpoint is not in the public Prisma Browser API reference yet. It was added
 for this provider, and its path and output may change before the provider's first stable release.
@@ -66,10 +97,6 @@ curl -s -f -H "Authorization: Bearer $TOKEN" \
   "https://api.sase.paloaltonetworks.com/seb-api/v1/policy/export?includeBaselineRules=false" \
   -o import.tf
 ```
-
-Always pass `includeBaselineRules=false`. Every policy type has a baseline rule: the tenant's built-in
-default rule that sits at the bottom of the policy and cannot be deleted or moved. It should stay out of
-Terraform, and leaving it out of the export keeps it out of the generated configuration.
 
 `import.tf` holds one block per object, addressing a provider resource by the object's ID:
 
