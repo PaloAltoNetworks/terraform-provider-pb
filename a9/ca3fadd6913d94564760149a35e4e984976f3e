@@ -1,0 +1,27 @@
+docs/guides/getting-started-part-2.md
+  s_10740a1f878af6::t_2f533ca615d792 18,20,22-23,138
+  s_10740a1f878af6::t_43466848d8382e 10
+templates/guides/getting-started-part-2.md.tmpl
+  s_10740a1f878af6::t_2f533ca615d792 18,20,22-23,138
+  s_10740a1f878af6::t_7f6273d29a8a05 10
+docs/guides/getting-started-part-1.md
+  s_10740a1f878af6::t_2f533ca615d792 11,133-159,165-174
+templates/guides/getting-started-part-1.md.tmpl
+  s_10740a1f878af6::t_2f533ca615d792 11,133-159,165-174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a9ca3fadd6913d94564760149a35e4e984976f3e",
+  "prompts": {},
+  "sessions": {
+    "s_10740a1f878af6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "118cc3e4-1b01-424a-bbed-ebb127fc7e09",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
