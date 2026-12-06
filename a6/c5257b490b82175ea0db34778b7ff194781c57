@@ -1,0 +1,19 @@
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_f91167fe6f6d2e::t_59a41e2125b5b0 953-957,965-1019,1098-1245
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a6c5257b490b82175ea0db34778b7ff194781c57",
+  "prompts": {},
+  "sessions": {
+    "s_f91167fe6f6d2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f4b06b9a-7ef6-48cc-ba22-7535c2e70e76",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
