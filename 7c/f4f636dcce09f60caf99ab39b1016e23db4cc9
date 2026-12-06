@@ -1,0 +1,41 @@
+internal/provider/resources/securitysection/resource.go
+  s_1fcf43e17f1c7f::t_367b9e814db72f 134-145
+internal/provider/resources/securitysection/body.go
+  s_1fcf43e17f1c7f::t_1b58788c4eeec7 49-58
+internal/provider/resources/signinsection/resource.go
+  s_1fcf43e17f1c7f::t_93aa1595abdba8 134-145
+internal/provider/resources/customizationsection/resource.go
+  s_1fcf43e17f1c7f::t_0c9e07859d4744 134-145
+internal/provider/resources/accessanddatasection/body.go
+  s_1fcf43e17f1c7f::t_60438e40e93f6d 49-58
+internal/provider/resources/signinsection/body.go
+  s_1fcf43e17f1c7f::t_1ee9f8aee47974 49-58
+internal/provider/resources/accessanddatasection/resource.go
+  s_1fcf43e17f1c7f::t_3e8d3acead7f5b 134-145
+internal/provider/resources/customizationsection/README.md
+  s_1fcf43e17f1c7f::t_6c28973cdd1774 62-65
+internal/provider/resources/signinsection/README.md
+  s_1fcf43e17f1c7f::t_48a8444e0e546c 58-61
+internal/provider/resources/accessanddatasection/README.md
+  s_1fcf43e17f1c7f::t_484e93be74fd25 67-70
+internal/provider/resources/customizationsection/body.go
+  s_1fcf43e17f1c7f::t_f448f722caa001 49-58
+internal/provider/resources/securitysection/README.md
+  s_1fcf43e17f1c7f::t_2bed20726ec151 67-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7cf4f636dcce09f60caf99ab39b1016e23db4cc9",
+  "prompts": {},
+  "sessions": {
+    "s_1fcf43e17f1c7f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "db6564a6-c7a5-49d7-85a7-6084ee501098",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
