@@ -53,7 +53,7 @@ nav:
   - Overview: index.md
   - Installation: install.md
   - Guides:
-      - Getting started: guides/getting-started.md
+      - Getting started, part 1: guides/getting-started-part-1.md
       - Getting started, part 2: guides/getting-started-part-2.md
       - Import a single object: guides/import-a-single-object.md
       - Import your existing configuration: guides/import-your-existing-configuration.md

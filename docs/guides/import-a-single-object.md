@@ -14,7 +14,7 @@ before importing a whole tenant in [Import your existing configuration](import-y
 
 ## Prerequisites
 
-A folder with the provider configured as in [step 1 of Getting started](getting-started.md#1-configure-the-provider),
+A folder with the provider configured as in [step 1 of Getting started, part 1](getting-started-part-1.md#1-configure-the-provider),
 `terraform init` already run, and `PB_CLIENT_ID`, `PB_CLIENT_SECRET` and `PB_TSG_ID` exported.
 
 ## 1. Create a rule outside Terraform

@@ -18,7 +18,7 @@ The export covers:
 - policy sections: `pb_sign_in_section`, `pb_security_section`, `pb_access_and_data_section`, `pb_customization_section`
 - rule and section order: one `pb_policy_positions` per policy type
 
-New to the provider? Start with [Getting started](getting-started.md), and try
+New to the provider? Start with [Getting started, part 1](getting-started-part-1.md), and try
 [Import a single object](import-a-single-object.md) first: it walks through the same steps for one rule.
 
 ## Prerequisites

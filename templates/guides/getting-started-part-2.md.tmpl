@@ -7,7 +7,7 @@ description: |-
 
 # Getting started, part 2: a section with rules
 
-In [Getting started](getting-started.md) you created a custom application. Here you will build
+In [Getting started, part 1](getting-started-part-1.md) you created a custom application. Here you will build
 something with structure: a sign-in section holding three rules, all managed by Terraform.
 
 A section is a named group of rules in a policy. The order of the rules inside it is the order they are
@@ -16,7 +16,7 @@ evaluated in, first rule first. You will build it up one rule at a time and watc
 ## Prerequisites
 
 Use the folder from part 1, or any folder with the provider configured as in
-[step 1 of part 1](getting-started.md#1-configure-the-provider) and `terraform init` already run.
+[step 1 of part 1](getting-started-part-1.md#1-configure-the-provider) and `terraform init` already run.
 
 Every rule below is created with `mode = "disabled"`, so it does not affect anyone who signs in,
 and nothing reaches users until you publish the draft.

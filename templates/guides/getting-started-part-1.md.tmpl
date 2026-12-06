@@ -1,11 +1,11 @@
 ---
-page_title: "Getting started"
+page_title: "Getting started, part 1: your first resource"
 subcategory: ""
 description: |-
   Install the provider and create, change and destroy your first object, a custom application.
 ---
 
-# Getting started
+# Getting started, part 1: your first resource
 
 This guide takes about ten minutes. You will configure the provider, create a custom application
 with Terraform, change it, and delete it. Nothing here touches your existing policy.
@@ -109,7 +109,7 @@ The application is removed from the tenant.
 
 ## Next steps
 
-- [Getting started, part 2](getting-started-part-2.md): manage a section and the rules inside it.
+- [Getting started, part 2: a section with rules](getting-started-part-2.md): manage a section and the rules inside it.
 - [Import a single object](import-a-single-object.md): bring something created in the console under Terraform.
 - Every change Terraform makes goes to the tenant's draft configuration, and nothing reaches users
   until the draft is published. Publish from Terraform with the `pb_publish_draft` action, or from the console.
