@@ -29,7 +29,7 @@ TOKEN=$(curl -s -u "$PB_CLIENT_ID:$PB_CLIENT_SECRET" \
   https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token | jq -r .access_token)
 
 curl -s -f -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"name": "import-me", "mode": "disabled", "action": "allow", "scope": {"users": {"isAny": true}}}' \
+  -d '{"name": "example-getting-started", "mode": "disabled", "action": "allow", "scope": {"users": {"isAny": true}}}' \
   https://api.sase.paloaltonetworks.com/seb-api/v1/policy/sign-in/rules
 ```
 
@@ -48,7 +48,7 @@ Create `import.tf`:
 
 ```terraform
 import {
-  to = pb_sign_in_rule.import_me
+  to = pb_sign_in_rule.example_getting_started
   id = "0RL01M7P6YGH40PDWF5AEZD36S82C"
 }
 ```
@@ -66,11 +66,11 @@ Terraform reads the rule through the provider and writes the matching `resource`
 
 ```terraform
 # __generated__ by Terraform from "0RL01M7P6YGH40PDWF5AEZD36S82C"
-resource "pb_sign_in_rule" "import_me" {
+resource "pb_sign_in_rule" "example_getting_started" {
   action      = "allow"
   description = null
   mode        = "disabled"
-  name        = "import-me"
+  name        = "example-getting-started"
   scope = {
     device_groups = {
       device_groups = []
