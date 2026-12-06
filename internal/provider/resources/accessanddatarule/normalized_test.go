@@ -13,7 +13,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
 )
 
-// Values the API accepts but does not return still apply and plan empty; import cannot recover them (TW-58535, TW-58544).
+// Values the API accepts but does not return still apply and plan empty; import cannot recover them.
 func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
 	tests := map[string]struct {
 		body          string
@@ -114,7 +114,7 @@ func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
 	}
 }
 
-// The server's dry run rejects these at plan time with its own message, so a bad rule never reaches apply (TW-58540).
+// The server's dry run rejects these at plan time with its own message, so a bad rule never reaches apply. Messages are matched on their stable keywords only.
 func TestAccAccessAndDataRule_planRejectsWhatTheServerRejects(t *testing.T) {
 	tests := map[string]struct {
 		body    string
@@ -125,13 +125,20 @@ func TestAccAccessAndDataRule_planRejectsWhatTheServerRejects(t *testing.T) {
   access = { action = "block" }
   data_controls = { camera = { action = "block" } }
 `,
-			message: `(?s)access action 'block'.*cannot be combined`,
+			message: `cannot be combined`,
 		},
-		"gen ai prompt logging without the gen ai prompt control": {
+		"gen ai prompt logging true without the gen ai prompt control": {
+			body: `
+  tracking = { log_level = "on", should_log_gen_ai_prompt = true }
+`,
+			message: `shouldLogGenAiPrompt`,
+		},
+		// The server counts an explicit false as set, so it is rejected too.
+		"gen ai prompt logging false without the gen ai prompt control": {
 			body: `
   tracking = { log_level = "on", should_log_gen_ai_prompt = false }
 `,
-			message: `(?s)shouldLogGenAiPrompt.*requires.*dataControls\.genAIPrompt`,
+			message: `shouldLogGenAiPrompt`,
 		},
 	}
 

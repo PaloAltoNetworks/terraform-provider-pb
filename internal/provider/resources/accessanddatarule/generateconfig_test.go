@@ -13,7 +13,7 @@ import (
 )
 
 // A rule read back from the API must generate a configuration that plans clean, which is what
-// terraform plan -generate-config-out does for an exported policy (TW-58537).
+// terraform plan -generate-config-out does for an exported policy.
 func TestAccAccessAndDataRule_generateConfigRoundTrip(t *testing.T) {
 	tests := map[string]string{
 		"minimal rule": ``,
