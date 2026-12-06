@@ -81,7 +81,7 @@ func TestPositionsFromPlan(t *testing.T) {
 	}
 }
 
-// On create, and after an import, nothing was listed before, so every unlisted rule is out-of-band.
+// On create nothing was listed before, so every unlisted rule is out-of-band.
 func TestPositionsFromPlanWithoutPrior(t *testing.T) {
 	t.Parallel()
 
@@ -94,6 +94,14 @@ func TestPositionsFromPlanWithoutPrior(t *testing.T) {
 	if len(outOfBand) != 1 || outOfBand[0].Id != "0RLoob" {
 		t.Errorf("out-of-band: got %+v, want only 0RLoob", outOfBand)
 	}
+}
+
+// The note is stored as JSON, and an empty section must store [] rather than null.
+func TestListedIDs(t *testing.T) {
+	t.Parallel()
+
+	testkit.AssertBodyJSON(t, ListedIDs([]PolicyItem{{Type: "Rule", Id: "0RLa"}, {Type: "Rule", Id: "0RLb"}}), `["0RLa","0RLb"]`)
+	testkit.AssertBodyJSON(t, ListedIDs(nil), `[]`)
 }
 
 func TestConverged(t *testing.T) {
