@@ -68,12 +68,6 @@ client_secret = "<client secret>"
 tsg_id        = "<tsg id>"
 ```
 
-`terraform.tfvars` holds a secret. If the folder is a git repository, keep the file out of it:
-
-```shell
-echo "terraform.tfvars" >> .gitignore
-```
-
 Then run `terraform init`.
 
 ## 2. Describe a custom application
