@@ -98,10 +98,6 @@ curl -s -f -H "Authorization: Bearer $TOKEN" \
   -o import.tf
 ```
 
-Always pass `includeBaselineRules=false`. Every policy type has a baseline rule: the tenant's built-in
-default rule that sits at the bottom of the policy and cannot be deleted or moved. It should stay out of
-Terraform, and leaving it out of the export keeps it out of the generated configuration.
-
 `import.tf` holds one block per object, addressing a provider resource by the object's ID:
 
 ```terraform
