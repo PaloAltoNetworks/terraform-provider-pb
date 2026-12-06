@@ -116,12 +116,10 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
-	body := BodyFromPlan(ctx, plan, &resp.Diagnostics)
+	body := PatchBodyFromPlan(ctx, plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	// The PATCH body has no iconId; schema.go replaces the application when it changes.
-	body.IconId = nil
 
 	// The id comes from prior state: it is Computed, so the plan may carry it as
 	// unknown, and an update cannot change it.

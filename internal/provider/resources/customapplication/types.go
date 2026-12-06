@@ -13,7 +13,7 @@ package customapplication
 // Pointers are the optional fields: the pointer keeps "not configured" distinct
 // from "set to the zero value".
 
-// Body is the POST/PATCH payload.
+// Body is the POST payload. The PATCH payload is PatchBody.
 //
 // Two fields are outside the schema (tfsdk:"-"):
 //   - Type is the oneOf discriminator the API requires in the body even though
@@ -31,6 +31,20 @@ type Body struct {
 	Classification *string        `json:"classification,omitempty" tfsdk:"classification"`
 	Category       *string        `json:"category" tfsdk:"category"`
 	IconId         *string        `json:"iconId,omitempty" tfsdk:"icon_id"`
+	UrlPatterns    []string       `json:"-" tfsdk:"urls"`
+	Urls           []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
+}
+
+// PatchBody is the PATCH payload: Body without IconId, which the PATCH schema
+// (CustomPatchApplicationInput) does not define. The icon is set on create only,
+// and schema.go replaces the application when icon_id changes. The other fields
+// are as in Body.
+type PatchBody struct {
+	Type           string         `json:"type" tfsdk:"-"`
+	Name           string         `json:"name" tfsdk:"name"`
+	Description    *string        `json:"description,omitempty" tfsdk:"description"`
+	Classification *string        `json:"classification,omitempty" tfsdk:"classification"`
+	Category       *string        `json:"category" tfsdk:"category"`
 	UrlPatterns    []string       `json:"-" tfsdk:"urls"`
 	Urls           []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
 }

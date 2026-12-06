@@ -44,7 +44,7 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 // Update is PATCH: an omitted field keeps its current value. There is no PUT on
 // this endpoint. The schema Default makes an unconfigured description plan "",
 // so a removed description is sent as "" and cleared.
-func (a API) Update(ctx context.Context, id string, body Body) error {
+func (a API) Update(ctx context.Context, id string, body PatchBody) error {
 	_, err := a.http.Do(ctx, "PATCH", endpoint+"/"+url.PathEscape(id), body)
 	return err
 }

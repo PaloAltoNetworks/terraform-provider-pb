@@ -172,3 +172,64 @@ func TestBodyFromPlan(t *testing.T) {
 		})
 	}
 }
+
+// icon_id is sent on create only: the PATCH schema has no iconId, and a changed
+// icon_id replaces the application (schema.go).
+func TestPatchBodyFromPlan(t *testing.T) {
+	t.Parallel()
+
+	plan := gen.CustomApplicationModel{
+		Id:             types.StringUnknown(),
+		Name:           types.StringValue("example"),
+		Description:    types.StringValue("Internal tools"),
+		Classification: types.StringValue("Sanctioned"),
+		Category:       types.StringValue("Analytics"),
+		IconId:         types.StringValue("icon-123"),
+		Urls:           types.ListValueMust(types.StringType, []attr.Value{types.StringValue("*://example.com/*")}),
+	}
+
+	var diags diag.Diagnostics
+	body := PatchBodyFromPlan(context.Background(), plan, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	testkit.AssertBodyJSON(t, body, `{
+	  "type": "custom",
+	  "name": "example",
+	  "description": "Internal tools",
+	  "classification": "Sanctioned",
+	  "category": "Analytics",
+	  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
+	}`)
+}
+
+// A removed category is sent as null, which clears it.
+func TestPatchBodyFromPlanClearsCategory(t *testing.T) {
+	t.Parallel()
+
+	plan := gen.CustomApplicationModel{
+		Id:             types.StringUnknown(),
+		Name:           types.StringValue("example"),
+		Description:    types.StringValue(""),
+		Classification: types.StringValue("Unclassified"),
+		Category:       types.StringNull(),
+		IconId:         types.StringNull(),
+		Urls:           types.ListValueMust(types.StringType, []attr.Value{types.StringValue("*://example.com/*")}),
+	}
+
+	var diags diag.Diagnostics
+	body := PatchBodyFromPlan(context.Background(), plan, &diags)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	testkit.AssertBodyJSON(t, body, `{
+	  "type": "custom",
+	  "name": "example",
+	  "description": "",
+	  "classification": "Unclassified",
+	  "category": null,
+	  "urls": [{"url": "*://example.com/*", "strict_mode": true}]
+	}`)
+}

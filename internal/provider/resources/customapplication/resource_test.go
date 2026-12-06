@@ -415,7 +415,7 @@ func deleteOne(ctx context.Context, c *client.Client, id string) error {
 // are sent; everything else keeps its stored value.
 func drift(ctx context.Context, c *client.Client, id string) error {
 	changed := "changed out of band"
-	return customapplication.NewAPI(c).Update(ctx, id, customapplication.Body{
+	return customapplication.NewAPI(c).Update(ctx, id, customapplication.PatchBody{
 		Type:        "custom",
 		Description: &changed,
 	})

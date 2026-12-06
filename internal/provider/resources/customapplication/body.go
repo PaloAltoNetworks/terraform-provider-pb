@@ -12,8 +12,8 @@ import (
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
 )
 
-// BodyFromPlan converts the planned Custom Application into the request payload.
-// The same body serves create (POST) and update (PATCH).
+// BodyFromPlan converts the planned Custom Application into the create (POST)
+// payload. PatchBodyFromPlan builds the update (PATCH) payload.
 //
 // Read the plan, not the config: it carries schema defaults and plan-modifier
 // results. An unconfigured attribute is unknown, not null, and must be omitted —
@@ -41,6 +41,25 @@ func BodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *d
 		Category: core.OptionalString(plan.Category),
 
 		IconId: core.OptionalString(plan.IconId),
+
+		UrlPatterns: core.StringsFrom(ctx, plan.Urls, diags),
+	}
+	body.Urls = urlsToBody(body.UrlPatterns)
+
+	return body
+}
+
+// PatchBodyFromPlan converts the planned Custom Application into the update
+// (PATCH) payload. It differs from BodyFromPlan only in having no icon_id.
+func PatchBodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, diags *diag.Diagnostics) PatchBody {
+	body := PatchBody{
+		Type:           "custom",
+		Name:           plan.Name.ValueString(),
+		Classification: core.OptionalString(plan.Classification),
+		Description:    core.OptionalString(plan.Description),
+
+		// Always sent: null clears the category, and a PATCH keeps an omitted one.
+		Category: core.OptionalString(plan.Category),
 
 		UrlPatterns: core.StringsFrom(ctx, plan.Urls, diags),
 	}
