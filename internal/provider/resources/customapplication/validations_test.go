@@ -63,10 +63,12 @@ func TestURLStoredAsSent(t *testing.T) {
 		{"ip address", types.StringValue("http://10.0.0.1/*"), false},
 		{"www elsewhere in the host", types.StringValue("*://mywww.example.com/*"), false},
 		{"uppercase host", types.StringValue("*://Example.COM/*"), true},
-		{"uppercase path", types.StringValue("https://example.com/Path/*"), true},
+		{"uppercase path", types.StringValue("https://example.com/Path/*"), false},
 		{"www host", types.StringValue("*://www.example.com/*"), true},
 		{"query string", types.StringValue("https://example.com/path?q=1"), true},
-		{"fragment", types.StringValue("https://example.com/path#frag"), true},
+		{"fragment", types.StringValue("https://app.example.com/*#/settings"), false},
+		{"fragment with a character the browser reads as syntax is left to the server", types.StringValue("https://app.example.com/*#/page?x=1"), false},
+		{"uppercase scheme", types.StringValue("HTTPS://example.com/*"), true},
 		{"surrounding whitespace", types.StringValue(" *://example.com/* "), true},
 		{"missing protocol is left to the server", types.StringValue("example.com"), false},
 		{"unsupported protocol is left to the server", types.StringValue("ftp://example.com/*"), false},
@@ -92,10 +94,14 @@ func TestStoredURL(t *testing.T) {
 
 	tests := []struct{ in, want string }{
 		{"*://Example.COM/*", "*://example.com/*"},
-		{"https://example.com/Path/*", "https://example.com/path/*"},
+		{"HTTPS://example.com/*", "https://example.com/*"},
+		{"https://example.com/Path/*", "https://example.com/Path/*"},
 		{"*://www.example.com/*", "*://example.com/*"},
 		{"https://example.com/path?q=1", "https://example.com/path"},
-		{"https://example.com/path#frag", "https://example.com/path"},
+		{"https://app.example.com/*#/settings", "https://app.example.com/*#/settings"},
+		{"https://app.example.com/*#a|b", "https://app.example.com/*#a|b"},
+		{"https://app.example.com/Path/*?a=1#/settings", "https://app.example.com/Path/*#/settings"},
+		{"https://app.example.com/*#", "https://app.example.com/*"},
 		{" *://example.com/* ", "*://example.com/*"},
 	}
 

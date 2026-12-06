@@ -57,7 +57,7 @@ func TestSchemaOverrides(t *testing.T) {
 		t.Error("description has no validDescription validator: a padded value would fail the apply")
 	}
 
-	// urls must reject a url the API would store rewritten, and an empty list.
+	// urls must reject a url the API would reject as not normalized, and an empty list.
 	urls, ok := s.Attributes["urls"].(schema.ListAttribute)
 	if !ok {
 		t.Fatalf("urls is %T, expected ListAttribute", s.Attributes["urls"])

@@ -42,10 +42,10 @@ type Body struct {
 // not supported.
 //
 // strict_mode true stops the server completing a partial url (with false,
-// `example.com` would be stored as `*://example.com/*`). It does not stop the
-// rest of the server's rewriting: surrounding whitespace is trimmed, the whole
-// url is lowercased (path included), a `www.` host is stored as plain, and a
-// query string or fragment is dropped (measured on staging, see README.md). A
+// `example.com` would be stored as `*://example.com/*`). It also makes the
+// server reject a url that is not normalized: surrounding whitespace, an
+// uppercase scheme or host, a `www.` host or a query string (measured on
+// staging, see README.md). A
 // url already in that form reads back exactly as written.
 //
 // The tfsdk tags are kept to match the access-and-data definition. Reflection

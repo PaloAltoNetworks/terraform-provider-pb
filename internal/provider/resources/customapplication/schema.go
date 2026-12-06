@@ -44,8 +44,8 @@ func Schema(ctx context.Context) schema.Schema {
 	description.Validators = append(description.Validators, validDescription{})
 	s.Attributes["description"] = description
 
-	// The API rewrites some urls before storing them (lowercase, www., query,
-	// fragment, whitespace). Reject those at plan time; see validations.go.
+	// The API rejects a url that is not normalized (scheme and host case,
+	// www., query, whitespace). Reject those at plan time; see validations.go.
 	urls := listAttribute(s, "urls")
 	urls.Validators = append(urls.Validators, listvalidator.ValueStringsAre(urlStoredAsSent{}))
 	s.Attributes["urls"] = urls

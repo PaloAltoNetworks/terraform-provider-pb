@@ -57,12 +57,12 @@ func (validDescription) ValidateString(_ context.Context, req validator.StringRe
 			req.Path, value, strings.TrimSpace(value)))
 }
 
-// urlStoredAsSent rejects a url the API would store rewritten. It is applied
+// urlStoredAsSent rejects a url the API would reject as not normalized. It is applied
 // to each element of urls.
 type urlStoredAsSent struct{}
 
 func (urlStoredAsSent) Description(_ context.Context) string {
-	return "must be lowercase, with no www. host, query string, fragment or surrounding whitespace"
+	return "must have a lowercase scheme and host, no www. host, no query string and no surrounding whitespace"
 }
 
 func (v urlStoredAsSent) MarkdownDescription(ctx context.Context) string {
@@ -79,25 +79,40 @@ func (urlStoredAsSent) ValidateString(_ context.Context, req validator.StringReq
 	if value == stored {
 		return
 	}
-	resp.Diagnostics.AddAttributeError(req.Path, "Url would be stored rewritten",
-		fmt.Sprintf("The API stores %q as %q (it lowercases and trims urls, drops a leading www. from the host, "+
-			"and drops a query string or fragment), so Terraform would report an inconsistent result. "+
-			"Write the url as %q.", value, stored, stored))
+	resp.Diagnostics.AddAttributeError(req.Path, "Url is not in its normalized form",
+		fmt.Sprintf("The API accepts only normalized urls (strict mode): it would reject %q, and the normalized "+
+			"form is %q (the scheme and host are lowercase, with no leading www., no query string and no "+
+			"surrounding whitespace). Write the url as %q.", value, stored, stored))
 }
 
-// storedURL is the form the API stores a custom application url in, as
-// measured on staging (README.md). It mirrors the rewrites in cloud-apps
-// handlers/applications/custom_app_urls.go
-// (TransformCustomAppUrlToInternalRepresentation), not its rejections: a url
-// with no or an unsupported scheme, or no top-level domain, is left for the
-// server to reject with its own error.
+// storedURL is the normalized form of a custom application url, the only form
+// the API accepts in strict mode, as measured on staging on 2026-12-03
+// (README.md). The path and the fragment are kept as sent: the fragment's
+// escaping is left to the server. A url with no or an unsupported scheme, or no
+// top-level domain, is also left for the server to reject with its own error.
 func storedURL(url string) string {
-	s := strings.ToLower(strings.TrimSpace(url))
-	if i := strings.IndexAny(s, "?#"); i >= 0 {
+	s := strings.TrimSpace(url)
+
+	fragment := ""
+	if i := strings.Index(s, "#"); i >= 0 {
+		s, fragment = s[:i], s[i:]
+	}
+	if fragment == "#" {
+		fragment = ""
+	}
+	if i := strings.Index(s, "?"); i >= 0 {
 		s = s[:i]
 	}
-	if scheme, rest, ok := strings.Cut(s, "://"); ok {
-		s = scheme + "://" + strings.TrimPrefix(rest, "www.")
+
+	scheme, rest, ok := strings.Cut(s, "://")
+	if !ok {
+		return s + fragment
 	}
-	return s
+	host, path := rest, ""
+	if i := strings.Index(rest, "/"); i >= 0 {
+		host, path = rest[:i], rest[i:]
+	}
+	host = strings.TrimPrefix(strings.ToLower(host), "www.")
+
+	return strings.ToLower(scheme) + "://" + host + path + fragment
 }

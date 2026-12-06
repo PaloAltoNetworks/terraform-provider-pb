@@ -34,7 +34,7 @@ resource "pb_custom_application" "example" {
 ### Required
 
 - `name` (String) Name of the application
-- `urls` (List of String) URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does store each url lowercased and trimmed, with a `www.` host stored as plain and any query string or fragment dropped, so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).
+- `urls` (List of String) URL patterns for the application. The server does not complete a partial pattern, so write the full one, including the protocol and any path wildcard (for example `*://example.com/*`). It does reject a url that is not normalized (surrounding whitespace, an uppercase scheme or host, a `www.` host or a query string), so write it in that form: a url written any other way is rejected at plan time. The per-application limit is configurable per tenant (default: 100, maximum: 5000).
 
 ### Optional
 

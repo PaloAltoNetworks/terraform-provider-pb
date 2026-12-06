@@ -52,10 +52,9 @@ func StateFromAPI(ctx context.Context, api Response, current gen.CustomApplicati
 	m.IconId = core.StringOrNull(api.IconId)
 
 	// body.go sends strict_mode true, so the server does not complete partial
-	// urls; a url already in the server's stored form (lowercase, no www. host,
-	// no query string or fragment, no surrounding whitespace) reads back exactly
-	// as configured. Order is preserved. See README.md for the rewrites strict
-	// mode does not prevent.
+	// urls; a url the server accepts is already normalized, so it reads back
+	// exactly as configured. Order is preserved. See README.md for what strict
+	// mode rejects.
 	urls, d := types.ListValueFrom(ctx, types.StringType, api.Urls)
 	diags.Append(d...)
 	m.Urls = urls

@@ -39,8 +39,8 @@ const (
 	typeName = "pb_custom_application"
 )
 
-// Every url here is already in the server's stored form (lowercase, no www.
-// host, no query string or fragment), so it reads back unchanged. See the
+// Every url here is already in the server's stored form (lowercase scheme and
+// host, no www. host, no query string), so it reads back unchanged. See the
 // package README for the urls the server rewrites.
 const (
 	urlA = "*://example.com/*"

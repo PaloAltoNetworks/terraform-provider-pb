@@ -51,28 +51,34 @@ every url with `strict_mode: true`. `strict_mode: false` is not supported: with
 it the server completes a partial url (`example.com` is stored as
 `*://example.com/*`), so state could never match the configuration.
 
-Strict mode stops that completion, but not the rest of the server's rewriting.
-Measured on staging (2026-10-20), each url sent with `strict_mode: true`:
+Strict mode stops that completion, and it also makes the server reject a url
+that is not normalized. Measured on staging (2026-10-20, re-measured on
+2026-12-03: before that, the server rewrote such a url instead of rejecting it),
+each url sent with `strict_mode: true`:
 
-| Sent | Read back |
+| Sent | Result |
 | --- | --- |
 | `*://example.com/*`, `*://*.example.com/*`, `*://sub.example.co.uk/*`, `https://example.com`, `https://example.com:8443/*`, `http://10.0.0.1/*` | unchanged |
-| `*://Example.COM/*` | `*://example.com/*` (whole url lowercased) |
-| `https://example.com/Path/*` | `https://example.com/path/*` (path lowercased too) |
-| `*://www.example.com/*` | `*://example.com/*` (`www.` dropped) |
-| `https://example.com/path?q=1`, `https://example.com/path#frag` | `https://example.com/path` (query and fragment dropped) |
-| `" *://example.com/* "` | `*://example.com/*` (trimmed) |
+| `https://example.com/MyApp/*`, `https://app.example.com/*#/settings`, `https://app.example.com/*#a\|b` | unchanged (the path and the fragment are kept as sent) |
+| `*://Example.COM/*` | rejected: `the normalized form is "*://example.com/*": the host must be lowercase` |
+| `HTTPS://example.com/*` | not probed; the plan-time check expects the scheme lowercase as well |
+| `*://www.example.com/*` | rejected: `the normalized form is "*://example.com/*": remove the leading "www."` |
+| `https://example.com/path?q=1` | rejected: `the normalized form is "https://example.com/path": query strings (?...) are not supported` |
+| `https://app.example.com/*#/page?x=1` | rejected: `the normalized form is "https://app.example.com/*#/page\?x=1"`. A `?`, `+`, `(`, `)`, `:`, `{`, `}` or `\` in a fragment must be escaped with `\` |
+| `" *://example.com/* "` | rejected: `the normalized form is "*://example.com/*": remove the leading and trailing whitespace` |
 | `example.com` | rejected: `missing protocol` |
 | `ftp://example.com/*` | rejected: `unsupported protocol: ftp` |
 | `https://intranet/*` | rejected: `missing top level domain` |
 
-So each url must be written in the stored form: a `*`, `http` or `https`
-scheme, lowercase, no `www.`, no query string or fragment, no surrounding
+So each url must be written in its normalized form: a `*`, `http` or `https`
+scheme, a lowercase scheme and host, no `www.`, no query string, no surrounding
 whitespace. A url written any other way is rejected at plan time
 (`urlStoredAsSent` in `validations.go`); see the list of blocked inputs below.
-The rewriting is in cloud-apps `handlers/applications/custom_app_urls.go`
-(`TransformCustomAppUrlToInternalRepresentation`), which lowercases and trims
-before strict mode is consulted. The scheme and top-level-domain rejections are
+The normalization is in cloud-apps `handlers/applications/custom_app_urls.go`
+(`TransformCustomAppUrlToInternalRepresentation`). `storedURL` keeps the path
+and the fragment as sent and does not predict the fragment's escaping: a
+fragment the server would escape fails the apply with its own error, which names
+the escaped form. The scheme and top-level-domain rejections are
 left to the server, which fails the apply with its own error.
 
 The `urls` description in the generated schema and the registry docs says the
@@ -95,18 +101,18 @@ the category case confirmed on staging):
   accepted, and it means the same as leaving `description` out.
 
 **Inputs blocked at plan time.** The provider accepts only inputs the server
-stores exactly as sent, and rejects the rest at plan time with an error naming
-the form to write instead. A later phase can accept some of these with custom
+accepts and stores exactly as sent, and rejects the rest at plan time with an
+error naming the form to write instead. A later phase can accept some of these with custom
 types and semantic equality instead of rejecting them; this is the list to start
 from.
 
-| Attribute | Input | Server stores | Check |
+| Attribute | Input | Server | Check |
 | --- | --- | --- | --- |
 | `description` | leading or trailing whitespace | trimmed | `validDescription` |
-| `urls` | uppercase anywhere, path included | lowercased | `urlStoredAsSent` |
-| `urls` | a `www.` host | host without `www.` | `urlStoredAsSent` |
-| `urls` | a query string or fragment | url without them | `urlStoredAsSent` |
-| `urls` | leading or trailing whitespace | trimmed | `urlStoredAsSent` |
+| `urls` | an uppercase scheme or host | rejects it (strict mode) | `urlStoredAsSent` |
+| `urls` | a `www.` host | rejects it (strict mode) | `urlStoredAsSent` |
+| `urls` | a query string | rejects it (strict mode) | `urlStoredAsSent` |
+| `urls` | leading or trailing whitespace | rejects it (strict mode) | `urlStoredAsSent` |
 
 `category = ""` is also caught at plan time (`stringvalidator.LengthAtLeast(1)`
 in `schema.go`), since the server rejects it outright. So is a `urls` list with

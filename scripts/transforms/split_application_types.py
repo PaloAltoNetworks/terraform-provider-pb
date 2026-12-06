@@ -64,9 +64,10 @@ TYPES = {
 # strict_mode true for every url, so the server does not complete a partial url,
 # but it still rewrites some urls on write, and differently per type:
 #
-#   custom  - custom_app_urls.go: trims, lowercases (path included), stores a
-#             www. host as plain, drops a query string or fragment. A * scheme
-#             is allowed. Measured on staging.
+#   custom  - custom_app_urls.go: strict mode rejects a url with surrounding
+#             whitespace, an uppercase scheme or host, a www. host or a query
+#             string. The path and the fragment are kept as sent. A * scheme is
+#             allowed. Measured on staging.
 #   private - private_app_urls.go: trims, lowercases, appends * to the path when
 #             it does not already end in one. A * scheme is rejected under strict
 #             mode; http, https, ws and wss are accepted. Read from the code, not
@@ -79,10 +80,10 @@ URLS_DESCRIPTIONS = {
     "custom": (
         "URL patterns for the application. The server does not complete a partial "
         "pattern, so write the full one, including the protocol and any path "
-        "wildcard (for example `*://example.com/*`). It does store each url "
-        "lowercased and trimmed, with a `www.` host stored as plain and any query "
-        "string or fragment dropped, so write it in that form: a url written any "
-        "other way is rejected at plan time." + URLS_LIMIT
+        "wildcard (for example `*://example.com/*`). It does reject a url "
+        "that is not normalized (surrounding whitespace, an uppercase scheme or "
+        "host, a `www.` host or a query string), so write it in that form: a url "
+        "written any other way is rejected at plan time." + URLS_LIMIT
     ),
     "private": (
         "URL patterns for the application. The server does not complete a partial "
