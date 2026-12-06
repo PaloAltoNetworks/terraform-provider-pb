@@ -7,7 +7,7 @@ description: |-
 
 # Getting started, part 2: a section with rules
 
-In [Getting started, part 1](getting-started-part-1.md) you created a custom application. Here you will build
+In [Getting started, part 1](getting-started-part-1.md) you managed a single custom application. Here you will build
 something with structure: a sign-in section holding three rules, all managed by Terraform.
 
 A section is a named group of rules in a policy. The order of the rules inside it is the order they are
@@ -15,11 +15,12 @@ evaluated in, first rule first. You will build it up one rule at a time and watc
 
 ## Prerequisites
 
-Use the folder from part 1, or any folder with the provider configured as in
+A folder with the provider configured as in
 [step 1 of part 1](getting-started-part-1.md#1-configure-the-provider) and `terraform init` already run.
+Part 1 is not required: nothing here uses its custom application.
 
-Every rule below is created with `mode = "disabled"`, so it does not affect anyone who signs in,
-and nothing reaches users until you publish the draft.
+Everything here goes to the tenant's draft configuration, and nothing reaches users until the draft is published.
+This guide never publishes it. Every rule below is created with `mode = "disabled"`.
 
 ## 1. A section with its first rule
 
@@ -134,7 +135,7 @@ To reorder them, change the order of `items` and apply: the plan shows only the 
 terraform destroy
 ```
 
-Terraform deletes the section and the three rules.
+Terraform deletes the section and the three rules from the draft.
 
 ## Next steps
 

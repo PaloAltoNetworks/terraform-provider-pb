@@ -8,7 +8,7 @@ description: |-
 # Getting started, part 1: your first resource
 
 This guide takes about ten minutes. You will configure the provider, create a custom application
-with Terraform, change it, and delete it. Nothing here touches your existing policy.
+with Terraform, change it, publish it, and delete it. Nothing here touches your existing policy.
 
 A custom application is a named set of URL patterns, for example everything under `wiki.example.com`.
 
@@ -130,13 +130,48 @@ Refresh the console page to see the change.
 
 Terraform now owns this application: an edit made in the console is reverted by the next `terraform apply`.
 
-## 5. Delete it
+## 5. Publish the draft
+
+Run this step on a test tenant: publishing is tenant-wide. It takes the whole draft, not only what Terraform
+created, so any other unpublished change on the tenant goes live with it. Before you publish, open the
+draft in the Prisma Browser console and check that it holds nothing but this guide's application.
+
+Add the publish action to `main.tf`:
+
+```terraform
+action "pb_publish_draft" "this" {
+  config {
+    description = "Published from the getting-started guide"
+  }
+}
+```
+
+An action does nothing during a normal `terraform apply`. It runs only when you ask for it by name:
+
+```shell
+terraform apply -invoke=action.pb_publish_draft.this
+```
+
+The draft becomes the tenant's active configuration, and the description is recorded in the configuration
+history next to the published version. The action needs Terraform 1.14 or later. On an earlier version,
+publish the draft from the console instead, here and in step 7.
+
+## 6. Delete it
 
 ```shell
 terraform destroy
 ```
 
-The application is removed from the tenant.
+Type `yes` when asked. The application is removed from the draft, but the active configuration still has it:
+Terraform's changes stay in the draft until you publish.
+
+## 7. Publish again
+
+```shell
+terraform apply -invoke=action.pb_publish_draft.this
+```
+
+The application is now gone from the active configuration too.
 
 ## Next steps
 
