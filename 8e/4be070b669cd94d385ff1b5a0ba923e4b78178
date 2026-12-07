@@ -1,0 +1,55 @@
+internal/provider/resources/accessanddatasection/body_test.go
+  s_1fcf43e17f1c7f::t_c8712d0638d84c 84
+  s_1fcf43e17f1c7f::t_78fdc3c0f4e377 99-104
+  s_1fcf43e17f1c7f::t_213bbd25c1f781 105-106
+internal/provider/resources/accessanddatasection/resource_import_move_test.go
+  s_1fcf43e17f1c7f::t_e8403371bd6d98 1-13,15-37,39-40,43-49,95-111,129,131-142,144-160,162-168,180-187,189-192,194-196,198-201,203-206,208,211,214-226,228
+  s_1fcf43e17f1c7f::t_5eb1d0296631ce 227
+  s_1fcf43e17f1c7f::t_c54d0c3e37e286 38,41-42
+  s_1fcf43e17f1c7f::t_d0693c18ce65ef 50-94
+  s_1fcf43e17f1c7f::t_d6b762a85572b4 112-128,130,143
+  s_1fcf43e17f1c7f::t_4c097f66d4f394 169-179
+  s_1fcf43e17f1c7f::t_2ed4a9cd6a21b8 14
+  s_1fcf43e17f1c7f::t_0e286fa1bcad46 193,197,202,207,209-210,212-213
+  s_1fcf43e17f1c7f::t_bb1afd082f7550 161,188
+internal/provider/resources/securitysection/body_test.go
+  s_1fcf43e17f1c7f::t_75f122e2c3065c 84
+  s_1fcf43e17f1c7f::t_2fffc2fb84baf2 99-104
+  s_1fcf43e17f1c7f::t_f19a3b269e239d 105-106
+internal/provider/resources/customizationsection/body_test.go
+  s_1fcf43e17f1c7f::t_85a037832cbe33 84
+  s_1fcf43e17f1c7f::t_b4a6d54fa3d57b 99-104
+  s_1fcf43e17f1c7f::t_19c2c7625f9189 105-106
+internal/provider/resources/securitysection/resource_import_move_test.go
+  s_1fcf43e17f1c7f::t_1d38e25ad0c448 1-127,133-205,209-211
+  s_1fcf43e17f1c7f::t_201ed7406395df 128-132
+  s_1fcf43e17f1c7f::t_7d2f9f22d3abaf 206-208
+internal/provider/resources/signinsection/resource_import_move_test.go
+  s_1fcf43e17f1c7f::t_55ac4508799f92 128,132-133
+  s_1fcf43e17f1c7f::t_d740ba7280a801 202-204
+  s_1fcf43e17f1c7f::t_d45d02f22ad03f 1-127,129-131,134-201,205-207
+internal/provider/resources/customizationsection/resource_import_move_test.go
+  s_1fcf43e17f1c7f::t_fabb6072590393 128-132
+  s_1fcf43e17f1c7f::t_5e685b7aab2528 206-208
+  s_1fcf43e17f1c7f::t_d45d02f22ad03f 1-127,133-205,209-211
+internal/provider/resources/signinsection/body_test.go
+  s_1fcf43e17f1c7f::t_187d06078c7371 84
+  s_1fcf43e17f1c7f::t_607cea1620dbd0 99-104
+  s_1fcf43e17f1c7f::t_76d4beb3cd5e19 105-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8e4be070b669cd94d385ff1b5a0ba923e4b78178",
+  "prompts": {},
+  "sessions": {
+    "s_1fcf43e17f1c7f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "db6564a6-c7a5-49d7-85a7-6084ee501098",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
