@@ -39,6 +39,7 @@ Manage Prisma Browser configuration as code through the Prisma Browser public AP
 | Manage only part of the tenant | [Choose what Terraform manages](guides/choose-what-terraform-manages.md) |
 | Bring existing configuration under Terraform | [Import existing configuration](guides/import-existing-configuration.md) |
 | Run Terraform from a pipeline | [Publish and CI/CD](guides/publish-and-ci-cd.md) |
+| Call the API directly, or use an API this provider does not cover yet | [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev |
 
 ## Example Usage
 
@@ -270,6 +271,7 @@ Terraform deletes the section, the two rules and the custom application from the
 - [Choose what Terraform manages](choose-what-terraform-manages.md): pick one section, one policy type, or objects only.
 - [Import existing configuration](import-existing-configuration.md): bring what you built in Strata Cloud Manager under Terraform.
 - [Publish and CI/CD](publish-and-ci-cd.md): send the draft to users and run Terraform from a pipeline.
+- [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev: the API reference and API guides, for anything this provider does not cover yet.
 
 ---
 
@@ -519,6 +521,8 @@ The flow is the same at every scope:
 - Terraform 1.5 or later.
 
 ## 1. Export import blocks
+
+These calls go to the Prisma Browser API directly. For authentication and the full API reference, see the [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev.
 
 Get a token:
 

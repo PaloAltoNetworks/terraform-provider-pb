@@ -25,6 +25,7 @@ Manage Prisma Browser configuration as code through the Prisma Browser public AP
 | Manage only part of the tenant | [Choose what Terraform manages](guides/choose-what-terraform-manages.md) |
 | Bring existing configuration under Terraform | [Import existing configuration](guides/import-existing-configuration.md) |
 | Run Terraform from a pipeline | [Publish and CI/CD](guides/publish-and-ci-cd.md) |
+| Call the API directly, or use an API this provider does not cover yet | [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev |
 
 ## Example Usage
 

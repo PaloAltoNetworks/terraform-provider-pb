@@ -26,6 +26,8 @@ The flow is the same at every scope:
 
 ## 1. Export import blocks
 
+These calls go to the Prisma Browser API directly. For authentication and the full API reference, see the [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev.
+
 Get a token:
 
 ```shell

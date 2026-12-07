@@ -190,3 +190,4 @@ Terraform deletes the section, the two rules and the custom application from the
 - [Choose what Terraform manages](choose-what-terraform-manages.md): pick one section, one policy type, or objects only.
 - [Import existing configuration](import-existing-configuration.md): bring what you built in Strata Cloud Manager under Terraform.
 - [Publish and CI/CD](publish-and-ci-cd.md): send the draft to users and run Terraform from a pipeline.
+- [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev: the API reference and API guides, for anything this provider does not cover yet.
