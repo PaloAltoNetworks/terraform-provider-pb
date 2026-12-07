@@ -26,6 +26,7 @@ internal/provider/resources/accessanddatarule/types.go
   s_c967ce2b9f4d80::t_accf6d15ebca98 411-413,419
   s_c967ce2b9f4d80::t_87b6b61de806fa 371-372,377-383,384-385
   s_c967ce2b9f4d80::t_704bc1e7596469 40
+  s_d1a1dd7515d712::t_dc923b0066c966 386-387
 docs/resources/access_and_data_rule.md
   s_c967ce2b9f4d80::t_6ebc34f81d7287 75,428,440,542-554,791,794-801,871-873,875-877,880,883-886,888-889,892-899,907,1040-1051,1068,1124-1128
   s_c967ce2b9f4d80::t_1ed8793842a2f7 1131-1132
@@ -42,6 +43,14 @@ internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_g
       "agent_id": {
         "tool": "claude",
         "id": "2afd1990-7a13-45c5-9ec5-e2cccd3e397f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    },
+    "s_d1a1dd7515d712": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71543dbe-18ce-4e9a-a01e-252336771469",
         "model": "claude-sonnet-5-5"
       },
       "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
