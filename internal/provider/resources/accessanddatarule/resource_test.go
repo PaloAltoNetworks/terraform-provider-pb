@@ -1502,3 +1502,59 @@ resource "pb_access_and_data_rule" "test" {
 }
 `, name)
 }
+
+func TestAccAccessAndDataRule_addedFieldsSurviveUpdate(t *testing.T) {
+	name := acctest.RandName()
+
+	body := func(description string) string {
+		return fmt.Sprintf(`
+  description = %q
+  data_controls = {
+    web_user_interaction = {
+      action    = "enable"
+      selectors = [{ name = "mask-card", selector = ".card", action = "mask" }]
+    }
+    live_page_scanning = {
+      action               = "enable"
+      clipboard_protection = { active = false }
+    }
+  }
+`, description)
+	}
+
+	fields := []statecheck.StateCheck{
+		check("data_controls.web_user_interaction.selectors", knownvalue.ListExact([]knownvalue.Check{
+			knownvalue.ObjectExact(map[string]knownvalue.Check{
+				"name":     knownvalue.StringExact("mask-card"),
+				"selector": knownvalue.StringExact(".card"),
+				"action":   knownvalue.StringExact("mask"),
+			}),
+		})),
+		check("data_controls.live_page_scanning.clipboard_protection.active", knownvalue.Bool(false)),
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config:            configRule(name, body("first")),
+				ConfigStateChecks: fields,
+			},
+			{
+				ResourceName:            address,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: accessanddatarule.ImportIgnores(),
+			},
+			{
+				Config:            configRule(name, body("second")),
+				ConfigStateChecks: append([]statecheck.StateCheck{check("description", knownvalue.StringExact("second"))}, fields...),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}

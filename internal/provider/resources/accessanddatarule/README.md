@@ -92,3 +92,16 @@ the apply fails with "Provider produced inconsistent result after apply":
 Once the dry run returns the stored form (the server renders `scope` and `applications` the way GET does),
 either form works with no provider change: the write response and the read agree, so `core.Reconcile` keeps
 what was written in state. The plan shows the written form, not the stored one.
+
+#### Settings the schema must model
+
+An update is a full replace, so a setting the schema does not model is reset to the server default on every
+update, including a description-only change after an import. Every setting the API accepts on this rule is
+an attribute. Two behaviours measured on the server decide how a new one is declared:
+
+- **Absent when omitted:** `web_user_interaction.selectors[].action` and
+  `live_page_scanning.clipboard_protection`. Both are plain optional, with no default to keep.
+- **Always returned:** `tracking.should_log_spa_navigation_events` (false when unset).
+
+`TestAccAccessAndDataRule_addedFieldsSurviveUpdate` guards this: it sets the first two, imports the rule,
+makes a description-only update and expects an empty plan with the values still in state.
