@@ -1,0 +1,24 @@
+docs/data-sources/access_and_data_rule.md
+  h_01ae12f2708ecd 44,47,117,401,441,509,598
+docs/resources/access_and_data_rule.md
+  h_01ae12f2708ecd 94,97,167,468,508,579,668
+internal/generated/datasource_access_and_data_rule/access_and_data_rule_data_source_gen.go
+  h_01ae12f2708ecd 75-76,169-170,221-222,758-759,847-848,1031-1032,1229-1230
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  h_01ae12f2708ecd 91,141-142,275,325-326,350,400-401,1146,1196-1197,1294,1344-1345,1593,1643-1644,1773,1913,1963-1964,2093,4045
+provider_code_spec.json
+  h_01ae12f2708ecd 81,185,248,845,942,1133,1350,12748,12858,13012,13122,13162,13272,14426,14536,14646,14756,15057,15167,15357,15517,15627,15817,18886
+internal/provider/resources/accessanddatarule/limits_test.go
+  h_01ae12f2708ecd 1-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "54dae2da2a7105a7811604796d3cae8fd9dde78c",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}

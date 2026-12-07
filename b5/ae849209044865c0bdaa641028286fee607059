@@ -1,0 +1,14 @@
+internal/provider/resources/accessanddatarule/limits_test.go
+  h_01ae12f2708ecd 78-79,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b5ae849209044865c0bdaa641028286fee607059",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
