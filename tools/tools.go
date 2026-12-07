@@ -20,3 +20,6 @@ import (
 
 // Generate documentation.
 //go:generate go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --provider-dir .. -provider-name pb
+
+// Build llms.txt and llms-full.txt from the generated docs, for AI agents.
+//go:generate go run ./llmstxt -docs ../docs -out ..
