@@ -1,0 +1,19 @@
+internal/provider/resources/accessanddatarule/limits_test.go
+  s_d1a1dd7515d712::t_47b8c83945e437 19-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "52eb1888d2154d2fef41763c637429362c48402c",
+  "prompts": {},
+  "sessions": {
+    "s_d1a1dd7515d712": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71543dbe-18ce-4e9a-a01e-252336771469",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
