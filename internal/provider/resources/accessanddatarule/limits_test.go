@@ -16,6 +16,28 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
+// attrAt returns the attribute at a dotted path through single nested attributes.
+func attrAt(t *testing.T, s schema.Schema, dotted string) schema.Attribute {
+	t.Helper()
+	parts := strings.Split(dotted, ".")
+	attrs := s.Attributes
+	for i, p := range parts {
+		a, ok := attrs[p]
+		if !ok {
+			t.Fatalf("%s: no attribute %q", dotted, p)
+		}
+		if i == len(parts)-1 {
+			return a
+		}
+		nested, ok := a.(schema.SingleNestedAttribute)
+		if !ok {
+			t.Fatalf("%s: %q is not a single nested attribute", dotted, p)
+		}
+		attrs = nested.Attributes
+	}
+	return nil
+}
+
 // stringLimitFails runs every validator on the string attribute at dotted with a value of n characters.
 func stringLimitFails(t *testing.T, s schema.Schema, dotted string, n int) bool {
 	t.Helper()
