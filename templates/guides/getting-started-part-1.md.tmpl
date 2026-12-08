@@ -24,7 +24,7 @@ until the draft is published. Publish from Terraform with the `pb_publish_draft`
 
 ## 1. Configure the provider
 
-Create an empty folder with a `main.tf`:
+Create an empty folder with a `provider.tf`:
 
 ```terraform
 terraform {
@@ -70,9 +70,11 @@ tsg_id        = "<tsg id>"
 
 Then run `terraform init`.
 
+To skip the typing, [download a template folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip).
+
 ## 2. Describe a custom application
 
-Add this to `main.tf`:
+Create a `main.tf` in the same folder:
 
 ```terraform
 resource "pb_custom_application" "wiki" {
