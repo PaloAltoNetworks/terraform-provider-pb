@@ -12,8 +12,6 @@ Manage Prisma Browser configuration as code through the Prisma Browser public AP
 - **Objects:** user groups, device groups and custom applications.
 - **Publishing:** the `pb_publish_draft` action sends the draft configuration to users.
 
--> **Using an AI agent?** Give it [`llms-full.txt`](https://raw.githubusercontent.com/PaloAltoNetworks/terraform-provider-pb/main/llms-full.txt): every guide and resource page in one file, with the rules an agent must follow. An index is in [`llms.txt`](https://raw.githubusercontent.com/PaloAltoNetworks/terraform-provider-pb/main/llms.txt).
-
 ~> Every resource writes to the tenant's **draft** configuration. Nothing reaches users until the draft is published.
 
 ## Start here

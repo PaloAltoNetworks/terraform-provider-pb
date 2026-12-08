@@ -10,8 +10,6 @@ description: |-
 **Goal:** configure the provider and manage your first Prisma Browser objects with Terraform. You create,
 change and delete a custom application, then build a sign-in section that holds two rules. It takes about 10 minutes.
 
--> **Using an AI agent?** Give it [`llms-full.txt`](https://raw.githubusercontent.com/PaloAltoNetworks/terraform-provider-pb/main/llms-full.txt): every guide and resource page in one file, with the rules an agent must follow.
-
 ~> Every change Terraform makes goes to the tenant's **draft** configuration. Nothing reaches users until the draft is published. This guide never publishes, and every rule it creates is disabled.
 
 ## Before you begin

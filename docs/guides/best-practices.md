@@ -13,7 +13,6 @@ description: |-
 
 - Give every object exactly one owner: Terraform or Strata Cloud Manager.
 - Tell administrators which sections and policy types Terraform owns. Name Terraform sections clearly, for example `Managed by Terraform`.
-- Keep each policy type's `pb_policy_positions` in one Terraform configuration.
 
 **Don't**
 
