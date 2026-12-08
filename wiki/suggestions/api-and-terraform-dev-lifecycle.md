@@ -49,7 +49,7 @@ authenticated write is the sync PR; the single read back is the drift check.
 - GitLab runners can reach github.com. GitHub runners cannot reach code.pan.run.
   All cross-repo automation is driven from cloud-apps.
 - Per-MR ephemeral envs in cloud-apps **are** publicly reachable, as is staging
-  (`nightly.yml` already regenerates against `idm.staging.talon-sec.com` from a
+  (`nightly.yml` used to regenerate against `idm.staging.talon-sec.com` from a
   GitHub runner).
 - The prod spec is the customer contract.
 
