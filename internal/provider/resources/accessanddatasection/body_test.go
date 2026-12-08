@@ -81,7 +81,7 @@ func TestPositionsFromPlan(t *testing.T) {
 	}
 }
 
-// On create, and after an import, nothing was listed before, so every unlisted rule is out-of-band.
+// On create nothing was listed before, so every unlisted rule is out-of-band.
 func TestPositionsFromPlanWithoutPrior(t *testing.T) {
 	t.Parallel()
 
@@ -93,6 +93,26 @@ func TestPositionsFromPlanWithoutPrior(t *testing.T) {
 	testkit.AssertBodyJSON(t, body, `{"positions":["0RLa"]}`)
 	if len(outOfBand) != 1 || outOfBand[0].Id != "0RLoob" {
 		t.Errorf("out-of-band: got %+v, want only 0RLoob", outOfBand)
+	}
+}
+
+// Read seeds the record from the live rules only when it is absent, and never overwrites one.
+func TestSeedListed(t *testing.T) {
+	t.Parallel()
+
+	live := []PolicyItem{{Type: "Rule", Id: "0RLa"}, {Type: "Rule", Id: "0RLb"}}
+
+	ids, ok := SeedListed(nil, live)
+	if !ok {
+		t.Fatal("key absent: want seeded")
+	}
+	testkit.AssertBodyJSON(t, ids, `["0RLa","0RLb"]`)
+
+	if _, ok := SeedListed([]byte(`["0RLa"]`), live); ok {
+		t.Error("key present: want left alone")
+	}
+	if _, ok := SeedListed([]byte(`[]`), live); ok {
+		t.Error("empty key present: want left alone")
 	}
 }
 

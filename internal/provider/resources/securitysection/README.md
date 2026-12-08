@@ -64,7 +64,10 @@ at the top level or in another section moves in. Two details:
   it now and moves it, and the section PUT rejects a body that leaves out a rule
   still in the section. Which ids the last apply listed is kept in private state
   (`listed`), because `Read` writes out-of-band rules into `items`, so prior
-  state cannot tell.
+  state cannot tell. After an import there is no last apply, so the first `Read`
+  records the rules the section holds as listed, which is what the generated
+  configuration declares. Removing one of them from `items` later keeps it in
+  the section instead of deleting it.
 - Out-of-band rules go last in state, so the plan shows one removal rather than
   every later index changing. `items[].name` is a label: it is never sent, and
   never overwritten for a rule already listed.
