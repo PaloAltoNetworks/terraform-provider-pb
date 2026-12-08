@@ -1,0 +1,35 @@
+deploy/registry/getting-started.sh
+  s_6e6663649d5283::t_09284a3b5e733c 1-32
+.gitignore
+  s_6e6663649d5283::t_d3591d484b79d4 10
+deploy/registry/getting-started/main.tf
+  s_6e6663649d5283::t_5d8cbb9d75d35b 1-4
+docs/guides/getting-started-part-1.md
+  s_6e6663649d5283::t_e4b8cb78a328f4 27,73-74,77
+deploy/registry/getting-started/variables.tf
+  s_6e6663649d5283::t_956a054b0a846f 1-12
+deploy/registry/getting-started/provider.tf
+  s_6e6663649d5283::t_38a5759837b6f6 1-14
+.copywrite.hcl
+  s_6e6663649d5283::t_9064d723d87a13 12-14
+templates/guides/getting-started-part-1.md.tmpl
+  s_6e6663649d5283::t_e4b8cb78a328f4 27,73-74,77
+deploy/registry/getting-started/terraform.tfvars
+  s_6e6663649d5283::t_1ea42e9bb58c13 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "44e8c1343d2c604dac18a30ef774a507f3cb5660",
+  "prompts": {},
+  "sessions": {
+    "s_6e6663649d5283": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "04e7adf1-1692-49a1-ace6-781184ede561",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
