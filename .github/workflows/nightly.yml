@@ -1,4 +1,4 @@
-# Nightly regeneration and acceptance run against the staging tenant.
+# Nightly regeneration and acceptance run against a production tenant.
 #
 # Separate from test.yml because the acceptance half needs something a pull
 # request cannot have: credentials for a real tenant. Pull
@@ -14,18 +14,18 @@ on:
   workflow_dispatch:
     inputs:
       run_acceptance:
-        description: 'Run the acceptance suite against staging'
+        description: 'Run the acceptance suite against production'
         type: boolean
         default: true
 
 permissions:
   contents: read
 
-# One staging tenant, and the acceptance tests create and delete real rules in
+# One production test tenant, and the acceptance tests create and delete real rules in
 # it. Overlapping runs would fight over names and priorities, so queue instead
 # of cancelling: a half-finished run leaves resources behind.
 concurrency:
-  group: nightly-staging
+  group: nightly-production
   cancel-in-progress: false
 
 jobs:
@@ -73,10 +73,10 @@ jobs:
             provider_code_spec.json
           retention-days: 7
 
-  # The real acceptance suite, against staging. test.yml cannot do this: it runs
+  # The real acceptance suite, against production. test.yml cannot do this: it runs
   # on pull requests, where secrets are unavailable to forks.
   acceptance:
-    name: Acceptance (staging)
+    name: Acceptance (production)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     if: github.event_name == 'schedule' || inputs.run_acceptance
@@ -122,8 +122,6 @@ jobs:
           PB_CLIENT_ID: ${{ secrets.PB_CLIENT_ID }}
           PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
           PB_TSG_ID: ${{ secrets.PB_TSG_ID }}
-          PB_ENDPOINT: ${{ vars.PB_ENDPOINT }}
-          PB_AUTH_URL: ${{ vars.PB_AUTH_URL }}
         run: make sweep
 
       - name: Acceptance tests
@@ -133,8 +131,6 @@ jobs:
           PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
           PB_TSG_ID: ${{ secrets.PB_TSG_ID }}
           PB_TEST_USER_IDS: ${{ secrets.PB_TEST_USER_IDS }}
-          PB_ENDPOINT: ${{ vars.PB_ENDPOINT }}
-          PB_AUTH_URL: ${{ vars.PB_AUTH_URL }}
         # An explicit bash adds pipefail, so a failing go test fails the step instead of tee's exit code passing it.
         shell: bash
         # -count=1 because go test caches a passing package result, and a cached
@@ -149,8 +145,6 @@ jobs:
           PB_CLIENT_ID: ${{ secrets.PB_CLIENT_ID }}
           PB_CLIENT_SECRET: ${{ secrets.PB_CLIENT_SECRET }}
           PB_TSG_ID: ${{ secrets.PB_TSG_ID }}
-          PB_ENDPOINT: ${{ vars.PB_ENDPOINT }}
-          PB_AUTH_URL: ${{ vars.PB_AUTH_URL }}
         run: make sweep
 
       - name: Summarise

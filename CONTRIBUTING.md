@@ -263,7 +263,7 @@ omitted attributes and mirror that logic, rather than guessing from the spec.
 ## Tests
 
 Unit tests run on every pull request with no credentials. Acceptance tests hit a
-real staging tenant and run nightly.
+real production tenant and run nightly.
 
 | File | Package | Needs credentials |
 | --- | --- | --- |
