@@ -17,6 +17,9 @@ The export covers:
 - policy rules: `pb_sign_in_rule`, `pb_security_rule`, `pb_access_and_data_rule`, `pb_customization_rule`
 - policy sections: `pb_sign_in_section`, `pb_security_section`, `pb_access_and_data_section`, `pb_customization_section`
 - rule and section order: one `pb_policy_positions` per policy type
+- local user groups: `pb_user_group`
+- device groups: `pb_device_group`
+- custom applications: `pb_custom_application`
 
 New to the provider? Start with [Getting started, part 1](getting-started-part-1.md), and try
 [Import a single object](import-a-single-object.md) first: it walks through the same steps for one rule.
