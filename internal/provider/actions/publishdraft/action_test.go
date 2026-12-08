@@ -227,7 +227,8 @@ func readActive(c *client.Client, id string) (signinsection.Response, error) {
 func configSection(name string) string {
 	return fmt.Sprintf(`
 resource "pb_sign_in_section" "test" {
-  name = %q
+  name  = %q
+  items = []
 }
 `, name)
 }

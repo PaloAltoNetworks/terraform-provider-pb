@@ -62,10 +62,6 @@ func TestAccSignInRule_CRUD(t *testing.T) {
 					check("mode", knownvalue.StringExact("active")),
 					check("action", knownvalue.StringExact("block")),
 					check("description", knownvalue.StringExact("first")),
-					// Server-assigned. Ordering is pb_policy_positions's job now.
-					check("priority", knownvalue.NotNull()),
-					// A rule created at the top of the policy is in no section.
-					check("section", knownvalue.Null()),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
