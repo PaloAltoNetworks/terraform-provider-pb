@@ -66,7 +66,19 @@ tsg_id        = "<tsg id>"
 
 -> **Prefer environment variables?** Leave the attributes out of the provider block and export `PB_CLIENT_ID`, `PB_CLIENT_SECRET` and `PB_TSG_ID` (and optionally `PB_ENDPOINT` and `PB_AUTH_URL`). The provider reads them when an attribute is not set. This suits CI pipelines.
 
-~> `terraform.tfvars` holds your client secret. Keep it out of version control.
+`terraform.tfvars` holds your client secret in plain text. Before you go on, add a `.gitignore` so the secret and the Terraform state never reach version control:
+
+```
+# Secrets
+*.tfvars
+
+# Terraform state and local files
+*.tfstate
+*.tfstate.*
+.terraform/
+```
+
+~> Do this even if the folder is not a Git repository yet. Once it becomes one, the first `git add .` commits the secret.
 
 Run `terraform init`.
 

@@ -54,3 +54,14 @@ removed {
   }
 }
 ```
+
+## Credentials
+
+**Do**
+
+- Add a `.gitignore` with `*.tfvars`, `*.tfstate`, `*.tfstate.*` and `.terraform/` before the first commit. See [Getting started](getting-started.md).
+- In CI, pass credentials as `PB_CLIENT_ID`, `PB_CLIENT_SECRET` and `PB_TSG_ID` from the pipeline's secret store.
+
+**Don't**
+
+- Commit `terraform.tfvars` or a client secret in any `.tf` file.
