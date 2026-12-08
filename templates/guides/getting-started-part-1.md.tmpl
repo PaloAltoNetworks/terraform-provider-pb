@@ -70,7 +70,7 @@ tsg_id        = "<tsg id>"
 
 Then run `terraform init`.
 
-To skip the typing, [download a template folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip) with all four files of this guide, including step 2's `main.tf`. Fill in `terraform.tfvars` and run `terraform init`.
+To skip the typing, [download a template folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip). Fill in `terraform.tfvars` and run `terraform init`.
 
 ## 2. Describe a custom application
 
