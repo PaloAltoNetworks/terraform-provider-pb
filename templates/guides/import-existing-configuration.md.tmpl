@@ -21,19 +21,18 @@ The flow is the same at every scope:
 
 - A folder with the provider configured, as in [step 1 of Getting started](getting-started.md#1-configure-the-provider).
 - The credentials exported as `PB_CLIENT_ID`, `PB_CLIENT_SECRET` and `PB_TSG_ID`.
-- `curl` and `jq`.
+- An access token for the service account. See [Access tokens](https://pan.dev/sase/docs/access-tokens/) on pan.dev.
+- `curl`.
 - Terraform 1.5 or later.
 
 ## 1. Export import blocks
 
 These calls go to the Prisma Browser API directly. For authentication and the full API reference, see the [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev.
 
-Get a token:
+Get an access token as described in [Access tokens](https://pan.dev/sase/docs/access-tokens/), then export it:
 
 ```shell
-TOKEN=$(curl -s -u "$PB_CLIENT_ID:$PB_CLIENT_SECRET" \
-  -d grant_type=client_credentials -d scope="tsg_id:$PB_TSG_ID" \
-  https://auth.apps.paloaltonetworks.com/auth/v1/oauth2/access_token | jq -r .access_token)
+export TOKEN=<access token>
 ```
 
 Then pick your scope:

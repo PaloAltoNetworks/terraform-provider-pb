@@ -2,7 +2,8 @@
 # policy type. Start from the tenant's current policy, never from an empty file:
 # pb_policy_positions deletes every rule and section it does not list.
 #
-#   1. ./export.sh sign-in > import.tf
+#   1. export TOKEN=<access token>   (see https://pan.dev/sase/docs/access-tokens/)
+#      ./export.sh sign-in > import.tf
 #   2. terraform init
 #   3. terraform plan -generate-config-out=generated.tf
 #   4. terraform plan    (must show only imports)

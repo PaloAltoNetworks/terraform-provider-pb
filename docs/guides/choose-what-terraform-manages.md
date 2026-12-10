@@ -146,9 +146,10 @@ Changes to that policy type go through Terraform only.
 
 !> `pb_policy_positions` deletes every rule and section of its policy type that it does not list. Never start from an empty file. Start from an export of the tenant's current policy, and read every `destroy` line of the plan.
 
-The `whole-policy-type` starter includes `export.sh`, which writes the import blocks for one policy type:
+The `whole-policy-type` starter includes `export.sh`, which writes the import blocks for one policy type. It needs an access token in `TOKEN` (see [Access tokens](https://pan.dev/sase/docs/access-tokens/)):
 
 ```shell
+export TOKEN=<access token>
 ./export.sh sign-in > import.tf
 terraform init
 terraform plan -generate-config-out=generated.tf
