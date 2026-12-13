@@ -1,0 +1,26 @@
+internal/provider/resources/accessanddatarule/client.go
+  h_01ae12f2708ecd 42-43
+internal/provider/resources/accessanddatarule/emptysaaslists.go
+  h_01ae12f2708ecd 6-13,21-56,58-60,62-64
+internal/provider/resources/accessanddatarule/emptysaaslists_test.go
+  h_01ae12f2708ecd 116-223
+internal/provider/resources/accessanddatarule/read_test.go
+  h_01ae12f2708ecd 44-46
+internal/provider/resources/accessanddatarule/resolved.go
+  h_01ae12f2708ecd 25-26
+internal/provider/resources/accessanddatarule/resolved_test.go
+  h_01ae12f2708ecd 79-91
+internal/provider/resources/accessanddatarule/resource_test.go
+  h_01ae12f2708ecd 649,656-658,690
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6142ead50bce89cbe6a56825646b20aebf8ec7b2",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
