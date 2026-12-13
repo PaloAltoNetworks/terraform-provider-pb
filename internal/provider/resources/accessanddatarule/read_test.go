@@ -43,7 +43,6 @@ func priorState(t *testing.T, stored string, dataControls *DataControls) gen.Acc
 	}
 	read.dropEmptySaasSpecificLists()    // TW-58085: temporary, API.Read does the same
 	read.dropEmptyTenantConditionLists() // TW-60476: temporary, API.Read does the same
-	read.dropEmptyTenantConditionLists() // TW-60476: temporary, API.Read does the same
 	var diags diag.Diagnostics
 	prior := StateFromAPI(context.Background(), read, planFor(t, minimalParts()), &diags)
 	if dataControls != nil {

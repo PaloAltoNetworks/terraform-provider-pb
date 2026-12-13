@@ -141,7 +141,7 @@ func TestDropEmptyTenantConditionLists(t *testing.T) {
 			},
 		},
 		{
-			name: "all tenant condition providers normalize empty slices to nil",
+			name: "partial providers nil empty optional lists while empty providers are dropped",
 			in: TenantConditionsAPI{
 				Google:             &GoogleTenantConditionAPI{Domains: []string{}},
 				GoogleCloudConsole: &GoogleCloudConsoleTenantConditionAPI{Domains: []string{}},
@@ -154,15 +154,10 @@ func TestDropEmptyTenantConditionLists(t *testing.T) {
 				Apps:               map[string]AppTenantCondition{"zoom": {Domains: []string{}}, "panopto": {Domains: []string{"corp.example"}}},
 			},
 			want: TenantConditionsAPI{
-				Google:             &GoogleTenantConditionAPI{Domains: nil},
-				GoogleCloudConsole: &GoogleCloudConsoleTenantConditionAPI{Domains: nil},
-				AWS:                &AwsTenantConditionAPI{AccountIds: nil, Regions: nil},
-				Microsoft365:       &Microsoft365TenantConditionAPI{Domains: []string{"contoso.com"}, ResourceHosts: nil},
-				Slack:              &SlackTenantConditionAPI{WorkspaceNames: nil},
-				Openai:             &OpenAITenantConditionAPI{AccountIds: []string{"org-1"}, Domains: nil, PlanTypes: nil, Structures: nil},
-				Github:             &GitHubTenantConditionAPI{AccountIds: nil},
-				Claudeai:           &ClaudeAITenantConditionAPI{AccountIds: []string{"org-2"}, Domains: nil},
-				Apps:               map[string]AppTenantCondition{"zoom": {Domains: nil}, "panopto": {Domains: []string{"corp.example"}}},
+				Microsoft365: &Microsoft365TenantConditionAPI{Domains: []string{"contoso.com"}, ResourceHosts: nil},
+				Openai:       &OpenAITenantConditionAPI{AccountIds: []string{"org-1"}, Domains: nil, PlanTypes: nil, Structures: nil},
+				Claudeai:     &ClaudeAITenantConditionAPI{AccountIds: []string{"org-2"}, Domains: nil},
+				Apps:         map[string]AppTenantCondition{"panopto": {Domains: []string{"corp.example"}}},
 			},
 		},
 	}
@@ -179,6 +174,32 @@ func TestDropEmptyTenantConditionLists(t *testing.T) {
 				t.Errorf("tenantConditions = %#v, want %#v", *r.Applications.TenantConditions, tt.want)
 			}
 		})
+	}
+}
+
+func TestDropEmptyTenantConditionListsDropsAllEmptyTenantConditions(t *testing.T) {
+	t.Parallel()
+
+	r := Response{
+		Applications: &ApplicationsAPI{
+			TenantConditions: &TenantConditionsAPI{
+				Google:             &GoogleTenantConditionAPI{Domains: []string{}},
+				GoogleCloudConsole: &GoogleCloudConsoleTenantConditionAPI{Domains: []string{}},
+				AWS:                &AwsTenantConditionAPI{AccountIds: []string{}, Regions: []string{}},
+				Microsoft365:       &Microsoft365TenantConditionAPI{Domains: []string{}, ResourceHosts: []string{"host.contoso.com"}},
+				Slack:              &SlackTenantConditionAPI{WorkspaceNames: []string{}},
+				Openai:             &OpenAITenantConditionAPI{AccountIds: []string{}, Domains: []string{}, PlanTypes: []string{}, Structures: []string{}},
+				Github:             &GitHubTenantConditionAPI{AccountIds: []string{}},
+				Claudeai:           &ClaudeAITenantConditionAPI{AccountIds: []string{}, Domains: []string{}},
+				Apps:               map[string]AppTenantCondition{"zoom": {Domains: []string{}}},
+			},
+		},
+	}
+
+	r.dropEmptyTenantConditionLists()
+
+	if r.Applications.TenantConditions != nil {
+		t.Errorf("tenantConditions = %#v, want nil", r.Applications.TenantConditions)
 	}
 }
 
