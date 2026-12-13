@@ -1,0 +1,18 @@
+docs/guides/import-existing-configuration.md
+  h_01ae12f2708ecd 58-59,63-64,80
+examples/starters/whole-policy-type/export.sh
+  h_01ae12f2708ecd 15-16
+templates/guides/import-existing-configuration.md.tmpl
+  h_01ae12f2708ecd 58-59,63-64,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "48ed07b8f3a44eb85dfefda1af940ce53bd048eb",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
