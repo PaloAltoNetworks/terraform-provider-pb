@@ -81,5 +81,7 @@ func (f *Server) APIClient() *client.Client {
 	c := client.New(f.URL, "token")
 	c.InitialBackoff = time.Nanosecond
 	c.MaxBackoff = time.Nanosecond
+	c.RateLimitInitialWait = time.Nanosecond
+	c.RateLimitProbeInterval = time.Nanosecond
 	return c
 }

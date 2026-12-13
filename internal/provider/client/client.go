@@ -54,24 +54,31 @@ func IsRejection(err error) bool {
 type Header struct{ Key, Value string }
 
 const (
-	defaultMaxRetries     = 4
-	defaultInitialBackoff = 500 * time.Millisecond
-	defaultMaxBackoff     = 10 * time.Second
-	defaultMaxRetryAfter  = 30 * time.Second
+	defaultMaxRetries             = 4
+	defaultInitialBackoff         = 500 * time.Millisecond
+	defaultMaxBackoff             = 10 * time.Second
+	defaultMaxRetryAfter          = 135 * time.Second
+	defaultRateLimitInitialWait   = 60 * time.Second
+	defaultRateLimitProbeInterval = 15 * time.Second
+	defaultRateLimitMaxRetries    = 6
 )
 
 type Client struct {
 	BaseURL string // e.g. https://api.sase.paloaltonetworks.com/seb-api
 	Token   string // bearer JWT
 	HTTP    *http.Client
-	// Retry settings; zero values fall back to the defaults above.
-	MaxRetries     int
-	InitialBackoff time.Duration
-	MaxBackoff     time.Duration
-	MaxRetryAfter  time.Duration
-	sleep          func(context.Context, time.Duration) error
-	now            func() time.Time
-	jitter         func(time.Duration) time.Duration
+	// Retry and rate-limit settings; zero values fall back to the defaults above.
+	MaxRetries             int
+	InitialBackoff         time.Duration
+	MaxBackoff             time.Duration
+	MaxRetryAfter          time.Duration
+	RateLimitInitialWait   time.Duration
+	RateLimitProbeInterval time.Duration
+	RateLimitMaxRetries    int
+	rateLimit              rateLimiter
+	sleep                  func(context.Context, time.Duration) error
+	now                    func() time.Time
+	jitter                 func(time.Duration) time.Duration
 }
 
 func New(baseURL, token string) *Client {
@@ -142,9 +149,15 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 	}
 
 	targetURL := c.BaseURL + withDraftVersion(method, path)
-	maxRetries := c.maxRetries()
+	maxTransientRetries := c.maxRetries()
+	maxRateLimitRetries := c.rateLimitMaxRetries()
 
-	for attempt := 0; ; attempt++ {
+	for transientAttempt, rateLimitAttempt := 0, 0; ; {
+		isProbe, err := c.beforeRequest(ctx)
+		if err != nil {
+			return nil, err
+		}
+
 		var reader io.Reader
 		if body != nil {
 			reader = bytes.NewReader(bodyBytes)
@@ -169,14 +182,29 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 		raw, _ := io.ReadAll(resp.Body)
 		_ = resp.Body.Close()
 
+		if resp.StatusCode == http.StatusTooManyRequests {
+			if maxRateLimitRetries > 0 {
+				retryAfter, hasRetryAfter := c.parseRetryAfter(resp.Header.Get("Retry-After"))
+				c.rateLimit.onRateLimited(c.nowTime(), isProbe, c.rateLimitInitialWait(), c.rateLimitProbeInterval(), retryAfter, hasRetryAfter)
+			}
+			if rateLimitAttempt < maxRateLimitRetries {
+				rateLimitAttempt++
+				continue
+			}
+			return raw, &StatusError{Method: method, Path: path, StatusCode: resp.StatusCode, Body: string(raw)}
+		}
+
+		c.rateLimit.onResponse(c.nowTime(), resp.Header)
+
 		if resp.StatusCode == http.StatusNotFound {
 			return raw, ErrNotFound
 		}
-		if isRetryableStatus(resp.StatusCode) && attempt < maxRetries {
-			wait := c.retryDelay(attempt, resp.Header.Get("Retry-After"))
-			if err := c.waitForRetry(ctx, wait); err != nil {
+		if isTransientStatus(resp.StatusCode) && transientAttempt < maxTransientRetries {
+			wait := c.transientRetryDelay(transientAttempt, resp.Header.Get("Retry-After"))
+			if err := c.waitFor(ctx, wait, nil); err != nil {
 				return nil, err
 			}
+			transientAttempt++
 			continue
 		}
 		if resp.StatusCode >= 400 {
@@ -186,8 +214,8 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 	}
 }
 
-func isRetryableStatus(code int) bool {
-	return code == http.StatusTooManyRequests || code == http.StatusBadGateway || code == http.StatusServiceUnavailable
+func isTransientStatus(code int) bool {
+	return code == http.StatusBadGateway || code == http.StatusServiceUnavailable
 }
 
 func (c *Client) maxRetries() int {
@@ -200,7 +228,59 @@ func (c *Client) maxRetries() int {
 	return defaultMaxRetries
 }
 
-func (c *Client) retryDelay(attempt int, retryAfterHeader string) time.Duration {
+func (c *Client) rateLimitMaxRetries() int {
+	if c.MaxRetries < 0 || c.RateLimitMaxRetries < 0 {
+		return 0
+	}
+	if c.RateLimitMaxRetries > 0 {
+		return c.RateLimitMaxRetries
+	}
+	return defaultRateLimitMaxRetries
+}
+
+func (c *Client) rateLimitInitialWait() time.Duration {
+	if c.RateLimitInitialWait > 0 {
+		return c.RateLimitInitialWait
+	}
+	return defaultRateLimitInitialWait
+}
+
+func (c *Client) rateLimitProbeInterval() time.Duration {
+	if c.RateLimitProbeInterval > 0 {
+		return c.RateLimitProbeInterval
+	}
+	return defaultRateLimitProbeInterval
+}
+
+func (c *Client) nowTime() time.Time {
+	if c.now != nil {
+		return c.now()
+	}
+	return time.Now()
+}
+
+func (c *Client) beforeRequest(ctx context.Context) (bool, error) {
+	for {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+		isProbe, wait, unblocked := c.rateLimit.acquire(c.nowTime(), c.rateLimitProbeInterval())
+		if wait <= 0 {
+			return isProbe, nil
+		}
+		if err := c.waitFor(ctx, wait, unblocked); err != nil {
+			return false, err
+		}
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+		if unblocked == nil && !c.rateLimit.isBlocked() {
+			return false, nil
+		}
+	}
+}
+
+func (c *Client) transientRetryDelay(attempt int, retryAfterHeader string) time.Duration {
 	if d, ok := c.parseRetryAfter(retryAfterHeader); ok {
 		return d
 	}
@@ -246,11 +326,7 @@ func (c *Client) parseRetryAfter(value string) (time.Duration, bool) {
 		return d, true
 	}
 	if t, err := http.ParseTime(value); err == nil {
-		nowFn := c.now
-		if nowFn == nil {
-			nowFn = time.Now
-		}
-		d := t.Sub(nowFn())
+		d := t.Sub(c.nowTime())
 		if d <= 0 {
 			return 0, true
 		}
@@ -274,18 +350,20 @@ func (c *Client) applyJitter(d time.Duration) time.Duration {
 	return half + time.Duration(rand.Int64N(int64(d-half)))
 }
 
-func (c *Client) waitForRetry(ctx context.Context, d time.Duration) error {
-	if c.sleep != nil {
-		return c.sleep(ctx, d)
-	}
+func (c *Client) waitFor(ctx context.Context, d time.Duration, unblocked <-chan struct{}) error {
 	if d <= 0 {
 		return ctx.Err()
+	}
+	if c.sleep != nil {
+		return c.sleep(ctx, d)
 	}
 	timer := time.NewTimer(d)
 	defer timer.Stop()
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
+	case <-unblocked:
+		return nil
 	case <-timer.C:
 		return nil
 	}
