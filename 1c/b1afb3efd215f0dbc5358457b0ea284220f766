@@ -1,0 +1,18 @@
+internal/provider/client/client.go
+  h_01ae12f2708ecd 16,19,56-62,67-74,135,141,143-185,187-195,197-198,200-205,207-209,211-290
+internal/provider/client/client_test.go
+  h_01ae12f2708ecd 10,13,15,109-531
+internal/provider/shared/ruletest/server.go
+  h_01ae12f2708ecd 14,80-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1cb1afb3efd215f0dbc5358457b0ea284220f766",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
