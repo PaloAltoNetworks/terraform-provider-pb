@@ -1,0 +1,26 @@
+templates/guides/import-a-single-object.md.tmpl
+  s_10740a1f878af6::t_3627e0fa1975d4 18-19
+  s_10740a1f878af6::t_927a29f63472be 17
+templates/guides/getting-started-part-1.md.tmpl
+  s_10740a1f878af6::t_3627e0fa1975d4 34-63,66,69
+docs/guides/getting-started-part-1.md
+  s_10740a1f878af6::t_e4d362d2a9ae7f 34-63,66,69
+docs/guides/import-a-single-object.md
+  s_10740a1f878af6::t_3a81f3a7b2964f 17-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "708401198e56bc6a52c67005cb54baf3d4445496",
+  "prompts": {},
+  "sessions": {
+    "s_10740a1f878af6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "118cc3e4-1b01-424a-bbed-ebb127fc7e09",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

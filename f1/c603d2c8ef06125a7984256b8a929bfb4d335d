@@ -1,0 +1,35 @@
+templates/guides/getting-started-part-2.md.tmpl
+  s_10740a1f878af6::t_72792ff2721cb9 10,19
+templates/guides/import-your-existing-configuration.md.tmpl
+  s_10740a1f878af6::t_72792ff2721cb9 21
+templates/guides/getting-started-part-1.md.tmpl
+  s_10740a1f878af6::t_72792ff2721cb9 1-115
+templates/guides/import-a-single-object.md.tmpl
+  s_10740a1f878af6::t_72792ff2721cb9 17
+docs/guides/getting-started-part-1.md
+  s_10740a1f878af6::t_72792ff2721cb9 1-115
+deploy/registry/mkdocs.yml
+  s_10740a1f878af6::t_72792ff2721cb9 56
+docs/guides/import-your-existing-configuration.md
+  s_10740a1f878af6::t_72792ff2721cb9 21
+docs/guides/import-a-single-object.md
+  s_10740a1f878af6::t_72792ff2721cb9 17
+docs/guides/getting-started-part-2.md
+  s_10740a1f878af6::t_72792ff2721cb9 10,19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f1c603d2c8ef06125a7984256b8a929bfb4d335d",
+  "prompts": {},
+  "sessions": {
+    "s_10740a1f878af6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "118cc3e4-1b01-424a-bbed-ebb127fc7e09",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

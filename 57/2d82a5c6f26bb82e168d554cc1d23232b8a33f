@@ -1,0 +1,47 @@
+internal/provider/resources/customizationrule/resolved_test.go
+  s_a2569529fe9773::t_f84632a4ede386 1-82
+.changes/unreleased/enhancement-20261127-233224.yaml
+  s_a2569529fe9773::t_c3db1638cbc3ee 1-3
+internal/provider/resources/customizationrule/client.go
+  s_a2569529fe9773::t_caa89b4185d2b4 11,16,23-32,48-50,61-71
+internal/provider/resources/customizationrule/types.go
+  s_a2569529fe9773::t_04828a5ad9b0c9 40
+internal/provider/resources/customizationrule/modifyplan_test.go
+  s_a2569529fe9773::t_8d96635c260ab1 1-349
+scripts/transforms/strip_unreliable_defaults.py
+  s_a2569529fe9773::t_0740e58cc78de0 33
+internal/provider/resources/customizationrule/resource.go
+  s_a2569529fe9773::t_8c42f92f927cd8 120-121,126,132
+  s_a2569529fe9773::t_5a2eb2755a2314 16
+  s_a2569529fe9773::t_3e940a33fe445f 68,74,76,80,84-85,90-91,101
+  s_a2569529fe9773::t_1a3fd22c03e08e 164,166-167,169-177
+wiki/decisions/use-the-dry-run-for-plans.md
+  s_a2569529fe9773::t_da3b66aa0e0d52 35
+internal/provider/resources/customizationrule/body.go
+  s_a2569529fe9773::t_f9c96ad7fc74c6 17-18
+internal/provider/resources/customizationrule/resource_test.go
+  s_a2569529fe9773::t_a1fa8574246093 255-258,264
+  s_a2569529fe9773::t_122cf734dc39ec 347,353
+internal/provider/resources/customizationrule/read_test.go
+  s_a2569529fe9773::t_947c1cc28b2e57 1-128
+internal/provider/resources/customizationrule/dryrun_test.go
+  s_a2569529fe9773::t_aa68df26ccdf61 1-162
+internal/provider/resources/customizationrule/README.md
+  s_a2569529fe9773::t_2360ff2d970190 17,19,21,24-26,33-62,78-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "572d82a5c6f26bb82e168d554cc1d23232b8a33f",
+  "prompts": {},
+  "sessions": {
+    "s_a2569529fe9773": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "89b218ba-1ba0-4cbd-a69f-87785ae425a3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Tal Lavi <tlavi@paloaltonetworks.com>"
+    }
+  }
+}

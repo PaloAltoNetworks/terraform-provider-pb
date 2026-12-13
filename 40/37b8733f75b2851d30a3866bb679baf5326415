@@ -1,0 +1,31 @@
+internal/provider/resources/customapplication/resource.go
+  s_f91167fe6f6d2e::t_ad1ce81b5d3933 119
+internal/provider/resources/customapplication/body_test.go
+  s_f91167fe6f6d2e::t_ad1ce81b5d3933 175-235
+internal/provider/resources/customapplication/client.go
+  s_f91167fe6f6d2e::t_ad1ce81b5d3933 47
+internal/provider/resources/customapplication/body.go
+  s_f91167fe6f6d2e::t_ad1ce81b5d3933 15-16,52-62
+  s_f91167fe6f6d2e::t_7d145373638ed8 63-70
+internal/provider/resources/customapplication/resource_test.go
+  s_f91167fe6f6d2e::t_ad1ce81b5d3933 418
+internal/provider/resources/customapplication/types.go
+  s_f91167fe6f6d2e::t_ad1ce81b5d3933 16,38-47
+  s_f91167fe6f6d2e::t_f168cd46d2144d 48-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4037b8733f75b2851d30a3866bb679baf5326415",
+  "prompts": {},
+  "sessions": {
+    "s_f91167fe6f6d2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f4b06b9a-7ef6-48cc-ba22-7535c2e70e76",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

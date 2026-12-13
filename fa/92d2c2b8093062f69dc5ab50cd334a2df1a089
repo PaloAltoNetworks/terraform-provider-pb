@@ -1,0 +1,23 @@
+CONTRIBUTING.md
+  s_6e6663649d5283::t_68d5fedc0e63d8 266
+wiki/suggestions/api-and-terraform-dev-lifecycle.md
+  s_6e6663649d5283::t_03203f390cf50a 52
+.github/workflows/nightly.yml
+  s_6e6663649d5283::t_aa80c86f96c705 1,17,24,28,76,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fa92d2c2b8093062f69dc5ab50cd334a2df1a089",
+  "prompts": {},
+  "sessions": {
+    "s_6e6663649d5283": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "04e7adf1-1692-49a1-ace6-781184ede561",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

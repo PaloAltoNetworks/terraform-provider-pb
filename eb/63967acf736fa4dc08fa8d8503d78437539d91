@@ -1,0 +1,45 @@
+internal/provider/resources/customapplication/validations_test.go
+  s_f91167fe6f6d2e::t_79ac12958232a0 66,69-71,97-98,101-104
+provider_code_spec.json
+  s_f91167fe6f6d2e::t_69440f478a88a1 19346
+internal/generated/resource_custom_application/custom_application_resource_gen.go
+  s_f91167fe6f6d2e::t_69440f478a88a1 69-70
+internal/provider/resources/customapplication/validations.go
+  s_f91167fe6f6d2e::t_79ac12958232a0 65,94-103,106-113,115-117
+  s_f91167fe6f6d2e::t_b39f0d8f07655b 60,82-85,88-92
+docs/resources/custom_application.md
+  s_f91167fe6f6d2e::t_69440f478a88a1 37
+internal/provider/resources/customapplication/schema_test.go
+  s_f91167fe6f6d2e::t_69440f478a88a1 60
+internal/provider/resources/customapplication/README.md
+  s_f91167fe6f6d2e::t_3bd097f05b0510 62,74,79-81
+  s_f91167fe6f6d2e::t_b39f0d8f07655b 54-57,59,63-66,68,73,77-78,104-105,109,112-115
+  s_f91167fe6f6d2e::t_30ee0c06492164 67
+internal/provider/resources/customapplication/types.go
+  s_f91167fe6f6d2e::t_b39f0d8f07655b 45-48
+internal/provider/resources/customapplication/resource_test.go
+  s_f91167fe6f6d2e::t_3bd097f05b0510 42-43
+internal/provider/resources/customapplication/state.go
+  s_f91167fe6f6d2e::t_b39f0d8f07655b 55-57
+scripts/transforms/split_application_types.py
+  s_f91167fe6f6d2e::t_b39f0d8f07655b 67-70,83-86
+internal/provider/resources/customapplication/schema.go
+  s_f91167fe6f6d2e::t_3bd097f05b0510 48
+  s_f91167fe6f6d2e::t_b39f0d8f07655b 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "eb63967acf736fa4dc08fa8d8503d78437539d91",
+  "prompts": {},
+  "sessions": {
+    "s_f91167fe6f6d2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f4b06b9a-7ef6-48cc-ba22-7535c2e70e76",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
