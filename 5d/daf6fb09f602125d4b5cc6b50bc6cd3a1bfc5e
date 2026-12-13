@@ -1,0 +1,20 @@
+internal/provider/client/client.go
+  h_01ae12f2708ecd 57-63,70-81,152-159,185-198,202-204,207,217-218,231-283,329,353,357-359,365-366
+internal/provider/client/client_test.go
+  h_01ae12f2708ecd 13,111-140,163,171,176-177,210-265,326-330,332-338,355,360-362,368-375,387-390,392-395,404,411,415-416,422-429,435,446-506,529-530,532,591-641,645-648,652-658,676,680-963,973,988,990-993,1003-1012,1015-1028,1033-1040,1042-1051,1054
+internal/provider/client/ratelimit.go
+  h_01ae12f2708ecd 1-158
+internal/provider/shared/ruletest/server.go
+  h_01ae12f2708ecd 84-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5ddaf6fb09f602125d4b5cc6b50bc6cd3a1bfc5e",
+  "prompts": {},
+  "humans": {
+    "h_01ae12f2708ecd": {
+      "author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
