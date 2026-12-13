@@ -13,8 +13,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -51,10 +53,25 @@ func IsRejection(err error) bool {
 // Header is one extra request header for Do.
 type Header struct{ Key, Value string }
 
+const (
+	defaultMaxRetries     = 4
+	defaultInitialBackoff = 500 * time.Millisecond
+	defaultMaxBackoff     = 10 * time.Second
+	defaultMaxRetryAfter  = 30 * time.Second
+)
+
 type Client struct {
 	BaseURL string // e.g. https://api.sase.paloaltonetworks.com/seb-api
 	Token   string // bearer JWT
 	HTTP    *http.Client
+	// Retry settings; zero values fall back to the defaults above.
+	MaxRetries     int
+	InitialBackoff time.Duration
+	MaxBackoff     time.Duration
+	MaxRetryAfter  time.Duration
+	sleep          func(context.Context, time.Duration) error
+	now            func() time.Time
+	jitter         func(time.Duration) time.Duration
 }
 
 func New(baseURL, token string) *Client {
@@ -115,39 +132,163 @@ func FetchToken(ctx context.Context, authURL, clientID, clientSecret, tsgID stri
 // headers are extra request headers, for the preview operations that must be
 // opted into with x-prisma-browser-preview.
 func (c *Client) Do(ctx context.Context, method, path string, body any, headers ...Header) ([]byte, error) {
-	var reader io.Reader
+	var bodyBytes []byte
 	if body != nil {
 		b, err := json.Marshal(body)
 		if err != nil {
 			return nil, err
 		}
-		reader = bytes.NewReader(b)
+		bodyBytes = b
 	}
-	req, err := http.NewRequestWithContext(ctx, method, c.BaseURL+withDraftVersion(method, path), reader)
-	if err != nil {
-		return nil, err
+
+	targetURL := c.BaseURL + withDraftVersion(method, path)
+	maxRetries := c.maxRetries()
+
+	for attempt := 0; ; attempt++ {
+		var reader io.Reader
+		if body != nil {
+			reader = bytes.NewReader(bodyBytes)
+		}
+		req, err := http.NewRequestWithContext(ctx, method, targetURL, reader)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+		req.Header.Set("Accept", "application/json")
+		if body != nil {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		for _, h := range headers {
+			req.Header.Set(h.Key, h.Value)
+		}
+
+		resp, err := c.HTTP.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		raw, _ := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+
+		if resp.StatusCode == http.StatusNotFound {
+			return raw, ErrNotFound
+		}
+		if isRetryableStatus(resp.StatusCode) && attempt < maxRetries {
+			wait := c.retryDelay(attempt, resp.Header.Get("Retry-After"))
+			if err := c.waitForRetry(ctx, wait); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		if resp.StatusCode >= 400 {
+			return raw, &StatusError{Method: method, Path: path, StatusCode: resp.StatusCode, Body: string(raw)}
+		}
+		return raw, nil
 	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
-	req.Header.Set("Accept", "application/json")
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+}
+
+func isRetryableStatus(code int) bool {
+	return code == http.StatusTooManyRequests || code == http.StatusBadGateway || code == http.StatusServiceUnavailable
+}
+
+func (c *Client) maxRetries() int {
+	if c.MaxRetries < 0 {
+		return 0
 	}
-	for _, h := range headers {
-		req.Header.Set(h.Key, h.Value)
+	if c.MaxRetries > 0 {
+		return c.MaxRetries
 	}
-	resp, err := c.HTTP.Do(req)
-	if err != nil {
-		return nil, err
+	return defaultMaxRetries
+}
+
+func (c *Client) retryDelay(attempt int, retryAfterHeader string) time.Duration {
+	if d, ok := c.parseRetryAfter(retryAfterHeader); ok {
+		return d
 	}
-	defer resp.Body.Close()
-	raw, _ := io.ReadAll(resp.Body)
-	if resp.StatusCode == http.StatusNotFound {
-		return raw, ErrNotFound
+	base := c.InitialBackoff
+	if base <= 0 {
+		base = defaultInitialBackoff
 	}
-	if resp.StatusCode >= 400 {
-		return raw, &StatusError{Method: method, Path: path, StatusCode: resp.StatusCode, Body: string(raw)}
+	capDelay := c.MaxBackoff
+	if capDelay <= 0 {
+		capDelay = defaultMaxBackoff
 	}
-	return raw, nil
+	delay := base
+	for range attempt {
+		if delay >= capDelay/2 {
+			delay = capDelay
+			break
+		}
+		delay *= 2
+	}
+	if delay > capDelay {
+		delay = capDelay
+	}
+	return c.applyJitter(delay)
+}
+
+func (c *Client) parseRetryAfter(value string) (time.Duration, bool) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return 0, false
+	}
+	capWait := c.MaxRetryAfter
+	if capWait <= 0 {
+		capWait = defaultMaxRetryAfter
+	}
+	if secs, err := strconv.Atoi(value); err == nil {
+		if secs <= 0 {
+			return 0, true
+		}
+		d := time.Duration(secs) * time.Second
+		if d > capWait {
+			return capWait, true
+		}
+		return d, true
+	}
+	if t, err := http.ParseTime(value); err == nil {
+		nowFn := c.now
+		if nowFn == nil {
+			nowFn = time.Now
+		}
+		d := t.Sub(nowFn())
+		if d <= 0 {
+			return 0, true
+		}
+		if d > capWait {
+			return capWait, true
+		}
+		return d, true
+	}
+	return 0, false
+}
+
+func (c *Client) applyJitter(d time.Duration) time.Duration {
+	if c.jitter != nil {
+		return c.jitter(d)
+	}
+	if d <= 1 {
+		return d
+	}
+	// Equal jitter: [d/2, d) avoids synchronized bursts while keeping a minimum wait.
+	half := d / 2
+	return half + time.Duration(rand.Int64N(int64(d-half)))
+}
+
+func (c *Client) waitForRetry(ctx context.Context, d time.Duration) error {
+	if c.sleep != nil {
+		return c.sleep(ctx, d)
+	}
+	if d <= 0 {
+		return ctx.Err()
+	}
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
 }
 
 // Writes land in the tenant's draft configuration version, and the active
