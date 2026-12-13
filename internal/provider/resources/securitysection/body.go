@@ -46,6 +46,18 @@ func PositionsFromPlan(items []ItemModel, listedBefore []string, live []PolicyIt
 	return body, outOfBand
 }
 
+// SeedListed returns the ids Read records when the section has no record yet, and false when one exists.
+func SeedListed(existing []byte, live []PolicyItem) ([]string, bool) {
+	if existing != nil {
+		return nil, false
+	}
+	ids := []string{}
+	for _, l := range live {
+		ids = append(ids, l.Id)
+	}
+	return ids, true
+}
+
 // Converged reports whether the section already holds exactly body's rules, in body's order.
 func Converged(body PositionsBody, live []PolicyItem) bool {
 	if len(body.Positions) != len(live) {

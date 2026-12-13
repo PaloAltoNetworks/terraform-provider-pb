@@ -20,7 +20,7 @@ change and delete a custom application, then build a sign-in section that holds 
 
 ## 1. Configure the provider
 
-Create an empty folder with a `main.tf`:
+Create an empty folder with a `provider.tf`:
 
 ```terraform
 terraform {
@@ -82,9 +82,11 @@ tsg_id        = "<tsg id>"
 
 Run `terraform init`.
 
+To skip the typing, [download a template folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip) with these files and the `main.tf` from step 2.
+
 ## 2. Create a custom application
 
-A custom application is a named set of URL patterns that rules can reference. Add it to `main.tf`:
+A custom application is a named set of URL patterns that rules can reference. Create a `main.tf` in the same folder:
 
 ```terraform
 resource "pb_custom_application" "example" {

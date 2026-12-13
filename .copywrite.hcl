@@ -9,6 +9,9 @@ project {
     # examples used within documentation (prose)
     "examples/**",
 
+    # the getting-started template users download from the guide
+    "deploy/registry/getting-started/**",
+
     # GitHub issue template configuration
     ".github/ISSUE_TEMPLATE/*.yml",
 

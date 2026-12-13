@@ -17,6 +17,15 @@ The flow is the same at every scope:
 4. **Review:** the plan must show only imports.
 5. **Import:** `terraform apply` records the objects in state. Nothing changes on the tenant.
 
+The export covers:
+
+- policy rules: `pb_sign_in_rule`, `pb_security_rule`, `pb_access_and_data_rule`, `pb_customization_rule`
+- policy sections: `pb_sign_in_section`, `pb_security_section`, `pb_access_and_data_section`, `pb_customization_section`
+- rule and section order: one `pb_policy_positions` per policy type
+- local user groups: `pb_user_group`
+- device groups: `pb_device_group`
+- custom applications: `pb_custom_application`
+
 ## Before you begin
 
 - A folder with the provider configured, as in [step 1 of Getting started](getting-started.md#1-configure-the-provider).

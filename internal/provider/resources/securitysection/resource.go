@@ -95,12 +95,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	for _, it := range plan.Items {
 		listed = append(listed, it.Id.ValueString())
 	}
-	listedJSON, err := json.Marshal(listed)
-	if err != nil {
-		resp.Diagnostics.AddError("Writing private state", err.Error())
-		return
-	}
-	resp.Diagnostics.Append(resp.Private.SetKey(ctx, listedKey, listedJSON)...)
+	resp.Diagnostics.Append(setListed(ctx, resp.Private, listed)...)
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -131,6 +126,15 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
+
+	raw, d := req.Private.GetKey(ctx, listedKey)
+	resp.Diagnostics.Append(d...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if ids, ok := SeedListed(raw, live); ok {
+		resp.Diagnostics.Append(setListed(ctx, resp.Private, ids)...)
+	}
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -191,12 +195,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	for _, it := range plan.Items {
 		listed = append(listed, it.Id.ValueString())
 	}
-	listedJSON, err := json.Marshal(listed)
-	if err != nil {
-		resp.Diagnostics.AddError("Writing private state", err.Error())
-		return
-	}
-	resp.Diagnostics.Append(resp.Private.SetKey(ctx, listedKey, listedJSON)...)
+	resp.Diagnostics.Append(setListed(ctx, resp.Private, listed)...)
 }
 
 // order deletes the section's out-of-band rules and puts the rest in the order items lists them.
@@ -235,9 +234,23 @@ func (r *Resource) order(ctx context.Context, id string, items []ItemModel, list
 	return true
 }
 
-// Kept in private state because Read writes out-of-band rules into items, so
-// prior state cannot tell what the configuration listed.
+// Kept in private state because prior state cannot tell what the configuration listed; Read also seeds it when absent.
 const listedKey = "listed"
+
+// privateSetter is the part of the framework's private state that setListed needs.
+type privateSetter interface {
+	SetKey(ctx context.Context, key string, value []byte) diag.Diagnostics
+}
+
+func setListed(ctx context.Context, priv privateSetter, ids []string) diag.Diagnostics {
+	listedJSON, err := json.Marshal(ids)
+	if err != nil {
+		var d diag.Diagnostics
+		d.AddError("Writing private state", err.Error())
+		return d
+	}
+	return priv.SetKey(ctx, listedKey, listedJSON)
+}
 
 // A rule this apply stopped listing can still be in the section, waiting for
 // the resource that lists it now; state must match the plan, so it is left out.
