@@ -39,7 +39,8 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 	if err := client.Decode(raw, &out); err != nil {
 		return out, err
 	}
-	out.dropEmptySaasSpecificLists() // TW-58085: temporary, see emptysaaslists.go
+	out.dropEmptySaasSpecificLists()    // TW-58085: temporary, see emptysaaslists.go
+	out.dropEmptyTenantConditionLists() // TW-60476: temporary, see emptysaaslists.go
 	return out, nil
 }
 

@@ -77,6 +77,19 @@ func TestToGetShape(t *testing.T) {
 			},
 		},
 		{
+			name:     "TW-60476 tenant condition lists: empty aws regions becomes absent",
+			resolved: `{"applications":{"tenantConditions":{"aws":{"accountIds":["123456789012"],"regions":[]}}}}`,
+			check: func(t *testing.T, got Response) {
+				aws := got.Applications.TenantConditions.AWS
+				if aws.Regions != nil {
+					t.Errorf("aws.regions = %#v, want nil", aws.Regions)
+				}
+				if !reflect.DeepEqual(aws.AccountIds, []string{"123456789012"}) {
+					t.Errorf("aws.accountIds = %#v, want the configured account ID", aws.AccountIds)
+				}
+			},
+		},
+		{
 			name:     "Applications: allowManualConnection is echoed as sent, granting mode",
 			resolved: `{"applications":{"nonWeb":{"accessMode":"anyAdminDefined"}}}`,
 			check: func(t *testing.T, got Response) {

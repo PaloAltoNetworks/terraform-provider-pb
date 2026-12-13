@@ -646,12 +646,16 @@ func TestAccAccessAndDataRule_tenantConditions(t *testing.T) {
     local_desktop      = { access_mode = "none" }
     application_groups = { access_mode = "none" }
     tenant_conditions = {
+      aws    = { account_ids = ["123456789012"] }
       openai = { plan_types = ["team"], structures = ["workspace"] }
       apps   = { zoom = { domains = ["corp.example"] } }
     }
   }
 `),
 				ConfigStateChecks: []statecheck.StateCheck{
+					check("applications.tenant_conditions.aws.account_ids",
+						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("123456789012")})),
+					check("applications.tenant_conditions.aws.regions", knownvalue.Null()),
 					check("applications.tenant_conditions.openai.plan_types",
 						knownvalue.ListExact([]knownvalue.Check{knownvalue.StringExact("team")})),
 					check("applications.tenant_conditions.openai.structures",
@@ -683,6 +687,7 @@ func TestAccAccessAndDataRule_tenantConditions(t *testing.T) {
   }
 `),
 				ConfigStateChecks: []statecheck.StateCheck{
+					check("applications.tenant_conditions.aws", knownvalue.Null()),
 					check("applications.tenant_conditions.openai", knownvalue.Null()),
 					check("applications.tenant_conditions.apps", knownvalue.MapSizeExact(2)),
 				},
