@@ -33,7 +33,7 @@ terraform {
   required_providers {
     pb = {
       source  = "terraform.dev-us.talon-sec.com/paloaltonetworks/pb"
-      version = "0.1.0-alpha.1"
+      version = ">= 0.1.0"
     }
   }
 }
@@ -82,7 +82,7 @@ terraform {
   required_providers {
     pb = {
       source  = "terraform.dev-us.talon-sec.com/paloaltonetworks/pb"
-      version = "0.1.0-alpha.1"
+      version = ">= 0.1.0"
     }
   }
 }

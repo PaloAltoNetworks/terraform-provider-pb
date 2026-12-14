@@ -56,7 +56,7 @@ Then pick your scope:
 
 ```shell
 curl -fsS -H "Authorization: Bearer $TOKEN" \
-  "https://api.sase.paloaltonetworks.com/seb-api/v1/policy/export?includeBaselineRules=false" \
+  "https://api.sase.paloaltonetworks.com/seb-api/v1/configuration-management/export-to-terraform?includeBaselineRules=false" \
   -o import.tf
 ```
 
