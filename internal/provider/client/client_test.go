@@ -295,7 +295,6 @@ func TestDoRetries502Then503ThenSucceedsWithExponentialBackoff(t *testing.T) {
 			sleeps = append(sleeps, d)
 			return nil
 		},
-		jitter: func(d time.Duration) time.Duration { return d },
 	}
 
 	raw, err := c.Do(context.Background(), http.MethodPut, "/v1/things/1", map[string]int{"v": 42})
@@ -359,7 +358,6 @@ func TestDoRespectsRetryAfterDeltaSecondsAndCaps(t *testing.T) {
 				MaxRetryAfter: tc.maxWait,
 				now:           now,
 				sleep:         sleep,
-				jitter:        func(d time.Duration) time.Duration { return d },
 			}
 
 			if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
@@ -512,7 +510,6 @@ func TestDoExhaustsTransientMaxRetriesAndReturnsFinalStatusError(t *testing.T) {
 			sleeps = append(sleeps, d)
 			return nil
 		},
-		jitter: func(d time.Duration) time.Duration { return d },
 	}
 
 	raw, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil)
@@ -961,7 +958,7 @@ func TestDoProbeRetryAfterAndInFlightCooldownExtension(t *testing.T) {
 	})
 }
 
-func TestRetryBackoffCapAndJitterRange(t *testing.T) {
+func TestRetryBackoffCap(t *testing.T) {
 	t.Parallel()
 
 	c := &Client{
@@ -969,14 +966,18 @@ func TestRetryBackoffCapAndJitterRange(t *testing.T) {
 		MaxBackoff:     2 * time.Second,
 	}
 
-	for attempt := range 6 {
-		d := c.transientRetryDelay(attempt, "")
-		expectedCap := c.InitialBackoff << attempt
-		if expectedCap > c.MaxBackoff {
-			expectedCap = c.MaxBackoff
-		}
-		if d < expectedCap/2 || d >= expectedCap {
-			t.Errorf("attempt %d: delay = %v, want in [%v, %v)", attempt, d, expectedCap/2, expectedCap)
+	want := []time.Duration{
+		500 * time.Millisecond,
+		1 * time.Second,
+		2 * time.Second,
+		2 * time.Second,
+		2 * time.Second,
+		2 * time.Second,
+	}
+	for attempt, w := range want {
+		d := c.transientBackoff(c.initialBackoff(), c.maxBackoff(), attempt, nil)
+		if d != w {
+			t.Errorf("attempt %d: delay = %v, want %v", attempt, d, w)
 		}
 	}
 }
