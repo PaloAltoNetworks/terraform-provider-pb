@@ -82,7 +82,7 @@ tsg_id        = "<tsg id>"
 
 Run `terraform init`.
 
-To skip the typing, [download a template folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip) with these files and the `main.tf` from step 2.
+To skip the typing, [download a template folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip).
 
 ## 2. Create a custom application
 
