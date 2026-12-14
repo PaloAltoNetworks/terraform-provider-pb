@@ -1,0 +1,45 @@
+---
+page_title: "Provider: Prisma Browser"
+description: |-
+  Manage Prisma Browser configuration as code through the Prisma Browser public API.
+---
+
+# Prisma Browser Provider
+
+Manage Prisma Browser configuration as code through the Prisma Browser public API. This version of the provider covers:
+
+- **Policy:** rules, sections and their order in the sign-in, security, access and data, and customization policy types.
+- **Objects:** user groups, device groups and custom applications.
+- **Publishing:** the `pb_publish_draft` action sends the draft configuration to users.
+
+~> Every resource writes to the tenant's **draft** configuration. Nothing reaches users until the draft is published.
+
+## Start here
+
+| I want to | Read |
+|---|---|
+| Try the provider in 10 minutes | [Getting started](guides/getting-started.md) |
+| Understand policy types, sections, rules and publishing | [How the provider works](guides/how-the-provider-works.md) |
+| Manage only part of the tenant | [Choose what Terraform manages](guides/choose-what-terraform-manages.md) |
+| Bring existing configuration under Terraform | [Import existing configuration](guides/import-existing-configuration.md) |
+| Run Terraform from a pipeline | [Publish and CI/CD](guides/publish-and-ci-cd.md) |
+| Call the API directly, or use an API this provider does not cover yet | [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev |
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+## Authentication
+
+The provider uses a Strata Cloud Manager service account and requests its own OAuth2 token. Set each value in the
+provider block, as in the example, or leave it out and the provider reads the matching environment variable.
+
+| Attribute | Environment variable | Required |
+|---|---|---|
+| `client_id` | `PB_CLIENT_ID` | Yes |
+| `client_secret` | `PB_CLIENT_SECRET` | Yes |
+| `tsg_id` | `PB_TSG_ID` | Yes |
+| `endpoint` | `PB_ENDPOINT` | No |
+| `auth_url` | `PB_AUTH_URL` | No |
+
+{{ .SchemaMarkdown | trimspace }}

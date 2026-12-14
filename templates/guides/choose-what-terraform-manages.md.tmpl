@@ -1,0 +1,75 @@
+---
+page_title: "Choose what Terraform manages"
+subcategory: "Manage policy"
+description: |-
+  Four levels of ownership, from objects only to a whole policy type: what Terraform owns at each level, what it deletes, and a runnable starter for each.
+---
+
+# Choose what Terraform manages
+
+**Goal:** decide how much of the tenant Terraform owns, so Terraform and Strata Cloud Manager never change the same object.
+
+You do not have to manage everything. Pick the smallest level that covers your use case, and move up later.
+
+| Level | Terraform manages | Strata Cloud Manager keeps | Terraform deletes | Starter |
+|---|---|---|---|---|
+| 1. Objects only | User groups, device groups, custom applications | All policy | Nothing outside its state | `objects-only` |
+| 2. Individual rules | The rules you declare | Sections and order | Nothing outside its state | None |
+| 3. One section | One section and every rule in it | Every other section, rule and the top-level order | Rules added to that section outside Terraform | `one-section` |
+| 4. Whole policy type | Every rule, section and position of one policy type | The other policy types | Any rule or section of that policy type it does not list | `whole-policy-type` |
+
+The starters are in [`examples/starters`](https://github.com/PaloAltoNetworks/terraform-provider-pb/tree/main/examples/starters). Copy a folder, export your credentials, and run it.
+
+## Level 1: Objects only
+
+Manage the objects rules refer to, and leave the rules in Strata Cloud Manager. This is the safest start: no policy changes.
+
+{{ tffile "examples/starters/objects-only/main.tf" }}
+
+## Level 2: Individual rules
+
+Declare `pb_<type>_rule` resources without a section or positions. Terraform owns their content, and administrators keep
+the order in Strata Cloud Manager.
+
+~> A new rule is created at the **top** of its policy type, where it is evaluated first. Create it with `mode = "disabled"`, move it in Strata Cloud Manager, then enable it.
+
+## Level 3: One section
+
+Terraform owns one section and the order of the rules inside it. Strata Cloud Manager keeps everything else, including where the section sits in the policy.
+
+{{ tffile "examples/starters/one-section/main.tf" }}
+
+!> Agree with your team that this section belongs to Terraform. A rule someone adds to it in Strata Cloud Manager is deleted by the next `terraform apply`.
+
+To take over a section that already exists, see [Import existing configuration](import-existing-configuration.md#one-section).
+
+## Level 4: Whole policy type
+
+Terraform owns the full top level of one policy type through `pb_policy_positions`, plus every section and rule in it.
+Changes to that policy type go through Terraform only.
+
+!> `pb_policy_positions` deletes every rule and section of its policy type that it does not list. Never start from an empty file. Start from an export of the tenant's current policy, and read every `destroy` line of the plan.
+
+The `whole-policy-type` starter includes `export.sh`, which writes the import blocks for one policy type. It needs an access token in `TOKEN` (see [Access tokens](https://pan.dev/sase/docs/access-tokens/)):
+
+```shell
+export TOKEN=<access token>
+./export.sh sign-in > import.tf
+terraform init
+terraform plan -generate-config-out=generated.tf
+terraform plan
+```
+
+The last plan must show only imports. Then continue with step 4 of [Import existing configuration](import-existing-configuration.md#4-review-the-plan).
+
+Declare one `pb_policy_positions` per policy type, in one Terraform configuration. Two resources for the same policy type delete each other's rules on every apply.
+
+## Move up a level
+
+- From level 2 to 3: add a section resource that lists your rules. The rules move into it on apply.
+- From level 3 to 4: import the policy type's other rules and sections and its `pb_policy_positions`, as in [Import existing configuration](import-existing-configuration.md).
+
+## Next steps
+
+- [Import existing configuration](import-existing-configuration.md): bring existing objects under Terraform at any level.
+- [Best practices](best-practices.md): ownership rules for teams.

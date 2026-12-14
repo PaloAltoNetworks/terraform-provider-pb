@@ -19,7 +19,7 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 WORK="$(mktemp -d /tmp/pbtemplate.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 
-# -X drops macOS extended attributes, so the archive holds only the four files.
+# -X drops macOS extended attributes, so the archive holds only the template files.
 (cd "$REPO_ROOT/deploy/registry" && zip -q -r -X "$WORK/getting-started.zip" getting-started)
 
 aws s3 cp --quiet "$WORK/getting-started.zip" "s3://$BUCKET/$KEY" --content-type application/zip
