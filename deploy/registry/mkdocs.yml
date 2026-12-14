@@ -52,11 +52,15 @@ markdown_extensions:
 nav:
   - Overview: index.md
   - Installation: install.md
-  - Guides:
-      - Getting started, part 1: guides/getting-started-part-1.md
-      - Getting started, part 2: guides/getting-started-part-2.md
-      - Import a single object: guides/import-a-single-object.md
-      - Import your existing configuration: guides/import-your-existing-configuration.md
+  - Get started:
+      - Getting started: guides/getting-started.md
+      - How the provider works: guides/how-the-provider-works.md
+  - Manage policy:
+      - Choose what Terraform manages: guides/choose-what-terraform-manages.md
+      - Import existing configuration: guides/import-existing-configuration.md
+      - Publish and CI/CD: guides/publish-and-ci-cd.md
+      - Best practices: guides/best-practices.md
+      - Troubleshooting: guides/troubleshooting.md
   - Resources:
       - pb_access_and_data_rule: resources/access_and_data_rule.md
       - pb_access_and_data_section: resources/access_and_data_section.md
