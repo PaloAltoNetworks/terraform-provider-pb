@@ -22,7 +22,8 @@ package accessanddatarule
 func (r *Response) toGetShape() {
 	r.Scope.ResolveEchoedScope()
 	r.fillOmittedSegments()
-	r.dropEmptySaasSpecificLists() // TW-58085: temporary, see emptysaaslists.go
+	r.dropEmptySaasSpecificLists()    // TW-58085: temporary, see emptysaaslists.go
+	r.dropEmptyTenantConditionLists() // TW-60476: temporary, see emptysaaslists.go
 	r.resolveAllowManualConnection()
 	r.reducePreloginAccess()
 }

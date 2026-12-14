@@ -41,7 +41,8 @@ func priorState(t *testing.T, stored string, dataControls *DataControls) gen.Acc
 	if err := json.Unmarshal([]byte(stored), &read); err != nil {
 		t.Fatal(err)
 	}
-	read.dropEmptySaasSpecificLists() // TW-58085: temporary, API.Read does the same
+	read.dropEmptySaasSpecificLists()    // TW-58085: temporary, API.Read does the same
+	read.dropEmptyTenantConditionLists() // TW-60476: temporary, API.Read does the same
 	var diags diag.Diagnostics
 	prior := StateFromAPI(context.Background(), read, planFor(t, minimalParts()), &diags)
 	if dataControls != nil {
