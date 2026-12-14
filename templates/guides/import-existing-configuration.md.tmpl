@@ -55,15 +55,16 @@ Then pick your scope:
 | One object | Write the block yourself. See [One object](#one-object). |
 
 ```shell
-curl -s -f -H "Authorization: Bearer $TOKEN" \
-  "https://api.sase.paloaltonetworks.com/seb-api/v1/policy/export?configurationVersion=draft&includeBaselineRules=false" \
+curl -fsS -H "Authorization: Bearer $TOKEN" \
+  "https://api.sase.paloaltonetworks.com/seb-api/v1/policy/export?includeBaselineRules=false" \
   -o import.tf
 ```
+
+The endpoint always exports the `draft` configuration, which is what Terraform writes to.
 
 | Parameter | Values | Default |
 |---|---|---|
 | `resourceType` | `pb_<type>_rule`, `pb_<type>_section`, `pb_policy_positions`, `pb_user_group`, `pb_device_group`, `pb_custom_application` | All |
-| `configurationVersion` | `draft` or `active`. Always export `draft`: it is what Terraform writes to. | Set it explicitly |
 | `includeBaselineRules` | Set to `false`. The provider handles baseline rules. | `true` |
 
 `import.tf` holds one block per object, with the object's name as a comment:
@@ -76,7 +77,7 @@ import {
 }
 ```
 
--> If the full export fails with `RESPONSE_TOO_LARGE` (over 10 MB), export one `resourceType` at a time and concatenate the files.
+-> If `import.tf` is empty, the export failed; check the `curl` error output on stderr (or re-run without `-f` to see the response body). If the full export fails with `RESPONSE_TOO_LARGE` (over 10 MB), export one `resourceType` at a time and concatenate the files.
 
 ### One section
 

@@ -12,8 +12,8 @@ api="${PB_ENDPOINT:-https://api.sase.paloaltonetworks.com/seb-api}"
 token="${TOKEN:?set TOKEN to an access token, see https://pan.dev/sase/docs/access-tokens/}"
 
 export_type() {
-  curl -sf -H "Authorization: Bearer $token" \
-    "$api/v1/policy/export?configurationVersion=draft&includeBaselineRules=false&resourceType=$1"
+  curl -fsS -H "Authorization: Bearer $token" \
+    "$api/v1/policy/export?includeBaselineRules=false&resourceType=$1"
   echo
 }
 
