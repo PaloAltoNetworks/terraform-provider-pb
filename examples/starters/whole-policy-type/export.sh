@@ -13,7 +13,7 @@ token="${TOKEN:?set TOKEN to an access token, see https://pan.dev/sase/docs/acce
 
 export_type() {
   curl -fsS -H "Authorization: Bearer $token" \
-    "$api/v1/policy/export?includeBaselineRules=false&resourceType=$1"
+    "$api/v1/configuration-management/export-to-terraform?includeBaselineRules=false&resourceType=$1"
   echo
 }
 
