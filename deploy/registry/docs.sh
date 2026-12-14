@@ -21,7 +21,6 @@ trap 'rm -rf "$WORK"' EXIT
 
 cp -R "$REPO_ROOT/docs" "$WORK/docs"
 cp "$REPO_ROOT/CHANGELOG.md" "$WORK/docs/changelog.md"
-cp "$SCRIPT_DIR/install.md" "$WORK/docs/install.md"
 cp "$SCRIPT_DIR/mkdocs.yml" "$WORK/mkdocs.yml"
 uvx --with mkdocs-material mkdocs build --strict --quiet -f "$WORK/mkdocs.yml"
 

@@ -6,13 +6,23 @@ description: |-
 
 # Prisma Browser Provider
 
-Manage Prisma Browser configuration as code through the Prisma Browser public API. This version of the provider covers:
+-> **Beta.** We welcome feedback through your Palo Alto Networks account team. Bugs may show up while we work on fixing them, and versions before 1.0 can include breaking changes.
 
-- **Policy:** rules, sections and their order in the sign-in, security, access and data, and customization policy types.
-- **Objects:** user groups, device groups and custom applications.
-- **Publishing:** the `pb_publish_draft` action sends the draft configuration to users.
+Manage your Prisma Browser configuration as code. Define policies and the objects they use in Terraform files,
+review every change in a plan before it is applied, keep the history in version control, and apply the same
+configuration to more than one tenant.
 
-~> Every resource writes to the tenant's **draft** configuration. Nothing reaches users until the draft is published.
+## What you can manage
+
+- **Policies:** sign-in, security, access and data, and customization policies, including their rules, sections and rule order.
+- **Device groups**
+- **Local user groups**
+- **Custom applications**
+
+You can also publish the draft configuration to users from Terraform.
+
+Support for more Prisma Browser configuration will be added in future releases. To manage anything not listed here
+today, use the [Prisma Browser API](https://pan.dev/prisma-browser/).
 
 ## Start here
 

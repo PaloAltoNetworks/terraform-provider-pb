@@ -7,8 +7,8 @@ configuration through the Prisma Browser public API.
 Built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework)
 (protocol 6).
 
-> **Status: pre-release.** No `v0.1.0` has been published; resource coverage and interfaces may
-> change.
+> **Status: beta.** We welcome feedback through your Palo Alto Networks account team. Bugs may show up while
+> we work on fixing them, and interfaces may change before 1.0.
 
 ## Requirements
 

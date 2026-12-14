@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MPL-2.0
 
 # Copied next to a copy of docs/ by docs.sh, so docs_dir is relative to that temp dir.
-site_name: Prisma Browser Terraform Provider (alpha)
-site_description: Reference documentation for early builds of the pb Terraform provider
+site_name: Prisma Browser Terraform Provider (beta)
+site_description: Reference documentation for the beta release of the Prisma Browser Terraform provider
 site_url: https://terraform.dev-us.talon-sec.com/docs/
 docs_dir: docs
 site_dir: site
@@ -51,7 +51,6 @@ markdown_extensions:
 
 nav:
   - Overview: index.md
-  - Installation: install.md
   - Get started:
       - Getting started: guides/getting-started.md
       - How the provider works: guides/how-the-provider-works.md
