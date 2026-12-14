@@ -52,9 +52,10 @@ markdown_extensions:
 nav:
   - Overview: index.md
   - Installation: install.md
-  - Guides:
+  - Get started:
       - Getting started: guides/getting-started.md
       - How the provider works: guides/how-the-provider-works.md
+  - Manage policy:
       - Choose what Terraform manages: guides/choose-what-terraform-manages.md
       - Import existing configuration: guides/import-existing-configuration.md
       - Publish and CI/CD: guides/publish-and-ci-cd.md
