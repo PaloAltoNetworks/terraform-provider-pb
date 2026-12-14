@@ -20,9 +20,8 @@ change and delete a custom application, then build a sign-in section that holds 
 
 ## 1. Configure the provider
 
-To skip the typing, [download a template folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip).
-
-Create an empty folder with a `provider.tf`:
+[Download this folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip) and set your credentials in its `terraform.tfvars`.
+To create the files yourself instead, make an empty folder and add a `provider.tf`:
 
 ```terraform
 terraform {

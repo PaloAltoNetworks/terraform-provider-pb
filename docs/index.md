@@ -6,7 +6,11 @@ description: |-
 
 # Prisma Browser Provider
 
--> **Beta.** We welcome feedback through your Palo Alto Networks account team. Bugs may show up while we work on fixing them, and versions before 1.0 can include breaking changes.
+!!! warning "Beta"
+    This provider is in beta. We welcome feedback through your Palo Alto Networks account team.
+    Bugs may show up while we work on fixing them, and versions before 1.0 can include breaking changes.
+    Builds are served from a temporary registry until the provider is published to the Terraform Registry.
+    At that point, `source` changes to `PaloAltoNetworks/pb`.
 
 Manage your Prisma Browser configuration as code. Define policies and the objects they use in Terraform files,
 review every change in a plan before it is applied, keep the history in version control, and apply the same
@@ -34,25 +38,6 @@ today, use the [Prisma Browser API](https://pan.dev/prisma-browser/).
 | Bring existing configuration under Terraform | [Import existing configuration](guides/import-existing-configuration.md) |
 | Run Terraform from a pipeline | [Publish and CI/CD](guides/publish-and-ci-cd.md) |
 | Call the API directly, or use an API this provider does not cover yet | [Prisma Browser developer docs](https://pan.dev/prisma-browser/) on pan.dev |
-
-## Example Usage
-
-```terraform
-terraform {
-  required_providers {
-    pb = {
-      source  = "terraform.dev-us.talon-sec.com/paloaltonetworks/pb"
-      version = ">= 0.1.0"
-    }
-  }
-}
-
-provider "pb" {
-  client_id     = var.client_id
-  client_secret = var.client_secret
-  tsg_id        = var.tsg_id
-}
-```
 
 ## Authentication
 
