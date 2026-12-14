@@ -1,0 +1,21 @@
+docs/guides/getting-started.md
+  s_6e6663649d5283::t_fe5ac5647ac9e3 85
+templates/guides/getting-started.md.tmpl
+  s_6e6663649d5283::t_fe5ac5647ac9e3 85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5b00db77e8e5240640bbcb9ffe7c5d9cfd1a38d6",
+  "prompts": {},
+  "sessions": {
+    "s_6e6663649d5283": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "04e7adf1-1692-49a1-ace6-781184ede561",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
