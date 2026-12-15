@@ -30,7 +30,7 @@ func (a *Access) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*a = Access(v)
-	falseIfMissing(&a.MfaRequired) // TW-<>: access.mfaRequired omitted when false
+	falseIfMissing(&a.MfaRequired) // TW-61015, TW-58927: access.mfaRequired omitted on pre-login and built-in rules
 	return nil
 }
 
@@ -57,7 +57,7 @@ func (b *BeforeFileAction) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*b = BeforeFileAction(v)
-	falseIfMissing(&b.MfaRequired) // TW-<>: beforeDownload/beforeUpload.mfaRequired omitted when false
+	falseIfMissing(&b.MfaRequired) // TW-61016: beforeDownload/beforeUpload.mfaRequired omitted when false
 	return nil
 }
 
