@@ -59,11 +59,6 @@ func refresh(t *testing.T, server *ruletest.Server, prior gen.SecurityRuleModel)
 	return resp.State.Raw
 }
 
-func allowAnyWithSaveAsPDF() *Controls {
-	allowSaveAsPDF := true
-	return &Controls{AllowedPrinters: &AllowedPrintersControl{Action: "allowAny", AllowSaveAsPDF: &allowSaveAsPDF}}
-}
-
 func TestReadMakesNoDryRunWhenStateEqualsTheRead(t *testing.T) {
 	t.Parallel()
 
@@ -74,24 +69,6 @@ func TestReadMakesNoDryRunWhenStateEqualsTheRead(t *testing.T) {
 
 	if n := server.DryRuns.Load(); n != 0 {
 		t.Errorf("dry runs = %d, want none", n)
-	}
-}
-
-// A configured value the server drops (here allow_save_as_pdf under allowAny, which validations.go
-// rejects before planning) is told apart from drift by a dry run of the prior state, and kept.
-func TestReadKeepsAConfiguredValueTheServerDrops(t *testing.T) {
-	t.Parallel()
-
-	stored := storedRule(`{"allowedPrinters":{"action":"allowAny"}}`)
-	server := newFakeServer(t, stored)
-
-	got := refresh(t, server, priorState(t, stored, allowAnyWithSaveAsPDF()))
-
-	if n := server.DryRuns.Load(); n != 1 {
-		t.Errorf("dry runs = %d, want one to tell a kept value from drift", n)
-	}
-	if v := testkit.At(t, got, "controls", "allowed_printers", "allow_save_as_pdf"); !v.Equal(tftypes.NewValue(tftypes.Bool, true)) {
-		t.Errorf("allowed_printers.allow_save_as_pdf = %v, want the configured true kept", v)
 	}
 }
 

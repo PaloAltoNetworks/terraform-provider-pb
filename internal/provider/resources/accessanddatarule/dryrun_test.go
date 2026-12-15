@@ -90,8 +90,8 @@ func TestAccAccessAndDataRule_planDryRunTrackingLevel(t *testing.T) {
 }
 
 // Defaults the server accepts but does not store: an inactive clipboard direction, and a false
-// mfa_required. They stay in state as written, so the apply succeeds and the next plan is empty.
-// An import cannot recover the omitted direction, so its verification ignores it.
+// mfa_required. The decode restores both (omitted.go), so the apply succeeds, the next plan is empty
+// and an import recovers them.
 func TestAccAccessAndDataRule_planDryRunConfiguredDefaults(t *testing.T) {
 	name := acctest.RandName()
 	config := configRule(name, `
@@ -120,10 +120,9 @@ func TestAccAccessAndDataRule_planDryRunConfiguredDefaults(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:            address,
-				ImportState:             true,
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"data_controls.clipboard.data_out"},
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

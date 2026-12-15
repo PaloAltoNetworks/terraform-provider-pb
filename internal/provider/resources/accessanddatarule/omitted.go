@@ -3,7 +3,14 @@
 
 package accessanddatarule
 
-import "encoding/json"
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+
+	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
+)
 
 // The API leaves some accepted values out of its responses. Where a missing value can mean only one
 // thing, the decode puts it back so state matches the configuration. Each line goes when its ticket
@@ -123,4 +130,32 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 		}
 	}
 	return nil
+}
+
+// keepOpenInPrismaBrowserWithoutRedirect covers the one gap a decode cannot: for
+// redirectToPrismaBrowser = false the GET drops the whole openInPrismaBrowser block, which is also
+// what it returns when the block is unset. So the configured block is kept, and only when it holds
+// nothing else, so anything more the server drops still fails the apply. TW-<>: the API should
+// return the block as sent.
+func keepOpenInPrismaBrowserWithoutRedirect(ctx context.Context, api *Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) {
+	if api.Access == nil || api.Access.OpenInPrismaBrowser != nil {
+		return
+	}
+	if current.Access.IsNull() || current.Access.IsUnknown() || current.Access.OpenInPrismaBrowser.IsNull() || current.Access.OpenInPrismaBrowser.IsUnknown() {
+		return
+	}
+	configured, d := gen.NewOpenInPrismaBrowserValue(gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx), current.Access.OpenInPrismaBrowser.Attributes())
+	diags.Append(d...)
+	if d.HasError() {
+		return
+	}
+	redirect := configured.RedirectToPrismaBrowser
+	if redirect.IsNull() || redirect.IsUnknown() || redirect.ValueBool() {
+		return
+	}
+	if !configured.AutoRedirectToPrismaBrowser.IsNull() || !configured.CustomDialogText_.IsNull() {
+		return
+	}
+	redirectFalse := false
+	api.Access.OpenInPrismaBrowser = &OpenInPrismaBrowser{RedirectToPrismaBrowser: &redirectFalse}
 }

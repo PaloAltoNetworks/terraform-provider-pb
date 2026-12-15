@@ -178,24 +178,6 @@ func TestModifyPlanDryRunResetsAValueRemovedFromTheConfig(t *testing.T) {
 	}
 }
 
-// A configured value the server drops stays as written. validations.go rejects this configuration
-// before planning; here it stands for any value the server accepts and does not store.
-func TestModifyPlanDryRunKeepsAConfiguredValueTheServerDrops(t *testing.T) {
-	t.Parallel()
-
-	allowSaveAsPDF := true
-	config := configFor(t, &Controls{AllowedPrinters: &AllowedPrintersControl{Action: "allowAny", AllowSaveAsPDF: &allowSaveAsPDF}})
-
-	plan, resp := modifyPlanOnCreate(t, newFakeServer(t, ""), config)
-
-	if resp.Diagnostics.HasError() {
-		t.Fatal(resp.Diagnostics)
-	}
-	if got := testkit.At(t, plan, "controls", "allowed_printers", "allow_save_as_pdf"); !got.Equal(tftypes.NewValue(tftypes.Bool, true)) {
-		t.Errorf("allowed_printers.allow_save_as_pdf = %v, want the configured true", got)
-	}
-}
-
 // A dry run that could not run warns and leaves the plan as Terraform proposed it.
 func TestModifyPlanContinuesWithAWarningWhenTheDryRunCannotRun(t *testing.T) {
 	t.Parallel()

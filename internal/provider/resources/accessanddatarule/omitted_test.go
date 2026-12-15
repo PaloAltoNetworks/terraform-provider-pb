@@ -186,3 +186,53 @@ func TestValidateWebpageFrameText(t *testing.T) {
 		})
 	}
 }
+
+func TestKeepOpenInPrismaBrowserWithoutRedirect(t *testing.T) {
+	t.Parallel()
+	openTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(context.Background())
+	accessTypes := gen.AccessValue{}.AttributeTypes(context.Background())
+
+	redirectFalse := objectWith(t, openTypes, map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false)})
+	redirectFalseWithDialog := objectWith(t, openTypes, map[string]attr.Value{
+		"redirect_to_prisma_browser": types.BoolValue(false),
+		"custom_dialog_text":         knownObject(t, openTypes["custom_dialog_text"]),
+	})
+
+	cases := map[string]struct {
+		configured attr.Value
+		get        string
+		want       *bool
+	}{
+		"configured false, block omitted":       {configured: redirectFalse, get: `{"action": "allow"}`, want: ptrBool(false)},
+		"unset, block omitted":                  {configured: nullOf(t, accessTypes["open_in_prisma_browser"]), get: `{"action": "allow"}`},
+		"configured false, turned on elsewhere": {configured: redirectFalse, get: `{"action": "allow", "openInPrismaBrowser": {"redirectToPrismaBrowser": true}}`, want: ptrBool(true)},
+		"configured with more than false":       {configured: redirectFalseWithDialog, get: `{"action": "allow"}`},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			api := Response{Access: ptrAccess(decode[Access](t, tc.get))}
+			current := gen.AccessAndDataRuleModel{Access: accessWith(t, map[string]attr.Value{"open_in_prisma_browser": tc.configured})}
+			var diags diag.Diagnostics
+			keepOpenInPrismaBrowserWithoutRedirect(context.Background(), &api, current, &diags)
+			if diags.HasError() {
+				t.Fatal(diags)
+			}
+			open := api.Access.OpenInPrismaBrowser
+			if tc.want == nil {
+				if open != nil {
+					t.Fatalf("openInPrismaBrowser = %+v, want none", *open)
+				}
+				return
+			}
+			if open == nil {
+				t.Fatal("openInPrismaBrowser = none, want a block")
+			}
+			wantBool(t, "redirectToPrismaBrowser", open.RedirectToPrismaBrowser, *tc.want)
+		})
+	}
+}
+
+func ptrBool(b bool) *bool { return &b }
+
+func ptrAccess(a Access) *Access { return &a }

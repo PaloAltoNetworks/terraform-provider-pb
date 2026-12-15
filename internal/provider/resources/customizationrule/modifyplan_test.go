@@ -215,24 +215,6 @@ func TestModifyPlanDryRunResetsANestedValueRemovedFromTheConfig(t *testing.T) {
 	}
 }
 
-// A configured value the server drops stays as written. Here it is theme_color.color under userChoice,
-// standing for any value the server accepts and does not store.
-func TestModifyPlanDryRunKeepsAConfiguredValueTheServerDrops(t *testing.T) {
-	t.Parallel()
-
-	color := "#102A43"
-	config := configFor(t, &Controls{ThemeColor: &ColorControl{Mode: "userChoice", Color: &color}})
-
-	plan, resp := modifyPlanOnCreate(t, newFakeServer(t, ""), config)
-
-	if resp.Diagnostics.HasError() {
-		t.Fatal(resp.Diagnostics)
-	}
-	if got := testkit.At(t, plan, "controls", "theme_color", "color"); !got.Equal(tftypes.NewValue(tftypes.String, color)) {
-		t.Errorf("theme_color.color = %v, want the configured %s", got, color)
-	}
-}
-
 // A dry run that could not run warns and leaves the plan as Terraform proposed it.
 func TestModifyPlanContinuesWithAWarningWhenTheDryRunCannotRun(t *testing.T) {
 	t.Parallel()

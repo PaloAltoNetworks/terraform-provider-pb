@@ -77,7 +77,12 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 
-	r.dryRunRule().ReconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	// State is the GET. A configured value the GET does not echo fails the apply here, which is how a server gap surfaces.
+	state := StateFromAPI(ctx, read, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
 func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -98,7 +103,11 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 
-	r.dryRunRule().Refresh(ctx, id, prior, read, req.State, resp)
+	state := StateFromAPI(ctx, read, prior, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
@@ -117,8 +126,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	// The id comes from prior state: it is Computed, so the plan may carry it as
 	// unknown, and an update cannot change it.
 	id := current.Id.ValueString()
-	written, err := r.client.Update(ctx, id, body)
-	if err != nil {
+	if _, err := r.client.Update(ctx, id, body); err != nil {
 		core.Failed(&resp.Diagnostics, "updating", Label, id, err)
 		return
 	}
@@ -129,7 +137,12 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 
-	r.dryRunRule().ReconcileState(ctx, req.Plan.Raw, plan, written, read, &resp.State, &resp.Diagnostics)
+	// State is the GET. A configured value the GET does not echo fails the apply here, which is how a server gap surfaces.
+	state := StateFromAPI(ctx, read, plan, &resp.Diagnostics)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
 func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {

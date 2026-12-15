@@ -25,7 +25,7 @@ func (a API) writer() shared.RuleWriter[Body, Response] {
 }
 
 // Create returns the resolved rule the server stored, in the GET shape, carrying the new id.
-// resource.go still reads the rule back: state comes from the read, checked against this.
+// resource.go uses only the id: state comes from the GET that follows.
 func (a API) Create(ctx context.Context, body Body) (Response, error) {
 	return a.writer().Create(ctx, body)
 }

@@ -12,14 +12,9 @@ import (
 )
 
 // Planning from a server's dry run, without knowing any field. A resource sends its configuration
-// to the dry run, converts the resolved result into its model, and hands the raw values here:
-//   - MergeResolved builds the plan from the resolved value.
-//   - Reconcile builds state after a write, or on refresh, from what the server read back.
-//
-// Both work by path alone. The rule they share: a value the configuration sets is the
-// practitioner's, and it stays as written whenever the server confirms it stores exactly what the
-// dry run predicted for it, even when that is nothing (a default the server omits) or a rewritten
-// form of it.
+// to the dry run, converts the resolved result into its model, and hands the raw value to
+// MergeResolved, which builds the plan from it by path alone. The dry run plans; it never decides
+// state, which is the GET.
 
 // ResolvedRaw converts a model into the raw value of the schema s carries.
 func ResolvedRaw(ctx context.Context, s tfsdk.Plan, model any) (tftypes.Value, diag.Diagnostics) {
@@ -43,7 +38,7 @@ func MarkUnknown(raw tftypes.Value, path *tftypes.AttributePath) (tftypes.Value,
 // A Computed attribute the configuration leaves null takes the resolved value. One whose parent
 // resolved to nothing is planned null, so a configured object the server does not store plans with
 // null children. A configured value is never touched, because Terraform requires the plan to equal
-// it; Reconcile keeps it in state after the apply.
+// it.
 func MergeResolved(ctx context.Context, config tfsdk.Config, plan *tfsdk.Plan, resolved tftypes.Value, diags *diag.Diagnostics) {
 	merged, err := tftypes.Transform(plan.Raw, func(path *tftypes.AttributePath, planned tftypes.Value) (tftypes.Value, error) {
 		if len(path.Steps()) == 0 {
@@ -70,42 +65,6 @@ func MergeResolved(ctx context.Context, config tfsdk.Config, plan *tfsdk.Plan, r
 		return
 	}
 	plan.Raw = merged
-}
-
-// Reconcile decides state from what the server read back.
-//
-// State is read, except at a path where read differs from planned but equals resolved: the server
-// stored exactly what it promised for the planned value, so the planned value stays. That is how a
-// configured default the server omits, or a value it rewrites, survives. Anywhere read differs from
-// both, read wins, which is a real change: drift on refresh, or an inconsistency after an apply that
-// Terraform then reports.
-//
-// After a write, planned is the plan and resolved is the write's response. On refresh, planned is
-// the prior state and resolved is a dry run of the prior state.
-func Reconcile(planned, resolved, read tftypes.Value) (tftypes.Value, error) {
-	return tftypes.Transform(read, func(path *tftypes.AttributePath, current tftypes.Value) (tftypes.Value, error) {
-		if len(path.Steps()) == 0 {
-			return current, nil
-		}
-
-		plannedHere, ok := valueAt(planned, path)
-		if !ok || !plannedHere.IsFullyKnown() || !plannedHere.Type().Equal(current.Type()) {
-			return current, nil
-		}
-		if current.Equal(plannedHere) {
-			return current, nil
-		}
-
-		readHere, ok := valueAt(read, path)
-		if !ok {
-			return current, nil
-		}
-		resolvedHere, ok := valueOrNullAt(resolved, path, current.Type())
-		if !ok || !readHere.Equal(resolvedHere) {
-			return current, nil
-		}
-		return plannedHere, nil
-	})
 }
 
 // isComputedAt reports whether the plan's schema declares the attribute at path as Computed. A path the

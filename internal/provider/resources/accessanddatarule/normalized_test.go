@@ -13,35 +13,11 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
 )
 
-// Values the API accepts but does not return still apply and plan empty; import cannot recover them.
+// Values the API accepts and leaves out of the GET apply, plan empty and import back, because the decode
+// restores them (omitted.go).
 func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
-	tests := map[string]struct {
-		body          string
-		importIgnores []string
-	}{
-		"empty webpage frame text": {
-			body: `
-  access = {
-    action        = "allow"
-    webpage_frame = { color = "#F01370", text = "" }
-  }
-`,
-			importIgnores: []string{"access.webpage_frame.text"},
-		},
-		"open in prisma browser set to false": {
-			body: `
-  access = {
-    action                 = "allow"
-    open_in_prisma_browser = { redirect_to_prisma_browser = false }
-  }
-`,
-			importIgnores: []string{
-				"access.open_in_prisma_browser.%",
-				"access.open_in_prisma_browser.redirect_to_prisma_browser",
-			},
-		},
-		"false tracking flags at off": {
-			body: `
+	tests := map[string]string{
+		"false tracking flags at off": `
   tracking = {
     log_level               = "off"
     should_log_query_params = false
@@ -50,14 +26,7 @@ func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
     evidence_storage        = false
   }
 `,
-			importIgnores: []string{
-				"tracking.should_log_query_params",
-				"tracking.data_snippet",
-				"tracking.evidence_storage",
-			},
-		},
-		"false tracking flags at on": {
-			body: `
+		"false tracking flags at on": `
   tracking = {
     log_level               = "on"
     should_log_query_params = false
@@ -66,13 +35,7 @@ func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
     evidence_storage        = false
   }
 `,
-			importIgnores: []string{
-				"tracking.data_snippet",
-				"tracking.evidence_storage",
-			},
-		},
-		"false tracking flags at enhanced": {
-			body: `
+		"false tracking flags at enhanced": `
   tracking = {
     log_level               = "enhanced"
     should_log_query_params = false
@@ -81,11 +44,86 @@ func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
     evidence_storage        = false
   }
 `,
-			importIgnores: []string{
-				"tracking.should_log_query_params",
-				"tracking.data_snippet",
-				"tracking.evidence_storage",
+	}
+
+	for name, body := range tests {
+		t.Run(name, func(t *testing.T) {
+			resource.Test(t, resource.TestCase{
+				PreCheck:                 func() { acctest.PreCheck(t) },
+				ProtoV6ProviderFactories: acctest.ProviderFactories,
+				CheckDestroy:             checkDestroy(t),
+				Steps: []resource.TestStep{
+					{
+						Config: configRule(acctest.RandName(), body),
+						ConfigPlanChecks: resource.ConfigPlanChecks{
+							PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+						},
+					},
+					{
+						ResourceName:      address,
+						ImportState:       true,
+						ImportStateVerify: true,
+					},
+				},
+			})
+		})
+	}
+}
+
+// redirect_to_prisma_browser = false makes the GET drop the whole block. The configured block is kept
+// in state (omitted.go), so the apply succeeds and the next plan is empty. An import, with no
+// configuration to keep, reads no block, which on the server means the same.
+func TestAccAccessAndDataRule_openInPrismaBrowserWithoutRedirect(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(acctest.RandName(), `
+  access = {
+    action                 = "allow"
+    open_in_prisma_browser = { redirect_to_prisma_browser = false }
+  }
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
+			{
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"access.open_in_prisma_browser.%",
+					"access.open_in_prisma_browser.redirect_to_prisma_browser",
+				},
+			},
+		},
+	})
+}
+
+// Values the API accepts and then drops in a way no decode can undo are rejected before planning.
+func TestAccAccessAndDataRule_planRejectsWhatTheServerDrops(t *testing.T) {
+	tests := map[string]struct {
+		body    string
+		message string
+	}{
+		"empty webpage frame text": {
+			body: `
+  access = {
+    action        = "allow"
+    webpage_frame = { color = "#F01370", text = "" }
+  }
+`,
+			message: `Empty webpage frame text`,
+		},
+		"empty description": {
+			body: `
+  description = ""
+  access      = { action = "allow" }
+`,
+			message: `description`,
 		},
 	}
 
@@ -97,16 +135,9 @@ func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
 				CheckDestroy:             checkDestroy(t),
 				Steps: []resource.TestStep{
 					{
-						Config: configRule(acctest.RandName(), tt.body),
-						ConfigPlanChecks: resource.ConfigPlanChecks{
-							PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
-						},
-					},
-					{
-						ResourceName:            address,
-						ImportState:             true,
-						ImportStateVerify:       true,
-						ImportStateVerifyIgnore: tt.importIgnores,
+						Config:      configRule(acctest.RandName(), tt.body),
+						PlanOnly:    true,
+						ExpectError: regexp.MustCompile(tt.message),
 					},
 				},
 			})
