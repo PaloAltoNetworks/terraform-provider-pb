@@ -144,7 +144,7 @@ func TestAccAccessAndDataRule_planDryRunPrelogin(t *testing.T) {
 `),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectKnownValue(address, tfjsonpath.New("access").AtMapKey("mfa_required"), knownvalue.Null()),
+						plancheck.ExpectKnownValue(address, tfjsonpath.New("access").AtMapKey("mfa_required"), knownvalue.Bool(false)),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},

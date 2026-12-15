@@ -112,7 +112,8 @@ func (t *Tracking) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// A pre-login rule rejects these even as false, so a restored false must not reach the plan.
+// A pre-login rule rejects dataSnippet and evidenceStorage even as false, so a restored false must not
+// reach the plan.
 func (r *Response) UnmarshalJSON(data []byte) error {
 	type plain Response
 	var v plain
@@ -120,19 +121,14 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*r = Response(v)
-	if r.AuthenticationState != nil && *r.AuthenticationState == "unauthenticated" {
-		if r.Tracking != nil {
-			r.Tracking.DataSnippet = nil
-			r.Tracking.EvidenceStorage = nil
-		}
-		if r.Access != nil {
-			r.Access.MfaRequired = nil
-		}
+	if r.AuthenticationState != nil && *r.AuthenticationState == "unauthenticated" && r.Tracking != nil {
+		r.Tracking.DataSnippet = nil
+		r.Tracking.EvidenceStorage = nil
 	}
 	return nil
 }
 
-// keepOpenInPrismaBrowserWithoutRedirect covers the one gap a decode cannot: for
+// keepOpenInPrismaBrowserWithoutRedirect covers a gap a decode cannot: for
 // redirectToPrismaBrowser = false the GET drops the whole openInPrismaBrowser block, which is also
 // what it returns when the block is unset. So the configured block is kept, and only when it holds
 // nothing else, so anything more the server drops still fails the apply. TW-<>: the API should
@@ -158,4 +154,60 @@ func keepOpenInPrismaBrowserWithoutRedirect(ctx context.Context, api *Response, 
 	}
 	redirectFalse := false
 	api.Access.OpenInPrismaBrowser = &OpenInPrismaBrowser{RedirectToPrismaBrowser: &redirectFalse}
+}
+
+// keepBeforeFileActionWithoutPrompt is the same gap for beforeDownload and beforeUpload: when
+// {mfaRequired: false} is all the block holds, the GET drops the block. TW-61016.
+func keepBeforeFileActionWithoutPrompt(ctx context.Context, api *Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) {
+	if api.DataControls == nil || api.DataControls.FileProtection == nil {
+		return
+	}
+	if current.DataControls.IsNull() || current.DataControls.IsUnknown() || current.DataControls.FileProtection.IsNull() || current.DataControls.FileProtection.IsUnknown() {
+		return
+	}
+	protection, d := gen.NewFileProtectionValue(gen.FileProtectionValue{}.AttributeTypes(ctx), current.DataControls.FileProtection.Attributes())
+	diags.Append(d...)
+	if d.HasError() {
+		return
+	}
+
+	download := api.DataControls.FileProtection.FileDownload
+	if download != nil && download.BeforeDownload == nil && !protection.FileDownload.IsNull() && !protection.FileDownload.IsUnknown() {
+		configuredDownload, d := gen.NewFileDownloadValue(gen.FileDownloadValue{}.AttributeTypes(ctx), protection.FileDownload.Attributes())
+		diags.Append(d...)
+		if d.HasError() {
+			return
+		}
+		if !configuredDownload.BeforeDownload.IsNull() && !configuredDownload.BeforeDownload.IsUnknown() {
+			before, d := gen.NewBeforeDownloadValue(gen.BeforeDownloadValue{}.AttributeTypes(ctx), configuredDownload.BeforeDownload.Attributes())
+			diags.Append(d...)
+			if d.HasError() {
+				return
+			}
+			if !before.MfaRequired.IsNull() && !before.MfaRequired.IsUnknown() && !before.MfaRequired.ValueBool() && before.UserPrompt___.IsNull() {
+				mfaRequired := false
+				download.BeforeDownload = &BeforeFileAction{MfaRequired: &mfaRequired}
+			}
+		}
+	}
+
+	upload := api.DataControls.FileProtection.FileUpload
+	if upload != nil && upload.BeforeUpload == nil && !protection.FileUpload.IsNull() && !protection.FileUpload.IsUnknown() {
+		configuredUpload, d := gen.NewFileUploadValue(gen.FileUploadValue{}.AttributeTypes(ctx), protection.FileUpload.Attributes())
+		diags.Append(d...)
+		if d.HasError() {
+			return
+		}
+		if !configuredUpload.BeforeUpload.IsNull() && !configuredUpload.BeforeUpload.IsUnknown() {
+			before, d := gen.NewBeforeUploadValue(gen.BeforeUploadValue{}.AttributeTypes(ctx), configuredUpload.BeforeUpload.Attributes())
+			diags.Append(d...)
+			if d.HasError() {
+				return
+			}
+			if !before.MfaRequired.IsNull() && !before.MfaRequired.IsUnknown() && !before.MfaRequired.ValueBool() && before.UserPrompt____.IsNull() {
+				mfaRequired := false
+				upload.BeforeUpload = &BeforeFileAction{MfaRequired: &mfaRequired}
+			}
+		}
+	}
 }

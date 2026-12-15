@@ -103,6 +103,69 @@ func TestAccAccessAndDataRule_openInPrismaBrowserWithoutRedirect(t *testing.T) {
 	})
 }
 
+// before_download = { mfa_required = false } makes the GET drop the whole block. The configured block
+// is kept in state (omitted.go), so the apply succeeds and the next plan is empty. An import reads no
+// block, which on the server means the same.
+func TestAccAccessAndDataRule_beforeDownloadWithOnlyMfaRequiredFalse(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(acctest.RandName(), `
+  data_controls = {
+    file_protection = {
+      file_download = {
+        action          = "allow"
+        before_download = { mfa_required = false }
+      }
+    }
+  }
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"data_controls.file_protection.file_download.before_download.%",
+					"data_controls.file_protection.file_download.before_download.mfa_required",
+				},
+			},
+		},
+	})
+}
+
+// A pre-login rule accepts access.mfa_required = false and leaves it out of the GET; the decode restores
+// it, so the apply succeeds, the next plan is empty and an import recovers it.
+func TestAccAccessAndDataRule_preloginMfaRequiredFalse(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configRule(acctest.RandName(), `
+  authentication_state = "unauthenticated"
+  access               = { action = "allow", mfa_required = false }
+`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 // Values the API accepts and then drops in a way no decode can undo are rejected before planning.
 func TestAccAccessAndDataRule_planRejectsWhatTheServerDrops(t *testing.T) {
 	tests := map[string]struct {

@@ -72,10 +72,10 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 					check("data_controls.camera.action", knownvalue.StringExact("block")),
 					// Unconfigured: the API fills every dimension with "any".
 					check("scope", emptyScope()),
-					// Never configured. The API returns mfaRequired only when
-					// true, and the dry run says so, so the plan and state are null.
+					// Never configured. The API returns mfaRequired only when true, and the
+					// decode reads its absence as false (omitted.go), in the dry run and the GET alike.
 					check("data_controls.file_protection.file_download.before_download.mfa_required",
-						knownvalue.Null()),
+						knownvalue.Bool(false)),
 				},
 				// PostApplyPostRefresh, not PostApply: the refresh half is what
 				// catches a Read reporting the server's value differently from
@@ -616,9 +616,9 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 				check("data_controls.webpage_watermarking", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_type_filter", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_size_limit", knownvalue.Null()),
-				// Never configured: absent from the dry run and the read alike.
+				// Never configured: absent from the dry run and the GET alike, which the decode reads as false.
 				check("data_controls.file_protection.file_download.before_download.mfa_required",
-					knownvalue.Null()),
+					knownvalue.Bool(false)),
 				check("data_controls.file_protection.file_download.before_download.user_prompt.mode",
 					knownvalue.StringExact("adminApproval")),
 			),

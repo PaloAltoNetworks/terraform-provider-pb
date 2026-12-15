@@ -71,10 +71,11 @@ func (r *Response) resolveAllowManualConnection() {
 }
 
 // reducePreloginAccess covers "Pre-login access is not reduced". GET reports only the action of a
-// pre-login rule, while the response renders the full access section.
+// pre-login rule, while the response renders the full access section. mfaRequired stays: the GET
+// omits it too, and the decode restores it there (omitted.go).
 func (r *Response) reducePreloginAccess() {
 	if r.Access == nil || r.AuthenticationState == nil || *r.AuthenticationState != "unauthenticated" {
 		return
 	}
-	r.Access = &Access{Action: r.Access.Action}
+	r.Access = &Access{Action: r.Access.Action, MfaRequired: r.Access.MfaRequired}
 }
