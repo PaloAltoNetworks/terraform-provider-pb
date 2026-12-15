@@ -395,14 +395,14 @@ func TestReadThenWriteNewAttributes(t *testing.T) {
 	      "apps": {"zoom": {"domains": ["corp.zoom.us"]}}
 	    }
 	  },
-	  "access": {"action": "allow"},
+	  "access": {"action": "allow", "mfaRequired": false},
 	  "dataControls": {
 	    "webUserInteraction": {"action": "enable", "selectors": [{"name": "pay", "selector": "#pay", "action": "mask"}]},
 	    "customHttpHeader": {"mode": "custom", "customHeaderName": "X-Corp", "customHeaderValue": "1"},
 	    "userAgent": {"mode": "custom", "additionalComponent": "Corp/1.0"}
 	  },
 	  "dlp": {"profileId": "11995009", "detectionConfidence": "strict"},
-	  "tracking": {"logLevel": "off"}
+	  "tracking": {"logLevel": "off", "shouldLogQueryParams": false, "dataSnippet": false, "evidenceStorage": false}
 	}`)
 }
 
@@ -452,7 +452,7 @@ func TestReadThenWriteDecemberAttributes(t *testing.T) {
 	    "locations": {"isAny": false}
 	  },
 	  "applications": {"saas": {"accessMode": "any"}},
-	  "access": {"action": "redirect", "enforceRedirect": {"url": "https://example.com/go", "redirectMode": "notifyAndRedirect", "autoRedirect": true}},
+	  "access": {"action": "redirect", "enforceRedirect": {"url": "https://example.com/go", "redirectMode": "notifyAndRedirect", "autoRedirect": true}, "mfaRequired": false},
 	  "dataControls": {
 	    "livePageScanning": {"action": "enable", "clipboardProtection": {"active": false}},
 	    "promptInjectionProtection": {"action": "enable", "securityProfileName": "airs-default", "blockOnScanError": true},
@@ -461,6 +461,6 @@ func TestReadThenWriteDecemberAttributes(t *testing.T) {
 	      "fileUpload": {"action": "block", "applyOn": "specific", "fileMipLabelFilter": {"operator": "notIn", "labels": ["Public"]}}
 	    }
 	  },
-	  "tracking": {"logLevel": "off"}
+	  "tracking": {"logLevel": "off", "shouldLogQueryParams": false, "dataSnippet": false, "evidenceStorage": false}
 	}`)
 }

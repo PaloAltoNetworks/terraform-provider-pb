@@ -138,12 +138,9 @@ func TestOptionalOverrides(t *testing.T) {
 		"data_controls.web_user_interaction.selectors.name",
 		"data_controls.web_user_interaction.selectors.selector",
 
-		"login_controls.form_login.account_protection",
 		"login_controls.form_login.custom_dialog_text",
 		"login_controls.form_login.custom_dialog_text.description",
 		"login_controls.form_login.domains",
-		"login_controls.form_login.mfa_required",
-		"login_controls.form_login.shared_account_protection",
 		"login_controls.form_login.user_prompt",
 		"login_controls.form_login.user_prompt.duration_minutes",
 
@@ -156,14 +153,12 @@ func TestOptionalOverrides(t *testing.T) {
 		"login_controls.passkey_login.custom_dialog_text",
 		"login_controls.passkey_login.custom_dialog_text.description",
 		"login_controls.passkey_login.custom_dialog_text.external_link",
-		"login_controls.passkey_login.mfa_required",
 		"login_controls.passkey_login.user_prompt",
 		"login_controls.passkey_login.user_prompt.duration_minutes",
 
 		"login_controls.social_login.custom_dialog_text",
 		"login_controls.social_login.custom_dialog_text.description",
 		"login_controls.social_login.google_allowed_domains",
-		"login_controls.social_login.mfa_required",
 		"login_controls.social_login.providers",
 		"login_controls.social_login.user_prompt",
 		"login_controls.social_login.user_prompt.duration_minutes",
@@ -193,6 +188,12 @@ func TestOptionalOverrides(t *testing.T) {
 		"tracking.evidence_storage",
 		// action=enable with block_on_scan_error omitted reads back false.
 		"data_controls.prompt_injection_protection.block_on_scan_error",
+		// Omitted from the GET when false, which the decode restores (omitted.go): unset decodes to false too.
+		"login_controls.form_login.account_protection",
+		"login_controls.form_login.mfa_required",
+		"login_controls.form_login.shared_account_protection",
+		"login_controls.passkey_login.mfa_required",
+		"login_controls.social_login.mfa_required",
 	}
 	for _, p := range computed {
 		if !testkit.Attribute(t, s, p).IsComputed() {

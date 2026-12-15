@@ -1,0 +1,144 @@
+// Copyright (c) Palo Alto Networks, Inc.
+// SPDX-License-Identifier: MPL-2.0
+
+package accessanddatarule
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+// Each gap is decoded twice: omitted, which is how the GET returns both a configured false and an unset
+// value, and returned true, which is how drift arrives and must survive the decode.
+
+func decode[T any](t *testing.T, body string) T {
+	t.Helper()
+	var v T
+	if err := json.Unmarshal([]byte(body), &v); err != nil {
+		t.Fatalf("decoding %s: %v", body, err)
+	}
+	return v
+}
+
+func wantBool(t *testing.T, name string, got *bool, want bool) {
+	t.Helper()
+	if got == nil {
+		t.Errorf("%s = nil, want %v", name, want)
+		return
+	}
+	if *got != want {
+		t.Errorf("%s = %v, want %v", name, *got, want)
+	}
+}
+
+func TestDecodeAccessMfaRequired(t *testing.T) {
+	t.Parallel()
+
+	omitted := decode[Access](t, `{"action": "allow"}`)
+	wantBool(t, "omitted mfaRequired", omitted.MfaRequired, false)
+
+	drifted := decode[Access](t, `{"action": "allow", "mfaRequired": true}`)
+	wantBool(t, "returned mfaRequired", drifted.MfaRequired, true)
+}
+
+func TestDecodeClipboardDirections(t *testing.T) {
+	t.Parallel()
+
+	omitted := decode[ClipboardControl](t, `{"dataIn": {"active": true, "action": "block"}}`)
+	if omitted.DataOut == nil || omitted.DataOut.Active {
+		t.Errorf("omitted dataOut = %+v, want inactive", omitted.DataOut)
+	}
+	if omitted.DataIn == nil || !omitted.DataIn.Active {
+		t.Errorf("returned dataIn = %+v, want active", omitted.DataIn)
+	}
+
+	omittedIn := decode[ClipboardControl](t, `{"dataOut": {"active": true, "action": "block"}}`)
+	if omittedIn.DataIn == nil || omittedIn.DataIn.Active {
+		t.Errorf("omitted dataIn = %+v, want inactive", omittedIn.DataIn)
+	}
+	if omittedIn.DataOut == nil || !omittedIn.DataOut.Active {
+		t.Errorf("returned dataOut = %+v, want active", omittedIn.DataOut)
+	}
+}
+
+func TestDecodeBeforeFileActionMfaRequired(t *testing.T) {
+	t.Parallel()
+
+	omitted := decode[BeforeFileAction](t, `{}`)
+	wantBool(t, "omitted mfaRequired", omitted.MfaRequired, false)
+
+	drifted := decode[BeforeFileAction](t, `{"mfaRequired": true}`)
+	wantBool(t, "returned mfaRequired", drifted.MfaRequired, true)
+}
+
+func TestDecodeFormLoginBooleans(t *testing.T) {
+	t.Parallel()
+
+	omitted := decode[FormLoginControl](t, `{"action": "block"}`)
+	wantBool(t, "omitted mfaRequired", omitted.MfaRequired, false)
+	wantBool(t, "omitted accountProtection", omitted.AccountProtection, false)
+	wantBool(t, "omitted sharedAccountProtection", omitted.SharedAccountProtection, false)
+
+	drifted := decode[FormLoginControl](t, `{"action": "block", "mfaRequired": true, "accountProtection": true, "sharedAccountProtection": true}`)
+	wantBool(t, "returned mfaRequired", drifted.MfaRequired, true)
+	wantBool(t, "returned accountProtection", drifted.AccountProtection, true)
+	wantBool(t, "returned sharedAccountProtection", drifted.SharedAccountProtection, true)
+}
+
+func TestDecodePasskeyLoginMfaRequired(t *testing.T) {
+	t.Parallel()
+
+	omitted := decode[PasskeyLoginControl](t, `{"action": "block"}`)
+	wantBool(t, "omitted mfaRequired", omitted.MfaRequired, false)
+
+	drifted := decode[PasskeyLoginControl](t, `{"action": "block", "mfaRequired": true}`)
+	wantBool(t, "returned mfaRequired", drifted.MfaRequired, true)
+}
+
+func TestDecodeSocialLoginMfaRequired(t *testing.T) {
+	t.Parallel()
+
+	omitted := decode[SocialLoginControl](t, `{"action": "block"}`)
+	wantBool(t, "omitted mfaRequired", omitted.MfaRequired, false)
+
+	drifted := decode[SocialLoginControl](t, `{"action": "block", "mfaRequired": true}`)
+	wantBool(t, "returned mfaRequired", drifted.MfaRequired, true)
+}
+
+func TestDecodeTrackingFlags(t *testing.T) {
+	t.Parallel()
+
+	for _, level := range []string{"off", "enhanced"} {
+		omitted := decode[Tracking](t, `{"logLevel": "`+level+`"}`)
+		wantBool(t, level+": omitted dataSnippet", omitted.DataSnippet, false)
+		wantBool(t, level+": omitted evidenceStorage", omitted.EvidenceStorage, false)
+		wantBool(t, level+": omitted shouldLogQueryParams", omitted.ShouldLogQueryParams, false)
+
+		drifted := decode[Tracking](t, `{"logLevel": "`+level+`", "dataSnippet": true, "evidenceStorage": true, "shouldLogQueryParams": true}`)
+		wantBool(t, level+": returned dataSnippet", drifted.DataSnippet, true)
+		wantBool(t, level+": returned evidenceStorage", drifted.EvidenceStorage, true)
+		wantBool(t, level+": returned shouldLogQueryParams", drifted.ShouldLogQueryParams, true)
+	}
+
+	// At "on" the server's default is true, so a missing value is not restored as false.
+	on := decode[Tracking](t, `{"logLevel": "on"}`)
+	if on.ShouldLogQueryParams != nil {
+		t.Errorf("on: omitted shouldLogQueryParams = %v, want nil", *on.ShouldLogQueryParams)
+	}
+}
+
+func TestDecodePreLoginRuleLeavesRejectedFlagsOut(t *testing.T) {
+	t.Parallel()
+
+	preLogin := decode[Response](t, `{"authenticationState": "unauthenticated", "access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
+	if preLogin.Access.MfaRequired != nil {
+		t.Errorf("pre-login access.mfaRequired = %v, want nil", *preLogin.Access.MfaRequired)
+	}
+	if preLogin.Tracking.DataSnippet != nil || preLogin.Tracking.EvidenceStorage != nil {
+		t.Errorf("pre-login tracking = %+v, want dataSnippet and evidenceStorage nil", *preLogin.Tracking)
+	}
+
+	standard := decode[Response](t, `{"access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
+	wantBool(t, "standard access.mfaRequired", standard.Access.MfaRequired, false)
+	wantBool(t, "standard tracking.dataSnippet", standard.Tracking.DataSnippet, false)
+}
