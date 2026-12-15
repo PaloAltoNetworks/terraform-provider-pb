@@ -82,30 +82,30 @@ func (r *rateLimiter) isBlocked() bool {
 	return r.blocked
 }
 
-func (r *rateLimiter) onRateLimited(now time.Time, isProbe bool, initialWait, probeInterval, retryAfter time.Duration, hasRetryAfter bool) {
+func (r *rateLimiter) onRateLimited(now time.Time, isProbe bool, initialWait, probeInterval, retryAfter time.Duration, hasRetryAfter bool) (entered bool, wait time.Duration) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
 	if !r.blocked {
-		wait := initialWait
+		wait = initialWait
 		if hasRetryAfter {
 			wait = retryAfter
 		}
 		r.blocked = true
 		r.blockedUntil = now.Add(wait)
 		r.unblocked = make(chan struct{})
-		return
+		return true, wait
 	}
 
 	if isProbe {
 		if hasRetryAfter {
 			r.blockedUntil = now.Add(retryAfter)
-			return
+			return false, retryAfter
 		}
 		if target := now.Add(probeInterval); target.After(r.blockedUntil) {
 			r.blockedUntil = target
 		}
-		return
+		return false, r.blockedUntil.Sub(now)
 	}
 
 	if hasRetryAfter {
@@ -113,6 +113,7 @@ func (r *rateLimiter) onRateLimited(now time.Time, isProbe bool, initialWait, pr
 			r.blockedUntil = target
 		}
 	}
+	return false, r.blockedUntil.Sub(now)
 }
 
 func (r *rateLimiter) onResponse(now time.Time, isProbe bool, h http.Header) {

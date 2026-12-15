@@ -80,7 +80,7 @@ func TestDoProactivePacingExceedingHTTPClientTimeoutSucceeds(t *testing.T) {
 	}
 }
 
-func TestDoRetries429With65sQuietWaitsUntilRecovery(t *testing.T) {
+func TestDoRetries429With60sInitialThen30sProbesUntilRecovery(t *testing.T) {
 	t.Parallel()
 
 	var attempts atomic.Int32
@@ -150,9 +150,16 @@ func TestDoExhausts429MaxRetriesAndReturnsFinalStatusError(t *testing.T) {
 	}
 	gotSleeps := sleeps()
 	wantSleeps := []time.Duration{
-		65 * time.Second,
-		65 * time.Second,
-		65 * time.Second,
+		60 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
+		30 * time.Second,
 	}
 	if len(gotSleeps) != len(wantSleeps) {
 		t.Fatalf("sleeps = %v, want %v", gotSleeps, wantSleeps)
@@ -164,8 +171,8 @@ func TestDoExhausts429MaxRetriesAndReturnsFinalStatusError(t *testing.T) {
 		}
 		total += gotSleeps[i]
 	}
-	if total != 195*time.Second {
-		t.Errorf("total wait = %v, want 195s", total)
+	if total != 330*time.Second {
+		t.Errorf("total wait = %v, want 330s", total)
 	}
 	var se *StatusError
 	if !errors.As(err, &se) {

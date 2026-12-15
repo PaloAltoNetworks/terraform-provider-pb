@@ -282,8 +282,8 @@ func TestDoRespectsRetryAfterDeltaSecondsAndCaps(t *testing.T) {
 		{"429 capped delta", "3600", []time.Duration{defaultMaxRetryAfter}, 0, http.StatusTooManyRequests},
 		{"429 int64 max overflow capped", "9223372036854775807", []time.Duration{defaultMaxRetryAfter}, 0, http.StatusTooManyRequests},
 		{"503 custom cap", "60", []time.Duration{12 * time.Second}, 12 * time.Second, http.StatusServiceUnavailable},
-		{"429 float Retry-After ignored falls back to 65s", "1.0", []time.Duration{defaultRateLimitInitialWait}, 0, http.StatusTooManyRequests},
-		{"429 invalid falls back to 65s", "not-a-date", []time.Duration{defaultRateLimitInitialWait}, 0, http.StatusTooManyRequests},
+		{"429 float Retry-After ignored falls back to initial wait", "1.0", []time.Duration{defaultRateLimitInitialWait}, 0, http.StatusTooManyRequests},
+		{"429 invalid falls back to initial wait", "not-a-date", []time.Duration{defaultRateLimitInitialWait}, 0, http.StatusTooManyRequests},
 		{"503 invalid falls back to backoff", "not-a-date", []time.Duration{defaultInitialBackoff}, 0, http.StatusServiceUnavailable},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

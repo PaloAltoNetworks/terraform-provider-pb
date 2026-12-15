@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-retryablehttp"
+	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
 
 // ErrNotFound is returned by Do when the API responds 404, so a resource's Read
@@ -58,10 +59,10 @@ const (
 	defaultMaxRetries             = 4
 	defaultInitialBackoff         = 500 * time.Millisecond
 	defaultMaxBackoff             = 10 * time.Second
-	defaultMaxRetryAfter          = 195 * time.Second
-	defaultRateLimitInitialWait   = 65 * time.Second
-	defaultRateLimitProbeInterval = 65 * time.Second
-	defaultRateLimitMaxRetries    = 3
+	defaultMaxRetryAfter          = 330 * time.Second
+	defaultRateLimitInitialWait   = 60 * time.Second
+	defaultRateLimitProbeInterval = 30 * time.Second
+	defaultRateLimitMaxRetries    = 10
 )
 
 type Client struct {
@@ -268,7 +269,12 @@ func (a *retryAttempt) handleRateLimit(resp *http.Response) bool {
 		retryAfter, hasRetryAfter := a.client.parseRetryAfter(resp.Header.Get("Retry-After"))
 		initialWait := durationOrDefault(a.client.rateLimitInitialWait, defaultRateLimitInitialWait)
 		probeInterval := durationOrDefault(a.client.rateLimitProbeInterval, defaultRateLimitProbeInterval)
-		a.client.rateLimit.onRateLimited(a.client.nowTime(), a.isProbe, initialWait, probeInterval, retryAfter, hasRetryAfter)
+		if entered, wait := a.client.rateLimit.onRateLimited(a.client.nowTime(), a.isProbe, initialWait, probeInterval, retryAfter, hasRetryAfter); entered {
+			tflog.Warn(a.ctx, "API rate limit reached (HTTP 429); pausing requests for cooldown", map[string]any{
+				"wait":           wait.String(),
+				"probe_interval": probeInterval.String(),
+			})
+		}
 	}
 	if a.rateLimitAttempt < a.maxRateLimitRetries {
 		a.rateLimitAttempt++
