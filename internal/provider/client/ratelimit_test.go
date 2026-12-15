@@ -51,9 +51,9 @@ func TestDoProactivePacingExceedingHTTPClientTimeoutSucceeds(t *testing.T) {
 	var attempts atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		if attempts.Add(1) == 1 {
-			// Limit=400, remaining=0 sets spacing to 2*(65s/400) = 325ms, which exceeds the 50ms HTTP timeout.
+			// Limit=400, remaining=100 (reserve=20, usable=80) yields 65s/80 = 812.5ms, exceeding the 50ms HTTP timeout.
 			w.Header().Set("RateLimit-Limit", "400")
-			w.Header().Set("RateLimit-Remaining", "0")
+			w.Header().Set("RateLimit-Remaining", "100")
 		}
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`{"paced":true}`))
@@ -80,7 +80,7 @@ func TestDoProactivePacingExceedingHTTPClientTimeoutSucceeds(t *testing.T) {
 	}
 }
 
-func TestDoRetries429With60sInitialThen15sProbesUntilRecovery(t *testing.T) {
+func TestDoRetries429With65sQuietWaitsUntilRecovery(t *testing.T) {
 	t.Parallel()
 
 	var attempts atomic.Int32
@@ -89,6 +89,7 @@ func TestDoRetries429With60sInitialThen15sProbesUntilRecovery(t *testing.T) {
 		w.Header().Set("RateLimit-Limit", "600")
 		if n <= 3 {
 			w.Header().Set("RateLimit-Remaining", "0")
+			w.Header().Set("Retry-After", "1.0")
 			w.WriteHeader(http.StatusTooManyRequests)
 			_, _ = w.Write([]byte(`{"_error":"quota exceeded"}`))
 			return
@@ -134,6 +135,7 @@ func TestDoExhausts429MaxRetriesAndReturnsFinalStatusError(t *testing.T) {
 	var attempts atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		n := attempts.Add(1)
+		w.Header().Set("Retry-After", "1.0")
 		w.WriteHeader(http.StatusTooManyRequests)
 		_, _ = fmt.Fprintf(w, "throttled attempt %d", n)
 	}))
@@ -148,12 +150,9 @@ func TestDoExhausts429MaxRetriesAndReturnsFinalStatusError(t *testing.T) {
 	}
 	gotSleeps := sleeps()
 	wantSleeps := []time.Duration{
-		60 * time.Second,
-		15 * time.Second,
-		15 * time.Second,
-		15 * time.Second,
-		15 * time.Second,
-		15 * time.Second,
+		65 * time.Second,
+		65 * time.Second,
+		65 * time.Second,
 	}
 	if len(gotSleeps) != len(wantSleeps) {
 		t.Fatalf("sleeps = %v, want %v", gotSleeps, wantSleeps)
@@ -165,8 +164,8 @@ func TestDoExhausts429MaxRetriesAndReturnsFinalStatusError(t *testing.T) {
 		}
 		total += gotSleeps[i]
 	}
-	if total != 135*time.Second {
-		t.Errorf("total wait = %v, want 135s", total)
+	if total != 195*time.Second {
+		t.Errorf("total wait = %v, want 195s", total)
 	}
 	var se *StatusError
 	if !errors.As(err, &se) {
@@ -338,11 +337,11 @@ func TestDoProbeRecoveryImmediatelyWakesWaitingWorkersAndClearsStaleQuota(t *tes
 		rateLimitProbeInterval: probeInterval,
 	}
 
-	// Seed low remaining quota (13s spacing) before entering cooldown to verify recovery clears stale quota.
+	// Seed low remaining quota before entering cooldown to verify recovery clears stale quota.
 	lowQuota := http.Header{}
 	lowQuota.Set("RateLimit-Limit", "10")
 	lowQuota.Set("RateLimit-Remaining", "0")
-	c.rateLimit.onResponse(time.Now(), lowQuota)
+	c.rateLimit.onResponse(time.Now(), false, lowQuota)
 	c.rateLimit.onRateLimited(time.Now(), false, initialWait, probeInterval, 0, false)
 
 	start := time.Now()
@@ -458,12 +457,12 @@ func TestDoProbe502DoesNotClearShared429Cooldown(t *testing.T) {
 func TestDoProactivePacingFromRateLimitHeaders(t *testing.T) {
 	t.Parallel()
 
-	t.Run("no delay when remaining above 20 percent of limit", func(t *testing.T) {
+	t.Run("no delay when remaining above 50 percent of limit", func(t *testing.T) {
 		t.Parallel()
 
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("RateLimit-Limit", "120")
-			w.Header().Set("RateLimit-Remaining", "25")
+			w.Header().Set("RateLimit-Remaining", "61")
 			w.WriteHeader(http.StatusOK)
 			_, _ = w.Write([]byte(`{}`))
 		}))
@@ -478,14 +477,15 @@ func TestDoProactivePacingFromRateLimitHeaders(t *testing.T) {
 			}
 		}
 		if got := sleeps(); len(got) != 0 {
-			t.Errorf("sleeps = %v, want none when remaining > limit/5", got)
+			t.Errorf("sleeps = %v, want none when remaining > limit/2", got)
 		}
 	})
 
-	t.Run("dynamic spacing derived from non-600 RateLimit-Limit", func(t *testing.T) {
+	t.Run("dynamic spacing stretches across remaining window and resets on new window", func(t *testing.T) {
 		t.Parallel()
 
-		remainingSeq := []string{"24", "10", "0", "100"}
+		// Limit=120 has reserve=6; remaining=60 (usable=54) paces across 65s, remaining=16 (usable=10) stretches, remaining=5 pauses until window end, then remaining=119 resets.
+		remainingSeq := []string{"60", "16", "5", "119", "118"}
 		var idx atomic.Int32
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			i := int(idx.Add(1)) - 1
@@ -499,15 +499,16 @@ func TestDoProactivePacingFromRateLimitHeaders(t *testing.T) {
 		now, sleep, sleeps := newFakeClock(time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC))
 		c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), now: now, sleep: sleep}
 
-		for range 4 {
+		for range len(remainingSeq) {
 			if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
 				t.Fatalf("Do returned error: %v", err)
 			}
 		}
 
-		// With limit=120, base spacing is 65s/120; remaining==0 doubles it to 2*(65s/120).
-		baseSpacing := rateLimitWindow / 120
-		wantSleeps := []time.Duration{baseSpacing, baseSpacing, 2 * baseSpacing}
+		sleep1 := rateLimitWindow / 54
+		sleep2 := (rateLimitWindow - sleep1) / 10
+		sleep3 := rateLimitWindow - sleep1 - sleep2
+		wantSleeps := []time.Duration{sleep1, sleep2, sleep3}
 		gotSleeps := sleeps()
 		if len(gotSleeps) != len(wantSleeps) {
 			t.Fatalf("sleeps = %v, want %v", gotSleeps, wantSleeps)
@@ -516,6 +517,98 @@ func TestDoProactivePacingFromRateLimitHeaders(t *testing.T) {
 			if gotSleeps[i] != wantSleeps[i] {
 				t.Errorf("sleep[%d] = %v, want %v", i, gotSleeps[i], wantSleeps[i])
 			}
+		}
+	})
+
+	t.Run("window rollover pause staggers 10 concurrent workers by base spacing instead of stacking timeLeft", func(t *testing.T) {
+		t.Parallel()
+
+		start := time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC)
+		var rl rateLimiter
+		seed := http.Header{}
+		seed.Set("RateLimit-Limit", "600")
+		seed.Set("RateLimit-Remaining", "599")
+		rl.onResponse(start, false, seed)
+
+		// At t+20s remaining drops to reserve (20), leaving 45s in the 65s window.
+		at20s := start.Add(20 * time.Second)
+		low := http.Header{}
+		low.Set("RateLimit-Limit", "600")
+		low.Set("RateLimit-Remaining", "20")
+		rl.onResponse(at20s, false, low)
+
+		baseSpacing := rateLimitWindow / 600
+		timeLeft := 45 * time.Second
+		for i := range 10 {
+			isProbe, wait, unblocked := rl.acquire(at20s, 65*time.Second)
+			want := timeLeft + time.Duration(i)*baseSpacing
+			if isProbe || unblocked != nil || wait != want {
+				t.Fatalf("worker %d: acquire = (%v, %v, %v), want (false, %v, nil)", i, isProbe, wait, unblocked, want)
+			}
+		}
+
+		// Once worker 1 succeeds at windowEnd with fresh quota, pacing resets immediately.
+		windowEnd := start.Add(rateLimitWindow)
+		fresh := http.Header{}
+		fresh.Set("RateLimit-Limit", "600")
+		fresh.Set("RateLimit-Remaining", "599")
+		rl.onResponse(windowEnd, false, fresh)
+		_, wait, _ := rl.acquire(windowEnd, 65*time.Second)
+		if wait != 0 {
+			t.Errorf("wait after window rollover reset = %v, want 0", wait)
+		}
+	})
+
+	t.Run("window resets by elapsed duration even when remaining stays low", func(t *testing.T) {
+		t.Parallel()
+
+		start := time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC)
+		var rl rateLimiter
+		h := http.Header{}
+		h.Set("RateLimit-Limit", "120")
+		h.Set("RateLimit-Remaining", "16")
+		rl.onResponse(start, false, h)
+
+		// After full window passes, a response starts a fresh 65s window anchored at the new timestamp.
+		later := start.Add(rateLimitWindow)
+		rl.onResponse(later, false, h)
+		_, wait, _ := rl.acquire(later, 65*time.Second)
+		want := rateLimitWindow / 10
+		if wait != want {
+			t.Errorf("wait after elapsed window reset = %v, want %v", wait, want)
+		}
+	})
+
+	t.Run("small limits compute safe reserve and pace cleanly", func(t *testing.T) {
+		t.Parallel()
+
+		for _, tc := range []struct {
+			limit int
+			want  int
+		}{
+			{limit: 5, want: 0},
+			{limit: 9, want: 0},
+			{limit: 10, want: 1},
+			{limit: 120, want: 6},
+			{limit: 600, want: 20},
+			{limit: 2000, want: 20},
+		} {
+			if got := quotaReserve(tc.limit); got != tc.want {
+				t.Errorf("quotaReserve(%d) = %d, want %d", tc.limit, got, tc.want)
+			}
+		}
+
+		start := time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC)
+		var rl rateLimiter
+		h := http.Header{}
+		h.Set("RateLimit-Limit", "6")
+		h.Set("RateLimit-Remaining", "2")
+		rl.onResponse(start, false, h)
+
+		_, wait, _ := rl.acquire(start, 65*time.Second)
+		want := rateLimitWindow / 2
+		if wait != want {
+			t.Errorf("small limit wait = %v, want %v", wait, want)
 		}
 	})
 
@@ -533,12 +626,14 @@ func TestDoProactivePacingFromRateLimitHeaders(t *testing.T) {
 			{"100", "xyz"},
 			{"100", "-1"},
 		}
+		// Limit=130 has reserve=6; remaining=16 leaves usable=10, spacing = 65s/10 = 6.5s.
+		wantWait := rateLimitWindow / 10
 		for _, pair := range badPairs {
 			var rl rateLimiter
 			valid := http.Header{}
 			valid.Set("RateLimit-Limit", "130")
-			valid.Set("RateLimit-Remaining", "10")
-			rl.onResponse(base, valid)
+			valid.Set("RateLimit-Remaining", "16")
+			rl.onResponse(base, false, valid)
 
 			bad := http.Header{}
 			if pair[0] != "" {
@@ -547,34 +642,185 @@ func TestDoProactivePacingFromRateLimitHeaders(t *testing.T) {
 			if pair[1] != "" {
 				bad.Set("RateLimit-Remaining", pair[1])
 			}
-			rl.onResponse(base, bad)
+			rl.onResponse(base, false, bad)
 
-			isProbe, wait, _ := rl.acquire(base, 15*time.Second)
-			if isProbe || wait != 500*time.Millisecond {
-				t.Errorf("after malformed headers %v: acquire = (%v, %v), want (false, 500ms)", pair, isProbe, wait)
+			isProbe, wait, _ := rl.acquire(base, 65*time.Second)
+			if isProbe || wait != wantWait {
+				t.Errorf("after malformed headers %v: acquire = (%v, %v), want (false, %v)", pair, isProbe, wait, wantWait)
 			}
 		}
 	})
 
-	t.Run("concurrent low-remaining pacing spaces slots without overlap", func(t *testing.T) {
+	t.Run("concurrent mid-window pacing spaces slots without overlap and clamps at window end", func(t *testing.T) {
 		t.Parallel()
 
 		start := time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC)
 		var rl rateLimiter
 		h := http.Header{}
 		h.Set("RateLimit-Limit", "130")
-		h.Set("RateLimit-Remaining", "10")
-		rl.onResponse(start, h)
+		h.Set("RateLimit-Remaining", "16")
+		rl.onResponse(start, false, h)
 
-		// Spacing is 65s/130 = 500ms; two back-to-back acquires at start get 500ms and 1s.
-		_, w1, _ := rl.acquire(start, 15*time.Second)
-		_, w2, _ := rl.acquire(start, 15*time.Second)
-		if w1 != 500*time.Millisecond || w2 != time.Second {
-			t.Errorf("waits = (%v, %v), want (500ms, 1s)", w1, w2)
+		// Limit=130 (reserve=6), remaining=16 (usable=10): spacing = 65s/10 = 6.5s.
+		spacing := rateLimitWindow / 10
+		_, w1, _ := rl.acquire(start, 65*time.Second)
+		_, w2, _ := rl.acquire(start, 65*time.Second)
+		if w1 != spacing || w2 != 2*spacing {
+			t.Errorf("waits = (%v, %v), want (%v, %v)", w1, w2, spacing, 2*spacing)
 		}
-		_, w3, _ := rl.acquire(start.Add(5*time.Second), 15*time.Second)
+
+		// Once slots reach windowEnd, a late caller after windowEnd falls back to baseSpacing without stacking.
+		afterWindow := start.Add(rateLimitWindow + time.Second)
+		_, w3, _ := rl.acquire(afterWindow, 65*time.Second)
 		if w3 != 0 {
-			t.Errorf("wait after slot passed = %v, want 0", w3)
+			t.Errorf("wait after window passed = %v, want 0", w3)
+		}
+		_, w4, _ := rl.acquire(afterWindow, 65*time.Second)
+		if wantBase := rateLimitWindow / 130; w4 != wantBase {
+			t.Errorf("follow-up wait after window passed = %v, want %v", w4, wantBase)
+		}
+	})
+
+	t.Run("mid-window spacing never drops below baseSpacing near window end", func(t *testing.T) {
+		t.Parallel()
+
+		start := time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC)
+		var rl rateLimiter
+		seed := http.Header{}
+		seed.Set("RateLimit-Limit", "130")
+		seed.Set("RateLimit-Remaining", "100")
+		rl.onResponse(start, false, seed)
+
+		// 1s before windowEnd with usable=50: timeLeft/usable = 20ms < baseSpacing (500ms), so baseSpacing applies and clamps at windowEnd.
+		nearEnd := start.Add(rateLimitWindow - time.Second)
+		low := http.Header{}
+		low.Set("RateLimit-Limit", "130")
+		low.Set("RateLimit-Remaining", "56")
+		rl.onResponse(nearEnd, false, low)
+
+		baseSpacing := rateLimitWindow / 130
+		_, w1, _ := rl.acquire(nearEnd, 65*time.Second)
+		_, w2, _ := rl.acquire(nearEnd, 65*time.Second)
+		if w1 != baseSpacing || w2 != time.Second {
+			t.Errorf("near-end waits = (%v, %v), want (%v, 1s)", w1, w2, baseSpacing)
+		}
+	})
+}
+
+func TestRateLimiterStaleInFlight200DoesNotClearBlock(t *testing.T) {
+	t.Parallel()
+
+	start := time.Date(2026, 4, 15, 12, 0, 0, 0, time.UTC)
+
+	t.Run("non-probe 200 with remaining 0 leaves block active", func(t *testing.T) {
+		t.Parallel()
+
+		var rl rateLimiter
+		rl.onRateLimited(start, false, 65*time.Second, 65*time.Second, 0, false)
+		_, _, unblocked := rl.acquire(start, 65*time.Second)
+
+		zeroRem := http.Header{}
+		zeroRem.Set("RateLimit-Limit", "600")
+		zeroRem.Set("RateLimit-Remaining", "0")
+		rl.onResponse(start.Add(time.Second), false, zeroRem)
+
+		if !rl.isBlocked() {
+			t.Fatal("stale in-flight 200 with remaining=0 must not clear block")
+		}
+		select {
+		case <-unblocked:
+			t.Fatal("unblocked channel must stay open after stale in-flight 200 with remaining=0")
+		default:
+		}
+	})
+
+	t.Run("non-probe 200 without quota headers leaves block active", func(t *testing.T) {
+		t.Parallel()
+
+		var rl rateLimiter
+		rl.onRateLimited(start, false, 65*time.Second, 65*time.Second, 0, false)
+		rl.onResponse(start.Add(time.Second), false, http.Header{})
+
+		if !rl.isBlocked() {
+			t.Fatal("stale in-flight 200 without quota headers must not clear block")
+		}
+	})
+
+	t.Run("probe 200 with remaining 0 leaves block active", func(t *testing.T) {
+		t.Parallel()
+
+		var rl rateLimiter
+		rl.onRateLimited(start, false, 65*time.Second, 65*time.Second, 0, false)
+		zeroRem := http.Header{}
+		zeroRem.Set("RateLimit-Limit", "600")
+		zeroRem.Set("RateLimit-Remaining", "0")
+		rl.onResponse(start.Add(65*time.Second), true, zeroRem)
+
+		if !rl.isBlocked() {
+			t.Fatal("probe 200 with remaining=0 must not clear block")
+		}
+	})
+
+	t.Run("probe 200 with remaining > 0 clears block and wakes waiters", func(t *testing.T) {
+		t.Parallel()
+
+		var rl rateLimiter
+		rl.onRateLimited(start, false, 65*time.Second, 65*time.Second, 0, false)
+		_, _, unblocked := rl.acquire(start, 65*time.Second)
+
+		fresh := http.Header{}
+		fresh.Set("RateLimit-Limit", "600")
+		fresh.Set("RateLimit-Remaining", "599")
+		rl.onResponse(start.Add(65*time.Second), true, fresh)
+
+		if rl.isBlocked() {
+			t.Fatal("probe 200 with remaining > 0 must clear block")
+		}
+		select {
+		case <-unblocked:
+		default:
+			t.Fatal("unblocked channel must close when probe 200 recovers with remaining > 0")
+		}
+	})
+
+	t.Run("probe 200 without quota headers clears block and wakes waiters", func(t *testing.T) {
+		t.Parallel()
+
+		var rl rateLimiter
+		rl.onRateLimited(start, false, 65*time.Second, 65*time.Second, 0, false)
+		_, _, unblocked := rl.acquire(start, 65*time.Second)
+
+		rl.onResponse(start.Add(65*time.Second), true, http.Header{})
+
+		if rl.isBlocked() {
+			t.Fatal("probe 200 without quota headers must clear block")
+		}
+		select {
+		case <-unblocked:
+		default:
+			t.Fatal("unblocked channel must close when probe 200 succeeds without quota headers")
+		}
+	})
+
+	t.Run("non-probe 200 with remaining > 0 clears block", func(t *testing.T) {
+		t.Parallel()
+
+		var rl rateLimiter
+		rl.onRateLimited(start, false, 65*time.Second, 65*time.Second, 0, false)
+		_, _, unblocked := rl.acquire(start, 65*time.Second)
+
+		fresh := http.Header{}
+		fresh.Set("RateLimit-Limit", "600")
+		fresh.Set("RateLimit-Remaining", "599")
+		rl.onResponse(start.Add(time.Second), false, fresh)
+
+		if rl.isBlocked() {
+			t.Fatal("non-probe 200 with remaining > 0 must clear block")
+		}
+		select {
+		case <-unblocked:
+		default:
+			t.Fatal("unblocked channel must close when non-probe 200 reports remaining > 0")
 		}
 	})
 }
@@ -709,11 +955,11 @@ func TestBeforeRequestPacedWaiterReChecksBlockAfterConcurrent429(t *testing.T) {
 		},
 	}
 
-	// Seed low-remaining quota so the first acquire returns a 500ms pacing wait with unblocked == nil.
+	// Seed low-remaining quota so the first acquire returns a 6.5s pacing wait (65s/(16-6)) with unblocked == nil.
 	lowQuota := http.Header{}
 	lowQuota.Set("RateLimit-Limit", "130")
-	lowQuota.Set("RateLimit-Remaining", "10")
-	c.rateLimit.onResponse(start, lowQuota)
+	lowQuota.Set("RateLimit-Remaining", "16")
+	c.rateLimit.onResponse(start, false, lowQuota)
 
 	c.sleep = func(_ context.Context, d time.Duration) error {
 		mu.Lock()
@@ -724,7 +970,7 @@ func TestBeforeRequestPacedWaiterReChecksBlockAfterConcurrent429(t *testing.T) {
 		mu.Unlock()
 		// Simulate a concurrent worker hitting 429 while this goroutine waited for its pacing slot.
 		if firstSleep {
-			c.rateLimit.onRateLimited(now, false, 60*time.Second, 15*time.Second, 0, false)
+			c.rateLimit.onRateLimited(now, false, 65*time.Second, 65*time.Second, 0, false)
 		}
 		return nil
 	}
@@ -736,7 +982,7 @@ func TestBeforeRequestPacedWaiterReChecksBlockAfterConcurrent429(t *testing.T) {
 	if !isProbe {
 		t.Errorf("isProbe = false, want true after waiting out concurrent 429 cooldown")
 	}
-	wantSleeps := []time.Duration{500 * time.Millisecond, 60 * time.Second}
+	wantSleeps := []time.Duration{rateLimitWindow / 10, 65 * time.Second}
 	if len(sleeps) != len(wantSleeps) || sleeps[0] != wantSleeps[0] || sleeps[1] != wantSleeps[1] {
 		t.Fatalf("sleeps = %v, want %v", sleeps, wantSleeps)
 	}

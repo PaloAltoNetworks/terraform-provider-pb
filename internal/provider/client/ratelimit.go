@@ -13,16 +13,20 @@ import (
 
 const (
 	rateLimitWindow        = 65 * time.Second
-	pacingThresholdDivisor = 5
+	pacingThresholdDivisor = 2
+	reserveDivisor         = 20
+	maxQuotaReserve        = 20
+	minSmallReserveLimit   = 10
 )
 
-// rateLimiter coordinates client-wide 429 cooldowns, single-probe recovery, and proactive pacing across goroutines.
+// rateLimiter coordinates client-wide 429 cooldowns, single-probe recovery, and window-aware proactive pacing across goroutines.
 type rateLimiter struct {
 	mu           sync.Mutex
 	blocked      bool
 	blockedUntil time.Time
 	unblocked    chan struct{}
 	nextSlot     time.Time
+	windowStart  time.Time
 	limit        int
 	remaining    int
 	hasQuota     bool
@@ -33,24 +37,43 @@ func (r *rateLimiter) acquire(now time.Time, probeInterval time.Duration) (isPro
 	defer r.mu.Unlock()
 
 	if r.blocked {
-		if now.Before(r.blockedUntil) {
-			return false, r.blockedUntil.Sub(now), r.unblocked
-		}
-		// Claim the next probe slot so only one goroutine probes per probeInterval.
-		r.blockedUntil = now.Add(probeInterval)
-		return true, 0, nil
+		return r.acquireBlockedLocked(now, probeInterval)
 	}
+	return false, r.acquirePacedLocked(now), nil
+}
 
-	spacing := r.pacingDelayLocked()
-	if spacing <= 0 {
-		return false, 0, nil
+func (r *rateLimiter) acquireBlockedLocked(now time.Time, probeInterval time.Duration) (bool, time.Duration, <-chan struct{}) {
+	if now.Before(r.blockedUntil) {
+		return false, r.blockedUntil.Sub(now), r.unblocked
 	}
-	slot := r.nextSlot
-	if slot.Before(now) {
-		slot = now
+	// Claim the next probe slot so only one goroutine probes per probeInterval.
+	r.blockedUntil = now.Add(probeInterval)
+	return true, 0, nil
+}
+
+func (r *rateLimiter) acquirePacedLocked(now time.Time) time.Duration {
+	if !r.shouldPaceLocked() {
+		return 0
 	}
-	r.nextSlot = slot.Add(spacing)
-	return false, slot.Sub(now), nil
+	baseSpacing := rateLimitWindow / time.Duration(r.limit)
+	windowEnd := r.windowStart.Add(rateLimitWindow)
+	if r.remaining <= quotaReserve(r.limit) {
+		return r.scheduleSlotLocked(now, maxTime(now, windowEnd), baseSpacing, time.Time{})
+	}
+	if !maxTime(r.nextSlot, now).Before(windowEnd) {
+		return r.scheduleSlotLocked(now, now, baseSpacing, time.Time{})
+	}
+	return r.scheduleSlotLocked(now, now, r.midWindowSpacingLocked(now, windowEnd, baseSpacing), windowEnd)
+}
+
+func (r *rateLimiter) scheduleSlotLocked(now, earliest time.Time, step time.Duration, capNext time.Time) time.Duration {
+	slot := maxTime(r.nextSlot, earliest)
+	next := slot.Add(step)
+	if !capNext.IsZero() && next.After(capNext) {
+		next = capNext
+	}
+	r.nextSlot = next
+	return slot.Sub(now)
 }
 
 func (r *rateLimiter) isBlocked() bool {
@@ -92,52 +115,102 @@ func (r *rateLimiter) onRateLimited(now time.Time, isProbe bool, initialWait, pr
 	}
 }
 
-func (r *rateLimiter) onResponse(now time.Time, h http.Header) {
+func (r *rateLimiter) onResponse(now time.Time, isProbe bool, h http.Header) {
 	limit, remaining, hasQuota := parseRateLimitHeaders(h)
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
 	if r.blocked {
-		r.blocked = false
-		r.blockedUntil = time.Time{}
-		r.hasQuota = false
-		r.nextSlot = time.Time{}
-		if r.unblocked != nil {
-			close(r.unblocked)
-			r.unblocked = nil
+		if !shouldUnblock(isProbe, hasQuota, remaining) {
+			return
 		}
+		r.clearBlockLocked()
 	}
 
 	if !hasQuota {
 		return
 	}
 
+	if r.isNewWindowLocked(now, remaining) {
+		r.windowStart = now
+		r.nextSlot = time.Time{}
+	}
 	r.limit = limit
 	r.remaining = remaining
 	r.hasQuota = true
-	spacing := r.pacingDelayLocked()
-	if spacing <= 0 {
+	r.updateNextSlotLocked(now)
+}
+
+func shouldUnblock(isProbe, hasQuota bool, remaining int) bool {
+	if hasQuota {
+		return remaining > 0
+	}
+	return isProbe
+}
+
+func (r *rateLimiter) clearBlockLocked() {
+	r.blocked = false
+	r.blockedUntil = time.Time{}
+	r.hasQuota = false
+	r.windowStart = time.Time{}
+	r.nextSlot = time.Time{}
+	if r.unblocked != nil {
+		close(r.unblocked)
+		r.unblocked = nil
+	}
+}
+
+func (r *rateLimiter) isNewWindowLocked(now time.Time, remaining int) bool {
+	if r.windowStart.IsZero() {
+		return true
+	}
+	if r.hasQuota && remaining > r.remaining {
+		return true
+	}
+	return now.Sub(r.windowStart) >= rateLimitWindow
+}
+
+func (r *rateLimiter) updateNextSlotLocked(now time.Time) {
+	if !r.shouldPaceLocked() {
 		r.nextSlot = time.Time{}
 		return
 	}
-	if next := now.Add(spacing); next.After(r.nextSlot) {
+	if r.remaining <= quotaReserve(r.limit) {
+		return
+	}
+	windowEnd := r.windowStart.Add(rateLimitWindow)
+	baseSpacing := rateLimitWindow / time.Duration(r.limit)
+	next := now.Add(r.midWindowSpacingLocked(now, windowEnd, baseSpacing))
+	if next.After(windowEnd) {
+		next = windowEnd
+	}
+	if next.After(r.nextSlot) {
 		r.nextSlot = next
 	}
 }
 
-func (r *rateLimiter) pacingDelayLocked() time.Duration {
-	if !r.hasQuota || r.limit <= 0 {
+func (r *rateLimiter) shouldPaceLocked() bool {
+	return r.hasQuota && r.limit > 0 && r.remaining <= r.limit/pacingThresholdDivisor
+}
+
+func (r *rateLimiter) midWindowSpacingLocked(now, windowEnd time.Time, baseSpacing time.Duration) time.Duration {
+	usable := r.remaining - quotaReserve(r.limit)
+	return max(windowEnd.Sub(now)/time.Duration(usable), baseSpacing)
+}
+
+func quotaReserve(limit int) int {
+	if limit < minSmallReserveLimit {
 		return 0
 	}
-	if r.remaining > r.limit/pacingThresholdDivisor {
-		return 0
+	return min(max(limit/reserveDivisor, 1), maxQuotaReserve)
+}
+
+func maxTime(a, b time.Time) time.Time {
+	if a.After(b) {
+		return a
 	}
-	spacing := rateLimitWindow / time.Duration(r.limit)
-	if r.remaining == 0 {
-		spacing *= 2
-	}
-	return spacing
+	return b
 }
 
 func parseRateLimitHeaders(h http.Header) (limit, remaining int, ok bool) {

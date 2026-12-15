@@ -58,10 +58,10 @@ const (
 	defaultMaxRetries             = 4
 	defaultInitialBackoff         = 500 * time.Millisecond
 	defaultMaxBackoff             = 10 * time.Second
-	defaultMaxRetryAfter          = 135 * time.Second
-	defaultRateLimitInitialWait   = 60 * time.Second
-	defaultRateLimitProbeInterval = 15 * time.Second
-	defaultRateLimitMaxRetries    = 6
+	defaultMaxRetryAfter          = 195 * time.Second
+	defaultRateLimitInitialWait   = 65 * time.Second
+	defaultRateLimitProbeInterval = 65 * time.Second
+	defaultRateLimitMaxRetries    = 3
 )
 
 type Client struct {
@@ -259,7 +259,7 @@ func (a *retryAttempt) checkRetry(ctx context.Context, resp *http.Response, err 
 		}
 		return false, nil
 	}
-	a.client.rateLimit.onResponse(a.client.nowTime(), resp.Header)
+	a.client.rateLimit.onResponse(a.client.nowTime(), a.isProbe, resp.Header)
 	return false, nil
 }
 
