@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
@@ -78,10 +77,5 @@ func New(t *testing.T, stored string, resolve ResolveFunc) *Server {
 
 // APIClient is a provider client for the server.
 func (f *Server) APIClient() *client.Client {
-	c := client.New(f.URL, "token")
-	c.InitialBackoff = time.Nanosecond
-	c.MaxBackoff = time.Nanosecond
-	c.RateLimitInitialWait = time.Nanosecond
-	c.RateLimitProbeInterval = time.Nanosecond
-	return c
+	return client.New(f.URL, "token").WithFastRetriesForTest()
 }
