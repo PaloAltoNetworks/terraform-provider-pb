@@ -1,0 +1,21 @@
+.changes/v0.1.0.md
+  s_4afd91fb8a5c60::t_7319c2bd20faf8 1-5
+.changie.yaml
+  s_4afd91fb8a5c60::t_1a5e62c9e20937 16,19,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e3ef298fd878f070d25c9200f78277bc2c1ec9c8",
+  "prompts": {},
+  "sessions": {
+    "s_4afd91fb8a5c60": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ace3cf1d-e4b0-4c66-8b25-2423dd1f060f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
