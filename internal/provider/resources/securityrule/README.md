@@ -49,17 +49,18 @@ What differs here:
 - **`trusted_certificate_authorities.mode`** is required by the server whenever the control is present
   (its spec pairs `required` with a default the server never applies). With no schema default, a block
   without `mode` fails at `terraform plan` with the server's `mode (field required)`.
-- **No pinning.** `description` and `scope` used to be pinned to the prior state when left out. Now a
-  removed `description` resets to empty and a removed `scope` to "any".
+- **No pinning.** `scope` used to be pinned to the prior state when left out; now a removed `scope` resets
+  to "any". `description` is plain Optional: removing it plans null.
+- **`description = ""` is rejected at plan.** The GET returns `""` for both an unset description and `""`,
+  and state maps `""` to null, so `""` could never apply (TW-<>).
 - **An update keeps omitted values inside some controls.** For 14 controls (`browser_lock`,
   `authentication_factor`, `dns_over_https` and others whose cloud-apps `ToDBO` starts from the stored
   control), a PUT that leaves a value out keeps the stored one while the control's action is unchanged.
   Removing `idle_timeout_minutes = 15` therefore plans no change to it; the dry run says so, so plan and
   apply agree. Setting the value explicitly is the only way to change it.
 
-Decode fixups that also run on write responses now: `ConcurrentNumberOfDevicesControl.MarshalJSON`
-(sends an unset per-type limit as `null` under `byDeviceType`) stays, because it shapes the request,
-not the response, so `core.Reconcile` does not replace it.
+`ConcurrentNumberOfDevicesControl.MarshalJSON` (sends an unset per-type limit as `null` under
+`byDeviceType`) shapes the request, not the response.
 
 ## What the API does, measured
 
