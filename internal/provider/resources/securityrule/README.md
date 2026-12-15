@@ -52,7 +52,7 @@ What differs here:
 - **No pinning.** `scope` used to be pinned to the prior state when left out; now a removed `scope` resets
   to "any". `description` is plain Optional: removing it plans null.
 - **`description = ""` is rejected at plan.** The GET returns `""` for both an unset description and `""`,
-  and state maps `""` to null, so `""` could never apply (TW-<>).
+  and state maps `""` to null, so `""` could never apply (TW-61036).
 - **An update keeps omitted values inside some controls.** For 14 controls (`browser_lock`,
   `authentication_factor`, `dns_over_https` and others whose cloud-apps `ToDBO` starts from the stored
   control), a PUT that leaves a value out keeps the stored one while the control's action is unchanged.

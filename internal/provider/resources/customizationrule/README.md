@@ -50,7 +50,7 @@ What differs here:
 - **No pinning.** `scope` used to be pinned to the prior state when left out; now a removed `scope` resets
   to "any". `description` is plain Optional: removing it plans null.
 - **`description = ""` is rejected at plan.** The GET returns `""` for both an unset description and `""`,
-  and state maps `""` to null, so `""` could never apply (TW-<>).
+  and state maps `""` to null, so `""` could never apply (TW-61036).
 - **An update replaces each control.** Removing a value inside a configured control resets it: with
   `deployment_upgrade = { mode = "lts" }` after `patch_delay_days = 3`, the server stores no
   `patch_delay_days` and the plan says so. This differs from `pb_security_rule`, where some controls

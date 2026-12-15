@@ -159,7 +159,7 @@ func Schema(ctx context.Context) schema.Schema {
 	)
 
 	// The GET returns "" for both an unset description and "", and state maps "" to null, so "" could never
-	// apply. TW-<>: the API should reject "" or return it as sent.
+	// apply. TW-61036: the API should return it as sent.
 	description, ok := s.Attributes["description"].(schema.StringAttribute)
 	if !ok {
 		panic("schema override: description is not a string attribute")
