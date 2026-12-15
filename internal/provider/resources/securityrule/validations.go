@@ -99,7 +99,7 @@ func validateAllowedPrinters(ctx context.Context, controlObject basetypes.Object
 				"printer.")
 	}
 
-	// Under allowAny the API discards this and returns nothing, so even false fails the apply.
+	// Under allowAny the API rejects false but accepts true and drops it. TW-51900: the API should reject both.
 	if control.Action.ValueString() == "allowAny" && !control.AllowSaveAsPdf.IsNull() && !control.AllowSaveAsPdf.IsUnknown() {
 		diags.AddAttributeError(at.AtName("allow_save_as_pdf"), "Unused print option",
 			"allowed_printers.allow_save_as_pdf applies only when action = \"allowSpecific\". "+
