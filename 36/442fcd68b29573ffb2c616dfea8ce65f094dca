@@ -1,0 +1,19 @@
+internal/provider/resources/accessanddatarule/omitted.go
+  s_4b14e55ff4b394::t_5d69b9bec6786c 45,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "36442fcd68b29573ffb2c616dfea8ce65f094dca",
+  "prompts": {},
+  "sessions": {
+    "s_4b14e55ff4b394": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d551517-d8d1-4625-b716-51e27e86ecf4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
