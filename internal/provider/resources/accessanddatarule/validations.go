@@ -95,7 +95,7 @@ func validateOpenInPrismaBrowser(ctx context.Context, access gen.AccessValue, di
 }
 
 // validateWebpageFrameText rejects text = "", which the API accepts and leaves out of the GET, so it
-// could never apply. TW-<>: the API should reject "".
+// could never apply. TW-61037: the API should reject "".
 func validateWebpageFrameText(ctx context.Context, access gen.AccessValue, diags *diag.Diagnostics) {
 	if access.IsNull() || access.IsUnknown() || access.WebpageFrame.IsNull() || access.WebpageFrame.IsUnknown() {
 		return
