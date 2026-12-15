@@ -13,13 +13,13 @@ changeFormat: '* {{.Body}}'
 kinds:
   - label: BREAKING CHANGES
     key: breaking
-    auto: major
+    auto: minor # pre-1.0: breaking bumps minor, everything else patch; at 1.0 restore major/minor/minor
   - label: FEATURES
     key: feature
-    auto: minor
+    auto: patch
   - label: ENHANCEMENTS
     key: enhancement
-    auto: minor
+    auto: patch
   - label: BUG FIXES
     key: bug
     auto: patch
