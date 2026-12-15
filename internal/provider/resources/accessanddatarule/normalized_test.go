@@ -181,6 +181,27 @@ func TestAccAccessAndDataRule_planRejectsWhatTheServerDrops(t *testing.T) {
 `,
 			message: `Empty webpage frame text`,
 		},
+		"open in prisma browser without a redirect, with a dialog text": {
+			body: `
+  access = {
+    action = "allow"
+    open_in_prisma_browser = {
+      redirect_to_prisma_browser = false
+      custom_dialog_text         = { title = "Open in Prisma Browser", description = "Use Prisma Browser" }
+    }
+  }
+`,
+			message: `Setting with no effect`,
+		},
+		"open in prisma browser without a redirect, with auto redirect false": {
+			body: `
+  access = {
+    action                 = "allow"
+    open_in_prisma_browser = { redirect_to_prisma_browser = false, auto_redirect_to_prisma_browser = false }
+  }
+`,
+			message: `Setting with no effect`,
+		},
 		"empty description": {
 			body: `
   description = ""

@@ -96,7 +96,9 @@ when its ticket is fixed:
   import reads no block, which on the server means the same.
 - **Rejected at plan** (`validations.go`, `schema.go`), where the GET cannot tell the value apart from
   unset: `description = ""` (the GET returns `""` for both, and state maps `""` to null) and
-  `access.webpage_frame.text = ""`.
+  `access.webpage_frame.text = ""`. Also rejected: `auto_redirect_to_prisma_browser` or `custom_dialog_text`
+  alongside `redirect_to_prisma_browser = false`, where they have no effect and the server drops them
+  (TW-61028).
 
 #### Values the server stores in another form: write the stored form for now
 

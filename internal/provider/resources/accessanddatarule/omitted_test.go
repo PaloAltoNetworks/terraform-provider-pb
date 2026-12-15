@@ -331,3 +331,37 @@ func checkBefore(t *testing.T, name string, got *BeforeFileAction, want *bool) {
 	}
 	wantBool(t, name+".mfaRequired", got.MfaRequired, *want)
 }
+
+func TestValidateOpenInPrismaBrowser(t *testing.T) {
+	t.Parallel()
+	openTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(context.Background())
+
+	cases := map[string]struct {
+		set        map[string]attr.Value
+		wantErrors int
+	}{
+		"false alone": {set: map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false)}},
+		"false with auto redirect false": {set: map[string]attr.Value{
+			"redirect_to_prisma_browser": types.BoolValue(false), "auto_redirect_to_prisma_browser": types.BoolValue(false)}, wantErrors: 1},
+		"false with auto redirect true": {set: map[string]attr.Value{
+			"redirect_to_prisma_browser": types.BoolValue(false), "auto_redirect_to_prisma_browser": types.BoolValue(true)}, wantErrors: 1},
+		"false with dialog text": {set: map[string]attr.Value{
+			"redirect_to_prisma_browser": types.BoolValue(false), "custom_dialog_text": knownObject(t, openTypes["custom_dialog_text"])}, wantErrors: 1},
+		"true with both": {set: map[string]attr.Value{
+			"redirect_to_prisma_browser": types.BoolValue(true), "auto_redirect_to_prisma_browser": types.BoolValue(true),
+			"custom_dialog_text": knownObject(t, openTypes["custom_dialog_text"])}},
+		"unknown redirect": {set: map[string]attr.Value{
+			"redirect_to_prisma_browser": types.BoolUnknown(), "auto_redirect_to_prisma_browser": types.BoolValue(false)}},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			open := objectWith(t, openTypes, tc.set)
+			var diags diag.Diagnostics
+			validateOpenInPrismaBrowser(context.Background(), accessWith(t, map[string]attr.Value{"open_in_prisma_browser": open}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}

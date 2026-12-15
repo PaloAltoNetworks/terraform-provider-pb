@@ -62,6 +62,36 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 	validateApplicationSegments(ctx, applications, &resp.Diagnostics)
 
 	validateWebpageFrameText(ctx, config.Access, &resp.Diagnostics)
+	validateOpenInPrismaBrowser(ctx, config.Access, &resp.Diagnostics)
+}
+
+// validateOpenInPrismaBrowser rejects settings that have no effect once redirect_to_prisma_browser is
+// false. The API rejects auto_redirect_to_prisma_browser = true there but accepts the rest and drops the
+// whole block. TW-61028: the API should reject them all.
+func validateOpenInPrismaBrowser(ctx context.Context, access gen.AccessValue, diags *diag.Diagnostics) {
+	if access.IsNull() || access.IsUnknown() || access.OpenInPrismaBrowser.IsNull() || access.OpenInPrismaBrowser.IsUnknown() {
+		return
+	}
+	open, d := gen.NewOpenInPrismaBrowserValue(gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx), access.OpenInPrismaBrowser.Attributes())
+	diags.Append(d...)
+	if d.HasError() {
+		return
+	}
+	redirect := open.RedirectToPrismaBrowser
+	if redirect.IsNull() || redirect.IsUnknown() || redirect.ValueBool() {
+		return
+	}
+	at := path.Root("access").AtName("open_in_prisma_browser")
+	if !open.AutoRedirectToPrismaBrowser.IsNull() {
+		diags.AddAttributeError(at.AtName("auto_redirect_to_prisma_browser"), "Setting with no effect",
+			"access.open_in_prisma_browser.auto_redirect_to_prisma_browser has no effect while redirect_to_prisma_browser "+
+				"is false, and the server does not store it. Remove it, or set redirect_to_prisma_browser = true.")
+	}
+	if !open.CustomDialogText_.IsNull() {
+		diags.AddAttributeError(at.AtName("custom_dialog_text"), "Setting with no effect",
+			"access.open_in_prisma_browser.custom_dialog_text has no effect while redirect_to_prisma_browser "+
+				"is false, and the server does not store it. Remove it, or set redirect_to_prisma_browser = true.")
+	}
 }
 
 // validateWebpageFrameText rejects text = "", which the API accepts and leaves out of the GET, so it

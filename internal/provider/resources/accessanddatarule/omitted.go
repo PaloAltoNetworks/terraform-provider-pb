@@ -131,7 +131,7 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 // keepOpenInPrismaBrowserWithoutRedirect covers a gap a decode cannot: for
 // redirectToPrismaBrowser = false the GET drops the whole openInPrismaBrowser block, which is also
 // what it returns when the block is unset. So the configured block is kept, and only when it holds
-// nothing else, so anything more the server drops still fails the apply. TW-<>: the API should
+// nothing else, so anything more the server drops still fails the apply. TW-61027: the API should
 // return the block as sent.
 func keepOpenInPrismaBrowserWithoutRedirect(ctx context.Context, api *Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) {
 	if api.Access == nil || api.Access.OpenInPrismaBrowser != nil {
