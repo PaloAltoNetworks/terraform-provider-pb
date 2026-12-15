@@ -5,14 +5,14 @@
 # Build, sign and publish one provider version to the temporary registry at
 # https://terraform.dev-us.talon-sec.com.
 #
-# Usage: deploy/registry/release.sh v0.1.0-alpha
+# Usage: deploy/registry/release.sh v0.1.0
 #
 # The tag must already exist locally; it is built from a clean worktree, so
 # uncommitted and untracked files never reach the release. Do not push the tag:
 # that triggers .github/workflows/release.yml.
 set -euo pipefail
 
-TAG="${1:?usage: release.sh <tag, e.g. v0.1.0-alpha>}"
+TAG="${1:?usage: release.sh <tag, e.g. v0.1.0>}"
 VERSION="${TAG#v}"
 BUCKET="pb-terraform-registry-dev-us"
 HOST="terraform.dev-us.talon-sec.com"
