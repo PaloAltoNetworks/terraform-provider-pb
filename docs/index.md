@@ -42,7 +42,7 @@ today, use the [Prisma Browser API](https://pan.dev/prisma-browser/).
 ## Authentication
 
 The provider uses a Strata Cloud Manager service account and requests its own OAuth2 token. Set each value in the
-provider block, as in the example, or leave it out and the provider reads the matching environment variable.
+provider block (see [Getting started](guides/getting-started.md#1-configure-the-provider)), or leave it out and the provider reads the matching environment variable.
 
 | Attribute | Environment variable | Required |
 |---|---|---|
