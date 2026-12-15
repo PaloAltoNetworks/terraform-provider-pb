@@ -42,10 +42,10 @@ func (c *ClipboardControl) UnmarshalJSON(data []byte) error {
 	}
 	*c = ClipboardControl(v)
 	if c.DataIn == nil {
-		c.DataIn = &ClipboardControlOptions{Active: false} // TW-<>: clipboard.dataIn omitted when inactive
+		c.DataIn = &ClipboardControlOptions{Active: false} // TW-61026: clipboard.dataIn omitted when inactive
 	}
 	if c.DataOut == nil {
-		c.DataOut = &ClipboardControlOptions{Active: false} // TW-<>: clipboard.dataOut omitted when inactive
+		c.DataOut = &ClipboardControlOptions{Active: false} // TW-61026: clipboard.dataOut omitted when inactive
 	}
 	return nil
 }
