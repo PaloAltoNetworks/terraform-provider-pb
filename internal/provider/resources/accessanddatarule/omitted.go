@@ -68,9 +68,9 @@ func (f *FormLoginControl) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*f = FormLoginControl(v)
-	falseIfMissing(&f.MfaRequired)             // TW-<>: formLogin.mfaRequired omitted when false
-	falseIfMissing(&f.AccountProtection)       // TW-<>: formLogin.accountProtection omitted when false
-	falseIfMissing(&f.SharedAccountProtection) // TW-<>: formLogin.sharedAccountProtection omitted when false
+	falseIfMissing(&f.MfaRequired)             // TW-61023: formLogin.mfaRequired omitted when false
+	falseIfMissing(&f.AccountProtection)       // TW-61023: formLogin.accountProtection omitted when false
+	falseIfMissing(&f.SharedAccountProtection) // TW-61023: formLogin.sharedAccountProtection omitted when false
 	return nil
 }
 
@@ -81,7 +81,7 @@ func (p *PasskeyLoginControl) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*p = PasskeyLoginControl(v)
-	falseIfMissing(&p.MfaRequired) // TW-<>: passkeyLogin.mfaRequired omitted when false
+	falseIfMissing(&p.MfaRequired) // TW-61023: passkeyLogin.mfaRequired omitted when false
 	return nil
 }
 
@@ -92,7 +92,7 @@ func (s *SocialLoginControl) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*s = SocialLoginControl(v)
-	falseIfMissing(&s.MfaRequired) // TW-<>: socialLogin.mfaRequired omitted when false
+	falseIfMissing(&s.MfaRequired) // TW-61023: socialLogin.mfaRequired omitted when false
 	return nil
 }
 
