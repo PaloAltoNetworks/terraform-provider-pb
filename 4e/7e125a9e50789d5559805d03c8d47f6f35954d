@@ -1,0 +1,45 @@
+examples/starters/objects-only/main.tf
+  s_181943f135b01f::t_bb0e756daf0f79 9
+templates/guides/getting-started.md.tmpl
+  s_181943f135b01f::t_bb0e756daf0f79 30
+docs/guides/getting-started.md
+  s_181943f135b01f::t_e2aa30dc288353 30
+docs/guides/import-existing-configuration.md
+  s_181943f135b01f::t_0a878baf0c1a4d 59
+docs/guides/choose-what-terraform-manages.md
+  s_181943f135b01f::t_e2aa30dc288353 36,85
+deploy/registry/getting-started/provider.tf
+  s_181943f135b01f::t_bb0e756daf0f79 5
+docs/index.md
+  s_181943f135b01f::t_e2aa30dc288353 35
+examples/provider/provider.tf
+  s_181943f135b01f::t_bb0e756daf0f79 5
+examples/starters/whole-policy-type/export.sh
+  s_181943f135b01f::t_0a878baf0c1a4d 16
+deploy/registry/install.md
+  s_181943f135b01f::t_4666b7c28e25c4 26
+  s_181943f135b01f::t_d2d503df292606 7
+  s_181943f135b01f::t_bb0e756daf0f79 14
+templates/guides/import-existing-configuration.md.tmpl
+  s_181943f135b01f::t_0a878baf0c1a4d 59
+examples/starters/one-section/main.tf
+  s_181943f135b01f::t_bb0e756daf0f79 9
+examples/starters/whole-policy-type/main.tf
+  s_181943f135b01f::t_bb0e756daf0f79 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4e7e125a9e50789d5559805d03c8d47f6f35954d",
+  "prompts": {},
+  "sessions": {
+    "s_181943f135b01f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c0e4b076-df06-484e-a5a6-4cea844635ce",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

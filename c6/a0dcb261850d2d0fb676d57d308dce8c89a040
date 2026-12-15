@@ -1,0 +1,19 @@
+deploy/registry/mkdocs.yml
+  s_6e6663649d5283::t_b02fa1efb5e9d3 55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c6a0dcb261850d2d0fb676d57d308dce8c89a040",
+  "prompts": {},
+  "sessions": {
+    "s_6e6663649d5283": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "04e7adf1-1692-49a1-ace6-781184ede561",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
