@@ -6,6 +6,7 @@ package accessanddatarule
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
@@ -156,6 +157,15 @@ func Schema(ctx context.Context) schema.Schema {
 		"login_controls.social_login.user_prompt",
 		"login_controls.social_login.user_prompt.duration_minutes",
 	)
+
+	// The GET returns "" for both an unset description and "", and state maps "" to null, so "" could never
+	// apply. TW-<>: the API should reject "" or return it as sent.
+	description, ok := s.Attributes["description"].(schema.StringAttribute)
+	if !ok {
+		panic("schema override: description is not a string attribute")
+	}
+	description.Validators = append(description.Validators, stringvalidator.LengthAtLeast(1))
+	s.Attributes["description"] = description
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.

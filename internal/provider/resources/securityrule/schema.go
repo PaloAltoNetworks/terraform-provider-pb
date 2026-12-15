@@ -6,6 +6,7 @@ package securityrule
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
@@ -21,6 +22,8 @@ func Schema(ctx context.Context) schema.Schema {
 	// TODO: core.Optional for the other attributes that must be clearable.
 
 	core.Optional(&s,
+		"description",
+
 		// Under byDeviceType a null limit means "no limit for this device type".
 		// With Computed, removing the line keeps the old value in state, plans no
 		// change, and the limit stays on the server.
@@ -85,6 +88,15 @@ func Schema(ctx context.Context) schema.Schema {
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")
+
+	// The GET returns "" for both an unset description and "", and state maps "" to null, so "" could never
+	// apply. TW-<>: the API should reject "" or return it as sent.
+	description, ok := s.Attributes["description"].(schema.StringAttribute)
+	if !ok {
+		panic("schema override: description is not a string attribute")
+	}
+	description.Validators = append(description.Validators, stringvalidator.LengthAtLeast(1))
+	s.Attributes["description"] = description
 
 	return s
 }

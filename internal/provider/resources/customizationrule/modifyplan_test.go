@@ -169,26 +169,26 @@ func TestModifyPlanDryRunResolvesWhatTheServerResolves(t *testing.T) {
 }
 
 // Removing a line hands the value back to the server: Terraform proposes the prior value, and the dry
-// run, built from the configuration, resolves what the server will store. Before the dry run,
-// description was pinned to the prior state and could not be removed this way.
+// run, built from the configuration, resolves what the server will store.
 func TestModifyPlanDryRunResetsAValueRemovedFromTheConfig(t *testing.T) {
 	t.Parallel()
 
-	prior := configFor(t, defaultUpgradeOnly())
+	eight := int64(8)
+	prior := configFor(t, &Controls{DeploymentUpgrade: &DeploymentUpgradeControl{Mode: "default", GracePeriodHours: &eight}})
 	prior.Id = types.StringValue("0RL01")
-	prior.Description = types.StringValue("old")
 	config := configFor(t, defaultUpgradeOnly())
 
 	plan, proposed, resp := modifyPlanOnUpdate(t, newFakeServer(t, ""), config, prior)
 
-	if got := testkit.At(t, proposed, "description"); !got.Equal(tftypes.NewValue(tftypes.String, "old")) {
-		t.Fatalf("proposed description = %v, want the prior value: the test setup is wrong", got)
+	at := []string{"controls", "deployment_upgrade", "grace_period_hours"}
+	if got := testkit.At(t, proposed, at...); !got.Equal(tftypes.NewValue(tftypes.Number, 8)) {
+		t.Fatalf("proposed grace_period_hours = %v, want the prior value: the test setup is wrong", got)
 	}
 	if resp.Diagnostics.HasError() {
 		t.Fatal(resp.Diagnostics)
 	}
-	if got := testkit.At(t, plan, "description"); !got.IsKnown() || !got.IsNull() {
-		t.Errorf("description = %v, want null after the line was removed", got)
+	if got := testkit.At(t, plan, at...); !got.Equal(tftypes.NewValue(tftypes.Number, 4)) {
+		t.Errorf("grace_period_hours = %v, want the server default 4 after the line was removed", got)
 	}
 }
 

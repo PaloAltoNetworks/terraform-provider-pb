@@ -4,8 +4,15 @@
 package accessanddatarule
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 )
 
 // Each gap is decoded twice: omitted, which is how the GET returns both a configured false and an unset
@@ -141,4 +148,41 @@ func TestDecodePreLoginRuleLeavesRejectedFlagsOut(t *testing.T) {
 	standard := decode[Response](t, `{"access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
 	wantBool(t, "standard access.mfaRequired", standard.Access.MfaRequired, false)
 	wantBool(t, "standard tracking.dataSnippet", standard.Tracking.DataSnippet, false)
+}
+
+func accessWith(t *testing.T, set map[string]attr.Value) gen.AccessValue {
+	t.Helper()
+	ctx := context.Background()
+	attrTypes := gen.AccessValue{}.AttributeTypes(ctx)
+	access, d := gen.NewAccessValue(attrTypes, objectWith(t, attrTypes, set).Attributes())
+	if d.HasError() {
+		t.Fatal(d)
+	}
+	return access
+}
+
+func TestValidateWebpageFrameText(t *testing.T) {
+	t.Parallel()
+	frameTypes := gen.WebpageFrameValue{}.AttributeTypes(context.Background())
+
+	cases := map[string]struct {
+		text       attr.Value
+		wantErrors int
+	}{
+		"empty":   {text: types.StringValue(""), wantErrors: 1},
+		"set":     {text: types.StringValue("Confidential")},
+		"unset":   {text: types.StringNull()},
+		"unknown": {text: types.StringUnknown()},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			frame := objectWith(t, frameTypes, map[string]attr.Value{"color": types.StringValue("#F01370"), "text": tc.text})
+			var diags diag.Diagnostics
+			validateWebpageFrameText(context.Background(), accessWith(t, map[string]attr.Value{"webpage_frame": frame}), &diags)
+			if got := errorCount(diags); got != tc.wantErrors {
+				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
 }

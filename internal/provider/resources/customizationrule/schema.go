@@ -6,6 +6,7 @@ package customizationrule
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
@@ -19,6 +20,8 @@ func Schema(ctx context.Context) schema.Schema {
 	s := gen.CustomizationRuleResourceSchema(ctx)
 
 	core.Optional(&s,
+		"description",
+
 		// Each of these is set by the handler only when a value is stored, and no
 		// default is applied on write — so an omitted one is absent from the
 		// response every time. Computed would claim otherwise and leave the plan
@@ -113,6 +116,15 @@ func Schema(ctx context.Context) schema.Schema {
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.
 	core.UseStateForUnknown(&s, "id")
+
+	// The GET returns "" for both an unset description and "", and state maps "" to null, so "" could never
+	// apply. TW-<>: the API should reject "" or return it as sent.
+	description, ok := s.Attributes["description"].(schema.StringAttribute)
+	if !ok {
+		panic("schema override: description is not a string attribute")
+	}
+	description.Validators = append(description.Validators, stringvalidator.LengthAtLeast(1))
+	s.Attributes["description"] = description
 
 	return s
 }
