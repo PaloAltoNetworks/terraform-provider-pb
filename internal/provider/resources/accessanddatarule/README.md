@@ -94,7 +94,7 @@ when its ticket is fixed:
   `before_download`/`before_upload = { mfa_required = false }` make the GET drop the whole block, which is
   also what it returns for an unset block. State keeps the configured block when it holds nothing else. An
   import reads no block, which on the server means the same.
-- **Rejected at plan** (`validations.go`, `schema.go`), where the GET cannot tell the value apart from
+- **Rejected at plan** (`schema.go`, `validations.go`), where the GET cannot tell the value apart from
   unset: `description = ""` (the GET returns `""` for both, and state maps `""` to null) and
   `access.webpage_frame.text = ""`. Also rejected: `auto_redirect_to_prisma_browser` or `custom_dialog_text`
   alongside `redirect_to_prisma_browser = false`, where they have no effect and the server drops them

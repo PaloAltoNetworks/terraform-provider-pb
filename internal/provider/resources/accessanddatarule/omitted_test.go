@@ -10,8 +10,12 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 )
 
@@ -159,25 +163,32 @@ func accessWith(t *testing.T, set map[string]attr.Value) gen.AccessValue {
 	return access
 }
 
-func TestValidateWebpageFrameText(t *testing.T) {
+func TestWebpageFrameTextRejectsEmpty(t *testing.T) {
 	t.Parallel()
-	frameTypes := gen.WebpageFrameValue{}.AttributeTypes(context.Background())
+	ctx := context.Background()
+	text, ok := testkit.Attribute(t, Schema(ctx), "access.webpage_frame.text").(schema.StringAttribute)
+	if !ok {
+		t.Fatal("access.webpage_frame.text is not a string attribute")
+	}
 
 	cases := map[string]struct {
-		text       attr.Value
+		value      types.String
 		wantErrors int
 	}{
-		"empty":   {text: types.StringValue(""), wantErrors: 1},
-		"set":     {text: types.StringValue("Confidential")},
-		"unset":   {text: types.StringNull()},
-		"unknown": {text: types.StringUnknown()},
+		"empty":   {value: types.StringValue(""), wantErrors: 1},
+		"set":     {value: types.StringValue("Confidential")},
+		"unset":   {value: types.StringNull()},
+		"unknown": {value: types.StringUnknown()},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			frame := objectWith(t, frameTypes, map[string]attr.Value{"color": types.StringValue("#F01370"), "text": tc.text})
 			var diags diag.Diagnostics
-			validateWebpageFrameText(context.Background(), accessWith(t, map[string]attr.Value{"webpage_frame": frame}), &diags)
+			for _, v := range text.StringValidators() {
+				resp := validator.StringResponse{}
+				v.ValidateString(ctx, validator.StringRequest{Path: path.Root("text"), ConfigValue: tc.value}, &resp)
+				diags.Append(resp.Diagnostics...)
+			}
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
 			}

@@ -61,7 +61,6 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 	validateTenantConditions(ctx, applications, &resp.Diagnostics)
 	validateApplicationSegments(ctx, applications, &resp.Diagnostics)
 
-	validateWebpageFrameText(ctx, config.Access, &resp.Diagnostics)
 	validateOpenInPrismaBrowser(ctx, config.Access, &resp.Diagnostics)
 }
 
@@ -91,23 +90,6 @@ func validateOpenInPrismaBrowser(ctx context.Context, access gen.AccessValue, di
 		diags.AddAttributeError(at.AtName("custom_dialog_text"), "Setting with no effect",
 			"access.open_in_prisma_browser.custom_dialog_text has no effect while redirect_to_prisma_browser "+
 				"is false, and the server does not store it. Remove it, or set redirect_to_prisma_browser = true.")
-	}
-}
-
-// validateWebpageFrameText rejects text = "", which the API accepts and leaves out of the GET, so it
-// could never apply. TW-61037: the API should reject "".
-func validateWebpageFrameText(ctx context.Context, access gen.AccessValue, diags *diag.Diagnostics) {
-	if access.IsNull() || access.IsUnknown() || access.WebpageFrame.IsNull() || access.WebpageFrame.IsUnknown() {
-		return
-	}
-	frame, d := gen.NewWebpageFrameValue(gen.WebpageFrameValue{}.AttributeTypes(ctx), access.WebpageFrame.Attributes())
-	diags.Append(d...)
-	if d.HasError() {
-		return
-	}
-	if !frame.Text.IsNull() && !frame.Text.IsUnknown() && frame.Text.ValueString() == "" {
-		diags.AddAttributeError(path.Root("access").AtName("webpage_frame").AtName("text"), "Empty webpage frame text",
-			"access.webpage_frame.text is \"\", which the server does not store. Remove text to show no text on the frame.")
 	}
 }
 
