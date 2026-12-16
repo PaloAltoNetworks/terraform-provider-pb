@@ -76,4 +76,6 @@ func New(t *testing.T, stored string, resolve ResolveFunc) *Server {
 }
 
 // APIClient is a provider client for the server.
-func (f *Server) APIClient() *client.Client { return client.New(f.URL, "token") }
+func (f *Server) APIClient() *client.Client {
+	return client.New(f.URL, "token").WithFastRetriesForTest()
+}
