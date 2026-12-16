@@ -130,7 +130,7 @@ Then:
 1. **Write the tests** (below).
 2. **Document it**: `examples/resources/pb_<name>/resource.tf`, then
    `make generate` to render `docs/`.
-3. **Add a changelog entry**: `changie new`.
+3. **Add a changelog entry**: `changie new` (see [Changelog entries](#changelog-entries)).
 
 ### Two layers of CRUD, and why
 
@@ -310,6 +310,21 @@ attribute inside an `Optional` object, which makes the object impossible to plan
 as absent because Terraform's deep merge always has to produce a value for the
 required child. The fix belongs in the spec transforms
 (`scripts/transforms/soften_conditionally_required.py`), not in Go.
+
+## Changelog entries
+
+Run `changie new` in your PR when it changes external behaviour: anything a
+user sees in `terraform plan`/`apply`, an error message, or the resource schema.
+Pick the kind that matches: `bug`, `feature`, `enhancement`, `breaking` or
+`note`.
+
+Don't add an entry for a documentation change or a refactor. They don't change
+what the provider does, and the entries end up in the release notes customers
+read.
+
+If a refactor does change behaviour, (for example, speeds-up plan time) add an entry that describes the effect,
+not the refactor: "pb_sign_in_rule: plan no longer shows a diff when
+description is empty", not "migrate pb_sign_in_rule to internal/core".
 
 ## Running things
 
