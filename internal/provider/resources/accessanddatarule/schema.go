@@ -160,30 +160,10 @@ func Schema(ctx context.Context) schema.Schema {
 
 	// The GET returns "" for both an unset description and "", and state maps "" to null, so "" could never
 	// apply. TW-61036: the API should return it as sent.
-	description, ok := s.Attributes["description"].(schema.StringAttribute)
-	if !ok {
-		panic("schema override: description is not a string attribute")
-	}
-	description.Validators = append(description.Validators, stringvalidator.LengthAtLeast(1))
-	s.Attributes["description"] = description
+	core.StringValidators(&s, "description", stringvalidator.UTF8LengthAtLeast(1))
 
 	// The GET leaves out text = "", so "" could never apply. TW-61037: the API should reject "".
-	access, ok := s.Attributes["access"].(schema.SingleNestedAttribute)
-	if !ok {
-		panic("schema override: access is not a single nested attribute")
-	}
-	frame, ok := access.Attributes["webpage_frame"].(schema.SingleNestedAttribute)
-	if !ok {
-		panic("schema override: access.webpage_frame is not a single nested attribute")
-	}
-	text, ok := frame.Attributes["text"].(schema.StringAttribute)
-	if !ok {
-		panic("schema override: access.webpage_frame.text is not a string attribute")
-	}
-	text.Validators = append(text.Validators, stringvalidator.LengthAtLeast(1))
-	frame.Attributes["text"] = text
-	access.Attributes["webpage_frame"] = frame
-	s.Attributes["access"] = access
+	core.StringValidators(&s, "access.webpage_frame.text", stringvalidator.UTF8LengthAtLeast(1))
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.

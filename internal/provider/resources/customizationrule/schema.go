@@ -119,12 +119,7 @@ func Schema(ctx context.Context) schema.Schema {
 
 	// The GET returns "" for both an unset description and "", and state maps "" to null, so "" could never
 	// apply. TW-61036: the API should return it as sent.
-	description, ok := s.Attributes["description"].(schema.StringAttribute)
-	if !ok {
-		panic("schema override: description is not a string attribute")
-	}
-	description.Validators = append(description.Validators, stringvalidator.LengthAtLeast(1))
-	s.Attributes["description"] = description
+	core.StringValidators(&s, "description", stringvalidator.UTF8LengthAtLeast(1))
 
 	return s
 }

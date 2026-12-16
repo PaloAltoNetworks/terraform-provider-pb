@@ -190,7 +190,7 @@ func TestAccAccessAndDataRule_planRejectsWhatTheServerDrops(t *testing.T) {
     webpage_frame = { color = "#F01370", text = "" }
   }
 `,
-			message: `string length must be at least 1`,
+			message: `character count must be at least 1`,
 		},
 		"open in prisma browser without a redirect, with a dialog text": {
 			body: `
