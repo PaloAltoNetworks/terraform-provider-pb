@@ -1,0 +1,3 @@
+kind: enhancement
+body: 'provider: every request to the API carries an X-Terraform-Provider-PB header with the provider version, so provider usage and adoption can be monitored.'
+time: 2026-12-16T12:00:00.000000-05:00
