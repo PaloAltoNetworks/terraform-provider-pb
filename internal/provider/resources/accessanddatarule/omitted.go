@@ -9,6 +9,9 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 )
@@ -186,60 +189,116 @@ func mergeOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue,
 	return got
 }
 
-// keepBeforeFileActionWithoutPrompt is the same gap for beforeDownload and beforeUpload: when
-// {mfaRequired: false} is all the block holds, the GET drops the block. TW-61016.
-func keepBeforeFileActionWithoutPrompt(ctx context.Context, api *Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) {
-	if api.DataControls == nil || api.DataControls.FileProtection == nil {
-		return
+// mergeBeforeFileActions fills what the GET leaves out of before_download and before_upload from the plan
+// (or prior state). With {mfa_required = false} as all it holds, the GET drops the whole block, which is
+// also what it returns when the block is unset. Values the GET returns win, so drift shows; a plan value
+// that is still unknown is not copied. TW-61016: the API should return the block as sent.
+func mergeBeforeFileActions(ctx context.Context, got, planned gen.DataControlsValue, diags *diag.Diagnostics) gen.DataControlsValue {
+	if got.IsNull() || got.IsUnknown() || planned.IsNull() || planned.IsUnknown() {
+		return got
 	}
-	if current.DataControls.IsNull() || current.DataControls.IsUnknown() || current.DataControls.FileProtection.IsNull() || current.DataControls.FileProtection.IsUnknown() {
-		return
+	if got.FileProtection.IsNull() || got.FileProtection.IsUnknown() || planned.FileProtection.IsNull() || planned.FileProtection.IsUnknown() {
+		return got
 	}
-	protection, d := gen.NewFileProtectionValue(gen.FileProtectionValue{}.AttributeTypes(ctx), current.DataControls.FileProtection.Attributes())
+	protectionTypes := gen.FileProtectionValue{}.AttributeTypes(ctx)
+	gotProtection, d := gen.NewFileProtectionValue(protectionTypes, got.FileProtection.Attributes())
+	diags.Append(d...)
+	plannedProtection, d2 := gen.NewFileProtectionValue(protectionTypes, planned.FileProtection.Attributes())
+	diags.Append(d2...)
+	if d.HasError() || d2.HasError() {
+		return got
+	}
+	protectionAttrs := got.FileProtection.Attributes()
+
+	if !gotProtection.FileDownload.IsNull() && !gotProtection.FileDownload.IsUnknown() && !plannedProtection.FileDownload.IsNull() && !plannedProtection.FileDownload.IsUnknown() {
+		downloadTypes := gen.FileDownloadValue{}.AttributeTypes(ctx)
+		gotDownload, d := gen.NewFileDownloadValue(downloadTypes, gotProtection.FileDownload.Attributes())
+		diags.Append(d...)
+		plannedDownload, d2 := gen.NewFileDownloadValue(downloadTypes, plannedProtection.FileDownload.Attributes())
+		diags.Append(d2...)
+		if d.HasError() || d2.HasError() {
+			return got
+		}
+		downloadAttrs := gotProtection.FileDownload.Attributes()
+		downloadAttrs["before_download"] = fillFromPlan(ctx, gotDownload.BeforeDownload, plannedDownload.BeforeDownload, gen.BeforeDownloadValue{}.AttributeTypes(ctx), diags)
+		download, d := types.ObjectValue(downloadTypes, downloadAttrs)
+		diags.Append(d...)
+		if d.HasError() {
+			return got
+		}
+		protectionAttrs["file_download"] = download
+	}
+
+	if !gotProtection.FileUpload.IsNull() && !gotProtection.FileUpload.IsUnknown() && !plannedProtection.FileUpload.IsNull() && !plannedProtection.FileUpload.IsUnknown() {
+		uploadTypes := gen.FileUploadValue{}.AttributeTypes(ctx)
+		gotUpload, d := gen.NewFileUploadValue(uploadTypes, gotProtection.FileUpload.Attributes())
+		diags.Append(d...)
+		plannedUpload, d2 := gen.NewFileUploadValue(uploadTypes, plannedProtection.FileUpload.Attributes())
+		diags.Append(d2...)
+		if d.HasError() || d2.HasError() {
+			return got
+		}
+		uploadAttrs := gotProtection.FileUpload.Attributes()
+		uploadAttrs["before_upload"] = fillFromPlan(ctx, gotUpload.BeforeUpload, plannedUpload.BeforeUpload, gen.BeforeUploadValue{}.AttributeTypes(ctx), diags)
+		upload, d := types.ObjectValue(uploadTypes, uploadAttrs)
+		diags.Append(d...)
+		if d.HasError() {
+			return got
+		}
+		protectionAttrs["file_upload"] = upload
+	}
+
+	protection, d := types.ObjectValue(protectionTypes, protectionAttrs)
 	diags.Append(d...)
 	if d.HasError() {
-		return
+		return got
 	}
+	gotObject, d := got.ToObjectValue(ctx)
+	diags.Append(d...)
+	if d.HasError() {
+		return got
+	}
+	dataControlsAttrs := gotObject.Attributes()
+	dataControlsAttrs["file_protection"] = protection
+	merged, d := gen.NewDataControlsValue(gen.DataControlsValue{}.AttributeTypes(ctx), dataControlsAttrs)
+	diags.Append(d...)
+	if d.HasError() {
+		return got
+	}
+	return merged
+}
 
-	download := api.DataControls.FileProtection.FileDownload
-	if download != nil && download.BeforeDownload == nil && !protection.FileDownload.IsNull() && !protection.FileDownload.IsUnknown() {
-		configuredDownload, d := gen.NewFileDownloadValue(gen.FileDownloadValue{}.AttributeTypes(ctx), protection.FileDownload.Attributes())
-		diags.Append(d...)
-		if d.HasError() {
-			return
-		}
-		if !configuredDownload.BeforeDownload.IsNull() && !configuredDownload.BeforeDownload.IsUnknown() {
-			before, d := gen.NewBeforeDownloadValue(gen.BeforeDownloadValue{}.AttributeTypes(ctx), configuredDownload.BeforeDownload.Attributes())
-			diags.Append(d...)
-			if d.HasError() {
-				return
-			}
-			if !before.MfaRequired.IsNull() && !before.MfaRequired.IsUnknown() && !before.MfaRequired.ValueBool() && before.UserPrompt___.IsNull() {
-				mfaRequired := false
-				download.BeforeDownload = &BeforeFileAction{MfaRequired: &mfaRequired}
-			}
-		}
+// fillFromPlan returns the GET's block with every attribute the GET leaves out taken from the planned
+// block, unless the plan value is unknown. A planned block that is null or unknown changes nothing.
+func fillFromPlan(ctx context.Context, got, planned basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
+	if planned.IsNull() || planned.IsUnknown() {
+		return got
 	}
-
-	upload := api.DataControls.FileProtection.FileUpload
-	if upload != nil && upload.BeforeUpload == nil && !protection.FileUpload.IsNull() && !protection.FileUpload.IsUnknown() {
-		configuredUpload, d := gen.NewFileUploadValue(gen.FileUploadValue{}.AttributeTypes(ctx), protection.FileUpload.Attributes())
-		diags.Append(d...)
-		if d.HasError() {
-			return
+	gotAttrs := got.Attributes()
+	plannedAttrs := planned.Attributes()
+	merged := map[string]attr.Value{}
+	for name, attrType := range attrTypes {
+		if value, ok := gotAttrs[name]; ok && !value.IsNull() {
+			merged[name] = value
+			continue
 		}
-		if !configuredUpload.BeforeUpload.IsNull() && !configuredUpload.BeforeUpload.IsUnknown() {
-			before, d := gen.NewBeforeUploadValue(gen.BeforeUploadValue{}.AttributeTypes(ctx), configuredUpload.BeforeUpload.Attributes())
-			diags.Append(d...)
-			if d.HasError() {
-				return
-			}
-			if !before.MfaRequired.IsNull() && !before.MfaRequired.IsUnknown() && !before.MfaRequired.ValueBool() && before.UserPrompt____.IsNull() {
-				mfaRequired := false
-				upload.BeforeUpload = &BeforeFileAction{MfaRequired: &mfaRequired}
-			}
+		if value, ok := plannedAttrs[name]; ok && !value.IsUnknown() {
+			merged[name] = value
+			continue
 		}
+		null, err := attrType.ValueFromTerraform(ctx, tftypes.NewValue(attrType.TerraformType(ctx), nil))
+		if err != nil {
+			diags.AddError("Could not merge the planned value", err.Error())
+			return got
+		}
+		merged[name] = null
 	}
+	block, d := types.ObjectValue(attrTypes, merged)
+	diags.Append(d...)
+	if d.HasError() {
+		return got
+	}
+	return block
 }
 
 // keepTrackingFlagsFromConfiguration keeps tracking.dataSnippet and evidenceStorage = false, which the GET

@@ -20,7 +20,6 @@ import (
 func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) gen.AccessAndDataRuleModel {
 	m := current
 
-	keepBeforeFileActionWithoutPrompt(ctx, &api, current, diags)
 	keepTrackingFlagsFromConfiguration(&api, current)
 
 	m.Id = types.StringValue(api.Id)
@@ -33,7 +32,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	m.Tracking = trackingState(ctx, api.Tracking, diags)
 	m.Scope = scopeState(ctx, api.Scope, diags)
 	m.LoginControls = loginControlsState(ctx, api.LoginControls, diags)
-	m.DataControls = dataControlsState(ctx, api.DataControls, diags)
+	m.DataControls = mergeBeforeFileActions(ctx, dataControlsState(ctx, api.DataControls, diags), current.DataControls, diags)
 	m.Dlp = dlpState(ctx, api.Dlp, diags)
 
 	return m

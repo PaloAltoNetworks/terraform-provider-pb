@@ -152,6 +152,8 @@ func TestDecodePreLoginRule(t *testing.T) {
 	standard := decode[Response](t, `{"access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
 	wantBool(t, "standard access.mfaRequired", standard.Access.MfaRequired, false)
 	wantBool(t, "standard tracking.shouldLogQueryParams", standard.Tracking.ShouldLogQueryParams, false)
+	authenticated := decode[Response](t, `{"authenticationState": "authenticated", "access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
+	wantBool(t, "authenticated tracking.shouldLogQueryParams", authenticated.Tracking.ShouldLogQueryParams, false)
 }
 
 func accessWith(t *testing.T, set map[string]attr.Value) gen.AccessValue {
@@ -306,7 +308,7 @@ func dataControlsWithFileProtection(t *testing.T, download, upload attr.Value) g
 	return controls
 }
 
-func TestKeepBeforeFileActionWithoutPrompt(t *testing.T) {
+func TestMergeBeforeFileActions(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	downloadTypes := gen.FileDownloadValue{}.AttributeTypes(ctx)
@@ -320,74 +322,104 @@ func TestKeepBeforeFileActionWithoutPrompt(t *testing.T) {
 	upload := func(before attr.Value) attr.Value {
 		return objectWith(t, uploadTypes, map[string]attr.Value{"action": types.StringValue("allow"), "before_upload": before})
 	}
+	noDownloadBlock := nullOf(t, downloadTypes["before_download"])
+	noUploadBlock := nullOf(t, uploadTypes["before_upload"])
 	mfaFalseDownload := objectWith(t, beforeDownloadTypes, map[string]attr.Value{"mfa_required": types.BoolValue(false)})
 	mfaFalseUpload := objectWith(t, beforeUploadTypes, map[string]attr.Value{"mfa_required": types.BoolValue(false)})
-	mfaFalseWithPrompt := objectWith(t, beforeDownloadTypes, map[string]attr.Value{
+	mfaTrueDownload := objectWith(t, beforeDownloadTypes, map[string]attr.Value{"mfa_required": types.BoolValue(true)})
+	mfaTrueUpload := objectWith(t, beforeUploadTypes, map[string]attr.Value{"mfa_required": types.BoolValue(true)})
+	mfaFalseWithPromptUpload := objectWith(t, beforeUploadTypes, map[string]attr.Value{
 		"mfa_required": types.BoolValue(false),
-		"user_prompt":  knownObject(t, beforeDownloadTypes["user_prompt"]),
+		"user_prompt":  knownObject(t, beforeUploadTypes["user_prompt"]),
 	})
 
-	const blockDropped = `{"fileProtection": {"fileDownload": {"action": "allow", "applyOn": "any"}, "fileUpload": {"action": "allow", "applyOn": "any"}}}`
+	const blocksDropped = `{"fileProtection": {"fileDownload": {"action": "allow", "applyOn": "any"}, "fileUpload": {"action": "allow", "applyOn": "any"}}}`
 	cases := map[string]struct {
-		configured   gen.DataControlsValue
-		get          string
-		wantDownload *bool
-		wantUpload   *bool
+		planned        gen.DataControlsValue
+		get            string
+		wantDownload   *bool
+		wantUpload     *bool
+		wantUploadText bool
 	}{
-		"configured mfa false, blocks dropped": {
-			configured:   dataControlsWithFileProtection(t, download(mfaFalseDownload), upload(mfaFalseUpload)),
-			get:          blockDropped,
-			wantDownload: ptrBool(false),
-			wantUpload:   ptrBool(false),
+		"mfa false, blocks dropped": {
+			planned:      dataControlsWithFileProtection(t, download(mfaFalseDownload), upload(mfaFalseUpload)),
+			get:          blocksDropped,
+			wantDownload: ptrBool(false), wantUpload: ptrBool(false),
 		},
-		"unset, no blocks": {
-			configured: dataControlsWithFileProtection(t, download(nullOf(t, downloadTypes["before_download"])), upload(nullOf(t, uploadTypes["before_upload"]))),
-			get:        blockDropped,
+		"blocks not configured, dropped": {
+			planned: dataControlsWithFileProtection(t, download(noDownloadBlock), upload(noUploadBlock)),
+			get:     blocksDropped,
 		},
-		"configured with more than mfa false": {
-			configured: dataControlsWithFileProtection(t, download(mfaFalseWithPrompt), upload(nullOf(t, uploadTypes["before_upload"]))),
-			get:        blockDropped,
+		"upload mfa false with a prompt, dropped": {
+			planned:    dataControlsWithFileProtection(t, download(noDownloadBlock), upload(mfaFalseWithPromptUpload)),
+			get:        blocksDropped,
+			wantUpload: ptrBool(false), wantUploadText: true,
 		},
-		"configured mfa false, turned on elsewhere": {
-			configured:   dataControlsWithFileProtection(t, download(mfaFalseDownload), upload(nullOf(t, uploadTypes["before_upload"]))),
-			get:          `{"fileProtection": {"fileDownload": {"action": "allow", "applyOn": "any", "beforeDownload": {"mfaRequired": true}}}}`,
+		"mfa true, blocks dropped": {
+			planned:      dataControlsWithFileProtection(t, download(mfaTrueDownload), upload(mfaTrueUpload)),
+			get:          blocksDropped,
+			wantDownload: ptrBool(true), wantUpload: ptrBool(true),
+		},
+		"mfa false, turned on elsewhere": {
+			planned:      dataControlsWithFileProtection(t, download(mfaFalseDownload), upload(noUploadBlock)),
+			get:          `{"fileProtection": {"fileDownload": {"action": "allow", "applyOn": "any", "beforeDownload": {"mfaRequired": true}}, "fileUpload": {"action": "allow", "applyOn": "any"}}}`,
 			wantDownload: ptrBool(true),
 		},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			controls := decode[DataControls](t, tc.get)
-			api := Response{DataControls: &controls}
 			var diags diag.Diagnostics
-			keepBeforeFileActionWithoutPrompt(context.Background(), &api, gen.AccessAndDataRuleModel{DataControls: tc.configured}, &diags)
+			controls := decode[DataControls](t, tc.get)
+			got := dataControlsState(ctx, &controls, &diags)
+
+			merged := mergeBeforeFileActions(ctx, got, tc.planned, &diags)
+
 			if diags.HasError() {
 				t.Fatal(diags)
 			}
-			protection := api.DataControls.FileProtection
-			if protection.FileDownload != nil {
-				checkBefore(t, "beforeDownload", protection.FileDownload.BeforeDownload, tc.wantDownload)
+			protection, d := gen.NewFileProtectionValue(gen.FileProtectionValue{}.AttributeTypes(ctx), merged.FileProtection.Attributes())
+			if d.HasError() {
+				t.Fatal(d)
 			}
-			if protection.FileUpload != nil {
-				checkBefore(t, "beforeUpload", protection.FileUpload.BeforeUpload, tc.wantUpload)
+			mergedDownload, d := gen.NewFileDownloadValue(downloadTypes, protection.FileDownload.Attributes())
+			if d.HasError() {
+				t.Fatal(d)
+			}
+			mergedUpload, d := gen.NewFileUploadValue(uploadTypes, protection.FileUpload.Attributes())
+			if d.HasError() {
+				t.Fatal(d)
+			}
+
+			if tc.wantDownload == nil && !mergedDownload.BeforeDownload.IsNull() {
+				t.Errorf("before_download = %v, want none", mergedDownload.BeforeDownload)
+			}
+			if tc.wantDownload != nil {
+				before, d := gen.NewBeforeDownloadValue(beforeDownloadTypes, mergedDownload.BeforeDownload.Attributes())
+				if d.HasError() {
+					t.Fatal(d)
+				}
+				if before.MfaRequired.IsNull() || before.MfaRequired.ValueBool() != *tc.wantDownload {
+					t.Errorf("before_download.mfa_required = %v, want %v", before.MfaRequired, *tc.wantDownload)
+				}
+			}
+			if tc.wantUpload == nil && !mergedUpload.BeforeUpload.IsNull() {
+				t.Errorf("before_upload = %v, want none", mergedUpload.BeforeUpload)
+			}
+			if tc.wantUpload != nil {
+				before, d := gen.NewBeforeUploadValue(beforeUploadTypes, mergedUpload.BeforeUpload.Attributes())
+				if d.HasError() {
+					t.Fatal(d)
+				}
+				if before.MfaRequired.IsNull() || before.MfaRequired.ValueBool() != *tc.wantUpload {
+					t.Errorf("before_upload.mfa_required = %v, want %v", before.MfaRequired, *tc.wantUpload)
+				}
+				if before.UserPrompt____.IsNull() == tc.wantUploadText {
+					t.Errorf("before_upload.user_prompt null = %v, want %v", before.UserPrompt____.IsNull(), !tc.wantUploadText)
+				}
 			}
 		})
 	}
-}
-
-func checkBefore(t *testing.T, name string, got *BeforeFileAction, want *bool) {
-	t.Helper()
-	if want == nil {
-		if got != nil {
-			t.Errorf("%s = %+v, want none", name, *got)
-		}
-		return
-	}
-	if got == nil {
-		t.Errorf("%s = none, want mfaRequired %v", name, *want)
-		return
-	}
-	wantBool(t, name+".mfaRequired", got.MfaRequired, *want)
 }
 
 func TestValidateOpenInPrismaBrowser(t *testing.T) {
