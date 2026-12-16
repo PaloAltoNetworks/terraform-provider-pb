@@ -420,6 +420,88 @@ func TestDoExhaustsTransientMaxRetriesAndReturnsFinalStatusError(t *testing.T) {
 	}
 }
 
+const policyLockConflictBody = `{"error":{"code":"CONFLICT","message":"Another request is changing rules or sections in this policy at the same time, please retry"}}`
+
+func TestDoRetriesPolicyLockConflictThenSucceeds(t *testing.T) {
+	t.Parallel()
+
+	var attempts atomic.Int32
+	var seenBodies []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		seenBodies = append(seenBodies, string(b))
+		if attempts.Add(1) <= 2 {
+			w.WriteHeader(http.StatusConflict)
+			_, _ = w.Write([]byte(policyLockConflictBody))
+			return
+		}
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer srv.Close()
+
+	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	raw, err := c.Do(context.Background(), http.MethodPost, "/v1/policy/sign-in/rules", map[string]int{"v": 1})
+	if err != nil {
+		t.Fatalf("Do returned error: %v", err)
+	}
+	if string(raw) != `{"ok":true}` {
+		t.Errorf("body = %q, want %q", string(raw), `{"ok":true}`)
+	}
+	if got := attempts.Load(); got != 3 {
+		t.Fatalf("attempts = %d, want 3", got)
+	}
+	for i, body := range seenBodies {
+		if body != `{"v":1}` {
+			t.Errorf("attempt %d body = %q, want %q", i+1, body, `{"v":1}`)
+		}
+	}
+}
+
+func TestDoPolicyLockConflictExhaustsRetriesAndKeepsBody(t *testing.T) {
+	t.Parallel()
+
+	var attempts atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		attempts.Add(1)
+		w.WriteHeader(http.StatusConflict)
+		_, _ = w.Write([]byte(policyLockConflictBody))
+	}))
+	defer srv.Close()
+
+	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	_, err := c.Do(context.Background(), http.MethodPost, "/v1/policy/sign-in/rules", nil)
+	var se *StatusError
+	if !errors.As(err, &se) {
+		t.Fatalf("err = %v, want *StatusError", err)
+	}
+	if se.StatusCode != http.StatusConflict || se.Body != policyLockConflictBody {
+		t.Errorf("StatusError = %d %q, want 409 with the original body", se.StatusCode, se.Body)
+	}
+	if got := attempts.Load(); got != int32(defaultMaxRetries)+1 {
+		t.Errorf("attempts = %d, want %d", got, defaultMaxRetries+1)
+	}
+}
+
+func TestDoDoesNotRetryPermanentConflict(t *testing.T) {
+	t.Parallel()
+
+	var attempts atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		attempts.Add(1)
+		w.WriteHeader(http.StatusConflict)
+		_, _ = w.Write([]byte(`{"error":{"code":"CONFLICT","message":"group name already exists"}}`))
+	}))
+	defer srv.Close()
+
+	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	if _, err := c.Do(context.Background(), http.MethodPost, "/v1/device-groups", nil); err == nil {
+		t.Fatal("expected error, got nil")
+	}
+	if got := attempts.Load(); got != 1 {
+		t.Errorf("attempts = %d, want 1", got)
+	}
+}
+
 func TestDoDoesNotRetryNonRetryableStatuses(t *testing.T) {
 	t.Parallel()
 
