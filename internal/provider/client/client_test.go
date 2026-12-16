@@ -637,3 +637,39 @@ func TestMaxRetriesConfiguration(t *testing.T) {
 		t.Errorf("429 attempts with rateLimitMaxRetries=2 = %d, want 3", got)
 	}
 }
+
+func TestDoSendsTheProviderHeader(t *testing.T) {
+	t.Setenv("TF_ACC", "")
+
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("X-Terraform-Provider-PB")
+	}))
+	defer srv.Close()
+
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
+		t.Fatal(err)
+	}
+	if got != "true" {
+		t.Errorf("X-Terraform-Provider-PB = %q, want true", got)
+	}
+}
+
+func TestDoSendsNoProviderHeaderFromAcceptanceTests(t *testing.T) {
+	t.Setenv("TF_ACC", "1")
+
+	var present bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, present = r.Header["X-Terraform-Provider-Pb"]
+	}))
+	defer srv.Close()
+
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
+		t.Fatal(err)
+	}
+	if present {
+		t.Error("X-Terraform-Provider-PB was sent with TF_ACC set")
+	}
+}

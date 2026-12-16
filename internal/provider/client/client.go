@@ -15,6 +15,7 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -193,6 +194,9 @@ func (c *Client) newRequest(ctx context.Context, method, path string, body any, 
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Accept", "application/json")
+	if os.Getenv("TF_ACC") == "" {
+		req.Header.Set("X-Terraform-Provider-PB", "true")
+	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
