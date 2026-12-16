@@ -1,3 +1,0 @@
-kind: note
-body: 'pb_access_and_data_rule, pb_security_rule, pb_customization_rule: a configured value the API accepts but returns differently now fails the apply with "Provider produced inconsistent result after apply", instead of staying in state as written. Report it: it is a gap the provider does not know about yet.'
-time: 2026-12-15T13:26:01.481748-05:00
