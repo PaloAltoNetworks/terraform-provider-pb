@@ -1,0 +1,19 @@
+deploy/registry/main.tf
+  s_c9be824e5719f5::t_e5a793f64df588 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "77aec2b7bde0ede81f59125eb11337e5e3d736f9",
+  "prompts": {},
+  "sessions": {
+    "s_c9be824e5719f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24242567-9aa6-46f0-a02c-80fcdf82f143",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
