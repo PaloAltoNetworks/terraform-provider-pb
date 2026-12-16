@@ -1,0 +1,19 @@
+.changes/unreleased/enhancement-20261216-183824.yaml
+  s_56dc2ddc82f58c::t_750ed1a5bc0885 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ee71d5bbe9da8558d3fb80886873b735d299c5d3",
+  "prompts": {},
+  "sessions": {
+    "s_56dc2ddc82f58c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a0292e41-257d-4147-82cc-dd50939d2a93",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
