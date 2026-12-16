@@ -7,6 +7,7 @@
 package client
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -257,7 +258,7 @@ func (a *retryAttempt) checkRetry(ctx context.Context, resp *http.Response, err 
 	if resp.StatusCode == http.StatusTooManyRequests {
 		return a.handleRateLimit(resp), nil
 	}
-	if isTransientStatus(resp.StatusCode) {
+	if isTransientStatus(resp.StatusCode) || isRetryableConflict(resp) {
 		if a.transientAttempt < a.maxTransientRetries {
 			a.transientAttempt++
 			return true, nil
@@ -310,6 +311,18 @@ func (c *Client) httpClient() *http.Client {
 
 func isTransientStatus(code int) bool {
 	return code == http.StatusBadGateway || code == http.StatusServiceUnavailable
+}
+
+// isRetryableConflict reports a 409 whose body asks the caller to retry, such as the policy write lock. Other 409s
+// (duplicate name, empty draft) are permanent and must not be retried. The body is restored for the caller.
+func isRetryableConflict(resp *http.Response) bool {
+	if resp.StatusCode != http.StatusConflict || resp.Body == nil {
+		return false
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+	_ = resp.Body.Close()
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	return err == nil && bytes.Contains(bytes.ToLower(body), []byte("please retry"))
 }
 
 func durationOrDefault(v, fallback time.Duration) time.Duration {
