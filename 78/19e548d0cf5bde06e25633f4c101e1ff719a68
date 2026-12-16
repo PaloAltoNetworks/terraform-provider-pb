@@ -1,0 +1,40 @@
+.changes/unreleased/enhancement-20261215-132601.yaml
+  s_4b14e55ff4b394::t_716df1eb2a15b3 2
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_4b14e55ff4b394::t_716df1eb2a15b3 75,77,620,622
+internal/provider/resources/accessanddatarule/omitted_test.go
+  s_4b14e55ff4b394::t_8df909294db903 257-258,263
+  s_4b14e55ff4b394::t_02468cf1ea1c5d 300,364
+  s_4b14e55ff4b394::t_a3264d7bcd74f6 235-237,347-349
+  s_4b14e55ff4b394::t_6a4de5356dba1e 193,252
+internal/provider/resources/accessanddatarule/README.md
+  s_4b14e55ff4b394::t_02468cf1ea1c5d 92
+  s_4b14e55ff4b394::t_90800f562cb9df 95-97
+internal/provider/resources/accessanddatarule/omitted.go
+  s_4b14e55ff4b394::t_6a4de5356dba1e 119,125
+  s_4b14e55ff4b394::t_9d8b9b11dae5b4 181-182,197-198
+  s_4b14e55ff4b394::t_31ab2926a65305 186,190,193-196,199-215,251-254,256-258,260,302-310,312
+  s_4b14e55ff4b394::t_02468cf1ea1c5d 216,242-244,246-249,259,261,263-281,294-301,311,313,315-333,349,354
+  s_4b14e55ff4b394::t_8df909294db903 120-124,126,129,132,139-142,152,154,157,160,163-166,172,177
+  s_4b14e55ff4b394::t_72b1aa847302d8 183-185,187-189,191-192,245,250,255,262
+  s_4b14e55ff4b394::t_9a6c8f7ed234f5 314
+internal/provider/resources/accessanddatarule/state.go
+  s_4b14e55ff4b394::t_6a4de5356dba1e 26
+  s_4b14e55ff4b394::t_02468cf1ea1c5d 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7819e548d0cf5bde06e25633f4c101e1ff719a68",
+  "prompts": {},
+  "sessions": {
+    "s_4b14e55ff4b394": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d551517-d8d1-4625-b716-51e27e86ecf4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
