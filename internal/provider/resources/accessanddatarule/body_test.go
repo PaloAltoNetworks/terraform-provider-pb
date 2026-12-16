@@ -402,7 +402,7 @@ func TestReadThenWriteNewAttributes(t *testing.T) {
 	    "userAgent": {"mode": "custom", "additionalComponent": "Corp/1.0"}
 	  },
 	  "dlp": {"profileId": "11995009", "detectionConfidence": "strict"},
-	  "tracking": {"logLevel": "off", "shouldLogQueryParams": false, "dataSnippet": false, "evidenceStorage": false}
+	  "tracking": {"logLevel": "off", "shouldLogQueryParams": false}
 	}`)
 }
 
@@ -461,6 +461,6 @@ func TestReadThenWriteDecemberAttributes(t *testing.T) {
 	      "fileUpload": {"action": "block", "applyOn": "specific", "fileMipLabelFilter": {"operator": "notIn", "labels": ["Public"]}}
 	    }
 	  },
-	  "tracking": {"logLevel": "off", "shouldLogQueryParams": false, "dataSnippet": false, "evidenceStorage": false}
+	  "tracking": {"logLevel": "off", "shouldLogQueryParams": false}
 	}`)
 }

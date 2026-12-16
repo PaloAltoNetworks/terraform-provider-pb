@@ -121,9 +121,11 @@ func TestDecodeTrackingFlags(t *testing.T) {
 
 	for _, level := range []string{"off", "anonymized", "enhanced"} {
 		omitted := decode[Tracking](t, `{"logLevel": "`+level+`"}`)
-		wantBool(t, level+": omitted dataSnippet", omitted.DataSnippet, false)
-		wantBool(t, level+": omitted evidenceStorage", omitted.EvidenceStorage, false)
 		wantBool(t, level+": omitted shouldLogQueryParams", omitted.ShouldLogQueryParams, false)
+		// Not decoded: a tenant without the DLP tracking feature rejects them even as false.
+		if omitted.DataSnippet != nil || omitted.EvidenceStorage != nil {
+			t.Errorf("%s: omitted dataSnippet, evidenceStorage = %v, %v, want nil", level, omitted.DataSnippet, omitted.EvidenceStorage)
+		}
 
 		drifted := decode[Tracking](t, `{"logLevel": "`+level+`", "dataSnippet": true, "evidenceStorage": true, "shouldLogQueryParams": true}`)
 		wantBool(t, level+": returned dataSnippet", drifted.DataSnippet, true)
@@ -149,7 +151,7 @@ func TestDecodePreLoginRule(t *testing.T) {
 
 	standard := decode[Response](t, `{"access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
 	wantBool(t, "standard access.mfaRequired", standard.Access.MfaRequired, false)
-	wantBool(t, "standard tracking.dataSnippet", standard.Tracking.DataSnippet, false)
+	wantBool(t, "standard tracking.shouldLogQueryParams", standard.Tracking.ShouldLogQueryParams, false)
 }
 
 func accessWith(t *testing.T, set map[string]attr.Value) gen.AccessValue {
@@ -372,6 +374,49 @@ func TestValidateOpenInPrismaBrowser(t *testing.T) {
 			validateOpenInPrismaBrowser(context.Background(), accessWith(t, map[string]attr.Value{"open_in_prisma_browser": open}), &diags)
 			if got := errorCount(diags); got != tc.wantErrors {
 				t.Fatalf("errors = %d, want %d: %v", got, tc.wantErrors, diags.Errors())
+			}
+		})
+	}
+}
+
+func TestKeepTrackingFlagsFromConfiguration(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	trackingTypes := gen.TrackingValue{}.AttributeTypes(ctx)
+
+	tracking := func(set map[string]attr.Value) gen.TrackingValue {
+		v, d := gen.NewTrackingValue(trackingTypes, objectWith(t, trackingTypes, set).Attributes())
+		if d.HasError() {
+			t.Fatal(d)
+		}
+		return v
+	}
+	bothFalse := map[string]attr.Value{"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(false), "evidence_storage": types.BoolValue(false)}
+	unset := map[string]attr.Value{"log_level": types.StringValue("off")}
+
+	cases := map[string]struct {
+		configured map[string]attr.Value
+		get        string
+		want       *bool
+	}{
+		"configured false, omitted":        {configured: bothFalse, get: `{"tracking": {"logLevel": "off"}}`, want: ptrBool(false)},
+		"unset, omitted":                   {configured: unset, get: `{"tracking": {"logLevel": "off"}}`},
+		"configured false, turned on":      {configured: bothFalse, get: `{"tracking": {"logLevel": "off", "dataSnippet": true, "evidenceStorage": true}}`, want: ptrBool(true)},
+		"configured false, pre-login rule": {configured: bothFalse, get: `{"authenticationState": "unauthenticated", "tracking": {"logLevel": "off"}}`},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			api := decode[Response](t, tc.get)
+			keepTrackingFlagsFromConfiguration(&api, gen.AccessAndDataRuleModel{Tracking: tracking(tc.configured)})
+			for field, got := range map[string]*bool{"dataSnippet": api.Tracking.DataSnippet, "evidenceStorage": api.Tracking.EvidenceStorage} {
+				if tc.want == nil {
+					if got != nil {
+						t.Errorf("%s = %v, want nil", field, *got)
+					}
+					continue
+				}
+				wantBool(t, field, got, *tc.want)
 			}
 		})
 	}

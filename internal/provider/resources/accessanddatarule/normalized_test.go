@@ -13,8 +13,9 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
 )
 
-// Values the API accepts and leaves out of the GET apply, plan empty and import back, because the decode
-// restores them (omitted.go).
+// Values the API accepts and leaves out of the GET apply and plan empty: the decode restores
+// should_log_query_params, and data_snippet and evidence_storage are kept from the configuration
+// (omitted.go). An import has no configuration to keep them from, so it reads those two as null.
 func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
 	tests := map[string]string{
 		"false tracking flags at off": `
@@ -69,9 +70,10 @@ func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
 						},
 					},
 					{
-						ResourceName:      address,
-						ImportState:       true,
-						ImportStateVerify: true,
+						ResourceName:            address,
+						ImportState:             true,
+						ImportStateVerify:       true,
+						ImportStateVerifyIgnore: []string{"tracking.data_snippet", "tracking.evidence_storage"},
 					},
 				},
 			})

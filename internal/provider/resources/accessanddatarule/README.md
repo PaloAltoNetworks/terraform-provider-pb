@@ -83,19 +83,21 @@ when its ticket is fixed:
 
 - **Decoded back** (`omitted.go`), where a missing value can mean only one thing. These attributes are
   Optional+Computed with no default, so an unset one plans the same decoded value from the dry run.
-  - `false` for `tracking.data_snippet`, `tracking.evidence_storage`, and `tracking.should_log_query_params`
-    at `log_level` `off`, `anonymized` or `enhanced` (TW-51908). A pre-login rule rejects `data_snippet` and
-    `evidence_storage` even as `false`, so they are not restored there.
+  - `false` for `tracking.should_log_query_params` at `log_level` `off`, `anonymized` or `enhanced` (TW-51908).
+    Not on a pre-login rule, which rejects every tracking field but `log_level = "off"` and
+    `session_recording = false`.
   - `false` for `access.mfa_required` (TW-61015 for pre-login rules, TW-58927 for the predefined rules).
   - `false` for the `form_login`, `passkey_login` and `social_login` booleans (TW-61023).
   - `false` for `before_download`/`before_upload.mfa_required` inside a returned block (TW-61016).
   - `{ active = false }` for a missing clipboard direction, `data_in` or `data_out` (TW-61026).
-- **Kept from the configuration** (`keepOpenInPrismaBrowserWithoutRedirect` and
-  `keepBeforeFileActionWithoutPrompt` in `omitted.go`), for the gaps a decode cannot undo, where the GET drops
-  the whole block, which is also what it returns for an unset block. State keeps the configured block when it
-  holds nothing else; an import reads no block, which on the server means the same.
-  - `access.open_in_prisma_browser = { redirect_to_prisma_browser = false }` (TW-61027).
-  - `before_download`/`before_upload = { mfa_required = false }` (TW-61016).
+- **Kept from the configuration** (the `keep…` functions in `omitted.go`), where the value is kept only when the
+  plan or prior state holds it; an import, with no configuration, reads it as absent.
+  - `access.open_in_prisma_browser = { redirect_to_prisma_browser = false }` (TW-61027) and
+    `before_download`/`before_upload = { mfa_required = false }` (TW-61016): the GET drops the whole block,
+    which is also what it returns for an unset block. Kept only when the block holds nothing else.
+  - `tracking.data_snippet` and `tracking.evidence_storage = false` (TW-51908): the GET leaves them out, but
+    they are not decoded back, because a tenant without the DLP tracking feature rejects them even as `false`
+    (403), and a filled-in `false` is sent back on the next write. Not kept on a pre-login rule either.
 - **Rejected at plan** (`schema.go`, `validations.go`), where the GET cannot tell the value apart from unset
   or the value has no effect.
   - `description = ""`: the GET returns `""` for both, and state maps `""` to null (TW-61036).

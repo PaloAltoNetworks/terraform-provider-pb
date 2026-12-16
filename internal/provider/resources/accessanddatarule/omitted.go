@@ -103,8 +103,6 @@ func (t *Tracking) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*t = Tracking(v)
-	falseIfMissing(&t.DataSnippet)     // TW-51908: tracking.dataSnippet omitted when false
-	falseIfMissing(&t.EvidenceStorage) // TW-51908: tracking.evidenceStorage omitted when false
 	// At "on" a missing value is the server default, true, which the response does return.
 	if t.LogLevel == "off" || t.LogLevel == "anonymized" || t.LogLevel == "enhanced" {
 		falseIfMissing(&t.ShouldLogQueryParams) // TW-51908: tracking.shouldLogQueryParams omitted unless logLevel is on
@@ -122,8 +120,6 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 	}
 	*r = Response(v)
 	if r.AuthenticationState != nil && *r.AuthenticationState == "unauthenticated" && r.Tracking != nil {
-		r.Tracking.DataSnippet = nil
-		r.Tracking.EvidenceStorage = nil
 		r.Tracking.ShouldLogQueryParams = nil
 	}
 	return nil
@@ -210,5 +206,27 @@ func keepBeforeFileActionWithoutPrompt(ctx context.Context, api *Response, curre
 				upload.BeforeUpload = &BeforeFileAction{MfaRequired: &mfaRequired}
 			}
 		}
+	}
+}
+
+// keepTrackingFlagsFromConfiguration keeps tracking.dataSnippet and evidenceStorage = false, which the GET
+// leaves out, only when the plan or prior state holds them. They are not decoded back: on a tenant without
+// the DLP tracking feature the API rejects both even as false (403), so a filled-in false sent back on the
+// next write would fail. A pre-login rule rejects them too. TW-51908.
+func keepTrackingFlagsFromConfiguration(api *Response, current gen.AccessAndDataRuleModel) {
+	if api.Tracking == nil || (api.AuthenticationState != nil && *api.AuthenticationState == "unauthenticated") {
+		return
+	}
+	configured := current.Tracking
+	if configured.IsNull() || configured.IsUnknown() {
+		return
+	}
+	if api.Tracking.DataSnippet == nil && !configured.DataSnippet.IsNull() && !configured.DataSnippet.IsUnknown() && !configured.DataSnippet.ValueBool() {
+		dataSnippet := false
+		api.Tracking.DataSnippet = &dataSnippet
+	}
+	if api.Tracking.EvidenceStorage == nil && !configured.EvidenceStorage.IsNull() && !configured.EvidenceStorage.IsUnknown() && !configured.EvidenceStorage.ValueBool() {
+		evidenceStorage := false
+		api.Tracking.EvidenceStorage = &evidenceStorage
 	}
 }

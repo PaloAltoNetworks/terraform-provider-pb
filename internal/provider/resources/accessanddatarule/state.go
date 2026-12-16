@@ -22,6 +22,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 
 	keepOpenInPrismaBrowserWithoutRedirect(ctx, &api, current, diags)
 	keepBeforeFileActionWithoutPrompt(ctx, &api, current, diags)
+	keepTrackingFlagsFromConfiguration(&api, current)
 
 	m.Id = types.StringValue(api.Id)
 	m.Access = accessState(ctx, api.Access, diags)
