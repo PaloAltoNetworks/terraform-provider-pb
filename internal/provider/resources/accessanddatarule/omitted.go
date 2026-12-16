@@ -10,8 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
 )
@@ -51,17 +49,6 @@ func (c *ClipboardControl) UnmarshalJSON(data []byte) error {
 	if c.DataOut == nil {
 		c.DataOut = &ClipboardControlOptions{Active: false} // TW-61026: clipboard.dataOut omitted when inactive
 	}
-	return nil
-}
-
-func (b *BeforeFileAction) UnmarshalJSON(data []byte) error {
-	type plain BeforeFileAction
-	var v plain
-	if err := json.Unmarshal(data, &v); err != nil {
-		return err
-	}
-	*b = BeforeFileAction(v)
-	falseIfMissing(&b.MfaRequired) // TW-61016: beforeDownload/beforeUpload.mfaRequired omitted when false
 	return nil
 }
 
@@ -129,24 +116,30 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// mergeOpenInPrismaBrowser fills what the GET leaves out of access.open_in_prisma_browser from the plan
-// (or prior state). For redirect_to_prisma_browser = false the GET drops the whole block, which is also
-// what it returns when the block is unset, so a decode cannot tell the two apart. Values the GET returns
-// win, so drift shows; a plan value that is still unknown is not copied. TW-61027: the API should return
-// the block as sent.
-func mergeOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue, diags *diag.Diagnostics) gen.AccessValue {
-	if planned.IsNull() || planned.IsUnknown() || planned.OpenInPrismaBrowser.IsNull() || planned.OpenInPrismaBrowser.IsUnknown() {
-		return got
-	}
+// keepOmittedValuesForOpenInPrismaBrowser decides access.open_in_prisma_browser: the GET is the baseline, and the
+// plan (or prior state) is picked only where the GET dropped what the server drops. With
+// redirect_to_prisma_browser = false the GET returns no block, which is also what it returns for an unset
+// block, so a decode cannot tell the two apart. With true the server returns the block, so a missing one
+// is drift and the GET stays. A plan value that is still unknown is not picked. TW-61027: the API should
+// return the block as sent.
+func keepOmittedValuesForOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue, diags *diag.Diagnostics) gen.AccessValue {
 	if got.IsNull() || got.IsUnknown() {
 		return got
 	}
+	if planned.IsNull() || planned.IsUnknown() || planned.OpenInPrismaBrowser.IsNull() || planned.OpenInPrismaBrowser.IsUnknown() {
+		return got
+	}
+
 	blockTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx)
 	plannedBlock, d := gen.NewOpenInPrismaBrowserValue(blockTypes, planned.OpenInPrismaBrowser.Attributes())
 	diags.Append(d...)
 	if d.HasError() {
 		return got
 	}
+	if plannedBlock.RedirectToPrismaBrowser.IsNull() || plannedBlock.RedirectToPrismaBrowser.IsUnknown() || plannedBlock.RedirectToPrismaBrowser.ValueBool() {
+		return got
+	}
+
 	gotBlock := gen.NewOpenInPrismaBrowserValueNull()
 	if !got.OpenInPrismaBrowser.IsNull() && !got.OpenInPrismaBrowser.IsUnknown() {
 		gotBlock, d = gen.NewOpenInPrismaBrowserValue(blockTypes, got.OpenInPrismaBrowser.Attributes())
@@ -156,44 +149,71 @@ func mergeOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue,
 		}
 	}
 
-	merged := gen.OpenInPrismaBrowserValue{
-		AutoRedirectToPrismaBrowser: gotBlock.AutoRedirectToPrismaBrowser,
-		CustomDialogText_:           gotBlock.CustomDialogText_,
-		RedirectToPrismaBrowser:     gotBlock.RedirectToPrismaBrowser,
-	}
+	picked := gotBlock
 	if gotBlock.AutoRedirectToPrismaBrowser.IsNull() && !plannedBlock.AutoRedirectToPrismaBrowser.IsUnknown() {
-		merged.AutoRedirectToPrismaBrowser = plannedBlock.AutoRedirectToPrismaBrowser
+		picked.AutoRedirectToPrismaBrowser = plannedBlock.AutoRedirectToPrismaBrowser
 	}
 	if gotBlock.CustomDialogText_.IsNull() && !plannedBlock.CustomDialogText_.IsUnknown() {
-		merged.CustomDialogText_ = plannedBlock.CustomDialogText_
+		picked.CustomDialogText_ = plannedBlock.CustomDialogText_
 	}
 	if gotBlock.RedirectToPrismaBrowser.IsNull() && !plannedBlock.RedirectToPrismaBrowser.IsUnknown() {
-		merged.RedirectToPrismaBrowser = plannedBlock.RedirectToPrismaBrowser
+		picked.RedirectToPrismaBrowser = plannedBlock.RedirectToPrismaBrowser
 	}
 
-	mergedBlock, d := gen.NewOpenInPrismaBrowserValue(blockTypes, map[string]attr.Value{
-		"auto_redirect_to_prisma_browser": merged.AutoRedirectToPrismaBrowser,
-		"custom_dialog_text":              merged.CustomDialogText_,
-		"redirect_to_prisma_browser":      merged.RedirectToPrismaBrowser,
+	pickedBlock, d := gen.NewOpenInPrismaBrowserValue(blockTypes, map[string]attr.Value{
+		"auto_redirect_to_prisma_browser": picked.AutoRedirectToPrismaBrowser,
+		"custom_dialog_text":              picked.CustomDialogText_,
+		"redirect_to_prisma_browser":      picked.RedirectToPrismaBrowser,
 	})
 	diags.Append(d...)
 	if d.HasError() {
 		return got
 	}
-	mergedObject, d := mergedBlock.ToObjectValue(ctx)
+	pickedObject, d := pickedBlock.ToObjectValue(ctx)
 	diags.Append(d...)
 	if d.HasError() {
 		return got
 	}
-	got.OpenInPrismaBrowser = mergedObject
+	got.OpenInPrismaBrowser = pickedObject
 	return got
 }
 
-// mergeBeforeFileActions fills what the GET leaves out of before_download and before_upload from the plan
-// (or prior state). With {mfa_required = false} as all it holds, the GET drops the whole block, which is
-// also what it returns when the block is unset. Values the GET returns win, so drift shows; a plan value
-// that is still unknown is not copied. TW-61016: the API should return the block as sent.
-func mergeBeforeFileActions(ctx context.Context, got, planned gen.DataControlsValue, diags *diag.Diagnostics) gen.DataControlsValue {
+// TW-61016: the API should return before_download as sent. With mfa_required = false the GET drops the
+// whole block, so the plan is kept; for true the server returns the block, so a missing one is drift.
+func keepOmittedBeforeDownload(gotBeforeDownload, plannedBeforeDownload gen.BeforeDownloadValue) (kept gen.BeforeDownloadValue, ok bool) {
+	if plannedBeforeDownload.MfaRequired.IsNull() || plannedBeforeDownload.MfaRequired.IsUnknown() || plannedBeforeDownload.MfaRequired.ValueBool() {
+		return gotBeforeDownload, false
+	}
+	kept = gotBeforeDownload
+	if gotBeforeDownload.MfaRequired.IsNull() && !plannedBeforeDownload.MfaRequired.IsUnknown() {
+		kept.MfaRequired = plannedBeforeDownload.MfaRequired
+	}
+	if gotBeforeDownload.UserPrompt___.IsNull() && !plannedBeforeDownload.UserPrompt___.IsUnknown() {
+		kept.UserPrompt___ = plannedBeforeDownload.UserPrompt___
+	}
+	return kept, true
+}
+
+// TW-61016: the API should return before_upload as sent. With mfa_required = false the GET drops the
+// whole block, so the plan is kept; for true the server returns the block, so a missing one is drift.
+func keepOmittedBeforeUpload(gotBefore, plannedBefore gen.BeforeUploadValue) (kept gen.BeforeUploadValue, ok bool) {
+	if plannedBefore.MfaRequired.IsNull() || plannedBefore.MfaRequired.IsUnknown() || plannedBefore.MfaRequired.ValueBool() {
+		return gotBefore, false
+	}
+	kept = gotBefore
+	if gotBefore.MfaRequired.IsNull() && !plannedBefore.MfaRequired.IsUnknown() {
+		kept.MfaRequired = plannedBefore.MfaRequired
+	}
+	if gotBefore.UserPrompt____.IsNull() && !plannedBefore.UserPrompt____.IsUnknown() {
+		kept.UserPrompt____ = plannedBefore.UserPrompt____
+	}
+	return kept, true
+}
+
+// keepOmittedValuesForBeforeFilesActions is the plumbing for the two decisions above: it takes the
+// before_download and before_upload blocks out of the GET and the plan, applies them, and puts the
+// result back into the GET's data_controls.
+func keepOmittedValuesForBeforeFilesActions(ctx context.Context, got, planned gen.DataControlsValue, diags *diag.Diagnostics) gen.DataControlsValue {
 	if got.IsNull() || got.IsUnknown() || planned.IsNull() || planned.IsUnknown() {
 		return got
 	}
@@ -219,14 +239,47 @@ func mergeBeforeFileActions(ctx context.Context, got, planned gen.DataControlsVa
 		if d.HasError() || d2.HasError() {
 			return got
 		}
-		downloadAttrs := gotProtection.FileDownload.Attributes()
-		downloadAttrs["before_download"] = fillFromPlan(ctx, gotDownload.BeforeDownload, plannedDownload.BeforeDownload, gen.BeforeDownloadValue{}.AttributeTypes(ctx), diags)
-		download, d := types.ObjectValue(downloadTypes, downloadAttrs)
-		diags.Append(d...)
-		if d.HasError() {
-			return got
+
+		if !plannedDownload.BeforeDownload.IsNull() && !plannedDownload.BeforeDownload.IsUnknown() {
+			beforeTypes := gen.BeforeDownloadValue{}.AttributeTypes(ctx)
+			plannedBeforeDownload, d := gen.NewBeforeDownloadValue(beforeTypes, plannedDownload.BeforeDownload.Attributes())
+			diags.Append(d...)
+			if d.HasError() {
+				return got
+			}
+			gotBeforeDownload := gen.BeforeDownloadValue{
+				MfaRequired:   types.BoolNull(),
+				UserPrompt___: types.ObjectNull(gen.UserPrompt___Value{}.AttributeTypes(ctx)),
+			}
+			if !gotDownload.BeforeDownload.IsNull() && !gotDownload.BeforeDownload.IsUnknown() {
+				gotBeforeDownload, d = gen.NewBeforeDownloadValue(beforeTypes, gotDownload.BeforeDownload.Attributes())
+				diags.Append(d...)
+				if d.HasError() {
+					return got
+				}
+			}
+
+			if kept, ok := keepOmittedBeforeDownload(gotBeforeDownload, plannedBeforeDownload); ok { // the acutal code which keeps the omitted values
+				keptBlock, d := gen.NewBeforeDownloadValue(beforeTypes, map[string]attr.Value{
+					"mfa_required": kept.MfaRequired,
+					"user_prompt":  kept.UserPrompt___,
+				})
+				diags.Append(d...)
+				keptObject, d2 := keptBlock.ToObjectValue(ctx)
+				diags.Append(d2...)
+				if d.HasError() || d2.HasError() {
+					return got
+				}
+				downloadAttrs := gotProtection.FileDownload.Attributes()
+				downloadAttrs["before_download"] = keptObject
+				download, d := types.ObjectValue(downloadTypes, downloadAttrs)
+				diags.Append(d...)
+				if d.HasError() {
+					return got
+				}
+				protectionAttrs["file_download"] = download
+			}
 		}
-		protectionAttrs["file_download"] = download
 	}
 
 	if !gotProtection.FileUpload.IsNull() && !gotProtection.FileUpload.IsUnknown() && !plannedProtection.FileUpload.IsNull() && !plannedProtection.FileUpload.IsUnknown() {
@@ -238,14 +291,47 @@ func mergeBeforeFileActions(ctx context.Context, got, planned gen.DataControlsVa
 		if d.HasError() || d2.HasError() {
 			return got
 		}
-		uploadAttrs := gotProtection.FileUpload.Attributes()
-		uploadAttrs["before_upload"] = fillFromPlan(ctx, gotUpload.BeforeUpload, plannedUpload.BeforeUpload, gen.BeforeUploadValue{}.AttributeTypes(ctx), diags)
-		upload, d := types.ObjectValue(uploadTypes, uploadAttrs)
-		diags.Append(d...)
-		if d.HasError() {
-			return got
+
+		if !plannedUpload.BeforeUpload.IsNull() && !plannedUpload.BeforeUpload.IsUnknown() {
+			beforeTypes := gen.BeforeUploadValue{}.AttributeTypes(ctx)
+			plannedBefore, d := gen.NewBeforeUploadValue(beforeTypes, plannedUpload.BeforeUpload.Attributes())
+			diags.Append(d...)
+			if d.HasError() {
+				return got
+			}
+			gotBefore := gen.BeforeUploadValue{
+				MfaRequired:    types.BoolNull(),
+				UserPrompt____: types.ObjectNull(gen.UserPrompt____Value{}.AttributeTypes(ctx)),
+			}
+			if !gotUpload.BeforeUpload.IsNull() && !gotUpload.BeforeUpload.IsUnknown() {
+				gotBefore, d = gen.NewBeforeUploadValue(beforeTypes, gotUpload.BeforeUpload.Attributes())
+				diags.Append(d...)
+				if d.HasError() {
+					return got
+				}
+			}
+
+			if kept, ok := keepOmittedBeforeUpload(gotBefore, plannedBefore); ok { // the acutal code which keeps the omitted values
+				keptBlock, d := gen.NewBeforeUploadValue(beforeTypes, map[string]attr.Value{
+					"mfa_required": kept.MfaRequired,
+					"user_prompt":  kept.UserPrompt____,
+				})
+				diags.Append(d...)
+				keptObject, d2 := keptBlock.ToObjectValue(ctx)
+				diags.Append(d2...)
+				if d.HasError() || d2.HasError() {
+					return got
+				}
+				uploadAttrs := gotProtection.FileUpload.Attributes()
+				uploadAttrs["before_upload"] = keptObject
+				upload, d := types.ObjectValue(uploadTypes, uploadAttrs)
+				diags.Append(d...)
+				if d.HasError() {
+					return got
+				}
+				protectionAttrs["file_upload"] = upload
+			}
 		}
-		protectionAttrs["file_upload"] = upload
 	}
 
 	protection, d := types.ObjectValue(protectionTypes, protectionAttrs)
@@ -260,45 +346,12 @@ func mergeBeforeFileActions(ctx context.Context, got, planned gen.DataControlsVa
 	}
 	dataControlsAttrs := gotObject.Attributes()
 	dataControlsAttrs["file_protection"] = protection
-	merged, d := gen.NewDataControlsValue(gen.DataControlsValue{}.AttributeTypes(ctx), dataControlsAttrs)
+	kept, d := gen.NewDataControlsValue(gen.DataControlsValue{}.AttributeTypes(ctx), dataControlsAttrs)
 	diags.Append(d...)
 	if d.HasError() {
 		return got
 	}
-	return merged
-}
-
-// fillFromPlan returns the GET's block with every attribute the GET leaves out taken from the planned
-// block, unless the plan value is unknown. A planned block that is null or unknown changes nothing.
-func fillFromPlan(ctx context.Context, got, planned basetypes.ObjectValue, attrTypes map[string]attr.Type, diags *diag.Diagnostics) basetypes.ObjectValue {
-	if planned.IsNull() || planned.IsUnknown() {
-		return got
-	}
-	gotAttrs := got.Attributes()
-	plannedAttrs := planned.Attributes()
-	merged := map[string]attr.Value{}
-	for name, attrType := range attrTypes {
-		if value, ok := gotAttrs[name]; ok && !value.IsNull() {
-			merged[name] = value
-			continue
-		}
-		if value, ok := plannedAttrs[name]; ok && !value.IsUnknown() {
-			merged[name] = value
-			continue
-		}
-		null, err := attrType.ValueFromTerraform(ctx, tftypes.NewValue(attrType.TerraformType(ctx), nil))
-		if err != nil {
-			diags.AddError("Could not merge the planned value", err.Error())
-			return got
-		}
-		merged[name] = null
-	}
-	block, d := types.ObjectValue(attrTypes, merged)
-	diags.Append(d...)
-	if d.HasError() {
-		return got
-	}
-	return block
+	return kept
 }
 
 // keepTrackingFlagsFromConfiguration keeps tracking.dataSnippet and evidenceStorage = false, which the GET

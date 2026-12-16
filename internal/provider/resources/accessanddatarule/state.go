@@ -23,7 +23,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	keepTrackingFlagsFromConfiguration(&api, current)
 
 	m.Id = types.StringValue(api.Id)
-	m.Access = mergeOpenInPrismaBrowser(ctx, accessState(ctx, api.Access, diags), current.Access, diags)
+	m.Access = keepOmittedValuesForOpenInPrismaBrowser(ctx, accessState(ctx, api.Access, diags), current.Access, diags)
 	m.Name = types.StringValue(api.Name)
 	m.Mode = types.StringValue(api.Mode)
 	m.Applications = applicationsState(ctx, api.Applications, diags)
@@ -32,7 +32,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	m.Tracking = trackingState(ctx, api.Tracking, diags)
 	m.Scope = scopeState(ctx, api.Scope, diags)
 	m.LoginControls = loginControlsState(ctx, api.LoginControls, diags)
-	m.DataControls = mergeBeforeFileActions(ctx, dataControlsState(ctx, api.DataControls, diags), current.DataControls, diags)
+	m.DataControls = keepOmittedValuesForBeforeFilesActions(ctx, dataControlsState(ctx, api.DataControls, diags), current.DataControls, diags)
 	m.Dlp = dlpState(ctx, api.Dlp, diags)
 
 	return m

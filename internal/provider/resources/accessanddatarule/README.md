@@ -88,12 +88,13 @@ when its ticket is fixed:
     `session_recording = false`.
   - `false` for `access.mfa_required` (TW-61015 for pre-login rules, TW-58927 for the predefined rules).
   - `false` for the `form_login`, `passkey_login` and `social_login` booleans (TW-61023).
-  - `false` for `before_download`/`before_upload.mfa_required` inside a returned block (TW-61016).
   - `{ active = false }` for a missing clipboard direction, `data_in` or `data_out` (TW-61026).
-- **Merged from the plan** (`mergeOpenInPrismaBrowser` and `mergeBeforeFileActions` in `omitted.go`), for blocks
+- **Merged from the plan** (`keepOmittedValuesForOpenInPrismaBrowser` and `keepOmittedValuesForBeforeFilesActions` in `omitted.go`), for blocks
   the GET drops whole, which is also what it returns for an unset block, so a decode cannot tell the two apart.
   The block is taken from the plan or prior state and the GET is merged into it: a value the GET returns wins,
-  so drift shows, and a value it leaves out falls back to the plan, unless the plan value is still unknown. An
+  so drift shows, and a value it leaves out falls back to the plan, unless the plan value is still unknown.
+  Only a block with `redirect_to_prisma_browser = false` or `mfa_required = false` is filled in: for `true` the
+  server returns the block, so a missing one means it was turned off outside Terraform and shows as drift. An
   import, with no configuration, reads the block as absent.
   - `access.open_in_prisma_browser = { redirect_to_prisma_browser = false }` (TW-61027).
   - `before_download`/`before_upload = { mfa_required = false }` (TW-61016).

@@ -72,16 +72,6 @@ func TestDecodeClipboardDirections(t *testing.T) {
 	}
 }
 
-func TestDecodeBeforeFileActionMfaRequired(t *testing.T) {
-	t.Parallel()
-
-	omitted := decode[BeforeFileAction](t, `{}`)
-	wantBool(t, "omitted mfaRequired", omitted.MfaRequired, false)
-
-	drifted := decode[BeforeFileAction](t, `{"mfaRequired": true}`)
-	wantBool(t, "returned mfaRequired", drifted.MfaRequired, true)
-}
-
 func TestDecodeFormLoginBooleans(t *testing.T) {
 	t.Parallel()
 
@@ -200,7 +190,7 @@ func TestWebpageFrameTextRejectsEmpty(t *testing.T) {
 	}
 }
 
-func TestMergeOpenInPrismaBrowser(t *testing.T) {
+func TestKeepOmittedValuesForOpenInPrismaBrowser(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	openTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx)
@@ -242,10 +232,9 @@ func TestMergeOpenInPrismaBrowser(t *testing.T) {
 			get:       noBlock,
 			wantBlock: true, wantRedirect: ptrBool(false), wantDialog: true,
 		},
-		"redirect true, block omitted": {
-			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(true)}),
-			get:       noBlock,
-			wantBlock: true, wantRedirect: ptrBool(true),
+		"redirect true, block omitted (turned off elsewhere)": {
+			planned: block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(true)}),
+			get:     noBlock,
 		},
 		"redirect false, unknown auto redirect, block omitted": {
 			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false), "auto_redirect_to_prisma_browser": types.BoolUnknown()}),
@@ -260,18 +249,18 @@ func TestMergeOpenInPrismaBrowser(t *testing.T) {
 			get := accessState(ctx, ptrAccess(decode[Access](t, tc.get)), &diags)
 			planned := accessWith(t, map[string]attr.Value{"open_in_prisma_browser": tc.planned})
 
-			merged := mergeOpenInPrismaBrowser(ctx, get, planned, &diags)
+			picked := keepOmittedValuesForOpenInPrismaBrowser(ctx, get, planned, &diags)
 
 			if diags.HasError() {
 				t.Fatal(diags)
 			}
-			if merged.OpenInPrismaBrowser.IsNull() != !tc.wantBlock {
-				t.Fatalf("block null = %v, want %v", merged.OpenInPrismaBrowser.IsNull(), !tc.wantBlock)
+			if picked.OpenInPrismaBrowser.IsNull() != !tc.wantBlock {
+				t.Fatalf("block null = %v, want %v", picked.OpenInPrismaBrowser.IsNull(), !tc.wantBlock)
 			}
 			if !tc.wantBlock {
 				return
 			}
-			open, d := gen.NewOpenInPrismaBrowserValue(openTypes, merged.OpenInPrismaBrowser.Attributes())
+			open, d := gen.NewOpenInPrismaBrowserValue(openTypes, picked.OpenInPrismaBrowser.Attributes())
 			if d.HasError() {
 				t.Fatal(d)
 			}
@@ -308,7 +297,7 @@ func dataControlsWithFileProtection(t *testing.T, download, upload attr.Value) g
 	return controls
 }
 
-func TestMergeBeforeFileActions(t *testing.T) {
+func TestKeepOmittedValuesForBeforeFilesActions(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	downloadTypes := gen.FileDownloadValue{}.AttributeTypes(ctx)
@@ -355,10 +344,9 @@ func TestMergeBeforeFileActions(t *testing.T) {
 			get:        blocksDropped,
 			wantUpload: ptrBool(false), wantUploadText: true,
 		},
-		"mfa true, blocks dropped": {
-			planned:      dataControlsWithFileProtection(t, download(mfaTrueDownload), upload(mfaTrueUpload)),
-			get:          blocksDropped,
-			wantDownload: ptrBool(true), wantUpload: ptrBool(true),
+		"mfa true, blocks dropped (turned off elsewhere)": {
+			planned: dataControlsWithFileProtection(t, download(mfaTrueDownload), upload(mfaTrueUpload)),
+			get:     blocksDropped,
 		},
 		"mfa false, turned on elsewhere": {
 			planned:      dataControlsWithFileProtection(t, download(mfaFalseDownload), upload(noUploadBlock)),
@@ -373,7 +361,7 @@ func TestMergeBeforeFileActions(t *testing.T) {
 			controls := decode[DataControls](t, tc.get)
 			got := dataControlsState(ctx, &controls, &diags)
 
-			merged := mergeBeforeFileActions(ctx, got, tc.planned, &diags)
+			merged := keepOmittedValuesForBeforeFilesActions(ctx, got, tc.planned, &diags)
 
 			if diags.HasError() {
 				t.Fatal(diags)
