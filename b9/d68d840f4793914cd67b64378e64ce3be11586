@@ -1,0 +1,24 @@
+internal/provider/client/client_test.go
+  s_c9be824e5719f5::t_b4e69b113759bd 642,650,654-655,660,673
+  s_c9be824e5719f5::t_360bc45ba48176 659
+internal/provider/acctest/acctest.go
+  s_c9be824e5719f5::t_7391287a42af2c 41
+internal/provider/client/client.go
+  s_c9be824e5719f5::t_b4e69b113759bd 18,197-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "b9d68d840f4793914cd67b64378e64ce3be11586",
+  "prompts": {},
+  "sessions": {
+    "s_c9be824e5719f5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "24242567-9aa6-46f0-a02c-80fcdf82f143",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
