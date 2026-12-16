@@ -1,0 +1,23 @@
+internal/provider/client/client_test.go
+  s_34f2fd6f2c120c::t_c38a4306a4721e 423-504
+internal/provider/client/client.go
+  s_34f2fd6f2c120c::t_29ca33a10367dd 257
+  s_34f2fd6f2c120c::t_6ccc538e2d24fc 10
+  s_34f2fd6f2c120c::t_b1dc1b98156427 312-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4ba7fe01c70aca6d5ce293596c5493cfd8825f88",
+  "prompts": {},
+  "sessions": {
+    "s_34f2fd6f2c120c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10ee45c5-cf83-4950-bda0-fd36941df373",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Reuven Starodubski <rstarodubski@paloaltonetworks.com>"
+    }
+  }
+}
