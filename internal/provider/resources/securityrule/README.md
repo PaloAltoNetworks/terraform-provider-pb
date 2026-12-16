@@ -106,10 +106,11 @@ produce `inconsistent result after apply` on the first create.
 `validations.go` enforces 26 cross-field rules the schema cannot express,
 covering 16 of the 61 controls. Every rule was probed against staging: each
 one was sent as a create and the API rejected it with a matching
-`VALIDATION_ERROR`, except `allowedPrinters.allowSaveAsPdf` under
-`action = "allowAny"`, which the API accepts and silently discards. The dry run
-discards it too without an error, so without the check the configured value
-would stay in state while the server stores nothing.
+`VALIDATION_ERROR`, except `allowedPrinters.allowSaveAsPdf = true` under
+`action = "allowAny"`, which the API accepts and silently discards (`false` is
+rejected). The dry run discards it too without an error, so without the check the
+apply would fail with "Provider produced inconsistent result after apply"
+(TW-51900).
 
 There are no `ConfigValidators`. `resourcevalidator` is presence-only and
 reports whenever every path it names is null, with no concept of an absent

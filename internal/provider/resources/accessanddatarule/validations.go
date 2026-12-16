@@ -17,10 +17,11 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// The server's dry run judges every rule at plan time (plan.go), so nothing here repeats a server
-// rule. What is left guards the two sections the dry run echoes instead of resolving, scope and
-// applications, where a value the server drops without an error would otherwise only surface as a
-// failed apply. Each check names the server gap whose fix deletes it.
+// The server's dry run judges every rule at plan time (shared.DryRunRule), so nothing here repeats a
+// server rule. What is left rejects values the server accepts and then drops without an error, which
+// would otherwise only surface as a failed apply: in scope and applications, which the dry run echoes
+// instead of resolving, and settings that have no effect in their context. Each check names the server
+// gap or ticket whose fix deletes it.
 //
 // Runs offline, before Configure, so nothing here may call the API. Unknown is never a violation.
 

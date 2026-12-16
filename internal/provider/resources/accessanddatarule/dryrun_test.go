@@ -128,7 +128,8 @@ func TestAccAccessAndDataRule_planDryRunConfiguredDefaults(t *testing.T) {
 	})
 }
 
-// GET reports only the action of a pre-login rule. The plan must say the same.
+// A pre-login rule's GET reports only the access action; mfa_required, left out too, is decoded back as false
+// (omitted.go). The plan, from the dry run, must say the same.
 func TestAccAccessAndDataRule_planDryRunPrelogin(t *testing.T) {
 	name := acctest.RandName()
 
