@@ -116,12 +116,9 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// keepOmittedValuesForOpenInPrismaBrowser decides access.open_in_prisma_browser: the GET is the baseline, and the
-// plan (or prior state) is picked only where the GET dropped what the server drops. With
-// redirect_to_prisma_browser = false the GET returns no block, which is also what it returns for an unset
-// block, so a decode cannot tell the two apart. With true the server returns the block, so a missing one
-// is drift and the GET stays. A plan value that is still unknown is not picked. TW-61027: the API should
-// return the block as sent.
+// TW-61027: the API should return open_in_prisma_browser as sent. With redirect_to_prisma_browser = false
+// the GET drops the whole block, which is also what it returns for an unset block, so the GET is the
+// baseline and only that false is kept from the plan; anything else missing is drift.
 func keepOmittedValuesForOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue, diags *diag.Diagnostics) gen.AccessValue {
 	if got.IsNull() || got.IsUnknown() {
 		return got
@@ -140,7 +137,11 @@ func keepOmittedValuesForOpenInPrismaBrowser(ctx context.Context, got, planned g
 		return got
 	}
 
-	gotBlock := gen.NewOpenInPrismaBrowserValueNull()
+	gotBlock := gen.OpenInPrismaBrowserValue{
+		AutoRedirectToPrismaBrowser: types.BoolNull(),
+		CustomDialogText_:           types.ObjectNull(gen.CustomDialogText_Value{}.AttributeTypes(ctx)),
+		RedirectToPrismaBrowser:     types.BoolNull(),
+	}
 	if !got.OpenInPrismaBrowser.IsNull() && !got.OpenInPrismaBrowser.IsUnknown() {
 		gotBlock, d = gen.NewOpenInPrismaBrowserValue(blockTypes, got.OpenInPrismaBrowser.Attributes())
 		diags.Append(d...)
@@ -150,12 +151,6 @@ func keepOmittedValuesForOpenInPrismaBrowser(ctx context.Context, got, planned g
 	}
 
 	picked := gotBlock
-	if gotBlock.AutoRedirectToPrismaBrowser.IsNull() && !plannedBlock.AutoRedirectToPrismaBrowser.IsUnknown() {
-		picked.AutoRedirectToPrismaBrowser = plannedBlock.AutoRedirectToPrismaBrowser
-	}
-	if gotBlock.CustomDialogText_.IsNull() && !plannedBlock.CustomDialogText_.IsUnknown() {
-		picked.CustomDialogText_ = plannedBlock.CustomDialogText_
-	}
 	if gotBlock.RedirectToPrismaBrowser.IsNull() && !plannedBlock.RedirectToPrismaBrowser.IsUnknown() {
 		picked.RedirectToPrismaBrowser = plannedBlock.RedirectToPrismaBrowser
 	}
@@ -179,7 +174,7 @@ func keepOmittedValuesForOpenInPrismaBrowser(ctx context.Context, got, planned g
 }
 
 // TW-61016: the API should return before_download as sent. With mfa_required = false the GET drops the
-// whole block, so the plan is kept; for true the server returns the block, so a missing one is drift.
+// whole block, so only that false is kept from the plan; anything else missing is drift.
 func keepOmittedBeforeDownload(gotBeforeDownload, plannedBeforeDownload gen.BeforeDownloadValue) (kept gen.BeforeDownloadValue, ok bool) {
 	if plannedBeforeDownload.MfaRequired.IsNull() || plannedBeforeDownload.MfaRequired.IsUnknown() || plannedBeforeDownload.MfaRequired.ValueBool() {
 		return gotBeforeDownload, false
@@ -188,14 +183,11 @@ func keepOmittedBeforeDownload(gotBeforeDownload, plannedBeforeDownload gen.Befo
 	if gotBeforeDownload.MfaRequired.IsNull() && !plannedBeforeDownload.MfaRequired.IsUnknown() {
 		kept.MfaRequired = plannedBeforeDownload.MfaRequired
 	}
-	if gotBeforeDownload.UserPrompt___.IsNull() && !plannedBeforeDownload.UserPrompt___.IsUnknown() {
-		kept.UserPrompt___ = plannedBeforeDownload.UserPrompt___
-	}
 	return kept, true
 }
 
 // TW-61016: the API should return before_upload as sent. With mfa_required = false the GET drops the
-// whole block, so the plan is kept; for true the server returns the block, so a missing one is drift.
+// whole block, so only that false is kept from the plan; anything else missing is drift.
 func keepOmittedBeforeUpload(gotBefore, plannedBefore gen.BeforeUploadValue) (kept gen.BeforeUploadValue, ok bool) {
 	if plannedBefore.MfaRequired.IsNull() || plannedBefore.MfaRequired.IsUnknown() || plannedBefore.MfaRequired.ValueBool() {
 		return gotBefore, false
@@ -203,9 +195,6 @@ func keepOmittedBeforeUpload(gotBefore, plannedBefore gen.BeforeUploadValue) (ke
 	kept = gotBefore
 	if gotBefore.MfaRequired.IsNull() && !plannedBefore.MfaRequired.IsUnknown() {
 		kept.MfaRequired = plannedBefore.MfaRequired
-	}
-	if gotBefore.UserPrompt____.IsNull() && !plannedBefore.UserPrompt____.IsUnknown() {
-		kept.UserPrompt____ = plannedBefore.UserPrompt____
 	}
 	return kept, true
 }

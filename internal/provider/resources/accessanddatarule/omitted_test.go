@@ -227,10 +227,10 @@ func TestKeepOmittedValuesForOpenInPrismaBrowser(t *testing.T) {
 			get:       `{"action": "allow", "openInPrismaBrowser": {"redirectToPrismaBrowser": true, "autoRedirectToPrismaBrowser": false}}`,
 			wantBlock: true, wantRedirect: ptrBool(true), wantAuto: ptrBool(false),
 		},
-		"redirect false with dialog text, block omitted": {
+		"redirect false with dialog text, block omitted (only the false is kept)": {
 			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false), "custom_dialog_text": dialog}),
 			get:       noBlock,
-			wantBlock: true, wantRedirect: ptrBool(false), wantDialog: true,
+			wantBlock: true, wantRedirect: ptrBool(false),
 		},
 		"redirect true, block omitted (turned off elsewhere)": {
 			planned: block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(true)}),
@@ -339,10 +339,10 @@ func TestKeepOmittedValuesForBeforeFilesActions(t *testing.T) {
 			planned: dataControlsWithFileProtection(t, download(noDownloadBlock), upload(noUploadBlock)),
 			get:     blocksDropped,
 		},
-		"upload mfa false with a prompt, dropped": {
+		"upload mfa false with a prompt, dropped (only the false is kept)": {
 			planned:    dataControlsWithFileProtection(t, download(noDownloadBlock), upload(mfaFalseWithPromptUpload)),
 			get:        blocksDropped,
-			wantUpload: ptrBool(false), wantUploadText: true,
+			wantUpload: ptrBool(false),
 		},
 		"mfa true, blocks dropped (turned off elsewhere)": {
 			planned: dataControlsWithFileProtection(t, download(mfaTrueDownload), upload(mfaTrueUpload)),
