@@ -69,7 +69,7 @@ type Client struct {
 	BaseURL string // e.g. https://api.sase.paloaltonetworks.com/seb-api
 	Token   string // bearer JWT
 	HTTP    *http.Client
-	// Version is the provider version, sent on every request so the API can monitor provider usage.
+	// Version is the provider version, sent on every request so the API can monitor provider usage. Empty sends no header.
 	Version string
 	// Retry and rate-limit settings; zero values fall back to the defaults above.
 	maxRetries             int
@@ -195,7 +195,9 @@ func (c *Client) newRequest(ctx context.Context, method, path string, body any, 
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("X-Terraform-Provider-PB", c.Version)
+	if c.Version != "" {
+		req.Header.Set("X-Terraform-Provider-PB", c.Version)
+	}
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

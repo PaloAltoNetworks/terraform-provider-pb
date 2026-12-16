@@ -655,3 +655,21 @@ func TestDoSendsTheProviderHeader(t *testing.T) {
 		t.Errorf("X-Terraform-Provider-PB = %q, want 1.2.3", got)
 	}
 }
+
+func TestDoSendsNoProviderHeaderWithoutAVersion(t *testing.T) {
+	t.Parallel()
+
+	var present bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, present = r.Header["X-Terraform-Provider-Pb"]
+	}))
+	defer srv.Close()
+
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
+		t.Fatal(err)
+	}
+	if present {
+		t.Error("X-Terraform-Provider-PB was sent without a version")
+	}
+}
