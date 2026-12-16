@@ -1,0 +1,23 @@
+internal/provider/resources/accessanddatarule/omitted_test.go
+  s_4b14e55ff4b394::t_c8e53846a5e7f0 201,203-205,207-209,212-217,219-252,258-262,266-269,272-286
+internal/provider/resources/accessanddatarule/omitted.go
+  s_4b14e55ff4b394::t_a456fb31ae5058 10,129-136,138-139,141-142,145,147-153,155-183,185-186
+internal/provider/resources/accessanddatarule/state.go
+  s_4b14e55ff4b394::t_a456fb31ae5058 27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6486a41584994c19a6c2d485e8b0c7927d2cf440",
+  "prompts": {},
+  "sessions": {
+    "s_4b14e55ff4b394": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d551517-d8d1-4625-b716-51e27e86ecf4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
