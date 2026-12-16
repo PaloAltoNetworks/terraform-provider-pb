@@ -198,48 +198,93 @@ func TestWebpageFrameTextRejectsEmpty(t *testing.T) {
 	}
 }
 
-func TestKeepOpenInPrismaBrowserWithoutRedirect(t *testing.T) {
+func TestMergeOpenInPrismaBrowser(t *testing.T) {
 	t.Parallel()
-	openTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(context.Background())
-	accessTypes := gen.AccessValue{}.AttributeTypes(context.Background())
+	ctx := context.Background()
+	openTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx)
+	accessTypes := gen.AccessValue{}.AttributeTypes(ctx)
 
-	redirectFalse := objectWith(t, openTypes, map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false)})
-	redirectFalseWithDialog := objectWith(t, openTypes, map[string]attr.Value{
-		"redirect_to_prisma_browser": types.BoolValue(false),
-		"custom_dialog_text":         knownObject(t, openTypes["custom_dialog_text"]),
-	})
+	block := func(set map[string]attr.Value) attr.Value { return objectWith(t, openTypes, set) }
+	dialog := knownObject(t, openTypes["custom_dialog_text"])
+	const noBlock = `{"action": "allow"}`
 
 	cases := map[string]struct {
-		configured attr.Value
-		get        string
-		want       *bool
+		planned      attr.Value
+		get          string
+		wantBlock    bool
+		wantRedirect *bool
+		wantAuto     *bool
+		wantDialog   bool
 	}{
-		"configured false, block omitted":       {configured: redirectFalse, get: `{"action": "allow"}`, want: ptrBool(false)},
-		"unset, block omitted":                  {configured: nullOf(t, accessTypes["open_in_prisma_browser"]), get: `{"action": "allow"}`},
-		"configured false, turned on elsewhere": {configured: redirectFalse, get: `{"action": "allow", "openInPrismaBrowser": {"redirectToPrismaBrowser": true}}`, want: ptrBool(true)},
-		"configured with more than false":       {configured: redirectFalseWithDialog, get: `{"action": "allow"}`},
+		"redirect false, block omitted": {
+			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false)}),
+			get:       noBlock,
+			wantBlock: true, wantRedirect: ptrBool(false),
+		},
+		"block not configured, omitted": {
+			planned: nullOf(t, accessTypes["open_in_prisma_browser"]),
+			get:     noBlock,
+		},
+		"block not configured, turned on elsewhere": {
+			planned:   nullOf(t, accessTypes["open_in_prisma_browser"]),
+			get:       `{"action": "allow", "openInPrismaBrowser": {"redirectToPrismaBrowser": true, "autoRedirectToPrismaBrowser": false}}`,
+			wantBlock: true, wantRedirect: ptrBool(true), wantAuto: ptrBool(false),
+		},
+		"redirect false, turned on elsewhere": {
+			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false)}),
+			get:       `{"action": "allow", "openInPrismaBrowser": {"redirectToPrismaBrowser": true, "autoRedirectToPrismaBrowser": false}}`,
+			wantBlock: true, wantRedirect: ptrBool(true), wantAuto: ptrBool(false),
+		},
+		"redirect false with dialog text, block omitted": {
+			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false), "custom_dialog_text": dialog}),
+			get:       noBlock,
+			wantBlock: true, wantRedirect: ptrBool(false), wantDialog: true,
+		},
+		"redirect true, block omitted": {
+			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(true)}),
+			get:       noBlock,
+			wantBlock: true, wantRedirect: ptrBool(true),
+		},
+		"redirect false, unknown auto redirect, block omitted": {
+			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false), "auto_redirect_to_prisma_browser": types.BoolUnknown()}),
+			get:       noBlock,
+			wantBlock: true, wantRedirect: ptrBool(false),
+		},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			api := Response{Access: ptrAccess(decode[Access](t, tc.get))}
-			current := gen.AccessAndDataRuleModel{Access: accessWith(t, map[string]attr.Value{"open_in_prisma_browser": tc.configured})}
 			var diags diag.Diagnostics
-			keepOpenInPrismaBrowserWithoutRedirect(context.Background(), &api, current, &diags)
+			get := accessState(ctx, ptrAccess(decode[Access](t, tc.get)), &diags)
+			planned := accessWith(t, map[string]attr.Value{"open_in_prisma_browser": tc.planned})
+
+			merged := mergeOpenInPrismaBrowser(ctx, get, planned, &diags)
+
 			if diags.HasError() {
 				t.Fatal(diags)
 			}
-			open := api.Access.OpenInPrismaBrowser
-			if tc.want == nil {
-				if open != nil {
-					t.Fatalf("openInPrismaBrowser = %+v, want none", *open)
-				}
+			if merged.OpenInPrismaBrowser.IsNull() != !tc.wantBlock {
+				t.Fatalf("block null = %v, want %v", merged.OpenInPrismaBrowser.IsNull(), !tc.wantBlock)
+			}
+			if !tc.wantBlock {
 				return
 			}
-			if open == nil {
-				t.Fatal("openInPrismaBrowser = none, want a block")
+			open, d := gen.NewOpenInPrismaBrowserValue(openTypes, merged.OpenInPrismaBrowser.Attributes())
+			if d.HasError() {
+				t.Fatal(d)
 			}
-			wantBool(t, "redirectToPrismaBrowser", open.RedirectToPrismaBrowser, *tc.want)
+			if got := open.RedirectToPrismaBrowser; got.IsNull() || got.ValueBool() != *tc.wantRedirect {
+				t.Errorf("redirect_to_prisma_browser = %v, want %v", got, *tc.wantRedirect)
+			}
+			if tc.wantAuto == nil && !open.AutoRedirectToPrismaBrowser.IsNull() {
+				t.Errorf("auto_redirect_to_prisma_browser = %v, want null", open.AutoRedirectToPrismaBrowser)
+			}
+			if tc.wantAuto != nil && (open.AutoRedirectToPrismaBrowser.IsNull() || open.AutoRedirectToPrismaBrowser.ValueBool() != *tc.wantAuto) {
+				t.Errorf("auto_redirect_to_prisma_browser = %v, want %v", open.AutoRedirectToPrismaBrowser, *tc.wantAuto)
+			}
+			if open.CustomDialogText_.IsNull() == tc.wantDialog {
+				t.Errorf("custom_dialog_text null = %v, want %v", open.CustomDialogText_.IsNull(), !tc.wantDialog)
+			}
 		})
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
@@ -125,32 +126,64 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// keepOpenInPrismaBrowserWithoutRedirect covers a gap a decode cannot: for
-// redirectToPrismaBrowser = false the GET drops the whole openInPrismaBrowser block, which is also
-// what it returns when the block is unset. So the configured block is kept, and only when it holds
-// nothing else, so anything more the server drops still fails the apply. TW-61027: the API should
-// return the block as sent.
-func keepOpenInPrismaBrowserWithoutRedirect(ctx context.Context, api *Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) {
-	if api.Access == nil || api.Access.OpenInPrismaBrowser != nil {
-		return
+// mergeOpenInPrismaBrowser fills what the GET leaves out of access.open_in_prisma_browser from the plan
+// (or prior state). For redirect_to_prisma_browser = false the GET drops the whole block, which is also
+// what it returns when the block is unset, so a decode cannot tell the two apart. Values the GET returns
+// win, so drift shows; a plan value that is still unknown is not copied. TW-61027: the API should return
+// the block as sent.
+func mergeOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue, diags *diag.Diagnostics) gen.AccessValue {
+	if planned.IsNull() || planned.IsUnknown() || planned.OpenInPrismaBrowser.IsNull() || planned.OpenInPrismaBrowser.IsUnknown() {
+		return got
 	}
-	if current.Access.IsNull() || current.Access.IsUnknown() || current.Access.OpenInPrismaBrowser.IsNull() || current.Access.OpenInPrismaBrowser.IsUnknown() {
-		return
+	if got.IsNull() || got.IsUnknown() {
+		return got
 	}
-	configured, d := gen.NewOpenInPrismaBrowserValue(gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx), current.Access.OpenInPrismaBrowser.Attributes())
+	blockTypes := gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx)
+	plannedBlock, d := gen.NewOpenInPrismaBrowserValue(blockTypes, planned.OpenInPrismaBrowser.Attributes())
 	diags.Append(d...)
 	if d.HasError() {
-		return
+		return got
 	}
-	redirect := configured.RedirectToPrismaBrowser
-	if redirect.IsNull() || redirect.IsUnknown() || redirect.ValueBool() {
-		return
+	gotBlock := gen.NewOpenInPrismaBrowserValueNull()
+	if !got.OpenInPrismaBrowser.IsNull() && !got.OpenInPrismaBrowser.IsUnknown() {
+		gotBlock, d = gen.NewOpenInPrismaBrowserValue(blockTypes, got.OpenInPrismaBrowser.Attributes())
+		diags.Append(d...)
+		if d.HasError() {
+			return got
+		}
 	}
-	if !configured.AutoRedirectToPrismaBrowser.IsNull() || !configured.CustomDialogText_.IsNull() {
-		return
+
+	merged := gen.OpenInPrismaBrowserValue{
+		AutoRedirectToPrismaBrowser: gotBlock.AutoRedirectToPrismaBrowser,
+		CustomDialogText_:           gotBlock.CustomDialogText_,
+		RedirectToPrismaBrowser:     gotBlock.RedirectToPrismaBrowser,
 	}
-	redirectFalse := false
-	api.Access.OpenInPrismaBrowser = &OpenInPrismaBrowser{RedirectToPrismaBrowser: &redirectFalse}
+	if gotBlock.AutoRedirectToPrismaBrowser.IsNull() && !plannedBlock.AutoRedirectToPrismaBrowser.IsUnknown() {
+		merged.AutoRedirectToPrismaBrowser = plannedBlock.AutoRedirectToPrismaBrowser
+	}
+	if gotBlock.CustomDialogText_.IsNull() && !plannedBlock.CustomDialogText_.IsUnknown() {
+		merged.CustomDialogText_ = plannedBlock.CustomDialogText_
+	}
+	if gotBlock.RedirectToPrismaBrowser.IsNull() && !plannedBlock.RedirectToPrismaBrowser.IsUnknown() {
+		merged.RedirectToPrismaBrowser = plannedBlock.RedirectToPrismaBrowser
+	}
+
+	mergedBlock, d := gen.NewOpenInPrismaBrowserValue(blockTypes, map[string]attr.Value{
+		"auto_redirect_to_prisma_browser": merged.AutoRedirectToPrismaBrowser,
+		"custom_dialog_text":              merged.CustomDialogText_,
+		"redirect_to_prisma_browser":      merged.RedirectToPrismaBrowser,
+	})
+	diags.Append(d...)
+	if d.HasError() {
+		return got
+	}
+	mergedObject, d := mergedBlock.ToObjectValue(ctx)
+	diags.Append(d...)
+	if d.HasError() {
+		return got
+	}
+	got.OpenInPrismaBrowser = mergedObject
+	return got
 }
 
 // keepBeforeFileActionWithoutPrompt is the same gap for beforeDownload and beforeUpload: when

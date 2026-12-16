@@ -20,12 +20,11 @@ import (
 func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) gen.AccessAndDataRuleModel {
 	m := current
 
-	keepOpenInPrismaBrowserWithoutRedirect(ctx, &api, current, diags)
 	keepBeforeFileActionWithoutPrompt(ctx, &api, current, diags)
 	keepTrackingFlagsFromConfiguration(&api, current)
 
 	m.Id = types.StringValue(api.Id)
-	m.Access = accessState(ctx, api.Access, diags)
+	m.Access = mergeOpenInPrismaBrowser(ctx, accessState(ctx, api.Access, diags), current.Access, diags)
 	m.Name = types.StringValue(api.Name)
 	m.Mode = types.StringValue(api.Mode)
 	m.Applications = applicationsState(ctx, api.Applications, diags)
