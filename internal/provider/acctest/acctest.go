@@ -38,7 +38,7 @@ const (
 
 // ProviderFactories wires the provider under test into the test harness.
 var ProviderFactories = map[string]func() (tfprotov6.ProviderServer, error){
-	"pb": providerserver.NewProtocol6WithError(provider.New("")()),
+	"pb": providerserver.NewProtocol6WithError(provider.New("test")()),
 }
 
 // PreCheck skips unless the environment can support a real API call.

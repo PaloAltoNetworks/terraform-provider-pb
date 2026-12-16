@@ -639,7 +639,7 @@ func TestMaxRetriesConfiguration(t *testing.T) {
 }
 
 func TestDoSendsTheProviderHeader(t *testing.T) {
-	t.Parallel()
+	t.Setenv("TF_ACC", "")
 
 	var got string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -647,17 +647,17 @@ func TestDoSendsTheProviderHeader(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Version: "1.2.3"}
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
 	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
 		t.Fatal(err)
 	}
-	if got != "1.2.3" {
-		t.Errorf("X-Terraform-Provider-PB = %q, want 1.2.3", got)
+	if got != "true" {
+		t.Errorf("X-Terraform-Provider-PB = %q, want true", got)
 	}
 }
 
-func TestDoSendsNoProviderHeaderWithoutAVersion(t *testing.T) {
-	t.Parallel()
+func TestDoSendsNoProviderHeaderFromAcceptanceTests(t *testing.T) {
+	t.Setenv("TF_ACC", "1")
 
 	var present bool
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -670,6 +670,6 @@ func TestDoSendsNoProviderHeaderWithoutAVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	if present {
-		t.Error("X-Terraform-Provider-PB was sent without a version")
+		t.Error("X-Terraform-Provider-PB was sent with TF_ACC set")
 	}
 }
