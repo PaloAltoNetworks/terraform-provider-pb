@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
@@ -63,4 +65,21 @@ func attrAt(t *testing.T, s schema.Schema, dotted string) schema.Attribute {
 		attrs = nested.Attributes
 	}
 	return nil
+}
+
+func TestDescriptionRejectsEmpty(t *testing.T) {
+	ctx := context.Background()
+	description, ok := testkit.Attribute(t, Schema(ctx), "description").(schema.StringAttribute)
+	if !ok {
+		t.Fatal("description is not a string attribute")
+	}
+
+	var resp validator.StringResponse
+	for _, v := range description.Validators {
+		v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue("")}, &resp)
+	}
+
+	if !resp.Diagnostics.HasError() {
+		t.Error(`description = "" should be rejected`)
+	}
 }

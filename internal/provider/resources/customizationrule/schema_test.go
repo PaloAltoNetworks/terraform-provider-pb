@@ -202,3 +202,20 @@ func TestRequestDesktopMobileSiteRulesMayBeEmpty(t *testing.T) {
 		t.Fatal("rules with 501 items was accepted, want the spec's cap of 500")
 	}
 }
+
+func TestDescriptionRejectsEmpty(t *testing.T) {
+	ctx := context.Background()
+	description, ok := testkit.Attribute(t, Schema(ctx), "description").(fwschema.StringAttribute)
+	if !ok {
+		t.Fatal("description is not a string attribute")
+	}
+
+	var resp validator.StringResponse
+	for _, v := range description.Validators {
+		v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue("")}, &resp)
+	}
+
+	if !resp.Diagnostics.HasError() {
+		t.Error(`description = "" should be rejected`)
+	}
+}
