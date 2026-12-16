@@ -118,8 +118,12 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 
 // TW-61027: the API should return open_in_prisma_browser as sent. With redirect_to_prisma_browser = false
 // the GET drops the whole block, which is also what it returns for an unset block, so the GET is the
-// baseline and only that false is kept from the plan; anything else missing is drift.
-func keepOmittedValuesForOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue, diags *diag.Diagnostics) gen.AccessValue {
+// baseline and only that false is kept from the plan; anything else missing is drift. A pre-login rule
+// keeps nothing: the API strips these controls there, and the change must show.
+func keepOmittedValuesForOpenInPrismaBrowser(ctx context.Context, got, planned gen.AccessValue, preLogin bool, diags *diag.Diagnostics) gen.AccessValue {
+	if preLogin {
+		return got
+	}
 	if got.IsNull() || got.IsUnknown() {
 		return got
 	}
@@ -202,7 +206,10 @@ func keepOmittedBeforeUpload(gotBefore, plannedBefore gen.BeforeUploadValue) (ke
 // keepOmittedValuesForBeforeFilesActions is the plumbing for the two decisions above: it takes the
 // before_download and before_upload blocks out of the GET and the plan, applies them, and puts the
 // result back into the GET's data_controls.
-func keepOmittedValuesForBeforeFilesActions(ctx context.Context, got, planned gen.DataControlsValue, diags *diag.Diagnostics) gen.DataControlsValue {
+func keepOmittedValuesForBeforeFilesActions(ctx context.Context, got, planned gen.DataControlsValue, preLogin bool, diags *diag.Diagnostics) gen.DataControlsValue {
+	if preLogin {
+		return got
+	}
 	if got.IsNull() || got.IsUnknown() || planned.IsNull() || planned.IsUnknown() {
 		return got
 	}

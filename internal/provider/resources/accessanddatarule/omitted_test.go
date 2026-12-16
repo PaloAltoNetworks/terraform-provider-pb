@@ -203,6 +203,7 @@ func TestKeepOmittedValuesForOpenInPrismaBrowser(t *testing.T) {
 	cases := map[string]struct {
 		planned      attr.Value
 		get          string
+		preLogin     bool
 		wantBlock    bool
 		wantRedirect *bool
 		wantAuto     *bool
@@ -212,6 +213,11 @@ func TestKeepOmittedValuesForOpenInPrismaBrowser(t *testing.T) {
 			planned:   block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false)}),
 			get:       noBlock,
 			wantBlock: true, wantRedirect: ptrBool(false),
+		},
+		"redirect false, block omitted, pre-login rule": {
+			planned:  block(map[string]attr.Value{"redirect_to_prisma_browser": types.BoolValue(false)}),
+			get:      noBlock,
+			preLogin: true,
 		},
 		"block not configured, omitted": {
 			planned: nullOf(t, accessTypes["open_in_prisma_browser"]),
@@ -249,7 +255,7 @@ func TestKeepOmittedValuesForOpenInPrismaBrowser(t *testing.T) {
 			get := accessState(ctx, ptrAccess(decode[Access](t, tc.get)), &diags)
 			planned := accessWith(t, map[string]attr.Value{"open_in_prisma_browser": tc.planned})
 
-			picked := keepOmittedValuesForOpenInPrismaBrowser(ctx, get, planned, &diags)
+			picked := keepOmittedValuesForOpenInPrismaBrowser(ctx, get, planned, tc.preLogin, &diags)
 
 			if diags.HasError() {
 				t.Fatal(diags)
@@ -326,6 +332,7 @@ func TestKeepOmittedValuesForBeforeFilesActions(t *testing.T) {
 	cases := map[string]struct {
 		planned        gen.DataControlsValue
 		get            string
+		preLogin       bool
 		wantDownload   *bool
 		wantUpload     *bool
 		wantUploadText bool
@@ -334,6 +341,11 @@ func TestKeepOmittedValuesForBeforeFilesActions(t *testing.T) {
 			planned:      dataControlsWithFileProtection(t, download(mfaFalseDownload), upload(mfaFalseUpload)),
 			get:          blocksDropped,
 			wantDownload: ptrBool(false), wantUpload: ptrBool(false),
+		},
+		"mfa false, blocks dropped, pre-login rule": {
+			planned:  dataControlsWithFileProtection(t, download(mfaFalseDownload), upload(mfaFalseUpload)),
+			get:      blocksDropped,
+			preLogin: true,
 		},
 		"blocks not configured, dropped": {
 			planned: dataControlsWithFileProtection(t, download(noDownloadBlock), upload(noUploadBlock)),
@@ -361,7 +373,7 @@ func TestKeepOmittedValuesForBeforeFilesActions(t *testing.T) {
 			controls := decode[DataControls](t, tc.get)
 			got := dataControlsState(ctx, &controls, &diags)
 
-			merged := keepOmittedValuesForBeforeFilesActions(ctx, got, tc.planned, &diags)
+			merged := keepOmittedValuesForBeforeFilesActions(ctx, got, tc.planned, tc.preLogin, &diags)
 
 			if diags.HasError() {
 				t.Fatal(diags)
@@ -462,6 +474,7 @@ func TestKeepTrackingFlagsFromConfiguration(t *testing.T) {
 	}
 	bothFalse := map[string]attr.Value{"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(false), "evidence_storage": types.BoolValue(false)}
 	unset := map[string]attr.Value{"log_level": types.StringValue("off")}
+	bothTrue := map[string]attr.Value{"log_level": types.StringValue("off"), "data_snippet": types.BoolValue(true), "evidence_storage": types.BoolValue(true)}
 
 	cases := map[string]struct {
 		configured map[string]attr.Value
@@ -469,6 +482,7 @@ func TestKeepTrackingFlagsFromConfiguration(t *testing.T) {
 		want       *bool
 	}{
 		"configured false, omitted":        {configured: bothFalse, get: `{"tracking": {"logLevel": "off"}}`, want: ptrBool(false)},
+		"configured true, omitted":         {configured: bothTrue, get: `{"tracking": {"logLevel": "off"}}`},
 		"unset, omitted":                   {configured: unset, get: `{"tracking": {"logLevel": "off"}}`},
 		"configured false, turned on":      {configured: bothFalse, get: `{"tracking": {"logLevel": "off", "dataSnippet": true, "evidenceStorage": true}}`, want: ptrBool(true)},
 		"configured false, pre-login rule": {configured: bothFalse, get: `{"authenticationState": "unauthenticated", "tracking": {"logLevel": "off"}}`},
