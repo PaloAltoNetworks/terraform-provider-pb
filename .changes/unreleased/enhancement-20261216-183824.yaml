@@ -1,0 +1,3 @@
+kind: enhancement
+body: 'provider: retry transient 429, 502 and 503 API responses with backoff and pace requests to stay under the tenant rate limit, so large plans and imports no longer fail on rate-limit errors'
+time: 2026-12-16T18:38:24.453448+02:00
