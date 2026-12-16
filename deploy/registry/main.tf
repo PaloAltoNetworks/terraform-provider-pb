@@ -40,7 +40,7 @@ provider "aws" {
 
 locals {
   hostname        = "terraform.dev-us.talon-sec.com"
-  certificate_arn = "arn:aws:acm:us-east-1:423623833789:certificate/4f22fadf-7dac-447d-8024-cc31877be560"
+  certificate_arn = "arn:aws:acm:us-east-1:423623833789:certificate/6acc37b9-40ac-4187-a636-6087cd228d5f"
 }
 
 data "aws_route53_zone" "dev_us" {
