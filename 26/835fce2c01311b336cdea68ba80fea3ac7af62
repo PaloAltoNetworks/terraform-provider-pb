@@ -1,0 +1,19 @@
+internal/provider/resources/accessanddatarule/README.md
+  s_4b14e55ff4b394::t_5573e50d25a2e7 79,81,84-92,94-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "26835fce2c01311b336cdea68ba80fea3ac7af62",
+  "prompts": {},
+  "sessions": {
+    "s_4b14e55ff4b394": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d551517-d8d1-4625-b716-51e27e86ecf4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

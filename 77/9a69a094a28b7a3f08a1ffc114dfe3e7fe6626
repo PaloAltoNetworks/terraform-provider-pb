@@ -1,0 +1,35 @@
+.changes/unreleased/breaking-20261215-132600.yaml
+  s_4b14e55ff4b394::t_f3f2feef7d5cf2 1-3
+.changes/unreleased/breaking-20261215-132601.yaml
+  s_4b14e55ff4b394::t_107407a8ce0038 1-3
+.changes/unreleased/enhancement-20261215-132600.yaml
+  s_4b14e55ff4b394::t_dd829de8624685 1-3
+.changes/unreleased/enhancement-20261215-132601.yaml
+  s_4b14e55ff4b394::t_000b6e57fb185e 1-3
+.changes/unreleased/note-20261215-132601.yaml
+  s_4b14e55ff4b394::t_3fcfcafc84ce16 1-3
+internal/provider/resources/accessanddatarule/README.md
+  s_4b14e55ff4b394::t_11116b4aed830a 35,37-38,45-49,79-98
+internal/provider/resources/customizationrule/README.md
+  s_4b14e55ff4b394::t_2f65c1487be919 21,50-53
+internal/provider/resources/securityrule/README.md
+  s_4b14e55ff4b394::t_d6e773999b6799 52-55,62-63
+wiki/decisions/use-the-dry-run-for-plans.md
+  s_4b14e55ff4b394::t_adb371be1996ae 15,18-19,23-24,29-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "779a69a094a28b7a3f08a1ffc114dfe3e7fe6626",
+  "prompts": {},
+  "sessions": {
+    "s_4b14e55ff4b394": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d551517-d8d1-4625-b716-51e27e86ecf4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}

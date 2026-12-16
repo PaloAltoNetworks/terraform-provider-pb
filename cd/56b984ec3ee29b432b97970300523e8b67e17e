@@ -1,0 +1,46 @@
+internal/provider/resources/customizationrule/resource.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 80-85,106-110,129,140-145
+internal/provider/resources/securityrule/client.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 29
+internal/provider/resources/securityrule/resource.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 80-85,106-110,129,140-145
+internal/provider/shared/dryrun.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 20,26,83
+internal/core/dryrun.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 15-17,41
+internal/provider/resources/accessanddatarule/resource.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 80-85,106-110,129,140-145,172-174
+internal/provider/resources/accessanddatarule/dryrun_test.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 93-94,123-125
+internal/provider/resources/accessanddatarule/normalized_test.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 16-17,19-20,29,38,49,57,63-140
+internal/provider/resources/accessanddatarule/omitted_test.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 189-238
+internal/provider/resources/customizationrule/client.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 30
+internal/provider/resources/accessanddatarule/state.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 23-24
+internal/provider/resources/accessanddatarule/omitted.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 6-13,134-160
+  s_4b14e55ff4b394::t_41d37d00d82d0d 161
+internal/provider/resources/accessanddatarule/client.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 28
+internal/provider/resources/accessanddatarule/generateconfig_test.go
+  s_4b14e55ff4b394::t_4ac9c35a02de74 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cd56b984ec3ee29b432b97970300523e8b67e17e",
+  "prompts": {},
+  "sessions": {
+    "s_4b14e55ff4b394": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d551517-d8d1-4625-b716-51e27e86ecf4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
