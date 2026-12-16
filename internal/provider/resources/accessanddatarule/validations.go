@@ -82,12 +82,12 @@ func validateOpenInPrismaBrowser(ctx context.Context, access gen.AccessValue, di
 		return
 	}
 	at := path.Root("access").AtName("open_in_prisma_browser")
-	if !open.AutoRedirectToPrismaBrowser.IsNull() {
+	if !open.AutoRedirectToPrismaBrowser.IsNull() && !open.AutoRedirectToPrismaBrowser.IsUnknown() {
 		diags.AddAttributeError(at.AtName("auto_redirect_to_prisma_browser"), "Setting with no effect",
 			"access.open_in_prisma_browser.auto_redirect_to_prisma_browser has no effect while redirect_to_prisma_browser "+
 				"is false, and the server does not store it. Remove it, or set redirect_to_prisma_browser = true.")
 	}
-	if !open.CustomDialogText_.IsNull() {
+	if !open.CustomDialogText_.IsNull() && !open.CustomDialogText_.IsUnknown() {
 		diags.AddAttributeError(at.AtName("custom_dialog_text"), "Setting with no effect",
 			"access.open_in_prisma_browser.custom_dialog_text has no effect while redirect_to_prisma_browser "+
 				"is false, and the server does not store it. Remove it, or set redirect_to_prisma_browser = true.")

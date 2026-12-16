@@ -363,6 +363,10 @@ func TestValidateOpenInPrismaBrowser(t *testing.T) {
 		"true with both": {set: map[string]attr.Value{
 			"redirect_to_prisma_browser": types.BoolValue(true), "auto_redirect_to_prisma_browser": types.BoolValue(true),
 			"custom_dialog_text": knownObject(t, openTypes["custom_dialog_text"])}},
+		"false with unknown auto redirect": {set: map[string]attr.Value{
+			"redirect_to_prisma_browser": types.BoolValue(false), "auto_redirect_to_prisma_browser": types.BoolUnknown()}},
+		"false with unknown dialog text": {set: map[string]attr.Value{
+			"redirect_to_prisma_browser": types.BoolValue(false), "custom_dialog_text": unknownOf(t, openTypes["custom_dialog_text"])}},
 		"unknown redirect": {set: map[string]attr.Value{
 			"redirect_to_prisma_browser": types.BoolUnknown(), "auto_redirect_to_prisma_browser": types.BoolValue(false)}},
 	}
