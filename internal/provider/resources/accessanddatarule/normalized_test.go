@@ -26,6 +26,15 @@ func TestAccAccessAndDataRule_valuesTheServerDoesNotReturn(t *testing.T) {
     evidence_storage        = false
   }
 `,
+		"false tracking flags at anonymized": `
+  tracking = {
+    log_level               = "anonymized"
+    should_log_query_params = false
+    session_recording       = false
+    data_snippet            = false
+    evidence_storage        = false
+  }
+`,
 		"false tracking flags at on": `
   tracking = {
     log_level               = "on"

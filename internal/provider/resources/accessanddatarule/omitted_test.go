@@ -119,7 +119,7 @@ func TestDecodeSocialLoginMfaRequired(t *testing.T) {
 func TestDecodeTrackingFlags(t *testing.T) {
 	t.Parallel()
 
-	for _, level := range []string{"off", "enhanced"} {
+	for _, level := range []string{"off", "anonymized", "enhanced"} {
 		omitted := decode[Tracking](t, `{"logLevel": "`+level+`"}`)
 		wantBool(t, level+": omitted dataSnippet", omitted.DataSnippet, false)
 		wantBool(t, level+": omitted evidenceStorage", omitted.EvidenceStorage, false)

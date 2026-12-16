@@ -519,7 +519,7 @@ func TestAccAccessAndDataRule_tracking(t *testing.T) {
 			step("\n  tracking = { log_level = \"anonymized\", session_recording = true }\n",
 				check("tracking.log_level", knownvalue.StringExact("anonymized")),
 				check("tracking.session_recording", knownvalue.Bool(true)),
-				check("tracking.should_log_query_params", knownvalue.Null()),
+				check("tracking.should_log_query_params", knownvalue.Bool(false)),
 			),
 			// should_log_query_params is accepted at this level only.
 			step("\n  tracking = { log_level = \"on\", should_log_query_params = true }\n",

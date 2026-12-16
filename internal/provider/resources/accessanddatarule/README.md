@@ -84,7 +84,7 @@ when its ticket is fixed:
 - **Decoded back** (`omitted.go`), where a missing value can mean only one thing. These attributes are
   Optional+Computed with no default, so an unset one plans the same decoded value from the dry run.
   - `false` for `tracking.data_snippet`, `tracking.evidence_storage`, and `tracking.should_log_query_params`
-    at `log_level` `off` or `enhanced` (TW-51908). A pre-login rule rejects `data_snippet` and
+    at `log_level` `off`, `anonymized` or `enhanced` (TW-51908). A pre-login rule rejects `data_snippet` and
     `evidence_storage` even as `false`, so they are not restored there.
   - `false` for `access.mfa_required` (TW-61015 for pre-login rules, TW-58927 for the predefined rules).
   - `false` for the `form_login`, `passkey_login` and `social_login` booleans (TW-61023).
