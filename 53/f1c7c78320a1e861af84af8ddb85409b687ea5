@@ -1,0 +1,31 @@
+internal/core/schema.go
+  s_4b14e55ff4b394::t_91679a5034e2cb 18,49-59
+  s_4b14e55ff4b394::t_b3301b76226ce1 60-61
+internal/provider/resources/customizationrule/schema.go
+  s_4b14e55ff4b394::t_6c3ab30d7bbb4b 122
+internal/provider/resources/securityrule/schema.go
+  s_4b14e55ff4b394::t_6c3ab30d7bbb4b 94
+internal/provider/resources/accessanddatarule/schema.go
+  s_4b14e55ff4b394::t_6c3ab30d7bbb4b 163,166
+internal/provider/resources/accessanddatarule/normalized_test.go
+  s_4b14e55ff4b394::t_0ce853e46fec63 193
+internal/core/schema_test.go
+  s_4b14e55ff4b394::t_a6036ea735b8d3 1-28,30,35-47,49-58,64-65,67-77,83-109
+  s_4b14e55ff4b394::t_0ce853e46fec63 29,31-34,48,59-63,66,78-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "53f1c7c78320a1e861af84af8ddb85409b687ea5",
+  "prompts": {},
+  "sessions": {
+    "s_4b14e55ff4b394": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d551517-d8d1-4625-b716-51e27e86ecf4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
