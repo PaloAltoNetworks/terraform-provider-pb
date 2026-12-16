@@ -112,8 +112,8 @@ func (t *Tracking) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// A pre-login rule rejects dataSnippet and evidenceStorage even as false, so a restored false must not
-// reach the plan.
+// A pre-login rule rejects every tracking field but logLevel off and sessionRecording false, so a
+// restored false must not reach the plan and be sent back.
 func (r *Response) UnmarshalJSON(data []byte) error {
 	type plain Response
 	var v plain
@@ -124,6 +124,7 @@ func (r *Response) UnmarshalJSON(data []byte) error {
 	if r.AuthenticationState != nil && *r.AuthenticationState == "unauthenticated" && r.Tracking != nil {
 		r.Tracking.DataSnippet = nil
 		r.Tracking.EvidenceStorage = nil
+		r.Tracking.ShouldLogQueryParams = nil
 	}
 	return nil
 }

@@ -151,7 +151,7 @@ func TestAccAccessAndDataRule_preloginMfaRequiredFalse(t *testing.T) {
 			{
 				Config: configRule(acctest.RandName(), `
   authentication_state = "unauthenticated"
-  access               = { action = "allow", mfa_required = false }
+  access = { action = "allow", mfa_required = false }
 `),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -205,7 +205,7 @@ func TestAccAccessAndDataRule_planRejectsWhatTheServerDrops(t *testing.T) {
 		"empty description": {
 			body: `
   description = ""
-  access      = { action = "allow" }
+  access = { action = "allow" }
 `,
 			message: `description`,
 		},

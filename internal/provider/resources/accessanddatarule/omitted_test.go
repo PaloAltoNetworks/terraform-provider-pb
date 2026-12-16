@@ -143,8 +143,8 @@ func TestDecodePreLoginRule(t *testing.T) {
 
 	preLogin := decode[Response](t, `{"authenticationState": "unauthenticated", "access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
 	wantBool(t, "pre-login access.mfaRequired", preLogin.Access.MfaRequired, false)
-	if preLogin.Tracking.DataSnippet != nil || preLogin.Tracking.EvidenceStorage != nil {
-		t.Errorf("pre-login tracking = %+v, want dataSnippet and evidenceStorage nil", *preLogin.Tracking)
+	if preLogin.Tracking.DataSnippet != nil || preLogin.Tracking.EvidenceStorage != nil || preLogin.Tracking.ShouldLogQueryParams != nil {
+		t.Errorf("pre-login tracking = %+v, want dataSnippet, evidenceStorage and shouldLogQueryParams nil", *preLogin.Tracking)
 	}
 
 	standard := decode[Response](t, `{"access": {"action": "allow"}, "tracking": {"logLevel": "off"}}`)
