@@ -34,12 +34,14 @@ func TestOptionalOverrides(t *testing.T) {
 	// Null means "no limit for this device type", so removing the line has to
 	// reach the server rather than keep the old limit in state.
 	notComputed := []string{
+		// The GET returns "" for an unset description, which state maps to null, so Computed would plan it unknown.
+		"description",
 		"controls.concurrent_number_of_devices.max_desktop_devices",
 		"controls.concurrent_number_of_devices.max_mobile_devices",
 	}
 	for _, p := range notComputed {
 		if attrAt(t, s, p).IsComputed() {
-			t.Errorf("%s is Computed: removing it from configuration would keep the old limit", p)
+			t.Errorf("%s is Computed: removing it from configuration would keep the old value", p)
 		}
 	}
 }

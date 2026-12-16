@@ -58,6 +58,9 @@ func TestGenuinelyOptionalAttributes(t *testing.T) {
 	s := Schema(context.Background())
 
 	notComputed := []string{
+		// The GET returns "" for an unset description, which state maps to null, so Computed would plan it unknown.
+		"description",
+
 		// Each of these is set by the handler only when a value is stored, and no
 		// default is applied on write — so an omitted one is absent from the
 		// response every time. Computed would claim otherwise and leave the plan
