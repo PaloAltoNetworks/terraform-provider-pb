@@ -255,7 +255,7 @@ func keepOmittedValuesForBeforeFilesActions(ctx context.Context, got, planned ge
 				}
 			}
 
-			if kept, ok := keepOmittedBeforeDownload(gotBeforeDownload, plannedBeforeDownload); ok { // the acutal code which keeps the omitted values
+			if kept, ok := keepOmittedBeforeDownload(gotBeforeDownload, plannedBeforeDownload); ok { // the actual code which keeps the omitted values
 				keptBlock, d := gen.NewBeforeDownloadValue(beforeTypes, map[string]attr.Value{
 					"mfa_required": kept.MfaRequired,
 					"user_prompt":  kept.UserPrompt___,
@@ -307,7 +307,7 @@ func keepOmittedValuesForBeforeFilesActions(ctx context.Context, got, planned ge
 				}
 			}
 
-			if kept, ok := keepOmittedBeforeUpload(gotBefore, plannedBefore); ok { // the acutal code which keeps the omitted values
+			if kept, ok := keepOmittedBeforeUpload(gotBefore, plannedBefore); ok { // the actual code which keeps the omitted values
 				keptBlock, d := gen.NewBeforeUploadValue(beforeTypes, map[string]attr.Value{
 					"mfa_required": kept.MfaRequired,
 					"user_prompt":  kept.UserPrompt____,
