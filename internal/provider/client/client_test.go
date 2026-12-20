@@ -720,38 +720,38 @@ func TestMaxRetriesConfiguration(t *testing.T) {
 	}
 }
 
-func TestDoSendsTheProviderHeader(t *testing.T) {
+func TestDoSendsTheProviderUserAgent(t *testing.T) {
 	t.Setenv("TF_ACC", "")
 
 	var got string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got = r.Header.Get("X-Terraform-Provider-PB")
+		got = r.Header.Get("User-Agent")
 	}))
 	defer srv.Close()
 
-	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Version: "0.1.1"}
 	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
 		t.Fatal(err)
 	}
-	if got != "true" {
-		t.Errorf("X-Terraform-Provider-PB = %q, want true", got)
+	if want := "terraform-provider-pb/0.1.1"; got != want {
+		t.Errorf("User-Agent = %q, want %q", got, want)
 	}
 }
 
-func TestDoSendsNoProviderHeaderFromAcceptanceTests(t *testing.T) {
+func TestDoSendsTheAcceptanceTestUserAgent(t *testing.T) {
 	t.Setenv("TF_ACC", "1")
 
-	var present bool
+	var got string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, present = r.Header["X-Terraform-Provider-Pb"]
+		got = r.Header.Get("User-Agent")
 	}))
 	defer srv.Close()
 
-	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Version: "0.1.1"}
 	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
 		t.Fatal(err)
 	}
-	if present {
-		t.Error("X-Terraform-Provider-PB was sent with TF_ACC set")
+	if want := "terraform-provider-pb/acc"; got != want {
+		t.Errorf("User-Agent = %q, want %q", got, want)
 	}
 }
