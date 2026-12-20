@@ -32,10 +32,7 @@ func TestAccAccessAndDataRule_generateConfigRoundTrip(t *testing.T) {
   tracking = { log_level = "enhanced" }
 `,
 		"rule with values the server does not return": `
-  access = {
-    action        = "allow"
-    webpage_frame = { color = "#F01370", text = "" }
-  }
+  access = { action = "allow", mfa_required = false }
   tracking = { log_level = "on", should_log_query_params = false, data_snippet = false }
 `,
 	}

@@ -17,10 +17,11 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// The server's dry run judges every rule at plan time (plan.go), so nothing here repeats a server
-// rule. What is left guards the two sections the dry run echoes instead of resolving, scope and
-// applications, where a value the server drops without an error would otherwise only surface as a
-// failed apply. Each check names the server gap whose fix deletes it.
+// The server's dry run judges every rule at plan time (shared.DryRunRule), so nothing here repeats a
+// server rule. What is left rejects values the server accepts and then drops without an error, which
+// would otherwise only surface as a failed apply: in scope and applications, which the dry run echoes
+// instead of resolving, and settings that have no effect in their context. Each check names the server
+// gap or ticket whose fix deletes it.
 //
 // Runs offline, before Configure, so nothing here may call the API. Unknown is never a violation.
 
@@ -60,6 +61,37 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 	}
 	validateTenantConditions(ctx, applications, &resp.Diagnostics)
 	validateApplicationSegments(ctx, applications, &resp.Diagnostics)
+
+	validateOpenInPrismaBrowser(ctx, config.Access, &resp.Diagnostics)
+}
+
+// validateOpenInPrismaBrowser rejects settings that have no effect once redirect_to_prisma_browser is
+// false. The API rejects auto_redirect_to_prisma_browser = true there but accepts the rest and drops the
+// whole block. TW-61028: the API should reject them all.
+func validateOpenInPrismaBrowser(ctx context.Context, access gen.AccessValue, diags *diag.Diagnostics) {
+	if access.IsNull() || access.IsUnknown() || access.OpenInPrismaBrowser.IsNull() || access.OpenInPrismaBrowser.IsUnknown() {
+		return
+	}
+	open, d := gen.NewOpenInPrismaBrowserValue(gen.OpenInPrismaBrowserValue{}.AttributeTypes(ctx), access.OpenInPrismaBrowser.Attributes())
+	diags.Append(d...)
+	if d.HasError() {
+		return
+	}
+	redirect := open.RedirectToPrismaBrowser
+	if redirect.IsNull() || redirect.IsUnknown() || redirect.ValueBool() {
+		return
+	}
+	at := path.Root("access").AtName("open_in_prisma_browser")
+	if !open.AutoRedirectToPrismaBrowser.IsNull() && !open.AutoRedirectToPrismaBrowser.IsUnknown() {
+		diags.AddAttributeError(at.AtName("auto_redirect_to_prisma_browser"), "Setting with no effect",
+			"access.open_in_prisma_browser.auto_redirect_to_prisma_browser has no effect while redirect_to_prisma_browser "+
+				"is false, and the server does not store it. Remove it, or set redirect_to_prisma_browser = true.")
+	}
+	if !open.CustomDialogText_.IsNull() && !open.CustomDialogText_.IsUnknown() {
+		diags.AddAttributeError(at.AtName("custom_dialog_text"), "Setting with no effect",
+			"access.open_in_prisma_browser.custom_dialog_text has no effect while redirect_to_prisma_browser "+
+				"is false, and the server does not store it. Remove it, or set redirect_to_prisma_browser = true.")
+	}
 }
 
 // validateTenantConditions rejects an empty tenant_conditions block, which the server drops without

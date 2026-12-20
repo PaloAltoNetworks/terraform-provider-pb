@@ -1,0 +1,3 @@
+kind: breaking
+body: 'pb_access_and_data_rule: `access.webpage_frame.text = ""` is rejected at plan, and so are `auto_redirect_to_prisma_browser` and `custom_dialog_text` alongside `access.open_in_prisma_browser.redirect_to_prisma_browser = false`. The API accepts these and does not store them. Remove them instead.'
+time: 2026-12-15T13:26:01.451924-05:00

@@ -155,44 +155,26 @@ func TestModifyPlanDryRunResolvesWhatTheServerResolves(t *testing.T) {
 }
 
 // Removing a line hands the value back to the server: Terraform proposes the prior value, and the dry
-// run, built from the configuration, resolves what the server will store. Before the dry run,
-// description was pinned to the prior state and could not be removed this way.
+// run, built from the configuration, resolves what the server will store.
 func TestModifyPlanDryRunResetsAValueRemovedFromTheConfig(t *testing.T) {
 	t.Parallel()
 
-	prior := configFor(t, sessionRefreshOnly())
+	oneDay := "1day"
+	prior := configFor(t, &Controls{SessionRefresh: &SessionRefreshControl{Action: "enable", MaxSessionDuration: &oneDay}})
 	prior.Id = types.StringValue("0RL01")
-	prior.Description = types.StringValue("old")
 	config := configFor(t, sessionRefreshOnly())
 
 	plan, proposed, resp := modifyPlanOnUpdate(t, newFakeServer(t, ""), config, prior)
 
-	if got := testkit.At(t, proposed, "description"); !got.Equal(tftypes.NewValue(tftypes.String, "old")) {
-		t.Fatalf("proposed description = %v, want the prior value: the test setup is wrong", got)
+	at := []string{"controls", "session_refresh", "max_session_duration"}
+	if got := testkit.At(t, proposed, at...); !got.Equal(tftypes.NewValue(tftypes.String, "1day")) {
+		t.Fatalf("proposed max_session_duration = %v, want the prior value: the test setup is wrong", got)
 	}
 	if resp.Diagnostics.HasError() {
 		t.Fatal(resp.Diagnostics)
 	}
-	if got := testkit.At(t, plan, "description"); !got.IsKnown() || !got.IsNull() {
-		t.Errorf("description = %v, want null after the line was removed", got)
-	}
-}
-
-// A configured value the server drops stays as written. validations.go rejects this configuration
-// before planning; here it stands for any value the server accepts and does not store.
-func TestModifyPlanDryRunKeepsAConfiguredValueTheServerDrops(t *testing.T) {
-	t.Parallel()
-
-	allowSaveAsPDF := true
-	config := configFor(t, &Controls{AllowedPrinters: &AllowedPrintersControl{Action: "allowAny", AllowSaveAsPDF: &allowSaveAsPDF}})
-
-	plan, resp := modifyPlanOnCreate(t, newFakeServer(t, ""), config)
-
-	if resp.Diagnostics.HasError() {
-		t.Fatal(resp.Diagnostics)
-	}
-	if got := testkit.At(t, plan, "controls", "allowed_printers", "allow_save_as_pdf"); !got.Equal(tftypes.NewValue(tftypes.Bool, true)) {
-		t.Errorf("allowed_printers.allow_save_as_pdf = %v, want the configured true", got)
+	if got := testkit.At(t, plan, at...); !got.Equal(tftypes.NewValue(tftypes.String, "7days")) {
+		t.Errorf("max_session_duration = %v, want the server default 7days after the line was removed", got)
 	}
 }
 

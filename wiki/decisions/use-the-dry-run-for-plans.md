@@ -12,21 +12,22 @@ Every server change could silently break that copy, and it showed up as "Provide
 The policy rule endpoints accept `?dryRun=true` on POST and PUT. The server validates and resolves the rule and returns it without saving.
 
 ## The decision
-Rules whose endpoints support the dry run plan from it, always. The provider keeps no copy of server rules. It keeps only:
+Rules whose endpoints support the dry run plan from it, always. The dry run plans; it never decides state, which is the GET. The provider keeps:
 - generic machinery that works by path (`internal/core/dryrun.go`);
 - shape mapping from the resolved rule to the GET shape (references, urls), which is about whole sections, never about fields inside controls;
-- one method per known server gap, each deleted when its gap is fixed.
+- one method per known gap between the dry run and the GET, each deleted when its gap is fixed;
+- a temporary, explicit copy of each known gap between the configuration and the GET: a value the API accepts and leaves out of the GET is decoded back where its absence has one meaning, and rejected at plan where it does not. Each names its ticket and is deleted when the API returns the value as sent.
 
 The mechanics:
 - **Plan**: the configuration goes to the dry run. Computed values the configuration leaves out take the resolved value. Configured values stay as written.
-- **Apply**: state is the GET. A configured value is kept when the GET equals what the write promised for it. That is how a default the server omits survives.
-- **Refresh**: when state and the GET differ, a dry run of the state separates a kept default from drift.
+- **Apply**: state is the GET; only the new id comes from the write's response. A configured value the GET does not return as written fails the apply, which is how an unknown server gap surfaces.
+- **Refresh**: the GET alone, with no dry run. A difference from state is drift.
 - **Unknown configuration**: when it still holds unknown values, no dry run runs and no computed value is planned. Terraform plans again during apply. For the same reason these resources carry no schema defaults.
 
 ## Consequences
 - `terraform validate` no longer checks rule logic, because it runs without credentials. `terraform plan` does, using the server's own messages, which name API fields.
-- Every plan of a created or changed rule makes a request. A refresh makes one more only for a rule whose state differs from its read.
-- After `terraform import`, a configured default the server omits shows one update that changes nothing.
+- Every plan of a created or changed rule makes a request. A refresh makes none beyond the GET.
+- An import recovers a value the server omits wherever the decode restores it.
 - A gap between the dry run and GET is a server bug. The provider covers it with a named, temporary method instead of field knowledge.
 
 ## Which rules use it

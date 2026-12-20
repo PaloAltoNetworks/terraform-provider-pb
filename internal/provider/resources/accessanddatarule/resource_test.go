@@ -72,8 +72,7 @@ func TestAccAccessAndDataRule_CRUD(t *testing.T) {
 					check("data_controls.camera.action", knownvalue.StringExact("block")),
 					// Unconfigured: the API fills every dimension with "any".
 					check("scope", emptyScope()),
-					// Never configured. The API returns mfaRequired only when
-					// true, and the dry run says so, so the plan and state are null.
+					// Never configured: the API returns mfaRequired only when true, and nothing fills it in.
 					check("data_controls.file_protection.file_download.before_download.mfa_required",
 						knownvalue.Null()),
 				},
@@ -512,13 +511,14 @@ func TestAccAccessAndDataRule_tracking(t *testing.T) {
 			// off: the API rejects session recording at this level.
 			step("\n  tracking = { log_level = \"off\" }\n",
 				check("tracking.log_level", knownvalue.StringExact("off")),
-				check("tracking.should_log_query_params", knownvalue.Null()),
+				// Omitted from the GET at off, which the decode reads as false (omitted.go).
+				check("tracking.should_log_query_params", knownvalue.Bool(false)),
 				check("tracking.evidence_type", knownvalue.Null()),
 			),
 			step("\n  tracking = { log_level = \"anonymized\", session_recording = true }\n",
 				check("tracking.log_level", knownvalue.StringExact("anonymized")),
 				check("tracking.session_recording", knownvalue.Bool(true)),
-				check("tracking.should_log_query_params", knownvalue.Null()),
+				check("tracking.should_log_query_params", knownvalue.Bool(false)),
 			),
 			// should_log_query_params is accepted at this level only.
 			step("\n  tracking = { log_level = \"on\", should_log_query_params = true }\n",
@@ -530,7 +530,7 @@ func TestAccAccessAndDataRule_tracking(t *testing.T) {
 			step("\n  tracking = { log_level = \"enhanced\" }\n",
 				check("tracking.log_level", knownvalue.StringExact("enhanced")),
 				check("tracking.evidence_type", knownvalue.StringExact("eventRecording")),
-				check("tracking.should_log_query_params", knownvalue.Null()),
+				check("tracking.should_log_query_params", knownvalue.Bool(false)),
 			),
 		},
 	})
@@ -584,7 +584,8 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 				check("data_controls.microphone.action", knownvalue.StringExact("allow")),
 				check("data_controls.clipboard.data_in.active", knownvalue.Bool(true)),
 				check("data_controls.clipboard.data_in.exclude_omnibox", knownvalue.Bool(true)),
-				check("data_controls.clipboard.data_out", knownvalue.Null()),
+				// The GET drops an unset direction, which the decode reads as inactive (omitted.go).
+				check("data_controls.clipboard.data_out.active", knownvalue.Bool(false)),
 				// The rest are server defaults.
 				check("data_controls.webpage_watermarking.settings.opacity_percentage", knownvalue.Int64Exact(40)),
 				check("data_controls.webpage_watermarking.settings.density_level", knownvalue.StringExact("high")),
@@ -616,7 +617,7 @@ func TestAccAccessAndDataRule_dataControls(t *testing.T) {
 				check("data_controls.webpage_watermarking", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_type_filter", knownvalue.Null()),
 				check("data_controls.file_protection.file_download.file_size_limit", knownvalue.Null()),
-				// Never configured: absent from the dry run and the read alike.
+				// Never configured: absent from the dry run and the GET alike.
 				check("data_controls.file_protection.file_download.before_download.mfa_required",
 					knownvalue.Null()),
 				check("data_controls.file_protection.file_download.before_download.user_prompt.mode",

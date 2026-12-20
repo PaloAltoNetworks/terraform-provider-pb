@@ -109,11 +109,12 @@ func TestToGetShape(t *testing.T) {
 		},
 		{
 			name:     "Pre-login access is not reduced",
-			resolved: `{"authenticationState":"unauthenticated","access":{"action":"allow","mfaRequired":false}}`,
+			resolved: `{"authenticationState":"unauthenticated","access":{"action":"allow","mfaRequired":false,"customLabel":{"name":"x"}}}`,
 			check: func(t *testing.T, got Response) {
-				want := &Access{Action: "allow"}
+				mfaRequired := false
+				want := &Access{Action: "allow", MfaRequired: &mfaRequired}
 				if !reflect.DeepEqual(got.Access, want) {
-					t.Errorf("access = %+v, want only the action", got.Access)
+					t.Errorf("access = %+v, want the action and mfaRequired, which the decode restores on the GET too", got.Access)
 				}
 				if got.AuthenticationState == nil || *got.AuthenticationState != unauthenticated {
 					t.Errorf("authentication state = %v, want unauthenticated", got.AuthenticationState)

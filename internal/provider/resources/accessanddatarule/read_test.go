@@ -90,6 +90,7 @@ func TestReadMakesNoDryRunWhenStateEqualsTheRead(t *testing.T) {
 	}
 }
 
+// The GET leaves out an inactive dataOut, and the decode puts it back (omitted.go).
 func TestReadKeepsAConfiguredDefaultTheServerOmits(t *testing.T) {
 	t.Parallel()
 
@@ -100,9 +101,6 @@ func TestReadKeepsAConfiguredDefaultTheServerOmits(t *testing.T) {
 
 	got := refresh(t, server, priorState(t, stored, clipboardWithInactiveOut()))
 
-	if n := server.DryRuns.Load(); n != 1 {
-		t.Errorf("dry runs = %d, want one to tell a kept default from drift", n)
-	}
 	if active := testkit.At(t, got, "data_controls", "clipboard", "data_out", "active"); !active.Equal(tftypes.NewValue(tftypes.Bool, false)) {
 		t.Errorf("data_out.active = %v, want the configured false kept", active)
 	}

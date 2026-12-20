@@ -72,25 +72,6 @@ func TestReadMakesNoDryRunWhenStateEqualsTheRead(t *testing.T) {
 	}
 }
 
-// A configured value the server drops (here theme_color.color under userChoice) is told apart from
-// drift by a dry run of the prior state, and kept.
-func TestReadKeepsAConfiguredValueTheServerDrops(t *testing.T) {
-	t.Parallel()
-
-	stored := storedRule(`{"themeColor":{"mode":"userChoice"}}`)
-	server := newFakeServer(t, stored)
-	color := "#102A43"
-
-	got := refresh(t, server, priorState(t, stored, &Controls{ThemeColor: &ColorControl{Mode: "userChoice", Color: &color}}))
-
-	if n := server.DryRuns.Load(); n != 1 {
-		t.Errorf("dry runs = %d, want one to tell a kept value from drift", n)
-	}
-	if v := testkit.At(t, got, "controls", "theme_color", "color"); !v.Equal(tftypes.NewValue(tftypes.String, color)) {
-		t.Errorf("theme_color.color = %v, want the configured %s kept", v, color)
-	}
-}
-
 func TestReadShowsDrift(t *testing.T) {
 	t.Parallel()
 

@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
 // Overrides applied to a generated schema, and why they are needed.
@@ -43,6 +44,19 @@ func Optional(s *schema.Schema, paths ...string) {
 	for _, p := range paths {
 		edit(s, p, uncompute)
 	}
+}
+
+// StringValidators appends validators to the string attribute at a dotted path, so a validator the
+// generator does not emit is attached the same way core.Optional edits an attribute.
+func StringValidators(s *schema.Schema, path string, validators ...validator.String) {
+	edit(s, path, func(a schema.Attribute) schema.Attribute {
+		v, ok := a.(schema.StringAttribute)
+		if !ok {
+			panic(fmt.Sprintf("core.StringValidators: %s is %T, not a string attribute", path, a))
+		}
+		v.Validators = append(v.Validators, validators...)
+		return v
+	})
 }
 
 // UseStateForUnknown attaches the stock type-appropriate UseStateForUnknown plan

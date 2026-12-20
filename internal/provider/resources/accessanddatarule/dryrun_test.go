@@ -90,8 +90,8 @@ func TestAccAccessAndDataRule_planDryRunTrackingLevel(t *testing.T) {
 }
 
 // Defaults the server accepts but does not store: an inactive clipboard direction, and a false
-// mfa_required. They stay in state as written, so the apply succeeds and the next plan is empty.
-// An import cannot recover the omitted direction, so its verification ignores it.
+// mfa_required. The decode restores both (omitted.go), so the apply succeeds, the next plan is empty
+// and an import recovers them.
 func TestAccAccessAndDataRule_planDryRunConfiguredDefaults(t *testing.T) {
 	name := acctest.RandName()
 	config := configRule(name, `
@@ -120,16 +120,16 @@ func TestAccAccessAndDataRule_planDryRunConfiguredDefaults(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:            address,
-				ImportState:             true,
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"data_controls.clipboard.data_out"},
+				ResourceName:      address,
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})
 }
 
-// GET reports only the action of a pre-login rule. The plan must say the same.
+// A pre-login rule's GET reports only the access action; mfa_required, left out too, is decoded back as false
+// (omitted.go). The plan, from the dry run, must say the same.
 func TestAccAccessAndDataRule_planDryRunPrelogin(t *testing.T) {
 	name := acctest.RandName()
 
@@ -145,7 +145,7 @@ func TestAccAccessAndDataRule_planDryRunPrelogin(t *testing.T) {
 `),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectKnownValue(address, tfjsonpath.New("access").AtMapKey("mfa_required"), knownvalue.Null()),
+						plancheck.ExpectKnownValue(address, tfjsonpath.New("access").AtMapKey("mfa_required"), knownvalue.Bool(false)),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},

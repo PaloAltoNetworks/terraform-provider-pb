@@ -6,6 +6,7 @@ package accessanddatarule
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
@@ -131,12 +132,9 @@ func Schema(ctx context.Context) schema.Schema {
 		"data_controls.web_user_interaction.selectors.name",
 		"data_controls.web_user_interaction.selectors.selector",
 
-		"login_controls.form_login.account_protection",
 		"login_controls.form_login.custom_dialog_text",
 		"login_controls.form_login.custom_dialog_text.description",
 		"login_controls.form_login.domains",
-		"login_controls.form_login.mfa_required",
-		"login_controls.form_login.shared_account_protection",
 		"login_controls.form_login.user_prompt",
 		"login_controls.form_login.user_prompt.duration_minutes",
 
@@ -149,18 +147,23 @@ func Schema(ctx context.Context) schema.Schema {
 		"login_controls.passkey_login.custom_dialog_text",
 		"login_controls.passkey_login.custom_dialog_text.description",
 		"login_controls.passkey_login.custom_dialog_text.external_link",
-		"login_controls.passkey_login.mfa_required",
 		"login_controls.passkey_login.user_prompt",
 		"login_controls.passkey_login.user_prompt.duration_minutes",
 
 		"login_controls.social_login.custom_dialog_text",
 		"login_controls.social_login.custom_dialog_text.description",
 		"login_controls.social_login.google_allowed_domains",
-		"login_controls.social_login.mfa_required",
 		"login_controls.social_login.providers",
 		"login_controls.social_login.user_prompt",
 		"login_controls.social_login.user_prompt.duration_minutes",
 	)
+
+	// The GET returns "" for both an unset description and "", and state maps "" to null, so "" could never
+	// apply. TW-61036: the API should return it as sent.
+	core.StringValidators(&s, "description", stringvalidator.UTF8LengthAtLeast(1))
+
+	// The GET leaves out text = "", so "" could never apply. TW-61037: the API should reject "".
+	core.StringValidators(&s, "access.webpage_frame.text", stringvalidator.UTF8LengthAtLeast(1))
 
 	// Assigned once and never changed. Do not do this to a value the server
 	// recomputes — the apply then contradicts the plan.

@@ -205,8 +205,8 @@ func TestModifyPlanDryRunReducesPreloginAccess(t *testing.T) {
 	if resp.Diagnostics.HasError() {
 		t.Fatal(resp.Diagnostics)
 	}
-	if mfa := testkit.At(t, plan, "access", "mfa_required"); !mfa.IsKnown() || !mfa.IsNull() {
-		t.Errorf("access.mfa_required = %v, want null: GET reports only the action of a pre-login rule", mfa)
+	if mfa := testkit.At(t, plan, "access", "mfa_required"); !mfa.Equal(tftypes.NewValue(tftypes.Bool, false)) {
+		t.Errorf("access.mfa_required = %v, want false: the GET omits it on a pre-login rule and the decode restores it", mfa)
 	}
 }
 

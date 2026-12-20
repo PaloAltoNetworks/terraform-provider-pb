@@ -20,8 +20,11 @@ import (
 func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRuleModel, diags *diag.Diagnostics) gen.AccessAndDataRuleModel {
 	m := current
 
+	keepTrackingFlagsFromConfiguration(&api, current)
+	preLogin := api.AuthenticationState != nil && *api.AuthenticationState == "unauthenticated"
+
 	m.Id = types.StringValue(api.Id)
-	m.Access = accessState(ctx, api.Access, diags)
+	m.Access = keepOmittedValuesForOpenInPrismaBrowser(ctx, accessState(ctx, api.Access, diags), current.Access, preLogin, diags)
 	m.Name = types.StringValue(api.Name)
 	m.Mode = types.StringValue(api.Mode)
 	m.Applications = applicationsState(ctx, api.Applications, diags)
@@ -30,7 +33,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.AccessAndDataRu
 	m.Tracking = trackingState(ctx, api.Tracking, diags)
 	m.Scope = scopeState(ctx, api.Scope, diags)
 	m.LoginControls = loginControlsState(ctx, api.LoginControls, diags)
-	m.DataControls = dataControlsState(ctx, api.DataControls, diags)
+	m.DataControls = keepOmittedValuesForBeforeFilesActions(ctx, dataControlsState(ctx, api.DataControls, diags), current.DataControls, preLogin, diags)
 	m.Dlp = dlpState(ctx, api.Dlp, diags)
 
 	return m

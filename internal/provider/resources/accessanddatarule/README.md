@@ -32,24 +32,21 @@ The general guide to adding a resource or an attribute is in the repository's
 
 Every plan is resolved by the server. `ModifyPlan` sends the configuration with `?dryRun=true` (POST on
 create, PUT on update); the server validates the rule and returns it fully resolved, saving nothing. The
-merge and state logic is generic and lives in `internal/core/dryrun.go`; it names no field. The
-sequencing around it (the plan-time dry run, reconciling state after a write, the refresh-time dry run) is
+merge logic is generic and lives in `internal/core/dryrun.go`; it names no field. The plan-time dry run is
 `shared.DryRunRule` in `internal/provider/shared/dryrun.go`, and the four write calls are
-`shared.RuleWriter`. This package supplies only its conversions and its `toGetShape`.
+`shared.RuleWriter`. This package supplies only its conversions and its `toGetShape`. The dry run plans;
+it never decides state.
 
 - **Plan.** Every value the configuration leaves out comes from the dry run. A configured value is never
   changed. The request is built from the configuration, not the plan, so removing a line resets it.
 - **Config with unknown values** (a reference to a resource not created yet): no dry run, and every
   computed value stays `(known after apply)`. Terraform plans again during apply, when the dry run runs.
   This is why the schema carries no defaults (`scripts/transforms/strip_unreliable_defaults.py`).
-- **Apply.** The write's response is the resolved rule; the GET after it is the state. A configured value
-  the server stores differently from how it is written (a default it omits, such as
-  `data_out = { active = false }` or `mfa_required = false`) stays as written when the GET matches what
-  the server promised (`core.Reconcile`).
-- **Refresh.** When state and the GET differ, a dry run of the state tells a kept default from a change
-  made outside Terraform, which then shows as drift. When they are equal, no extra request is made.
-- **Import** has nothing to keep, so a configured default the server omits shows one update that changes
-  nothing on the server.
+- **Apply.** State is the GET after the write; only the new id is taken from the write's response. A
+  configured value the GET does not return as written fails the apply with "Provider produced inconsistent
+  result after apply", which is how a server gap shows up.
+- **Refresh** is the GET alone. A difference from state is drift.
+- **Import** is the GET alone too.
 - **Errors.** A rule the server rejects (a 4xx other than authentication, timeout and throttling) fails
   the plan with the server's message, which uses API names (`fileProtection.fileDownload`, not
   `data_controls.file_protection.file_download`). A dry run that could not run (network error, timeout,
@@ -79,6 +76,39 @@ lines marked TW-58085 in `client.go` and `resolved.go`, once GET omits unset lis
 omitted `applyOn` is rejected alongside filters, so the request sets it. It goes when the server derives
 `applyOn` from the filters.
 
+#### Values the server leaves out of the GET
+
+The API leaves some accepted values out of its responses. Each is handled in one of three ways, and each goes
+when its ticket is fixed:
+
+- **Decoded back** (`omitted.go`), where a missing value can mean only one thing. These attributes are
+  Optional+Computed with no default, so an unset one plans the same decoded value from the dry run.
+  - `false` for `tracking.should_log_query_params` at `log_level` `off`, `anonymized` or `enhanced` (TW-51908).
+    Not on a pre-login rule, which rejects every tracking field but `log_level = "off"` and
+    `session_recording = false`.
+  - `false` for `access.mfa_required` (TW-61015 for pre-login rules, TW-58927 for the predefined rules).
+  - `false` for the `form_login`, `passkey_login` and `social_login` booleans (TW-61023).
+  - `{ active = false }` for a missing clipboard direction, `data_in` or `data_out` (TW-61026).
+- **Kept from the plan** (`keepOmittedValuesForOpenInPrismaBrowser` and `keepOmittedValuesForBeforeFilesActions` in
+  `omitted.go`), for blocks the GET drops whole, which is also what it returns for an unset block, so a decode
+  cannot tell the two apart. The GET is the baseline, and only the dropped `false` is kept from the plan or prior
+  state: `redirect_to_prisma_browser = false` or `mfa_required = false`. Anything else missing from the block (a
+  `true`, a `user_prompt`, a dialog text) is not filled in and shows as drift. Nothing is kept on a pre-login
+  rule, where the API strips these controls. An import, with no configuration, reads the block as absent.
+  - `access.open_in_prisma_browser = { redirect_to_prisma_browser = false }` (TW-61027).
+  - `before_download`/`before_upload = { mfa_required = false }` (TW-61016).
+- **Kept from the configuration** (`keepTrackingFlagsFromConfiguration` in `omitted.go`): `tracking.data_snippet`
+  and `tracking.evidence_storage = false` (TW-51908). The GET leaves them out, but they are not decoded back,
+  because a tenant without the DLP tracking feature rejects them even as `false` (403), and a filled-in
+  `false` is sent back on the next write. Kept only when the plan or prior state holds them, never on a
+  pre-login rule.
+- **Rejected at plan** (`schema.go`, `validations.go`), where the GET cannot tell the value apart from unset
+  or the value has no effect.
+  - `description = ""`: the GET returns `""` for both, and state maps `""` to null (TW-61036).
+  - `access.webpage_frame.text = ""`: the GET leaves it out (TW-61037).
+  - `auto_redirect_to_prisma_browser` or `custom_dialog_text` alongside `redirect_to_prisma_browser = false`,
+    where they have no effect and the server drops them (TW-61028).
+
 #### Values the server stores in another form: write the stored form for now
 
 The server rewrites some values when it stores them, and today's dry run returns what was sent, so the response
@@ -88,7 +118,3 @@ the apply fails with "Provider produced inconsistent result after apply":
 - **IPs** in `scope.public_ips` and `scope.private_ips`: write the prefix length, `8.8.8.8/32` and not `8.8.8.8`.
 - **SaaS URLs** in `applications.saas.specific.urls`: the provider sends `strict_mode = true`, but the server
   still drops `www.` and lowercases the host, so write them that way.
-
-Once the dry run returns the stored form (the server renders `scope` and `applications` the way GET does),
-either form works with no provider change: the write response and the read agree, so `core.Reconcile` keeps
-what was written in state. The plan shows the written form, not the stored one.

@@ -58,6 +58,9 @@ func TestGenuinelyOptionalAttributes(t *testing.T) {
 	s := Schema(context.Background())
 
 	notComputed := []string{
+		// The GET returns "" for an unset description, which state maps to null, so Computed would plan it unknown.
+		"description",
+
 		// Each of these is set by the handler only when a value is stored, and no
 		// default is applied on write — so an omitted one is absent from the
 		// response every time. Computed would claim otherwise and leave the plan
@@ -200,5 +203,22 @@ func TestRequestDesktopMobileSiteRulesMayBeEmpty(t *testing.T) {
 	}
 	if !resp.Diagnostics.HasError() {
 		t.Fatal("rules with 501 items was accepted, want the spec's cap of 500")
+	}
+}
+
+func TestDescriptionRejectsEmpty(t *testing.T) {
+	ctx := context.Background()
+	description, ok := testkit.Attribute(t, Schema(ctx), "description").(fwschema.StringAttribute)
+	if !ok {
+		t.Fatal("description is not a string attribute")
+	}
+
+	var resp validator.StringResponse
+	for _, v := range description.Validators {
+		v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue("")}, &resp)
+	}
+
+	if !resp.Diagnostics.HasError() {
+		t.Error(`description = "" should be rejected`)
 	}
 }

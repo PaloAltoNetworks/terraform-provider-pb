@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
 )
@@ -32,12 +34,14 @@ func TestOptionalOverrides(t *testing.T) {
 	// Null means "no limit for this device type", so removing the line has to
 	// reach the server rather than keep the old limit in state.
 	notComputed := []string{
+		// The GET returns "" for an unset description, which state maps to null, so Computed would plan it unknown.
+		"description",
 		"controls.concurrent_number_of_devices.max_desktop_devices",
 		"controls.concurrent_number_of_devices.max_mobile_devices",
 	}
 	for _, p := range notComputed {
 		if attrAt(t, s, p).IsComputed() {
-			t.Errorf("%s is Computed: removing it from configuration would keep the old limit", p)
+			t.Errorf("%s is Computed: removing it from configuration would keep the old value", p)
 		}
 	}
 }
@@ -63,4 +67,21 @@ func attrAt(t *testing.T, s schema.Schema, dotted string) schema.Attribute {
 		attrs = nested.Attributes
 	}
 	return nil
+}
+
+func TestDescriptionRejectsEmpty(t *testing.T) {
+	ctx := context.Background()
+	description, ok := testkit.Attribute(t, Schema(ctx), "description").(schema.StringAttribute)
+	if !ok {
+		t.Fatal("description is not a string attribute")
+	}
+
+	var resp validator.StringResponse
+	for _, v := range description.Validators {
+		v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue("")}, &resp)
+	}
+
+	if !resp.Diagnostics.HasError() {
+		t.Error(`description = "" should be rejected`)
+	}
 }

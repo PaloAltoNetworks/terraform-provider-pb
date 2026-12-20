@@ -14,7 +14,7 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
-// BodyFromPlan converts a model into the request payload: the plan on create and update, the configuration for the plan-time dry run, the prior state for the refresh-time one.
+// BodyFromPlan converts a model into the request payload: the plan on create and update, the configuration for the plan-time dry run.
 // Reflection handles everything but scope, whose shared types carry no tfsdk tags.
 func BodyFromPlan(ctx context.Context, plan gen.SecurityRuleModel, diags *diag.Diagnostics) Body {
 	body := Body{
