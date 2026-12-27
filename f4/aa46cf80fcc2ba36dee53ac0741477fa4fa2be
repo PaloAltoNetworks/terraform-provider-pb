@@ -1,0 +1,19 @@
+.github/pull_request_template.md
+  s_6103ae17a26110::t_b597c41a7935f6 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f4aa46cf80fcc2ba36dee53ac0741477fa4fa2be",
+  "prompts": {},
+  "sessions": {
+    "s_6103ae17a26110": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d96eff4-b07c-4f3f-ae7a-623800ab1a68",
+        "model": "unknown"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
