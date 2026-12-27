@@ -755,3 +755,21 @@ func TestDoSendsTheAcceptanceTestUserAgent(t *testing.T) {
 		t.Errorf("User-Agent = %q, want %q", got, want)
 	}
 }
+
+func TestDoSendsTheDevUserAgentWithoutAVersion(t *testing.T) {
+	t.Setenv("TF_ACC", "")
+
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("User-Agent")
+	}))
+	defer srv.Close()
+
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
+		t.Fatal(err)
+	}
+	if want := "terraform-provider-pb/dev"; got != want {
+		t.Errorf("User-Agent = %q, want %q", got, want)
+	}
+}
