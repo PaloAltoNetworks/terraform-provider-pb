@@ -30,7 +30,7 @@ func TestDataSourceConstructorsAndMetadata(t *testing.T) {
 func TestDataSourceConfigure(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	c := client.New("http://example.invalid", "token")
+	c := client.New("http://example.invalid", "token", "")
 
 	t.Run("data source takes the provider client", func(t *testing.T) {
 		t.Parallel()

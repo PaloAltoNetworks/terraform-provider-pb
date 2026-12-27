@@ -50,7 +50,7 @@ func newGroupServer(t *testing.T) (*groupServer, *Resource) {
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
-	return s, &Resource{client: NewAPI(client.New(srv.URL, "token"))}
+	return s, &Resource{client: NewAPI(client.New(srv.URL, "token", ""))}
 }
 
 func (s *groupServer) seed(id string, b Body) {

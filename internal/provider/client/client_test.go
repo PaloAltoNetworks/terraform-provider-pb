@@ -439,7 +439,7 @@ func TestDoRetriesPolicyLockConflictThenSucceeds(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	c := New(srv.URL, "tok", "").WithFastRetriesForTest()
 	raw, err := c.Do(context.Background(), http.MethodPost, "/v1/policy/sign-in/rules", map[string]int{"v": 1})
 	if err != nil {
 		t.Fatalf("Do returned error: %v", err)
@@ -468,7 +468,7 @@ func TestDoPolicyLockConflictExhaustsRetriesAndKeepsBody(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	c := New(srv.URL, "tok", "").WithFastRetriesForTest()
 	_, err := c.Do(context.Background(), http.MethodPost, "/v1/policy/sign-in/rules", nil)
 	var se *StatusError
 	if !errors.As(err, &se) {
@@ -493,7 +493,7 @@ func TestDoDoesNotRetryPermanentConflict(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	c := New(srv.URL, "tok", "").WithFastRetriesForTest()
 	if _, err := c.Do(context.Background(), http.MethodPost, "/v1/device-groups", nil); err == nil {
 		t.Fatal("expected error, got nil")
 	}
@@ -700,7 +700,7 @@ func TestMaxRetriesConfiguration(t *testing.T) {
 	}
 
 	attempts.Store(0)
-	c2 := New(srv.URL, "token").WithFastRetriesForTest()
+	c2 := New(srv.URL, "token", "").WithFastRetriesForTest()
 	c2.HTTP = srv.Client()
 	c2.maxRetries = 2
 	c2.rateLimitMaxRetries = 2
@@ -729,7 +729,7 @@ func TestDoSendsTheProviderUserAgent(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Version: "0.1.1"}
+	c := New(srv.URL, "token", "0.1.1")
 	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
 		t.Fatal(err)
 	}

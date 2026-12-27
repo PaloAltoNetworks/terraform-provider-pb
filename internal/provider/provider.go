@@ -148,8 +148,7 @@ func (p *PBProvider) Configure(ctx context.Context, req provider.ConfigureReques
 		return
 	}
 
-	c := client.New(creds.Endpoint, token)
-	c.Version = p.version
+	c := client.New(creds.Endpoint, token, p.version)
 	resp.ResourceData = c
 	resp.DataSourceData = c
 	resp.ActionData = c

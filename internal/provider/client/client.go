@@ -85,8 +85,8 @@ type Client struct {
 	now                    func() time.Time
 }
 
-func New(baseURL, token string) *Client {
-	return &Client{BaseURL: baseURL, Token: token, HTTP: &http.Client{Timeout: 30 * time.Second}}
+func New(baseURL, token, version string) *Client {
+	return &Client{BaseURL: baseURL, Token: token, Version: version, HTTP: &http.Client{Timeout: 30 * time.Second}}
 }
 
 // WithFastRetriesForTest shortens retry and rate-limit waits to nanoseconds for unit tests against fake servers.

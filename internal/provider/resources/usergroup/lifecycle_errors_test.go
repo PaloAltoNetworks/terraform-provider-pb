@@ -61,7 +61,7 @@ func newScripted(t *testing.T, routes map[string]reply) (*scriptedServer, API) {
 	}))
 	t.Cleanup(srv.Close)
 
-	return s, NewAPI(client.New(srv.URL, "token"))
+	return s, NewAPI(client.New(srv.URL, "token", ""))
 }
 
 func wantCalls(t *testing.T, s *scriptedServer, want ...string) {
@@ -121,7 +121,7 @@ func TestConstructorsAndMetadata(t *testing.T) {
 func TestConfigure(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
-	c := client.New("http://example.invalid", "token")
+	c := client.New("http://example.invalid", "token", "")
 
 	t.Run("resource takes the provider client", func(t *testing.T) {
 		t.Parallel()

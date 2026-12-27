@@ -85,7 +85,7 @@ func TestInvoke(t *testing.T) {
 			}))
 			defer srv.Close()
 
-			diags := invoke(t, client.New(srv.URL, "token"), tc.description)
+			diags := invoke(t, client.New(srv.URL, "token", ""), tc.description)
 
 			if gotMethod != http.MethodPost || gotPath != publishdraft.Endpoint {
 				t.Errorf("request = %s %s, want POST %s", gotMethod, gotPath, publishdraft.Endpoint)

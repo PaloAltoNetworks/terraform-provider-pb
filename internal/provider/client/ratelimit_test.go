@@ -29,7 +29,7 @@ func TestDo429CooldownExceedingHTTPClientTimeoutSucceeds(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "token")
+	c := New(srv.URL, "token", "")
 	c.HTTP.Timeout = 50 * time.Millisecond
 	c.rateLimitInitialWait = 150 * time.Millisecond
 
@@ -60,7 +60,7 @@ func TestDoProactivePacingExceedingHTTPClientTimeoutSucceeds(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "token")
+	c := New(srv.URL, "token", "")
 	c.HTTP.Timeout = 50 * time.Millisecond
 
 	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {

@@ -324,7 +324,7 @@ func TestModifyPlanLeavesThePlanAloneWhenTheRuleIsGone(t *testing.T) {
 		w.WriteHeader(http.StatusNotFound)
 	}))
 	t.Cleanup(gone.Close)
-	r := &Resource{client: API{http: client.New(gone.URL, "token")}}
+	r := &Resource{client: API{http: client.New(gone.URL, "token", "")}}
 
 	config := configFor(t, defaultUpgradeOnly())
 	configRaw := testkit.RawFrom(t, s, config)
