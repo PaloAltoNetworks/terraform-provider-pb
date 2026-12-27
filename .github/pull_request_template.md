@@ -1,16 +1,18 @@
-## Related Issue
+## Jira
 
-Fixes # <!-- INSERT ISSUE NUMBER -->
+TW-
 
-## Description
+## What and why
 
-In plain English, describe your approach to addressing the issue linked above. For example, if you made a particular design decision, let us know why you chose this path instead of another solution.
+<!-- What changes for someone writing Terraform, and why. When it helps, show a small HCL snippet and the plan output or API request before and after. -->
 
-<!-- heimdall_github_prtemplate:grc-pci_dss-2024-01-05 -->
-## Rollback Plan
+## How it was tested
 
-- [ ] If a change needs to be reverted, we will roll out an update to the code within 7 days.
+<!-- Unit tests, acceptance tests (which resources, which tenant), manual plan/apply/import. Say what was skipped and why. -->
 
-## Changes to Security Controls
+## Checklist
 
-Are there any changes to security controls (access controls, encryption, logging) in this pull request? If so, explain.
+- [ ] Changelog entry added with `changie new`, or the change isn't user-facing
+- [ ] `make generate` run, so `docs/` matches the schema
+- [ ] If the schema changed or a new one was added: verified it matches the actual API behavior (optional vs computed, defaults, validations)
+- [ ] If this breaks existing configs or state, it is explained above and the changie entry is `breaking`
