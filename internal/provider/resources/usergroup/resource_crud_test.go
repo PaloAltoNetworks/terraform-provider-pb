@@ -9,8 +9,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"slices"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -42,6 +45,10 @@ type groupServer struct {
 	puts     []UpdateBody
 	deletes  []string
 	userGets int
+	lists    []url.Values
+
+	// listLimit caps a list page below the limit the client asks for, so a test can make it page.
+	listLimit int
 }
 
 func newGroupServer(t *testing.T, validUsers ...string) (*groupServer, *Resource) {
@@ -76,6 +83,11 @@ func (s *groupServer) collection(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if r.Method == http.MethodGet {
+		s.list(w, r)
+		return
+	}
+
 	var b Body
 	if r.Method != http.MethodPost || json.NewDecoder(r.Body).Decode(&b) != nil {
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -101,6 +113,37 @@ func (s *groupServer) collection(w http.ResponseWriter, r *http.Request) {
 	s.groups[id] = &fakeGroup{name: b.Name, members: slices.Clone(b.UserIds)}
 	w.WriteHeader(http.StatusCreated)
 	fmt.Fprintf(w, `{"id":%q}`, id)
+}
+
+// list serves GET /v1/user-groups like the server: no name filter, and a page ends at the cursor of its last id.
+func (s *groupServer) list(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	s.lists = append(s.lists, q)
+
+	limit, _ := strconv.Atoi(q.Get("limit"))
+	if s.listLimit > 0 && s.listLimit < limit {
+		limit = s.listLimit
+	}
+
+	ids := make([]string, 0, len(s.groups))
+	for id := range s.groups {
+		if id > q.Get("cursor") {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	hasNext := len(ids) > limit
+	if hasNext {
+		ids = ids[:limit]
+	}
+
+	rows := []listedGroup{}
+	cursor := ""
+	for _, id := range ids {
+		rows = append(rows, listedGroup{Id: id, Name: s.groups[id].name})
+		cursor = id
+	}
+	_ = json.NewEncoder(w).Encode(map[string]any{"data": rows, "pageInfo": map[string]any{"hasNextPage": hasNext, "cursor": cursor}, "metadata": map[string]any{}})
 }
 
 func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {

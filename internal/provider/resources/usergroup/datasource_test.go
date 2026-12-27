@@ -23,13 +23,13 @@ func TestDataSourceSchema(t *testing.T) {
 	(&DataSource{}).Schema(context.Background(), datasource.SchemaRequest{}, &resp)
 	attrs := resp.Schema.Attributes
 
-	if id := attrs["id"]; id == nil || !id.IsRequired() {
-		t.Error("id must be Required: it is the lookup key")
-	}
-	for _, name := range []string{"name", "user_ids"} {
-		if a := attrs[name]; a == nil || !a.IsComputed() || a.IsRequired() || a.IsOptional() {
-			t.Errorf("%s must be Computed only: the server owns it", name)
+	for _, name := range []string{"id", "name"} {
+		if a := attrs[name]; a == nil || !a.IsOptional() || !a.IsComputed() {
+			t.Errorf("%s must be Optional and Computed: either one is the lookup key and the other is read back", name)
 		}
+	}
+	if a := attrs["user_ids"]; a == nil || !a.IsComputed() || a.IsRequired() || a.IsOptional() {
+		t.Error("user_ids must be Computed only: the server owns it")
 	}
 	if _, ok := attrs["user_ids"].(schema.SetAttribute); !ok {
 		t.Errorf("user_ids is %T, want a set: the server returns members in its own order", attrs["user_ids"])
@@ -63,7 +63,7 @@ func TestDataSourceStateFromAPI(t *testing.T) {
 	}
 }
 
-func dataSourceConfig(t *testing.T, id string) tfsdk.Config {
+func dataSourceConfig(t *testing.T, id, name types.String) tfsdk.Config {
 	t.Helper()
 
 	var resp datasource.SchemaResponse
@@ -71,7 +71,7 @@ func dataSourceConfig(t *testing.T, id string) tfsdk.Config {
 
 	raw := tftypes.NewValue(resp.Schema.Type().TerraformType(context.Background()), nil)
 	st := tfsdk.State{Schema: resp.Schema, Raw: raw}
-	m := DataSourceModel{Id: types.StringValue(id), Name: types.StringNull(), UserIds: types.SetNull(types.StringType)}
+	m := DataSourceModel{Id: id, Name: name, UserIds: types.SetNull(types.StringType)}
 	if d := st.Set(context.Background(), &m); d.HasError() {
 		t.Fatalf("building config: %v", d)
 	}
@@ -80,8 +80,17 @@ func dataSourceConfig(t *testing.T, id string) tfsdk.Config {
 
 func readDataSource(t *testing.T, d *DataSource, id string) (datasource.ReadResponse, DataSourceModel) {
 	t.Helper()
+	return readDataSourceConfig(t, d, dataSourceConfig(t, types.StringValue(id), types.StringNull()))
+}
 
-	cfg := dataSourceConfig(t, id)
+func readDataSourceByName(t *testing.T, d *DataSource, name string) (datasource.ReadResponse, DataSourceModel) {
+	t.Helper()
+	return readDataSourceConfig(t, d, dataSourceConfig(t, types.StringNull(), types.StringValue(name)))
+}
+
+func readDataSourceConfig(t *testing.T, d *DataSource, cfg tfsdk.Config) (datasource.ReadResponse, DataSourceModel) {
+	t.Helper()
+
 	resp := datasource.ReadResponse{State: tfsdk.State{Schema: cfg.Schema, Raw: tftypes.NewValue(cfg.Schema.Type().TerraformType(context.Background()), nil)}}
 	d.Read(context.Background(), datasource.ReadRequest{Config: cfg}, &resp)
 
@@ -92,6 +101,101 @@ func readDataSource(t *testing.T, d *DataSource, id string) (datasource.ReadResp
 		}
 	}
 	return resp, got
+}
+
+func TestDataSourceConfigValidatorsWantExactlyOneKey(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	for name, tc := range map[string]struct {
+		id, name types.String
+		errors   int
+	}{
+		"id only":      {types.StringValue("g1"), types.StringNull(), 0},
+		"name only":    {types.StringNull(), types.StringValue("team"), 0},
+		"unknown name": {types.StringNull(), types.StringUnknown(), 0},
+		"both":         {types.StringValue("g1"), types.StringValue("team"), 1},
+		"neither":      {types.StringNull(), types.StringNull(), 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			cfg := dataSourceConfig(t, tc.id, tc.name)
+			var diags diag.Diagnostics
+			for _, v := range (&DataSource{}).ConfigValidators(ctx) {
+				resp := &datasource.ValidateConfigResponse{}
+				v.ValidateDataSource(ctx, datasource.ValidateConfigRequest{Config: cfg}, resp)
+				diags.Append(resp.Diagnostics...)
+			}
+			if got := len(diags.Errors()); got != tc.errors {
+				t.Errorf("errors = %v, want %d", diags.Errors(), tc.errors)
+			}
+		})
+	}
+}
+
+func TestDataSourceReadByName(t *testing.T) {
+	t.Parallel()
+
+	t.Run("a name is matched exactly, so a longer name or another case does not count", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t)
+		srv.seed("g1", "Engineering")
+		srv.seed("g2", "Eng", "u1")
+		srv.seed("g3", "eng")
+
+		resp, got := readDataSourceByName(t, &DataSource{client: r.client}, "Eng")
+
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("Read: %s", errorText(resp.Diagnostics))
+		}
+		if got.Id.ValueString() != "g2" || got.Name.ValueString() != "Eng" || !got.UserIds.Equal(idSet("u1")) {
+			t.Errorf("state = %+v, want id g2, name Eng and member u1", got)
+		}
+		if len(srv.lists) != 1 || srv.lists[0].Get("configurationVersion") != "draft" {
+			t.Errorf("list queries = %v, want one, on the draft version the GET by id reads", srv.lists)
+		}
+	})
+
+	t.Run("pages until the last one, so a match on a later page is found", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t)
+		srv.listLimit = 1
+		srv.seed("g1", "Engineering")
+		srv.seed("g2", "Eng")
+
+		resp, got := readDataSourceByName(t, &DataSource{client: r.client}, "Eng")
+
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("Read: %s", errorText(resp.Diagnostics))
+		}
+		if got.Id.ValueString() != "g2" {
+			t.Errorf("id = %s, want g2", got.Id)
+		}
+		if len(srv.lists) != 2 || srv.lists[1].Get("cursor") != "g1" {
+			t.Errorf("list queries = %v, want two, the second from cursor g1", srv.lists)
+		}
+	})
+
+	t.Run("no exact match is an error that names the value", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t)
+		srv.seed("g1", "Engineering")
+
+		resp, _ := readDataSourceByName(t, &DataSource{client: r.client}, "Engine")
+
+		wantError(t, errorText(resp.Diagnostics), "User Group not found", `named "Engine"`)
+	})
+
+	t.Run("several exact matches is an error that lists their ids", func(t *testing.T) {
+		t.Parallel()
+		srv, r := newGroupServer(t)
+		srv.seed("g1", "Eng")
+		srv.seed("g2", "Eng")
+
+		resp, _ := readDataSourceByName(t, &DataSource{client: r.client}, "Eng")
+
+		wantError(t, errorText(resp.Diagnostics), "Several User Groups match", "g1, g2")
+	})
 }
 
 func TestDataSourceRead(t *testing.T) {

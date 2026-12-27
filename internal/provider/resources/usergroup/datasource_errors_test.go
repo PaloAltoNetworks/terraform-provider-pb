@@ -107,6 +107,30 @@ func TestDataSourceReadErrors(t *testing.T) {
 		wantCalls(t, srv, "GET /v1/user-groups/g1", "GET /v1/user-groups/g1/members")
 	})
 
+	t.Run("a failed list is reported as a failed listing, and no group is read", func(t *testing.T) {
+		t.Parallel()
+		srv, api := newScripted(t, map[string]reply{
+			"GET /v1/user-groups": {http.StatusInternalServerError, `boom`},
+		})
+
+		resp, _ := readDataSourceByName(t, &DataSource{client: api}, "Eng")
+
+		wantError(t, errorText(resp.Diagnostics), "Listing User Group failed", "500")
+		wantCalls(t, srv, "GET /v1/user-groups")
+	})
+
+	t.Run("a page that says there is more but has no cursor is an error, not a partial list", func(t *testing.T) {
+		t.Parallel()
+		srv, api := newScripted(t, map[string]reply{
+			"GET /v1/user-groups": {http.StatusOK, `{"data":[{"id":"g1","name":"Eng"}],"pageInfo":{"hasNextPage":true}}`},
+		})
+
+		resp, _ := readDataSourceByName(t, &DataSource{client: api}, "Eng")
+
+		wantError(t, errorText(resp.Diagnostics), "Listing User Group failed", "no cursor")
+		wantCalls(t, srv, "GET /v1/user-groups")
+	})
+
 	t.Run("an empty id is rejected without a request", func(t *testing.T) {
 		t.Parallel()
 		srv, api := newScripted(t, nil)

@@ -142,6 +142,49 @@ func (a API) members(ctx context.Context, groupID string) ([]string, error) {
 	}
 }
 
+// IDsByName returns the ids of the groups named exactly name, including case.
+// The list endpoint has no name filter, so every group is paged through. Names
+// are not unique: groups synced from SSO can share a name with each other and
+// with a local group.
+func (a API) IDsByName(ctx context.Context, name string) ([]string, error) {
+	var ids []string
+	cursor := ""
+
+	for page := 0; ; page++ {
+		if page >= maxPages {
+			return nil, fmt.Errorf("listing user groups returned more than %d pages; refusing to keep paging", maxPages)
+		}
+
+		q := url.Values{}
+		q.Set("limit", strconv.Itoa(pageSize))
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+
+		raw, err := a.http.Do(ctx, "GET", endpoint+"?"+q.Encode(), nil)
+		if err != nil {
+			return nil, err
+		}
+		var decoded listPage
+		if err := json.Unmarshal(raw, &decoded); err != nil {
+			return nil, fmt.Errorf("decoding user groups page %d: %w", page, err)
+		}
+		for _, g := range decoded.Data {
+			if g.Name == name {
+				ids = append(ids, g.Id)
+			}
+		}
+
+		if !decoded.PageInfo.HasNextPage {
+			return ids, nil
+		}
+		if decoded.PageInfo.Cursor == nil || *decoded.PageInfo.Cursor == "" {
+			return nil, fmt.Errorf("user groups page %d has more groups but no cursor; refusing to return a partial list", page)
+		}
+		cursor = *decoded.PageInfo.Cursor
+	}
+}
+
 func (a API) Update(ctx context.Context, id string, body UpdateBody) error {
 	path, err := groupPath(id)
 	if err != nil {

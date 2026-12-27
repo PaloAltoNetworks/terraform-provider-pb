@@ -22,6 +22,14 @@ data_sources:
       ignores:
         - configurationVersion
         - provider
+        # The server never sets deletedTime, so it always reads 0001-01-01.
+        - deletedTime
+        # Activity timestamps change on every sign-in.
+        - firstSeen
+        - lastSeen
+        - userGroups.createdAt
+        - userGroups.lastUpdated
+        - userGroups.provider
 
   user_group:
     read:

@@ -1,0 +1,3 @@
+kind: feature
+body: 'New data source pb_user: look a user up by id or email, and read its name, status, devices and user groups.'
+time: 2026-12-27T15:36:50.000000-05:00

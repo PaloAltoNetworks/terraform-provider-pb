@@ -9,6 +9,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -34,6 +37,10 @@ type groupServer struct {
 	puts    map[string][]Body
 	deletes []string
 	paths   []string
+	queries []url.Values
+
+	// listLimit caps a list page below the limit the client asks for, so a test can make it page.
+	listLimit int
 
 	createReply string
 	fail        map[string]int
@@ -63,6 +70,11 @@ func (s *groupServer) collection(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if r.Method == http.MethodGet {
+		s.list(w, r)
+		return
+	}
+
 	var b Body
 	if r.Method != http.MethodPost || json.NewDecoder(r.Body).Decode(&b) != nil {
 		w.WriteHeader(http.StatusMethodNotAllowed)
@@ -87,6 +99,43 @@ func (s *groupServer) collection(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	fmt.Fprintf(w, `{"id":%q}`, id)
+}
+
+// list serves GET /v1/device-groups like the server: deviceGroup.name matches substrings, case-sensitively, and a page ends at the cursor of its last id.
+func (s *groupServer) list(w http.ResponseWriter, r *http.Request) {
+	s.paths = append(s.paths, "GET /v1/device-groups")
+	q := r.URL.Query()
+	s.queries = append(s.queries, q)
+	if code := s.fail[http.MethodGet]; code != 0 {
+		w.WriteHeader(code)
+		fmt.Fprint(w, `{"message":"An unexpected error occurred"}`)
+		return
+	}
+
+	limit, _ := strconv.Atoi(q.Get("limit"))
+	if s.listLimit > 0 && s.listLimit < limit {
+		limit = s.listLimit
+	}
+
+	ids := make([]string, 0, len(s.groups))
+	for id, g := range s.groups {
+		if strings.Contains(g.Name, q.Get("deviceGroup.name")) && id > q.Get("cursor") {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	hasNext := len(ids) > limit
+	if hasNext {
+		ids = ids[:limit]
+	}
+
+	rows := []listedGroup{}
+	cursor := ""
+	for _, id := range ids {
+		rows = append(rows, listedGroup{Id: id, Name: s.groups[id].Name})
+		cursor = id
+	}
+	_ = json.NewEncoder(w).Encode(map[string]any{"data": rows, "pageInfo": map[string]any{"hasNextPage": hasNext, "cursor": cursor}})
 }
 
 func (s *groupServer) item(w http.ResponseWriter, r *http.Request) {

@@ -14,7 +14,7 @@ device must pass to belong to it. Rules reference it by `id`.
 | File | Contents |
 | --- | --- |
 | `types.go` | `Body` (request) and `Response` (GET) |
-| `client.go` | the four HTTP calls; an empty id is rejected and the id is path-escaped |
+| `client.go` | the four HTTP calls, plus `IDsByName` for the data source; an empty id is rejected and the id is path-escaped |
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan`: planned model → request |
 | `state.go` | `StateFromAPI` and `DataSourceStateFromAPI`: response → state |
@@ -59,6 +59,7 @@ configuration to fill gaps from.
 | `devices` | the ids of devices whose browsers report a match, `[]` when none |
 | `created_by`, `updated_by`, `created_at`, `updated_at` | ignored, as in the resource: they are audit fields, not configuration |
 | Unknown `id` | an error naming the id, not an empty result |
+| Lookup by `name` | exactly one of `id` and `name` is set. `GET /v1/device-groups?deviceGroup.name=` matches substrings, case-sensitively (`NameContains` in cloud-apps), so `IDsByName` keeps only exact matches and the group is then read by id. No match is an error naming the name; several matches list their ids. Names are unique ignoring case, so several exact matches should not happen |
 
 ### Schema
 

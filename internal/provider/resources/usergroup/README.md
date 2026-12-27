@@ -13,7 +13,7 @@ A local group of Prisma Browser users, which rules can reference by `id`.
 | File | Contents |
 | --- | --- |
 | `types.go` | `Body` (create request), `UpdateBody` (PUT request) and `Response` (GET) |
-| `client.go` | the HTTP calls; `GetGroup` reads the group alone, `Read` adds its members |
+| `client.go` | the HTTP calls; `GetGroup` reads the group alone, `Read` adds its members, `IDsByName` finds a group by name for the data source |
 | `schema.go` | generated schema plus overrides |
 | `body.go` | `BodyFromPlan` and `UpdateBodyFromPlan`: planned model → requests |
 | `state.go` | `StateFromAPI` and `DataSourceStateFromAPI`: response → state, sharing `memberSet` |
@@ -48,3 +48,13 @@ Probed on the QA tenant on 2026-10-14, except the rename and empty-`PUT` rows, w
 | Errors | An unknown user id returns "failed to findExistentUsers". A duplicate name returns "failed to create local group" on create and "already exist" on rename. |
 
 Known gap: whether groups with `provider: sso` can be edited is untested.
+
+### Data source lookup by name
+
+Exactly one of `id` and `name` is set. `GET /v1/user-groups` has no name filter
+(any undocumented parameter is a 400), so `IDsByName` pages through every group
+on the draft version and keeps exact, case-sensitive matches; the group is then
+read by id. Names are not unique: cloud-apps checks names case-insensitively
+only among local groups, and groups synced from SSO are created with no check,
+so two of them, or one of them and a local group, can share a name. Several
+matches are an error listing their ids; no match is an error naming the name.

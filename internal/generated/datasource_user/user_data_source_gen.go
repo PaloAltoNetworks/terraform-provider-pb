@@ -18,11 +18,6 @@ import (
 func UserDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
-			"deleted_time": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Deleted Time",
-				MarkdownDescription: "Deleted Time",
-			},
 			"device_ids": schema.ListAttribute{
 				ElementType:         types.StringType,
 				Computed:            true,
@@ -39,20 +34,10 @@ func UserDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "External identifier",
 				MarkdownDescription: "External identifier",
 			},
-			"first_seen": schema.StringAttribute{
-				Computed:            true,
-				Description:         "First seen time",
-				MarkdownDescription: "First seen time",
-			},
 			"id": schema.StringAttribute{
 				Required:            true,
 				Description:         "User ID",
 				MarkdownDescription: "User ID",
-			},
-			"last_seen": schema.StringAttribute{
-				Computed:            true,
-				Description:         "Last seen time",
-				MarkdownDescription: "Last seen time",
 			},
 			"name": schema.StringAttribute{
 				Computed:            true,
@@ -72,30 +57,15 @@ func UserDataSourceSchema(ctx context.Context) schema.Schema {
 			"user_groups": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
-						"created_at": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Created at",
-							MarkdownDescription: "Created at",
-						},
 						"id": schema.StringAttribute{
 							Computed:            true,
 							Description:         "Unique identifier",
 							MarkdownDescription: "Unique identifier",
 						},
-						"last_updated": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Last updated",
-							MarkdownDescription: "Last updated",
-						},
 						"name": schema.StringAttribute{
 							Computed:            true,
 							Description:         "Name",
 							MarkdownDescription: "Name",
-						},
-						"provider": schema.StringAttribute{
-							Computed:            true,
-							Description:         "Provider",
-							MarkdownDescription: "Provider",
 						},
 					},
 					CustomType: UserGroupsType{
@@ -113,13 +83,10 @@ func UserDataSourceSchema(ctx context.Context) schema.Schema {
 }
 
 type UserModel struct {
-	DeletedTime       types.String `tfsdk:"deleted_time"`
 	DeviceIds         types.List   `tfsdk:"device_ids"`
 	Email             types.String `tfsdk:"email"`
 	ExternalId        types.String `tfsdk:"external_id"`
-	FirstSeen         types.String `tfsdk:"first_seen"`
 	Id                types.String `tfsdk:"id"`
-	LastSeen          types.String `tfsdk:"last_seen"`
 	Name              types.String `tfsdk:"name"`
 	ProfilePictureUrl types.String `tfsdk:"profile_picture_url"`
 	Status            types.String `tfsdk:"status"`
@@ -151,24 +118,6 @@ func (t UserGroupsType) ValueFromObject(ctx context.Context, in basetypes.Object
 
 	attributes := in.Attributes()
 
-	createdAtAttribute, ok := attributes["created_at"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`created_at is missing from object`)
-
-		return nil, diags
-	}
-
-	createdAtVal, ok := createdAtAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`created_at expected to be basetypes.StringValue, was: %T`, createdAtAttribute))
-	}
-
 	idAttribute, ok := attributes["id"]
 
 	if !ok {
@@ -185,24 +134,6 @@ func (t UserGroupsType) ValueFromObject(ctx context.Context, in basetypes.Object
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
-	}
-
-	lastUpdatedAttribute, ok := attributes["last_updated"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`last_updated is missing from object`)
-
-		return nil, diags
-	}
-
-	lastUpdatedVal, ok := lastUpdatedAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`last_updated expected to be basetypes.StringValue, was: %T`, lastUpdatedAttribute))
 	}
 
 	nameAttribute, ok := attributes["name"]
@@ -223,35 +154,14 @@ func (t UserGroupsType) ValueFromObject(ctx context.Context, in basetypes.Object
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
-	providerAttribute, ok := attributes["provider"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`provider is missing from object`)
-
-		return nil, diags
-	}
-
-	providerVal, ok := providerAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`provider expected to be basetypes.StringValue, was: %T`, providerAttribute))
-	}
-
 	if diags.HasError() {
 		return nil, diags
 	}
 
 	return UserGroupsValue{
-		CreatedAt:   createdAtVal,
-		Id:          idVal,
-		LastUpdated: lastUpdatedVal,
-		Name:        nameVal,
-		Provider:    providerVal,
-		state:       attr.ValueStateKnown,
+		Id:    idVal,
+		Name:  nameVal,
+		state: attr.ValueStateKnown,
 	}, diags
 }
 
@@ -318,24 +228,6 @@ func NewUserGroupsValue(attributeTypes map[string]attr.Type, attributes map[stri
 		return NewUserGroupsValueUnknown(), diags
 	}
 
-	createdAtAttribute, ok := attributes["created_at"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`created_at is missing from object`)
-
-		return NewUserGroupsValueUnknown(), diags
-	}
-
-	createdAtVal, ok := createdAtAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`created_at expected to be basetypes.StringValue, was: %T`, createdAtAttribute))
-	}
-
 	idAttribute, ok := attributes["id"]
 
 	if !ok {
@@ -352,24 +244,6 @@ func NewUserGroupsValue(attributeTypes map[string]attr.Type, attributes map[stri
 		diags.AddError(
 			"Attribute Wrong Type",
 			fmt.Sprintf(`id expected to be basetypes.StringValue, was: %T`, idAttribute))
-	}
-
-	lastUpdatedAttribute, ok := attributes["last_updated"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`last_updated is missing from object`)
-
-		return NewUserGroupsValueUnknown(), diags
-	}
-
-	lastUpdatedVal, ok := lastUpdatedAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`last_updated expected to be basetypes.StringValue, was: %T`, lastUpdatedAttribute))
 	}
 
 	nameAttribute, ok := attributes["name"]
@@ -390,35 +264,14 @@ func NewUserGroupsValue(attributeTypes map[string]attr.Type, attributes map[stri
 			fmt.Sprintf(`name expected to be basetypes.StringValue, was: %T`, nameAttribute))
 	}
 
-	providerAttribute, ok := attributes["provider"]
-
-	if !ok {
-		diags.AddError(
-			"Attribute Missing",
-			`provider is missing from object`)
-
-		return NewUserGroupsValueUnknown(), diags
-	}
-
-	providerVal, ok := providerAttribute.(basetypes.StringValue)
-
-	if !ok {
-		diags.AddError(
-			"Attribute Wrong Type",
-			fmt.Sprintf(`provider expected to be basetypes.StringValue, was: %T`, providerAttribute))
-	}
-
 	if diags.HasError() {
 		return NewUserGroupsValueUnknown(), diags
 	}
 
 	return UserGroupsValue{
-		CreatedAt:   createdAtVal,
-		Id:          idVal,
-		LastUpdated: lastUpdatedVal,
-		Name:        nameVal,
-		Provider:    providerVal,
-		state:       attr.ValueStateKnown,
+		Id:    idVal,
+		Name:  nameVal,
+		state: attr.ValueStateKnown,
 	}, diags
 }
 
@@ -490,39 +343,25 @@ func (t UserGroupsType) ValueType(ctx context.Context) attr.Value {
 var _ basetypes.ObjectValuable = UserGroupsValue{}
 
 type UserGroupsValue struct {
-	CreatedAt   basetypes.StringValue `tfsdk:"created_at"`
-	Id          basetypes.StringValue `tfsdk:"id"`
-	LastUpdated basetypes.StringValue `tfsdk:"last_updated"`
-	Name        basetypes.StringValue `tfsdk:"name"`
-	Provider    basetypes.StringValue `tfsdk:"provider"`
-	state       attr.ValueState
+	Id    basetypes.StringValue `tfsdk:"id"`
+	Name  basetypes.StringValue `tfsdk:"name"`
+	state attr.ValueState
 }
 
 func (v UserGroupsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, error) {
-	attrTypes := make(map[string]tftypes.Type, 5)
+	attrTypes := make(map[string]tftypes.Type, 2)
 
 	var val tftypes.Value
 	var err error
 
-	attrTypes["created_at"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["id"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["last_updated"] = basetypes.StringType{}.TerraformType(ctx)
 	attrTypes["name"] = basetypes.StringType{}.TerraformType(ctx)
-	attrTypes["provider"] = basetypes.StringType{}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
 
 	switch v.state {
 	case attr.ValueStateKnown:
-		vals := make(map[string]tftypes.Value, 5)
-
-		val, err = v.CreatedAt.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["created_at"] = val
+		vals := make(map[string]tftypes.Value, 2)
 
 		val, err = v.Id.ToTerraformValue(ctx)
 
@@ -532,14 +371,6 @@ func (v UserGroupsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 		vals["id"] = val
 
-		val, err = v.LastUpdated.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["last_updated"] = val
-
 		val, err = v.Name.ToTerraformValue(ctx)
 
 		if err != nil {
@@ -547,14 +378,6 @@ func (v UserGroupsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 		}
 
 		vals["name"] = val
-
-		val, err = v.Provider.ToTerraformValue(ctx)
-
-		if err != nil {
-			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
-		}
-
-		vals["provider"] = val
 
 		if err := tftypes.ValidateValue(objectType, vals); err != nil {
 			return tftypes.NewValue(objectType, tftypes.UnknownValue), err
@@ -586,11 +409,8 @@ func (v UserGroupsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	var diags diag.Diagnostics
 
 	attributeTypes := map[string]attr.Type{
-		"created_at":   basetypes.StringType{},
-		"id":           basetypes.StringType{},
-		"last_updated": basetypes.StringType{},
-		"name":         basetypes.StringType{},
-		"provider":     basetypes.StringType{},
+		"id":   basetypes.StringType{},
+		"name": basetypes.StringType{},
 	}
 
 	if v.IsNull() {
@@ -604,11 +424,8 @@ func (v UserGroupsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	objVal, diags := types.ObjectValue(
 		attributeTypes,
 		map[string]attr.Value{
-			"created_at":   v.CreatedAt,
-			"id":           v.Id,
-			"last_updated": v.LastUpdated,
-			"name":         v.Name,
-			"provider":     v.Provider,
+			"id":   v.Id,
+			"name": v.Name,
 		})
 
 	return objVal, diags
@@ -629,23 +446,11 @@ func (v UserGroupsValue) Equal(o attr.Value) bool {
 		return true
 	}
 
-	if !v.CreatedAt.Equal(other.CreatedAt) {
-		return false
-	}
-
 	if !v.Id.Equal(other.Id) {
 		return false
 	}
 
-	if !v.LastUpdated.Equal(other.LastUpdated) {
-		return false
-	}
-
 	if !v.Name.Equal(other.Name) {
-		return false
-	}
-
-	if !v.Provider.Equal(other.Provider) {
 		return false
 	}
 
@@ -662,10 +467,7 @@ func (v UserGroupsValue) Type(ctx context.Context) attr.Type {
 
 func (v UserGroupsValue) AttributeTypes(ctx context.Context) map[string]attr.Type {
 	return map[string]attr.Type{
-		"created_at":   basetypes.StringType{},
-		"id":           basetypes.StringType{},
-		"last_updated": basetypes.StringType{},
-		"name":         basetypes.StringType{},
-		"provider":     basetypes.StringType{},
+		"id":   basetypes.StringType{},
+		"name": basetypes.StringType{},
 	}
 }

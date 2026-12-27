@@ -148,6 +148,14 @@ func TestSurveyReportsStandaloneDataSources(t *testing.T) {
 	if contains(names(s.Lists), "device") {
 		t.Error("device offered as a listing: /v1/devices/{id} is an item endpoint")
 	}
+
+	if err := os.MkdirAll(filepath.Join(root, "internal", "provider", "datasources", "device"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	s = takeSurvey(root, cfg)
+	if contains(s.Standalone, "device") || !contains(s.Done, "device") {
+		t.Errorf("standalone = %v, done = %v, want device done once its package exists", s.Standalone, s.Done)
+	}
 }
 
 func TestSurveyEndpoints(t *testing.T) {

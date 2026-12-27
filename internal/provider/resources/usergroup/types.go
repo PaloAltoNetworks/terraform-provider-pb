@@ -61,3 +61,14 @@ type membersPage struct {
 	Data     []member `json:"data"`
 	PageInfo pageInfo `json:"pageInfo"`
 }
+
+// listPage is one page of GET /v1/user-groups, read only to look a group up by name. Decoded with json.Unmarshal for the same reason as membersPage.
+type listPage struct {
+	Data     []listedGroup `json:"data"`
+	PageInfo pageInfo      `json:"pageInfo"`
+}
+
+type listedGroup struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}

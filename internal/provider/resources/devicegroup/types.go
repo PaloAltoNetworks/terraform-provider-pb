@@ -314,3 +314,19 @@ type MacOSFile struct {
 	Path           string  `json:"path" tfsdk:"path"`
 	TeamIdentifier *string `json:"teamIdentifier,omitempty" tfsdk:"team_identifier"`
 }
+
+// listPage is one page of GET /v1/device-groups, read only to look a group up by name. pageInfo sits beside data, so it is decoded with json.Unmarshal rather than client.Decode, which unwraps data.
+type listPage struct {
+	Data     []listedGroup `json:"data"`
+	PageInfo pageInfo      `json:"pageInfo"`
+}
+
+type listedGroup struct {
+	Id   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type pageInfo struct {
+	HasNextPage bool    `json:"hasNextPage"`
+	Cursor      *string `json:"cursor"`
+}

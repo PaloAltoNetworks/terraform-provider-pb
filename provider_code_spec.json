@@ -12254,13 +12254,6 @@
             }
           },
           {
-            "name": "deleted_time",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Deleted Time"
-            }
-          },
-          {
             "name": "device_ids",
             "list": {
               "computed_optional_required": "computed",
@@ -12282,20 +12275,6 @@
             "string": {
               "computed_optional_required": "computed",
               "description": "External identifier"
-            }
-          },
-          {
-            "name": "first_seen",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "First seen time"
-            }
-          },
-          {
-            "name": "last_seen",
-            "string": {
-              "computed_optional_required": "computed",
-              "description": "Last seen time"
             }
           },
           {
@@ -12326,13 +12305,6 @@
               "nested_object": {
                 "attributes": [
                   {
-                    "name": "created_at",
-                    "string": {
-                      "computed_optional_required": "computed",
-                      "description": "Created at"
-                    }
-                  },
-                  {
                     "name": "id",
                     "string": {
                       "computed_optional_required": "computed",
@@ -12340,24 +12312,10 @@
                     }
                   },
                   {
-                    "name": "last_updated",
-                    "string": {
-                      "computed_optional_required": "computed",
-                      "description": "Last updated"
-                    }
-                  },
-                  {
                     "name": "name",
                     "string": {
                       "computed_optional_required": "computed",
                       "description": "Name"
-                    }
-                  },
-                  {
-                    "name": "provider",
-                    "string": {
-                      "computed_optional_required": "computed",
-                      "description": "Provider"
                     }
                   }
                 ]
