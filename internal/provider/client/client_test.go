@@ -439,7 +439,7 @@ func TestDoRetriesPolicyLockConflictThenSucceeds(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	c := New(srv.URL, "tok", "").WithFastRetriesForTest()
 	raw, err := c.Do(context.Background(), http.MethodPost, "/v1/policy/sign-in/rules", map[string]int{"v": 1})
 	if err != nil {
 		t.Fatalf("Do returned error: %v", err)
@@ -468,7 +468,7 @@ func TestDoPolicyLockConflictExhaustsRetriesAndKeepsBody(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	c := New(srv.URL, "tok", "").WithFastRetriesForTest()
 	_, err := c.Do(context.Background(), http.MethodPost, "/v1/policy/sign-in/rules", nil)
 	var se *StatusError
 	if !errors.As(err, &se) {
@@ -493,7 +493,7 @@ func TestDoDoesNotRetryPermanentConflict(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	c := New(srv.URL, "tok").WithFastRetriesForTest()
+	c := New(srv.URL, "tok", "").WithFastRetriesForTest()
 	if _, err := c.Do(context.Background(), http.MethodPost, "/v1/device-groups", nil); err == nil {
 		t.Fatal("expected error, got nil")
 	}
@@ -700,7 +700,7 @@ func TestMaxRetriesConfiguration(t *testing.T) {
 	}
 
 	attempts.Store(0)
-	c2 := New(srv.URL, "token").WithFastRetriesForTest()
+	c2 := New(srv.URL, "token", "").WithFastRetriesForTest()
 	c2.HTTP = srv.Client()
 	c2.maxRetries = 2
 	c2.rateLimitMaxRetries = 2
@@ -720,30 +720,48 @@ func TestMaxRetriesConfiguration(t *testing.T) {
 	}
 }
 
-func TestDoSendsTheProviderHeader(t *testing.T) {
+func TestDoSendsTheProviderUserAgent(t *testing.T) {
 	t.Setenv("TF_ACC", "")
 
 	var got string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got = r.Header.Get("X-Terraform-Provider-PB")
+		got = r.Header.Get("User-Agent")
 	}))
 	defer srv.Close()
 
-	c := &Client{BaseURL: srv.URL, HTTP: srv.Client()}
+	c := New(srv.URL, "token", "0.1.1")
 	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
 		t.Fatal(err)
 	}
-	if got != "true" {
-		t.Errorf("X-Terraform-Provider-PB = %q, want true", got)
+	if want := "terraform-provider-pb/0.1.1"; got != want {
+		t.Errorf("User-Agent = %q, want %q", got, want)
 	}
 }
 
-func TestDoSendsNoProviderHeaderFromAcceptanceTests(t *testing.T) {
+func TestDoSendsTheAcceptanceTestUserAgent(t *testing.T) {
 	t.Setenv("TF_ACC", "1")
 
-	var present bool
+	var got string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, present = r.Header["X-Terraform-Provider-Pb"]
+		got = r.Header.Get("User-Agent")
+	}))
+	defer srv.Close()
+
+	c := &Client{BaseURL: srv.URL, HTTP: srv.Client(), Version: "0.1.1"}
+	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
+		t.Fatal(err)
+	}
+	if want := "terraform-provider-pb/acc"; got != want {
+		t.Errorf("User-Agent = %q, want %q", got, want)
+	}
+}
+
+func TestDoSendsTheDevUserAgentWithoutAVersion(t *testing.T) {
+	t.Setenv("TF_ACC", "")
+
+	var got string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Get("User-Agent")
 	}))
 	defer srv.Close()
 
@@ -751,7 +769,7 @@ func TestDoSendsNoProviderHeaderFromAcceptanceTests(t *testing.T) {
 	if _, err := c.Do(context.Background(), http.MethodGet, "/v1/things", nil); err != nil {
 		t.Fatal(err)
 	}
-	if present {
-		t.Error("X-Terraform-Provider-PB was sent with TF_ACC set")
+	if want := "terraform-provider-pb/dev"; got != want {
+		t.Errorf("User-Agent = %q, want %q", got, want)
 	}
 }

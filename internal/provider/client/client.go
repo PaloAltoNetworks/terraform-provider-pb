@@ -70,6 +70,7 @@ const (
 type Client struct {
 	BaseURL string // e.g. https://api.sase.paloaltonetworks.com/seb-api
 	Token   string // bearer JWT
+	Version string // provider version, sent in the User-Agent
 	HTTP    *http.Client
 	// Retry and rate-limit settings; zero values fall back to the defaults above.
 	maxRetries             int
@@ -84,8 +85,8 @@ type Client struct {
 	now                    func() time.Time
 }
 
-func New(baseURL, token string) *Client {
-	return &Client{BaseURL: baseURL, Token: token, HTTP: &http.Client{Timeout: 30 * time.Second}}
+func New(baseURL, token, version string) *Client {
+	return &Client{BaseURL: baseURL, Token: token, Version: version, HTTP: &http.Client{Timeout: 30 * time.Second}}
 }
 
 // WithFastRetriesForTest shortens retry and rate-limit waits to nanoseconds for unit tests against fake servers.
@@ -178,6 +179,16 @@ func (c *Client) Do(ctx context.Context, method, path string, body any, headers 
 	return raw, nil
 }
 
+func (c *Client) userAgent() string {
+	if os.Getenv("TF_ACC") != "" {
+		return "terraform-provider-pb/acc"
+	}
+	if c.Version == "" {
+		return "terraform-provider-pb/dev"
+	}
+	return "terraform-provider-pb/" + c.Version
+}
+
 func (c *Client) newRequest(ctx context.Context, method, path string, body any, headers ...Header) (*retryablehttp.Request, error) {
 	var rawBody any
 	if body != nil {
@@ -195,9 +206,7 @@ func (c *Client) newRequest(ctx context.Context, method, path string, body any, 
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Accept", "application/json")
-	if os.Getenv("TF_ACC") == "" {
-		req.Header.Set("X-Terraform-Provider-PB", "true")
-	}
+	req.Header.Set("User-Agent", c.userAgent())
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

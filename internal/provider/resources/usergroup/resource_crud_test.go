@@ -58,7 +58,7 @@ func newGroupServer(t *testing.T, validUsers ...string) (*groupServer, *Resource
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
-	return s, &Resource{client: NewAPI(client.New(srv.URL, "token"))}
+	return s, &Resource{client: NewAPI(client.New(srv.URL, "token", ""))}
 }
 
 func (s *groupServer) seed(id, name string, members ...string) {
@@ -447,7 +447,7 @@ func TestResourceImport(t *testing.T) {
 			w.WriteHeader(http.StatusInternalServerError)
 		}))
 		t.Cleanup(srv.Close)
-		r := &Resource{client: NewAPI(client.New(srv.URL, "token"))}
+		r := &Resource{client: NewAPI(client.New(srv.URL, "token", ""))}
 
 		resp := importThenRead(t, r, "g1")
 

@@ -87,5 +87,5 @@ func apiClient(ctx context.Context) (*client.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return client.New(creds.Endpoint, token), nil
+	return client.New(creds.Endpoint, token, ""), nil
 }

@@ -59,7 +59,7 @@ func newFakeAPI(t *testing.T, groupStatus int, pages func(cursor string) string)
 	f.srv = httptest.NewServer(mux)
 	t.Cleanup(f.srv.Close)
 
-	return f, NewAPI(client.New(f.srv.URL, "token"))
+	return f, NewAPI(client.New(f.srv.URL, "token", ""))
 }
 
 func usersPage(next string, ids ...string) string {
@@ -211,7 +211,7 @@ func TestAPIRead_membersNotFoundIsNotAMissingGroup(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 
-	_, err := NewAPI(client.New(srv.URL, "token")).Read(context.Background(), "g1")
+	_, err := NewAPI(client.New(srv.URL, "token", "")).Read(context.Background(), "g1")
 	if err == nil {
 		t.Fatal("Read returned no error when listing members answered 404")
 	}
@@ -229,7 +229,7 @@ func TestAPI_escapesAndRejectsGroupIDs(t *testing.T) {
 		fmt.Fprint(w, `{}`)
 	}))
 	t.Cleanup(srv.Close)
-	api := NewAPI(client.New(srv.URL, "token"))
+	api := NewAPI(client.New(srv.URL, "token", ""))
 	ctx := context.Background()
 
 	_ = api.Update(ctx, "a/b?c", UpdateBody{})
@@ -261,7 +261,7 @@ func TestAPICreate_failsWithoutAnID(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, `{}`) }))
 	t.Cleanup(srv.Close)
 
-	if _, err := NewAPI(client.New(srv.URL, "token")).Create(context.Background(), Body{Name: "team"}); err == nil {
+	if _, err := NewAPI(client.New(srv.URL, "token", "")).Create(context.Background(), Body{Name: "team"}); err == nil {
 		t.Fatal("Create returned no error for a response without an id")
 	}
 }
