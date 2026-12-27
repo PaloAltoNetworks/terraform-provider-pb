@@ -1,0 +1,19 @@
+internal/provider/client/client_test.go
+  s_6103ae17a26110::t_f0e6be56c52ec2 758-775
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "2e61f6f548eadcecc11d979d952fcaddf549f0e3",
+  "prompts": {},
+  "sessions": {
+    "s_6103ae17a26110": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d96eff4-b07c-4f3f-ae7a-623800ab1a68",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
