@@ -1,0 +1,3 @@
+kind: enhancement
+body: 'pb_publish_draft: new `only_my_changes` option publishes only the pending changes last updated by the provider''s service account and leaves everyone else''s in the draft.'
+time: 2026-12-29T09:31:13.907368-05:00
