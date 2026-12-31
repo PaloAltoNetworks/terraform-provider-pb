@@ -1,0 +1,401 @@
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 33-35
+internal/provider/resources/devicegroup/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-15
+internal/provider/registry.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11,14-27
+cmd/pbgen/registry_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 28-29
+internal/provider/resources/signinrule/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/resources/signinsection/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/devicegroup/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/resources/devicegroup/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15-16
+internal/provider/resources/signinsection/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/customizationrule/resolved_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-14
+internal/provider/resources/signinrule/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 9-10
+internal/provider/resources/signinsection/resource_import_move_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-18
+internal/provider/resources/usergroup/lifecycle_errors_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 20-21
+internal/provider/resources/accessanddatarule/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14-16
+internal/provider/resources/customizationrule/validations.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/policypositions/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 25-27
+internal/provider/resources/securityrule/read_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-19
+.goreleaser.yml
+  s_de172999d53c88::t_6d0a3544425d69 4
+internal/provider/resources/securityrule/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 33-35
+internal/provider/resources/customizationsection/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/shared/ruletest/server.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/customizationrule/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-16
+internal/provider/resources/usergroup/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/customizationsection/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-12
+internal/provider/resources/accessanddatasection/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 10
+internal/provider/shared/section.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12
+internal/provider/resources/accessanddatarule/resolved_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11
+internal/core/dryrun_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/customizationrule/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-19
+internal/provider/resources/accessanddatarule/normalized_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+main.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11,31
+internal/provider/resources/accessanddatarule/dryrun_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/accessanddatarule/emptysaaslists_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-14
+internal/provider/resources/securitysection/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 25-27
+templates/guides/choose-what-terraform-manages.md.tmpl
+  s_de172999d53c88::t_ad18fd8efbd8da 21
+internal/provider/resources/usergroup/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/policypositions/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 19-20
+internal/provider/resources/securityrule/modifyplan_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 19-22
+GNUmakefile
+  s_de172999d53c88::t_ad18fd8efbd8da 10
+internal/core/testkit/unit.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/customapplication/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-17
+internal/provider/resources/customizationrule/read_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-19
+internal/provider/resources/devicegroup/body.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12
+internal/provider/resources/usergroup/datasource_errors_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/usergroup/sweep_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/securityrule/state_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-17
+internal/provider/resources/usergroup/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-15
+internal/provider/resources/usergroup/state.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12
+internal/provider/resources/accessanddatasection/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/customizationsection/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/devicegroup/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 18-20
+internal/provider/resources/devicegroup/validations.go
+  s_de172999d53c88::t_ad18fd8efbd8da 19
+internal/provider/resources/securityrule/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/devicegroup/validations_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 21
+internal/provider/resources/usergroup/resource_crud_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 27-28
+internal/provider/resources/securitysection/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/accessanddatarule/generateconfig_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12
+internal/provider/resources/customizationsection/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/customizationrule/state_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/resources/securityrule/validations_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/resources/signinrule/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-15
+internal/provider/resources/signinrule/state.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-15
+internal/provider/resources/customizationrule/types.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11
+README.md
+  s_de172999d53c88::t_ad18fd8efbd8da 24
+internal/provider/resources/accessanddatarule/validations_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 18
+internal/provider/resources/accessanddatarule/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 9-10
+internal/provider/resources/signinrule/body.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-13
+internal/provider/resources/securitysection/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/securityrule/resolved_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-14
+internal/provider/resources/accessanddatarule/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-13
+internal/provider/resources/devicegroup/state_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17
+internal/provider/resources/accessanddatarule/read_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/accessanddatarule/state_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15-16
+internal/provider/resources/usergroup/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 38-40
+internal/provider/resources/devicegroup/types_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15-17
+docs/guides/getting-started.md
+  s_de172999d53c88::t_c8334d37ad9d6b 23,29,83-84
+internal/provider/resources/securitysection/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 10
+internal/provider/resources/accessanddatasection/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-12
+internal/provider/resources/signinrule/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14-16
+internal/provider/shared/list.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15-16
+internal/provider/resources/customizationrule/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-15
+internal/provider/resources/devicegroup/resource_crud_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 25-26
+internal/provider/actions/publishdraft/action.go
+  s_de172999d53c88::t_ad18fd8efbd8da 23-24
+internal/provider/resources/customizationrule/body.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-14
+internal/provider/resources/customizationrule/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-17
+cmd/pbgen/generate.go
+  s_de172999d53c88::t_ad18fd8efbd8da 37,51
+examples/starters/objects-only/main.tf
+  s_de172999d53c88::t_ad18fd8efbd8da 8
+internal/provider/resources/securityrule/state.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-15
+internal/provider/resources/usergroup/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-14
+internal/provider/resources/signinsection/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/securityrule/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-16
+internal/provider/resources/usergroup/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 19-21
+internal/provider/resources/usergroup/state_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/signinrule/plan.go
+  s_de172999d53c88::t_ad18fd8efbd8da 9-10
+examples/starters/whole-policy-type/main.tf
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/accessanddatarule/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/customapplication/state_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/usergroup/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 18
+internal/provider/resources/customizationrule/modifyplan_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 19-22
+internal/provider/resources/customizationrule/validations_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/shared/rulewriter.go
+  s_de172999d53c88::t_ad18fd8efbd8da 9
+internal/provider/resources/securitysection/resource_import_move_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-18
+internal/provider/resources/accessanddatarule/state.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-16
+internal/provider/resources/customizationrule/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 32-34
+internal/provider/resources/devicegroup/state.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-17
+internal/provider/resources/securitysection/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-12
+internal/provider/datasources/user/datasource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 28
+internal/provider/resources/policypositions/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12
+internal/provider/resources/securityrule/types.go
+  s_de172999d53c88::t_ad18fd8efbd8da 9
+go.mod
+  s_de172999d53c88::t_ad18fd8efbd8da 1
+internal/provider/resources/accessanddatarule/body.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-14
+internal/provider/resources/customizationrule/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 10-11
+internal/provider/resources/accessanddatarule/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-16
+internal/provider/resources/signinrule/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-16
+docs/guides/import-existing-configuration.md
+  s_de172999d53c88::t_c8334d37ad9d6b 53
+internal/provider/acctest/acctest.go
+  s_de172999d53c88::t_ad18fd8efbd8da 23-24
+internal/provider/resources/accessanddatasection/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 32-34
+internal/provider/provider.go
+  s_de172999d53c88::t_ad18fd8efbd8da 25
+templates/guides/getting-started.md.tmpl
+  s_de172999d53c88::t_ad18fd8efbd8da 29
+  s_de172999d53c88::t_800c80d0cd422e 23
+  s_de172999d53c88::t_9e396482b74ec5 83-84
+internal/provider/resources/usergroup/client_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 18
+internal/provider/resources/securityrule/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-13
+examples/starters/one-section/main.tf
+  s_de172999d53c88::t_ad18fd8efbd8da 8
+internal/provider/acctest/sweep.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/datasources/user/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/customizationrule/dryrun_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+examples/provider/provider.tf
+  s_de172999d53c88::t_ad18fd8efbd8da 4
+internal/provider/resources/devicegroup/sweep_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/customizationsection/resource_import_move_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-18
+internal/provider/resources/devicegroup/datasource_errors_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15
+internal/provider/resources/securityrule/dryrun_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/resources/securityrule/sweep_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-15
+internal/provider/resources/signinrule/state_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/usergroup/datasource_acc_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17
+internal/provider/shared/scope.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/customapplication/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14-15
+internal/provider/resources/devicegroup/datasource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 23-24
+internal/provider/resources/customizationrule/sweep_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-15
+internal/provider/resources/customizationrule/policyvalue_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/devicegroup/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/securityrule/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 9-10
+internal/provider/resources/devicegroup/errors_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+internal/provider/resources/securityrule/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-15
+internal/provider/resources/accessanddatarule/validations.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-17
+internal/provider/resources/accessanddatasection/resource_import_move_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-18
+internal/provider/resources/accessanddatarule/weborder_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 22
+internal/provider/actions/publishdraft/action_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 25-28
+internal/provider/resources/customapplication/body.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-12
+internal/provider/resources/accessanddatarule/omitted_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 18-19
+internal/provider/resources/customapplication/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 10
+internal/provider/resources/customizationsection/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 32-34
+internal/provider/resources/devicegroup/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-12
+internal/provider/resources/signinrule/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 30-32
+internal/provider/resources/signinrule/types.go
+  s_de172999d53c88::t_ad18fd8efbd8da 7
+internal/provider/datasources/user/datasource_acc_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 19
+internal/provider/resources/customapplication/state.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-14
+internal/provider/resources/policypositions/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11
+internal/provider/resources/accessanddatarule/sweep_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-15
+internal/provider/resources/customapplication/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/resources/devicegroup/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 35-37
+internal/provider/resources/devicegroup/datasource_acc_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16
+internal/provider/resources/securityrule/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-17
+internal/provider/resources/customapplication/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-15
+internal/provider/resources/customizationrule/state.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-15
+internal/provider/resources/accessanddatarule/modifyplan_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 18-21
+internal/provider/resources/signinsection/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 32-34
+internal/provider/resources/usergroup/body.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-14
+internal/provider/resources/customizationrule/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-13
+internal/provider/resources/accessanddatasection/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/resources/customapplication/sweep_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-19
+internal/provider/resources/customapplication/resource_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 32-34
+internal/provider/resources/signinrule/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-12
+internal/provider/datasources/signinrules/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 20-23
+internal/provider/resources/signinsection/schema.go
+  s_de172999d53c88::t_ad18fd8efbd8da 11-12
+internal/provider/resources/securitysection/resource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17-18
+internal/provider/shared/scope_validation_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 17
+internal/provider/shared/dryrun.go
+  s_de172999d53c88::t_ad18fd8efbd8da 16-17
+internal/provider/resources/customizationsection/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 10
+templates/guides/import-existing-configuration.md.tmpl
+  s_de172999d53c88::t_ad18fd8efbd8da 53
+internal/provider/resources/accessanddatarule/omitted.go
+  s_de172999d53c88::t_ad18fd8efbd8da 14
+docs/guides/choose-what-terraform-manages.md
+  s_de172999d53c88::t_c8334d37ad9d6b 21,35,84
+internal/provider/resources/usergroup/types_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 10
+internal/provider/resources/signinsection/schema_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 10
+internal/provider/resources/accessanddatarule/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13-15
+internal/provider/resources/accessanddatarule/types.go
+  s_de172999d53c88::t_ad18fd8efbd8da 7
+internal/provider/datasources/user/datasource.go
+  s_de172999d53c88::t_ad18fd8efbd8da 20-22
+internal/provider/resources/accessanddatasection/body_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/policypositions/client.go
+  s_de172999d53c88::t_ad18fd8efbd8da 13
+internal/provider/resources/securityrule/body.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-14
+internal/provider/resources/signinrule/sweep_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12-15
+internal/provider/resources/securityrule/validations.go
+  s_de172999d53c88::t_ad18fd8efbd8da 15-16
+internal/provider/resources/devicegroup/plan_test.go
+  s_de172999d53c88::t_ad18fd8efbd8da 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "e97091f5d47f4d0b0a06bec33121898486fd7b6b",
+  "prompts": {},
+  "sessions": {
+    "s_de172999d53c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fd8c695d-56de-46e3-8f77-b9bf36a84a96",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
