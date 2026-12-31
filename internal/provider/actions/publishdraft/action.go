@@ -235,6 +235,11 @@ func listMine(ctx context.Context, c *client.Client) ([]pendingChange, error) {
 		if err := json.Unmarshal(raw, &decoded); err != nil {
 			return nil, fmt.Errorf("decoding pending changes page %d: %w", page, err)
 		}
+		for _, ch := range decoded.Data {
+			if ch.EntityID == "" || ch.UpdateTime == "" {
+				return nil, fmt.Errorf("a pending change came back without its entityId or updateTime (entityId %q); refusing to publish without the update time that guards against edits in between", ch.EntityID)
+			}
+		}
 		out = append(out, decoded.Data...)
 		if len(out) > maxEntities {
 			return nil, ErrTooManyOfMine

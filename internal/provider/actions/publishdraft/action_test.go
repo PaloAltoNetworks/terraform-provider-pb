@@ -166,6 +166,20 @@ func TestInvokeOnlyMyChanges(t *testing.T) {
 			wantError:   "more than 1000 pending changes",
 		},
 		{
+			name:        "a change listed without its update time fails without publishing",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(false, "", `{"entityId":"0DG01","entityType":"deviceGroup"}`)},
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantError:   "without its entityId or updateTime",
+		},
+		{
+			name:        "a change listed without its entity id fails without publishing",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(false, "", `{"updateTime":"2026-12-17T18:52:19.678766Z"}`)},
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantError:   "without its entityId or updateTime",
+		},
+		{
 			name:        "a change edited after it was listed is refused",
 			description: tftypes.NewValue(tftypes.String, nil),
 			pages:       []string{page(false, "", change("0DG01", timeA))},
