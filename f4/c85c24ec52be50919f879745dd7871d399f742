@@ -1,0 +1,59 @@
+internal/customtypes/cidr_block.go
+  s_66856c992205fa::t_eb91015933611c 1-110
+internal/provider/shared/scope_validation.go
+  s_66856c992205fa::t_273bc12417f976 122-128,208-214
+internal/provider/shared/scope_validation_test.go
+  s_66856c992205fa::t_99be5a1e21aefe 17,27-28,76-83,228-232,234-240,243-247,266
+internal/generated/resource_access_and_data_rule/access_and_data_rule_resource_gen.go
+  s_66856c992205fa::t_b2e1721eb930ed 60538,60595,60597,60600,60608,60616,60676,60944,61001,61003,61006,61014,61022,61082
+  s_66856c992205fa::t_d0d78dbaefcc07 8,4119,4148
+internal/generated/resource_sign_in_rule/sign_in_rule_resource_gen.go
+  s_66856c992205fa::t_d0d78dbaefcc07 8,141,170
+  s_66856c992205fa::t_0f9162f9cc61e7 2007,2064,2066,2069,2077,2085,2145,2413,2470,2472,2475,2483,2491,2551
+internal/provider/resources/signinrule/body_test.go
+  s_66856c992205fa::t_512494f5fe696f 16
+  s_66856c992205fa::t_70f4a8205dbc24 97
+scripts/transforms/cidr_block_object_types.py
+  s_66856c992205fa::t_7df3c57c40f55d 11-12
+  s_66856c992205fa::t_393eec22ae4b53 1-10,13-55
+internal/customtypes/cidr_block_test.go
+  s_66856c992205fa::t_239bc91b65beeb 1-43
+internal/generated/resource_security_rule/security_rule_resource_gen.go
+  s_66856c992205fa::t_b2e1721eb930ed 35436,35493,35495,35498,35506,35514,35574,35842,35899,35901,35904,35912,35920,35980
+  s_66856c992205fa::t_d0d78dbaefcc07 8,2250,2279
+scripts/transforms/cidr_block_scope_ips.py
+  s_66856c992205fa::t_588e0f37cdccab 1-54
+internal/provider/shared/scope.go
+  s_66856c992205fa::t_8b36a021e6c220 15,318,330,344,356
+internal/generated/resource_customization_rule/customization_rule_resource_gen.go
+  s_66856c992205fa::t_d0d78dbaefcc07 8,2557,2586
+  s_66856c992205fa::t_b2e1721eb930ed 38331,38388,38390,38393,38401,38409,38469,38737,38794,38796,38799,38807,38815,38875
+provider_code_spec.json
+  s_66856c992205fa::t_d0d78dbaefcc07 19003-19011,19049-19057,23383-23391,23429-23437,29193-29201,29239-29247,29579-29587,29625-29633
+internal/provider/resources/signinrule/resource_test.go
+  s_66856c992205fa::t_239bc91b65beeb 401-451
+.changes/unreleased/bug-20261230-120000.yaml
+  s_66856c992205fa::t_092abd0dd484f2 1,3
+  s_66856c992205fa::t_6d990c36d555c8 2
+scripts/generate.sh
+  s_66856c992205fa::t_b2e1721eb930ed 30,166-167,169
+  s_66856c992205fa::t_d0d78dbaefcc07 145-147
+  s_66856c992205fa::t_7df3c57c40f55d 168
+  s_66856c992205fa::t_06036ae82161af 148,170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "f4c85c24ec52be50919f879745dd7871d399f742",
+  "prompts": {},
+  "sessions": {
+    "s_66856c992205fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e11cd84-9a83-400f-8075-9209d33f690c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
