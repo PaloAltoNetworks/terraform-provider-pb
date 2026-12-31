@@ -29,7 +29,26 @@ terraform apply -invoke=action.pb_publish_draft.this
 
 The description is recorded in the configuration history next to the published version.
 
-!> Publishing is tenant-wide. Before you publish, review the draft in Strata Cloud Manager: any unpublished change there, made by anyone, goes live too.
+!> By default, publishing is tenant-wide. Before you publish, review the draft in Strata Cloud Manager: any unpublished change there, made by anyone, goes live too.
+
+### Publish only your own changes
+
+Set `only_my_changes = true` to publish just the pending changes last updated by the identity the provider authenticates as, and leave other people's changes in the draft.
+It is recommended to use a dedicated service-account for terraform so traces of this service-account's actions can be linked exclusively to IaC.
+
+
+```terraform
+action "pb_publish_draft" "mine" {
+  config {
+    description     = "Published by Terraform"
+    only_my_changes = true
+  }
+}
+```
+
+The action lists the changes made by the provider's service account, then publishes exactly those. It sends each change's update time back with the publish, so it fails with a message to run it again if one of those changes was edited in between. It fails without publishing if there are more than 1000 such changes, and it warns and does nothing if there are none. A change that depends on someone else's unpublished change fails the publish, and partial publish must be enabled for the tenant.
+
+The match is on the service account, not on the Terraform run: changes made by the same service account from another workspace are published too.
 
 On Terraform earlier than 1.14, publish from Strata Cloud Manager.
 

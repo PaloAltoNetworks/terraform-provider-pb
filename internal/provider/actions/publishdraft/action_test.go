@@ -85,7 +85,7 @@ func TestInvoke(t *testing.T) {
 			}))
 			defer srv.Close()
 
-			diags := invoke(t, client.New(srv.URL, "token", ""), tc.description)
+			diags := invoke(t, client.New(srv.URL, "token", ""), tc.description, tftypes.NewValue(tftypes.Bool, nil))
 
 			if gotMethod != http.MethodPost || gotPath != publishdraft.Endpoint {
 				t.Errorf("request = %s %s, want POST %s", gotMethod, gotPath, publishdraft.Endpoint)
@@ -99,7 +99,191 @@ func TestInvoke(t *testing.T) {
 	}
 }
 
-func invoke(t *testing.T, c *client.Client, description tftypes.Value) diag.Diagnostics {
+type recordedRequest struct {
+	preview, body string
+}
+
+func TestInvokeOnlyMyChanges(t *testing.T) {
+	t.Parallel()
+
+	const (
+		timeA = "2026-12-17T18:52:19.678766Z"
+		timeB = "2026-12-17T19:23:20.311695Z"
+	)
+	page := func(hasNext bool, cursor string, changes ...string) string {
+		cur := "null"
+		if cursor != "" {
+			cur = `"` + cursor + `"`
+		}
+		return fmt.Sprintf(`{"pageInfo":{"hasNextPage":%t,"cursor":%s},"data":[%s]}`, hasNext, cur, strings.Join(changes, ","))
+	}
+	change := func(id, updateTime string) string {
+		return fmt.Sprintf(`{"entityId":%q,"entityType":"deviceGroup","name":"n","operation":"created","lastUpdatedBy":"sa","updateTime":%q}`, id, updateTime)
+	}
+
+	for _, tc := range []struct {
+		name           string
+		description    tftypes.Value
+		pages          []string
+		publish        int
+		publishBody    string
+		wantGets       []string
+		wantPost       bool
+		wantBody       string
+		wantError      string
+		wantNotInError string
+		wantWarning    string
+	}{
+		{
+			name:        "publishes only the listed changes with their update times, unchanged",
+			description: tftypes.NewValue(tftypes.String, "release 2"),
+			pages:       []string{page(false, "", change("0DG01", timeA), change("0DG02", timeB))},
+			publish:     http.StatusCreated,
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantPost:    true,
+			wantBody:    `{"description":"release 2","entities":[{"entityId":"0DG01","updateTime":"` + timeA + `"},{"entityId":"0DG02","updateTime":"` + timeB + `"}]}`,
+		},
+		{
+			name:        "follows the cursor to the next page",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(true, "c1", change("0DG01", timeA)), page(false, "", change("0DG02", timeB))},
+			publish:     http.StatusCreated,
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000", "cursor=c1&lastUpdatedBy=me&limit=1000"},
+			wantPost:    true,
+			wantBody:    `{"entities":[{"entityId":"0DG01","updateTime":"` + timeA + `"},{"entityId":"0DG02","updateTime":"` + timeB + `"}]}`,
+		},
+		{
+			name:        "nothing of mine warns and publishes nothing",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(false, "")},
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantWarning: "Nothing to publish",
+		},
+		{
+			name:        "more than 1000 changes fails without publishing",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(true, "c1", manyChanges(change, 1000)...), page(false, "", change("0DGX", timeA))},
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000", "cursor=c1&lastUpdatedBy=me&limit=1000"},
+			wantError:   "more than 1000 pending changes",
+		},
+		{
+			name:        "a change listed without its update time fails without publishing",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(false, "", `{"entityId":"0DG01","entityType":"deviceGroup"}`)},
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantError:   "without its entityId or updateTime",
+		},
+		{
+			name:        "a change listed without its entity id fails without publishing",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(false, "", `{"updateTime":"2026-12-17T18:52:19.678766Z"}`)},
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantError:   "without its entityId or updateTime",
+		},
+		{
+			name:        "a change edited after it was listed is refused",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(false, "", change("0DG01", timeA))},
+			publish:     http.StatusConflict,
+			publishBody: `{"error":{"code":"ENTITY_CHANGED","message":"new change detected in the draft"}}`,
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantPost:    true,
+			wantBody:    `{"entities":[{"entityId":"0DG01","updateTime":"` + timeA + `"}]}`,
+			wantError:   "run the action again",
+		},
+		{
+			name:           "a dependency conflict comes back unchanged and is not called a stale change",
+			description:    tftypes.NewValue(tftypes.String, nil),
+			pages:          []string{page(false, "", change("0AG01", timeA))},
+			publish:        http.StatusConflict,
+			publishBody:    `{"error":{"code":"CONFLICT","message":"Selected entities depend on changes that are not included in this publish.","details":{"errors":[{"field":"entities","index":0,"value":"0AG01","error":"depends on unpublished entities","ids":["0AP99"]}]}}}`,
+			wantGets:       []string{"lastUpdatedBy=me&limit=1000"},
+			wantPost:       true,
+			wantBody:       `{"entities":[{"entityId":"0AG01","updateTime":"` + timeA + `"}]}`,
+			wantError:      `"ids":["0AP99"]`,
+			wantNotInError: "run the action again",
+		},
+		{
+			name:           "a 404 from the publish keeps the API's explanation",
+			description:    tftypes.NewValue(tftypes.String, nil),
+			pages:          []string{page(false, "", change("0DG01", timeA))},
+			publish:        http.StatusNotFound,
+			publishBody:    `{"error":{"code":"NOT_FOUND","message":"No pending change found for one or more of the specified entities.","details":{"errors":[{"field":"entities","index":0,"value":"0DG01","error":"no pending change in the current draft"}]}}}`,
+			wantGets:       []string{"lastUpdatedBy=me&limit=1000"},
+			wantPost:       true,
+			wantBody:       `{"entities":[{"entityId":"0DG01","updateTime":"` + timeA + `"}]}`,
+			wantError:      "No pending change found for one or more of the specified entities.",
+			wantNotInError: "run the action again",
+		},
+		{
+			name:        "partial publish disabled for the tenant",
+			description: tftypes.NewValue(tftypes.String, nil),
+			pages:       []string{page(false, "", change("0DG01", timeA))},
+			publish:     http.StatusNotImplemented,
+			publishBody: `{"error":{"code":"UNSUPPORTED_OPERATION","message":"Partial publish is not enabled for this tenant"}}`,
+			wantGets:    []string{"lastUpdatedBy=me&limit=1000"},
+			wantPost:    true,
+			wantBody:    `{"entities":[{"entityId":"0DG01","updateTime":"` + timeA + `"}]}`,
+			wantError:   "Partial publish is not enabled for this tenant",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			var gets []string
+			var post *recordedRequest
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				raw, _ := io.ReadAll(r.Body)
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == publishdraft.PendingChangesEndpoint:
+					n := len(gets)
+					gets = append(gets, r.URL.RawQuery)
+					_, _ = w.Write([]byte(tc.pages[n]))
+				case r.Method == http.MethodPost && r.URL.Path == publishdraft.PartialEndpoint:
+					post = &recordedRequest{preview: r.Header.Get("x-prisma-browser-preview"), body: string(raw)}
+					w.WriteHeader(tc.publish)
+					_, _ = w.Write([]byte(tc.publishBody))
+				default:
+					t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+					w.WriteHeader(http.StatusTeapot)
+				}
+			}))
+			defer srv.Close()
+
+			diags := invoke(t, client.New(srv.URL, "token", ""), tc.description, tftypes.NewValue(tftypes.Bool, true))
+
+			if strings.Join(gets, "|") != strings.Join(tc.wantGets, "|") {
+				t.Errorf("list queries = %v, want %v", gets, tc.wantGets)
+			}
+			if (post != nil) != tc.wantPost {
+				t.Fatalf("partial publish sent = %t, want %t", post != nil, tc.wantPost)
+			}
+			if post != nil {
+				if post.preview != "partial-publish" {
+					t.Errorf("preview header = %q, want partial-publish", post.preview)
+				}
+				if post.body != tc.wantBody {
+					t.Errorf("body = %q, want %q", post.body, tc.wantBody)
+				}
+			}
+			assertDiag(t, "error", diags.Errors(), tc.wantError)
+			if tc.wantNotInError != "" && len(diags.Errors()) == 1 && strings.Contains(diags.Errors()[0].Detail(), tc.wantNotInError) {
+				t.Errorf("error = %v, must not contain %q", diags.Errors(), tc.wantNotInError)
+			}
+			assertDiag(t, "warning", diags.Warnings(), tc.wantWarning)
+		})
+	}
+}
+
+func manyChanges(change func(id, updateTime string) string, n int) []string {
+	out := make([]string, n)
+	for i := range out {
+		out[i] = change(fmt.Sprintf("0DG%04d", i), "2026-12-17T18:52:19.678766Z")
+	}
+	return out
+}
+
+func invoke(t *testing.T, c *client.Client, description, onlyMyChanges tftypes.Value) diag.Diagnostics {
 	t.Helper()
 	ctx := context.Background()
 	a := &publishdraft.Action{}
@@ -115,8 +299,8 @@ func invoke(t *testing.T, c *client.Client, description tftypes.Value) diag.Diag
 	config := tfsdk.Config{
 		Schema: schemaResp.Schema,
 		Raw: tftypes.NewValue(
-			tftypes.Object{AttributeTypes: map[string]tftypes.Type{"description": tftypes.String}},
-			map[string]tftypes.Value{"description": description},
+			tftypes.Object{AttributeTypes: map[string]tftypes.Type{"description": tftypes.String, "only_my_changes": tftypes.Bool}},
+			map[string]tftypes.Value{"description": description, "only_my_changes": onlyMyChanges},
 		),
 	}
 	resp := action.InvokeResponse{SendProgress: func(action.InvokeProgressEvent) {}}
