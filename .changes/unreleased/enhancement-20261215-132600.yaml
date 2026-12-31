@@ -1,3 +1,0 @@
-kind: enhancement
-body: 'pb_access_and_data_rule, pb_security_rule, pb_customization_rule: a refresh makes only the GET request. It no longer sends a dry run when state differs from the GET.'
-time: 2026-12-15T13:26:00.450000-05:00

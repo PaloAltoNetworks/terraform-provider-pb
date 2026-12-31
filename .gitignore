@@ -7,7 +7,6 @@ terraform.tfstate
 
 # Local credentials and CLI overrides for running the examples by hand.
 terraform.tfvars
-!deploy/registry/getting-started/terraform.tfvars
 .terraformrc
 bin/
 dist/
