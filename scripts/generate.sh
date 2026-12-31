@@ -27,7 +27,7 @@ export PATH="$HOME/go/bin:$PATH"
 # number each step prints is derived from a running counter, so steps never need
 # renumbering by hand. A mismatch between TOTAL_STEPS and the number of step()
 # calls is caught at the end.
-TOTAL_STEPS=21
+TOTAL_STEPS=23
 STEP=0
 step() {
   STEP=$((STEP + 1))
@@ -142,6 +142,10 @@ step "count string lengths in characters, as the API does…"
 # so a non-ASCII value the API accepted could fail the provider's validator.
 "$PY" "$TRANSFORMS/utf8_length_validators.py" "$IR" "$IR"
 
+step "compare scope IPs as CIDR blocks…"
+# The API returns "1.1.1.1" as "1.1.1.1/32"; the CidrBlock element type makes the two semantically equal.
+"$PY" "$TRANSFORMS/cidr_block_scope_ips.py" "$IR" "$IR"
+
 step "flatten multi-line descriptions for docs rendering…"
 "$PY" "$TRANSFORMS/fix_descriptions.py" "$IR" "$IR"
 
@@ -158,6 +162,11 @@ step "restore attribute names the dedup pass suffixed…"
 # this the schema exposes win_, mac_os__ and custom_dialog_text_______________ to
 # practitioners. Puts the names back; leaves the Go type names suffixed.
 "$PY" "$TRANSFORMS/restore_attr_names.py" "$TMP/dedup_renames.json" internal/generated
+
+step "carry the CidrBlock element type into the scope IP object types…"
+# tfplugingen-framework puts a custom element type on the schema attribute but not on the parent object's
+# AttributeTypes; left alone, the apply fails with "Invalid Object Attribute Type".
+"$PY" "$TRANSFORMS/cidr_block_object_types.py" internal/generated
 
 # Guard against TOTAL_STEPS drifting from the number of step() calls above.
 if [ "$STEP" -ne "$TOTAL_STEPS" ]; then

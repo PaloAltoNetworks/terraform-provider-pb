@@ -398,6 +398,57 @@ func TestAccSignInRule_scopeOrderIndependent(t *testing.T) {
 	})
 }
 
+// The API normalizes a bare address to its single-host block: "203.0.113.7" reads
+// back as "203.0.113.7/32". The scope IP sets compare as CIDR blocks, so the
+// configured form stays in state and the apply passes its consistency check.
+func TestAccSignInRule_scopeBareIP(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: configScopeBareIP(name),
+				ConfigStateChecks: []statecheck.StateCheck{
+					checkPath(tfjsonpath.New("scope").AtMapKey("public_ips").AtMapKey("public_ips"),
+						knownvalue.SetExact([]knownvalue.Check{
+							knownvalue.StringExact("203.0.113.7"),
+							knownvalue.StringExact("8.8.8.0/24"),
+						})),
+					checkPath(tfjsonpath.New("scope").AtMapKey("private_ips").AtMapKey("private_ips"),
+						knownvalue.SetExact([]knownvalue.Check{
+							knownvalue.StringExact("10.1.2.3"),
+						})),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				Config:   configScopeBareIP(name),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
+func configScopeBareIP(name string) string {
+	return fmt.Sprintf(`
+resource "pb_sign_in_rule" "test" {
+  name   = %[1]q
+  mode   = "active"
+  action = "block"
+
+  scope = {
+    private_ips = { private_ips = ["10.1.2.3"] }
+    public_ips  = { public_ips = ["203.0.113.7", "8.8.8.0/24"] }
+  }
+}
+`, name)
+}
+
 func configScopeUnsorted(name string) string {
 	return fmt.Sprintf(`
 resource "pb_sign_in_rule" "test" {

@@ -12,7 +12,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 )
 
@@ -120,8 +119,13 @@ func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag
 		if !p.PrivateIps.IsUnknown() {
 			seen := map[string]bool{}
 			for _, e := range p.PrivateIps.Elements() {
-				v, ok := e.(types.String)
-				if !ok || v.IsNull() || v.IsUnknown() {
+				valuable, ok := e.(basetypes.StringValuable)
+				if !ok {
+					continue
+				}
+				v, d := valuable.ToStringValue(ctx)
+				diags.Append(d...)
+				if v.IsNull() || v.IsUnknown() {
 					continue
 				}
 				raw := v.ValueString()
@@ -201,8 +205,13 @@ func ValidateScope(ctx context.Context, scope basetypes.ObjectValue, diags *diag
 		if !p.PublicIps.IsUnknown() {
 			seen := map[string]bool{}
 			for _, e := range p.PublicIps.Elements() {
-				v, ok := e.(types.String)
-				if !ok || v.IsNull() || v.IsUnknown() {
+				valuable, ok := e.(basetypes.StringValuable)
+				if !ok {
+					continue
+				}
+				v, d := valuable.ToStringValue(ctx)
+				diags.Append(d...)
+				if v.IsNull() || v.IsUnknown() {
 					continue
 				}
 				raw := v.ValueString()

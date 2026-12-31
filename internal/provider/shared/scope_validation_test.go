@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
 )
 
@@ -23,8 +24,8 @@ import (
 var dimensionAttrs = map[string]map[string]attr.Type{
 	"device_groups": {"device_groups": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
 	"locations":     {"locations": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
-	"private_ips":   {"private_ips": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
-	"public_ips":    {"public_ips": types.SetType{ElemType: types.StringType}, "is_any": types.BoolType},
+	"private_ips":   {"private_ips": types.SetType{ElemType: customtypes.CidrBlockType{}}, "is_any": types.BoolType},
+	"public_ips":    {"public_ips": types.SetType{ElemType: customtypes.CidrBlockType{}}, "is_any": types.BoolType},
 	"users": {
 		"users":       types.SetType{ElemType: types.StringType},
 		"user_groups": types.SetType{ElemType: types.StringType},
@@ -70,6 +71,14 @@ func strList(ids ...string) types.Set {
 		vals = append(vals, types.StringValue(id))
 	}
 	return types.SetValueMust(types.StringType, vals)
+}
+
+func ipList(ips ...string) types.Set {
+	vals := make([]attr.Value, 0, len(ips))
+	for _, ip := range ips {
+		vals = append(vals, customtypes.CidrBlockValue{StringValue: types.StringValue(ip)})
+	}
+	return types.SetValueMust(customtypes.CidrBlockType{}, vals)
 }
 
 func TestValidateScope(t *testing.T) {
@@ -216,26 +225,26 @@ func TestValidateScopeIPs(t *testing.T) {
 		ips       types.Set
 		wantErr   string
 	}{
-		{"public address", "public_ips", strList("8.8.8.8"), ""},
-		{"public cidr", "public_ips", strList("8.8.8.0/24"), ""},
-		{"private address", "private_ips", strList("10.0.0.1"), ""},
-		{"private cidr", "private_ips", strList("192.168.0.0/16"), ""},
-		{"lowest allowed prefix", "private_ips", strList("10.0.0.0/8"), ""},
+		{"public address", "public_ips", ipList("8.8.8.8"), ""},
+		{"public cidr", "public_ips", ipList("8.8.8.0/24"), ""},
+		{"private address", "private_ips", ipList("10.0.0.1"), ""},
+		{"private cidr", "private_ips", ipList("192.168.0.0/16"), ""},
+		{"lowest allowed prefix", "private_ips", ipList("10.0.0.0/8"), ""},
 
-		{"not an address", "public_ips", strList("nope"), "Invalid IP address"},
-		{"ipv6", "public_ips", strList("2001:db8::1"), "Invalid IP address"},
-		{"ipv6 cidr", "public_ips", strList("2001:db8::/32"), "Invalid IP address"},
-		{"prefix too wide", "private_ips", strList("10.0.0.0/4"), "Invalid IP address"},
-		{"prefix too narrow", "public_ips", strList("8.8.8.8/33"), "Invalid IP address"},
-		{"private in public list", "public_ips", strList("10.0.0.1"), "Invalid IP address"},
-		{"public in private list", "private_ips", strList("8.8.8.8"), "Invalid IP address"},
+		{"not an address", "public_ips", ipList("nope"), "Invalid IP address"},
+		{"ipv6", "public_ips", ipList("2001:db8::1"), "Invalid IP address"},
+		{"ipv6 cidr", "public_ips", ipList("2001:db8::/32"), "Invalid IP address"},
+		{"prefix too wide", "private_ips", ipList("10.0.0.0/4"), "Invalid IP address"},
+		{"prefix too narrow", "public_ips", ipList("8.8.8.8/33"), "Invalid IP address"},
+		{"private in public list", "public_ips", ipList("10.0.0.1"), "Invalid IP address"},
+		{"public in private list", "private_ips", ipList("8.8.8.8"), "Invalid IP address"},
 		// An exact duplicate is now rejected by the set type itself, before any
 		// of our logic runs. Only a semantic duplicate still reaches us.
-		{"duplicate", "public_ips", strList("8.8.8.8", "8.8.8.8"), "Duplicate Set Element"},
-		{"same network different prefixes", "private_ips", strList("10.0.0.0/8", "10.0.0.0/16"), ""},
-		{"same host bits different prefixes", "private_ips", strList("10.0.0.1/8", "10.0.0.0/8"), ""},
-		{"bare address and its /32", "private_ips", strList("10.1.2.3", "10.1.2.3/32"), "Invalid IP address"},
-		{"unknown list", "private_ips", types.SetUnknown(types.StringType), ""},
+		{"duplicate", "public_ips", ipList("8.8.8.8", "8.8.8.8"), "Duplicate Set Element"},
+		{"same network different prefixes", "private_ips", ipList("10.0.0.0/8", "10.0.0.0/16"), ""},
+		{"same host bits different prefixes", "private_ips", ipList("10.0.0.1/8", "10.0.0.0/8"), ""},
+		{"bare address and its /32", "private_ips", ipList("10.1.2.3", "10.1.2.3/32"), "Invalid IP address"},
+		{"unknown list", "private_ips", types.SetUnknown(customtypes.CidrBlockType{}), ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			expectDiag(t, ctx, scopeWith(t, tc.dimension, map[string]attr.Value{tc.dimension: tc.ips}), tc.wantErr)
@@ -254,7 +263,7 @@ func TestValidateScopeIPPointsAtTheOtherList(t *testing.T) {
 	} {
 		t.Run(tc.dimension, func(t *testing.T) {
 			var diags diag.Diagnostics
-			shared.ValidateScope(ctx, scopeWith(t, tc.dimension, map[string]attr.Value{tc.dimension: strList(tc.ip)}), &diags)
+			shared.ValidateScope(ctx, scopeWith(t, tc.dimension, map[string]attr.Value{tc.dimension: ipList(tc.ip)}), &diags)
 			if !diags.HasError() {
 				t.Fatal("expected an error, got none")
 			}

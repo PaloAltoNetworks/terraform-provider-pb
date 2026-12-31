@@ -1,0 +1,3 @@
+kind: bug
+body: 'pb_sign_in_rule, pb_access_and_data_rule, pb_security_rule and pb_customization_rule: a bare IP in `scope.public_ips` or `scope.private_ips`, such as `"1.1.1.1"`, no longer fails the apply with "Provider produced inconsistent result". The API returns it as `"1.1.1.1/32"`, and the two are now treated as the same value.'
+time: 2026-12-30T12:00:00.000000+02:00
