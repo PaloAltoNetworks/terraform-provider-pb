@@ -1,0 +1,30 @@
+internal/provider/datasources/user/datasource_test.go
+  s_66856c992205fa::t_a6de18a767a6b6 423-444
+internal/provider/datasources/user/client.go
+  s_66856c992205fa::t_cc74cca0a9433f 52,76-79
+internal/provider/resources/devicegroup/datasource_test.go
+  s_66856c992205fa::t_c2f266bd9743e4 8,10-11,24
+  s_66856c992205fa::t_a6de18a767a6b6 358-379
+internal/provider/resources/usergroup/client_test.go
+  s_66856c992205fa::t_a6de18a767a6b6 268-289
+internal/provider/resources/usergroup/client.go
+  s_66856c992205fa::t_cc74cca0a9433f 151,174-175
+internal/provider/resources/devicegroup/client.go
+  s_66856c992205fa::t_cc74cca0a9433f 76,100-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "cb5d83eb7acef3f94095d0a75810ecc46c38dedf",
+  "prompts": {},
+  "sessions": {
+    "s_66856c992205fa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4e11cd84-9a83-400f-8075-9209d33f690c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
