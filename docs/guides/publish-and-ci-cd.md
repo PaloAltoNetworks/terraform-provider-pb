@@ -34,6 +34,8 @@ The description is recorded in the configuration history next to the published v
 ### Publish only your own changes
 
 Set `only_my_changes = true` to publish just the pending changes last updated by the identity the provider authenticates as, and leave other people's changes in the draft.
+It is recommended to use a dedicated service-account for terraform so traces of this service-account's actions can be linked exclusively to IaC.
+
 
 ```terraform
 action "pb_publish_draft" "mine" {
