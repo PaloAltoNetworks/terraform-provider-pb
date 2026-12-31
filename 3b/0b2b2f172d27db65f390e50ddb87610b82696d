@@ -1,0 +1,19 @@
+docs/resources/security_rule.md
+  s_c1fcff4d78fb83::t_96a1a86b6a3a22 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "3b0b2b2f172d27db65f390e50ddb87610b82696d",
+  "prompts": {},
+  "sessions": {
+    "s_c1fcff4d78fb83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c480ca82-02b3-4c49-bfa4-9c60d094d7f7",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
