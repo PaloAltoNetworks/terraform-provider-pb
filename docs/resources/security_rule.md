@@ -25,8 +25,7 @@ resource "pb_security_rule" "example" {
   controls = {
     browser_lock = {
       action = "enable"
-      # Removing this value later keeps the stored one; set it explicitly to
-      # change it.
+      # Removing this line later keeps the stored value.
       idle_timeout_minutes = 15
     }
 
