@@ -49,6 +49,7 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 // users are not listed.
 func (a API) IDsByEmail(ctx context.Context, email string) ([]string, error) {
 	var ids []string
+	seen := map[string]bool{}
 	cursor := ""
 
 	for page := 0; ; page++ {
@@ -72,7 +73,10 @@ func (a API) IDsByEmail(ctx context.Context, email string) ([]string, error) {
 			return nil, fmt.Errorf("decoding users page %d: %w", page, err)
 		}
 		for _, u := range decoded.Data {
-			ids = append(ids, u.Id)
+			if !seen[u.Id] { // a shifting cursor window can repeat a user across pages
+				seen[u.Id] = true
+				ids = append(ids, u.Id)
+			}
 		}
 
 		if !decoded.PageInfo.HasNextPage {

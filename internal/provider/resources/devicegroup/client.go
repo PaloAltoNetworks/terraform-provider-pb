@@ -73,6 +73,7 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 // returns "Engineering"; the exact comparison happens here.
 func (a API) IDsByName(ctx context.Context, name string) ([]string, error) {
 	var ids []string
+	seen := map[string]bool{}
 	cursor := ""
 
 	for page := 0; ; page++ {
@@ -96,7 +97,8 @@ func (a API) IDsByName(ctx context.Context, name string) ([]string, error) {
 			return nil, fmt.Errorf("decoding device groups page %d: %w", page, err)
 		}
 		for _, g := range decoded.Data {
-			if g.Name == name {
+			if g.Name == name && !seen[g.Id] { // a shifting cursor window can repeat a group across pages
+				seen[g.Id] = true
 				ids = append(ids, g.Id)
 			}
 		}

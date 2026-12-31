@@ -420,3 +420,25 @@ func TestDataSourceRead(t *testing.T) {
 		wantError(t, errorText(resp.Diagnostics), "Listing User failed", "no cursor")
 	})
 }
+
+// A row created or deleted while paging shifts the cursor window, so the same
+// user can come back on two pages; it is still one match.
+func TestIDsByEmailCountsARowRepeatedAcrossPagesOnce(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("cursor") == "" {
+			fmt.Fprint(w, `{"data":[{"id":"u1","email":"alice@example.com"}],"pageInfo":{"hasNextPage":true,"cursor":"c2"}}`)
+			return
+		}
+		fmt.Fprint(w, `{"data":[{"id":"u1","email":"alice@example.com"}],"pageInfo":{"hasNextPage":false,"cursor":null}}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	ids, err := NewAPI(client.New(srv.URL, "token", "")).IDsByEmail(context.Background(), "alice@example.com")
+	if err != nil {
+		t.Fatalf("IDsByEmail: %v", err)
+	}
+	if !slices.Equal(ids, []string{"u1"}) {
+		t.Errorf("ids = %v, want [u1]", ids)
+	}
+}
