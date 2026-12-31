@@ -8,7 +8,7 @@ import (
 	"flag"
 	"log"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 )
 
@@ -28,7 +28,7 @@ func main() {
 	flag.Parse()
 
 	opts := providerserver.ServeOpts{
-		Address: "registry.terraform.io/PaloAltoNetworks/pb",
+		Address: "registry.terraform.io/PaloAltoNetworks/prisma-browser",
 		Debug:   debug,
 	}
 

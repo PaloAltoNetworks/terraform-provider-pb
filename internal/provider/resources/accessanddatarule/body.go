@@ -9,9 +9,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_access_and_data_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_access_and_data_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
 )
 
 // The plan, not the config: it carries schema defaults and plan-modifier

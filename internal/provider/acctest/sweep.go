@@ -12,7 +12,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
 )
 
 // Sweepers delete what a run that died between create and teardown left behind:

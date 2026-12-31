@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
 )
 
 // userServer is an in-memory users API with the server's behaviour: user.email matches exactly, the list leaves out deleted users while GET by id returns them, and a page ends at the cursor of its last id.

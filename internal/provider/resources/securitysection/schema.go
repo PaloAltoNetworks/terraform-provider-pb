@@ -8,8 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_section"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_security_section"
 )
 
 // Schema is the generated schema plus overrides.

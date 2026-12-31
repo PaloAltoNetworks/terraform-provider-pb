@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
 )
 
 // planned asserts a value in the plan, with a dotted attribute path as check uses.

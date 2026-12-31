@@ -50,7 +50,7 @@ Then pick your scope:
 |---|---|
 | Whole tenant | Call the export with no `resourceType`. |
 | One resource type | Add `resourceType`, for example `resourceType=pb_user_group`. |
-| One policy type | Run `export.sh` from the [`whole-policy-type` starter](https://github.com/PaloAltoNetworks/terraform-provider-pb/tree/main/examples/starters/whole-policy-type). |
+| One policy type | Run `export.sh` from the [`whole-policy-type` starter](https://github.com/PaloAltoNetworks/terraform-provider-prisma-browser/tree/main/examples/starters/whole-policy-type). |
 | One section | See [One section](#one-section). |
 | One object | Write the block yourself. See [One object](#one-object). |
 

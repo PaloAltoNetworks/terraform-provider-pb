@@ -9,10 +9,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customizationrule"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customizationsection"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customizationrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customizationsection"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
 )
 
 func TestMain(m *testing.M) {

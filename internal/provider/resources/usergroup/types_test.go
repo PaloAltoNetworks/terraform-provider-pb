@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
 )
 
 func TestResponse_decodesRecordedGroup(t *testing.T) {

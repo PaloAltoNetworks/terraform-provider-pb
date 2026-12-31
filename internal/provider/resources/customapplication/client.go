@@ -7,7 +7,7 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
 )
 
 const endpoint = "/v1/applications/type/custom"

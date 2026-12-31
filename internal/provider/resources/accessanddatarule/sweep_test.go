@@ -9,10 +9,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatarule"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatarule"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatasection"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
 )
 
 // TestMain parses -sweep and runs the registered sweepers.

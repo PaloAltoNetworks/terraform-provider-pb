@@ -14,8 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_user_group"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_user_group"
 )
 
 // Schema is the generated schema plus overrides. Give each override a comment

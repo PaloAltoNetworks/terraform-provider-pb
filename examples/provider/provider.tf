@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     pb = {
-      source  = "terraform.dev-us.talon-sec.com/paloaltonetworks/pb"
+      source  = "PaloAltoNetworks/prisma-browser"
       version = ">= 0.1.0"
     }
   }

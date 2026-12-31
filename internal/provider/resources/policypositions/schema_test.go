@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
 )
 
 func TestSchema(t *testing.T) {

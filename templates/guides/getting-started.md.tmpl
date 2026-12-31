@@ -20,14 +20,13 @@ change and delete a custom application, then build a sign-in section that holds 
 
 ## 1. Configure the provider
 
-[Download this folder](https://terraform.dev-us.talon-sec.com/downloads/getting-started.zip) and set your credentials in its `terraform.tfvars`.
-To create the files yourself instead, make an empty folder and add a `provider.tf`:
+Make an empty folder and add a `provider.tf`:
 
 ```terraform
 terraform {
   required_providers {
     pb = {
-      source  = "terraform.dev-us.talon-sec.com/paloaltonetworks/pb"
+      source  = "PaloAltoNetworks/prisma-browser"
       version = ">= 0.1.0"
     }
   }
@@ -81,8 +80,8 @@ tsg_id        = "<tsg id>"
 
 ~> Do this even if the folder is not a Git repository yet. Once it becomes one, the first `git add .` commits the secret.
 
-Run `terraform init`. To pick up a newer build later, run `terraform init -upgrade`. The published versions are listed at
-[/v1/providers/paloaltonetworks/pb/versions](https://terraform.dev-us.talon-sec.com/v1/providers/paloaltonetworks/pb/versions).
+Run `terraform init`. To pick up a newer version later, run `terraform init -upgrade`. The published versions are listed on the
+[Terraform Registry](https://registry.terraform.io/providers/PaloAltoNetworks/prisma-browser/latest).
 
 ## 2. Create a custom application
 

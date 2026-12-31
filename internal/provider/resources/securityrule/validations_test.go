@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_security_rule"
 )
 
 func nullOf(t *testing.T, typ attr.Type) attr.Value {

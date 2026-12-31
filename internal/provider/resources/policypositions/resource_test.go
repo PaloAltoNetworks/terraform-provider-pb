@@ -22,9 +22,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
-	pp "github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/policypositions"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	pp "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/policypositions"
 )
 
 const (

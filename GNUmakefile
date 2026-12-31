@@ -7,7 +7,7 @@ default: fmt lint install generate
 # succeeds while dev/terraform keeps running whatever was there before.
 build:
 	go build -v ./...
-	go build -o bin/terraform-provider-pb ./
+	go build -o bin/terraform-provider-prisma-browser ./
 
 install: build
 	go install -v ./...

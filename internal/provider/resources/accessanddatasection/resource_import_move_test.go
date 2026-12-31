@@ -13,9 +13,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatarule"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatarule"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatasection"
 )
 
 // A rule that moves between two imported sections must survive the move, because an import records no listed rules.

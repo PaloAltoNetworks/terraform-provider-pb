@@ -6,11 +6,8 @@ description: |-
 
 # Prisma Browser Provider
 
-!!! warning "Beta"
-    This provider is in beta. We welcome feedback through your Palo Alto Networks account team.
-    Bugs may show up while we work on fixing them, and versions before 1.0 can include breaking changes.
-    Builds are served from a temporary registry until the provider is published to the Terraform Registry.
-    At that point, `source` changes to `PaloAltoNetworks/pb`.
+~> **Beta:** This provider is in beta. We welcome feedback through your Palo Alto Networks account team.
+Bugs may show up while we work on fixing them, and versions before 1.0 can include breaking changes.
 
 Manage your Prisma Browser configuration as code. Define policies and the objects they use in Terraform files,
 review every change in a plan before it is applied, keep the history in version control, and apply the same

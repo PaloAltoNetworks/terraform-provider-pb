@@ -12,7 +12,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
 )
 
 // ResolveFunc turns the request of a dry-run write into the resolved rule the server would return; Server sets its "id", and a nil result is treated as an empty rule.

@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
 )
 
 func dryRunSchema() schema.Schema {

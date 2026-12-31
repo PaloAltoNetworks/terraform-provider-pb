@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
 )
 
 // Scope is who and where a rule applies to: five independent dimensions, each

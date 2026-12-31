@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
 )
 
 // core.UseStateForUnknown panics on a path that no longer resolves.

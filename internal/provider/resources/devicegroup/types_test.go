@@ -12,9 +12,9 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_device_group"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_device_group"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/datasource_device_group"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_device_group"
 )
 
 func decodeRecorded(t *testing.T, recorded string) Response {

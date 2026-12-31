@@ -21,7 +21,7 @@ Built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform
 terraform {
   required_providers {
     pb = {
-      source = "PaloAltoNetworks/pb"
+      source = "PaloAltoNetworks/prisma-browser"
     }
   }
 }
