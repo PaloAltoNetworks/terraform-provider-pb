@@ -1,3 +1,0 @@
-kind: bug
-body: 'pb_access_and_data_rule: `login_controls.form_login.mfa_required`, `account_protection` and `shared_account_protection`, `passkey_login.mfa_required` and `social_login.mfa_required` are now Optional and Computed. The API leaves a `false` out of its responses, so an unset one now reads `false`, as the server stores it, instead of null.'
-time: 2026-12-16T15:07:05.301873-05:00
