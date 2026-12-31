@@ -373,12 +373,12 @@ func TestDataSourceRead(t *testing.T) {
 		t.Parallel()
 		srv, d := newUserServer(t)
 		srv.listLimit = 1
-		srv.seed(Response{Id: "u1", Email: "shared@example.com"})
-		srv.seed(Response{Id: "u2", Email: "shared@example.com"})
+		srv.seed(Response{Id: "u1", Email: "shared@example.com", Provider: "scm"})
+		srv.seed(Response{Id: "u2", Email: "shared@example.com", Provider: "cie"})
 
 		resp, _ := readDataSource(t, d, byEmail(t, "shared@example.com"))
 
-		wantError(t, errorText(resp.Diagnostics), "Several Users match", "u1, u2")
+		wantError(t, errorText(resp.Diagnostics), "Several Users match", "u1 (scm), u2 (cie)")
 		wantPaths(t, srv, "GET /v1/users", "GET /v1/users")
 		if c := srv.queries[1].Get("cursor"); c != "u1" {
 			t.Errorf("second page cursor = %q, want u1, the last id of the first page", c)
@@ -428,7 +428,7 @@ func TestDataSourceRead(t *testing.T) {
 
 // A row created or deleted while paging shifts the cursor window, so the same
 // user can come back on two pages; it is still one match.
-func TestIDsByEmailCountsARowRepeatedAcrossPagesOnce(t *testing.T) {
+func TestUsersByEmailCountsARowRepeatedAcrossPagesOnce(t *testing.T) {
 	t.Parallel()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Query().Get("cursor") == "" {
@@ -439,11 +439,11 @@ func TestIDsByEmailCountsARowRepeatedAcrossPagesOnce(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	ids, err := NewAPI(client.New(srv.URL, "token", "")).IDsByEmail(context.Background(), "alice@example.com")
+	users, err := NewAPI(client.New(srv.URL, "token", "")).UsersByEmail(context.Background(), "alice@example.com")
 	if err != nil {
-		t.Fatalf("IDsByEmail: %v", err)
+		t.Fatalf("UsersByEmail: %v", err)
 	}
-	if !slices.Equal(ids, []string{"u1"}) {
-		t.Errorf("ids = %v, want [u1]", ids)
+	if len(users) != 1 || users[0].Id != "u1" {
+		t.Errorf("users = %+v, want only u1", users)
 	}
 }

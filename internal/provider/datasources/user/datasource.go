@@ -132,18 +132,23 @@ func (d *DataSource) Read(ctx context.Context, req datasource.ReadRequest, resp 
 
 // idByEmail resolves an email to the one user that has it. No match and several matches are both errors, because the configuration depends on exactly one user.
 func (d *DataSource) idByEmail(ctx context.Context, email string, diags *diag.Diagnostics) string {
-	ids, err := d.client.IDsByEmail(ctx, email)
+	users, err := d.client.UsersByEmail(ctx, email)
 	if err != nil {
 		core.Failed(diags, "listing", Label, "", err)
 		return ""
 	}
-	switch len(ids) {
+	switch len(users) {
 	case 0:
 		diags.AddError(Label+" not found", fmt.Sprintf("no %s with email %q", Label, email))
 	case 1:
-		return ids[0]
+		return users[0].Id
 	default:
-		diags.AddError("Several "+Label+"s match", fmt.Sprintf("%d %ss have the email %q: %s. Set id instead of email to pick one.", len(ids), Label, email, strings.Join(ids, ", ")))
+		// The provider is what tells these users apart, e.g. "0UR01 (scm), 0UR02 (cie)".
+		matches := make([]string, len(users))
+		for i, u := range users {
+			matches[i] = fmt.Sprintf("%s (%s)", u.Id, u.Provider)
+		}
+		diags.AddError("Several "+Label+"s match", fmt.Sprintf("%d %ss have the email %q: %s. Set id instead of email to pick one.", len(users), Label, email, strings.Join(matches, ", ")))
 	}
 	return ""
 }

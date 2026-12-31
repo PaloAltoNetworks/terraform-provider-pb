@@ -43,12 +43,12 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 	return out, client.Decode(raw, &out)
 }
 
-// IDsByEmail returns the ids of the users whose email is exactly email,
+// UsersByEmail returns the users whose email is exactly email,
 // including case: the server's user.email filter is an exact match. Emails are
 // not unique: users from different identity providers can share one. Deleted
 // users are not listed.
-func (a API) IDsByEmail(ctx context.Context, email string) ([]string, error) {
-	var ids []string
+func (a API) UsersByEmail(ctx context.Context, email string) ([]Response, error) {
+	var users []Response
 	seen := map[string]bool{}
 	cursor := ""
 
@@ -76,12 +76,12 @@ func (a API) IDsByEmail(ctx context.Context, email string) ([]string, error) {
 		for _, u := range decoded.Data {
 			if !seen[u.Id] { // a shifting cursor window can repeat a user across pages
 				seen[u.Id] = true
-				ids = append(ids, u.Id)
+				users = append(users, u)
 			}
 		}
 
 		if !decoded.PageInfo.HasNextPage {
-			return ids, nil
+			return users, nil
 		}
 		if decoded.PageInfo.Cursor == nil || *decoded.PageInfo.Cursor == "" {
 			return nil, fmt.Errorf("users page %d has more users but no cursor; refusing to return a partial list", page)

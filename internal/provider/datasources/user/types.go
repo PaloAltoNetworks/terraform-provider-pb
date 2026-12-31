@@ -3,7 +3,7 @@
 
 package user
 
-// Response is the GET /v1/users/{id} body, and one row of the list. Only the attributes in the schema are decoded.
+// Response is the GET /v1/users/{id} body, and one row of the list. Only the attributes in the schema are decoded, plus provider.
 type Response struct {
 	Id                string      `json:"id"`
 	Email             string      `json:"email"`
@@ -13,6 +13,8 @@ type Response struct {
 	ProfilePictureURL string      `json:"profilePictureURL"`
 	DeviceIds         []string    `json:"deviceIds"`
 	UserGroups        []UserGroup `json:"userGroups"`
+	// Not in the schema: the several-matches error prints it, as it is what tells users with one email apart.
+	Provider string `json:"provider"`
 }
 
 type UserGroup struct {
