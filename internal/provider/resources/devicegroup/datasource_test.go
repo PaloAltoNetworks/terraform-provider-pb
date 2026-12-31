@@ -20,8 +20,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/datasource_device_group"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/datasource_device_group"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
 )
 
 func dataSourceStateFrom(t *testing.T, api Response) dsgen.DeviceGroupModel {

@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
 )
 
 // Runs the lint and the overrides: core.UseStateForUnknown panics on a path that

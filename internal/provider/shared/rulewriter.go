@@ -6,7 +6,7 @@ package shared
 import (
 	"context"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
 )
 
 // RuleWriter sends a rule's writes, dry run or not, and decodes the resolved rule each returns; B is the request body, R the response.

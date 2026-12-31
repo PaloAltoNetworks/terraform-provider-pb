@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
 )
 
 // Each case is a resolved-rule body captured from staging's dry run (see the plan's "Server gaps"),

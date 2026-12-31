@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_device_group"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_device_group"
 )
 
 // platformChecks is cloud-apps' Estimate* table in userdevicemodels/model/devicegroup.go; any other check is silently dropped.

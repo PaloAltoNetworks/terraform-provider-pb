@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
 )
 
 // Values the API accepts and leaves out of the GET apply and plan empty: the decode restores

@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
 )
 
 // The dimension shapes the generated scope declares. Built by hand rather than

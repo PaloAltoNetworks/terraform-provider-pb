@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
 )
 
 func TestDataSourceConstructorsAndMetadata(t *testing.T) {

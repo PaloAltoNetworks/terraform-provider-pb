@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
 )
 
 // web_classifications is a set, so the order the server returns it in must not matter. These tests run

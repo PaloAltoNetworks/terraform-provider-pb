@@ -13,8 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_security_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_security_rule"
 )
 
 // The payload is asserted as JSON rather than as a Go struct, because the

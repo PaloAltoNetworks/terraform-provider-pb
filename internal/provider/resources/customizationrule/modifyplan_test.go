@@ -16,10 +16,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_customization_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared/ruletest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_customization_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared/ruletest"
 )
 
 // anyScope is the scope staging resolves for a rule that sends none (resolved_test.go).

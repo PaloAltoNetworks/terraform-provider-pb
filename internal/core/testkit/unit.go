@@ -11,7 +11,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
 )
 
 // The assertions here need no credentials, so they run on every pull request

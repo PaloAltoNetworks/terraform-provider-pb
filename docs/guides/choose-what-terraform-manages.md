@@ -18,7 +18,7 @@ You do not have to manage everything. Pick the smallest level that covers your u
 | 3. One section | One section and every rule in it | Every other section, rule and the top-level order | Rules added to that section outside Terraform | `one-section` |
 | 4. Whole policy type | Every rule, section and position of one policy type | The other policy types | Any rule or section of that policy type it does not list | `whole-policy-type` |
 
-The starters are in [`examples/starters`](https://github.com/PaloAltoNetworks/terraform-provider-pb/tree/main/examples/starters). Copy a folder, export your credentials, and run it.
+The starters are in [`examples/starters`](https://github.com/PaloAltoNetworks/terraform-provider-prisma-browser/tree/main/examples/starters). Copy a folder, export your credentials, and run it.
 
 ## Level 1: Objects only
 
@@ -32,7 +32,7 @@ Manage the objects rules refer to, and leave the rules in Strata Cloud Manager. 
 terraform {
   required_providers {
     pb = {
-      source  = "terraform.dev-us.talon-sec.com/paloaltonetworks/pb"
+      source  = "PaloAltoNetworks/prisma-browser"
       version = ">= 0.1.0"
     }
   }
@@ -81,7 +81,7 @@ Terraform owns one section and the order of the rules inside it. Strata Cloud Ma
 terraform {
   required_providers {
     pb = {
-      source  = "terraform.dev-us.talon-sec.com/paloaltonetworks/pb"
+      source  = "PaloAltoNetworks/prisma-browser"
       version = ">= 0.1.0"
     }
   }

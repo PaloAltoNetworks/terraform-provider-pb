@@ -9,7 +9,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_device_group"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_device_group"
 )
 
 // plannedFor runs ModifyPlan if the resource has one, so the test keeps guarding the plan if one is added later.

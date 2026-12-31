@@ -14,8 +14,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/usergroup"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/usergroup"
 )
 
 func TestMain(m *testing.M) {

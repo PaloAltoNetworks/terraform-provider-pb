@@ -7,8 +7,8 @@ import (
 	"context"
 	"net/url"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
 )
 
 const endpoint = "/v1/policy/customization/rules"

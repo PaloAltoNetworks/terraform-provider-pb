@@ -11,8 +11,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
-	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_custom_application"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_custom_application"
 )
 
 // The payload is asserted as JSON rather than as a Go struct, because the

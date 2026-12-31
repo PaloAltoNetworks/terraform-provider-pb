@@ -4,7 +4,7 @@
 package accessanddatarule
 
 import (
-	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
 )
 
 // The wire types. Shapes come from cloud-apps' ogen types

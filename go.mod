@@ -1,4 +1,4 @@
-module github.com/PaloAltoNetworks/terraform-provider-pb
+module github.com/PaloAltoNetworks/terraform-provider-prisma-browser
 
 go 1.25.8
 
