@@ -60,6 +60,7 @@ func (a API) IDsByEmail(ctx context.Context, email string) ([]string, error) {
 		q := url.Values{}
 		q.Set("user.email", email)
 		q.Set("limit", strconv.Itoa(listPageSize))
+		q.Set("includeTotalCount", "false")
 		if cursor != "" {
 			q.Set("cursor", cursor)
 		}

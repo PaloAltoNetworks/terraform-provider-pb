@@ -158,6 +158,7 @@ func (a API) IDsByName(ctx context.Context, name string) ([]string, error) {
 
 		q := url.Values{}
 		q.Set("limit", strconv.Itoa(pageSize))
+		q.Set("includeTotalCount", "false")
 		if cursor != "" {
 			q.Set("cursor", cursor)
 		}

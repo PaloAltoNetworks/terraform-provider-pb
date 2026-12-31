@@ -174,6 +174,11 @@ func TestDataSourceReadByName(t *testing.T) {
 		if len(srv.lists) != 2 || srv.lists[1].Get("cursor") != "g1" {
 			t.Errorf("list queries = %v, want two, the second from cursor g1", srv.lists)
 		}
+		for i, q := range srv.lists {
+			if got := q.Get("includeTotalCount"); got != "false" {
+				t.Errorf("list page %d includeTotalCount = %q, want false: the lookup never reads the count", i, got)
+			}
+		}
 	})
 
 	t.Run("no exact match is an error that names the value", func(t *testing.T) {

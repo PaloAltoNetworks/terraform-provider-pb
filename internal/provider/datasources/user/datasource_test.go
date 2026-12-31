@@ -383,6 +383,11 @@ func TestDataSourceRead(t *testing.T) {
 		if c := srv.queries[1].Get("cursor"); c != "u1" {
 			t.Errorf("second page cursor = %q, want u1, the last id of the first page", c)
 		}
+		for i, q := range srv.queries {
+			if got := q.Get("includeTotalCount"); got != "false" {
+				t.Errorf("list page %d includeTotalCount = %q, want false: the lookup never reads the count", i, got)
+			}
+		}
 	})
 
 	t.Run("no match is an error that names the email", func(t *testing.T) {
