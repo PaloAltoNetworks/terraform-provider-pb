@@ -1,0 +1,581 @@
+docs/resources/device_group.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,756
+internal/provider/acctest/sweep.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15
+internal/provider/resources/customizationrule/body.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-14
+internal/provider/resources/usergroup/state_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15
+internal/provider/actions/publishdraft/action_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 25-28,324,413,425,430,435
+internal/provider/resources/securitysection/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9,30,41,50,54,63
+internal/provider/resources/devicegroup/datasource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 23-24
+examples/resources/prismabrowser_customization_section/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-12
+examples/resources/prismabrowser_customization_rule/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+examples/resources/prismabrowser_device_group/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-18
+examples/resources/prismabrowser_security_section/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-12
+internal/provider/resources/accessanddatasection/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9,30,41,50,63
+internal/provider/resources/securitysection/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+docs/resources/security_section.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,22,24-25
+internal/provider/resources/accessanddatarule/state_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15-16
+internal/provider/resources/devicegroup/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+internal/provider/resources/usergroup/lifecycle_errors_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 20-21,114-116
+internal/provider/resources/securityrule/resolved_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-14
+templates/guides/how-the-provider-works.md.tmpl
+  s_de172999d53c88::t_2d6ad8066d9ad2 21,29,31,42,55-56
+examples/resources/prismabrowser_sign_in_rule/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+internal/provider/resources/customizationsection/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 10,25,40
+examples/provider/provider.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 3-4,10
+docs/guides/choose-what-terraform-manages.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 21,34-35,42,44,48,58,83-84,91,102,114,128,132-133,144,147,161,166
+internal/provider/resources/usergroup/body.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-14
+internal/provider/resources/usergroup/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,8-9
+internal/provider/resources/customizationrule/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 10-11
+internal/provider/resources/securityrule/state.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-15,39
+internal/provider/resources/usergroup/types_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 10
+internal/provider/resources/policypositions/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 4,25-27,31,46-48,50,57-59,61,83-85,90-92,95,117-119,135-137,191-193,214,220,238,240-241,243,250-252,254,276-277,280-281,286,290,293-294,299-301,303-305,314,316,320,323-324,330-332,338-339,341,366,368,372,375-376,389,391,411,417-418,420,443,453-454,457,461,465,473-474,477,481,485,493-494,497,501,505,566,569
+internal/provider/resources/signinrule/sweep_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-15,30-31,35-37
+internal/provider/resources/devicegroup/state.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-17
+examples/resources/prismabrowser_policy_positions/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-22
+internal/provider/resources/devicegroup/state_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17
+internal/provider/resources/accessanddatarule/types.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 7
+internal/provider/resources/usergroup/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 19-21
+docs/data-sources/sign_in_rule.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 9
+  s_de172999d53c88::t_6c91f591213838 3
+docs/data-sources/user_group.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,22,27
+cmd/pbgen/generate.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 35,37,51
+  s_de172999d53c88::t_4a50e7e0f69211 210
+internal/provider/actions/publishdraft/action.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 4,23-24
+internal/provider/datasources/user/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9
+internal/provider/resources/customapplication/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-15
+internal/provider/shared/scope_validation_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17
+internal/provider/resources/usergroup/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+internal/provider/resources/accessanddatarule/validations.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-17
+examples/resources/prismabrowser_user_group/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-8
+internal/provider/resources/signinrule/plan.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 9-10
+internal/provider/resources/securityrule/validations_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16
+examples/data-sources/prismabrowser_user/data-source.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-15
+main.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11,31
+examples/resources/prismabrowser_custom_application/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+templates/guides/publish-and-ci-cd.md.tmpl
+  s_de172999d53c88::t_2d6ad8066d9ad2 5,14,17,27,41,61,98
+internal/provider/datasources/user/datasource_acc_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 19,44,48-49,53-57,70
+docs/data-sources/sign_in_rules.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9
+docs/guides/troubleshooting.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 12,16
+internal/provider/resources/signinrule/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 9-10
+internal/provider/resources/devicegroup/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 35-37,41-42,626
+internal/provider/resources/usergroup/client_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 18
+internal/provider/resources/customizationrule/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-16
+internal/provider/shared/ruletest/server.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15
+internal/provider/resources/accessanddatarule/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-16
+internal/provider/provider.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 25,55
+internal/provider/resources/devicegroup/datasource_errors_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15,24-26
+internal/provider/resources/accessanddatarule/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,8-9
+internal/provider/resources/usergroup/sweep_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18,26-27
+internal/provider/resources/signinsection/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,10,32,41,54
+internal/provider/resources/securityrule/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-13
+internal/provider/shared/list.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15-16
+internal/provider/resources/customizationrule/sweep_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-15,28-29,33-35
+internal/provider/resources/devicegroup/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 18-20
+internal/provider/resources/customizationrule/read_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-19
+examples/resources/prismabrowser_access_and_data_rule/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-41
+internal/provider/resources/devicegroup/types_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15-17
+internal/provider/resources/customapplication/body.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-12,72
+internal/provider/resources/accessanddatasection/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+internal/provider/resources/devicegroup/plan_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12
+templates/guides/choose-what-terraform-manages.md.tmpl
+  s_de172999d53c88::t_2d6ad8066d9ad2 21,48,51,65,70
+internal/provider/resources/securitysection/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 25-27,31-32,230,241
+docs/resources/access_and_data_section.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,22,24-25
+internal/provider/resources/customizationrule/state.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-15,39
+internal/provider/resources/policypositions/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11
+internal/provider/resources/customizationsection/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9,37,46,58
+internal/provider/resources/devicegroup/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15-16
+internal/provider/resources/usergroup/resource_crud_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 27-28
+internal/provider/shared/section.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12
+internal/provider/resources/accessanddatasection/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-12
+docs/data-sources/user.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,21,29
+  s_de172999d53c88::t_6c91f591213838 3
+internal/provider/resources/securitysection/resource_import_move_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-18,167,169,172,178,180,183,189,194,196,204,209,214,222
+internal/provider/datasources/user/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+scripts/transforms/align_read_shapes.py
+  s_de172999d53c88::t_2d6ad8066d9ad2 34
+examples/resources/prismabrowser_access_and_data_rule/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+internal/provider/datasources/user/datasource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 28,193-195
+internal/provider/resources/accessanddatarule/modifyplan_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 18-21
+.agents/skills/implement-state-writing/SKILL.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 104
+cmd/pbgen/registry_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 28-29
+internal/provider/resources/signinsection/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-12
+.goreleaser.yml
+  s_de172999d53c88::t_2d6ad8066d9ad2 4
+internal/provider/resources/signinrule/state_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+docs/guides/how-the-provider-works.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 21,29,31,42,55-56
+.agents/skills/inspect-schema/SKILL.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 84
+internal/provider/resources/accessanddatarule/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+internal/provider/resources/accessanddatarule/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-15
+internal/provider/resources/signinrule/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16,41,50
+internal/provider/resources/securityrule/modifyplan_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 19-22
+docs/guides/getting-started.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 28-29,35,84,91,123,147,157,167,171-172
+examples/resources/prismabrowser_customization_rule/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-41
+internal/provider/resources/securityrule/dryrun_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16,151
+internal/provider/resources/signinrule/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9-11,40,47,55
+internal/provider/resources/customizationrule/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-13
+internal/provider/resources/accessanddatarule/generateconfig_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12
+internal/provider/resources/devicegroup/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-12
+internal/provider/resources/securitysection/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-12
+docs/data-sources/device_group.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,21
+internal/provider/resources/accessanddatarule/body.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-14
+cmd/pbgen/generate_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 27,33
+internal/provider/resources/accessanddatarule/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 33-35,39-40,700,746,789,842,892,936,1045,1150,1253,1434,1445,1481
+internal/provider/resources/signinsection/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+internal/provider/resources/customapplication/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9,49
+examples/data-sources/prismabrowser_device_group/data-source.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-12
+internal/provider/acctest/acctest.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 23-24,41
+internal/provider/resources/devicegroup/errors_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+internal/provider/resources/usergroup/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 38-40,44-45,538,548,557,577,590
+internal/provider/resources/accessanddatasection/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+templates/guides/best-practices.md.tmpl
+  s_de172999d53c88::t_2d6ad8066d9ad2 33,51
+examples/resources/prismabrowser_security_rule/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-39
+internal/provider/resources/securityrule/validations.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15-16
+docs/resources/user_group.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,48
+  s_de172999d53c88::t_6c91f591213838 3
+internal/core/dryrun_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15
+internal/provider/resources/devicegroup/sweep_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+internal/provider/resources/securityrule/read_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-19
+internal/provider/resources/accessanddatarule/weborder_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 22,209,274,279,313
+internal/provider/resources/policypositions/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+examples/starters/whole-policy-type/main.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 3,14-15,22
+internal/provider/resources/policypositions/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 30
+docs/resources/customization_rule.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,55,961
+  s_de172999d53c88::t_6c91f591213838 3
+docs/resources/sign_in_section.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,22,24-25
+  s_de172999d53c88::t_6c91f591213838 3
+internal/provider/resources/customizationrule/validations_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16
+internal/provider/resources/signinrule/types.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 7
+internal/provider/resources/customizationrule/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9-10,35,56
+internal/provider/resources/policypositions/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,5,9,13,16-17,63,71
+internal/provider/resources/securityrule/types.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 9
+examples/starters/whole-policy-type/export.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 22
+internal/provider/resources/customapplication/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 32-34,38-39,428,442,455,465,476
+internal/provider/resources/customizationrule/resolved_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-14
+GNUmakefile
+  s_de172999d53c88::t_2d6ad8066d9ad2 10
+generator_config.yml
+  s_de172999d53c88::t_2d6ad8066d9ad2 58,388,417,444,477,481,549,576,603
+internal/provider/resources/signinsection/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 10,25,40
+internal/provider/resources/accessanddatarule/validations_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 18,279
+examples/resources/prismabrowser_custom_application/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-13
+internal/provider/resources/accessanddatarule/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-13
+.agents/skills/add-tests/SKILL.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 91,120-122
+docs/data-sources/customization_rule.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9
+internal/provider/resources/customapplication/sweep_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-19
+internal/provider/resources/securityrule/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 33-35,39-40,406,431,455,472,514,551,590,600
+internal/provider/resources/policypositions/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 19-20,79,89-90,200
+internal/provider/resources/securityrule/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15
+internal/provider/resources/signinrule/state.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-15,44
+internal/provider/resources/devicegroup/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16
+internal/provider/resources/customizationsection/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 32-34,38-39,254,265
+internal/provider/resources/devicegroup/datasource_acc_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16,19,22-23,97,115-116,140,142
+internal/provider/resources/securityrule/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-15
+internal/provider/resources/devicegroup/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-15
+internal/provider/resources/signinrule/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-16
+internal/provider/resources/signinsection/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 32-34,38-39,254,265,285-286,288,295-296,299,316-317,320,341,348,353,356
+internal/provider/resources/securitysection/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 10,23,37
+internal/provider/resources/customizationsection/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+docs/guides/publish-and-ci-cd.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 5,14,17,27,41,61,98
+internal/provider/resources/customizationrule/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-15
+internal/provider/resources/accessanddatarule/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 9-10
+internal/provider/resources/customizationrule/types.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11
+internal/provider/resources/securityrule/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-17
+internal/provider/resources/devicegroup/resource_crud_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 25-26
+internal/provider/resources/securityrule/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-16
+internal/provider/shared/rulewriter.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 9
+internal/provider/resources/securityrule/body.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-14
+internal/provider/resources/devicegroup/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,9-10
+examples/actions/prismabrowser_publish_draft/action.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-18
+examples/resources/prismabrowser_user_group/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+internal/provider/resources/accessanddatarule/sweep_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-15,30-31,35-37
+internal/provider/resources/usergroup/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+examples/resources/prismabrowser_sign_in_rule/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-9
+docs/guides/best-practices.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 33,51
+internal/provider/resources/signinrule/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-12
+internal/provider/resources/customizationrule/dryrun_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16,154
+internal/provider/resources/policypositions/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12
+internal/provider/resources/usergroup/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-14
+internal/provider/resources/usergroup/state.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12
+README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 23-24,29,31
+docs/data-sources/access_and_data_rule.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 9
+  s_de172999d53c88::t_6c91f591213838 3
+internal/provider/resources/securityrule/sweep_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12-15,28-29,33-35
+internal/provider/resources/accessanddatarule/resolved_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11
+internal/provider/resources/securityrule/README.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 1,8-9,34,94
+examples/resources/prismabrowser_sign_in_section/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-12
+tools/tools.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 22
+internal/provider/resources/accessanddatasection/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 32-34,38-39,254,265
+internal/provider/resources/signinsection/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+internal/provider/resources/usergroup/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 18
+docs/guides/import-existing-configuration.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 22-27,52-53,67,75,89,95,104,117,158
+internal/provider/resources/securitysection/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+internal/provider/resources/customizationrule/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-17
+internal/provider/resources/signinsection/resource_import_move_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-18,163,165,168,174,176,179,185,190,192,200,205,210,218
+internal/provider/resources/customapplication/state.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-14
+internal/provider/resources/customizationrule/validations.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+docs/resources/custom_application.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,57
+internal/provider/resources/usergroup/datasource_errors_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15,24-26
+examples/resources/prismabrowser_customization_section/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+docs/resources/access_and_data_rule.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,55,1380
+internal/provider/resources/signinsection/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+internal/provider/shared/dryrun.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-17
+internal/provider/resources/customapplication/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14-15
+internal/provider/resources/devicegroup/validations_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 21
+examples/data-sources/prismabrowser_user_group/data-source.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-12
+internal/provider/resources/accessanddatarule/omitted.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+internal/provider/resources/accessanddatarule/omitted_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 18-19
+docs/resources/sign_in_rule.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,108
+  s_de172999d53c88::t_6c91f591213838 3
+templates/guides/import-existing-configuration.md.tmpl
+  s_de172999d53c88::t_2d6ad8066d9ad2 22-27,52-53,67,75,89,95,104,117,158
+internal/provider/datasources/signinrules/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 4,10,20-23
+docs/data-sources/security_rule.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9
+internal/provider/resources/customizationrule/state_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16
+internal/provider/resources/customapplication/state_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15
+cmd/pbgen/main.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 70
+examples/resources/prismabrowser_security_rule/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+internal/provider/resources/customizationsection/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+internal/provider/resources/customapplication/types.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 52
+docs/resources/customization_section.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,22,24-25,57
+internal/provider/resources/customapplication/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-17
+internal/provider/resources/signinrule/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14-16
+CONTRIBUTING.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 326-327
+internal/provider/resources/signinrule/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-15
+internal/provider/datasources/user/datasource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 4,20-22
+templates/guides/getting-started.md.tmpl
+  s_de172999d53c88::t_2d6ad8066d9ad2 28-29,35,84,91,123,147,157,167,171-172
+templates/guides/troubleshooting.md.tmpl
+  s_de172999d53c88::t_2d6ad8066d9ad2 12,16
+internal/provider/resources/accessanddatasection/resource_import_move_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-18,176,178,181,187,189,192,198,203,205,213,218,223,231
+internal/provider/resources/devicegroup/body.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 12
+internal/provider/resources/devicegroup/validations.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 19
+internal/provider/resources/accessanddatarule/emptysaaslists_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-14
+internal/provider/resources/accessanddatasection/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 10,25,40
+internal/provider/resources/customizationsection/schema.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-12
+internal/provider/resources/usergroup/datasource_acc_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17,32-33,37-38,53,74-75,79-80,95
+internal/provider/resources/usergroup/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-15
+internal/provider/resources/accessanddatarule/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14-16
+docs/resources/policy_positions.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 7,10,14,21,25,36-38
+docs/resources/security_rule.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,53,889
+internal/provider/resources/accessanddatarule/normalized_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+internal/provider/shared/scope.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+internal/provider/resources/signinrule/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 30-32,36-37,329,344,403,420
+internal/provider/resources/securityrule/state_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-17
+examples/starters/one-section/main.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 7-8,15,26,38,52,56-57
+internal/core/testkit/unit.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+docs/actions/publish_draft.md
+  s_de172999d53c88::t_6c91f591213838 3
+  s_de172999d53c88::t_2d6ad8066d9ad2 9,16,24,32-33
+internal/provider/resources/customapplication/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 10
+internal/provider/resources/accessanddatarule/dryrun_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 15
+internal/provider/resources/customizationrule/modifyplan_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 19-22
+internal/provider/resources/customapplication/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16
+internal/provider/resources/customizationrule/resource_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 32-34,38-39,358,393,431,490,510,531,691,730,792,837,847
+internal/provider/resources/securitysection/body_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+.agents/skills/implement-crud-types/SKILL.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 54
+.agents/skills/implement-resource-validations/SKILL.md
+  s_de172999d53c88::t_2d6ad8066d9ad2 48,149
+internal/provider/registry.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11,14-27
+examples/resources/prismabrowser_access_and_data_section/resource.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 1-12
+internal/provider/resources/customizationsection/resource_import_move_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 16-18,167,169,172,178,180,183,189,194,196,204,209,214,222
+internal/provider/resources/signinrule/body.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 11-13
+internal/provider/resources/customizationsection/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13
+internal/provider/resources/accessanddatarule/read_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+examples/starters/objects-only/main.tf
+  s_de172999d53c88::t_2d6ad8066d9ad2 7-8,15,17,21,31
+go.mod
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+internal/provider/resources/customizationrule/policyvalue_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 14
+internal/provider/resources/customizationrule/schema_test.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-19
+internal/provider/resources/securityrule/client.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 9-10
+examples/resources/prismabrowser_device_group/import.sh
+  s_de172999d53c88::t_2d6ad8066d9ad2 1
+internal/provider/resources/accessanddatarule/state.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 13-16
+internal/provider/resources/accessanddatasection/resource.go
+  s_de172999d53c88::t_2d6ad8066d9ad2 17-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "64d0cfa29b9f375c854a10961186536d169b5a11",
+  "prompts": {},
+  "sessions": {
+    "s_de172999d53c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fd8c695d-56de-46e3-8f77-b9bf36a84a96",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
