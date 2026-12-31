@@ -3447,6 +3447,1062 @@
       }
     },
     {
+      "name": "catalog_app",
+      "schema": {
+        "attributes": [
+          {
+            "name": "id",
+            "string": {
+              "computed_optional_required": "required",
+              "description": "Application ID.",
+              "validators": [
+                {
+                  "custom": {
+                    "imports": [
+                      {
+                        "path": "regexp"
+                      },
+                      {
+                        "path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+                      }
+                    ],
+                    "schema_definition": "stringvalidator.RegexMatches(regexp.MustCompile(\"^0AP[0-9A-HJKMNP-TV-Z]{26}$\"), \"\")"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "catalog_attributes",
+            "single_nested": {
+              "computed_optional_required": "computed",
+              "attributes": [
+                {
+                  "name": "allows_fine_tuning",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "audit_log",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "c5",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "cjis",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "cobit",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "consumption_modes",
+                  "list": {
+                    "computed_optional_required": "computed",
+                    "element_type": {
+                      "string": {}
+                    }
+                  }
+                },
+                {
+                  "name": "coppa",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "copyright_indemnity",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "csa_star",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "data_ownership",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "data_retention",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "data_used_in_models",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "disaster_recovery",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "encryption_at_rest",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "encryption_in_transit",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "encryption_strength_at_rest",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "fedramp",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "ferpa",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "ffiec",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "file_content_sharing",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "finra",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "fisma",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "gapp",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "gdpr",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "genai_types",
+                  "list": {
+                    "computed_optional_required": "computed",
+                    "element_type": {
+                      "string": {}
+                    }
+                  }
+                },
+                {
+                  "name": "glba",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "has_marketplace",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "hipaa",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "hitrust_csf",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "http_security_headers",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "input_data_types",
+                  "list": {
+                    "computed_optional_required": "computed",
+                    "element_type": {
+                      "string": {}
+                    }
+                  }
+                },
+                {
+                  "name": "input_monitoring_and_review",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "ip_based_restrictions",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "isae_3402",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "iso_27001",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "iso_27002",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "iso_27017",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "iso_27018",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "iso_9000",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "iso_9001",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "itar",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "jericho_forum_comm",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "mfa",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "native_data_classification",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "nist_sp_80053",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "output_data_types",
+                  "list": {
+                    "computed_optional_required": "computed",
+                    "element_type": {
+                      "string": {}
+                    }
+                  }
+                },
+                {
+                  "name": "password_policy",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "pci",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "pqc_method",
+                  "list": {
+                    "computed_optional_required": "computed",
+                    "element_type": {
+                      "string": {}
+                    }
+                  }
+                },
+                {
+                  "name": "privacy_mark_japan",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "privacy_policy",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "privacy_shield",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "protected_from_downgrade_attacks",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "quantum_readiness",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "rbac",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "safe_harbor",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "saml",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "security_guardrails",
+                  "list": {
+                    "computed_optional_required": "computed",
+                    "element_type": {
+                      "string": {}
+                    }
+                  }
+                },
+                {
+                  "name": "session_timeout",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "soc1",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "soc2",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "sox",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "spoof_risk_level",
+                  "string": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "ssae18",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "terms_and_conditions",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "third_party_data_sharing",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                },
+                {
+                  "name": "trustarc",
+                  "bool": {
+                    "computed_optional_required": "computed"
+                  }
+                }
+              ],
+              "description": "Catalog application attributes sourced from the Universal Application Directory (UAD)"
+            }
+          },
+          {
+            "name": "catalog_name",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "The name in the application catalog"
+            }
+          },
+          {
+            "name": "category",
+            "string": {
+              "computed_optional_required": "computed"
+            }
+          },
+          {
+            "name": "classification",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Application classification derived from its classification tag."
+            }
+          },
+          {
+            "name": "description",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Description of the application"
+            }
+          },
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "computed",
+              "description": "Name of the application"
+            }
+          },
+          {
+            "name": "tags",
+            "list_nested": {
+              "computed_optional_required": "computed",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "id",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Tag ID"
+                    }
+                  },
+                  {
+                    "name": "name",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Tag name"
+                    }
+                  }
+                ]
+              },
+              "description": "Custom (non-classification) application tags."
+            }
+          },
+          {
+            "name": "urls",
+            "list": {
+              "computed_optional_required": "computed",
+              "element_type": {
+                "string": {}
+              },
+              "description": "URL patterns for the application"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "catalog_apps",
+      "schema": {
+        "attributes": [
+          {
+            "name": "name",
+            "string": {
+              "computed_optional_required": "computed_optional",
+              "description": "Optional name to search in applications"
+            }
+          },
+          {
+            "name": "data",
+            "list_nested": {
+              "computed_optional_required": "computed",
+              "nested_object": {
+                "attributes": [
+                  {
+                    "name": "catalog_attributes",
+                    "single_nested": {
+                      "computed_optional_required": "computed",
+                      "attributes": [
+                        {
+                          "name": "allows_fine_tuning",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "audit_log",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "c5",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "cjis",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "cobit",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "consumption_modes",
+                          "list": {
+                            "computed_optional_required": "computed",
+                            "element_type": {
+                              "string": {}
+                            }
+                          }
+                        },
+                        {
+                          "name": "coppa",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "copyright_indemnity",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "csa_star",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "data_ownership",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "data_retention",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "data_used_in_models",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "disaster_recovery",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "encryption_at_rest",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "encryption_in_transit",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "encryption_strength_at_rest",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "fedramp",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "ferpa",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "ffiec",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "file_content_sharing",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "finra",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "fisma",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "gapp",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "gdpr",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "genai_types",
+                          "list": {
+                            "computed_optional_required": "computed",
+                            "element_type": {
+                              "string": {}
+                            }
+                          }
+                        },
+                        {
+                          "name": "glba",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "has_marketplace",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "hipaa",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "hitrust_csf",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "http_security_headers",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "input_data_types",
+                          "list": {
+                            "computed_optional_required": "computed",
+                            "element_type": {
+                              "string": {}
+                            }
+                          }
+                        },
+                        {
+                          "name": "input_monitoring_and_review",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "ip_based_restrictions",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "isae_3402",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "iso_27001",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "iso_27002",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "iso_27017",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "iso_27018",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "iso_9000",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "iso_9001",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "itar",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "jericho_forum_comm",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "mfa",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "native_data_classification",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "nist_sp_80053",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "output_data_types",
+                          "list": {
+                            "computed_optional_required": "computed",
+                            "element_type": {
+                              "string": {}
+                            }
+                          }
+                        },
+                        {
+                          "name": "password_policy",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "pci",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "pqc_method",
+                          "list": {
+                            "computed_optional_required": "computed",
+                            "element_type": {
+                              "string": {}
+                            }
+                          }
+                        },
+                        {
+                          "name": "privacy_mark_japan",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "privacy_policy",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "privacy_shield",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "protected_from_downgrade_attacks",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "quantum_readiness",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "rbac",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "safe_harbor",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "saml",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "security_guardrails",
+                          "list": {
+                            "computed_optional_required": "computed",
+                            "element_type": {
+                              "string": {}
+                            }
+                          }
+                        },
+                        {
+                          "name": "session_timeout",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "soc1",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "soc2",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "sox",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "spoof_risk_level",
+                          "string": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "ssae18",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "terms_and_conditions",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "third_party_data_sharing",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        },
+                        {
+                          "name": "trustarc",
+                          "bool": {
+                            "computed_optional_required": "computed"
+                          }
+                        }
+                      ],
+                      "description": "Catalog application attributes sourced from the Universal Application Directory (UAD)"
+                    }
+                  },
+                  {
+                    "name": "catalog_name",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "The name in the application catalog"
+                    }
+                  },
+                  {
+                    "name": "category",
+                    "string": {
+                      "computed_optional_required": "computed"
+                    }
+                  },
+                  {
+                    "name": "classification",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Application classification derived from its classification tag."
+                    }
+                  },
+                  {
+                    "name": "description",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Description of the application"
+                    }
+                  },
+                  {
+                    "name": "id",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Unique identifier"
+                    }
+                  },
+                  {
+                    "name": "name",
+                    "string": {
+                      "computed_optional_required": "computed",
+                      "description": "Name of the application"
+                    }
+                  },
+                  {
+                    "name": "tags",
+                    "list_nested": {
+                      "computed_optional_required": "computed",
+                      "nested_object": {
+                        "attributes": [
+                          {
+                            "name": "id",
+                            "string": {
+                              "computed_optional_required": "computed",
+                              "description": "Tag ID"
+                            }
+                          },
+                          {
+                            "name": "name",
+                            "string": {
+                              "computed_optional_required": "computed",
+                              "description": "Tag name"
+                            }
+                          }
+                        ]
+                      },
+                      "description": "Custom (non-classification) application tags."
+                    }
+                  },
+                  {
+                    "name": "urls",
+                    "list": {
+                      "computed_optional_required": "computed",
+                      "element_type": {
+                        "string": {}
+                      },
+                      "description": "URL patterns for the application"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "customization_rule",
       "schema": {
         "attributes": [

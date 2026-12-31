@@ -11,6 +11,8 @@ import (
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/actions/publishdraft"
 
 	// pbgen:begin imports
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/catalogapp"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/catalogapps"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatarule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
@@ -56,6 +58,8 @@ var resources = []func() resource.Resource{
 var dataSources = []func() datasource.DataSource{
 	// pbgen:begin dataSources
 	accessanddatarule.NewDataSource,
+	catalogapp.NewDataSource,
+	catalogapps.NewDataSource,
 	customizationrule.NewDataSource,
 	devicegroup.NewDataSource,
 	securityrule.NewDataSource,

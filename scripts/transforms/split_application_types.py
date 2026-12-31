@@ -34,6 +34,12 @@ generator_config.yml points custom_application and private_application at these
 literal paths, so each resource gets exactly its own fields. The shared
 {type} paths are left in place for anyone who still wants the union.
 
+Catalog applications are read-only, so only their two reads are synthesized, for
+the catalog_app and catalog_apps data sources:
+
+    GET    /v1/applications/type/catalog          -> CatalogApplication rows
+    GET    /v1/applications/type/catalog/{id}     -> CatalogApplication
+
 urls carries the same asymmetry flatten_saas_urls.py documents for access-and-data
 rules: the write schema (UrlsInput / PatchUrls) holds {url, strict_mode} objects
 while the read returns bare strings, and strict_mode is never echoed. So the url
@@ -193,6 +199,23 @@ for t, (create_in, read_out, patch_in) in TYPES.items():
     paths[f"/v1/applications/type/{t}"] = item
     paths[f"/v1/applications/type/{t}/{{id}}"] = item_id
     made.append(t)
+
+# Catalog applications are read-only, so only the two reads are synthesized.
+if "CatalogApplication" not in schemas:
+    sys.exit("ERROR: CatalogApplication missing from the spec; cannot build the catalog application paths")
+
+catalog_get = copy.deepcopy(get_src)
+catalog_get["operationId"] = "GetCatalogApplicationByID"
+catalog_get["parameters"] = params_without_type(catalog_get)
+catalog_get["responses"]["200"]["content"]["application/json"]["schema"] = ref("CatalogApplication")
+paths["/v1/applications/type/catalog/{id}"] = {"get": catalog_get}
+
+catalog_list = copy.deepcopy(paths[base]["get"])
+catalog_list["operationId"] = "ListCatalogApplications"
+catalog_list["parameters"] = params_without_type(catalog_list)
+catalog_list["responses"]["200"]["content"]["application/json"]["schema"]["properties"]["data"]["items"] = ref("CatalogApplication")
+paths["/v1/applications/type/catalog"] = {"get": catalog_list}
+made.append("catalog (read only)")
 
 json.dump(spec, open(sys.argv[2], "w"))
 print(f"split applications into per-type paths: {', '.join(made)}")
