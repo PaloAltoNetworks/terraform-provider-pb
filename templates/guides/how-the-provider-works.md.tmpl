@@ -18,7 +18,7 @@ description: |-
 | Section | A named, ordered group of rules inside a policy type. |
 | Top level | The ordered list of standalone rules and sections in one policy type. |
 | Object | One item on the tenant: a rule, a section, a user group, and so on. |
-| Resource type | The Terraform type that manages one kind of object, such as `pb_user_group`. |
+| Resource type | The Terraform type that manages one kind of object, such as `prismabrowser_user_group`. |
 | Draft | The configuration every resource writes to. Users never see it. |
 | Active configuration | The published configuration that the Prisma Browser enforces. |
 
@@ -26,9 +26,9 @@ description: |-
 
 ```
 Tenant
-├── Objects ............................. pb_user_group, pb_device_group, pb_custom_application
+├── Objects ............................. prismabrowser_user_group, prismabrowser_device_group, prismabrowser_custom_application
 └── Policy type (x4)
-    └── Top level, ordered .............. pb_policy_positions (one per policy type)
+    └── Top level, ordered .............. prismabrowser_policy_positions (one per policy type)
         ├── Standalone rule ............. pb_<type>_rule
         └── Section, ordered ............ pb_<type>_section
             └── Rule .................... pb_<type>_rule
@@ -39,7 +39,7 @@ Tenant
 ## Draft and publish
 
 1. `terraform apply` writes to the draft.
-2. Publishing makes the whole draft the active configuration. Run the `pb_publish_draft` action or publish from Strata Cloud Manager.
+2. Publishing makes the whole draft the active configuration. Run the `prismabrowser_publish_draft` action or publish from Strata Cloud Manager.
 3. The Prisma Browser enforces the active configuration.
 
 !> Publishing is tenant-wide. It publishes **every** unpublished change in the draft, including edits made in Strata Cloud Manager that Terraform did not make.
@@ -52,8 +52,8 @@ Terraform changes only objects in its state. Two resource types also own a compl
 |---|---|---|
 | `pb_<type>_rule` | One rule | Not applicable |
 | `pb_<type>_section` | The section and the ordered list of its rules | **Deleted** (the rule itself, not only its place) |
-| `pb_policy_positions` | The ordered top level of one policy type | **Deleted** (the rule or the section) |
-| `pb_user_group`, `pb_device_group`, `pb_custom_application` | One object | Not applicable |
+| `prismabrowser_policy_positions` | The ordered top level of one policy type | **Deleted** (the rule or the section) |
+| `prismabrowser_user_group`, `prismabrowser_device_group`, `prismabrowser_custom_application` | One object | Not applicable |
 
 A rule created on its own goes to the top of its policy type, where it is evaluated first. Create rules as `mode = "disabled"` until they are placed where you want them.
 

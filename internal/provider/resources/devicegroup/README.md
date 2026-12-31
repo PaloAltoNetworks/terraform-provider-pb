@@ -1,4 +1,4 @@
-# `pb_device_group`
+# `prismabrowser_device_group`
 
 A Prisma Browser device group: a name, a platform, and the posture checks a
 device must pass to belong to it. Rules reference it by `id`.
@@ -6,8 +6,8 @@ device must pass to belong to it. Rules reference it by `id`.
 | | |
 | --- | --- |
 | Endpoint | `/v1/device-groups` |
-| Resource | `pb_device_group` |
-| Data source | `pb_device_group` (same endpoint, so it lives here) |
+| Resource | `prismabrowser_device_group` |
+| Data source | `prismabrowser_device_group` (same endpoint, so it lives here) |
 
 ## Files
 

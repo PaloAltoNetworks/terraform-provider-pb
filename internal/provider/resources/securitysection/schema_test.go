@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core/testkit"
 )
 
 // core.UseStateForUnknown panics on a path that no longer resolves.
@@ -20,7 +20,7 @@ func TestSchemaShape(t *testing.T) {
 	t.Parallel()
 	s := Schema(context.Background())
 
-	// Ordering belongs to pb_policy_positions.
+	// Ordering belongs to prismabrowser_policy_positions.
 	if _, ok := s.Attributes["positioning"]; ok {
 		t.Error("positioning is back in the schema: it must stay ignored in generator_config.yml")
 	}
@@ -34,7 +34,7 @@ func TestSchemaShape(t *testing.T) {
 		t.Error("name must be Required: it is the only thing a practitioner sets")
 	}
 
-	// Also pb_policy_positions': the number positioning produces.
+	// Also prismabrowser_policy_positions': the number positioning produces.
 	if _, ok := s.Attributes["priority"]; ok {
 		t.Error("priority is back in the schema: it must stay ignored in generator_config.yml")
 	}

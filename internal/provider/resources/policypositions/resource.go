@@ -16,8 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
 )
 
 const Label = "Policy Positions"
@@ -76,7 +76,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	resp.Diagnostics.AddError(cannotCreateSummary, cannotCreateDetail(policyType))
 }
 
-const cannotCreateSummary = "pb_policy_positions cannot be created"
+const cannotCreateSummary = "prismabrowser_policy_positions cannot be created"
 
 func cannotCreateDetail(policyType types.String) string {
 	id := "<policy type>"
@@ -86,8 +86,8 @@ func cannotCreateDetail(policyType types.String) string {
 	return fmt.Sprintf("The policy already exists, so its order can only be imported, and then managed. "+
 		"Importing first makes the plan show every live rule and section the configuration leaves out, "+
 		"before any of them is deleted. Add an import block next to the resource:\n\n"+
-		"  import {\n    to = pb_policy_positions.<name>\n    id = %q\n  }\n\n"+
-		"Declare one pb_policy_positions per policy type, and never import the same type twice: "+
+		"  import {\n    to = prismabrowser_policy_positions.<name>\n    id = %q\n  }\n\n"+
+		"Declare one prismabrowser_policy_positions per policy type, and never import the same type twice: "+
 		"two resources for one policy delete each other's rules.", id)
 }
 
@@ -197,7 +197,7 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 	if !slices.Contains(PolicyTypes, policyType) {
 		resp.Diagnostics.AddError(
 			"Unknown policy type",
-			fmt.Sprintf("Import the policy type, one of %s. Got %q.\n\n  terraform import pb_policy_positions.example sign-in",
+			fmt.Sprintf("Import the policy type, one of %s. Got %q.\n\n  terraform import prismabrowser_policy_positions.example sign-in",
 				strings.Join(PolicyTypes, ", "), policyType))
 		return
 	}

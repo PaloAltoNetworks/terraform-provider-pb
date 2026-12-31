@@ -51,7 +51,7 @@ has to send — `body.go` sets it by hand.
 ## One struct or two
 
 Default to one struct per object, serving both directions. Split only where the
-API genuinely differs. On `pb_access_and_data_rule` only `applications` needed
+API genuinely differs. On `prismabrowser_access_and_data_rule` only `applications` needed
 it: the read side returns ids expanded as `{id, name}` and saas `urls` as plain
 strings rather than `{url, strictMode}`. `access`, `dataControls`,
 `loginControls` and `tracking` round-trip unchanged.

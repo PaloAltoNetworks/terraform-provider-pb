@@ -22,10 +22,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/actions/publishdraft"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/signinsection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/actions/publishdraft"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/signinsection"
 )
 
 func TestInvoke(t *testing.T) {
@@ -321,7 +321,7 @@ func assertDiag(t *testing.T, kind string, diags diag.Diagnostics, want string) 
 	}
 }
 
-const sectionAddress = "pb_sign_in_section.test"
+const sectionAddress = "prismabrowser_sign_in_section.test"
 
 // The first step proves the section is draft-only before publishing, so the
 // second step's check fails if the action does nothing.
@@ -410,7 +410,7 @@ func readActive(c *client.Client, id string) (signinsection.Response, error) {
 
 func configSection(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_section" "test" {
+resource "prismabrowser_sign_in_section" "test" {
   name  = %q
   items = []
 }
@@ -422,17 +422,17 @@ resource "pb_sign_in_section" "test" {
 func configPublish() string {
 	return `
 resource "terraform_data" "publish" {
-  triggers_replace = [pb_sign_in_section.test.id]
+  triggers_replace = [prismabrowser_sign_in_section.test.id]
 
   lifecycle {
     action_trigger {
       events  = [after_create]
-      actions = [action.pb_publish_draft.test]
+      actions = [action.prismabrowser_publish_draft.test]
     }
   }
 }
 
-action "pb_publish_draft" "test" {
+action "prismabrowser_publish_draft" "test" {
   config {
     description = "tf-acc-test"
   }

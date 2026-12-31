@@ -1,7 +1,7 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-// Package publishdraft is the pb_publish_draft action: it commits the tenant's
+// Package publishdraft is the prismabrowser_publish_draft action: it commits the tenant's
 // draft configuration as the new active version, either whole or only the
 // changes last updated by the caller.
 package publishdraft
@@ -20,8 +20,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
 )
 
 const (

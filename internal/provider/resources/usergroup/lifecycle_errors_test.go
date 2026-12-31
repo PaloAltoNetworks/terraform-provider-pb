@@ -17,8 +17,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/datasource_user_group"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/datasource_user_group"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
 )
 
 type reply struct {
@@ -111,9 +111,9 @@ func TestConstructorsAndMetadata(t *testing.T) {
 			t.Errorf("NewResource() = %T, want *Resource", NewResource())
 		}
 		var resp resource.MetadataResponse
-		NewResource().Metadata(context.Background(), resource.MetadataRequest{ProviderTypeName: "pb"}, &resp)
-		if resp.TypeName != "pb_user_group" {
-			t.Errorf("TypeName = %q, want pb_user_group", resp.TypeName)
+		NewResource().Metadata(context.Background(), resource.MetadataRequest{ProviderTypeName: "prismabrowser"}, &resp)
+		if resp.TypeName != "prismabrowser_user_group" {
+			t.Errorf("TypeName = %q, want prismabrowser_user_group", resp.TypeName)
 		}
 	})
 }

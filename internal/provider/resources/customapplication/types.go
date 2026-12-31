@@ -49,7 +49,7 @@ type PatchBody struct {
 	Urls           []UrlInputBody `json:"urls,omitempty" tfsdk:"-"`
 }
 
-// UrlInputBody is the per-url write object, identical to pb_access_and_data_rule's.
+// UrlInputBody is the per-url write object, identical to prismabrowser_access_and_data_rule's.
 // strict_mode is not in the schema: split_application_types.py flattens urls to
 // a list of strings (the same way flatten_saas_urls.py does for access-and-data
 // rules), and body.go sends strict_mode true for every url. strict_mode false is

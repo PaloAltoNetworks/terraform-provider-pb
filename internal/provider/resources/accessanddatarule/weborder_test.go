@@ -19,7 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
 )
 
 // web_classifications is a set, so the order the server returns it in must not matter. These tests run
@@ -206,7 +206,7 @@ func orderConfig(classifications string) string {
 		extra = "web_classifications = " + classifications
 	}
 	return fmt.Sprintf(`
-resource "pb_access_and_data_rule" "test" {
+resource "prismabrowser_access_and_data_rule" "test" {
   name = "order-test"
   mode = "active"
   applications = {
@@ -271,12 +271,12 @@ func TestWebOrder_AnyServerOrder_AnyConfigOrder(t *testing.T) {
 					{
 						Config: orderConfig(order),
 						ConfigStateChecks: []statecheck.StateCheck{
-							statecheck.ExpectKnownValue("pb_access_and_data_rule.test", classificationsPath, exactSet("Military", "WebHosting", "AICodeAssistant")),
+							statecheck.ExpectKnownValue("prismabrowser_access_and_data_rule.test", classificationsPath, exactSet("Military", "WebHosting", "AICodeAssistant")),
 						},
 						ConfigPlanChecks: emptyPlan(),
 					},
 					{Config: orderConfig(other), ConfigPlanChecks: emptyPlan()},
-					{ResourceName: "pb_access_and_data_rule.test", ImportState: true, ImportStateVerify: true},
+					{ResourceName: "prismabrowser_access_and_data_rule.test", ImportState: true, ImportStateVerify: true},
 				})
 			})
 		}
@@ -310,7 +310,7 @@ func TestWebOrder_Unconfigured_NoServerDefault(t *testing.T) {
 	newOrderServer(t)
 	orderCase(t, []resource.TestStep{{
 		Config:            orderConfig(""),
-		ConfigStateChecks: []statecheck.StateCheck{statecheck.ExpectKnownValue("pb_access_and_data_rule.test", classificationsPath, knownvalue.Null())},
+		ConfigStateChecks: []statecheck.StateCheck{statecheck.ExpectKnownValue("prismabrowser_access_and_data_rule.test", classificationsPath, knownvalue.Null())},
 		ConfigPlanChecks:  emptyPlan(),
 	}})
 }

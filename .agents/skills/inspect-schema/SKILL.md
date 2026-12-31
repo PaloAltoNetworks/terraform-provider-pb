@@ -81,7 +81,7 @@ Brace depth, not indentation, decides whether a write is conditional. A
 | Signal | Example |
 | --- | --- |
 | `readOnly: true` — server owns it | `metadata.createdBy` |
-| Owned by another resource | `positioning` → `pb_policy_positions` |
+| Owned by another resource | `positioning` → `prismabrowser_policy_positions` |
 | Request-time flag, never persisted | `bypassDlpProfileValidation` |
 | Derived from other fields on read | `applyOn`, from whether filters exist |
 | Computed, no `Default`, second writer | renders `(known after apply)` forever; `UseStateForUnknown` will not help |

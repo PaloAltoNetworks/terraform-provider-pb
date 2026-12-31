@@ -30,7 +30,7 @@ description: |-
 
 **Don't**
 
-- Write `pb_policy_positions` by hand. Import it, as in [Import existing configuration](import-existing-configuration.md).
+- Write `prismabrowser_policy_positions` by hand. Import it, as in [Import existing configuration](import-existing-configuration.md).
 - Apply a plan that shows a `destroy` you did not expect.
 
 ## Changes
@@ -48,7 +48,7 @@ description: |-
 
 ```terraform
 removed {
-  from = pb_sign_in_rule.legacy
+  from = prismabrowser_sign_in_rule.legacy
   lifecycle {
     destroy = false
   }

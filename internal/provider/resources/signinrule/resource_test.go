@@ -27,14 +27,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/signinrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/signinrule"
 )
 
 const (
-	address  = "pb_sign_in_rule.test"
-	typeName = "pb_sign_in_rule"
+	address  = "prismabrowser_sign_in_rule.test"
+	typeName = "prismabrowser_sign_in_rule"
 )
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
@@ -326,7 +326,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_rule" "test" {
+resource "prismabrowser_sign_in_rule" "test" {
   name        = %[1]q
   mode        = "active"
   action      = "block"
@@ -341,7 +341,7 @@ resource "pb_sign_in_rule" "test" {
 
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_rule" "test" {
+resource "prismabrowser_sign_in_rule" "test" {
   name        = %[1]q
   mode        = "disabled"
   action      = "prompt"
@@ -400,7 +400,7 @@ func TestAccSignInRule_scopeOrderIndependent(t *testing.T) {
 
 func configScopeUnsorted(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_rule" "test" {
+resource "prismabrowser_sign_in_rule" "test" {
   name   = %[1]q
   mode   = "active"
   action = "block"
@@ -417,7 +417,7 @@ resource "pb_sign_in_rule" "test" {
 
 func configScope(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_rule" "test" {
+resource "prismabrowser_sign_in_rule" "test" {
   name   = %[1]q
   mode   = "active"
   action = "block"

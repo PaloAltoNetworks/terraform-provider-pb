@@ -25,7 +25,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
 )
 
 // userServer is an in-memory users API with the server's behaviour: user.email matches exactly, the list leaves out deleted users while GET by id returns them, and a page ends at the cursor of its last id.
@@ -190,9 +190,9 @@ var alice = Response{
 func TestDataSourceMetadata(t *testing.T) {
 	t.Parallel()
 	var resp datasource.MetadataResponse
-	NewDataSource().Metadata(context.Background(), datasource.MetadataRequest{ProviderTypeName: "pb"}, &resp)
-	if resp.TypeName != "pb_user" {
-		t.Errorf("TypeName = %q, want pb_user", resp.TypeName)
+	NewDataSource().Metadata(context.Background(), datasource.MetadataRequest{ProviderTypeName: "prismabrowser"}, &resp)
+	if resp.TypeName != "prismabrowser_user" {
+		t.Errorf("TypeName = %q, want prismabrowser_user", resp.TypeName)
 	}
 }
 

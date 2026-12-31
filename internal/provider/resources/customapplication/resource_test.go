@@ -29,14 +29,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customapplication"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/customapplication"
 )
 
 const (
-	address  = "pb_custom_application.test"
-	typeName = "pb_custom_application"
+	address  = "prismabrowser_custom_application.test"
+	typeName = "prismabrowser_custom_application"
 )
 
 // Every url here is already in the server's stored form (lowercase scheme and
@@ -425,7 +425,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 // tenant's catalog (GET /v1/applications/categories).
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_custom_application" "test" {
+resource "prismabrowser_custom_application" "test" {
   name           = %[1]q
   description    = "first"
   classification = "Sanctioned"
@@ -439,7 +439,7 @@ resource "pb_custom_application" "test" {
 // of them forces replacement.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_custom_application" "test" {
+resource "prismabrowser_custom_application" "test" {
   name           = "%[1]s-updated"
   description    = "second"
   classification = "Tolerated"
@@ -452,7 +452,7 @@ resource "pb_custom_application" "test" {
 // configMinimal sets only the required attributes.
 func configMinimal(name string) string {
 	return fmt.Sprintf(`
-resource "pb_custom_application" "test" {
+resource "prismabrowser_custom_application" "test" {
   name = %[1]q
   urls = [%[2]q]
 }
@@ -462,7 +462,7 @@ resource "pb_custom_application" "test" {
 // configDescription is configMinimal plus a description.
 func configDescription(name, description string) string {
 	return fmt.Sprintf(`
-resource "pb_custom_application" "test" {
+resource "prismabrowser_custom_application" "test" {
   name        = %[1]q
   description = %[2]q
   urls        = [%[3]q]
@@ -473,7 +473,7 @@ resource "pb_custom_application" "test" {
 // configCategoryOnly is configMinimal plus a category.
 func configCategoryOnly(name, category string) string {
 	return fmt.Sprintf(`
-resource "pb_custom_application" "test" {
+resource "prismabrowser_custom_application" "test" {
   name     = %[1]q
   category = %[2]q
   urls     = [%[3]q]

@@ -29,14 +29,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customizationrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/customizationrule"
 )
 
 const (
-	address  = "pb_customization_rule.test"
-	typeName = "pb_customization_rule"
+	address  = "prismabrowser_customization_rule.test"
+	typeName = "prismabrowser_customization_rule"
 )
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
@@ -355,7 +355,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name        = %[1]q
   mode        = "disabled"
   description = "managed by the acceptance suite"
@@ -390,7 +390,7 @@ resource "pb_customization_rule" "test" {
 
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name        = %[1]q
   mode        = "active"
   description = "updated by the acceptance suite"
@@ -428,7 +428,7 @@ resource "pb_customization_rule" "test" {
 // configUpdated without home_page.
 func configControlRemoved(name string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name        = %[1]q
   mode        = "active"
   description = "updated by the acceptance suite"
@@ -487,7 +487,7 @@ func TestAccCustomizationRule_enterprisePolicies(t *testing.T) {
 
 func configEnterprisePolicies(name string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name = %[1]q
   mode = "disabled"
 
@@ -507,7 +507,7 @@ resource "pb_customization_rule" "test" {
 
 func configAgentDetectionFalse(name string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name = %[1]q
   mode = "disabled"
 
@@ -528,7 +528,7 @@ resource "pb_customization_rule" "test" {
 
 func configMaximal(name, userID string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name        = %[1]q
   mode        = "disabled"
   description = "every control we can reach without an uploaded asset"
@@ -688,7 +688,7 @@ func TestAccCustomizationRule_eula(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_customization_rule.test",
+				ResourceName:      "prismabrowser_customization_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -727,7 +727,7 @@ func TestAccCustomizationRule_networkErrorPopover(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_customization_rule.test",
+				ResourceName:      "prismabrowser_customization_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -789,7 +789,7 @@ func TestAccCustomizationRule_webAppForceList(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_customization_rule.test",
+				ResourceName:      "prismabrowser_customization_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -834,7 +834,7 @@ func TestAccCustomizationRule_adminMessagesPushMessage(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_customization_rule.test",
+				ResourceName:      "prismabrowser_customization_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -844,7 +844,7 @@ func TestAccCustomizationRule_adminMessagesPushMessage(t *testing.T) {
 
 func configControls(name, controls string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name = %[1]q
   mode = "disabled"
 

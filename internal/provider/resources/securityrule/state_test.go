@@ -13,8 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/datasource_security_rule"
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_security_rule"
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/datasource_security_rule"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_security_rule"
 )
 
 // A real GET, kept verbatim so decoding is exercised too. metadata and priority

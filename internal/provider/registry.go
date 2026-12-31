@@ -8,23 +8,23 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/actions/publishdraft"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/actions/publishdraft"
 
 	// pbgen:begin imports
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/datasources/signinrules"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/datasources/user"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatarule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatasection"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customapplication"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customizationrule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customizationsection"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/devicegroup"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/policypositions"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/securityrule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/securitysection"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/signinrule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/signinsection"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/usergroup"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/datasources/signinrules"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/datasources/user"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/accessanddatarule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/accessanddatasection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/customapplication"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/customizationrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/customizationsection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/devicegroup"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/policypositions"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/securityrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/securitysection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/signinrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/signinsection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/usergroup"
 	// pbgen:end imports
 )
 

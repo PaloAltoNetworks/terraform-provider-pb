@@ -55,7 +55,7 @@ data_sources:
         - configurationVersion
         - provider
         - metadata
-        # Audit fields are not configuration, and pb_user_group ignores its own the same way.
+        # Audit fields are not configuration, and prismabrowser_user_group ignores its own the same way.
         - createdAt
         - createdBy
         - updatedAt
@@ -385,7 +385,7 @@ resources:
         - metadata
         - provider
         - configurationVersion
-        # Ordering is owned by pb_policy_positions. The server recomputes
+        # Ordering is owned by prismabrowser_policy_positions. The server recomputes
         # them on every move, so the rule can neither predict nor own them.
         - priority
         - section
@@ -414,7 +414,7 @@ resources:
         - provider
         - configurationVersion
         - positioning
-        # Ordering is owned by pb_policy_positions. The server recomputes
+        # Ordering is owned by prismabrowser_policy_positions. The server recomputes
         # them on every move, so the rule can neither predict nor own them.
         - priority
         - section
@@ -441,7 +441,7 @@ resources:
         - metadata
         - provider
         - configurationVersion
-        # Ordering is owned by pb_policy_positions. The server recomputes
+        # Ordering is owned by prismabrowser_policy_positions. The server recomputes
         # them on every move, so the rule can neither predict nor own them.
         - priority
         - section
@@ -474,11 +474,11 @@ resources:
         - metadata
         - provider
         - configurationVersion
-        # Ordering is owned by pb_policy_positions. The server recomputes
+        # Ordering is owned by prismabrowser_policy_positions. The server recomputes
         # them on every move, so the rule can neither predict nor own them.
         - priority
         - section
-        # Ordering lives in pb_policy_positions.
+        # Ordering lives in prismabrowser_policy_positions.
         - positioning
         # readOnly, but in a shared request/response schema so it came out optional.
         - dataControls.fileProtection.fileDownload.cloudStorageProviderName
@@ -546,7 +546,7 @@ resources:
       ignores:
         - metadata
         - configurationVersion
-        # Ordering lives in pb_policy_positions — both the directive that
+        # Ordering lives in prismabrowser_policy_positions — both the directive that
         # sets it and the number it produces. A sibling resource reassigns
         # priority at any time, and the section is never part of that apply,
         # so a value held here goes stale silently.
@@ -573,7 +573,7 @@ resources:
         - metadata
         - provider
         - configurationVersion
-        # Ordering lives in pb_policy_positions — both the directive that
+        # Ordering lives in prismabrowser_policy_positions — both the directive that
         # sets it and the number it produces. A sibling resource reassigns
         # priority at any time, and the section is never part of that apply,
         # so a value held here goes stale silently.
@@ -600,7 +600,7 @@ resources:
         - metadata
         - provider
         - configurationVersion
-        # Ordering lives in pb_policy_positions — both the directive that
+        # Ordering lives in prismabrowser_policy_positions — both the directive that
         # sets it and the number it produces. A sibling resource reassigns
         # priority at any time, and the section is never part of that apply,
         # so a value held here goes stale silently.

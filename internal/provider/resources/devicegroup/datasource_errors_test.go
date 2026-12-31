@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
 )
 
 func TestDataSourceConstructorAndMetadata(t *testing.T) {
@@ -21,9 +21,9 @@ func TestDataSourceConstructorAndMetadata(t *testing.T) {
 		t.Errorf("NewDataSource() = %T, want *DataSource", NewDataSource())
 	}
 	var resp datasource.MetadataResponse
-	NewDataSource().Metadata(context.Background(), datasource.MetadataRequest{ProviderTypeName: "pb"}, &resp)
-	if resp.TypeName != "pb_device_group" {
-		t.Errorf("TypeName = %q, want pb_device_group", resp.TypeName)
+	NewDataSource().Metadata(context.Background(), datasource.MetadataRequest{ProviderTypeName: "prismabrowser"}, &resp)
+	if resp.TypeName != "prismabrowser_device_group" {
+		t.Errorf("TypeName = %q, want prismabrowser_device_group", resp.TypeName)
 	}
 }
 

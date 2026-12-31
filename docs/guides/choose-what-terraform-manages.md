@@ -18,7 +18,7 @@ You do not have to manage everything. Pick the smallest level that covers your u
 | 3. One section | One section and every rule in it | Every other section, rule and the top-level order | Rules added to that section outside Terraform | `one-section` |
 | 4. Whole policy type | Every rule, section and position of one policy type | The other policy types | Any rule or section of that policy type it does not list | `whole-policy-type` |
 
-The starters are in [`examples/starters`](https://github.com/PaloAltoNetworks/terraform-provider-prisma-browser/tree/main/examples/starters). Copy a folder, export your credentials, and run it.
+The starters are in [`examples/starters`](https://github.com/PaloAltoNetworks/terraform-provider-prismabrowser/tree/main/examples/starters). Copy a folder, export your credentials, and run it.
 
 ## Level 1: Objects only
 
@@ -31,21 +31,21 @@ Manage the objects rules refer to, and leave the rules in Strata Cloud Manager. 
 
 terraform {
   required_providers {
-    pb = {
-      source  = "PaloAltoNetworks/prisma-browser"
+    prismabrowser = {
+      source  = "PaloAltoNetworks/prismabrowser"
       version = ">= 0.1.0"
     }
   }
 }
 
 # Credentials come from PB_CLIENT_ID, PB_CLIENT_SECRET and PB_TSG_ID.
-provider "pb" {}
+provider "prismabrowser" {}
 
-resource "pb_user_group" "contractors" {
+resource "prismabrowser_user_group" "contractors" {
   name = "contractors"
 }
 
-resource "pb_device_group" "managed_laptops" {
+resource "prismabrowser_device_group" "managed_laptops" {
   name     = "managed-laptops"
   platform = "Desktop Browser"
 
@@ -55,7 +55,7 @@ resource "pb_device_group" "managed_laptops" {
   }
 }
 
-resource "pb_custom_application" "wiki" {
+resource "prismabrowser_custom_application" "wiki" {
   name           = "internal-wiki"
   classification = "Sanctioned"
   urls           = ["*://wiki.example.com/*"]
@@ -80,15 +80,15 @@ Terraform owns one section and the order of the rules inside it. Strata Cloud Ma
 
 terraform {
   required_providers {
-    pb = {
-      source  = "PaloAltoNetworks/prisma-browser"
+    prismabrowser = {
+      source  = "PaloAltoNetworks/prismabrowser"
       version = ">= 0.1.0"
     }
   }
 }
 
 # Credentials come from PB_CLIENT_ID, PB_CLIENT_SECRET and PB_TSG_ID.
-provider "pb" {}
+provider "prismabrowser" {}
 
 locals {
   no_other_apps = {
@@ -99,7 +99,7 @@ locals {
   }
 }
 
-resource "pb_access_and_data_rule" "allow_wiki" {
+resource "prismabrowser_access_and_data_rule" "allow_wiki" {
   name = "terraform-allow-wiki"
   mode = "disabled"
 
@@ -111,7 +111,7 @@ resource "pb_access_and_data_rule" "allow_wiki" {
   tracking = { log_level = "on" }
 }
 
-resource "pb_access_and_data_rule" "block_file_sharing" {
+resource "prismabrowser_access_and_data_rule" "block_file_sharing" {
   name = "terraform-block-file-sharing"
   mode = "disabled"
 
@@ -125,12 +125,12 @@ resource "pb_access_and_data_rule" "block_file_sharing" {
 
 # items is the complete, ordered list of rules in the section. A rule added to
 # this section in the console is deleted by the next apply.
-resource "pb_access_and_data_section" "terraform_managed" {
+resource "prismabrowser_access_and_data_section" "terraform_managed" {
   name = "Managed by Terraform"
 
   items = [
-    { id = pb_access_and_data_rule.allow_wiki.id, name = pb_access_and_data_rule.allow_wiki.name },
-    { id = pb_access_and_data_rule.block_file_sharing.id, name = pb_access_and_data_rule.block_file_sharing.name },
+    { id = prismabrowser_access_and_data_rule.allow_wiki.id, name = prismabrowser_access_and_data_rule.allow_wiki.name },
+    { id = prismabrowser_access_and_data_rule.block_file_sharing.id, name = prismabrowser_access_and_data_rule.block_file_sharing.name },
   ]
 }
 ```
@@ -141,10 +141,10 @@ To take over a section that already exists, see [Import existing configuration](
 
 ## Level 4: Whole policy type
 
-Terraform owns the full top level of one policy type through `pb_policy_positions`, plus every section and rule in it.
+Terraform owns the full top level of one policy type through `prismabrowser_policy_positions`, plus every section and rule in it.
 Changes to that policy type go through Terraform only.
 
-!> `pb_policy_positions` deletes every rule and section of its policy type that it does not list. Never start from an empty file. Start from an export of the tenant's current policy, and read every `destroy` line of the plan.
+!> `prismabrowser_policy_positions` deletes every rule and section of its policy type that it does not list. Never start from an empty file. Start from an export of the tenant's current policy, and read every `destroy` line of the plan.
 
 The `whole-policy-type` starter includes `export.sh`, which writes the import blocks for one policy type. It needs an access token in `TOKEN` (see [Access tokens](https://pan.dev/sase/docs/access-tokens/)):
 
@@ -158,12 +158,12 @@ terraform plan
 
 The last plan must show only imports. Then continue with step 4 of [Import existing configuration](import-existing-configuration.md#4-review-the-plan).
 
-Declare one `pb_policy_positions` per policy type, in one Terraform configuration. Two resources for the same policy type delete each other's rules on every apply.
+Declare one `prismabrowser_policy_positions` per policy type, in one Terraform configuration. Two resources for the same policy type delete each other's rules on every apply.
 
 ## Move up a level
 
 - From level 2 to 3: add a section resource that lists your rules. The rules move into it on apply.
-- From level 3 to 4: import the policy type's other rules and sections and its `pb_policy_positions`, as in [Import existing configuration](import-existing-configuration.md).
+- From level 3 to 4: import the policy type's other rules and sections and its `prismabrowser_policy_positions`, as in [Import existing configuration](import-existing-configuration.md).
 
 ## Next steps
 

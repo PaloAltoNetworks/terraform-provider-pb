@@ -27,7 +27,7 @@ func Schema(_ context.Context) schema.Schema {
 			"the live policy.\n\n" +
 			"The policy always exists, so this resource cannot be created: import it with an `import` block " +
 			"(`id` is the policy type). The plan then shows every live rule and section the configuration " +
-			"leaves out before any is deleted. Declare one `pb_policy_positions` per policy type, and never " +
+			"leaves out before any is deleted. Declare one `prismabrowser_policy_positions` per policy type, and never " +
 			"import the same type into two resources: they would delete each other's rules on every apply.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{

@@ -20,15 +20,15 @@ Built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform
 ```hcl
 terraform {
   required_providers {
-    pb = {
-      source = "PaloAltoNetworks/prisma-browser"
+    prismabrowser = {
+      source = "PaloAltoNetworks/prismabrowser"
     }
   }
 }
 
-provider "pb" {
+provider "prismabrowser" {
   client_id     = "...@<tsg>.iam.panserviceaccount.com" # or PB_CLIENT_ID
-  client_secret = var.pb_client_secret                  # or PB_CLIENT_SECRET
+  client_secret = var.prismabrowser_client_secret                  # or PB_CLIENT_SECRET
   tsg_id        = "1913716847"                          # or PB_TSG_ID
 }
 ```

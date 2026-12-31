@@ -32,9 +32,9 @@ type data struct {
 	Package    string // signinrule
 	Prefix     string // SignInRule
 	Label      string // Sign-In Rule
-	TypeName   string // pb_sign_in_rule
+	TypeName   string // prismabrowser_sign_in_rule
 	Path       string // /v1/policy/sign-in/rules
-	Module     string // github.com/PaloAltoNetworks/terraform-provider-prisma-browser
+	Module     string // github.com/PaloAltoNetworks/terraform-provider-prismabrowser
 	GenPackage string // resource_sign_in_rule
 	DSPackage  string // datasource_sign_in_rule
 	DataSource bool
@@ -48,7 +48,7 @@ type data struct {
 	NeedsFrameworkTypes bool
 }
 
-const module = "github.com/PaloAltoNetworks/terraform-provider-prisma-browser"
+const module = "github.com/PaloAltoNetworks/terraform-provider-prismabrowser"
 
 func generateResource(o spec) error {
 	d, err := build(o, "resource_"+o.Name, "datasource_"+o.Name)
@@ -207,7 +207,7 @@ func build(o spec, genPackage, dsPackage string) (data, error) {
 		Package:    pkg,
 		Prefix:     prefix,
 		Label:      label,
-		TypeName:   "pb_" + o.Name,
+		TypeName:   "prismabrowser_" + o.Name,
 		Path:       o.Path,
 		Module:     module,
 		GenPackage: genPackage,

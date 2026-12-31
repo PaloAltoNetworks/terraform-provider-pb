@@ -13,14 +13,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
 )
 
-const dataAddress = "data.pb_device_group.test"
+const dataAddress = "data.prismabrowser_device_group.test"
 
 const dataSourceByID = `
-data "pb_device_group" "test" {
-  id = pb_device_group.test.id
+data "prismabrowser_device_group" "test" {
+  id = prismabrowser_device_group.test.id
 }
 `
 
@@ -94,7 +94,7 @@ func TestAccDeviceGroupDataSource_notFound(t *testing.T) {
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config:      `data "pb_device_group" "test" { id = "` + randomID() + `" }`,
+				Config:      `data "prismabrowser_device_group" "test" { id = "` + randomID() + `" }`,
 				ExpectError: regexp.MustCompile(`Device Group not found`),
 			},
 		},
@@ -112,8 +112,8 @@ func TestAccDeviceGroupDataSource_byName(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config(name, desktop, desktopChecks) + `
-data "pb_device_group" "test" {
-  name = pb_device_group.test.name
+data "prismabrowser_device_group" "test" {
+  name = prismabrowser_device_group.test.name
 }
 `,
 				ConfigStateChecks: []statecheck.StateCheck{
@@ -137,9 +137,9 @@ func TestAccDeviceGroupDataSource_byNameIsExact(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: config(name+"-longer", desktop, desktopChecks) + `
-data "pb_device_group" "test" {
+data "prismabrowser_device_group" "test" {
   name       = "` + name + `"
-  depends_on = [pb_device_group.test]
+  depends_on = [prismabrowser_device_group.test]
 }
 `,
 				ExpectError: regexp.MustCompile(`Device Group not found`),

@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
 )
 
 // The data source reads a group by the id the resource just assigned.
@@ -29,13 +29,13 @@ func TestAccUserGroupDataSource_byID(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configMembers(name, ids...) + `
-data "pb_user_group" "test" {
-  id = pb_user_group.test.id
+data "prismabrowser_user_group" "test" {
+  id = prismabrowser_user_group.test.id
 }
 `,
 				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("name"), knownvalue.StringExact(name)),
-					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("user_ids"), members(ids...)),
+					statecheck.ExpectKnownValue("data.prismabrowser_user_group.test", tfjsonpath.New("name"), knownvalue.StringExact(name)),
+					statecheck.ExpectKnownValue("data.prismabrowser_user_group.test", tfjsonpath.New("user_ids"), members(ids...)),
 				},
 			},
 		},
@@ -50,7 +50,7 @@ func TestAccUserGroupDataSource_unknownID(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: fmt.Sprintf(`
-data "pb_user_group" "test" {
+data "prismabrowser_user_group" "test" {
   id = %q
 }
 `, randomID()),
@@ -71,13 +71,13 @@ func TestAccUserGroupDataSource_byName(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configMembers(name) + `
-data "pb_user_group" "test" {
-  name = pb_user_group.test.name
+data "prismabrowser_user_group" "test" {
+  name = prismabrowser_user_group.test.name
 }
 `,
 				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.CompareValuePairs("pb_user_group.test", tfjsonpath.New("id"), "data.pb_user_group.test", tfjsonpath.New("id"), compare.ValuesSame()),
-					statecheck.ExpectKnownValue("data.pb_user_group.test", tfjsonpath.New("user_ids"), members()),
+					statecheck.CompareValuePairs("prismabrowser_user_group.test", tfjsonpath.New("id"), "data.prismabrowser_user_group.test", tfjsonpath.New("id"), compare.ValuesSame()),
+					statecheck.ExpectKnownValue("data.prismabrowser_user_group.test", tfjsonpath.New("user_ids"), members()),
 				},
 			},
 		},
@@ -92,7 +92,7 @@ func TestAccUserGroupDataSource_unknownName(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: fmt.Sprintf(`
-data "pb_user_group" "test" {
+data "prismabrowser_user_group" "test" {
   name = %q
 }
 `, acctest.RandName()),

@@ -32,14 +32,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/devicegroup"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/devicegroup"
 )
 
 const (
-	address  = "pb_device_group.test"
-	typeName = "pb_device_group"
+	address  = "prismabrowser_device_group.test"
+	typeName = "prismabrowser_device_group"
 
 	desktop   = "Desktop Browser"
 	mobile    = "Mobile Browser"
@@ -623,7 +623,7 @@ func config(name, platform, checks string) string {
 
 func configAttributes(name, platform, attributes string) string {
 	return fmt.Sprintf(`
-resource "pb_device_group" "test" {
+resource "prismabrowser_device_group" "test" {
   name     = %[1]q
   platform = %[2]q
   %[3]s

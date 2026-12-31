@@ -30,14 +30,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatarule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/accessanddatarule"
 )
 
 const (
-	address  = "pb_access_and_data_rule.test"
-	typeName = "pb_access_and_data_rule"
+	address  = "prismabrowser_access_and_data_rule.test"
+	typeName = "prismabrowser_access_and_data_rule"
 )
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
@@ -697,7 +697,7 @@ func TestAccAccessAndDataRule_tenantConditions(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -743,7 +743,7 @@ func TestAccAccessAndDataRule_customHttpHeader(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -786,7 +786,7 @@ func TestAccAccessAndDataRule_userAgent(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -839,7 +839,7 @@ func TestAccAccessAndDataRule_webUserInteractionSelectorAction(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -889,7 +889,7 @@ func TestAccAccessAndDataRule_redirectMode(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -933,7 +933,7 @@ func TestAccAccessAndDataRule_clipboardProtection(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -1042,7 +1042,7 @@ func TestAccAccessAndDataRule_promptInjectionProtection(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -1147,7 +1147,7 @@ func TestAccAccessAndDataRule_fileMipLabelFilter(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -1250,7 +1250,7 @@ func TestAccAccessAndDataRule_fileDownloadAndUpload(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_access_and_data_rule.test",
+				ResourceName:      "prismabrowser_access_and_data_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -1431,7 +1431,7 @@ func configRule(name string, blocks ...string) string {
 	}
 
 	return fmt.Sprintf(`
-resource "pb_access_and_data_rule" "test" {
+resource "prismabrowser_access_and_data_rule" "test" {
   name = %[1]q
   mode = "active"
 %[2]s}
@@ -1442,7 +1442,7 @@ resource "pb_access_and_data_rule" "test" {
 // authentication_state, before_download.mfa_required and the url.
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_access_and_data_rule" "test" {
+resource "prismabrowser_access_and_data_rule" "test" {
   name        = %[1]q
   mode        = "active"
   description = "first"
@@ -1478,7 +1478,7 @@ resource "pb_access_and_data_rule" "test" {
 // drops camera: PUT is a full replacement, so removal must clear it.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_access_and_data_rule" "test" {
+resource "prismabrowser_access_and_data_rule" "test" {
   name        = %[1]q
   mode        = "disabled"
   description = "second"

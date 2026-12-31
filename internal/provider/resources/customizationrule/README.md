@@ -1,4 +1,4 @@
-# `pb_customization_rule`
+# `prismabrowser_customization_rule`
 
 A customization policy rule: branding, onboarding, browser defaults and the
 like, expressed as 39 independent controls over a scope.
@@ -6,8 +6,8 @@ like, expressed as 39 independent controls over a scope.
 | | |
 | --- | --- |
 | Endpoint | `/v1/policy/customization/rules` |
-| Resource | `pb_customization_rule` |
-| Data source | `pb_customization_rule` (same endpoint, so it lives here) |
+| Resource | `prismabrowser_customization_rule` |
+| Data source | `prismabrowser_customization_rule` (same endpoint, so it lives here) |
 
 ## Files
 
@@ -32,7 +32,7 @@ The general guide to adding a resource or an attribute is in the repository's
 
 ### Planning from the server's dry run
 
-Every plan is resolved by the server, the same way as `pb_access_and_data_rule`: see the section of the
+Every plan is resolved by the server, the same way as `prismabrowser_access_and_data_rule`: see the section of the
 same name in `../accessanddatarule/README.md` for the mechanics (plan, unknown configuration, apply,
 refresh, import, errors). The sequencing is `shared.DryRunRule` and the writes are `shared.RuleWriter`;
 this package supplies only `BodyFromPlan`, `StateFromAPI` and its dry-run calls.
@@ -53,7 +53,7 @@ What differs here:
   and state maps `""` to null, so `""` could never apply (TW-61036).
 - **An update replaces each control.** Removing a value inside a configured control resets it: with
   `deployment_upgrade = { mode = "lts" }` after `patch_delay_days = 3`, the server stores no
-  `patch_delay_days` and the plan says so. This differs from `pb_security_rule`, where some controls
+  `patch_delay_days` and the plan says so. This differs from `prismabrowser_security_rule`, where some controls
   keep a stored value the PUT leaves out.
 - **Only controls you configure are planned.** The 39 controls are plain Optional (below), so a
   control left out stays null; the dry run fills values only inside the controls the configuration

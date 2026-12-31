@@ -35,14 +35,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/usergroup"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/usergroup"
 )
 
 const (
-	address  = "pb_user_group.test"
-	typeName = "pb_user_group"
+	address  = "prismabrowser_user_group.test"
+	typeName = "prismabrowser_user_group"
 )
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
@@ -535,7 +535,7 @@ func members(ids ...string) knownvalue.Check {
 func configMembers(name string, ids ...string) string {
 	if len(ids) == 0 {
 		return fmt.Sprintf(`
-resource "pb_user_group" "test" {
+resource "prismabrowser_user_group" "test" {
   name = %[1]q
 }
 `, name)
@@ -545,7 +545,7 @@ resource "pb_user_group" "test" {
 		quoted[i] = strconv.Quote(id)
 	}
 	return fmt.Sprintf(`
-resource "pb_user_group" "test" {
+resource "prismabrowser_user_group" "test" {
   name     = %[1]q
   user_ids = [%[2]s]
 }
@@ -554,7 +554,7 @@ resource "pb_user_group" "test" {
 
 func configEmptyList(name string) string {
 	return fmt.Sprintf(`
-resource "pb_user_group" "test" {
+resource "prismabrowser_user_group" "test" {
   name     = %[1]q
   user_ids = []
 }
@@ -574,7 +574,7 @@ resource "terraform_data" "member" {
   input = %[2]q
 }
 
-resource "pb_user_group" "test" {
+resource "prismabrowser_user_group" "test" {
   name     = %[1]q
   user_ids = [terraform_data.member.output]
 }
@@ -587,7 +587,7 @@ resource "terraform_data" "name" {
   input = %[1]q
 }
 
-resource "pb_user_group" "test" {
+resource "prismabrowser_user_group" "test" {
   name = terraform_data.name.output
 }
 `, name)

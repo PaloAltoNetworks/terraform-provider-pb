@@ -88,7 +88,7 @@ Optional+Computed attribute the practitioner never configured should stay
 ```go
 ConfigPlanChecks: resource.ConfigPlanChecks{
 	PreApply: []plancheck.PlanCheck{
-		plancheck.ExpectKnownValue("pb_access_and_data_rule.test",
+		plancheck.ExpectKnownValue("prismabrowser_access_and_data_rule.test",
 			tfjsonpath.New("scope"), emptyScope()),
 	},
 },
@@ -117,9 +117,9 @@ Register both in the rule's package:
 func TestMain(m *testing.M) { resource.TestMain(m) }
 
 func init() {
-	resource.AddTestSweepers("pb_access_and_data_rule", &resource.Sweeper{...})
-	resource.AddTestSweepers("pb_access_and_data_section", &resource.Sweeper{
-		Dependencies: []string{"pb_access_and_data_rule"},
+	resource.AddTestSweepers("prismabrowser_access_and_data_rule", &resource.Sweeper{...})
+	resource.AddTestSweepers("prismabrowser_access_and_data_section", &resource.Sweeper{
+		Dependencies: []string{"prismabrowser_access_and_data_rule"},
 		...
 	})
 }

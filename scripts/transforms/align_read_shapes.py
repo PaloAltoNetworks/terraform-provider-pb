@@ -31,7 +31,7 @@ Two fields are affected:
 Nothing is lost at runtime: shared.EntityRefs already decodes both forms into a
 plain id list, so the expanded response the API actually sends still parses. What
 goes is the name, which was never available to the resource either and can be
-looked up through pb_device_group or pb_user_group.
+looked up through prismabrowser_device_group or prismabrowser_user_group.
 
 applications carries one extra wrinkle. Its saas.specific.urls holds objects on
 write and bare strings on read, so pointing the read schema at the write shape

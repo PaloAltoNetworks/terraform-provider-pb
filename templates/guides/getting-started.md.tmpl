@@ -25,14 +25,14 @@ Make an empty folder and add a `provider.tf`:
 ```terraform
 terraform {
   required_providers {
-    pb = {
-      source  = "PaloAltoNetworks/prisma-browser"
+    prismabrowser = {
+      source  = "PaloAltoNetworks/prismabrowser"
       version = ">= 0.1.0"
     }
   }
 }
 
-provider "pb" {
+provider "prismabrowser" {
   client_id     = var.client_id
   client_secret = var.client_secret
   tsg_id        = var.tsg_id
@@ -81,14 +81,14 @@ tsg_id        = "<tsg id>"
 ~> Do this even if the folder is not a Git repository yet. Once it becomes one, the first `git add .` commits the secret.
 
 Run `terraform init`. To pick up a newer version later, run `terraform init -upgrade`. The published versions are listed on the
-[Terraform Registry](https://registry.terraform.io/providers/PaloAltoNetworks/prisma-browser/latest).
+[Terraform Registry](https://registry.terraform.io/providers/PaloAltoNetworks/prismabrowser/latest).
 
 ## 2. Create a custom application
 
 A custom application is a named set of URL patterns that rules can reference. Create a `main.tf` in the same folder:
 
 ```terraform
-resource "pb_custom_application" "example" {
+resource "prismabrowser_custom_application" "example" {
   name           = "internal-wiki"
   description    = "Company wiki and its static assets"
   classification = "Sanctioned"
@@ -120,7 +120,7 @@ Run `terraform apply` and type `yes`.
 Edit the description and add a third URL:
 
 ```terraform
-resource "pb_custom_application" "example" {
+resource "prismabrowser_custom_application" "example" {
   name           = "internal-wiki"
   description    = "Company wiki, its static assets and its docs"
   classification = "Sanctioned"
@@ -144,7 +144,7 @@ A **section** is a named, ordered group of rules inside a policy. The Prisma Bro
 Add two disabled sign-in rules and a section that lists them:
 
 ```terraform
-resource "pb_sign_in_rule" "first" {
+resource "prismabrowser_sign_in_rule" "first" {
   name   = "getting-started-first"
   mode   = "disabled"
   action = "allow"
@@ -154,7 +154,7 @@ resource "pb_sign_in_rule" "first" {
   }
 }
 
-resource "pb_sign_in_rule" "second" {
+resource "prismabrowser_sign_in_rule" "second" {
   name   = "getting-started-second"
   mode   = "disabled"
   action = "prompt"
@@ -164,12 +164,12 @@ resource "pb_sign_in_rule" "second" {
   }
 }
 
-resource "pb_sign_in_section" "getting_started" {
+resource "prismabrowser_sign_in_section" "getting_started" {
   name = "Getting started"
 
   items = [
-    { id = pb_sign_in_rule.first.id, name = pb_sign_in_rule.first.name },
-    { id = pb_sign_in_rule.second.id, name = pb_sign_in_rule.second.name },
+    { id = prismabrowser_sign_in_rule.first.id, name = prismabrowser_sign_in_rule.first.name },
+    { id = prismabrowser_sign_in_rule.second.id, name = prismabrowser_sign_in_rule.second.name },
   ]
 }
 ```

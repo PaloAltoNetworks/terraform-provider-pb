@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
 )
 
 // Users cannot be created through the API, so the tests read one the tenant already has.
@@ -41,20 +41,20 @@ func TestAccUserDataSource_byIDAndEmail(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: fmt.Sprintf(`
-data "pb_user" "by_id" {
+data "prismabrowser_user" "by_id" {
   id = %q
 }
 
-data "pb_user" "by_email" {
-  email = data.pb_user.by_id.email
+data "prismabrowser_user" "by_email" {
+  email = data.prismabrowser_user.by_id.email
 }
 `, id),
 				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.ExpectKnownValue("data.pb_user.by_id", tfjsonpath.New("email"), knownvalue.NotNull()),
-					statecheck.ExpectKnownValue("data.pb_user.by_id", tfjsonpath.New("device_ids"), knownvalue.NotNull()),
-					statecheck.ExpectKnownValue("data.pb_user.by_id", tfjsonpath.New("user_groups"), knownvalue.NotNull()),
-					statecheck.ExpectKnownValue("data.pb_user.by_email", tfjsonpath.New("id"), knownvalue.StringExact(id)),
-					statecheck.CompareValuePairs("data.pb_user.by_id", tfjsonpath.New("user_groups"), "data.pb_user.by_email", tfjsonpath.New("user_groups"), compare.ValuesSame()),
+					statecheck.ExpectKnownValue("data.prismabrowser_user.by_id", tfjsonpath.New("email"), knownvalue.NotNull()),
+					statecheck.ExpectKnownValue("data.prismabrowser_user.by_id", tfjsonpath.New("device_ids"), knownvalue.NotNull()),
+					statecheck.ExpectKnownValue("data.prismabrowser_user.by_id", tfjsonpath.New("user_groups"), knownvalue.NotNull()),
+					statecheck.ExpectKnownValue("data.prismabrowser_user.by_email", tfjsonpath.New("id"), knownvalue.StringExact(id)),
+					statecheck.CompareValuePairs("data.prismabrowser_user.by_id", tfjsonpath.New("user_groups"), "data.prismabrowser_user.by_email", tfjsonpath.New("user_groups"), compare.ValuesSame()),
 				},
 			},
 		},
@@ -67,7 +67,7 @@ func TestAccUserDataSource_unknownEmail(t *testing.T) {
 		ProtoV6ProviderFactories: acctest.ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config:      fmt.Sprintf(`data "pb_user" "test" { email = "%s@example.invalid" }`, acctest.RandName()),
+				Config:      fmt.Sprintf(`data "prismabrowser_user" "test" { email = "%s@example.invalid" }`, acctest.RandName()),
 				ExpectError: regexp.MustCompile(`User not found`),
 			},
 		},

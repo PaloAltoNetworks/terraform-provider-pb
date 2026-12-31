@@ -1,4 +1,4 @@
-# `pb_security_section`
+# `prismabrowser_security_section`
 
 A named container for grouping security rules. `name` is the only
 settable attribute; `id` is server-assigned.
@@ -6,7 +6,7 @@ settable attribute; `id` is server-assigned.
 | | |
 | --- | --- |
 | Endpoint | `/v1/policy/security/sections` |
-| Resource | `pb_security_section` |
+| Resource | `prismabrowser_security_section` |
 
 ## Files
 
@@ -27,7 +27,7 @@ The general guide to adding a resource or an attribute is in the repository's
 
 ## What is specific to this resource
 
-**It is `pb_sign_in_section` with a different endpoint.** All four policy
+**It is `prismabrowser_sign_in_section` with a different endpoint.** All four policy
 families share `$ref`-identical section schemas, so everything below is true of
 both. If you change one, check the other.
 
@@ -38,7 +38,7 @@ being reset. `SectionPatchRequest` is `additionalProperties: false`, so sending
 
 **`positioning` is ignored in `generator_config.yml`.** The API accepts a
 placement directive on both create and update, and this resource deliberately
-does not send one — ordering belongs to `pb_policy_positions`, and two resources
+does not send one — ordering belongs to `prismabrowser_policy_positions`, and two resources
 writing position is two owners for one value. A new section is created at the top
 of the policy and moved from there. `schema_test.go` fails if the attribute ever
 comes back.
@@ -47,11 +47,11 @@ comes back.
 and `tfplugingen-openapi` turns query parameters into attributes.
 
 **`priority` is ignored too, for the same reason as `positioning`.** It is the
-number that directive produces. `pb_policy_positions` can move a section at any
+number that directive produces. `prismabrowser_policy_positions` can move a section at any
 time, and this resource is not part of that apply — so a priority held here goes
 stale silently, corrects itself on the next refresh, and never shows as drift. A
 reference to it would read a wrong number without anything saying so. Anyone
-managing order already declares `priority` on `pb_policy_positions`, where it is
+managing order already declares `priority` on `prismabrowser_policy_positions`, where it is
 Required.
 
 **`items` owns the rules inside the section.** Apply lists the policy, deletes
@@ -60,7 +60,7 @@ every rule in the section that is not listed, and sends the section-scoped
 at the top level or in another section moves in. Two details:
 
 - A rule the last apply listed and this one does not is **kept**, at the end, not
-  deleted. It is on its way out: `pb_policy_positions` or another section lists
+  deleted. It is on its way out: `prismabrowser_policy_positions` or another section lists
   it now and moves it, and the section PUT rejects a body that leaves out a rule
   still in the section. Which ids the last apply listed is kept in private state
   (`listed`), because `Read` writes out-of-band rules into `items`, so prior

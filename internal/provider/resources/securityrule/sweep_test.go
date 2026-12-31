@@ -9,10 +9,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/securityrule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/securitysection"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/securityrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/securitysection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/shared"
 )
 
 func TestMain(m *testing.M) {
@@ -25,14 +25,14 @@ func TestMain(m *testing.M) {
 //
 // Rules go first: a section still holding them cannot be deleted.
 func init() {
-	resource.AddTestSweepers("pb_security_rule", &resource.Sweeper{
-		Name: "pb_security_rule",
+	resource.AddTestSweepers("prismabrowser_security_rule", &resource.Sweeper{
+		Name: "prismabrowser_security_rule",
 		F:    sweepRules,
 	})
 
-	resource.AddTestSweepers("pb_security_section", &resource.Sweeper{
-		Name:         "pb_security_section",
-		Dependencies: []string{"pb_security_rule"},
+	resource.AddTestSweepers("prismabrowser_security_section", &resource.Sweeper{
+		Name:         "prismabrowser_security_section",
+		Dependencies: []string{"prismabrowser_security_rule"},
 		F:            sweepSections,
 	})
 }

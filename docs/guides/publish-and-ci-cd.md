@@ -2,7 +2,7 @@
 page_title: "Publish and CI/CD"
 subcategory: "Manage policy"
 description: |-
-  Publish the draft configuration with the pb_publish_draft action, and run Terraform for Prisma Browser from a pipeline: plan on pull request, apply on merge, publish on approval.
+  Publish the draft configuration with the prismabrowser_publish_draft action, and run Terraform for Prisma Browser from a pipeline: plan on pull request, apply on merge, publish on approval.
 ---
 
 # Publish and CI/CD
@@ -11,10 +11,10 @@ description: |-
 
 ## Publish the draft
 
-Every resource writes to the draft. The `pb_publish_draft` action makes the whole draft the active configuration. It needs Terraform 1.14 or later.
+Every resource writes to the draft. The `prismabrowser_publish_draft` action makes the whole draft the active configuration. It needs Terraform 1.14 or later.
 
 ```terraform
-action "pb_publish_draft" "this" {
+action "prismabrowser_publish_draft" "this" {
   config {
     description = "Published by Terraform"
   }
@@ -24,7 +24,7 @@ action "pb_publish_draft" "this" {
 An action never runs during a normal `terraform apply`. Run it by name:
 
 ```shell
-terraform apply -invoke=action.pb_publish_draft.this
+terraform apply -invoke=action.prismabrowser_publish_draft.this
 ```
 
 The description is recorded in the configuration history next to the published version.
@@ -38,7 +38,7 @@ It is recommended to use a dedicated service-account for terraform so traces of 
 
 
 ```terraform
-action "pb_publish_draft" "mine" {
+action "prismabrowser_publish_draft" "mine" {
   config {
     description     = "Published by Terraform"
     only_my_changes = true
@@ -58,7 +58,7 @@ On Terraform earlier than 1.14, publish from Strata Cloud Manager.
 |---|---|---|
 | Pull request | `terraform plan`, posted for review | No |
 | Merge to the main branch | `terraform apply` to the draft | No |
-| Manual approval | `terraform apply -invoke=action.pb_publish_draft.this` | Yes |
+| Manual approval | `terraform apply -invoke=action.prismabrowser_publish_draft.this` | Yes |
 
 Keep publish a separate, approved step. A merged change can then be checked in the draft before users get it.
 
@@ -95,7 +95,7 @@ jobs:
         if: github.event_name == 'pull_request'
       - run: terraform apply -auto-approve
         if: github.event_name == 'push'
-      - run: terraform apply -auto-approve -invoke=action.pb_publish_draft.this
+      - run: terraform apply -auto-approve -invoke=action.prismabrowser_publish_draft.this
         if: github.event_name == 'workflow_dispatch' && inputs.publish
 ```
 
