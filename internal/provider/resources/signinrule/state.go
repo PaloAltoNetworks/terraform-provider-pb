@@ -9,10 +9,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/datasource_sign_in_rule"
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_sign_in_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/datasource_sign_in_rule"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_sign_in_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/shared"
 )
 
 // StateFromAPI folds a response into current — whatever Terraform already holds
@@ -41,7 +41,7 @@ func StateFromAPI(ctx context.Context, api Response, current gen.SignInRuleModel
 	m.Scope = scope
 
 	// priority and section are not in the resource schema: ordering belongs to
-	// pb_policy_positions. The data source below still reports both.
+	// prismabrowser_policy_positions. The data source below still reports both.
 
 	return m
 }

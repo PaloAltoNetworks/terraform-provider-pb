@@ -22,14 +22,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/securitysection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/securitysection"
 )
 
 const (
-	address  = "pb_security_section.test"
-	typeName = "pb_security_section"
+	address  = "prismabrowser_security_section.test"
+	typeName = "prismabrowser_security_section"
 )
 
 // Create, read, update, read, delete, read. Each read is the refresh after an
@@ -227,7 +227,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_security_section" "test" {
+resource "prismabrowser_security_section" "test" {
   name  = %[1]q
   items = []
 }
@@ -238,7 +238,7 @@ resource "pb_security_section" "test" {
 // takes its rules with it.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_security_section" "test" {
+resource "prismabrowser_security_section" "test" {
   name  = "%[1]s-updated"
   items = []
 }

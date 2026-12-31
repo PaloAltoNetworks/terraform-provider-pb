@@ -4,21 +4,21 @@
 
 terraform {
   required_providers {
-    pb = {
-      source  = "PaloAltoNetworks/prisma-browser"
+    prismabrowser = {
+      source  = "PaloAltoNetworks/prismabrowser"
       version = ">= 0.1.0"
     }
   }
 }
 
 # Credentials come from PB_CLIENT_ID, PB_CLIENT_SECRET and PB_TSG_ID.
-provider "pb" {}
+provider "prismabrowser" {}
 
-resource "pb_user_group" "contractors" {
+resource "prismabrowser_user_group" "contractors" {
   name = "contractors"
 }
 
-resource "pb_device_group" "managed_laptops" {
+resource "prismabrowser_device_group" "managed_laptops" {
   name     = "managed-laptops"
   platform = "Desktop Browser"
 
@@ -28,7 +28,7 @@ resource "pb_device_group" "managed_laptops" {
   }
 }
 
-resource "pb_custom_application" "wiki" {
+resource "prismabrowser_custom_application" "wiki" {
   name           = "internal-wiki"
   classification = "Sanctioned"
   urls           = ["*://wiki.example.com/*"]

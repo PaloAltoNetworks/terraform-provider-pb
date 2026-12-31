@@ -30,14 +30,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/securityrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/securityrule"
 )
 
 const (
-	address  = "pb_security_rule.test"
-	typeName = "pb_security_rule"
+	address  = "prismabrowser_security_rule.test"
+	typeName = "prismabrowser_security_rule"
 )
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
@@ -403,7 +403,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_security_rule" "test" {
+resource "prismabrowser_security_rule" "test" {
   name        = %[1]q
   mode        = "disabled"
   description = "managed by the acceptance suite"
@@ -428,7 +428,7 @@ resource "pb_security_rule" "test" {
 // not change anything that forces replacement.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_security_rule" "test" {
+resource "prismabrowser_security_rule" "test" {
   name        = %[1]q
   mode        = "active"
   description = "updated by the acceptance suite"
@@ -452,7 +452,7 @@ resource "pb_security_rule" "test" {
 // limits is the per-type limit lines; a limit left out means no limit.
 func configDeviceLimits(name, limits string) string {
 	return fmt.Sprintf(`
-resource "pb_security_rule" "test" {
+resource "prismabrowser_security_rule" "test" {
   name = %[1]q
   mode = "disabled"
 
@@ -469,7 +469,7 @@ resource "pb_security_rule" "test" {
 
 func configAllowAnyPrinters(name string) string {
 	return fmt.Sprintf(`
-resource "pb_security_rule" "test" {
+resource "prismabrowser_security_rule" "test" {
   name = %[1]q
   mode = "disabled"
 
@@ -511,7 +511,7 @@ func TestAccSecurityRule_hardwareBackedKeysProtection(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_security_rule.test",
+				ResourceName:      "prismabrowser_security_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -548,7 +548,7 @@ func TestAccSecurityRule_forceHttps(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_security_rule.test",
+				ResourceName:      "prismabrowser_security_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -587,7 +587,7 @@ func TestAccSecurityRule_sessionRefresh(t *testing.T) {
 				},
 			},
 			{
-				ResourceName:      "pb_security_rule.test",
+				ResourceName:      "prismabrowser_security_rule.test",
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
@@ -597,7 +597,7 @@ func TestAccSecurityRule_sessionRefresh(t *testing.T) {
 
 func configControls(name, controls string) string {
 	return fmt.Sprintf(`
-resource "pb_security_rule" "test" {
+resource "prismabrowser_security_rule" "test" {
   name = %[1]q
   mode = "disabled"
 

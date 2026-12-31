@@ -24,13 +24,13 @@ func TestBuildNaming(t *testing.T) {
 			name: "multi word",
 			in:   "sign_in_rule",
 			pkg:  "signinrule", prefix: "SignInRule", label: "Sign In Rule",
-			tfType: "pb_sign_in_rule", genPkg: "resource_sign_in_rule",
+			tfType: "prismabrowser_sign_in_rule", genPkg: "resource_sign_in_rule",
 		},
 		{
 			name: "single word",
 			in:   "device",
 			pkg:  "device", prefix: "Device", label: "Device",
-			tfType: "pb_device", genPkg: "resource_device",
+			tfType: "prismabrowser_device", genPkg: "resource_device",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

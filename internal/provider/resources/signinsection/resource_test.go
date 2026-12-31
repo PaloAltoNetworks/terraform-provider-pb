@@ -29,14 +29,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/signinsection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/signinsection"
 )
 
 const (
-	address  = "pb_sign_in_section.test"
-	typeName = "pb_sign_in_section"
+	address  = "prismabrowser_sign_in_section.test"
+	typeName = "prismabrowser_sign_in_section"
 )
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
@@ -251,7 +251,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_section" "test" {
+resource "prismabrowser_sign_in_section" "test" {
   name  = %[1]q
   items = []
 }
@@ -262,7 +262,7 @@ resource "pb_sign_in_section" "test" {
 // replaced section loses its place and takes its rules with it.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_section" "test" {
+resource "prismabrowser_sign_in_section" "test" {
   name  = "%[1]s-updated"
   items = []
 }
@@ -282,21 +282,21 @@ func TestAccSignInSection_items(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configItems(name, `
-    { id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
 `),
-				Check: checkSectionOrder(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
+				Check: checkSectionOrder(t, "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_rule.b"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
 			{
 				Config: configItems(name, `
-    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
-    { id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
+    { id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
 `),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					checkSectionOrder(t, "pb_sign_in_rule.b", "pb_sign_in_rule.a"),
+					checkSectionOrder(t, "prismabrowser_sign_in_rule.b", "prismabrowser_sign_in_rule.a"),
 					captureID(&id),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -313,11 +313,11 @@ func TestAccSignInSection_items(t *testing.T) {
 					}
 				},
 				Config: configItems(name, `
-    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
-    { id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
+    { id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
 `),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					checkSectionOrder(t, "pb_sign_in_rule.b", "pb_sign_in_rule.a"),
+					checkSectionOrder(t, "prismabrowser_sign_in_rule.b", "prismabrowser_sign_in_rule.a"),
 					func(*terraform.State) error {
 						_, err := acctest.APIClient(t).Do(context.Background(), "GET", "/v1/policy/sign-in/rules/"+oob, nil)
 						if !errors.Is(err, client.ErrNotFound) {
@@ -338,22 +338,22 @@ func TestAccSignInSection_items(t *testing.T) {
 // Rules chained with depends_on: the API fails some concurrent rule creates.
 func configItems(name, items string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_rule" "a" {
+resource "prismabrowser_sign_in_rule" "a" {
   name   = "%[1]s-a"
   mode   = "active"
   action = "allow"
   scope  = { users = { is_any = true } }
 }
 
-resource "pb_sign_in_rule" "b" {
+resource "prismabrowser_sign_in_rule" "b" {
   name       = "%[1]s-b"
   mode       = "active"
   action     = "allow"
   scope      = { users = { is_any = true } }
-  depends_on = [pb_sign_in_rule.a]
+  depends_on = [prismabrowser_sign_in_rule.a]
 }
 
-resource "pb_sign_in_section" "test" {
+resource "prismabrowser_sign_in_section" "test" {
   name  = %[1]q
   items = [%[2]s  ]
 }

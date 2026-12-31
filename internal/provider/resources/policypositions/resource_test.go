@@ -1,7 +1,7 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-// Acceptance tests for pb_policy_positions.
+// Acceptance tests for prismabrowser_policy_positions.
 //
 // Destructive by design: the resource deletes every standalone rule and section
 // of the sign-in policy that a test does not list, so run these only against a
@@ -22,13 +22,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	pp "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/policypositions"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	pp "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/policypositions"
 )
 
 const (
-	address    = "pb_policy_positions.test"
+	address    = "prismabrowser_policy_positions.test"
 	policyType = "sign-in"
 )
 
@@ -43,22 +43,22 @@ func TestAccPolicyPositions_Reorder(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configRulesAndSection(name, `
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
 `),
-				Check: checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_section.s", "pb_sign_in_rule.b"),
+				Check: checkLiveTopLevel(t, "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_section.s", "prismabrowser_sign_in_rule.b"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
 			{
 				Config: configRulesAndSection(name, `
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
 `),
-				Check: checkLiveTopLevel(t, "pb_sign_in_rule.b", "pb_sign_in_section.s", "pb_sign_in_rule.a"),
+				Check: checkLiveTopLevel(t, "prismabrowser_sign_in_rule.b", "prismabrowser_sign_in_section.s", "prismabrowser_sign_in_rule.a"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -80,19 +80,19 @@ func TestAccPolicyPositions_RenameAndMove(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configRulesAndSection(name, `
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
 `),
 			},
 			{
 				Config: configRenamedB(name, `
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
 `),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					checkLiveTopLevel(t, "pb_sign_in_rule.b", "pb_sign_in_rule.a", "pb_sign_in_section.s"),
+					checkLiveTopLevel(t, "prismabrowser_sign_in_rule.b", "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_section.s"),
 					resource.TestCheckResourceAttr(address, "items.0.name", name+"-b-renamed"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -114,9 +114,9 @@ func TestAccPolicyPositions_LiteralName(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configRulesAndSection(name, `
-    { type = "rule", id = pb_sign_in_rule.a.id, name = "deny contractors" },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = "allow corp" },
-    { type = "section", id = pb_sign_in_section.s.id, name = "contractors" },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = "deny contractors" },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = "allow corp" },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = "contractors" },
 `),
 				Check: resource.TestCheckResourceAttr(address, "items.0.name", "deny contractors"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -132,9 +132,9 @@ func TestAccPolicyPositions_OutOfBand(t *testing.T) {
 	name := acctest.RandName()
 	var oobRule, oobSection string
 	config := configRulesAndSection(name, `
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
 `)
 
 	resource.Test(t, resource.TestCase{
@@ -188,9 +188,9 @@ func TestAccPolicyPositions_Import(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configRulesAndSection(name, `
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
 `),
 			},
 			{
@@ -211,13 +211,13 @@ func TestAccPolicyPositions_CreateRejected(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: fmt.Sprintf(`
-resource "pb_policy_positions" "test" {
+resource "prismabrowser_policy_positions" "test" {
   policy_type = %q
   items       = []
 }
 `, policyType),
 				PlanOnly:    true,
-				ExpectError: regexp.MustCompile(`pb_policy_positions cannot be created`),
+				ExpectError: regexp.MustCompile(`prismabrowser_policy_positions cannot be created`),
 			},
 		},
 	})
@@ -235,23 +235,23 @@ func TestAccPolicyPositions_MoveOutOfSection(t *testing.T) {
 		Steps: []resource.TestStep{
 			{
 				Config: configSectionWithRule(name, `
-    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
 `, `
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
 `),
-				Check: checkInSection(t, "pb_sign_in_rule.b", "pb_sign_in_section.s"),
+				Check: checkInSection(t, "prismabrowser_sign_in_rule.b", "prismabrowser_sign_in_section.s"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
 			{
 				Config: configSectionWithRule(name, ``, `
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
 `),
-				Check: checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_section.s", "pb_sign_in_rule.b"),
+				Check: checkLiveTopLevel(t, "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_section.s", "prismabrowser_sign_in_rule.b"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
@@ -273,36 +273,36 @@ func TestAccPolicyPositions_RemoveSectionPromoteRule(t *testing.T) {
 		CheckDestroy:             checkRulesDestroyed(t),
 		Steps: []resource.TestStep{
 			{
-				Config: ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + ruleConfig("c", name+"-c", "pb_sign_in_rule.b") + fmt.Sprintf(`
-resource "pb_sign_in_section" "s" {
+				Config: ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "prismabrowser_sign_in_rule.a") + ruleConfig("c", name+"-c", "prismabrowser_sign_in_rule.b") + fmt.Sprintf(`
+resource "prismabrowser_sign_in_section" "s" {
   name  = "%[1]s-s"
   items = [
-    { id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
-    { id = pb_sign_in_rule.c.id, name = pb_sign_in_rule.c.name },
+    { id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
+    { id = prismabrowser_sign_in_rule.c.id, name = prismabrowser_sign_in_rule.c.name },
   ]
 }
 
 import {
-  to = pb_policy_positions.test
+  to = prismabrowser_policy_positions.test
   id = "sign-in"
 }
 
-resource "pb_policy_positions" "test" {
+resource "prismabrowser_policy_positions" "test" {
   policy_type = %[2]q
   items = [
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "section", id = pb_sign_in_section.s.id, name = pb_sign_in_section.s.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "section", id = prismabrowser_sign_in_section.s.id, name = prismabrowser_sign_in_section.s.name },
   ]
 }
 `, name, policyType),
 				Check: resource.ComposeTestCheckFunc(
-					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_section.s"),
-					checkInSection(t, "pb_sign_in_rule.b", "pb_sign_in_section.s"),
-					checkInSection(t, "pb_sign_in_rule.c", "pb_sign_in_section.s"),
+					checkLiveTopLevel(t, "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_section.s"),
+					checkInSection(t, "prismabrowser_sign_in_rule.b", "prismabrowser_sign_in_section.s"),
+					checkInSection(t, "prismabrowser_sign_in_rule.c", "prismabrowser_sign_in_section.s"),
 					func(s *terraform.State) error {
-						ruleB = s.RootModule().Resources["pb_sign_in_rule.b"].Primary.ID
-						ruleC = s.RootModule().Resources["pb_sign_in_rule.c"].Primary.ID
-						sectionS = s.RootModule().Resources["pb_sign_in_section.s"].Primary.ID
+						ruleB = s.RootModule().Resources["prismabrowser_sign_in_rule.b"].Primary.ID
+						ruleC = s.RootModule().Resources["prismabrowser_sign_in_rule.c"].Primary.ID
+						sectionS = s.RootModule().Resources["prismabrowser_sign_in_section.s"].Primary.ID
 						return nil
 					},
 				),
@@ -311,34 +311,34 @@ resource "pb_policy_positions" "test" {
 				},
 			},
 			{
-				Config: ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + fmt.Sprintf(`
+				Config: ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "prismabrowser_sign_in_rule.a") + fmt.Sprintf(`
 import {
-  to = pb_policy_positions.test
+  to = prismabrowser_policy_positions.test
   id = "sign-in"
 }
 
-resource "pb_policy_positions" "test" {
+resource "prismabrowser_policy_positions" "test" {
   policy_type = %[1]q
   items = [
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
   ]
 }
 `, policyType),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction("pb_sign_in_section.s", plancheck.ResourceActionDestroy),
-						plancheck.ExpectResourceAction("pb_sign_in_rule.c", plancheck.ResourceActionDestroy),
-						plancheck.ExpectResourceAction("pb_sign_in_rule.b", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction("prismabrowser_sign_in_section.s", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("prismabrowser_sign_in_rule.c", plancheck.ResourceActionDestroy),
+						plancheck.ExpectResourceAction("prismabrowser_sign_in_rule.b", plancheck.ResourceActionNoop),
 						plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 				Check: resource.ComposeTestCheckFunc(
-					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
-					resource.TestCheckResourceAttrWith("pb_sign_in_rule.b", "id", func(id string) error {
+					checkLiveTopLevel(t, "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_rule.b"),
+					resource.TestCheckResourceAttrWith("prismabrowser_sign_in_rule.b", "id", func(id string) error {
 						if id != ruleB {
-							return fmt.Errorf("pb_sign_in_rule.b was recreated: id %s, was %s", id, ruleB)
+							return fmt.Errorf("prismabrowser_sign_in_rule.b was recreated: id %s, was %s", id, ruleB)
 						}
 						return nil
 					}),
@@ -363,17 +363,17 @@ resource "pb_policy_positions" "test" {
 func TestAccPolicyPositions_PromoteOutOfUnmanagedSection(t *testing.T) {
 	name := acctest.RandName()
 	var ruleB, corp string
-	config := ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + fmt.Sprintf(`
+	config := ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "prismabrowser_sign_in_rule.a") + fmt.Sprintf(`
 import {
-  to = pb_policy_positions.test
+  to = prismabrowser_policy_positions.test
   id = "sign-in"
 }
 
-resource "pb_policy_positions" "test" {
+resource "prismabrowser_policy_positions" "test" {
   policy_type = %q
   items = [
-    { type = "rule", id = pb_sign_in_rule.a.id, name = pb_sign_in_rule.a.name },
-    { type = "rule", id = pb_sign_in_rule.b.id, name = pb_sign_in_rule.b.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.a.id, name = prismabrowser_sign_in_rule.a.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.b.id, name = prismabrowser_sign_in_rule.b.name },
   ]
 }
 `, policyType)
@@ -386,9 +386,9 @@ resource "pb_policy_positions" "test" {
 			{
 				Config: config,
 				Check: resource.ComposeTestCheckFunc(
-					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
+					checkLiveTopLevel(t, "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_rule.b"),
 					func(s *terraform.State) error {
-						ruleB = s.RootModule().Resources["pb_sign_in_rule.b"].Primary.ID
+						ruleB = s.RootModule().Resources["prismabrowser_sign_in_rule.b"].Primary.ID
 						return nil
 					},
 				),
@@ -408,16 +408,16 @@ resource "pb_policy_positions" "test" {
 				Config: config,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction("pb_sign_in_rule.b", plancheck.ResourceActionNoop),
+						plancheck.ExpectResourceAction("prismabrowser_sign_in_rule.b", plancheck.ResourceActionNoop),
 						plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
 					},
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 				Check: resource.ComposeTestCheckFunc(
-					checkLiveTopLevel(t, "pb_sign_in_rule.a", "pb_sign_in_rule.b"),
-					resource.TestCheckResourceAttrWith("pb_sign_in_rule.b", "id", func(id string) error {
+					checkLiveTopLevel(t, "prismabrowser_sign_in_rule.a", "prismabrowser_sign_in_rule.b"),
+					resource.TestCheckResourceAttrWith("prismabrowser_sign_in_rule.b", "id", func(id string) error {
 						if id != ruleB {
-							return fmt.Errorf("pb_sign_in_rule.b was recreated: id %s, was %s", id, ruleB)
+							return fmt.Errorf("prismabrowser_sign_in_rule.b was recreated: id %s, was %s", id, ruleB)
 						}
 						return nil
 					}),
@@ -440,7 +440,7 @@ func ruleConfig(key, name, dependsOn string) string {
 		deps = fmt.Sprintf("\n  depends_on = [%s]", dependsOn)
 	}
 	return fmt.Sprintf(`
-resource "pb_sign_in_rule" %[1]q {
+resource "prismabrowser_sign_in_rule" %[1]q {
   name   = %[2]q
   mode   = "active"
   action = "allow"
@@ -450,19 +450,19 @@ resource "pb_sign_in_rule" %[1]q {
 }
 
 func configRulesAndSection(name, items string) string {
-	return ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + fmt.Sprintf(`
-resource "pb_sign_in_section" "s" {
+	return ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "prismabrowser_sign_in_rule.a") + fmt.Sprintf(`
+resource "prismabrowser_sign_in_section" "s" {
   name       = "%[1]s-s"
   items      = []
-  depends_on = [pb_sign_in_rule.b]
+  depends_on = [prismabrowser_sign_in_rule.b]
 }
 
 import {
-  to = pb_policy_positions.test
+  to = prismabrowser_policy_positions.test
   id = "sign-in"
 }
 
-resource "pb_policy_positions" "test" {
+resource "prismabrowser_policy_positions" "test" {
   policy_type = %[2]q
   items = [%[3]s  ]
 }
@@ -470,19 +470,19 @@ resource "pb_policy_positions" "test" {
 }
 
 func configRenamedB(name, items string) string {
-	return ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b-renamed", "pb_sign_in_rule.a") + fmt.Sprintf(`
-resource "pb_sign_in_section" "s" {
+	return ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b-renamed", "prismabrowser_sign_in_rule.a") + fmt.Sprintf(`
+resource "prismabrowser_sign_in_section" "s" {
   name       = "%[1]s-s"
   items      = []
-  depends_on = [pb_sign_in_rule.b]
+  depends_on = [prismabrowser_sign_in_rule.b]
 }
 
 import {
-  to = pb_policy_positions.test
+  to = prismabrowser_policy_positions.test
   id = "sign-in"
 }
 
-resource "pb_policy_positions" "test" {
+resource "prismabrowser_policy_positions" "test" {
   policy_type = %[2]q
   items = [%[3]s  ]
 }
@@ -490,19 +490,19 @@ resource "pb_policy_positions" "test" {
 }
 
 func configSectionWithRule(name, sectionItems, items string) string {
-	return ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "pb_sign_in_rule.a") + fmt.Sprintf(`
-resource "pb_sign_in_section" "s" {
+	return ruleConfig("a", name+"-a", "") + ruleConfig("b", name+"-b", "prismabrowser_sign_in_rule.a") + fmt.Sprintf(`
+resource "prismabrowser_sign_in_section" "s" {
   name       = "%[1]s-s"
   items      = [%[2]s  ]
-  depends_on = [pb_sign_in_rule.b]
+  depends_on = [prismabrowser_sign_in_rule.b]
 }
 
 import {
-  to = pb_policy_positions.test
+  to = prismabrowser_policy_positions.test
   id = "sign-in"
 }
 
-resource "pb_policy_positions" "test" {
+resource "prismabrowser_policy_positions" "test" {
   policy_type = %[3]q
   items = [%[4]s  ]
 }
@@ -563,10 +563,10 @@ func checkRulesDestroyed(t *testing.T) resource.TestCheckFunc {
 		var c *client.Client
 		for _, rs := range s.RootModule().Resources {
 			path := ""
-			if rs.Type == "pb_sign_in_rule" {
+			if rs.Type == "prismabrowser_sign_in_rule" {
 				path = "/rules/" + rs.Primary.ID
 			}
-			if rs.Type == "pb_sign_in_section" {
+			if rs.Type == "prismabrowser_sign_in_section" {
 				path = "/sections/" + rs.Primary.ID
 			}
 			if path == "" {

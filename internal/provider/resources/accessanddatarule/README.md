@@ -1,12 +1,12 @@
-# `pb_access_and_data_rule`
+# `prismabrowser_access_and_data_rule`
 
 TODO: one sentence on what this resource is.
 
 | | |
 | --- | --- |
 | Endpoint | `/v1/policy/access-and-data/rules` |
-| Resource | `pb_access_and_data_rule` |
-| Data source | `pb_access_and_data_rule` (same endpoint, so it lives here) |
+| Resource | `prismabrowser_access_and_data_rule` |
+| Data source | `prismabrowser_access_and_data_rule` (same endpoint, so it lives here) |
 
 ## Files
 

@@ -12,8 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
 )
 
 // Base paths, one per policy family. A GET on these returns the whole ordered

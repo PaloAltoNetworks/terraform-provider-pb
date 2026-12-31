@@ -45,7 +45,7 @@ Two places per control, and the second is easy to miss:
 - `ToDBO` — runs later during apply, and holds **every feature-flag gate** and
   every enum/parse failure
 
-Mining only the first undercounts badly. On `pb_access_and_data_rule` it gave
+Mining only the first undercounts badly. On `prismabrowser_access_and_data_rule` it gave
 42 data-control rules where there were 76.
 
 ## Which entry point
@@ -146,7 +146,7 @@ func init() {
 
 Reading source is not enough — the handler's order differs from the file's, and
 the spec sometimes rejects first. Probe each rule with a body that violates
-exactly one thing and assert the message. On `pb_access_and_data_rule`, 134 of
+exactly one thing and assert the message. On `prismabrowser_access_and_data_rule`, 134 of
 138 probes matched; the mismatches were all constraints the generated schema
 already enforced, which need no provider code.
 

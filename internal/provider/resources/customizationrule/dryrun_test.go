@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
 )
 
 // planned asserts a value in the plan, with a dotted attribute path as check uses.
@@ -151,7 +151,7 @@ func TestAccCustomizationRule_planDryRunServerRejects(t *testing.T) {
 // configRule is a rule with the given control lines and nothing else configured.
 func configRule(name, controls string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_rule" "test" {
+resource "prismabrowser_customization_rule" "test" {
   name = %[1]q
   mode = "disabled"
 

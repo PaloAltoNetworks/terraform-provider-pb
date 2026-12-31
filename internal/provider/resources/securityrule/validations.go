@@ -12,8 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_security_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_security_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/shared"
 )
 
 // Runs offline, before Configure, so nothing here may call the API.

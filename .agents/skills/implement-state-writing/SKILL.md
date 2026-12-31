@@ -101,7 +101,7 @@ Point an import block at a live rule and plan. The only acceptable output is
 
 ```hcl
 import {
-  to = pb_access_and_data_rule.example
+  to = prismabrowser_access_and_data_rule.example
   id = "0RL01M4B0MR68Z32P1R2806RW7PT9"
 }
 ```

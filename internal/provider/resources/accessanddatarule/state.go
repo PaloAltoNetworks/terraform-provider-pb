@@ -10,10 +10,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	dsgen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/datasource_access_and_data_rule"
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_access_and_data_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	dsgen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/datasource_access_and_data_rule"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_access_and_data_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/shared"
 )
 
 // current is the plan on create and update, the prior state on read.

@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_access_and_data_rule"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_access_and_data_rule"
 )
 
 // The API leaves some accepted values out of its responses. Where a missing value can mean only one

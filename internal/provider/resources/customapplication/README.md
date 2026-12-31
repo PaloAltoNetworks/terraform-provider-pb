@@ -1,4 +1,4 @@
-# `pb_custom_application`
+# `prismabrowser_custom_application`
 
 A custom application: a named set of url patterns that policy rules can target
 as one application.
@@ -6,7 +6,7 @@ as one application.
 | | |
 | --- | --- |
 | Endpoint | `/v1/applications/type/custom` |
-| Resource | `pb_custom_application` |
+| Resource | `prismabrowser_custom_application` |
 
 ## Files
 
@@ -46,7 +46,7 @@ such field, and the public API has no icon upload, so the id comes from the
 management console.
 
 **`urls`: strict mode.** As in
-`pb_access_and_data_rule`, the schema is a list of strings and `body.go` sends
+`prismabrowser_access_and_data_rule`, the schema is a list of strings and `body.go` sends
 every url with `strict_mode: true`. `strict_mode: false` is not supported: with
 it the server completes a partial url (`example.com` is stored as
 `*://example.com/*`), so state could never match the configuration.

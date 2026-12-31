@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_user_group"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_user_group"
 )
 
 // Recorded GETs, kept verbatim so the decoding is exercised too. Trimming them

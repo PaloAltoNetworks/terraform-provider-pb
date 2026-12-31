@@ -1,12 +1,12 @@
-# `pb_user_group`
+# `prismabrowser_user_group`
 
 A local group of Prisma Browser users, which rules can reference by `id`.
 
 | | |
 | --- | --- |
 | Endpoint | `/v1/user-groups` |
-| Resource | `pb_user_group` |
-| Data source | `pb_user_group` (same endpoint, so it lives here) |
+| Resource | `prismabrowser_user_group` |
+| Data source | `prismabrowser_user_group` (same endpoint, so it lives here) |
 
 ## Files
 

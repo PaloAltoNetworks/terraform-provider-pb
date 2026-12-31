@@ -9,9 +9,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_security_rule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_security_rule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/shared"
 )
 
 // BodyFromPlan converts a model into the request payload: the plan on create and update, the configuration for the plan-time dry run.

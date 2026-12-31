@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_access_and_data_rule"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_access_and_data_rule"
 )
 
 // nullOf builds a correctly typed null for any attr.Type, including the custom
@@ -276,7 +276,7 @@ func TestValidateConfig(t *testing.T) {
 	}
 
 	// Proof the scope rules reach this resource: ValidateScope is shared with
-	// pb_sign_in_rule, and until now only that resource called it.
+	// prismabrowser_sign_in_rule, and until now only that resource called it.
 	t.Run("scope conflict reaches shared.ValidateScope", func(t *testing.T) {
 		t.Parallel()
 		scopeType, ok := schemaType.AttributeTypes["scope"].(tftypes.Object)

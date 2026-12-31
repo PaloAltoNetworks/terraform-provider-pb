@@ -8,8 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/resource_custom_application"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/resource_custom_application"
 )
 
 // BodyFromPlan converts the planned Custom Application into the create (POST)
@@ -69,7 +69,7 @@ func PatchBodyFromPlan(ctx context.Context, plan gen.CustomApplicationModel, dia
 }
 
 // urlsToBody wraps each url pattern for the wire. Copied from
-// pb_access_and_data_rule (accessanddatarule/body.go). strictMode is always
+// prismabrowser_access_and_data_rule (accessanddatarule/body.go). strictMode is always
 // true, and false is not supported: with false the server completes a partial
 // url (adding `*://` and `/*`), so state would never match the configuration.
 // Strict mode does not stop every rewrite; see the UrlInputBody comment.

@@ -29,14 +29,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/customizationsection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/customizationsection"
 )
 
 const (
-	address  = "pb_customization_section.test"
-	typeName = "pb_customization_section"
+	address  = "prismabrowser_customization_section.test"
+	typeName = "prismabrowser_customization_section"
 )
 
 // CRUD walks the full cycle: create, read, update, read, delete, read.
@@ -251,7 +251,7 @@ func drift(ctx context.Context, c *client.Client, id string) error {
 
 func configBasic(name string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_section" "test" {
+resource "prismabrowser_customization_section" "test" {
   name  = %[1]q
   items = []
 }
@@ -262,7 +262,7 @@ resource "pb_customization_section" "test" {
 // replaced section loses its place and takes its rules with it.
 func configUpdated(name string) string {
 	return fmt.Sprintf(`
-resource "pb_customization_section" "test" {
+resource "prismabrowser_customization_section" "test" {
   name  = "%[1]s-updated"
   items = []
 }

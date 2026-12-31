@@ -13,9 +13,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/signinrule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/signinsection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/signinrule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/signinsection"
 )
 
 // A rule that moves between two imported sections must survive the move, because an import records no listed rules.
@@ -160,36 +160,36 @@ func ruleStillExists(t *testing.T, id string) error {
 
 const (
 	configMoveBefore = `
-resource "pb_sign_in_section" "sec_a" {
+resource "prismabrowser_sign_in_section" "sec_a" {
   name  = "%[1]s-a"
-  items = [{ id = pb_sign_in_rule.r.id, name = pb_sign_in_rule.r.name }]
+  items = [{ id = prismabrowser_sign_in_rule.r.id, name = prismabrowser_sign_in_rule.r.name }]
 }
 
-resource "pb_sign_in_section" "sec_b" {
+resource "prismabrowser_sign_in_section" "sec_b" {
   name  = "%[1]s-b"
   items = []
 }
 `
 	configRename = `
-resource "pb_sign_in_section" "sec_a" {
+resource "prismabrowser_sign_in_section" "sec_a" {
   name  = "%[1]s-a-renamed"
-  items = [{ id = pb_sign_in_rule.r.id, name = pb_sign_in_rule.r.name }]
+  items = [{ id = prismabrowser_sign_in_rule.r.id, name = prismabrowser_sign_in_rule.r.name }]
 }
 
-resource "pb_sign_in_section" "sec_b" {
+resource "prismabrowser_sign_in_section" "sec_b" {
   name  = "%[1]s-b"
   items = []
 }
 `
 	configMoveAfter = `
-resource "pb_sign_in_section" "sec_a" {
+resource "prismabrowser_sign_in_section" "sec_a" {
   name  = "%[1]s-a"
   items = []
 }
 
-resource "pb_sign_in_section" "sec_b" {
+resource "prismabrowser_sign_in_section" "sec_b" {
   name  = "%[1]s-b"
-  items = [{ id = pb_sign_in_rule.r.id, name = pb_sign_in_rule.r.name }]
+  items = [{ id = prismabrowser_sign_in_rule.r.id, name = prismabrowser_sign_in_rule.r.name }]
 }
 `
 )
@@ -197,17 +197,17 @@ resource "pb_sign_in_section" "sec_b" {
 func configImports(dir string) string {
 	return fmt.Sprintf(`
 import {
-  to = pb_sign_in_section.sec_a
+  to = prismabrowser_sign_in_section.sec_a
   id = file("%[1]s/sec_a")
 }
 
 import {
-  to = pb_sign_in_section.sec_b
+  to = prismabrowser_sign_in_section.sec_b
   id = file("%[1]s/sec_b")
 }
 
 import {
-  to = pb_sign_in_rule.r
+  to = prismabrowser_sign_in_rule.r
   id = file("%[1]s/rule")
 }
 `, dir)
@@ -215,7 +215,7 @@ import {
 
 func configMoveRule(name string) string {
 	return fmt.Sprintf(`
-resource "pb_sign_in_rule" "r" {
+resource "prismabrowser_sign_in_rule" "r" {
   name   = "%[1]s-rule"
   mode   = "active"
   action = "block"

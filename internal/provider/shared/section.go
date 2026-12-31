@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
 )
 
 // SectionRef is the {id,name} object a rule's GET returns for the section it

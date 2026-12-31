@@ -19,4 +19,4 @@ export_type() {
 
 export_type "${prefix}_rule"
 export_type "${prefix}_section"
-export_type pb_policy_positions | awk -v RS= -v ORS='\n\n' -v id="\"$policy_type\"" 'index($0, id)'
+export_type prismabrowser_policy_positions | awk -v RS= -v ORS='\n\n' -v id="\"$policy_type\"" 'index($0, id)'

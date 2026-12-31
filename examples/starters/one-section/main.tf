@@ -4,15 +4,15 @@
 
 terraform {
   required_providers {
-    pb = {
-      source  = "PaloAltoNetworks/prisma-browser"
+    prismabrowser = {
+      source  = "PaloAltoNetworks/prismabrowser"
       version = ">= 0.1.0"
     }
   }
 }
 
 # Credentials come from PB_CLIENT_ID, PB_CLIENT_SECRET and PB_TSG_ID.
-provider "pb" {}
+provider "prismabrowser" {}
 
 locals {
   no_other_apps = {
@@ -23,7 +23,7 @@ locals {
   }
 }
 
-resource "pb_access_and_data_rule" "allow_wiki" {
+resource "prismabrowser_access_and_data_rule" "allow_wiki" {
   name = "terraform-allow-wiki"
   mode = "disabled"
 
@@ -35,7 +35,7 @@ resource "pb_access_and_data_rule" "allow_wiki" {
   tracking = { log_level = "on" }
 }
 
-resource "pb_access_and_data_rule" "block_file_sharing" {
+resource "prismabrowser_access_and_data_rule" "block_file_sharing" {
   name = "terraform-block-file-sharing"
   mode = "disabled"
 
@@ -49,11 +49,11 @@ resource "pb_access_and_data_rule" "block_file_sharing" {
 
 # items is the complete, ordered list of rules in the section. A rule added to
 # this section in the console is deleted by the next apply.
-resource "pb_access_and_data_section" "terraform_managed" {
+resource "prismabrowser_access_and_data_section" "terraform_managed" {
   name = "Managed by Terraform"
 
   items = [
-    { id = pb_access_and_data_rule.allow_wiki.id, name = pb_access_and_data_rule.allow_wiki.name },
-    { id = pb_access_and_data_rule.block_file_sharing.id, name = pb_access_and_data_rule.block_file_sharing.name },
+    { id = prismabrowser_access_and_data_rule.allow_wiki.id, name = prismabrowser_access_and_data_rule.allow_wiki.name },
+    { id = prismabrowser_access_and_data_rule.block_file_sharing.id, name = prismabrowser_access_and_data_rule.block_file_sharing.name },
   ]
 }

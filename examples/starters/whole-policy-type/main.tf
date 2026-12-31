@@ -1,6 +1,6 @@
 # Whole policy type: Terraform manages every rule, section and position of one
 # policy type. Start from the tenant's current policy, never from an empty file:
-# pb_policy_positions deletes every rule and section it does not list.
+# prismabrowser_policy_positions deletes every rule and section it does not list.
 #
 #   1. export TOKEN=<access token>   (see https://pan.dev/sase/docs/access-tokens/)
 #      ./export.sh sign-in > import.tf
@@ -11,12 +11,12 @@
 
 terraform {
   required_providers {
-    pb = {
-      source  = "PaloAltoNetworks/prisma-browser"
+    prismabrowser = {
+      source  = "PaloAltoNetworks/prismabrowser"
       version = ">= 0.1.0"
     }
   }
 }
 
 # Credentials come from PB_CLIENT_ID, PB_CLIENT_SECRET and PB_TSG_ID.
-provider "pb" {}
+provider "prismabrowser" {}

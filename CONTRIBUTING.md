@@ -323,8 +323,8 @@ what the provider does, and the entries end up in the release notes customers
 read.
 
 If a refactor does change behaviour, (for example, speeds-up plan time) add an entry that describes the effect,
-not the refactor: "pb_sign_in_rule: plan no longer shows a diff when
-description is empty", not "migrate pb_sign_in_rule to internal/core".
+not the refactor: "prismabrowser_sign_in_rule: plan no longer shows a diff when
+description is empty", not "migrate prismabrowser_sign_in_rule to internal/core".
 
 ## Running things
 

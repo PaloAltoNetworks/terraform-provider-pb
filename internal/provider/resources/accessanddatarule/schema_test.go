@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core/testkit"
 )
 
 // TestSchema runs the schema lint and, in doing so, the overrides in schema.go —

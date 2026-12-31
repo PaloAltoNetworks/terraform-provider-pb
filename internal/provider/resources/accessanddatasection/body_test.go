@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core/testkit"
 )
 
 // Asserted as JSON: the mistakes worth catching are encoding mistakes.

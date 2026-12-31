@@ -1,4 +1,4 @@
-# `pb_user`
+# `prismabrowser_user`
 
 A Prisma Browser user, as synced from the tenant's identity providers. Rules
 reference users by `id`; this data source finds that id from an email.
@@ -6,7 +6,7 @@ reference users by `id`; this data source finds that id from an email.
 | | |
 | --- | --- |
 | Endpoint | `/v1/users` |
-| Data source | `pb_user` |
+| Data source | `prismabrowser_user` |
 | Resource | none: users are not created through the API |
 
 ## Files

@@ -19,12 +19,12 @@ The flow is the same at every scope:
 
 The export covers:
 
-- policy rules: `pb_sign_in_rule`, `pb_security_rule`, `pb_access_and_data_rule`, `pb_customization_rule`
-- policy sections: `pb_sign_in_section`, `pb_security_section`, `pb_access_and_data_section`, `pb_customization_section`
-- rule and section order: one `pb_policy_positions` per policy type
-- local user groups: `pb_user_group`
-- device groups: `pb_device_group`
-- custom applications: `pb_custom_application`
+- policy rules: `prismabrowser_sign_in_rule`, `prismabrowser_security_rule`, `prismabrowser_access_and_data_rule`, `prismabrowser_customization_rule`
+- policy sections: `prismabrowser_sign_in_section`, `prismabrowser_security_section`, `prismabrowser_access_and_data_section`, `prismabrowser_customization_section`
+- rule and section order: one `prismabrowser_policy_positions` per policy type
+- local user groups: `prismabrowser_user_group`
+- device groups: `prismabrowser_device_group`
+- custom applications: `prismabrowser_custom_application`
 
 ## Before you begin
 
@@ -49,8 +49,8 @@ Then pick your scope:
 | Scope | Do this |
 |---|---|
 | Whole tenant | Call the export with no `resourceType`. |
-| One resource type | Add `resourceType`, for example `resourceType=pb_user_group`. |
-| One policy type | Run `export.sh` from the [`whole-policy-type` starter](https://github.com/PaloAltoNetworks/terraform-provider-prisma-browser/tree/main/examples/starters/whole-policy-type). |
+| One resource type | Add `resourceType`, for example `resourceType=prismabrowser_user_group`. |
+| One policy type | Run `export.sh` from the [`whole-policy-type` starter](https://github.com/PaloAltoNetworks/terraform-provider-prismabrowser/tree/main/examples/starters/whole-policy-type). |
 | One section | See [One section](#one-section). |
 | One object | Write the block yourself. See [One object](#one-object). |
 
@@ -64,7 +64,7 @@ The endpoint always exports the `draft` configuration, which is what Terraform w
 
 | Parameter | Values | Default |
 |---|---|---|
-| `resourceType` | `pb_<type>_rule`, `pb_<type>_section`, `pb_policy_positions`, `pb_user_group`, `pb_device_group`, `pb_custom_application` | All |
+| `resourceType` | `pb_<type>_rule`, `pb_<type>_section`, `prismabrowser_policy_positions`, `prismabrowser_user_group`, `prismabrowser_device_group`, `prismabrowser_custom_application` | All |
 | `includeBaselineRules` | Set to `false`. The provider handles baseline rules. | `true` |
 
 `import.tf` holds one block per object, with the object's name as a comment:
@@ -72,7 +72,7 @@ The endpoint always exports the `draft` configuration, which is what Terraform w
 ```terraform
 # Engineering sign-in rules
 import {
-  to = pb_sign_in_section.engineering_sign_in_rules
+  to = prismabrowser_sign_in_section.engineering_sign_in_rules
   id = "0SR01M757FTH0XDXVS9BT1MFH05H4"
 }
 ```
@@ -86,13 +86,13 @@ The export has no section filter. Take over one section in two passes:
 1. Export with `resourceType=pb_<type>_section`, keep only the block whose comment is your section's name, and run steps 2 to 5.
 2. The generated section lists its rules in `items`. Write one `import` block per rule ID, then run steps 2 to 5 again.
 
-Leave out `pb_policy_positions`. The section keeps the place it has in Strata Cloud Manager.
+Leave out `prismabrowser_policy_positions`. The section keeps the place it has in Strata Cloud Manager.
 
 ### One object
 
 ```terraform
 import {
-  to = pb_sign_in_rule.allow_engineers
+  to = prismabrowser_sign_in_rule.allow_engineers
   id = "0RL01M7P6YGH40PDWF5AEZD36S82C"
 }
 ```
@@ -101,7 +101,7 @@ import {
 
 ## 2. Trim
 
-Delete every block for an object Terraform should not own. Keep `pb_policy_positions` only if you manage a whole policy type, as in
+Delete every block for an object Terraform should not own. Keep `prismabrowser_policy_positions` only if you manage a whole policy type, as in
 [Choose what Terraform manages](choose-what-terraform-manages.md#level-4-whole-policy-type).
 
 ## 3. Generate the configuration
@@ -114,7 +114,7 @@ Terraform reads each object and writes a `resource` block for it:
 
 ```terraform
 # __generated__ by Terraform from "0SR01M757FTH0XDXVS9BT1MFH05H4"
-resource "pb_sign_in_section" "engineering_sign_in_rules" {
+resource "prismabrowser_sign_in_section" "engineering_sign_in_rules" {
   items = [
     {
       id   = "0RL01M7NSMN6681A2W3EV4GTZZQ64"
@@ -155,7 +155,7 @@ Then tidy up:
 
 - Delete `import.tf`. Import blocks are needed once.
 - Move the resources out of `generated.tf` into files you organize.
-- In `items` of sections and positions, replace literal IDs with references, for example `id = pb_sign_in_rule.allow_engineers.id` and `name = pb_sign_in_rule.allow_engineers.name`. Terraform then creates and deletes rules in the right order.
+- In `items` of sections and positions, replace literal IDs with references, for example `id = prismabrowser_sign_in_rule.allow_engineers.id` and `name = prismabrowser_sign_in_rule.allow_engineers.name`. Terraform then creates and deletes rules in the right order.
 
 ## Next steps
 

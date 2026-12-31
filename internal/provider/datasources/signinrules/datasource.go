@@ -1,13 +1,13 @@
 // Copyright (c) Palo Alto Networks, Inc.
 // SPDX-License-Identifier: MPL-2.0
 
-// Package signinrules implements pb_sign_in_rules, the plural data source.
+// Package signinrules implements prismabrowser_sign_in_rules, the plural data source.
 //
 // It is its own package because it reads a different endpoint from the
 // resource: GET /v1/policy/sign-in returns the whole ordered policy as
 // paginated summary rows, not full rules. A row carries position,
 // evaluation_order and type_, and carries neither scope nor action — a
-// configuration needing those reads pb_sign_in_rule by id.
+// configuration needing those reads prismabrowser_sign_in_rule by id.
 package signinrules
 
 import (
@@ -17,10 +17,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core"
-	gen "github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/generated/datasource_sign_in_rules"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core"
+	gen "github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/generated/datasource_sign_in_rules"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/shared"
 )
 
 const label = "Sign-In Rules"

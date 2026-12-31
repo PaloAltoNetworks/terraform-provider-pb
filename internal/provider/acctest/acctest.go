@@ -20,8 +20,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/client"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/client"
 )
 
 // Environment variables the acceptance tests require beyond TF_ACC.
@@ -38,7 +38,7 @@ const (
 
 // ProviderFactories wires the provider under test into the test harness.
 var ProviderFactories = map[string]func() (tfprotov6.ProviderServer, error){
-	"pb": providerserver.NewProtocol6WithError(provider.New("test")()),
+	"prismabrowser": providerserver.NewProtocol6WithError(provider.New("test")()),
 }
 
 // PreCheck skips unless the environment can support a real API call.

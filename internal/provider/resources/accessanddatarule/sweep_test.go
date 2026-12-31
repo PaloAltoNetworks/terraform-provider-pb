@@ -9,10 +9,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/acctest"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatarule"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/resources/accessanddatasection"
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/provider/shared"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/acctest"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/accessanddatarule"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/resources/accessanddatasection"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/provider/shared"
 )
 
 // TestMain parses -sweep and runs the registered sweepers.
@@ -27,14 +27,14 @@ func TestMain(m *testing.M) {
 //
 // Rules go first: a section still holding them cannot be deleted.
 func init() {
-	resource.AddTestSweepers("pb_access_and_data_rule", &resource.Sweeper{
-		Name: "pb_access_and_data_rule",
+	resource.AddTestSweepers("prismabrowser_access_and_data_rule", &resource.Sweeper{
+		Name: "prismabrowser_access_and_data_rule",
 		F:    sweepRules,
 	})
 
-	resource.AddTestSweepers("pb_access_and_data_section", &resource.Sweeper{
-		Name:         "pb_access_and_data_section",
-		Dependencies: []string{"pb_access_and_data_rule"},
+	resource.AddTestSweepers("prismabrowser_access_and_data_section", &resource.Sweeper{
+		Name:         "prismabrowser_access_and_data_section",
+		Dependencies: []string{"prismabrowser_access_and_data_rule"},
 		F:            sweepSections,
 	})
 }

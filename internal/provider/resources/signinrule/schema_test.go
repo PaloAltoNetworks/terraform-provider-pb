@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/PaloAltoNetworks/terraform-provider-prisma-browser/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-prismabrowser/internal/core/testkit"
 )
 
 // TestSchema runs the schema lint and, in doing so, the overrides in schema.go —
@@ -38,7 +38,7 @@ func TestSchemaOverrides(t *testing.T) {
 		t.Error("description is Computed: removing it from configuration would be ignored")
 	}
 
-	// Ordering belongs to pb_policy_positions, so positioning is ignored in
+	// Ordering belongs to prismabrowser_policy_positions, so positioning is ignored in
 	// generator_config.yml. If it comes back, a rule's own apply can move it
 	// again and priority stops being safe to reason about.
 	if _, ok := s.Attributes["positioning"]; ok {
@@ -47,7 +47,7 @@ func TestSchemaOverrides(t *testing.T) {
 
 	// priority and section are ignored for the same reason as positioning: the
 	// server recomputes both on every move, and a move can come from a
-	// pb_policy_positions change in the same apply, so this resource can
+	// prismabrowser_policy_positions change in the same apply, so this resource can
 	// neither predict nor own them. The data source still reports both.
 	if _, ok := s.Attributes["priority"]; ok {
 		t.Error("priority is back in the schema: it must stay ignored in generator_config.yml")

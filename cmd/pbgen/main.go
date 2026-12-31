@@ -67,7 +67,7 @@ scaffolded, so there is nothing to type but the label. Use the flag form in
 scripts and CI, where there is no terminal.
 
   <name> is the Terraform type without the pb_ prefix, in snake_case:
-  sign_in_rule gives pb_sign_in_rule in internal/provider/resources/signinrule.
+  sign_in_rule gives prismabrowser_sign_in_rule in internal/provider/resources/signinrule.
 
 Run 'pbgen resource -h' for the flags.
 `)

@@ -1,20 +1,20 @@
-# pb_policy_positions
+# prismabrowser_policy_positions
 
 Owns the order of the **top level** of one policy: its standalone rules and its
 sections. One resource per policy. The rules inside a section are ordered by that
-section's resource (`pb_sign_in_section` and its three siblings).
+section's resource (`prismabrowser_sign_in_section` and its three siblings).
 
 ```hcl
 import {
-  to = pb_policy_positions.sign_in
+  to = prismabrowser_policy_positions.sign_in
   id = "sign-in"
 }
 
-resource "pb_policy_positions" "sign_in" {
+resource "prismabrowser_policy_positions" "sign_in" {
   policy_type = "sign-in"
   items = [
-    { type = "rule", id = pb_sign_in_rule.deny_contractors.id, name = pb_sign_in_rule.deny_contractors.name },
-    { type = "section", id = pb_sign_in_section.corp.id, name = pb_sign_in_section.corp.name },
+    { type = "rule", id = prismabrowser_sign_in_rule.deny_contractors.id, name = prismabrowser_sign_in_rule.deny_contractors.name },
+    { type = "section", id = prismabrowser_sign_in_section.corp.id, name = prismabrowser_sign_in_section.corp.name },
   ]
 }
 ```
@@ -60,7 +60,7 @@ import nothing is held yet, so everything keeps its live order.
 the API for an item already listed. A Computed name resolved by a plan modifier
 was tried and fails: when the rule is renamed in the same apply, Terraform reruns
 the modifier after the rename and reports `Provider produced inconsistent final
-plan`. Referencing `pb_x_rule.y.name` gives the real name, including during a
+plan`. Referencing `prismabrowser_x_rule.y.name` gives the real name, including during a
 rename.
 
 **Reference the rules and sections.** The reference is what makes Terraform
@@ -68,7 +68,7 @@ create and destroy them before this resource applies. Measured: removing a rule
 resource and its entry together destroys the rule first, then updates the order.
 
 **Known limitation: keep the rule resources and `items` in sync.** Leaving a rule
-out of `items` while its `pb_x_rule` resource still exists makes this resource
+out of `items` while its `prismabrowser_x_rule` resource still exists makes this resource
 delete it, the rule resource recreate it, and so on, on every apply.
 
 **Concurrent positions writes race** (TW-57048): the API has no lock per tenant
