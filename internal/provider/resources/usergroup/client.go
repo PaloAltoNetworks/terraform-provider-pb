@@ -113,6 +113,7 @@ func (a API) members(ctx context.Context, groupID string) ([]string, error) {
 
 		q := url.Values{}
 		q.Set("limit", strconv.Itoa(pageSize))
+		q.Set("includeTotalCount", "false")
 		if cursor != "" {
 			q.Set("cursor", cursor)
 		}

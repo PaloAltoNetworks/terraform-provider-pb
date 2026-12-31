@@ -121,6 +121,9 @@ func TestAPIRead_collectsMembersAcrossPages(t *testing.T) {
 		if q.Get("cursor") != wantCursor {
 			t.Errorf("page %d cursor = %q, want %q", i, q.Get("cursor"), wantCursor)
 		}
+		if got := q.Get("includeTotalCount"); got != "false" {
+			t.Errorf("page %d includeTotalCount = %q, want false: Read never reads the count", i, got)
+		}
 	}
 }
 
