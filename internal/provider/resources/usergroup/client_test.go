@@ -121,6 +121,9 @@ func TestAPIRead_collectsMembersAcrossPages(t *testing.T) {
 		if q.Get("cursor") != wantCursor {
 			t.Errorf("page %d cursor = %q, want %q", i, q.Get("cursor"), wantCursor)
 		}
+		if got := q.Get("includeTotalCount"); got != "false" {
+			t.Errorf("page %d includeTotalCount = %q, want false: Read never reads the count", i, got)
+		}
 	}
 }
 
@@ -263,5 +266,27 @@ func TestAPICreate_failsWithoutAnID(t *testing.T) {
 
 	if _, err := NewAPI(client.New(srv.URL, "token", "")).Create(context.Background(), Body{Name: "team"}); err == nil {
 		t.Fatal("Create returned no error for a response without an id")
+	}
+}
+
+// A row created or deleted while paging shifts the cursor window, so the same
+// group can come back on two pages; it is still one match.
+func TestIDsByNameCountsARowRepeatedAcrossPagesOnce(t *testing.T) {
+	t.Parallel()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("cursor") == "" {
+			fmt.Fprint(w, `{"data":[{"id":"g1","name":"Eng"}],"pageInfo":{"hasNextPage":true,"cursor":"c2"}}`)
+			return
+		}
+		fmt.Fprint(w, `{"data":[{"id":"g1","name":"Eng"}],"pageInfo":{"hasNextPage":false,"cursor":null}}`)
+	}))
+	t.Cleanup(srv.Close)
+
+	ids, err := NewAPI(client.New(srv.URL, "token", "")).IDsByName(context.Background(), "Eng")
+	if err != nil {
+		t.Fatalf("IDsByName: %v", err)
+	}
+	if !slices.Equal(ids, []string{"g1"}) {
+		t.Errorf("ids = %v, want [g1]", ids)
 	}
 }

@@ -1,0 +1,3 @@
+kind: enhancement
+body: 'pb_user_group, pb_device_group data sources: look a group up by name as well as by id. The name must match exactly, and a name shared by several groups is an error that lists their ids.'
+time: 2026-12-27T15:36:50.000000-05:00

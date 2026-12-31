@@ -5,13 +5,24 @@ package devicegroup
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"net/url"
+	"strconv"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/client"
 )
 
-const endpoint = "/v1/device-groups"
+const (
+	endpoint = "/v1/device-groups"
+
+	// The server caps limit at 1000; this only affects how many round trips a lookup costs.
+	listPageSize = 1000
+
+	// A repeating cursor would otherwise spin forever.
+	maxListPages = 100
+)
 
 // API is the HTTP layer: four calls, each a request and a decode, and nothing
 // else. Sequencing lives in resource.go; conversion in body.go and state.go.
@@ -55,6 +66,52 @@ func (a API) Read(ctx context.Context, id string) (Response, error) {
 		return out, err
 	}
 	return out, client.Decode(raw, &out)
+}
+
+// IDsByName returns the ids of the groups named exactly name, including case.
+// The server's deviceGroup.name filter matches substrings, so "Eng" also
+// returns "Engineering"; the exact comparison happens here.
+func (a API) IDsByName(ctx context.Context, name string) ([]string, error) {
+	var ids []string
+	seen := map[string]bool{}
+	cursor := ""
+
+	for page := 0; ; page++ {
+		if page >= maxListPages {
+			return nil, fmt.Errorf("listing device groups named %q returned more than %d pages; refusing to keep paging", name, maxListPages)
+		}
+
+		q := url.Values{}
+		q.Set("deviceGroup.name", name)
+		q.Set("limit", strconv.Itoa(listPageSize))
+		q.Set("includeTotalCount", "false")
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+
+		raw, err := a.http.Do(ctx, "GET", endpoint+"?"+q.Encode(), nil)
+		if err != nil {
+			return nil, err
+		}
+		var decoded listPage
+		if err := json.Unmarshal(raw, &decoded); err != nil {
+			return nil, fmt.Errorf("decoding device groups page %d: %w", page, err)
+		}
+		for _, g := range decoded.Data {
+			if g.Name == name && !seen[g.Id] { // a shifting cursor window can repeat a group across pages
+				seen[g.Id] = true
+				ids = append(ids, g.Id)
+			}
+		}
+
+		if !decoded.PageInfo.HasNextPage {
+			return ids, nil
+		}
+		if decoded.PageInfo.Cursor == nil || *decoded.PageInfo.Cursor == "" {
+			return nil, fmt.Errorf("device groups page %d has more groups but no cursor; refusing to return a partial list", page)
+		}
+		cursor = *decoded.PageInfo.Cursor
+	}
 }
 
 func (a API) Update(ctx context.Context, id string, body Body) error {

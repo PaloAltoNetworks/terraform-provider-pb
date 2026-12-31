@@ -12,6 +12,7 @@ import (
 
 	// pbgen:begin imports
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/signinrules"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/datasources/user"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatarule"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/accessanddatasection"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/provider/resources/customapplication"
@@ -61,6 +62,7 @@ var dataSources = []func() datasource.DataSource{
 	securityrule.NewDataSource,
 	signinrule.NewDataSource,
 	signinrules.NewDataSource,
+	user.NewDataSource,
 	usergroup.NewDataSource,
 	// pbgen:end dataSources
 }

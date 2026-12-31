@@ -111,7 +111,12 @@ func takeSurvey(root string, cfg generatorConfig) survey {
 		// /v1/users lists, /v1/users/{id} does not.
 		if e.Read == nil || strings.Contains(e.Read.Path, "{") {
 			if e.Read != nil {
-				if _, paired := cfg.Resources[name]; !paired {
+				_, paired := cfg.Resources[name]
+				switch {
+				case paired:
+				case dirExists(filepath.Join(root, "internal", "provider", "datasources", strings.ReplaceAll(name, "_", ""))):
+					s.Done = append(s.Done, name)
+				default:
 					s.Standalone = append(s.Standalone, name)
 				}
 			}

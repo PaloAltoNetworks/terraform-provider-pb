@@ -100,3 +100,50 @@ func TestAccDeviceGroupDataSource_notFound(t *testing.T) {
 		},
 	})
 }
+
+// The name is matched exactly, so the data source finds the same group the resource created.
+func TestAccDeviceGroupDataSource_byName(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: config(name, desktop, desktopChecks) + `
+data "pb_device_group" "test" {
+  name = pb_device_group.test.name
+}
+`,
+				ConfigStateChecks: []statecheck.StateCheck{
+					sameAsResource("id"),
+					sameAsResource("attributes"),
+					dataCheck("name", knownvalue.StringExact(name)),
+				},
+			},
+		},
+	})
+}
+
+// The server's name filter matches substrings, so a group whose name only starts with the one asked for must not count.
+func TestAccDeviceGroupDataSource_byNameIsExact(t *testing.T) {
+	name := acctest.RandName()
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.PreCheck(t) },
+		ProtoV6ProviderFactories: acctest.ProviderFactories,
+		CheckDestroy:             checkDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: config(name+"-longer", desktop, desktopChecks) + `
+data "pb_device_group" "test" {
+  name       = "` + name + `"
+  depends_on = [pb_device_group.test]
+}
+`,
+				ExpectError: regexp.MustCompile(`Device Group not found`),
+			},
+		},
+	})
+}
