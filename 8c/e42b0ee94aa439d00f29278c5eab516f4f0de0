@@ -1,0 +1,16 @@
+.changes/v0.2.0.md
+  h_9c1bfad9a159fb 1-21
+CHANGELOG.md
+  h_9c1bfad9a159fb 3-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8ce42b0ee94aa439d00f29278c5eab516f4f0de0",
+  "prompts": {},
+  "humans": {
+    "h_9c1bfad9a159fb": {
+      "author": "Nir Kahana <nir.k@talon-sec.com>"
+    }
+  }
+}
