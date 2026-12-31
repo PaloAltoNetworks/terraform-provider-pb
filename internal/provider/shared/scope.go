@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
 )
 
 // Scope is who and where a rule applies to: five independent dimensions, each
@@ -314,7 +315,7 @@ func privateIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("private_ips", attrTypes, map[string]attr.Value{
-			"private_ips": types.SetValueMust(types.StringType, []attr.Value{}),
+			"private_ips": types.SetValueMust(customtypes.CidrBlockType{}, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
@@ -326,7 +327,7 @@ func privateIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("private_ips", attrTypes, map[string]attr.Value{
-			"private_ips": types.SetValueMust(types.StringType, []attr.Value{}),
+			"private_ips": types.SetValueMust(customtypes.CidrBlockType{}, []attr.Value{}),
 			"is_any":      types.BoolValue(true),
 		}, diags)
 	}
@@ -340,7 +341,7 @@ func publicIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 
 	if plan.IsNull() || plan.IsUnknown() {
 		return scopeDimension("public_ips", attrTypes, map[string]attr.Value{
-			"public_ips": types.SetValueMust(types.StringType, []attr.Value{}),
+			"public_ips": types.SetValueMust(customtypes.CidrBlockType{}, []attr.Value{}),
 			"is_any":     types.BoolValue(true),
 		}, diags)
 	}
@@ -352,7 +353,7 @@ func publicIpsToPlan(plan basetypes.ObjectValue, attrTypes map[string]attr.Type,
 	}
 	if isAny.ValueBool() {
 		return scopeDimension("public_ips", attrTypes, map[string]attr.Value{
-			"public_ips": types.SetValueMust(types.StringType, []attr.Value{}),
+			"public_ips": types.SetValueMust(customtypes.CidrBlockType{}, []attr.Value{}),
 			"is_any":     types.BoolValue(true),
 		}, diags)
 	}

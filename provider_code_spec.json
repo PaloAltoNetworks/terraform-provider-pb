@@ -19000,7 +19000,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of private IP addresses for replacement.",
                           "validators": [
@@ -19038,7 +19046,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of public IP addresses for replacement.",
                           "validators": [
@@ -23364,7 +23380,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of private IP addresses for replacement.",
                           "validators": [
@@ -23402,7 +23426,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of public IP addresses for replacement.",
                           "validators": [
@@ -29158,7 +29190,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of private IP addresses for replacement.",
                           "validators": [
@@ -29196,7 +29236,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of public IP addresses for replacement.",
                           "validators": [
@@ -29528,7 +29576,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of private IP addresses for replacement.",
                           "validators": [
@@ -29566,7 +29622,15 @@
                         "set": {
                           "computed_optional_required": "computed_optional",
                           "element_type": {
-                            "string": {}
+                            "string": {
+                              "custom_type": {
+                                "import": {
+                                  "path": "github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
+                                },
+                                "type": "customtypes.CidrBlockType{}",
+                                "value_type": "customtypes.CidrBlockValue"
+                              }
+                            }
                           },
                           "description": "Full list of public IP addresses for replacement.",
                           "validators": [

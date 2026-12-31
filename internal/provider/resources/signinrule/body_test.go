@@ -13,6 +13,7 @@ import (
 
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core"
 	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/core/testkit"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
 	gen "github.com/PaloAltoNetworks/terraform-provider-pb/internal/generated/resource_sign_in_rule"
 )
 
@@ -93,7 +94,7 @@ func TestBodyFromPlan(t *testing.T) {
 						"is_any":      types.BoolValue(true),
 					}),
 					"private_ips": nested(ctx, t, gen.ScopeValue{}.AttributeTypes(ctx), "private_ips", map[string]attr.Value{
-						"private_ips": types.SetValueMust(types.StringType, []attr.Value{types.StringValue("10.0.0.0/8")}),
+						"private_ips": types.SetValueMust(customtypes.CidrBlockType{}, []attr.Value{customtypes.CidrBlockValue{StringValue: types.StringValue("10.0.0.0/8")}}),
 						"is_any":      types.BoolNull(),
 					}),
 					"device_groups": types.ObjectNull(childTypes(ctx, "device_groups")),

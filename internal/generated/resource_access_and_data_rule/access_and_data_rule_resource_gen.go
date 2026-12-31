@@ -5,6 +5,7 @@ package resource_access_and_data_rule
 import (
 	"context"
 	"fmt"
+	"github.com/PaloAltoNetworks/terraform-provider-pb/internal/customtypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
@@ -4115,7 +4116,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any private IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all private IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one private IP.",
 							},
 							"private_ips": schema.SetAttribute{
-								ElementType:         types.StringType,
+								ElementType:         customtypes.CidrBlockType{},
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of private IP addresses for replacement.",
@@ -4144,7 +4145,7 @@ func AccessAndDataRuleResourceSchema(ctx context.Context) schema.Schema {
 								MarkdownDescription: "Flag indicating if any public IP addresses are included in the scope. If isAny is set to true, no other fields should be present, and all public IP addresses will be included in the scope. If isAny is set to false, the final scope must contain at least one public IP.",
 							},
 							"public_ips": schema.SetAttribute{
-								ElementType:         types.StringType,
+								ElementType:         customtypes.CidrBlockType{},
 								Optional:            true,
 								Computed:            true,
 								Description:         "Full list of public IP addresses for replacement.",
@@ -60534,7 +60535,7 @@ func (v PrivateIpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, e
 
 	attrTypes["is_any"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["private_ips"] = basetypes.SetType{
-		ElemType: types.StringType,
+		ElemType: customtypes.CidrBlockType{},
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
@@ -60591,12 +60592,12 @@ func (v PrivateIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	var privateIpsVal basetypes.SetValue
 	switch {
 	case v.PrivateIps.IsUnknown():
-		privateIpsVal = types.SetUnknown(types.StringType)
+		privateIpsVal = types.SetUnknown(customtypes.CidrBlockType{})
 	case v.PrivateIps.IsNull():
-		privateIpsVal = types.SetNull(types.StringType)
+		privateIpsVal = types.SetNull(customtypes.CidrBlockType{})
 	default:
 		var d diag.Diagnostics
-		privateIpsVal, d = types.SetValue(types.StringType, v.PrivateIps.Elements())
+		privateIpsVal, d = types.SetValue(customtypes.CidrBlockType{}, v.PrivateIps.Elements())
 		diags.Append(d...)
 	}
 
@@ -60604,7 +60605,7 @@ func (v PrivateIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 		return types.ObjectUnknown(map[string]attr.Type{
 			"is_any": basetypes.BoolType{},
 			"private_ips": basetypes.SetType{
-				ElemType: types.StringType,
+				ElemType: customtypes.CidrBlockType{},
 			},
 		}), diags
 	}
@@ -60612,7 +60613,7 @@ func (v PrivateIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectVal
 	attributeTypes := map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
 		"private_ips": basetypes.SetType{
-			ElemType: types.StringType,
+			ElemType: customtypes.CidrBlockType{},
 		},
 	}
 
@@ -60672,7 +60673,7 @@ func (v PrivateIpsValue) AttributeTypes(ctx context.Context) map[string]attr.Typ
 	return map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
 		"private_ips": basetypes.SetType{
-			ElemType: types.StringType,
+			ElemType: customtypes.CidrBlockType{},
 		},
 	}
 }
@@ -60940,7 +60941,7 @@ func (v PublicIpsValue) ToTerraformValue(ctx context.Context) (tftypes.Value, er
 
 	attrTypes["is_any"] = basetypes.BoolType{}.TerraformType(ctx)
 	attrTypes["public_ips"] = basetypes.SetType{
-		ElemType: types.StringType,
+		ElemType: customtypes.CidrBlockType{},
 	}.TerraformType(ctx)
 
 	objectType := tftypes.Object{AttributeTypes: attrTypes}
@@ -60997,12 +60998,12 @@ func (v PublicIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 	var publicIpsVal basetypes.SetValue
 	switch {
 	case v.PublicIps.IsUnknown():
-		publicIpsVal = types.SetUnknown(types.StringType)
+		publicIpsVal = types.SetUnknown(customtypes.CidrBlockType{})
 	case v.PublicIps.IsNull():
-		publicIpsVal = types.SetNull(types.StringType)
+		publicIpsVal = types.SetNull(customtypes.CidrBlockType{})
 	default:
 		var d diag.Diagnostics
-		publicIpsVal, d = types.SetValue(types.StringType, v.PublicIps.Elements())
+		publicIpsVal, d = types.SetValue(customtypes.CidrBlockType{}, v.PublicIps.Elements())
 		diags.Append(d...)
 	}
 
@@ -61010,7 +61011,7 @@ func (v PublicIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 		return types.ObjectUnknown(map[string]attr.Type{
 			"is_any": basetypes.BoolType{},
 			"public_ips": basetypes.SetType{
-				ElemType: types.StringType,
+				ElemType: customtypes.CidrBlockType{},
 			},
 		}), diags
 	}
@@ -61018,7 +61019,7 @@ func (v PublicIpsValue) ToObjectValue(ctx context.Context) (basetypes.ObjectValu
 	attributeTypes := map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
 		"public_ips": basetypes.SetType{
-			ElemType: types.StringType,
+			ElemType: customtypes.CidrBlockType{},
 		},
 	}
 
@@ -61078,7 +61079,7 @@ func (v PublicIpsValue) AttributeTypes(ctx context.Context) map[string]attr.Type
 	return map[string]attr.Type{
 		"is_any": basetypes.BoolType{},
 		"public_ips": basetypes.SetType{
-			ElemType: types.StringType,
+			ElemType: customtypes.CidrBlockType{},
 		},
 	}
 }
