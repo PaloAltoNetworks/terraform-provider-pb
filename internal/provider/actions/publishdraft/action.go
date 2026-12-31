@@ -155,7 +155,11 @@ func (a *Action) invokeOnlyMine(ctx context.Context, config Model, resp *action.
 		core.Failed(&resp.Diagnostics, "publishing", "Draft changes made by this provider", "", err)
 		return
 	}
-	resp.SendProgress(action.InvokeProgressEvent{Message: fmt.Sprintf("Published %d changes made by this provider", published)})
+	noun := "changes"
+	if published == 1 {
+		noun = "change"
+	}
+	resp.SendProgress(action.InvokeProgressEvent{Message: fmt.Sprintf("Published %d %s made by this provider", published, noun)})
 }
 
 // Publish is exported for the acceptance test's CheckDestroy.
