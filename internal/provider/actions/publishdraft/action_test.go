@@ -122,16 +122,17 @@ func TestInvokeOnlyMyChanges(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name        string
-		description tftypes.Value
-		pages       []string
-		publish     int
-		publishBody string
-		wantGets    []string
-		wantPost    bool
-		wantBody    string
-		wantError   string
-		wantWarning string
+		name           string
+		description    tftypes.Value
+		pages          []string
+		publish        int
+		publishBody    string
+		wantGets       []string
+		wantPost       bool
+		wantBody       string
+		wantError      string
+		wantNotInError string
+		wantWarning    string
 	}{
 		{
 			name:        "publishes only the listed changes with their update times, unchanged",
@@ -191,6 +192,30 @@ func TestInvokeOnlyMyChanges(t *testing.T) {
 			wantError:   "run the action again",
 		},
 		{
+			name:           "a dependency conflict comes back unchanged and is not called a stale change",
+			description:    tftypes.NewValue(tftypes.String, nil),
+			pages:          []string{page(false, "", change("0AG01", timeA))},
+			publish:        http.StatusConflict,
+			publishBody:    `{"error":{"code":"CONFLICT","message":"Selected entities depend on changes that are not included in this publish.","details":{"errors":[{"field":"entities","index":0,"value":"0AG01","error":"depends on unpublished entities","ids":["0AP99"]}]}}}`,
+			wantGets:       []string{"lastUpdatedBy=me&limit=1000"},
+			wantPost:       true,
+			wantBody:       `{"entities":[{"entityId":"0AG01","updateTime":"` + timeA + `"}]}`,
+			wantError:      `"ids":["0AP99"]`,
+			wantNotInError: "run the action again",
+		},
+		{
+			name:           "a 404 from the publish keeps the API's explanation",
+			description:    tftypes.NewValue(tftypes.String, nil),
+			pages:          []string{page(false, "", change("0DG01", timeA))},
+			publish:        http.StatusNotFound,
+			publishBody:    `{"error":{"code":"NOT_FOUND","message":"No pending change found for one or more of the specified entities.","details":{"errors":[{"field":"entities","index":0,"value":"0DG01","error":"no pending change in the current draft"}]}}}`,
+			wantGets:       []string{"lastUpdatedBy=me&limit=1000"},
+			wantPost:       true,
+			wantBody:       `{"entities":[{"entityId":"0DG01","updateTime":"` + timeA + `"}]}`,
+			wantError:      "No pending change found for one or more of the specified entities.",
+			wantNotInError: "run the action again",
+		},
+		{
 			name:        "partial publish disabled for the tenant",
 			description: tftypes.NewValue(tftypes.String, nil),
 			pages:       []string{page(false, "", change("0DG01", timeA))},
@@ -242,6 +267,9 @@ func TestInvokeOnlyMyChanges(t *testing.T) {
 				}
 			}
 			assertDiag(t, "error", diags.Errors(), tc.wantError)
+			if tc.wantNotInError != "" && len(diags.Errors()) == 1 && strings.Contains(diags.Errors()[0].Detail(), tc.wantNotInError) {
+				t.Errorf("error = %v, must not contain %q", diags.Errors(), tc.wantNotInError)
+			}
 			assertDiag(t, "warning", diags.Warnings(), tc.wantWarning)
 		})
 	}

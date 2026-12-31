@@ -210,6 +210,9 @@ func PublishMine(ctx context.Context, c *client.Client, description types.String
 	if json.Unmarshal(raw, &out) == nil && out.Error.Code == "ENTITY_CHANGED" {
 		return 0, fmt.Errorf("%w, run the action again: %w", ErrChangedSinceListed, err)
 	}
+	if errors.Is(err, client.ErrNotFound) {
+		return 0, fmt.Errorf("%w: POST %s -> 404: %s", err, PartialEndpoint, raw)
+	}
 	return 0, err
 }
 
